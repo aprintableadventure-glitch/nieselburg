@@ -205,12 +205,12 @@ const MON={
  rabbit:{n:'Rabbit With Attitude',lv:9,s:'rabbit',meat:.5,hp:30,dm:[2,6],arm:0,acc:9,eva:9,sp:2.4,xp:2,c:[2,5],d:[['foot',.05],['joggers',.04],['track',.03],['fork',.02]]},
  rooster:{n:'Rooster of the Year',tp:'brute',lv:14,s:'rooster',meat:1,hp:170,dm:[4,13],arm:3,acc:16,eva:10,sp:2.8,xp:15,c:[30,60],d:[['fork',.6],['track',.5],['joggers',.4],['lid',.4],['foot',.3]]},
  spider:{n:'Spiteful Spider',tp:'swift',lv:12,s:'spider',hp:60,dm:[3,10],arm:1,acc:15,eva:12,sp:2.6,xp:4,c:[4,9],d:[['hide',.03],['torch',.03],['helmet',.02]]},
- marten:{n:'Morally Flexible Marten',lv:16,s:'marten',meat:.35,hp:80,dm:[3,11],arm:1,acc:18,eva:16,sp:2.4,xp:7,c:[6,12],d:[['tooth',.04],['boots',.03],['helmet',.03],['torch',.02]]},
- matriarch:{n:'Spider Matriarch',tp:'brute',lv:22,s:'matriarch',hp:280,dm:[6,20],arm:3,acc:28,eva:22,sp:2.2,xp:30,c:[40,80],d:[['tooth',.5],['torch',.5],['hide',.4],['helmet',.4],['boots',.4]]},
+ marten:{n:'Morally Flexible Marten',ap:0.15,lv:16,s:'marten',meat:.35,hp:80,dm:[3,11],arm:1,acc:18,eva:16,sp:2.4,xp:7,c:[6,12],d:[['tooth',.04],['boots',.03],['helmet',.03],['torch',.02]]},
+ matriarch:{n:'Spider Matriarch',ap:0.25,tp:'brute',lv:22,s:'matriarch',hp:280,dm:[6,20],arm:3,acc:28,eva:22,sp:2.2,xp:30,c:[40,80],d:[['tooth',.5],['torch',.5],['hide',.4],['helmet',.4],['boots',.4]]},
  cat:{n:'Bunker Cat',tp:'swift',lv:17,s:'cat',hp:85,dm:[3,11],arm:1,acc:19,eva:18,sp:2.4,xp:7,c:[6,12],d:[['hatchet',.03],['windb',.03]]},
  tomcat:{n:'Tomcat in a Bad Mood',lv:20,s:'tomcat',hp:110,dm:[4,14],arm:1,acc:22,eva:18,sp:2.2,xp:10,c:[8,15],d:[['hatchet',.04],['windb',.03],['blade',.01]]},
- enforcer:{n:'One-Eyed Enforcer',tp:'brute',lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['hatchet',.5],['windb',.5],['blade',.35]]},
- bigred:{n:'Big Red',s:'bigred',boss:1,ap:.1,lv:1,hp:1250,regen:.002,dm:[23,43],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['hatchet',.5]]},
+ enforcer:{n:'One-Eyed Enforcer',ap:0.25,tp:'brute',lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['hatchet',.5],['windb',.5],['blade',.35]]},
+ bigred:{n:'Big Red',s:'bigred',boss:1,ap:.15,lv:1,hp:1250,regen:.002,dm:[23,43],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['hatchet',.5]]},
  /* V2: the market square. act = what a foe does on a hit (FOE_ACT) */
  lad:{n:'Lad With a Can',lv:28,s:'lad',hp:242,dm:[7,22],arm:5,acc:44,eva:36,sp:2.4,xp:12,c:[10,18],d:[['crate',.03],['benchjacket',.03]]},
  smoker:{n:'Smoker on the Bench',tp:'slippery',act:'stun',lv:31,s:'smoker',hp:308,dm:[9,23],arm:5,acc:47,eva:39,sp:2.4,xp:16,c:[12,22],d:[['busstop',.03],['crate',.03]]},
@@ -218,32 +218,32 @@ const MON={
  kid:{n:'Kid on a Kick Scooter',tp:'swift',lv:32,s:'kid',hp:264,dm:[9,25],arm:4,acc:52,eva:44,sp:2.6,xp:14,c:[10,20],d:[['scooter',.03],['bblid',.03]]},
  teen:{n:'Teen in a Puffer Jacket',tp:'slippery',lv:35,s:'teen',hp:374,dm:[11,29],arm:5,acc:55,eva:49,sp:2.4,xp:20,c:[14,26],d:[['puffer',.04],['scooter',.03]]},
  clothesbin:{n:'The Overflowing Clothes Bin',tp:'brute',lv:42,s:'clothesbin',hp:1760,dm:[18,47],arm:7,acc:62,eva:29,sp:3,xp:90,c:[100,160],d:[['puffer',.5],['bblid',.5],['scooter',.4]]},
- trolley:{n:'Feral Shopping Trolley',tp:'swift',act:'pack',lv:36,s:'trolley',hp:330,dm:[11,27],arm:7,acc:57,eva:44,sp:2.6,xp:18,c:[12,24],d:[['handle',.03],['hubcap',.03]]},
- gull:{n:'Chip-Thief Seagull',tp:'swift',act:'steal',lv:39,s:'gull',hp:308,dm:[11,29],arm:4,acc:65,eva:60,sp:2.4,xp:22,c:[14,26],d:[['wcap',.03],['hubcap',.03]]},
- warden:{n:'The Parking Warden',tp:'armoured',act:'ticket',lv:46,s:'warden',hp:1980,dm:[22,54],arm:9,acc:73,eva:36,sp:2.8,xp:110,c:[140,220],d:[['wcap',.5],['handle',.5],['hubcap',.4]]},
+ trolley:{n:'Feral Shopping Trolley',ap:0.15,tp:'swift',act:'pack',lv:36,s:'trolley',hp:330,dm:[11,27],arm:7,acc:57,eva:44,sp:2.6,xp:18,c:[12,24],d:[['handle',.03],['hubcap',.03]]},
+ gull:{n:'Chip-Thief Seagull',ap:0.2,tp:'swift',act:'steal',lv:39,s:'gull',hp:308,dm:[11,29],arm:4,acc:65,eva:60,sp:2.4,xp:22,c:[14,26],d:[['wcap',.03],['hubcap',.03]]},
+ warden:{n:'The Parking Warden',ap:0.3,tp:'armoured',act:'ticket',lv:46,s:'warden',hp:1980,dm:[22,54],arm:9,acc:73,eva:36,sp:2.8,xp:110,c:[140,220],d:[['wcap',.5],['handle',.5],['hubcap',.4]]},
  pigeon:{n:'Pigeon of the Faithful',tp:'swift',lv:40,s:'pigeon',hp:330,dm:[13,31],arm:4,acc:68,eva:60,sp:2.4,xp:22,c:[14,28],d:[['feather',.03],['plunger',.02]]},
  dryer:{n:'Hand Dryer That Fights Back',tp:'brute',act:'stun',lv:44,s:'dryer',hp:660,dm:[18,47],arm:9,acc:70,eva:36,sp:2.8,xp:34,c:[20,40],d:[['loo',.03],['seat',.03]]},
  door:{n:'The Coin-Operated Door',tp:'armoured',lv:52,s:'door',hp:2640,dm:[25,61],arm:13,acc:78,eva:23,sp:3,xp:150,c:[200,300],d:[['seat',.5],['plunger',.5],['loo',.4]]},
  /* caught while fishing in the fountain */
  wetrat:{n:'Very Wet Rat',lv:30,s:'wetrat',hp:240,dm:[8,20],arm:3,acc:50,eva:40,sp:2.4,xp:15,c:[10,20],d:[]},
  carp:{n:'Fountain Carp',tp:'slippery',lv:38,s:'carp',hp:380,dm:[10,24],arm:4,acc:58,eva:50,sp:2.6,xp:30,c:[20,40],d:[]},
- mergran:{n:'The Mer-Gran',tp:'brute',lv:50,s:'mergran',hp:1600,dm:[20,44],arm:8,acc:80,eva:60,sp:3,xp:200,c:[200,400],d:[['needles',.6]]},
+ mergran:{n:'The Mer-Gran',ap:0.2,tp:'brute',lv:50,s:'mergran',hp:1600,dm:[20,44],arm:8,acc:80,eva:60,sp:3,xp:200,c:[200,400],d:[['needles',.6]]},
  /* the street: MKD and the old people's home (one area per floor) */
  customer:{n:'Hangry Customer',lv:46,s:'customer',hp:400,dm:[16,36],arm:5,acc:72,eva:62,sp:2.4,xp:26,c:[16,30],d:[['tray',.03],['mascothead',.02]]},
  kiosk:{n:'Self-Order Kiosk',tp:'armoured',act:'stun',lv:50,s:'kiosk',hp:520,dm:[18,40],arm:6,acc:76,eva:50,sp:2.8,xp:40,c:[22,40],d:[['tray',.04]]},
  mascot:{n:'Patty, the Mascot',tp:'brute',act:'pack',lv:58,s:'mascot',hp:2200,dm:[30,70],arm:10,acc:88,eva:50,sp:3,xp:180,c:[220,320],d:[['mascothead',.5],['tray',.5]]},
  relative:{n:'Relative on a Duty Visit',lv:50,s:'relative',hp:440,dm:[18,40],arm:5,acc:76,eva:64,sp:2.4,xp:30,c:[18,32],d:[['carnations',.03]]},
  visitor:{n:'Visitor With Carnations',tp:'slippery',lv:53,s:'visitor',hp:480,dm:[18,42],arm:5,acc:80,eva:70,sp:2.4,xp:40,c:[22,40],d:[['carnations',.04],['briefcase',.02]]},
- inheritor:{n:'The Inheritance Hunter',tp:'armoured',act:'ticket',lv:60,s:'inheritor',hp:2400,dm:[30,72],arm:12,acc:92,eva:56,sp:2.8,xp:200,c:[240,340],d:[['briefcase',.5],['carnations',.5]]},
+ inheritor:{n:'The Inheritance Hunter',ap:0.3,tp:'armoured',act:'ticket',lv:60,s:'inheritor',hp:2400,dm:[30,72],arm:12,acc:92,eva:56,sp:2.8,xp:200,c:[240,340],d:[['briefcase',.5],['carnations',.5]]},
  trayman:{n:'Pensioner With a Tray',tp:'swift',act:'steal',lv:54,s:'trayman',hp:480,dm:[20,44],arm:6,acc:82,eva:70,sp:2.4,xp:34,c:[20,36],d:[['ladle',.03],['hairnet',.03]]},
- dinnerlady:{n:'Dinner Lady With a Ladle',tp:'brute',act:'stun',lv:57,s:'dinnerlady',hp:620,dm:[24,52],arm:8,acc:84,eva:52,sp:2.8,xp:48,c:[26,46],d:[['ladle',.04],['hairnet',.03]]},
+ dinnerlady:{n:'Dinner Lady With a Ladle',ap:0.2,tp:'brute',act:'stun',lv:57,s:'dinnerlady',hp:620,dm:[24,52],arm:8,acc:84,eva:52,sp:2.8,xp:48,c:[26,46],d:[['ladle',.04],['hairnet',.03]]},
  pudding:{n:'The Pudding Trolley',tp:'armoured',act:'pack',lv:64,s:'pudding',hp:2600,dm:[32,76],arm:14,acc:96,eva:50,sp:3,xp:220,c:[260,360],d:[['ladle',.5],['hairnet',.5]]},
  temp:{n:'Agency Temp on Hour Fourteen',tp:'slippery',lv:58,s:'temp',hp:540,dm:[22,48],arm:6,acc:86,eva:80,sp:2.4,xp:40,c:[24,40],d:[['scrubs',.03],['stafflanyard',.03]]},
  manager:{n:'Home Manager With a Clipboard',tp:'armoured',act:'ticket',lv:61,s:'manager',hp:680,dm:[24,54],arm:10,acc:88,eva:60,sp:2.6,xp:54,c:[30,50],d:[['stafflanyard',.04]]},
- matron:{n:'The Night Matron',tp:'brute',act:'stun',lv:68,s:'matron',hp:2900,dm:[36,82],arm:14,acc:100,eva:60,sp:3,xp:240,c:[280,400],d:[['scrubs',.5],['stafflanyard',.5]]},
+ matron:{n:'The Night Matron',ap:0.3,tp:'brute',act:'stun',lv:68,s:'matron',hp:2900,dm:[36,82],arm:14,acc:100,eva:60,sp:3,xp:240,c:[280,400],d:[['scrubs',.5],['stafflanyard',.5]]},
  commando:{n:'Pensioner Commando',tp:'swift',lv:62,s:'commando',hp:600,dm:[26,56],arm:8,acc:94,eva:84,sp:2.4,xp:48,c:[28,46],d:[['cane',.02],['cardigan',.02]]},
  squadron:{n:'Mobility Scooter Squadron',tp:'brute',act:'pack',lv:65,s:'squadron',hp:760,dm:[30,64],arm:10,acc:96,eva:64,sp:2.8,xp:62,c:[34,56],d:[['cane',.03]]},
- whisperer:{n:'The Pigeon Whisperer',tp:'slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
+ whisperer:{n:'The Pigeon Whisperer',ap:0.25,tp:'slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,ap:.25,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,ap:.2,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,ap:.3,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};
@@ -333,7 +333,7 @@ const RTY=w=>w>=50?['Common','#d7ded9']:w>=10?['Uncommon','#5fb86c']:['Rare','#6
 /* ---------- items: absolute values only ---------- */
 /* sl = item type; trinkets fit either trinket slot. Every item drops in one area only (see the d lists in MON and the sets' areas) */
 const ITEMS={stick:{n:'Broom Handle',sl:'main',st:{dmg:1},t:'#8c5a34'},knife:{n:'Butter Knife',sl:'main',st:{dmg:2,acc:1},t:'#c9ced6'},fork:{n:'Garden Rake',sl:'main',st:{dmg:3,acc:2},t:'#9aa3ad'},
-hatchet:{n:'Fireplace Poker',sl:'main',st:{dmg:5,acc:2},t:'#9aa3ad'},blade:{n:'Hockey Stick',sl:'main',st:{dmg:7,acc:4},t:'#6f9a4a'},
+hatchet:{n:'Fireplace Poker',sl:'main',st:{apen:0.05,dmg:5,acc:2},t:'#9aa3ad'},blade:{n:'Hockey Stick',sl:'main',st:{apen:0.05,dmg:7,acc:4},t:'#6f9a4a'},
 lid:{n:'Bin Lid',sl:'off',st:{def:2},t:'#7d858f'},torch:{n:'Torch',sl:'off',st:{acc:3},t:'#f2c14e'},
 cap:{n:'Baseball Cap',sl:'head',st:{acc:2},t:'#3b6fd1'},helmet:{n:'Bike Helmet',sl:'head',st:{def:2,hp:5},t:'#c8323b'},
 shirt:{n:'Hoodie',sl:'body',st:{def:1},t:'#b8a27a'},vest:{n:'Padded Jacket',sl:'body',st:{def:2,hp:5},t:'#8c5a34'},hide:{n:'Hi-Vis Vest',sl:'body',st:{def:4,hp:10},t:'#e8d23a'},
@@ -391,7 +391,7 @@ Object.assign(ITEMS,{
  belt:{n:'Champion’s Belt',sl:'trinket',uq:'legendary',st:{dmg:4,hp:20,critdmg:4},t:'#f2c14e'},
  gloves:{n:'The Golden Gloves',sl:'main',uq:'divine',st:{dmg:20,acc:10,twice:.1,crit:.05},t:'#f2c14e'},
  rosette:{n:'Prize Rosette',sl:'trinket',uq:'mythic',st:{acc:6,eva:6,coin:2},t:'#3b6fd1'},
- shears:{n:'Mrs Annen’s Pruning Shears',sl:'main',uq:'legendary',st:{dmg:16,acc:8,bleed:2},t:'#9aa3ad'},
+ shears:{n:'Mrs Annen’s Pruning Shears',sl:'main',uq:'legendary',st:{apen:0.1,dmg:16,acc:8,bleed:2},t:'#9aa3ad'},
  crown:{n:'Crown of the Rooster',sl:'head',uq:'divine',st:{hp:30,def:5,counter:.1,thorns:3},t:'#f2c14e'},
  socks:{n:'Spider-Silk Socks',sl:'feet',uq:'mythic',st:{eva:8,dodgeheal:2},t:'#f4efe6'},
  masterkey:{n:'Caretaker’s Master Key',sl:'trinket',uq:'legendary',st:{loot:.25,pierce:3,dmg:3},t:'#d9a24b'},
@@ -399,17 +399,17 @@ Object.assign(ITEMS,{
  eyepatch:{n:'Enforcer’s Eyepatch',sl:'head',uq:'mythic',st:{acc:10,crit:.06,critdmg:4},t:'#1b1b22'},
  fatigues:{n:'Bunker Fatigues',sl:'legs',uq:'legendary',st:{def:5,hp:25,regen:.5},t:'#5a6b3a'},
  /* V2 loot from the market square */
- crate:{n:'Beer Crate',sl:'off',st:{def:5,hp:10},t:'#c8323b'},benchjacket:{n:'Bench Warmer Jacket',sl:'body',st:{def:4,hp:20},t:'#4a5563'},busstop:{n:'Bent Bus Stop Pole',sl:'main',st:{dmg:10,acc:5},t:'#9aa3ad'},
+ crate:{n:'Beer Crate',sl:'off',st:{def:5,hp:10},t:'#c8323b'},benchjacket:{n:'Bench Warmer Jacket',sl:'body',st:{def:4,hp:20},t:'#4a5563'},busstop:{n:'Bent Bus Stop Pole',sl:'main',st:{apen:0.05,dmg:10,acc:5},t:'#9aa3ad'},
  scooter:{n:'Kick Scooter Deck',sl:'main',st:{dmg:12,acc:6},t:'#3b6fd1'},bblid:{n:'Bottle Bank Lid',sl:'off',st:{def:6,eva:3},t:'#2f6b4a'},puffer:{n:'Puffer Jacket',sl:'body',st:{eva:12,hp:15},t:'#2b2f38'},
- handle:{n:'Trolley Handle',sl:'main',st:{dmg:15,acc:6},t:'#c8323b'},wcap:{n:'Warden’s Cap',sl:'head',st:{acc:8,def:3},t:'#2b3550'},hubcap:{n:'Hubcap',sl:'off',st:{def:8,eva:3},t:'#c9ced6'},
- plunger:{n:'Plunger',sl:'main',st:{dmg:18,acc:8},t:'#8a2a2a'},loo:{n:'Loo Roll Bandolier',sl:'body',st:{hp:30,def:4},t:'#f4efe6'},seat:{n:'Toilet Seat',sl:'off',st:{def:10,hp:10},t:'#e9e3c8'},feather:{n:'Pigeon Feather Hat',sl:'head',st:{eva:10,acc:5},t:'#7d8aa0'},
+ handle:{n:'Trolley Handle',sl:'main',st:{apen:0.08,dmg:15,acc:6},t:'#c8323b'},wcap:{n:'Warden’s Cap',sl:'head',st:{acc:8,def:3},t:'#2b3550'},hubcap:{n:'Hubcap',sl:'off',st:{def:8,eva:3},t:'#c9ced6'},
+ plunger:{n:'Plunger',sl:'main',st:{apen:0.1,dmg:18,acc:8},t:'#8a2a2a'},loo:{n:'Loo Roll Bandolier',sl:'body',st:{hp:30,def:4},t:'#f4efe6'},seat:{n:'Toilet Seat',sl:'off',st:{def:10,hp:10},t:'#e9e3c8'},feather:{n:'Pigeon Feather Hat',sl:'head',st:{eva:10,acc:5},t:'#7d8aa0'},
  tray:{n:'MKD Plastic Tray',sl:'off',st:{def:12,eva:4},t:'#c8323b'},mascothead:{n:'Mascot Head',sl:'head',st:{hp:30,def:5},t:'#d9a24b'},
  briefcase:{n:'Inheritance Briefcase',sl:'off',st:{def:10,hp:15},t:'#5b3d22'},carnations:{n:'Wilting Carnations',sl:'trinket',st:{hp:15,eva:4},t:'#c8323b'},
- ladle:{n:'Soup Ladle',sl:'main',st:{dmg:24,acc:10},t:'#c9ced6'},hairnet:{n:'Hairnet',sl:'head',st:{eva:12,acc:6},t:'#d7ded9'},
+ ladle:{n:'Soup Ladle',sl:'main',st:{apen:0.08,dmg:24,acc:10},t:'#c9ced6'},hairnet:{n:'Hairnet',sl:'head',st:{eva:12,acc:6},t:'#d7ded9'},
  scrubs:{n:'Night-Shift Scrubs',sl:'body',st:{hp:40,eva:8},t:'#6fb7ff'},stafflanyard:{n:'Staff Lanyard',sl:'neck',st:{dmg:6,acc:6},t:'#3b6fd1'},
- cane:{n:'Walking Stick of Command',sl:'main',st:{dmg:28,acc:12},t:'#5b3d22'},cardigan:{n:'Chairwoman’s Cardigan',sl:'body',st:{hp:50,def:8},t:'#c58cf2'},
- needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{dmg:22,acc:14},t:'#c58cf2'},
- pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{dmg:24,pierce:4,stun:.08,ls:.04},t:'#7d858f'}});
+ cane:{n:'Walking Stick of Command',sl:'main',st:{apen:0.12,dmg:28,acc:12},t:'#5b3d22'},cardigan:{n:'Chairwoman’s Cardigan',sl:'body',st:{hp:50,def:8},t:'#c58cf2'},
+ needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
+ pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{apen:0.15,dmg:24,pierce:4,stun:.08,ls:.04},t:'#7d858f'}});
 const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
 const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:[sl];
 /* item tiers: w = drop weight in %, f = flat bonus per stat (Max HP ×5), x = extra random stats, sp = one special effect.
@@ -920,7 +920,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round(5+g('acc')+G.acc*up+g('accL')*L),dmax=Math.max(1,Math.round(3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)),precFix=K('wreck')?KS.wreck.prec:null;
  const S={T,maxHp:Math.round(20+g('hp')+G.hp*up+g('hpL')*L),dmax,precFix,acc,eva:K('razor')?0:Math.round(4+g('eva')+G.eva*up+g('evaL')*L),def:Math.round(g('def')+g('defL')*L),int:Math.max(1,2.6-g('spd'))/(K('sugar')?KS.sugar.spd:1),crit:Math.min(1,(g('crit')+acc*CB.critPer)*(K('hs')?KS.hs.crit:1)),critMul:CB.critMul*(K('hs')?KS.hs.mul:1)+acc*CB.critMulPer,regen:.1+g('regen'),coin:g('coin'),loot:1+g('loot'),stk:g('stk'),
-  pierce:g('pierce'),apen:Math.min(AP_MAX,AP_BASE+g('apen')),untouch:K('untouch'),critdmg:g('critdmg'),dodgeheal:g('dodgeheal'),thorns:g('thorns'),thornsArm:g('thornsArm'),ls:Math.min(CAP.ls,g('ls')),counter:Math.min(CAP.counter,g('counter')),blk:Math.min(CAP.blk,g('blk')),killheal:g('killheal'),brd:g('brd'),
+  pierce:g('pierce'),apen:Math.min(AP_MAX,g('apen')),untouch:K('untouch'),critdmg:g('critdmg'),dodgeheal:g('dodgeheal'),thorns:g('thorns'),thornsArm:g('thornsArm'),ls:Math.min(CAP.ls,g('ls')),counter:Math.min(CAP.counter,g('counter')),blk:Math.min(CAP.blk,g('blk')),killheal:g('killheal'),brd:g('brd'),
   mom:g('mom'),open:g('open'),fin:g('fin'),adr:g('adr'),combo:g('combo'),stun:Math.min(CAP2.stun,g('stun')),bleed:g('bleed'),rip:Math.min(CAP2.rip,g('rip')),twice:Math.min(CAP2.twice,g('twice')),shield:g('shield'),
   xp:g('xp'),offh:g('offh'),resp:g('resp'),rare:g('rare'),meatC:g('meatC'),brgH:g('brgH'),intr:g('intr'),
   dmul:K('wreck')?KS.wreck.mul:1,coinMul:K('wts')?KS.wts.coin:1,cut:K('wts')?KS.wts.cut:0,sugar:K('sugar')?KS.sugar.cost:0,roach:K('roach'),food:K('roach')?KS.roach.food:1};
@@ -959,7 +959,7 @@ function duelStep(D,dt){const F=D.F,A=D.A,B=D.B,who=i=>i?B.n:'You',say=m=>{D.log
    const dmin=Math.max(1,Math.round(S.dmax*(S.precFix??precVs(S.acc,X.eva))));let base=dmin+fl(R()*(S.dmax-dmin+1));
    if(S.open&&!a.fh)base+=S.open;a.fh=1;if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,a.cb));if(S.adr)base+=S.adr*fl((1-a.hp/S.maxHp)*10);if(S.fin&&d.hp<X.maxHp*FIN_AT)base=Math.round(base*(1+S.fin));
    let raw=Math.round((cr?Math.round(base*S.critMul)+(S.critdmg||0):base)*S.dmul*(S.called&&!call?KS.called.mul:1));if(X.untouch)raw=Math.round(raw*KS.untouch.dmg);const bl=X.blk&&R()<X.blk;if(bl)raw=fl(raw*BLOCK_CUT);
-   let dm=Math.max(0,raw-Math.max(0,Math.round(X.def*(1-(S.apen||AP_BASE)))-(S.pierce||0)));const ab=Math.min(d.sh,dm);d.sh-=ab;dm-=ab;if(X.unbreak)dm=Math.min(dm,Math.ceil(X.maxHp*X.unbreak));
+   let dm=Math.max(0,raw-Math.max(0,Math.round(X.def*(1-(S.apen||0)))-(S.pierce||0)));const ab=Math.min(d.sh,dm);d.sh-=ab;dm-=ab;if(X.unbreak)dm=Math.min(dm,Math.ceil(X.maxHp*X.unbreak));
    d.hp-=dm;a.cb++;if(S.ls&&dm)a.hp=Math.min(S.maxHp,a.hp+dm*S.ls);if(S.bleed){d.bl=BLEED_T;d.blS=S.bleed}if(S.stun&&R()<S.stun){d.t-=X.int*STUN_DELAY;D.line[1-i]='Stunned!'}
    if(X.thornsTot)a.hp-=X.thornsTot;
    D.line[i]=pre+(bl?'Blocked ':'')+(cr?'Critical ':'Hit ')+dm;say(`${who(i)}: ${pre}${cr?'critical ':''}${bl?'blocked ':''}hit for ${dm}`)}
@@ -1037,10 +1037,10 @@ function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJob
  c.et+=dt;while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(c.ehp<=0){kill(S,m,a);return}
  autoEat(S)}
-/* armour penetration: every hit ignores a share of the target's Armour. Everyone has AP_BASE; the hero adds talents (apen),
-   foes add AP_LV per level (bosses carry their own ap). Flat Armour ignore (pierce) comes after the share */
-const AP_BASE=.1,AP_LV=.002,AP_FOE_MAX=.4,AP_MAX=.6;
-const foeAP=m=>m.ap!=null?m.ap:Math.min(AP_FOE_MAX,AP_BASE+AP_LV*(m.lv||1));
+/* armour penetration: a hit ignores a share of the target's Armour. Only some foes and the bosses have it (ap);
+   the hero gets it from a few items and talents (apen). Flat Armour ignore (pierce) comes after the share */
+const AP_MAX=.6;
+const foeAP=m=>m.ap||0;
 const effArm=(S,m)=>Math.max(0,Math.round(m.arm*(1-S.apen))-S.pierce);
 const dminVs=(S,m)=>Math.max(1,Math.round(S.dmax*(S.precFix??precVs(S.acc,m.eva))));
 /* lifesteal: heal a share of the damage you deal; counter: chance to strike back whenever a foe attacks (hit or miss);
@@ -1099,7 +1099,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
 /* roll a tier (item drop bonus makes Decent and better more likely), then build the stats */
 function rollTier(S){const w=RAR.map((T,i)=>T.w*(i>=2?S.loot*(1+(S.tier||0)):1));let t=0;for(const v of w)t+=v;let x=R()*t,i=0;for(;i<w.length-1;i++){if((x-=w[i])<0)break}return Math.min(i,MAX_TIER)}
 function mkItem(id,S){const B=ITEMS[id],r=rollTier(S),T=RAR[r],s={};
- for(const[k,v]of Object.entries(B.st))s[k]=Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1);
+ for(const[k,v]of Object.entries(B.st))s[k]=v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1); /* shares like armour penetration only grow by the tier percentage */
  for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
  if(T.sp){const e=T.sp[fl(R()*T.sp.length)];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}
  const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom'].includes(k)?v*50:v),0);
@@ -1144,7 +1144,7 @@ const hitsYou=(S,m)=>{const u=S.untouch?KS.untouch.dmg:1;return range(dmgTaken(M
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.61</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.62</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -1229,7 +1229,7 @@ function areaInfo(S){if(st.area==='morna')return shopInfo();if(st.area==='walent
  const k=st.ak[A.id]||0;
  const rows=A.sp.map(([id,w])=>{const m=MON[id],[rn,rc]=RTY(w),seen=st.kills[m.n]||0,hide=rn==='Rare'&&!seen;
   return `<div class="slot">${spr(m.s,44,hide?SIL:null)}<div style="flex:1"><b>${hide?'???':esc(m.n)}</b><span class="tag" style="color:${rc}">${rn} · ${w}%</span>${!hide&&MTYPE[m.tp]?`<span class="tag" style="color:${MTYPE[m.tp].c}">${MTYPE[m.tp].n}</span>`:''}${!hide&&m.act?`<span class="tag" style="color:#ff9f6b" title="${FOE_ACT[m.act].d}">${FOE_ACT[m.act].n}</span>`:''}
-  <div class="nums">${hide?'Not met yet. Keep fighting here.':`${m.hp} HP · Armour ${m.arm} · ignores ${pct(foeAP(m))} of yours · ${fx(m.xp)} XP${m.meat?` · meat ${pct(m.meat)}`:''} · defeated ${seen}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(foeHit(m,S))}) every ${m.sp}s${MTYPE[m.tp]?' · '+MTYPE[m.tp].d:''}${m.act?' · '+FOE_ACT[m.act].d:''}${seen?'<br>'+dropsLine(id):''}`}</div></div></div>`}).join('');
+  <div class="nums">${hide?'Not met yet. Keep fighting here.':`${m.hp} HP · Armour ${m.arm} · ${foeAP(m)?`ignores ${pct(foeAP(m))} of your Armour · `:''}${fx(m.xp)} XP${m.meat?` · meat ${pct(m.meat)}`:''} · defeated ${seen}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(foeHit(m,S))}) every ${m.sp}s${MTYPE[m.tp]?' · '+MTYPE[m.tp].d:''}${m.act?' · '+FOE_ACT[m.act].d:''}${seen?'<br>'+dropsLine(id):''}`}</div></div></div>`}).join('');
  return `<div class="card stackv"><div class="row"><div style="flex:1"><h3>${esc(A.n)}</h3><p class="mute">${esc(A.d)}</p></div><button class="${here?'on':'go'}" data-a="enter" data-v="${A.id}" ${here?'disabled':''}>${here?'Fighting here':'Enter area'}</button></div>
  <div><div class="nums">${done(A.id)?`Cleared. Total defeated here: ${k}`:`Defeat ${A.goal} foes to open the next area: ${k} / ${A.goal}`}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
  <div class="stackv" style="gap:8px">${rows}</div>${shiftBox(A)}${bossBox(S,A)}${masteryBox(A)}</div>`}
