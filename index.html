@@ -218,11 +218,11 @@ const MON={
  mouse:{n:'Unbothered Mouse',tp:'swift',lv:1,s:'mouse',hp:5,dm:[1,2],arm:0,acc:2,eva:2,sp:3,xp:.2,c:[0,1],d:[['pebble',.02],['cap',.02],['trainers',.02]]},
  rat:{n:'Rat of Some Standing',tp:'swift',lv:4,s:'rat',hp:16,dm:[1,4],arm:0,acc:6,eva:5,sp:2.6,xp:.8,c:[1,3],d:[['knife',.03],['shirt',.03],['trainers',.03],['cargo',.02]]},
  roomba:{n:'Abandoned Roomba',tp:'brute',lv:7,s:'roomba',hp:60,dm:[2,7],arm:2,acc:8,eva:2,sp:3.2,xp:5,c:[15,30],d:[['shirt',.5],['cargo',.4],['cap',.3],['pebble',.3],['knife',.2],['vest',.2]]},
- hen:{n:'Hostile Hen',tp:'swift',lv:6,s:'hen',meat:.3,hp:20,dm:[2,5],arm:0,acc:8,eva:6,sp:2.6,xp:1.2,c:[1,4],d:[['track',.03],['lid',.03],['foot',.02]]},
- rabbit:{n:'Rabbit With Attitude',lv:9,s:'rabbit',meat:.5,hp:30,dm:[2,6],arm:0,acc:9,eva:9,sp:2.4,xp:2,c:[2,5],d:[['foot',.05],['joggers',.04],['track',.03],['fork',.02]]},
- rooster:{n:'Rooster of the Year',tp:'brute',lv:14,s:'rooster',meat:1,hp:170,dm:[4,13],arm:3,acc:16,eva:10,sp:2.8,xp:15,c:[30,60],d:[['fork',.6],['track',.5],['joggers',.4],['lid',.4],['foot',.3]]},
+ hen:{n:'Hostile Hen',tp:'swift',lv:6,s:'hen',meat:.05,hp:20,dm:[2,5],arm:0,acc:8,eva:6,sp:2.6,xp:1.2,c:[1,4],d:[['track',.03],['lid',.03],['foot',.02]]},
+ rabbit:{n:'Rabbit With Attitude',lv:9,s:'rabbit',meat:.05,hp:30,dm:[2,6],arm:0,acc:9,eva:9,sp:2.4,xp:2,c:[2,5],d:[['foot',.05],['joggers',.04],['track',.03],['fork',.02]]},
+ rooster:{n:'Rooster of the Year',tp:'brute',lv:14,s:'rooster',meat:.05,hp:170,dm:[4,13],arm:3,acc:16,eva:10,sp:2.8,xp:15,c:[30,60],d:[['fork',.6],['track',.5],['joggers',.4],['lid',.4],['foot',.3]]},
  spider:{n:'Spiteful Spider',tp:'swift',lv:12,s:'spider',hp:60,dm:[3,10],arm:1,acc:15,eva:12,sp:2.6,xp:4,c:[4,9],d:[['hide',.03],['torch',.03],['helmet',.02]]},
- marten:{n:'Morally Flexible Marten',ap:0.075,lv:16,s:'marten',meat:.35,hp:80,dm:[3,11],arm:1,acc:18,eva:16,sp:2.4,xp:7,c:[6,12],d:[['tooth',.04],['boots',.03],['helmet',.03],['torch',.02]]},
+ marten:{n:'Morally Flexible Marten',ap:0.075,lv:16,s:'marten',meat:.05,hp:80,dm:[3,11],arm:1,acc:18,eva:16,sp:2.4,xp:7,c:[6,12],d:[['tooth',.04],['boots',.03],['helmet',.03],['torch',.02]]},
  matriarch:{n:'Spider Matriarch',ap:0.125,tp:'brute',lv:22,s:'matriarch',hp:280,dm:[6,20],arm:3,acc:28,eva:22,sp:2.2,xp:30,c:[40,80],d:[['tooth',.5],['torch',.5],['hide',.4],['helmet',.4],['boots',.4]]},
  cat:{n:'Bunker Cat',tp:'swift',lv:17,s:'cat',hp:85,dm:[3,11],arm:1,acc:19,eva:18,sp:2.4,xp:7,c:[6,12],d:[['hatchet',.03],['windb',.03]]},
  tomcat:{n:'Tomcat in a Bad Mood',lv:20,s:'tomcat',hp:110,dm:[4,14],arm:1,acc:22,eva:18,sp:2.2,xp:10,c:[8,15],d:[['hatchet',.04],['windb',.03],['blade',.01]]},
@@ -1157,7 +1157,7 @@ function newJob(){const open=AREAS.filter(A=>isOpen(A.id)&&!A.fishing),meatOk=op
   if(k==='kill'){const pool=A.sp.filter(([,w])=>w>=10),[id,w]=pool[fl(R()*pool.length)],m=MON[id];j.foe=id;j.n=w>=50?10+fl(R()*21):4+fl(R()*5);j.c=r2((j.n*(m.c[0]+m.c[1])/2*1.5+10)*COIN_SCALE);j.goal=`Defeat ${m.n} ×${j.n}`}
   else if(k==='area'){const m=MON[A.sp[0][0]];j.area=A.id;j.n=20+fl(R()*21);j.c=r2((j.n*(m.c[0]+m.c[1])/2*1.5+15)*COIN_SCALE);j.goal=`Defeat ${j.n} foes in ${A.n}`}
   else if(k==='elite'){j.n=2+fl(R()*3);j.c=r2(j.n*20*open.length*COIN_SCALE);j.goal=`Defeat ${j.n} elite foes, anywhere`}
-  else if(k==='meat'){j.n=4+fl(R()*7);j.c=r2(j.n*8*COIN_SCALE);j.goal=`Find ${j.n} mystery meat`}
+  else if(k==='meat'){j.n=2+fl(R()*3);j.c=r2(j.n*40*COIN_SCALE);j.goal=`Find ${j.n} mystery meat`}
   else{const ids=[...new Set(open.flatMap(B=>B.sp.filter(([,w])=>w>=10).flatMap(([id])=>MON[id].d.filter(([,ch])=>ch>=.02).map(([i])=>i))))];j.item=ids[fl(R()*ids.length)];j.c=r2((25+20*open.length)*COIN_SCALE);j.goal=`Find a ${ITEMS[j.item].n} (any condition)`}
   const T=JOB_T[k].t;j.txt=T[fl(R()*T.length)].replace(/\{foe\}/g,j.foe?MON[j.foe].n:'').replace(/\{area\}/g,j.area?AR[j.area].n:'').replace(/\{item\}/g,j.item?ITEMS[j.item].n:'');
   const key=o=>o.k+(o.foe||o.area||o.item||'');if(!st.jobs.some(o=>key(o)===key(j)))return j}
@@ -1443,7 +1443,7 @@ const hitsYou=(S,m)=>{const u=S.untouch?KS.untouch.dmg:1;return range(dmgTaken(M
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.68</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.69</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
