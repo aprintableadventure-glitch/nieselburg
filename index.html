@@ -317,7 +317,7 @@ const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,t
 const perL=(v,n)=>`${v<0?'−':'+'}${Math.abs(v)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
 const effL=e=>Object.entries(e).map(([k,v])=>EFF[k](v));
 /* food (internal keys bread/steak/meat = toast/burger/mystery meat): Sharon packs toast after every rest; mystery meat drops from some foes (meat = chance per kill) and is fried at home */
-const BAG=20,BREAD=10,STEAK=40,COOK_TIME=3,STEAK_CAP=5; /* burgers carried; the rest waits in the freezer at home */
+const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3,STEAK_CAP=5; /* toast heals a flat amount, a burger a share of your Max HP; STEAK_CAP burgers carried, the rest waits in the freezer at home */
 const LEVEL_GAIN={hp:2,dmg:.5,acc:.5,eva:.5};
 
 /* ---------- talent web: a large PoE-style web, generated from data ---------- */
@@ -577,7 +577,7 @@ function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.ac
  const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,bacc:0,sh:S.shield});
  if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
 const capS=()=>STEAK_CAP+stats().stk;
-const healB=S=>Math.round(BREAD*S.food),healS=S=>Math.round((STEAK+S.brgH)*S.food);
+const healB=S=>Math.round(BREAD*S.food),healS=S=>Math.round((S.maxHp*STEAK_PCT+S.brgH)*S.food);
 const respT=(S,aid)=>Math.max(.5,mast(aid).spawn-S.resp);
 /* take steaks from the pantry up to the carry limit; extra carried steaks go back */
 function packSteaks(){const c=capS();if(st.steak>c){st.pantry+=st.steak-c;st.steak=c}const n=Math.min(st.pantry,c-st.steak);if(n>0){st.pantry-=n;st.steak+=n}}
@@ -697,7 +697,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.37</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.38</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
