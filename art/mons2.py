@@ -51,3 +51,21 @@ def door():
 M2={'lad':lad(),'smoker':smoker(),'bus':bus(),'kid':kid(),'teen':teen(),'clothesbin':clothesbin(),'trolley':trolley(),'gull':gull(),'warden':warden(),
  'pigeon':pigeon(),'dryer':dryer(),'door':door(),'gaz':gaz(),'pidge':pigeon(2,'#9aa6c0')}
 if __name__=='__main__':sheet([(n,c.export()) for n,c in M2.items()],scale=6,cols=7,path='/tmp/mons2.png')
+def wetrat():
+    c=C(24,24);b='#5f7a8a';c.line(18,19,23,20,'#c9a0a0');c.ell(14,16,7,5,b);c.ell(7,15,4,3,b);c.poly([(0,17),(5,13),(6,17)],b);c.ell(9,10,2,2,b)
+    c.shade();c.px(6,14,R);c.px(1,16,'#c9a0a0')
+    for x,y in((10,8),(16,7),(20,10),(13,5)):c.px(x,y,'#9fd3ff');c.px(x,y+1,'#6fb7ff')
+    c.rect(8,21,18,21,'#6fb7ff');c.outline();return c
+def carp():
+    c=C(24,24);o='#e8862a';c.poly([(17,13),(23,8),(23,19)],o);c.ell(11,13,8,5,o);c.poly([(9,8),(13,5),(14,9)],dark(o));c.shade()
+    for x in(9,12,15):c.px(x,12,light(o,.4));c.px(x-1,14,light(o,.4))
+    c.px(5,12,K);c.px(4,11,W);c.line(2,14,4,14,K);c.line(3,16,1,18,'#c9a0a0');c.outline();return c
+def mergran():
+    c=C(24,24);tail='#2f8a7a';c.poly([(11,15),(16,15),(21,21),(17,22),(13,19)],tail);c.poly([(19,20),(23,17),(23,23)],dark(tail,.8))
+    c.rect(8,11,14,16,'#c58cf2');c.ell(11,6,4,4,'#e8b48c');c.ell(11,2,4,2,'#d7ded9');c.ell(15,2,2,2,'#d7ded9');c.rect(7,4,8,9,'#d7ded9')
+    c.rect(6,12,7,15,'#e8b48c');c.rect(15,12,16,14,'#e8b48c');c.shade()
+    c.rect(8,6,10,6,K);c.rect(12,6,14,6,K);c.px(11,6,K);c.px(9,7,'#9fd3ff');c.px(13,7,'#9fd3ff');c.line(10,9,12,9,dark('#e8b48c'));c.rect(15,10,17,10,YLW) if False else None
+    c.rect(16,11,17,13,'#f2c14e');c.px(18,10,'#c9ced6');c.rect(0,22,23,23,'#6fb7ff');c.outline();return c
+YLW='#f2c14e'
+M2.update({'wetrat':wetrat(),'carp':carp(),'mergran':mergran()})
+if __name__=='__main__':sheet([(n,M2[n].export()) for n in('wetrat','carp','mergran')],scale=6,cols=3,path='/tmp/fish.png')
