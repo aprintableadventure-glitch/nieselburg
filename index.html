@@ -568,7 +568,10 @@ function addXp(x){st.xp=Math.round((st.xp+x)*1000)/1000;while(st.xp>=need(st.lvl
 /* ---------- simulation ---------- */
 const dmgTaken=(roll,arm)=>Math.max(0,roll-arm);
 function pick(sp,rare=1){const W=e=>e[1]*(rare>1&&RTY(e[1])[0]==='Rare'?rare:1);let t=0;for(const e of sp)t+=W(e);let r=R()*t;for(const e of sp){if((r-=W(e))<0)return e}return sp[0]}
-const FLEE=90,BOSS_FLEE=6; /* seconds before you slip away; bosses allow FLEE×BOSS_FLEE */
+const FLEE=90,BOSS_MAX=15*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE seconds. Boss fights: no running away; after BOSS_MAX seconds the boss wears you down.
+   After every boss fight you wait BOSS_CD seconds of game time before you can challenge again */
+const mmss=t=>`${fl(t/60)}:${String(fl(t%60)).padStart(2,'0')}`;
+const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
 function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.act.boss?[A.boss,0]:pick(A.sp,M.rare*(1+S.rare));let em=null;
  if(!st.act.boss&&R()<M.elite){const ks=Object.keys(ETRAIT),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkElite(id,ts)}
  const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,bacc:0,sh:S.shield});
@@ -581,6 +584,7 @@ function packSteaks(){const c=capS();if(st.steak>c){st.pantry+=st.steak-c;st.ste
 function goBack(back,msg){packSteaks();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
 function startFight(aid,boss){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
 function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJobs();
+ if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
  if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}
  if(!a||a.k!=='fight')st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);
  if(!a)return;
@@ -592,7 +596,8 @@ function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJob
  if(c.resp>0){c.resp-=dt;if(c.resp>0)return;spawn()}
  const m=foe(c);
  /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
- c.ft=(c.ft||0)+dt;if(c.ft>FLEE*(a.boss?BOSS_FLEE:1)){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.boss)st.act={k:'fight',a:a.a};c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
+ c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`${m.n} wears you down. There was no getting away.`,'bad',true);die(m);return}
+ if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
  if(S.regen>.1)st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt);
  if(m.regen&&c.ehp>0)c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
  if(c.bl>0){const t=Math.min(dt,c.bl);c.bl-=t;c.bacc+=S.bleed*t;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
@@ -644,7 +649,7 @@ function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elit
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');
  if(!was&&done(A.id)){note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
- if(a.boss){st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);st.act={k:'fight',a:A.id}}
+ if(a.boss){st.bossCD=BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);st.act={k:'fight',a:A.id}}
  const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
  checkLog();c.resp=respT(S,A.id);c.ehp=0;dirty=true}
 /* roll a tier (item drop bonus makes Decent and better more likely), then build the stats */
@@ -658,7 +663,7 @@ function mkItem(id,S){const B=ITEMS[id],r=rollTier(S),T=RAR[r],s={};
 function drop(id,S){const it=mkItem(id,S),nm=RAR[it.r].n+' '+it.n;SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(st.bag.length>=BAG){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
 const DEATH_COIN_LOSS=.33;
 /* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
-function die(m){st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
+function die(m){if(bossFight())st.bossCD=BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
 
 /* ---------- time away: a closed or locked tab, or a background tab the browser slows down. The time is simulated in one go
    (up to the offline limit) and summed up; the summary shows once the game is visible again ---------- */
@@ -692,11 +697,11 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.36</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.37</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
- <div class="doing">${doing}${a?' <button data-a="stop">Stop</button>':''}</div>`}
+ <div class="doing">${doing}${a&&!bossFight()?' <button data-a="stop">Stop</button>':''}</div>`}
 
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  return `<div class="stackv"><div class="card stackv"><div class="scene">${spr('house',96)}${spr('dale',56)}${spr('sharon',56)}${heroSpr(44)}</div>
@@ -749,8 +754,8 @@ function areaInfo(S){const A=AR[st.area],a=st.act,here=a&&a.k==='fight'&&a.a===A
  <div class="stackv" style="gap:8px">${rows}</div>${bossBox(S,A)}${masteryBox(A)}</div>`}
 function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['boss_'+A.id],ready=done(A.id),cur=st.act&&st.act.k==='fight'&&st.act.a===A.id&&st.act.boss;
  return `<div class="slot" style="border:2px solid #7a3a3a">${spr(m.s,48)}<div style="flex:1"><b>${esc(m.n)}</b><span class="tag" style="color:var(--hp)">BOSS</span>
- <div class="nums">${m.hp} HP · Armour ${m.arm} · ${fx(m.xp)} XP${beat?' · defeated':''}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(hitCh(m.acc,S.eva))})</div></div>
- ${cur?'<span class="mute">Fighting</span>':ready?`<button class="warn" data-a="boss" data-v="${A.id}">${beat?'Fight again':'Challenge'}</button>`:`<span class="mute small">Defeat ${A.goal} foes here first</span>`}</div>`}
+ <div class="nums">${m.hp} HP · Armour ${m.arm} · ${fx(m.xp)} XP${beat?' · defeated':''}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(hitCh(m.acc,S.eva))})<br>No running away once it starts. After every fight you need ${BOSS_CD/60} minutes before you can challenge again.</div></div>
+ ${cur?'<span class="mute">Fighting</span>':!ready?`<span class="mute small">Defeat ${A.goal} foes here first</span>`:st.bossCD>0?`<span class="mute small" style="text-align:right">Catching your breath<br>Ready in <b id="bosscd">${mmss(st.bossCD)}</b></span>`:`<button class="warn" data-a="boss" data-v="${A.id}">${beat?'Fight again':'Challenge'}</button>`}</div>`}
 function masteryBox(A){const k=st.ak[A.id]||0,M=mast(A.id),N2=M.next,prev=M.lvl?MASTERY[M.lvl-1].k:0;
  return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Area mastery ${M.lvl} / ${MASTERY.length}</h3><span class="nums">Foes appear every ${M.spawn.toFixed(1)}s · elite chance ${pct(M.elite)}${M.elite2?' (up to 2 traits)':''}</span></div>
  ${N2?`<div><div class="nums">Next at ${N2.k} defeated: ${k} / ${N2.k}</div><div class="bar ex"><i style="width:${clamp((k-prev)/(N2.k-prev),0,1)*100}%"></i></div></div>`:'<p class="nums">Fully mastered.</p>'}
@@ -764,7 +769,7 @@ function fightPanel(S){const A=AR[st.act.a],c=st.c,m=foe(c),w=(A.sp.find(x=>x[0]
   <div class="card ctrl"><div class="stackv"><b>${esc(A.n)}</b><div class="nums">${done(A.id)?`Cleared · ${k} defeated`:`${k} / ${A.goal} defeated`} · mastery ${mast(A.id).lvl}${mast(A.id).next?` (next at ${mast(A.id).next.k})`:''}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
   <div class="stackv"><b>Food</b><div class="row">${spr('bread',24)}<span><b id="breadn"></b> toast · heals ${healB(S)}</span><button data-a="eat" data-v="bread">Eat</button></div><div class="row">${spr('steak',24)}<span><b id="steakn"></b> burgers · heal ${healS(S)}</span><button data-a="eat" data-v="steak">Eat</button></div></div>
   <div class="stackv"><label class="mute" for="eatAt">Eat automatically below <b id="eatv">${Math.round(st.eatAt*100)}%</b> HP</label><input type="range" id="eatAt" min="0" max="80" value="${Math.round(st.eatAt*100)}"></div>
-  <div class="stackv"><p class="mute">Knocked out? You wake up at home, lose a third of your coins and stay home until you head out again.</p><button class="warn" data-a="rest">Run home</button></div></div>`}
+  <div class="stackv"><p class="mute">Knocked out? You wake up at home, lose a third of your coins and stay home until you head out again.</p>${st.act.boss?'<button class="warn" disabled>No running from a boss</button>':'<button class="warn" data-a="rest">Run home</button>'}</div></div>`}
 
 function jobsCard(){const left=JOB_DAY-(st.jobsToday||0);
  return `<div class="card stackv"><div class="row"><h3 style="flex:1">Mr Vance’s jobs</h3><span class="mute small">${st.jobsToday||0} / ${JOB_DAY} handed out today · ${st.jobsDone||0} done in total</span></div>
@@ -866,20 +871,21 @@ function render(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=
  if(st.intro)$('#modal').innerHTML=`<div class="modal"><div class="card stackv"><div class="scene">${spr('house',72)}${spr('dale',48)}${spr('sharon',48)}${heroSpr(36)}</div><div class="prose">${INTRO}</div><button class="go" data-a="begin">Pick up the broom handle</button></div></div>`;
  live()}
 const setW=(s,f)=>{const e=$(s);if(e)e.style.width=clamp(f,0,1)*100+'%'},setT=(s,t)=>{const e=$(s);if(e)e.textContent=t};
-function live(){const S=stats(),hp=Math.max(0,st.hp);setT('#coins',money(st.coins));setW('#hhp',hp/S.maxHp);setT('#hhpt',`${Math.ceil(hp)} / ${S.maxHp}`);setW('#hxp',st.xp/need(st.lvl));setT('#hxpt',`${fx(st.xp)} / ${fx(need(st.lvl))} XP`);
+function live(){setT('#bosscd',mmss(st.bossCD||0));const S=stats(),hp=Math.max(0,st.hp);setT('#coins',money(st.coins));setW('#hhp',hp/S.maxHp);setT('#hhpt',`${Math.ceil(hp)} / ${S.maxHp}`);setW('#hxp',st.xp/need(st.lvl));setT('#hxpt',`${fx(st.xp)} / ${fx(need(st.lvl))} XP`);
  const a=st.act;if(a&&a.k==='fight'&&st.c&&st.c.mon){const c=st.c,m=foe(c);setW('#php',hp/S.maxHp);setT('#phpt',`${Math.ceil(hp)} / ${S.maxHp}${c.sh>0?` · shield ${c.sh}`:''}${S.combo&&st.combo?` · combo ${Math.min(COMBO_MAX,st.combo)}`:''}`);setW('#ehp',c.ehp/m.hp);setT('#ehpt',c.resp>0?'Next foe approaches…':`${Math.ceil(c.ehp)} / ${m.hp}${c.bl>0?' · bleeding':''}`);
   setW('#pat',c.resp>0?0:c.pt/S.int);setW('#eat',c.resp>0?0:c.et/m.sp);setT('#pl',c.pl||'');setT('#el',c.el||'');setT('#breadn',st.bread);setT('#steakn',st.steak)}
  if(logShown!==logV){const L=$('#log');if(L){L.innerHTML=LOG.map(x=>`<div class="${x.cls||''}">${esc(x.m)}</div>`).join('')||'<div class="mute">Enter an area to start your first fight.</div>';logShown=logV}}}
 
 /* ---------- actions ---------- */
 function act(a,v){const S=stats();
+ if(bossFight()&&['stop','rest','enter','boss','cook'].includes(a)){note('There is no running from this fight.','bad',true);dirty=true;return}
  switch(a){
  case'begin':st.intro=false;st.tab='adventure';$('#modal').innerHTML='';break;
  case'tab':if(st.tab!==v)scrollTo(0,0);st.tab=v;ui.reset=false;if(v==='diary')st.diarySeen=diaryOpen().length;break;
  case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb={x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb={...VB0};applyVB();return;
  case'area':st.area=v;break;
  case'enter':if(isOpen(v)&&!(st.act&&st.act.k==='fight'&&st.act.a===v)){st.area=v;startFight(v)}break;
- case'boss':if(done(v)&&AR[v].boss){st.area=v;startFight(v,1)}break;
+ case'boss':if(done(v)&&AR[v].boss&&!(st.bossCD>0)){st.area=v;startFight(v,1)}break;
  case'stop':st.act=null;st.c=null;break;
  case'rest':{const back=st.act&&st.act.k==='fight'?st.act.a:null;st.act={k:'rest',back};st.c=null;break}
  case'eat':eat(S,v==='steak'?'steak':'bread');break;
