@@ -69,3 +69,31 @@ def mergran():
 YLW='#f2c14e'
 M2.update({'wetrat':wetrat(),'carp':carp(),'mergran':mergran()})
 if __name__=='__main__':sheet([(n,M2[n].export()) for n in('wetrat','carp','mergran')],scale=6,cols=3,path='/tmp/fish.png')
+G='#c9ced6';OLD='#d7ded9'
+def P(top,trou,shoe,hair=HAIR,ex=(),post=(),bald=False):return person(top,trou,shoe,hair=hair,extra=list(ex),post=list(post),bald=bald)
+def tray(c,col='#c8323b'):c.rect(15,15,21,15,col);c.rect(16,13,17,14,'#f2c14e');c.rect(19,13,20,14,'#8a5a34')
+M3={
+ 'customer':P('#c8323b','#3a3f47','#e9ecef',ex=[lambda c:(c.ell(12,3,5,2,'#f2c14e'),c.rect(14,4,19,4,'#f2c14e'))],post=[lambda c:(c.line(12,5,14,6,K),c.line(17,5,15,6,K))]),
+ 'mascot':P('#f2c14e','#c8323b','#c8323b',bald=True,ex=[lambda c:(c.ell(12,5,7,5,'#d9a24b'),c.rect(5,6,19,7,'#5aa845'),c.rect(5,8,19,9,'#8a4a1f'),c.ell(12,3,6,2,'#e8b048'))],post=[lambda c:(c.px(10,4,W),c.px(14,4,W))]),
+ 'relative':P('#5a4a68','#3a3f47','#3a3f47',hair='#2b2420',ex=[lambda c:(c.rect(16,12,17,18,'#5a4a68'))],post=[lambda c:c.line(13,9,16,9,K)]),
+ 'visitor':P('#3b6fd1','#4a5a7a','#3a3f47',hair='#d9a24b',ex=[lambda c:(c.line(18,10,18,16,'#2f8a4a'),c.ell(18,8,2,2,R),c.px(19,7,'#f2c14e'))]),
+ 'inheritor':P('#2b2f38','#2b2f38','#1b1b22',hair='#9aa3ad',ex=[lambda c:(c.rect(11,11,12,15,W),c.rect(16,15,21,19,'#5b3d22'),c.rect(18,14,19,14,'#5b3d22'))]),
+ 'trayman':P('#9fb8c2','#7d838d','#5b3d22',hair=OLD,ex=[lambda c:tray(c)]),
+ 'dinnerlady':P('#f4efe6','#5a5f6b','#3a3f47',hair='#8a4a1f',ex=[lambda c:(c.ell(11,3,5,2,'#d7ded9'),c.line(18,6,18,16,MT),c.ell(19,5,2,1,MT))]),
+ 'pudding':(lambda c:(c.rect(7,8,15,10,'#f4efe6'),c.ell(11,6,3,2,'#e8b0c8'),c.px(11,3,R),c,)[-1])(trolley()),
+ 'temp':P('#6fb7ff','#6fb7ff','#e9ecef',hair='#5b3d22',post=[lambda c:(c.line(12,8,14,8,dark(SKIN)),c.line(15,8,17,8,dark(SKIN)))]),
+ 'manager':P('#3a3f47','#3a3f47','#1b1b22',bald=True,ex=[lambda c:(c.rect(7,3,16,4,'#5b3d22'),c.rect(16,11,20,17,'#8a6a44'),c.rect(17,12,19,16,W))]),
+ 'matron':P(W,W,W,hair='#2b2420',ex=[lambda c:(c.rect(9,1,15,2,W),c.px(12,1,R),c.rect(11,12,12,13,R))]),
+ 'commando':P('#5a6b3a','#4a5a2a','#2b2420',hair=OLD,ex=[lambda c:(c.ell(12,3,5,2,'#5a6b3a'),c.rect(7,4,17,4,'#3a4a20'),c.line(18,9,18,18,'#8a6a44'))]),
+ 'squadron':(lambda c:c)(C(24,24)),
+ 'whisperer':P('#8a5aa8','#5a5f6b','#3a3f47',hair=OLD,ex=[lambda c:(c.ell(19,10,2,2,'#7d8aa0'),c.px(21,10,'#c9a0a0'),c.ell(5,10,2,2,'#7d8aa0'))]),
+ 'eileen':P('#c58cf2','#5a4a68','#5b3d22',hair=OLD,ex=[lambda c:(c.ell(12,2,3,2,OLD),c.rect(18,8,18,20,'#5b3d22'),c.rect(17,7,19,8,'#5b3d22'))],post=[lambda c:(c.rect(12,6,14,6,K),c.rect(15,6,17,6,K),c.px(13,7,'#9fd3ff'),c.px(16,7,'#9fd3ff'),c.line(8,10,16,13,Y))]),
+}
+def kiosk():
+    c=C(24,24);c.rect(6,1,17,21,'#d7ded9');c.rect(8,3,15,12,'#1b1f27');c.shade(lit=False);c.rect(9,4,14,5,R);c.rect(9,7,12,7,'#f2c14e');c.rect(9,9,14,9,'#7be08a');c.rect(10,15,13,16,K);c.rect(6,22,17,22,MD);c.outline();return c
+def squad():
+    c=C(24,24);c.rect(3,14,19,18,'#c8323b');c.rect(15,9,17,14,MD);c.rect(14,8,19,9,K);c.ell(5,20,2,2,K);c.ell(17,20,2,2,K)
+    c.rect(6,7,12,13,'#5a6b3a');c.ell(9,4,3,3,SKIN);c.ell(9,2,3,1,OLD);c.shade();c.px(8,4,K);c.px(18,15,'#f2c14e');c.outline();return c.flip()
+M3['kiosk']=kiosk();M3['squadron']=squad()
+M2.update(M3)
+if __name__=='__main__':sheet([(n,M3[n].export()) for n in M3],scale=5,cols=8,path='/tmp/m3.png')
