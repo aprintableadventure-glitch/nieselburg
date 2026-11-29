@@ -129,6 +129,7 @@ cap:["........","..kkkk..",".kaaaak.","kaaaaaak","kaaaaaak","kkkkkkkk","...kaaak
 shield:[".kkkkkk.","kaaaaaak","kaayyaak","kayaayak","kaayyaak","kaaaaaak",".kaaaak.","..kkkk.."],
 pants:["kkkkkkkk","kaaaaaak","kaaaaaak","kaakkaak","kaakkaak","kaakkaak","kaakkaak","kkk..kkk"],
 boot:["........","..kkk...","..kak...","..kak...","..kaakk.","..kaaaak",".kkkkkkk","........"],
+amulet:["..kkkk..",".k....k.","k......k","k......k",".k....k.","..kaak..","..kaak..","...kk..."],
 clip:["..kkkk..",".kkyykk.","kwwwwwwk","kwkkkkwk","kwwwwwwk","kwkkkwwk","kwwwwwwk","kkkkkkkk"],
 star:["...kk...","...ky...","kkkyykkk",".kyyyyk.","..kyyk..",".kykkyk.",".kk..kk.","........"]};
 SPR.rooster=SPR.hen.map((r,i)=>i===1?"...rrr......":r.replace(/w/g,'o'));
@@ -171,12 +172,13 @@ const LOOK={
  crown:{px:[[0,0,'....kCkCk.....'],[1,0,'....kCCCCk....'],[2,0,'....khhhhk....']]},eyepatch:{px:[[4,5,'k'],[3,5,'k'],[3,6,'k'],[3,7,'k'],[3,8,'k']]},
  cloak:{px:[[7,2,'B'],[7,11,'B'],[8,2,'B'],[8,11,'B'],[9,2,'B'],[9,11,'B']]},belt:{px:[[8,4,'yyyyyy']],c:{y:'#f2c14e'}},
  pebble:{px:[[6,7,'o']]}};
-const LOOK_LETTER={body:'B',legs:'L',feet:'F',head:'C',main:'W',off:'O'};
-const LOOK_ORDER=['body','legs','feet','trinket1','trinket2','head','main','off'];
+const LOOK_LETTER={body:'B',legs:'L',feet:'F',head:'C',main:'W',off:'O',neck:'Q'};
+const LOOK_ORDER=['body','legs','feet','trinket1','trinket2','head','main','off','neck'];
+const NECK_PX=[[6,6,'QQ']]; /* any necklace without its own look */
 function heroSpr(px,ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id)){ids=ids.map(i=>ITEMS[i]?i:null);const name='me:'+ids.join(','),ov={...HERO_DEF};
  LOOK_ORDER.forEach((k,j)=>{const id=ids[j];if(!id)return;const L=LOOK[id]||{};if(LOOK_LETTER[k])ov[LOOK_LETTER[k]]=ITEMS[id].t;Object.assign(ov,L.c||{})});
  if(!SPR[name]){const g=HERO_BASE.map(r=>r.split(''));
-  for(const id of ids)if(id&&LOOK[id])for(const[r,c,t]of LOOK[id].px||[])for(let i=0;i<t.length;i++)if(t[i]!==' '&&g[r]&&c+i<g[r].length)g[r][c+i]=t[i];
+  ids.forEach((id,j)=>{if(!id)return;const P=LOOK[id]?LOOK[id].px||[]:LOOK_ORDER[j]==='neck'?NECK_PX:[];for(const[r,c,t]of P)for(let i=0;i<t.length;i++)if(t[i]!==' '&&g[r]&&c+i<g[r].length)g[r][c+i]=t[i]});
   SPR[name]=g.map(r=>r.join(''))}
  return spr(name,px,ov)}
 const spr=(name,px,ov)=>`<img class="px" src="${sprUrl(name,ov)}" width="${px}" height="${px}" alt="">`;
@@ -227,9 +229,9 @@ const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 /* ---------- shifts: harder versions of an area, unlocked by foes defeated there. Stronger foes, more XP, coins and loot.
    Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
 const SHIFTS=[{n:'Day shift',k:0},
- {n:'Night shift',k:500,hp:1.6,dmg:1.3,acc:1.1,eva:1.1,arm:1,xp:1.6,coin:1.6,loot:1.3,tier:.25},
- {n:'Double shift',k:1500,hp:2.5,dmg:1.7,acc:1.2,eva:1.2,arm:2,xp:2.5,coin:2.5,loot:1.6,tier:.5},
- {n:'Graveyard shift',k:4000,hp:4,dmg:2.3,acc:1.35,eva:1.35,arm:4,xp:4,coin:4,loot:2,tier:1}];
+ {n:'Night shift',k:500,hp:4,dmg:3,acc:1.15,eva:1.15,arm:2,xp:3,coin:3,loot:1.5,tier:.25},
+ {n:'Double shift',k:1500,hp:7,dmg:4.5,acc:1.3,eva:1.3,arm:4,xp:6,coin:6,loot:2,tier:.5},
+ {n:'Graveyard shift',k:4000,hp:12,dmg:6.5,acc:1.5,eva:1.5,arm:8,xp:10,coin:10,loot:3,tier:1}];
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
@@ -276,15 +278,46 @@ shirt:{n:'Hoodie',sl:'body',st:{def:1},t:'#b8a27a'},vest:{n:'Padded Jacket',sl:'
 track:{n:'Tracksuit Top',sl:'body',st:{eva:4},t:'#5aa845'},windb:{n:'Windbreaker',sl:'body',st:{eva:7,hp:5},t:'#6fb7ff'},
 joggers:{n:'Jogging Bottoms',sl:'legs',st:{eva:3},t:'#8a8f9c'},cargo:{n:'Cargo Trousers',sl:'legs',st:{def:1,hp:5},t:'#6b5434'},
 trainers:{n:'Old Trainers',sl:'feet',st:{eva:2},t:'#e9e3c8'},boots:{n:'Steel-Toe Boots',sl:'feet',st:{def:2,dmg:1},t:'#5b3d22'},
-pebble:{n:'Lucky Bottle Cap',sl:'trinket',st:{acc:2},t:'#9aa3ad'},foot:{n:"Rabbit's Foot",sl:'trinket',st:{eva:3},t:'#e9e3c8'},tooth:{n:'Marten-Tooth Necklace',sl:'trinket',st:{dmg:2,eva:2},t:'#e9e3c8'}};
-const SLOTS=[['head','Head','cap'],['main','Main hand','sword'],['off','Off hand','shield'],['body','Body','armour'],['legs','Legs','pants'],['feet','Boots','boot'],['trinket1','Trinket','ring'],['trinket2','Trinket','ring']];
-/* item sets: wearing several pieces of a set (any condition) adds the bonuses for 2, 3 and 4 pieces on top of each other */
+pebble:{n:'Lucky Bottle Cap',sl:'trinket',st:{acc:2},t:'#9aa3ad'},foot:{n:"Rabbit's Foot",sl:'trinket',st:{eva:3},t:'#e9e3c8'},tooth:{n:'Marten-Tooth Necklace',sl:'neck',st:{dmg:2,eva:2},t:'#e9e3c8'}};
+const SLOTS=[['head','Head','cap'],['main','Main hand','sword'],['off','Off hand','shield'],['body','Body','armour'],['legs','Legs','pants'],['feet','Boots','boot'],['neck','Neck','amulet'],['trinket1','Trinket','ring'],['trinket2','Trinket','ring']];
+/* item sets: one per talent direction and one per pair of neighbouring directions. 8 pieces each (one per slot, one trinket),
+   bonuses for 2, 4, 6 and 8 worn pieces add up. A piece is an existing item id or a new name (its stats come from the set's profile).
+   Every area drops the pieces of three sets (SET_CH per kill, more from rare foes) */
+const SET_SLOTS=['head','main','off','body','legs','feet','neck','trinket'];
+const SLOT_BUDGET={main:6,body:6,head:4,legs:4,off:4,feet:3,neck:3,trinket:3},STAT_PER_PT={dmg:1,acc:1.5,eva:1.5,def:.7,hp:5,coin:.5};
+const SET_CH=.012,SET_RARE=5,SET_AREA_SCALE={hall:.6,garden:.8,cellar:1,bunker:1.25}; /* later areas drop stronger new pieces */
 const SETS=[
- {id:'night',n:'Night Shift',c:'#e8d23a',items:['hide','helmet','boots','torch'],b:{2:{def:2},3:{hp:15},4:{blk:.1}}},
- {id:'sunday',n:'Sunday League',c:'#5fb86c',items:['track','joggers','trainers','cap'],b:{2:{eva:3},3:{spd:.1},4:{rip:.4}}},
- {id:'allot',n:'Allotment',c:'#d9a24b',items:['fork','lid','cargo','shirt'],b:{2:{dmg:2},3:{thorns:2},4:{bleed:1}}},
- {id:'lucky',n:'Lucky Charms',c:'#6fb7ff',items:['pebble','foot','tooth'],b:{2:{loot:.1,coin:1}}}];
+ {id:'bouncer',n:'Bouncer',dir:'Muscle',c:'#f08a4b',area:'hall',prof:{dmg:.8,hp:.2},b:{2:{dmg:2},4:{pierce:2},6:{dmg:3,critdmg:3},8:{twice:.12,dmg:3}},
+  items:['Bouncer’s Beanie','Velvet Rope Post','Guest-List Clipboard','vest','Black Suit Trousers','Doc Boots','tooth','Earpiece']},
+ {id:'darts',n:'Darts Night',dir:'Aim',c:'#f2c14e',area:'bunker',prof:{acc:1},b:{2:{acc:3},4:{crit:.03},6:{acc:4,critdmg:4},8:{open:6,crit:.05}},
+  items:['Darts Visor','Tungsten Darts','Chalk Scoreboard','Team Darts Shirt','Lucky Slacks','Oche Shoes','Pub League Medal','Spare Flights']},
+ {id:'sunday',n:'Sunday League',dir:'Hustle',c:'#5fb86c',area:'hall',prof:{eva:1},b:{2:{eva:3},4:{spd:.1},6:{eva:4,dodgeheal:2},8:{rip:.4,twice:.1}},
+  items:['cap','Corner Flag','Water Bottle','track','joggers','trainers','Whistle on a String','foot']},
+ {id:'carboot',n:'Car Boot Sale',dir:'Scrounging',c:'#c58cf2',area:'garden',prof:{coin:.6,eva:.4},b:{2:{coin:1},4:{loot:.1},6:{coin:2,meatC:.3},8:{loot:.2,rare:.5}},
+  items:['Bucket Hat','Folding Table Leg','Cash Tin','Fleece With Pockets','Zip-Off Trousers','Market Boots','Coin Pouch on a Cord','pebble']},
+ {id:'night',n:'Night Shift',dir:'Thick Skin',c:'#e8d23a',area:'cellar',prof:{def:.7,hp:.3},b:{2:{def:2},4:{hp:15},6:{blk:.08,def:2},8:{thornsArm:.5,blk:.07}},
+  items:['helmet','Monkey Wrench','torch','hide','Reflective Overtrousers','boots','Keycard Lanyard','Thermos Flask']},
+ {id:'allot',n:'Allotment',dir:'Stamina',c:'#d9a24b',area:'garden',prof:{hp:.8,def:.2},b:{2:{hp:10},4:{regen:.4},6:{hp:20,killheal:2},8:{ls:.04,regen:.6}},
+  items:['Straw Hat','fork','lid','shirt','cargo','Wellies','Twine Necklace','Lucky Carrot']},
+ {id:'snooker',n:'Snooker Hall',dir:'Muscle and Aim',c:'#3b9a5a',area:'bunker',prof:{dmg:.5,acc:.5},b:{2:{dmg:1,acc:2},4:{crit:.03},6:{pierce:2,critdmg:3},8:{fin:.25,crit:.04}},
+  items:['Green Eyeshade','Snooker Cue','Cube of Chalk','Waistcoat','Pressed Trousers','Polished Brogues','Bow Tie','The Black Ball']},
+ {id:'paper',n:'Paper Round',dir:'Aim and Hustle',c:'#6fb7ff',area:'hall',prof:{acc:.5,eva:.5},b:{2:{acc:2,eva:2},4:{spd:.1},6:{counter:.08},8:{twice:.12,open:4}},
+  items:['Paperboy Cap','Rolled-Up Newspaper','Bike Bell','Anorak','Cycling Shorts','BMX Shoes','Door Key on a String','Rubber-Band Ball']},
+ {id:'rider',n:'Delivery Rider',dir:'Hustle and Scrounging',c:'#2fb8a8',area:'bunker',prof:{eva:.6,coin:.4},b:{2:{eva:2,coin:1},4:{resp:.2},6:{loot:.1,eva:3},8:{xp:.1,spd:.1}},
+  items:['Rider Helmet','Bike Lock','Thermal Box Lid','Rider Jacket','Rain Trousers','Pedal Shoes','Phone Lanyard','Tip Token']},
+ {id:'skip',n:'Skip Diver',dir:'Scrounging and Thick Skin',c:'#8a7a5a',area:'cellar',prof:{coin:.4,def:.6},b:{2:{def:1,coin:1},4:{thorns:2},6:{meatC:.5,def:2},8:{loot:.15,blk:.08}},
+  items:['Dented Hard Hat','Litter Picker','Skip Lid','Rubber Apron','Waders','Rigger Boots','Bottle-Opener Chain','Found Wedding Ring']},
+ {id:'lollipop',n:'Lollipop Lady',dir:'Thick Skin and Stamina',c:'#f4efe6',area:'garden',prof:{def:.5,hp:.5},b:{2:{def:1,hp:10},4:{regen:.4},6:{shield:8},8:{blk:.1,hp:25}},
+  items:['Peaked Cap','Lollipop Sign','Umbrella','Long White Coat','Thermal Tights','Sensible Shoes','Woolly Scarf','Boiled Sweet']},
+ {id:'removal',n:'Removal Crew',dir:'Stamina and Muscle',c:'#8c5a34',area:'cellar',prof:{hp:.5,dmg:.5},b:{2:{hp:10,dmg:1},4:{killheal:3},6:{adr:1},8:{ls:.04,dmg:3}},
+  items:['Sweatband','Crowbar','Furniture Pad','Work Overalls','Knee-Pad Trousers','Safety Trainers','Tape Measure on a Cord','Sandwich Bag']}];
+/* turn new piece names into items */
+for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SET_SLOTS[i],id=X.id+'_'+sl,st={},bud=SLOT_BUDGET[sl]*SET_AREA_SCALE[X.area];
+ for(const[k,w]of Object.entries(X.prof)){const v=Math.round(bud*w*STAT_PER_PT[k]);if(v>0)st[k]=v}
+ if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
+ ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
+const setPieces=aid=>SETS.filter(X=>X.area===aid).flatMap(X=>X.items);
 const setWorn=S=>{const ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));return S.items.filter(i=>ids.has(i)).length};
 /* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
 Object.assign(ITEMS,{
@@ -300,7 +333,7 @@ Object.assign(ITEMS,{
  eyepatch:{n:'Enforcer’s Eyepatch',sl:'head',uq:'mythic',st:{acc:10,crit:.06,critdmg:4},t:'#1b1b22'},
  fatigues:{n:'Bunker Fatigues',sl:'legs',uq:'legendary',st:{def:5,hp:25,regen:.5},t:'#5a6b3a'},
  pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{dmg:24,pierce:4,stun:.08,ls:.04},t:'#7d858f'}});
-const SLOT_ICON={main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
+const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
 const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:[sl];
 /* item tiers: w = drop weight in %, f = flat bonus per stat (Max HP ×5), x = extra random stats, sp = one special effect.
    Every tier also raises the item's base values by RAR_GROW (20%). V1 only drops up to MAX_TIER (Mint Condition); higher tiers come with V2. */
@@ -497,7 +530,7 @@ function tabDiary(){const open=diaryOpen(),next=DIARY[open.length];
 
 /* ---------- state ---------- */
 const KEY='emberwick-city-v1'; /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
-const fresh=()=>({v:7,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+const fresh=()=>({v:8,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
@@ -505,6 +538,7 @@ function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fan
  if(o.v===4){const map=[1,2,3];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.r=map[it.r]??1;o.v=5} /* 3 old tiers -> 8 new tiers */
  if(o.v===5){const e=o.eq||{};o.eq={main:e.weapon||null,body:e.armour||null,trinket1:e.trinket||null};o.v=6} /* 3 slots -> 8 slots */
  if(o.v===6){o.coins=r2((o.coins||0)*COIN_SCALE);o.tripC=0;o.intAcc=0;o.jobs=[];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.val=r2((it.val||1)*COIN_SCALE);o.v=7} /* coins became small change */
+ if(o.v===7){const e=o.eq||{};for(const k of ['trinket1','trinket2'])if(e[k]&&ITEMS[e[k].id]&&ITEMS[e[k].id].sl==='neck'){if(!e.neck)e.neck=e[k];else (o.bag=o.bag||[]).push(e[k]);e[k]=null}o.v=8} /* new neck slot */
  return o}
 const load=o=>{o=migrate(o);const f=fresh();st=Object.assign(f,o);st.home=Object.assign(fresh().home,o.home);st.eq=Object.assign(fresh().eq,o.eq);st.tree=Object.assign({S:1},o.tree);if(Object.keys(st.tree).some(k=>!N[k])){st.tree={S:1};st.treeMsg=1};if(!AR[st.area])st.area='hall';
  for(const it of [...st.bag,...Object.values(st.eq)])if(it)st.found[it.id+':'+it.r]=1};
@@ -531,15 +565,17 @@ const LOG_REW=[
  {at:110,o:[{dmg:2},{ls:.03}]},{at:130,o:[{xp:.1},{loot:.1}]},{at:150,o:[{loot:.1,def:1},{dmg:2,acc:2}]},{at:170,o:[{crit:.03},{counter:.05}]},{at:185,o:[{hp:20},{dmg:3}]}];
 const logPending=()=>LOG_REW.filter(r=>r.at<=(st.logN||0)&&st.logPick[r.at]==null);
 const BOSSES=new Set(AREAS.map(A=>A.boss).filter(Boolean));
-const LOG_ITEMS=SLOTS.flatMap(([k])=>k==='trinket2'?[]:Object.keys(ITEMS).filter(id=>id!=='stick'&&!ITEMS[id].uq&&slotsFor(ITEMS[id].sl)[0]===k));
+const LOG_ITEMS=SLOTS.flatMap(([k])=>k==='trinket2'?[]:Object.keys(ITEMS).filter(id=>id!=='stick'&&!ITEMS[id].uq&&!ITEMS[id].setgen&&slotsFor(ITEMS[id].sl)[0]===k));
+const everFound=id=>RAR.some((T,r)=>st.found[id+':'+r]);
 const LOG_UNQ=AREAS.flatMap(A=>A.uq||[]);
 function logbook(){let foe=0,foeT=0,item=0,itemT=0,sto=0,stoT=0;
  for(const id in MON){const m=MON[id],k=st.kills[m.n]||0;if(BOSSES.has(id)){foeT++;foe+=k>0}else{foeT+=3;foe+=(k>0)+(k>=LOG_KILLS)+!!st.ek[id]}}
  for(const id of LOG_ITEMS)for(let r=0;r<=MAX_TIER;r++){itemT++;item+=!!st.found[id+':'+r]}
  for(const k in BEAT){stoT++;sto+=!!st.flags[k]}
+ let se=0,seT=SETS.length;for(const X of SETS)se+=X.items.every(everFound);
  let un=0,unT=LOG_UNQ.length;for(const id of LOG_UNQ)un+=!!st.found[id+':u'];
  let ar=0,arT=0;for(const A of AREAS){const l=mast(A.id).lvl;arT+=LOG_MAST.length;ar+=LOG_MAST.filter(x=>l>=x).length}
- return{foe,foeT,item,itemT,sto,stoT,ar,arT,un,unT,have:foe+item+sto+ar+un,total:foeT+itemT+stoT+arT+unT}}
+ return{foe,foeT,item,itemT,sto,stoT,ar,arT,un,unT,se,seT,have:foe+item+sto+ar+un+se,total:foeT+itemT+stoT+arT+unT+seT}}
 function checkLog(){const n=logbook().have,old=st.logN;if(n===old)return;st.logN=n;SC=null;dirty=true;if(old==null)return;
  for(const r of LOG_REW)if(r.at>old&&r.at<=n)note(`Logbook: ${r.at} stamps! Pick your reward in the logbook.`,'good',true)}
 /* ---------- Mr Vance's jobs: three small contracts at a time; collect the pay when one is done ---------- */
@@ -721,7 +757,8 @@ function eat(S,k='bread'){if(st[k]<1)return;st[k]--;st.hp=Math.min(S.maxHp,st.hp
 function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1),tier:M.tier+(D.tier||0)},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp;st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mr Vance');
  for(const[id,ch]of m.d)if(R()<ch*L.loot*E.drop)got.push(drop(id,L));
- const w=(A.sp.find(e=>e[0]===m.id)||[])[1];if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH)got.push(dropU(A.uq[i]));
+ const w=(A.sp.find(e=>e[0]===m.id)||[])[1],SP=setPieces(A.id);if(SP.length&&R()<SET_CH*L.loot*E.drop*(w!=null&&RTY(w)[0]==='Rare'?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L));
+if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH)got.push(dropU(A.uq[i]));
  if(m.meat&&R()<m.meat*(1+S.meatC)){st.meat++;got.push('raw meat');jobProg('meat')}
  jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
@@ -777,7 +814,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.43</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.44</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -922,6 +959,7 @@ function tabLog(){const L=logbook(),n=st.logN||0;
    :got?`<span style="text-align:right"><b>${opt(p)}</b> <s class="mute small">${opt(1-p)}</s></span>`:`<span class="mute" style="text-align:right">${opt(0)} <i>or</i> ${opt(1)}</span>`}</div>`}).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Pests</h3><span class="nums">${L.foe} / ${L.foeT}</span></div>${foes}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Areas</h3><span class="nums">${L.ar} / ${L.arT}</span></div>${AREAS.map(A=>{const l=mast(A.id).lvl;return `<div class="stat"><span>${isOpen(A.id)?esc(A.n):'???'} <span class="mute small">mastery ${l} / ${MASTERY.length}</span></span><span>${LOG_MAST.map(x=>pill(l>=x,x)).join('')}</span></div>`}).join('')}</div>
+ <div class="card stackv"><div class="row"><h3 style="flex:1">Sets</h3><span class="nums">${L.se} / ${L.seT}</span></div><p class="mute small">A stamp for every set once you have found all eight pieces, in any condition.</p>${SETS.map(X=>{const f=X.items.filter(everFound).length;return `<div class="stat"><span>${f?`<span style="color:${X.c}">${esc(X.n)}</span> <span class="mute small">${esc(X.dir)}</span>`:'<span class="mute">???</span>'}</span><span>${pill(f===8,f+' / 8 pieces')}</span></div>`}).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Legends</h3><span class="nums">${L.un} / ${L.unT}</span></div><p class="mute small">One-of-a-kind items. Only an area’s rare foe drops them, and only on its harder shifts.</p>${AREAS.map(A=>`<div class="stat"><span>${isOpen(A.id)?esc(A.n):'???'}</span><span>${A.uq.map(id=>{const I=ITEMS[id],U=UNQ[I.uq];return st.found[id+':u']?`<span class="pill on" style="background:${U.c};border-color:${U.c}">${esc(I.n)}</span>`:pill(false,U.n+' ???')}).join('')}</span></div>`).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Finds</h3><span class="nums">${L.item} / ${L.itemT}</span></div><p class="mute small">One stamp per item in every condition from ${RAR[0].n} to ${RAR[MAX_TIER].n}, even the junk.</p>${items}</div>
  <div class="card row"><div style="flex:1"><h3>Story moments</h3><p class="mute">${L.sto} / ${L.stoT} written down. Read them in your diary.</p></div><button data-a="tab" data-v="diary">Open diary</button></div></div>`}
@@ -937,7 +975,7 @@ function tabHero(){const S=stats();
  <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
  <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div><h3>Equipment</h3><p class="mute small">What you wear shows on your hero.</p></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr(ic,32,{a:'#2b3f36',k:'#2b3f36',y:'#2b3f36',b:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=BAG?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
  <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Wear several pieces of a set, in any condition, to add up its bonuses.':'Some items belong to a set. Wear one to find out which.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
-  return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${n} / ${X.items.length}${X.id==='lucky'?' (2 trinket slots)':''}</span></div>
+  return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${esc(X.dir)} · ${n} / ${X.items.length}</span></div>
   <div class="nums">${X.items.map(i=>`${ids.has(i)?'✓':'·'} ${esc(ITEMS[i].n)}`).join('<br>')}</div>${Object.entries(X.b).map(([k,e])=>`<div class="small ${n>=+k?'':'mute'}">${n>=+k?'✓':'·'} ${k} pieces: ${effL(e).join(', ')}</div>`).join('')}</div>`}).join('')}</div></div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Bag ${st.bag.length} / ${BAG}</h3><button data-a="sellc" ${st.bag.some(i=>!i.r)?'':'disabled'}>Throw out the junk</button></div>
  ${st.bag.length?`<div class="grid">${st.bag.map(it=>{const worn=slotsFor(ITEMS[it.id].sl).map(k=>st.eq[k]).filter(Boolean);return `<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}<div class="nums">${effL(it.st).join(' · ')}${worn.map(cur=>`<br>Worn: ${esc(cur.n)} (${effL(cur.st).join(', ')})`).join('')}</div></div><div class="stackv" style="gap:6px">${worn.length>1?worn.map((w,j)=>`<button class="go" data-a="equip" data-v="${it.uid}:trinket${j+1}" title="Replace ${esc(w.n)}">Swap ${j+1}</button>`).join(''):`<button class="go" data-a="equip" data-v="${it.uid}">Equip</button>`}<button data-a="sell" data-v="${it.uid}">${money(it.val)} c</button></div></div>`}).join('')}</div>`:'<p class="mute">Empty. Monsters sometimes drop gear.</p>'}</div>
