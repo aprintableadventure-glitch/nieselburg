@@ -282,12 +282,13 @@ joggers:{n:'Jogging Bottoms',sl:'legs',st:{eva:3},t:'#8a8f9c'},cargo:{n:'Cargo T
 trainers:{n:'Old Trainers',sl:'feet',st:{eva:2},t:'#e9e3c8'},boots:{n:'Steel-Toe Boots',sl:'feet',st:{def:2,dmg:1},t:'#5b3d22'},
 pebble:{n:'Lucky Bottle Cap',sl:'trinket',st:{acc:2},t:'#9aa3ad'},foot:{n:"Rabbit's Foot",sl:'trinket',st:{eva:3},t:'#e9e3c8'},tooth:{n:'Marten-Tooth Necklace',sl:'neck',st:{dmg:2,eva:2},t:'#e9e3c8'}};
 const SLOTS=[['head','Head','cap'],['main','Main hand','sword'],['off','Off hand','shield'],['body','Body','armour'],['legs','Legs','pants'],['feet','Boots','boot'],['neck','Neck','amulet'],['trinket1','Trinket','ring'],['trinket2','Trinket','ring']];
-/* item sets: one per talent direction and one per pair of neighbouring directions. 8 pieces each (one per slot, one trinket),
-   bonuses for 2, 4, 6 and 8 worn pieces add up. A piece is an existing item id or a new name (its stats come from the set's profile).
-   Every area drops the pieces of three sets (SET_CH per kill, more from rare foes) */
+/* item sets: one per talent direction and one per pair of neighbouring directions. A set is a tag on a dropped item: any item can drop
+   with any set (SET_TAG_CH, more from rare and elite foes). Wearing 2, 4, 6 and 8 items with the same set adds up its bonuses.
+   Each set also has eight themed items (items below); they carry their own set more often (SET_HOME) and drop as extra loot
+   in the set's area (SET_CH per kill). New themed items get their stats from the set's profile */
 const SET_SLOTS=['head','main','off','body','legs','feet','neck','trinket'];
 const SLOT_BUDGET={main:6,body:6,head:4,legs:4,off:4,feet:3,neck:3,trinket:3},STAT_PER_PT={dmg:1,acc:1.5,eva:1.5,def:.7,hp:5,coin:.5};
-const SET_CH=.012,SET_RARE=5,SET_AREA_SCALE={hall:.6,garden:.8,cellar:1,bunker:1.25}; /* later areas drop stronger new pieces */
+const SET_CH=.02,SET_RARE=5,SET_TAG_CH=.3,SET_TAG_BOOST=1.6,SET_HOME=.5,SET_AREA_SCALE={hall:.6,garden:.8,cellar:1,bunker:1.25}; /* later areas drop stronger new pieces */
 const SETS=[
  {id:'bouncer',n:'Bouncer',dir:'Muscle',c:'#f08a4b',area:'hall',prof:{dmg:.8,hp:.2},b:{2:{dmg:2},4:{pierce:2},6:{dmg:3,critdmg:3},8:{twice:.12,dmg:3}},
   items:['Bouncer’s Beanie','Velvet Rope Post','Guest-List Clipboard','vest','Black Suit Trousers','Doc Boots','Gold-Look Chain','Earpiece']},
@@ -320,7 +321,10 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
 const setPieces=aid=>SETS.filter(X=>X.area===aid).flatMap(X=>X.items);
-const setWorn=S=>{const ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));return S.items.filter(i=>ids.has(i)).length};
+const setWorn=S=>Object.values(st.eq).filter(i=>i&&i.set===S.id).length;
+const SET_BY=Object.fromEntries(SETS.map(X=>[X.id,X]));
+/* roll the set tag of a new item: none, its own themed set, or any set */
+const rollSet=(id,ch)=>{if(R()>=ch)return null;const H=SET_OF[id];return(H&&R()<SET_HOME?H:SETS[fl(R()*SETS.length)]).id};
 /* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
 Object.assign(ITEMS,{
  bumper:{n:'Roomba Bumper',sl:'off',uq:'mythic',st:{def:4,hp:15,blk:.08},t:'#5a5f6b'},
@@ -533,7 +537,7 @@ function tabDiary(){const open=diaryOpen(),next=DIARY[open.length];
 
 /* ---------- state ---------- */
 const KEY='emberwick-city-v1'; /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
-const fresh=()=>({v:8,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+const fresh=()=>({v:9,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
@@ -542,6 +546,7 @@ function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fan
  if(o.v===5){const e=o.eq||{};o.eq={main:e.weapon||null,body:e.armour||null,trinket1:e.trinket||null};o.v=6} /* 3 slots -> 8 slots */
  if(o.v===6){o.coins=r2((o.coins||0)*COIN_SCALE);o.tripC=0;o.intAcc=0;o.jobs=[];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.val=r2((it.val||1)*COIN_SCALE);o.v=7} /* coins became small change */
  if(o.v===7){const e=o.eq||{};for(const k of ['trinket1','trinket2'])if(e[k]&&ITEMS[e[k].id]&&ITEMS[e[k].id].sl==='neck'){if(!e.neck)e.neck=e[k];else (o.bag=o.bag||[]).push(e[k]);e[k]=null}o.v=8} /* new neck slot */
+ if(o.v===8){for(const it of [...(o.bag||[]),...Object.values(o.eq||{})]){const id=it&&(ID_MOVED[it.id]||it.id);if(it&&!it.u&&it.set===undefined&&SET_OF[id])it.set=SET_OF[id].id}o.v=9} /* sets became tags on items */
  return o}
 const ID_MOVED={paper_head:'cap',paper_feet:'trainers'}; /* set pieces from 0.44 that are existing items now */
 const load=o=>{o=migrate(o);for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it&&ID_MOVED[it.id]){it.id=ID_MOVED[it.id];it.n=ITEMS[it.id].n}
@@ -583,7 +588,7 @@ function logbook(){let foe=0,foeT=0,item=0,itemT=0,sto=0,stoT=0;
  for(const id in MON){const m=MON[id],k=st.kills[m.n]||0;if(BOSSES.has(id)){foeT++;foe+=k>0}else{foeT+=3;foe+=(k>0)+(k>=LOG_KILLS)+!!st.ek[id]}}
  for(const id of LOG_ITEMS)for(let r=0;r<=MAX_TIER;r++){itemT++;item+=!!st.found[id+':'+r]}
  for(const k in BEAT){stoT++;sto+=!!st.flags[k]}
- let se=0,seT=SETS.length;for(const X of SETS)se+=X.items.every(everFound);
+ let se=0,seT=SETS.length;for(const X of SETS)se+=((st.setBest||{})[X.id]||0)>=8;
  let un=0,unT=LOG_UNQ.length;for(const id of LOG_UNQ)un+=!!st.found[id+':u'];
  let ar=0,arT=0;for(const A of AREAS){const l=mast(A.id).lvl;arT+=LOG_MAST.length;ar+=LOG_MAST.filter(x=>l>=x).length}
  return{foe,foeT,item,itemT,sto,stoT,ar,arT,un,unT,se,seT,have:foe+item+sto+ar+un+se,total:foeT+itemT+stoT+arT+unT+seT}}
@@ -617,7 +622,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  for(const id in st.tree)if(st.tree[id]&&N[id])add(N[id].e);const T={...t};
  for(const it of Object.values(st.eq))if(it)add(it.st);
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(r.o[st.logPick[r.at]]);
- for(const X of SETS){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}const g=k=>t[k]||0,sh=st.home.sharp;
+ st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round(5+g('acc')+G.acc*up+g('accL')*L),dmax=Math.max(1,Math.round(3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)),precFix=K('wreck')?KS.wreck.prec:null;
  const S={T,maxHp:Math.round(20+g('hp')+G.hp*up+g('hpL')*L),dmax,precFix,acc,eva:K('razor')?0:Math.round(4+g('eva')+G.eva*up+g('evaL')*L),def:Math.round(g('def')+g('defL')*L),int:Math.max(1,2.6-g('spd'))/(K('sugar')?KS.sugar.spd:1),crit:Math.min(1,(g('crit')+acc*CB.critPer)*(K('hs')?KS.hs.crit:1)),critMul:CB.critMul*(K('hs')?KS.hs.mul:1)+acc*CB.critMulPer,regen:.1+g('regen'),coin:g('coin'),loot:1+g('loot'),stk:g('stk'),
@@ -769,8 +774,9 @@ function autoEat(S){if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;i
 function eat(S,k='bread'){if(st[k]<1)return;st[k]--;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));if(k==='bread'&&!st.bread){note('Out of toast!','bad',true);dirty=true}}
 function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1),tier:M.tier+(D.tier||0)},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp;st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mr Vance');
- for(const[id,ch]of m.d)if(R()<ch*L.loot*E.drop)got.push(drop(id,L));
- const w=(A.sp.find(e=>e[0]===m.id)||[])[1],SP=setPieces(A.id);if(SP.length&&R()<SET_CH*L.loot*E.drop*(w!=null&&RTY(w)[0]==='Rare'?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L));
+ const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
+ for(const[id,ch]of m.d)if(R()<ch*L.loot*E.drop)got.push(drop(id,L,sb));
+ if(SP.length&&R()<SET_CH*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L,sb));
 if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH)got.push(dropU(A.uq[i]));
  if(m.meat&&R()<m.meat*(1+S.meatC)){st.meat++;got.push('raw meat');jobProg('meat')}
  jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
@@ -790,7 +796,7 @@ function mkItem(id,S){const B=ITEMS[id],r=rollTier(S),T=RAR[r],s={};
  return{uid:st.nid++,id,r,st:s,n:B.n,val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
 function dropU(id){const B=ITEMS[id],U=UNQ[B.uq],it={uid:st.nid++,id,r:MAX_TIER,u:B.uq,st:{...B.st},n:B.n,val:U.val},nm=`${U.n} ${B.n}`;SC=null;st.found[id+':u']=1;jobProg('find',id);
  note(`${nm}! One of a kind.`,'story',true);if(st.bag.length>=BAG){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
-function drop(id,S){const it=mkItem(id,S),nm=RAR[it.r].n+' '+it.n;SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(st.bag.length>=BAG){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
+function drop(id,S,boost=1){const it=mkItem(id,S);it.set=rollSet(id,SET_TAG_CH*boost);const SX=it.set&&SET_BY[it.set],nm=RAR[it.r].n+' '+it.n+(SX?` (${SX.n} set)`:'');SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(st.bag.length>=BAG){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
 const DEATH_COIN_LOSS=.33;
 /* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
 function die(m){if(bossFight())st.bossCD=BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
@@ -815,7 +821,7 @@ const NAV=[['home','Home','house'],['adventure','Adventure','sword'],['talents',
 const itemIcon=(it,px=32)=>spr(SLOT_ICON[ITEMS[it.id].sl],px,{a:ITEMS[it.id].t});
 /* where an item goes: its slot, or for trinkets the empty one, else the one holding the less valuable trinket */
 const targetSlot=it=>{const sl=slotsFor(ITEMS[it.id].sl);return sl.find(k=>!st.eq[k])||sl.reduce((a,b)=>st.eq[b].val<st.eq[a].val?b:a)};
-const iname=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b><span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${SET_OF[it.id]&&setWorn(SET_OF[it.id])?`<span class="tag" style="color:${SET_OF[it.id].c}">${esc(SET_OF[it.id].n)} ${setWorn(SET_OF[it.id])}/${SET_OF[it.id].items.length}</span>`:''}`;
+const iname=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b><span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}`;
 /* shortest chain of unlearned talents from what you already have to id (including id) */
 function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
  for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}
@@ -828,7 +834,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],foeArm(S,m)),dmgTaken(m.dm[1],foeArm
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.47</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.48</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -963,7 +969,7 @@ function tabLog(){const L=logbook(),n=st.logN||0;
  const foes=AREAS.map(A=>{const ids=[...A.sp.map(([id])=>id),...(A.boss?[A.boss]:[])];
   return `<div class="stackv" style="gap:6px"><b class="mute small">${isOpen(A.id)?esc(A.n):'???'}</b>${ids.map(id=>{const m=MON[id],k=st.kills[m.n]||0,boss=BOSSES.has(id);
    return `<div class="slot">${spr(m.s,36,k?null:SIL)}<div style="flex:1"><b>${k?esc(m.n):'???'}</b>${boss?'<span class="tag" style="color:var(--hp)">BOSS</span>':''}<div>${pill(k>0,'Defeated')}${boss?'':pill(k>=LOG_KILLS,`${Math.min(k,LOG_KILLS)} / ${LOG_KILLS} defeated`)+pill(st.ek[id],'Elite defeated')}</div>${k?`<div class="nums" style="margin-top:4px">${dropsLine(id)}</div>`:''}</div></div>`}).join('')}
-  ${isOpen(A.id)?`<div class="nums">Set pieces from any foe here: ${SETS.filter(X=>X.area===A.id).map(X=>X.items.some(everFound)?`<span style="color:${X.c}">${esc(X.n)}</span>`:'???').join(' · ')}</div>`:''}</div>`}).join('');
+  ${isOpen(A.id)?`<div class="nums">Odds and ends from any foe here: ${setPieces(A.id).filter(i=>ITEMS[i].setgen&&everFound(i)).length} / ${setPieces(A.id).filter(i=>ITEMS[i].setgen).length} found · themed after ${SETS.filter(X=>X.area===A.id).map(X=>`<span style="color:${X.c}">${esc(X.n)}</span>`).join(', ')}</div>`:''}</div>`}).join('');
  const items=LOG_ITEMS.map(id=>{const I=ITEMS[id],any=RAR.some((T,r)=>st.found[id+':'+r]);
   return `<div class="stat"><span>${any?itemIcon({id},20)+' '+esc(I.n):'<span class="mute">???</span>'}</span><span>${RAR.slice(0,MAX_TIER+1).map((T,r)=>`<i class="tsq" title="${T.n}" style="border-color:${T.c};background:${st.found[id+':'+r]?T.c:'transparent'}"></i>`).join('')}</span></div>`}).join('');
  return `<div class="stackv"><div class="row">${spr('clip',32)}<h2>Caretaker’s Logbook</h2><span class="pix" style="color:var(--gold)">${L.have} / ${L.total} stamps</span></div>
@@ -974,7 +980,7 @@ function tabLog(){const L=logbook(),n=st.logN||0;
    :got?`<span style="text-align:right"><b>${opt(p)}</b> <s class="mute small">${opt(1-p)}</s></span>`:`<span class="mute" style="text-align:right">${opt(0)} <i>or</i> ${opt(1)}</span>`}</div>`}).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Pest diary</h3><span class="nums">${L.foe} / ${L.foeT}</span></div><p class="mute small">Every item turns up in one area only. The more often you defeat a foe, the more of its drops you note down: the first after ${DIARY_AT[0]} defeats, the last after ${DIARY_AT[DIARY_AT.length-1]}, exact chances from ${DIARY_PCT} on.</p>${foes}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Areas</h3><span class="nums">${L.ar} / ${L.arT}</span></div>${AREAS.map(A=>{const l=mast(A.id).lvl;return `<div class="stat"><span>${isOpen(A.id)?esc(A.n):'???'} <span class="mute small">mastery ${l} / ${MASTERY.length}</span></span><span>${LOG_MAST.map(x=>pill(l>=x,x)).join('')}</span></div>`}).join('')}</div>
- <div class="card stackv"><div class="row"><h3 style="flex:1">Sets</h3><span class="nums">${L.se} / ${L.seT}</span></div><p class="mute small">A stamp for every set once you have found all eight pieces, in any condition.</p>${SETS.map(X=>{const f=X.items.filter(everFound).length;return `<div class="stat"><span>${f?`<span style="color:${X.c}">${esc(X.n)}</span> <span class="mute small">${esc(X.dir)}</span>`:'<span class="mute">???</span>'}</span><span>${pill(f===8,f+' / 8 pieces')}</span></div>`}).join('')}</div>
+ <div class="card stackv"><div class="row"><h3 style="flex:1">Sets</h3><span class="nums">${L.se} / ${L.seT}</span></div><p class="mute small">A stamp for every set once you have worn eight of its items at the same time.</p>${SETS.map(X=>{const b=(st.setBest||{})[X.id]||0;return `<div class="stat"><span>${b?`<span style="color:${X.c}">${esc(X.n)}</span> <span class="mute small">${esc(X.dir)}</span>`:'<span class="mute">???</span>'}</span><span>${pill(b>=8,'best '+Math.min(b,8)+' / 8 worn')}</span></div>`}).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Legends</h3><span class="nums">${L.un} / ${L.unT}</span></div><p class="mute small">One-of-a-kind items. Only an area’s rare foe drops them, and only on its harder shifts.</p>${AREAS.map(A=>`<div class="stat"><span>${isOpen(A.id)?esc(A.n):'???'}</span><span>${A.uq.map(id=>{const I=ITEMS[id],U=UNQ[I.uq];return st.found[id+':u']?`<span class="pill on" style="background:${U.c};border-color:${U.c}">${esc(I.n)}</span>`:pill(false,U.n+' ???')}).join('')}</span></div>`).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Finds</h3><span class="nums">${L.item} / ${L.itemT}</span></div><p class="mute small">One stamp per item in every condition from ${RAR[0].n} to ${RAR[MAX_TIER].n}, even the junk.</p>${items}</div>
  <div class="card row"><div style="flex:1"><h3>Story moments</h3><p class="mute">${L.sto} / ${L.stoT} written down. Read them in your diary.</p></div><button data-a="tab" data-v="diary">Open diary</button></div></div>`}
@@ -989,10 +995,10 @@ function tabHero(){const S=stats();
  ...[['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Damage from Max HP',S.hpAdd?`+${S.hpAdd} (${pct(S.hpdmg)} of Max HP)`:0],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Extra loaves',S.brd],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
  <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
  <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div><h3>Equipment</h3><p class="mute small">What you wear shows on your hero.</p></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr(ic,32,{a:'#2b3f36',k:'#2b3f36',y:'#2b3f36',b:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=BAG?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
- <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Wear several pieces of a set, in any condition, to add up its bonuses.':'Some items belong to a set. Wear one to find out which.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
-  return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${esc(X.dir)} · ${n} / ${X.items.length}</span></div>
-  <div class="nums">${X.items.map(i=>`${ids.has(i)?'✓':'·'} ${esc(ITEMS[i].n)}`).join('<br>')}</div>${Object.entries(X.b).map(([k,e])=>`<div class="small ${n>=+k?'':'mute'}">${n>=+k?'✓':'·'} ${k} pieces: ${effL(e).join(', ')}</div>`).join('')}</div>`}).join('')}</div></div>
- <div class="card stackv"><div class="row"><h3 style="flex:1">Bag ${st.bag.length} / ${BAG}</h3><button data-a="sellc" ${st.bag.some(i=>!i.r)?'':'disabled'}>Throw out the junk</button></div>
+ <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Any item can drop with a set. Wear several items of the same set, in any condition and any slot, to add up its bonuses.':'Some items drop with a set. Wear one to find out what it does.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
+  return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${esc(X.dir)} · ${n} / 8</span></div>
+  <div class="nums">${Object.values(st.eq).filter(i=>i&&i.set===X.id).map(i=>'✓ '+esc(i.n)).join('<br>')}</div>${Object.entries(X.b).map(([k,e])=>`<div class="small ${n>=+k?'':'mute'}">${n>=+k?'✓':'·'} ${k} pieces: ${effL(e).join(', ')}</div>`).join('')}</div>`}).join('')}</div></div>
+ <div class="card stackv"><div class="row"><h3 style="flex:1">Bag ${st.bag.length} / ${BAG}</h3><button data-a="sellc" ${st.bag.some(i=>!i.r&&!i.set)?'':'disabled'} title="Sells every Junk item without a set">Throw out the junk</button></div>
  ${st.bag.length?`<div class="grid">${st.bag.map(it=>{const worn=slotsFor(ITEMS[it.id].sl).map(k=>st.eq[k]).filter(Boolean);return `<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}<div class="nums">${effL(it.st).join(' · ')}${worn.map(cur=>`<br>Worn: ${esc(cur.n)} (${effL(cur.st).join(', ')})`).join('')}</div></div><div class="stackv" style="gap:6px">${worn.length>1?worn.map((w,j)=>`<button class="go" data-a="equip" data-v="${it.uid}:trinket${j+1}" title="Replace ${esc(w.n)}">Swap ${j+1}</button>`).join(''):`<button class="go" data-a="equip" data-v="${it.uid}">Equip</button>`}<button data-a="sell" data-v="${it.uid}">${money(it.val)} c</button></div></div>`}).join('')}</div>`:'<p class="mute">Empty. Monsters sometimes drop gear.</p>'}</div>
  ${duelCard()}
  <div class="card stackv"><h3>Save game</h3>${canStore?'<p class="mute">Saved in this browser every 10 seconds. Download a save file now and then as a backup, before a new version of the game, or to move to another device.</p>':'<p class="warnbar">This browser is not saving your progress. Download a save file before you close the game and load it next time.</p>'}
@@ -1035,10 +1041,10 @@ function act(a,v){const S=stats();
  case'eat':eat(S,v==='steak'?'steak':'bread');break;
  case'cook':if(st.meat>0){const back=st.act&&st.act.k==='fight'?st.act.a:(st.act&&st.act.back)||null;st.act={k:'cook',back,t:0};st.c=null}break;
  case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins=r2(st.coins-c);st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
- case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;break}
+ case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<BAG){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
- case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
+ case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r&&!it.set){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
  case'sel':ui.sel=v||null;break;
  case'shift':{const[aid,d]=String(v).split(':');if(AR[aid]&&+d>=0&&+d<=shiftsOpen(aid)){st.adiff=st.adiff||{};st.adiff[aid]=+d;note(`${AR[aid].n}: ${SHIFTS[+d].n}. The next foe already knows.`)}break}
  case'lpick':{const[at,i]=String(v).split(':').map(Number),r=LOG_REW.find(r=>r.at===at);if(r&&r.at<=(st.logN||0)&&st.logPick[at]==null&&(i===0||i===1)){st.logPick[at]=i;SC=null;note(`Logbook reward: ${effL(r.o[i]).join(', ')}`,'good',true)}break}
