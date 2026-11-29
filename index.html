@@ -660,7 +660,7 @@ function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fan
  return o}
 const ID_MOVED={paper_head:'cap',paper_feet:'trainers'}; /* set pieces from 0.44 that are existing items now */
 const load=o=>{o=migrate(o);for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it&&ID_MOVED[it.id]){it.id=ID_MOVED[it.id];it.n=ITEMS[it.id].n}
- o.bag=(o.bag||[]).filter(it=>it&&ITEMS[it.id]);for(const k in o.eq||{})if(o.eq[k]&&!ITEMS[o.eq[k].id])o.eq[k]=null;const f=fresh();st=Object.assign(f,o);st.home=Object.assign(fresh().home,o.home);st.eq=Object.assign(fresh().eq,o.eq);st.morna=Object.assign({spent:0,up:{}},o.morna);st.tree=Object.assign({S:1},o.tree);if(Object.keys(st.tree).some(k=>!N[k])){st.tree={S:1};st.treeMsg=1};if(!AR[st.area]&&st.area!=='morna')st.area='hall';
+ o.bag=(o.bag||[]).filter(it=>it&&ITEMS[it.id]);for(const k in o.eq||{})if(o.eq[k]&&!ITEMS[o.eq[k].id])o.eq[k]=null;const f=fresh();st=Object.assign(f,o);st.home=Object.assign(fresh().home,o.home);st.eq=Object.assign(fresh().eq,o.eq);st.morna=Object.assign({spent:0,up:{}},o.morna);st.tree=Object.assign({S:1},o.tree);if(Object.keys(st.tree).some(k=>!N[k])){st.tree={S:1};st.treeMsg=1};if(!AR[st.area]&&st.area!=='morna')st.area='hall';for(const k of ['pkM','pkX']){const F=FOOD[st[k]];if(!F||(F.shop&&!st.flags[F.shop]&&!(st.stock[st[k]]>0)))st[k]=k==='pkM'?'toast':'burger'}
  for(const it of [...st.bag,...Object.values(st.eq)])if(it)st.found[it.id+':'+it.r]=1};
 try{const raw=localStorage.getItem(KEY);if(raw)load(JSON.parse(raw))}catch(e){}
 /* some browsers block storage (file previews in apps, private modes, embedded frames): then we warn and offer a save file instead */
@@ -825,8 +825,9 @@ const bagCap=()=>BAG+mornaUp('bag'); /* extra pocket */
 const healB=S=>{const F=FOOD[st.pkM];return Math.round((F&&F.heal?S.maxHp*F.heal:BREAD)*S.food)},healS=S=>Math.round((S.maxHp*STEAK_PCT+S.brgH)*S.food);
 const respT=(S,aid)=>Math.max(.5,mast(aid).spawn-S.resp);
 /* take steaks from the pantry up to the carry limit; extra carried steaks go back */
-function packMeal(){const c=cap(),id=st.pkM;if(id==='toast')return;if(st.bread>c){putStock(id,st.bread-c);st.bread=c}const n=Math.min(stockOf(id),c-st.bread);if(n>0){putStock(id,-n);st.bread+=n}} /* fill the meal pocket from home (toast comes from Sharon) */
-function packSteaks(){const c=capS(),id=st.pkX;if(st.steak>c){putStock(id,st.steak-c);st.steak=c}const n=Math.min(stockOf(id),c-st.steak);if(n>0){putStock(id,-n);st.steak+=n}} /* fill the extra pocket from home */
+function packMeal(){if(st.pkM!=='toast'&&st.bread<1&&stockOf(st.pkM)<1){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}: your meal pocket is back to toast.`);st.pkM='toast';st.bread=cap()}const c=cap(),id=st.pkM;if(id==='toast')return;if(st.bread>c){putStock(id,st.bread-c);st.bread=c}const n=Math.min(stockOf(id),c-st.bread);if(n>0){putStock(id,-n);st.bread+=n}} /* fill the meal pocket from home (toast comes from Sharon) */
+function packSteaks(){if(st.pkX!=='burger'&&st.steak<1&&stockOf(st.pkX)<1){note(`Out of ${FOOD[st.pkX].n.toLowerCase()}s: your extra pocket is back to burgers.`);st.pkX='burger'} /* nothing left of the chosen item: fall back to burgers */
+ const c=capS(),id=st.pkX;if(st.steak>c){putStock(id,st.steak-c);st.steak=c}const n=Math.min(stockOf(id),c-st.steak);if(n>0){putStock(id,-n);st.steak+=n}} /* fill the extra pocket from home */
 function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
 function startFight(aid,boss){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
 function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJobs();
@@ -956,7 +957,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],foeArm(S,m)),dmgTaken(m.dm[1],foeArm
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.54</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.55</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
