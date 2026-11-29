@@ -68,6 +68,9 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .treewrap{position:relative;height:min(72vh,780px);overflow:hidden;touch-action:none;cursor:grab;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17241c 0,#090e0c 80%);border:2px solid var(--line)}
 .treewrap:active{cursor:grabbing}
 .tree{width:100%;height:100%;display:block;user-select:none}
+.tinfo{position:absolute;left:10px;top:10px;width:min(380px,calc(100% - 76px));background:rgba(26,30,35,.96);border:2px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:default}
+.tinfo .xbtn{min-height:32px;width:32px;padding:0;font-size:14px}
+.ttip{position:absolute;pointer-events:none;background:rgba(11,17,14,.96);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.4;max-width:270px;z-index:3}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.zoom button{width:44px;padding:0;font-size:20px;background:rgba(22,33,28,.92)}
 .tree .node{cursor:pointer}
 @keyframes glow{50%{opacity:.15}}.pulse{animation:glow 1.6s ease-in-out infinite}
@@ -79,7 +82,7 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .scene{display:flex;gap:14px;align-items:flex-end;padding:16px;border-radius:8px;background:linear-gradient(#2b2440 0,#463a55 62%,#2c3138 62%,#24282e 100%)}
 .prose p+p{margin-top:10px}.prose{font-size:17px}
 .diary{border-left:4px solid var(--gold)}.diary summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;min-height:32px}.diary summary::-webkit-details-marker{display:none}.diary .prose{margin-top:12px;line-height:1.65;max-width:68ch}
-@media(max-width:520px){.fight{grid-template-columns:1fr 1fr}.vs{display:none}.mini{width:80px}.brand small{display:none}}
+@media(max-width:520px){.treewrap{height:calc(100svh - 250px);min-height:360px}.fight{grid-template-columns:1fr 1fr}.vs{display:none}.mini{width:80px}.brand small{display:none}}
 </style>
 </head>
 <body>
@@ -98,6 +101,8 @@ const R=Math.random,fl=Math.floor,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'k':String(fl(n));
 const fx=v=>v<100?(Math.round(v*10)/10).toFixed(1):fmt(v);
 const pct=n=>Math.round(n*100)+'%';
+/* money: Mr Vance pays in small change. Coin values in the data (foe coins, +coin bonuses, item worth, job pay) are multiplied by COIN_SCALE; amounts keep two decimals */
+const COIN_SCALE=.05,r2=v=>Math.round(v*100)/100,money=n=>n>=1e4?fmt(n):n.toFixed(2);
 
 /* ---------- pixel sprites ---------- */
 const PAL={k:'#1b1b22',w:'#f4efe6',s:'#e8b48c',h:'#6b3f22',r:'#c8323b',g:'#5aa845',y:'#f2c14e',b:'#3b6fd1',a:'#8a8f9c',A:'#5a5f6b',n:'#8c5a34',e:'#e9e3c8',t:'#5b3d22',o:'#d9a24b'};
@@ -192,17 +197,19 @@ const MON={
  cat:{n:'Bunker Cat',tp:'swift',lv:17,s:'cat',hp:85,dm:[3,11],arm:1,acc:19,eva:18,sp:2.4,xp:7,c:[6,12],d:[['hatchet',.03],['tooth',.04],['boots',.03],['windb',.03]]},
  tomcat:{n:'Tomcat in a Bad Mood',lv:20,s:'tomcat',hp:110,dm:[4,14],arm:1,acc:22,eva:18,sp:2.2,xp:10,c:[8,15],d:[['tooth',.04],['cargo',.04],['hide',.03],['lid',.03]]},
  enforcer:{n:'One-Eyed Enforcer',tp:'brute',lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['tooth',.5],['boots',.5],['helmet',.4],['blade',.35]]},
- bigred:{n:'Big Red',s:'bigred',lv:1,hp:2900,dm:[8,28],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['tooth',.5]]}};
+ bigred:{n:'Big Red',s:'bigred',boss:1,lv:1,hp:2900,dm:[8,28],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['tooth',.5]]}};
 /* foes grow with their level like the hero does: lv sets HP, damage, Accuracy and Evasion on top of the base values above */
-const MSCALE={hp:.03,dmg:.025,acc:.5,eva:.5};
+const MSCALE={hp:.03,dmg:.025,acc:.5,eva:.5},MON_DMG=1.25; /* MON_DMG: extra damage for all normal foes */
 /* fighting styles: swift foes attack more often with lighter hits (Armour shines), brutes attack rarely but hard (HP and Evasion matter more) */
 const MTYPE={swift:{sp:.6,dmg:.6,n:'Swift',d:'quick, light hits',c:'#9fd3ff'},brute:{sp:1.6,dmg:1.6,n:'Brute',d:'slow, heavy hits',c:'#f08a4b'}}; /* bosses use lv:1 and carry their final values directly */
-for(const k in MON){const m=MON[k],l=m.lv||1,T=MTYPE[m.tp];m.id=k;if(T){m.sp=Math.round(m.sp*T.sp*10)/10;m.dm=m.dm.map(d=>Math.max(1,Math.round(d*T.dmg)))}m.hp=Math.round(m.hp*(1+MSCALE.hp*l));m.dm=m.dm.map(d=>Math.round(d*(1+MSCALE.dmg*l)));m.acc+=Math.round(MSCALE.acc*(l-1));m.eva+=Math.round(MSCALE.eva*(l-1))}
+for(const k in MON){const m=MON[k],l=m.lv||1,T=MTYPE[m.tp];m.id=k;if(T){m.sp=Math.round(m.sp*T.sp*10)/10;m.dm=m.dm.map(d=>Math.max(1,Math.round(d*T.dmg)))}if(!m.boss)m.dm=m.dm.map(d=>Math.round(d*MON_DMG));m.hp=Math.round(m.hp*(1+MSCALE.hp*l));m.dm=m.dm.map(d=>Math.round(d*(1+MSCALE.dmg*l)));m.acc+=Math.round(MSCALE.acc*(l-1));m.eva+=Math.round(MSCALE.eva*(l-1))}
 /* ---------- combat rules (absolute, per point) ----------
    hit chance = 35% + 60% × Accuracy / (Accuracy + Evasion), at most 95%: equal values give 65%; each extra point helps a little less.
-   Your Accuracy also sets damage precision (min damage as a share of max: 30% + 1% per point, up to 100%),
+   Your Accuracy against the foe's Evasion also sets damage precision (see precVs),
    adds 0.2% critical hit chance and +0.01× critical damage per point. Critical hits start at ×1.5. */
-const CB={hitBase:.35,hitRatio:.6,hitMax:.95,prec:.3,precPer:.01,critPer:.002,critMul:1.5,critMulPer:.01};
+const CB={hitBase:.35,hitRatio:.6,hitMax:.95,prec:.3,critPer:.002,critMul:1.5,critMulPer:.01};
+/* damage precision (min damage as a share of max) = 30% + 70% × Accuracy ÷ (Accuracy + foe Evasion): slippery foes widen your damage range again */
+const precVs=(acc,eva)=>Math.min(1,CB.prec+(1-CB.prec)*acc/Math.max(1,acc+eva));
 const hitCh=(a,e)=>Math.min(CB.hitMax,CB.hitBase+CB.hitRatio*a/Math.max(1,a+e));
 
 /* ---------- areas on the map: spawn weights in %, goal = foes to defeat before the next area opens ---------- */
@@ -218,12 +225,12 @@ const SPAWN0=2.5;
 const MASTERY=[
  {k:50,e:{spawn:2},t:'Foes appear faster: 2.5s → 2.0s'},
  {k:120,e:{loot:.1,elite:.04},t:'+10% item drop chance here, elite foes twice as often (4%)'},
- {k:250,e:{coin:1},t:'+1 coin per kill here'},
+ {k:250,e:{coin:1},t:'+0.05 coins per kill here'},
  {k:500,e:{spawn:1.5,elite2:1},t:'Foes appear faster: 2.0s → 1.5s, elite foes can have two traits'},
  {k:1000,e:{loot:.1,rare:2,elite:.06},t:'+10% more item drop chance, rare foes twice as often, elite foes 6%'},
  {k:2000,e:{xp:.1},t:'+10% XP here'},
  {k:3500,e:{spawn:1.2,tier:.25},t:'Foes appear faster: 1.5s → 1.2s, better item conditions (+25%)'},
- {k:5000,e:{coin:1,elite:.08},t:'+1 more coin per kill here, elite foes 8%'},
+ {k:5000,e:{coin:1,elite:.08},t:'+0.05 more coins per kill here, elite foes 8%'},
  {k:7500,e:{xp:.1,rare:3},t:'+10% more XP here, rare foes three times as often'},
  {k:10000,e:{loot:.15,elite:.1,tier:.25},t:'Area mastered: +15% item drop chance, elite foes 10%, even better item conditions'}];
 /* ---------- elite foes: a normal foe with one or two traits. Tougher, but ELITE_REW times the rewards. Never bosses ---------- */
@@ -278,7 +285,7 @@ const RAR=[
  {n:"Collector's Item",c:'#e5484d',w:.19,f:5,x:3,sp:[{pierce:1},{killheal:2},{mom:.5},{rip:.5},{fin:.25}]},
  {n:'Urban Legend',c:'#f2c14e',w:.01}];
 const RAR_GROW=.2,MAX_TIER=4;
-const EFF={hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${fl(v)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${Math.round(v*100)}% critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,coin:v=>`+${fl(v)} coin per kill`,loot:v=>`+${Math.round(v*100)}% item drop chance`,
+const EFF={hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${fl(v)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${Math.round(v*100)}% critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,coin:v=>`+${money(v*COIN_SCALE)} coins per kill`,loot:v=>`+${Math.round(v*100)}% item drop chance`,
 pierce:v=>`Your hits ignore ${fl(v)} enemy Armour`,critdmg:v=>`Critical hits deal +${fl(v)} damage`,dodgeheal:v=>`Heal ${fl(v)} HP whenever you dodge`,thorns:v=>`Foes take ${fl(v)} damage when they hit you`,ls:v=>`Heal ${Math.round(v*100)}% of the damage you deal`,counter:v=>`${Math.round(v*100)}% chance to strike back when a foe attacks`,blk:v=>`${Math.round(v*100)}% chance to block a hit (blocked hits deal half damage)`,
 thornsArm:v=>`Foes take ${Math.round(v*100)}% of your Armour as damage when they hit you`,killheal:v=>`Heal ${fl(v)} HP per kill`,stk:v=>`+${fl(v)} burger${v>1?'s':''} carried`,
 hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL:v=>perL(v,'Evasion'),defL:v=>perL(v,'Armour'),
@@ -287,7 +294,7 @@ mom:v=>`Momentum: ${pct(v)} of overkill damage hits the next foe`,open:v=>`Openi
 adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,combo:v=>`Combo: +${v} Damage for every hit in a row (up to ${COMBO_MAX}, a miss resets it)`,stun:v=>`${pct(v)} chance that a hit stuns: the foe’s next attack comes ${pct(STUN_DELAY)} of its attack time later`,
 bleed:v=>`Tetanus: hits make foes bleed ${fl(v)} damage per second for ${BLEED_T}s (ignores Armour)`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
 shield:v=>`Start every fight with a ${fl(v)} HP shield`,xp:v=>`+${pct(v)} XP`,offh:v=>`+${fl(v)} h offline time`,resp:v=>`Foes appear ${v.toFixed(1)}s faster`,rare:v=>`Rare foes appear ${pct(v)} more often`,
-meatC:v=>`+${pct(v)} mystery meat chance`,brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${fl(INT_CAP*v/.01)} coins per hour)`,
+meatC:v=>`+${pct(v)} mystery meat chance`,brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${money(INT_CAP*COIN_SCALE*v/.01)} coins per hour)`,
 wreck:()=>KD(`Your damage ×${KS.wreck.mul}`,`Damage precision is stuck at ${pct(KS.wreck.prec)}`),hs:()=>KD(`Critical hits deal ×${CB.critMul*KS.hs.mul} base damage instead of ×${CB.critMul}`,`Critical chance is halved`),
 sugar:()=>KD(`Attacks ${pct(KS.sugar.spd-1)} faster`,`Every attack costs ${KS.sugar.cost} HP (it never knocks you out)`),wts:()=>KD(`Double coins from Mr Vance`,`Sharon takes ${pct(KS.wts.cut)} of the coins you earned on every rest “for the household”`),
 razor:()=>`<span class="down">Drawback: Evasion no longer counts, foes hit you as if you had 0</span>`,roach:()=>KD(`Once per trip, a knockout blow leaves you at 1 HP instead`,`Food heals only ${pct(KS.roach.food)}`)};
@@ -374,7 +381,7 @@ for(const[key,C]of Object.entries(CC)){const{cl,i}=C,b=BR[i],B=BR[(i+1)%6];
 const ADJ={};for(const[a,b]of E){(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)}
 
 /* ---------- home upgrades ---------- */
-const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+2 toast for every trip',c:[20,60,150]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[25,80,200]}};
+const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+2 toast for every trip',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
 
 /* ---------- story ---------- */
 const INTRO=`<p>The form said “suitable home”. Nobody came to check.</p><p>Dale and Sharon Pruitt took you in the same month the city raised the foster allowance. You got the box room, a mattress and a key on a shoelace. They got a monthly payment and something to tell the neighbours.</p><p>There are no rules in the Pruitt flat. Not because Dale and Sharon believe in freedom, but because rules would mean paying attention. Dale watches property shows on a television bigger than your room. Sharon scratches lottery tickets at the kitchen table and calls it “investing”.</p><p>The rest of the block calls you “the Pruitts’ kid”, which is the polite version. Kids like you, they say, end up in trouble.</p><p>Mr Vance, who owns the block, sees it differently. A real caretaker costs money. You cost nothing. He pays per problem solved, in cash, and he has a lot of problems.</p><p>Sharon hands you a broom handle without looking up. “Mr Vance says there’s mice in the old fight club out back. Don’t tell the social.”</p>`;
@@ -441,19 +448,20 @@ const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]);
 function tabDiary(){const open=diaryOpen(),next=DIARY[open.length];
  const hint=next?(AR[next.id]?`Clear ${esc(AR[next.id].n)} to write the next entry.`:next.id==='bigred'?'Defeat Big Red to write the next entry.':''):'';
  return `<div class="stackv"><div class="row">${spr('book',32)}<h2>Diary</h2><span class="mute">${open.length} of ${DIARY.length} entries</span></div>
- ${open.map((e,i)=>`<details class="card diary" ${i===open.length-1?'open':''}><summary><span class="mute small">Entry ${i+1}</span> <b class="pix">${esc(e.t)}</b></summary><div class="prose">${e.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div></details>`).join('')}
+ ${open.map((e,i)=>`<details class="card diary" data-id="${e.id}" ${(ui.dOpen[e.id]??i===open.length-1)?'open':''}><summary><span class="mute small">Entry ${i+1}</span> <b class="pix">${esc(e.t)}</b></summary><div class="prose">${e.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div></details>`).join('')}
  ${hint?`<div class="card mute">${hint}</div>`:''}
  <div class="card stackv"><h3>Small moments</h3><div class="log">${[...st.story].reverse().map(x=>`<div class="story">${esc(x)}</div>`).join('')||'<div class="mute">Nothing yet.</div>'}</div></div></div>`}
 
 /* ---------- state ---------- */
 const KEY='emberwick-city-v1'; /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
-const fresh=()=>({v:6,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
-area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},logN:null,logPick:{},jobs:[],jobsDone:0,skipT:0});
+const fresh=()=>({v:7,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
 function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fantasy prototype.');
  if(o.v===4){const map=[1,2,3];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.r=map[it.r]??1;o.v=5} /* 3 old tiers -> 8 new tiers */
  if(o.v===5){const e=o.eq||{};o.eq={main:e.weapon||null,body:e.armour||null,trinket1:e.trinket||null};o.v=6} /* 3 slots -> 8 slots */
+ if(o.v===6){o.coins=r2((o.coins||0)*COIN_SCALE);o.tripC=0;o.intAcc=0;o.jobs=[];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.val=r2((it.val||1)*COIN_SCALE);o.v=7} /* coins became small change */
  return o}
 const load=o=>{o=migrate(o);const f=fresh();st=Object.assign(f,o);st.home=Object.assign(fresh().home,o.home);st.eq=Object.assign(fresh().eq,o.eq);st.tree=Object.assign({S:1},o.tree);if(Object.keys(st.tree).some(k=>!N[k])){st.tree={S:1};st.treeMsg=1};if(!AR[st.area])st.area='hall';
  for(const it of [...st.bag,...Object.values(st.eq)])if(it)st.found[it.id+':'+it.r]=1};
@@ -465,7 +473,7 @@ const FRAMED=(()=>{try{return window.top!==window.self}catch(e){return true}})()
 const WEBKIT=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(UA)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(UA));
 const EPHEMERAL=FRAMED&&WEBKIT;
 const save=()=>{st.t=Date.now();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(st));if(localStorage.getItem(KEY)===null)ok=false}catch(e){ok=false}if(ok!==canStore){canStore=ok;dirty=true}};
-const ui={sel:'S',reset:false,exp:'',vb:null,mainKey:null,dragged:false};
+const ui={dOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
 let SC=null,dirty=true,sim=false,logV=0,logShown=-1;const LOG=[];
 const cap=()=>5+2*st.home.basket+stats().brd;
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
@@ -490,7 +498,8 @@ function logbook(){let foe=0,foeT=0,item=0,itemT=0,sto=0,stoT=0;
 function checkLog(){const n=logbook().have,old=st.logN;if(n===old)return;st.logN=n;SC=null;dirty=true;if(old==null)return;
  for(const r of LOG_REW)if(r.at>old&&r.at<=n)note(`Logbook: ${r.at} stamps! Pick your reward in the logbook.`,'good',true)}
 /* ---------- Mr Vance's jobs: three small contracts at a time; collect the pay when one is done ---------- */
-const JOB_SLOTS=3,JOB_SKIP=30*60e3,JOB_XP=.1; /* one skip per 30 minutes; every job also pays 10% of the XP for your current level */
+const JOB_SLOTS=3,JOB_DAY=6,JOB_XP=.1; /* at most JOB_DAY jobs handed out per calendar day (skipping uses one up); every job also pays 10% of the XP for your current level */
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
 const JOB_T={
  kill:{w:5,t:['The {foe} problem is scaring off the viewings.','Tenants keep complaining about the {foe}. Quietly, please.','A buyer asked me about {foe}. I said “what {foe}?”. Make that true.']},
  area:{w:3,t:['I’m showing {area} to an investor on Thursday. Make it presentable.','{area} needs a deep clean. Your kind of deep clean.']},
@@ -501,15 +510,15 @@ const JOB_PAY=['Mr Vance counts the coins twice.','“Don’t spend it all at on
 function newJob(){const open=AREAS.filter(A=>isOpen(A.id)),meatOk=open.some(B=>B.sp.some(([id])=>MON[id].meat));
  for(let tries=0;tries<8;tries++){const A=open[fl(R()*open.length)],ks=Object.keys(JOB_T).filter(k=>k!=='meat'||meatOk),[k]=pick(ks.map(k=>[k,JOB_T[k].w]));
   const j={k,p:0,n:1,c:0,goal:'',txt:''};
-  if(k==='kill'){const pool=A.sp.filter(([,w])=>w>=10),[id,w]=pool[fl(R()*pool.length)],m=MON[id];j.foe=id;j.n=w>=50?10+fl(R()*21):4+fl(R()*5);j.c=Math.round(j.n*(m.c[0]+m.c[1])/2*1.5)+10;j.goal=`Defeat ${m.n} ×${j.n}`}
-  else if(k==='area'){const m=MON[A.sp[0][0]];j.area=A.id;j.n=20+fl(R()*21);j.c=Math.round(j.n*(m.c[0]+m.c[1])/2*1.5)+15;j.goal=`Defeat ${j.n} foes in ${A.n}`}
-  else if(k==='elite'){j.n=2+fl(R()*3);j.c=j.n*20*open.length;j.goal=`Defeat ${j.n} elite foes, anywhere`}
-  else if(k==='meat'){j.n=4+fl(R()*7);j.c=j.n*8;j.goal=`Find ${j.n} mystery meat`}
-  else{const ids=[...new Set(open.flatMap(B=>B.sp.filter(([,w])=>w>=10).flatMap(([id])=>MON[id].d.filter(([,ch])=>ch>=.02).map(([i])=>i))))];j.item=ids[fl(R()*ids.length)];j.c=25+20*open.length;j.goal=`Find a ${ITEMS[j.item].n} (any condition)`}
+  if(k==='kill'){const pool=A.sp.filter(([,w])=>w>=10),[id,w]=pool[fl(R()*pool.length)],m=MON[id];j.foe=id;j.n=w>=50?10+fl(R()*21):4+fl(R()*5);j.c=r2((j.n*(m.c[0]+m.c[1])/2*1.5+10)*COIN_SCALE);j.goal=`Defeat ${m.n} ×${j.n}`}
+  else if(k==='area'){const m=MON[A.sp[0][0]];j.area=A.id;j.n=20+fl(R()*21);j.c=r2((j.n*(m.c[0]+m.c[1])/2*1.5+15)*COIN_SCALE);j.goal=`Defeat ${j.n} foes in ${A.n}`}
+  else if(k==='elite'){j.n=2+fl(R()*3);j.c=r2(j.n*20*open.length*COIN_SCALE);j.goal=`Defeat ${j.n} elite foes, anywhere`}
+  else if(k==='meat'){j.n=4+fl(R()*7);j.c=r2(j.n*8*COIN_SCALE);j.goal=`Find ${j.n} mystery meat`}
+  else{const ids=[...new Set(open.flatMap(B=>B.sp.filter(([,w])=>w>=10).flatMap(([id])=>MON[id].d.filter(([,ch])=>ch>=.02).map(([i])=>i))))];j.item=ids[fl(R()*ids.length)];j.c=r2((25+20*open.length)*COIN_SCALE);j.goal=`Find a ${ITEMS[j.item].n} (any condition)`}
   const T=JOB_T[k].t;j.txt=T[fl(R()*T.length)].replace(/\{foe\}/g,j.foe?MON[j.foe].n:'').replace(/\{area\}/g,j.area?AR[j.area].n:'').replace(/\{item\}/g,j.item?ITEMS[j.item].n:'');
   const key=o=>o.k+(o.foe||o.area||o.item||'');if(!st.jobs.some(o=>key(o)===key(j)))return j}
- return{k:'area',area:'hall',p:0,n:20,c:30,goal:'Defeat 20 foes in Abandoned Fight Club',txt:'The fight club needs a deep clean. Your kind of deep clean.'}}
-function ensureJobs(){while(st.jobs.length<JOB_SLOTS)st.jobs.push(newJob())}
+ return{k:'area',area:'hall',p:0,n:20,c:1.5,goal:'Defeat 20 foes in Abandoned Fight Club',txt:'The fight club needs a deep clean. Your kind of deep clean.'}}
+function ensureJobs(){const d=today();if(st.jobDay!==d){st.jobDay=d;st.jobsToday=0}while(st.jobs.length<JOB_SLOTS&&st.jobsToday<JOB_DAY){st.jobs.push(newJob());st.jobsToday++}}
 function jobProg(k,x){for(const j of st.jobs)if(j.k===k&&j.p<j.n&&(k==='kill'?j.foe===x:k==='area'?j.area===x:k==='find'?j.item===x:true)){j.p++;if(j.p>=j.n)note(`Job done: ${j.goal}. Collect your pay from Mr Vance.`,'good',true)}}
 
 function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+v};
@@ -518,8 +527,8 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(r.o[st.logPick[r.at]]);
  for(const X of SETS){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
- const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round(5+g('acc')+G.acc*up+g('accL')*L),dmax=Math.max(1,Math.round(3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)),prec=K('wreck')?KS.wreck.prec:Math.min(1,CB.prec+acc*CB.precPer);
- const S={T,maxHp:Math.round(20+g('hp')+G.hp*up+g('hpL')*L),dmax,prec,dmin:Math.max(1,Math.round(dmax*prec)),acc,eva:K('razor')?0:Math.round(4+g('eva')+G.eva*up+g('evaL')*L),def:Math.round(g('def')+g('defL')*L),int:Math.max(1,2.6-g('spd'))/(K('sugar')?KS.sugar.spd:1),crit:Math.min(1,(g('crit')+acc*CB.critPer)*(K('hs')?KS.hs.crit:1)),critMul:CB.critMul*(K('hs')?KS.hs.mul:1)+acc*CB.critMulPer,regen:.1+g('regen'),coin:g('coin'),loot:1+g('loot'),stk:g('stk'),
+ const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round(5+g('acc')+G.acc*up+g('accL')*L),dmax=Math.max(1,Math.round(3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)),precFix=K('wreck')?KS.wreck.prec:null;
+ const S={T,maxHp:Math.round(20+g('hp')+G.hp*up+g('hpL')*L),dmax,precFix,acc,eva:K('razor')?0:Math.round(4+g('eva')+G.eva*up+g('evaL')*L),def:Math.round(g('def')+g('defL')*L),int:Math.max(1,2.6-g('spd'))/(K('sugar')?KS.sugar.spd:1),crit:Math.min(1,(g('crit')+acc*CB.critPer)*(K('hs')?KS.hs.crit:1)),critMul:CB.critMul*(K('hs')?KS.hs.mul:1)+acc*CB.critMulPer,regen:.1+g('regen'),coin:g('coin'),loot:1+g('loot'),stk:g('stk'),
   pierce:g('pierce'),critdmg:g('critdmg'),dodgeheal:g('dodgeheal'),thorns:g('thorns'),thornsArm:g('thornsArm'),ls:Math.min(CAP.ls,g('ls')),counter:Math.min(CAP.counter,g('counter')),blk:Math.min(CAP.blk,g('blk')),killheal:g('killheal'),brd:g('brd'),
   mom:g('mom'),open:g('open'),fin:g('fin'),adr:g('adr'),combo:g('combo'),stun:Math.min(CAP2.stun,g('stun')),bleed:g('bleed'),rip:Math.min(CAP2.rip,g('rip')),twice:Math.min(CAP2.twice,g('twice')),shield:g('shield'),
   xp:g('xp'),offh:g('offh'),resp:g('resp'),rare:g('rare'),meatC:g('meatC'),brgH:g('brgH'),intr:g('intr'),
@@ -546,10 +555,10 @@ function packSteaks(){const c=capS();if(st.steak>c){st.pantry+=st.steak-c;st.ste
 function goBack(back,msg){packSteaks();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
 function startFight(aid,boss){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
 function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJobs();
- if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*S.intr/.01)*dt/3600;const n=fl(st.intAcc);if(n){st.intAcc-=n;st.coins+=n}}
+ if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}
  if(!a||a.k!=='fight')st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);
  if(!a)return;
- if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){st.bread=Math.max(st.bread,cap());if(S.cut&&st.tripC>0){const t=Math.min(st.coins,fl(st.tripC*S.cut));st.coins-=t;if(t)note(`Sharon takes ${t} coins “for the household”.`,'bad')}st.tripC=0;
+ if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){st.bread=Math.max(st.bread,cap());if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));st.coins=r2(st.coins-t);if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
   if(st.autocook&&st.meat>0){st.act={k:'cook',back:a.back,t:0};note(`Sharon fries ${st.meat} mystery meat. You decide not to ask.`)}else goBack(a.back,`Fully rested. Sharon left you ${cap()} slices of toast.`);dirty=true}return}
  if(a.k==='cook'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;while(a.t>=COOK_TIME&&st.meat>0){a.t-=COOK_TIME;st.meat--;st.pantry++;dirty=true}
   if(st.meat<=0){goBack(a.back,`Burgers are ready. You carry ${Math.min(capS(),st.steak+st.pantry)}.`);dirty=true}return}
@@ -567,13 +576,14 @@ function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJob
  if(c.ehp<=0){kill(S,m,a);return}
  autoEat(S)}
 const effArm=(S,m)=>Math.max(0,m.arm-S.pierce);
+const dminVs=(S,m)=>Math.max(1,Math.round(S.dmax*(S.precFix??precVs(S.acc,m.eva))));
 /* lifesteal: heal a share of the damage you deal; counter: chance to strike back whenever a foe attacks (hit or miss);
    block: chance to block a hit, blocked hits deal BLOCK_CUT of their damage before Armour */
 const BLOCK_CUT=.5,CAP={blk:.75,counter:.75,ls:.5};
 /* mode: undefined = normal attack, 'Counter' or 'Double' = extra attacks (they never chain into further double taps) */
 function pAtk(S,m,c,mode){const pre=mode?mode+' ':'';
  if(R()<hitCh(S.acc,m.eva)){const cr=c.rip||R()<S.crit;c.rip=0;
-  let base=S.dmin+fl(R()*(S.dmax-S.dmin+1));
+  const dmin=dminVs(S,m);let base=dmin+fl(R()*(S.dmax-dmin+1));
   if(S.open&&!c.fh)base+=S.open;c.fh=1;
   if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,st.combo||0));
   if(S.adr)base+=S.adr*fl((1-st.hp/S.maxHp)*10);
@@ -598,7 +608,7 @@ function eAtk(S,m,c){if(R()<hitCh(m.acc,S.eva)){let raw=m.dm[0]+fl(R()*(m.dm[1]-
 function autoEat(S){if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
 function eat(S,k='bread'){if(st[k]<1)return;st[k]--;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));if(k==='bread'&&!st.bread){note('Out of toast!','bad',true);dirty=true}}
 function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},L={...S,loot:S.loot+M.loot+E.loot,tier:M.tier},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
- const coins=(m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*S.coinMul*E.coin,xp=m.xp*(1+S.xp+M.xp)*E.xp;st.coins+=coins;st.tripC=(st.tripC||0)+coins;const got=[`${fx(xp)} XP`];if(coins)got.push(coins+' coins from Mr Vance');
+ const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin),xp=m.xp*(1+S.xp+M.xp)*E.xp;st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mr Vance');
  for(const[id,ch]of m.d)if(R()<ch*L.loot*E.drop)got.push(drop(id,L));
  if(m.meat&&R()<m.meat*(1+S.meatC)){st.meat++;got.push('raw meat');jobProg('meat')}
  jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
@@ -615,10 +625,11 @@ function mkItem(id,S){const B=ITEMS[id],r=rollTier(S),T=RAR[r],s={};
  for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
  if(T.sp){const e=T.sp[fl(R()*T.sp.length)];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}
  const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom'].includes(k)?v*50:v),0);
- return{uid:st.nid++,id,r,st:s,n:B.n,val:r===0?1:Math.round(worth*3+r*4)}}
-function drop(id,S){const it=mkItem(id,S),nm=RAR[it.r].n+' '+it.n;st.found[id+':'+it.r]=1;jobProg('find',id);if(st.bag.length>=BAG){st.coins+=it.val;return `${nm} (bag full, sold for ${it.val})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
-const DEATH_COIN_LOSS=.1;
-function die(m){st.hp=1;const a=st.act,lost=fl(st.coins*DEATH_COIN_LOSS);st.coins-=lost;st.act={k:'rest',back:a.a};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${lost} coins.`:''}`,'bad',true);if(!st.flags.death)story('death');dirty=true}
+ return{uid:st.nid++,id,r,st:s,n:B.n,val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
+function drop(id,S){const it=mkItem(id,S),nm=RAR[it.r].n+' '+it.n;st.found[id+':'+it.r]=1;jobProg('find',id);if(st.bag.length>=BAG){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
+const DEATH_COIN_LOSS=.33;
+/* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
+function die(m){st.hp=1;const lost=r2(st.coins*DEATH_COIN_LOSS);st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
 
 /* ---------- time away: a closed or locked tab, or a background tab the browser slows down. The time is simulated in one go
    (up to the offline limit) and summed up; the summary shows once the game is visible again ---------- */
@@ -629,7 +640,7 @@ function runAway(sec){if(!away)away={real:0,simd:0,b:snapAway(),capH:8};away.rea
  sim=true;for(let t=0;t<run&&st.act;t+=.25)tick(.25);sim=false;away.simd+=run;SC=null;dirty=true}
 function showAway(){if(!away)return;const a=away,b=a.b,n=snapAway(),L=[];away=null;if(a.real<60)return;
  if(n.k>b.k)L.push(`${n.k-b.k} monsters defeated`);if(n.lvl>b.lvl)L.push(`Level ${b.lvl} → ${n.lvl} (+${n.lvl-b.lvl} talent point${n.lvl-b.lvl>1?'s':''})`);
- if(n.coins>b.coins)L.push(`+${fmt(n.coins-b.coins)} coins`);if(n.bag>b.bag)L.push(`${n.bag-b.bag} new items in your bag`);if(n.food>b.food)L.push(`+${n.food-b.food} meat (raw or cooked)`);
+ if(n.coins!==b.coins)L.push(`${n.coins>b.coins?'+':'−'}${money(Math.abs(n.coins-b.coins))} coins`);if(n.bag>b.bag)L.push(`${n.bag-b.bag} new items in your bag`);if(n.food>b.food)L.push(`+${n.food-b.food} meat (raw or cooked)`);
  if(n.cl>b.cl)L.push(`${n.cl-b.cl} area${n.cl-b.cl>1?'s':''} cleared`);if(n.stamps>b.stamps)L.push(`+${n.stamps-b.stamps} logbook stamps`);if(n.jobs>b.jobs)L.push(`${n.jobs} of Mr Vance’s jobs ready to collect`);
  if(!L.length)return;if(!st.act)L.push('Your hero is back at home now.');
  const h=fl(a.real/3600),mi=fl(a.real%3600/60);
@@ -640,18 +651,22 @@ const NAV=[['home','Home','house'],['adventure','Adventure','sword'],['talents',
 const itemIcon=(it,px=32)=>spr(SLOT_ICON[ITEMS[it.id].sl],px,{a:ITEMS[it.id].t});
 /* where an item goes: its slot, or for trinkets the empty one, else the one holding the less valuable trinket */
 const targetSlot=it=>{const sl=slotsFor(ITEMS[it.id].sl);return sl.find(k=>!st.eq[k])||sl.reduce((a,b)=>st.eq[b].val<st.eq[a].val?b:a)};
-const iname=it=>`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${SET_OF[it.id]?`<span class="tag" style="color:${SET_OF[it.id].c}">${esc(SET_OF[it.id].n)} ${setWorn(SET_OF[it.id])}/${SET_OF[it.id].items.length}</span>`:''}`;
+const iname=it=>`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${SET_OF[it.id]&&setWorn(SET_OF[it.id])?`<span class="tag" style="color:${SET_OF[it.id].c}">${esc(SET_OF[it.id].n)} ${setWorn(SET_OF[it.id])}/${SET_OF[it.id].items.length}</span>`:''}`;
+/* shortest chain of unlearned talents from what you already have to id (including id) */
+function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
+ for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}
+ if(!(id in prev))return[];const p=[];for(let x=id;x&&!st.tree[x];x=prev[x])p.push(x);return p.reverse()}
 const canAlloc=(id,S)=>!st.tree[id]&&S.pts>0&&(ADJ[id]||[]).some(x=>st.tree[x]);
 const range=(a,b)=>a===b?String(a):`${a}–${b}`;
-const youHit=(S,m)=>range(dmgTaken(Math.round(S.dmin*S.dmul),effArm(S,m)),dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)));
+const youHit=(S,m)=>range(dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)),dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)));
 const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.32</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.34</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
- <div class="chip">${spr('coin',18)}<span id="coins">${fmt(st.coins)}</span></div>
+ <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
  <div class="doing">${doing}${a?' <button data-a="stop">Stop</button>':''}</div>`}
 
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
@@ -662,7 +677,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <div class="row"><button data-a="cook" ${st.meat&&!(st.act&&st.act.k==='cook')?'':'disabled'}>${st.act&&st.act.k==='cook'?'Frying…':`Fry burgers · ${COOK_TIME}s each`}</button><label class="row mute"><input type="checkbox" id="autocook" ${st.autocook?'checked':''}> Sharon fries all mystery meat whenever you rest</label></div>
  <div class="row"><button class="go" data-a="rest" ${resting?'disabled':''}>${resting?'Resting…':'Rest at home'}</button><span class="mute">Heals you fully. Sharon refills your lunch bag and packs burgers from the freezer when you're rested.</span></div>
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
- <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${c} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
+ <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
  <div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
  <p class="mute">Behind the back gate lies the market square. Mr Vance has not given you the key yet.</p></div>`}
 
@@ -720,15 +735,16 @@ function fightPanel(S){const A=AR[st.act.a],c=st.c,m=foe(c),w=(A.sp.find(x=>x[0]
   <div class="card ctrl"><div class="stackv"><b>${esc(A.n)}</b><div class="nums">${done(A.id)?`Cleared · ${k} defeated`:`${k} / ${A.goal} defeated`} · mastery ${mast(A.id).lvl}${mast(A.id).next?` (next at ${mast(A.id).next.k})`:''}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
   <div class="stackv"><b>Food</b><div class="row">${spr('bread',24)}<span><b id="breadn"></b> toast · heals ${healB(S)}</span><button data-a="eat" data-v="bread">Eat</button></div><div class="row">${spr('steak',24)}<span><b id="steakn"></b> burgers · heal ${healS(S)}</span><button data-a="eat" data-v="steak">Eat</button></div></div>
   <div class="stackv"><label class="mute" for="eatAt">Eat automatically below <b id="eatv">${Math.round(st.eatAt*100)}%</b> HP</label><input type="range" id="eatAt" min="0" max="80" value="${Math.round(st.eatAt*100)}"></div>
-  <div class="stackv"><p class="mute">Knocked out? You wake up at home and lose 10% of your coins.</p><button class="warn" data-a="rest">Run home</button></div></div>`}
+  <div class="stackv"><p class="mute">Knocked out? You wake up at home, lose a third of your coins and stay home until you head out again.</p><button class="warn" data-a="rest">Run home</button></div></div>`}
 
-function jobsCard(){const now=Date.now(),cd=st.skipT>now;
- return `<div class="card stackv"><div class="row"><h3 style="flex:1">Mr Vance’s jobs</h3><span class="mute small">${st.jobsDone||0} done${cd?` · next skip in ${Math.ceil((st.skipT-now)/60000)} min`:''}</span></div>
- ${st.jobs.map((j,i)=>{const ok=j.p>=j.n;return `<div class="slot"><div style="flex:1" class="stackv"><div class="quote">“${esc(j.txt)}”</div><b>${esc(j.goal)}</b><div class="nums">${Math.min(j.p,j.n)} / ${j.n} · pays ${j.c} coins + XP</div><div class="bar sw thin"><i style="width:${Math.min(1,j.p/j.n)*100}%"></i></div></div>${ok?`<button class="go" data-a="claim" data-v="${i}">Collect</button>`:`<button data-a="skip" data-v="${i}" ${cd?'disabled':''} title="Swap this job for another one (once every 30 minutes)">Skip</button>`}</div>`}).join('')}</div>`}
+function jobsCard(){const left=JOB_DAY-(st.jobsToday||0);
+ return `<div class="card stackv"><div class="row"><h3 style="flex:1">Mr Vance’s jobs</h3><span class="mute small">${st.jobsToday||0} / ${JOB_DAY} handed out today · ${st.jobsDone||0} done in total</span></div>
+ ${st.jobs.map((j,i)=>{const ok=j.p>=j.n;return `<div class="slot"><div style="flex:1" class="stackv"><div class="quote">“${esc(j.txt)}”</div><b>${esc(j.goal)}</b><div class="nums">${Math.min(j.p,j.n)} / ${j.n} · pays ${money(j.c)} coins + XP</div><div class="bar sw thin"><i style="width:${Math.min(1,j.p/j.n)*100}%"></i></div></div>${ok?`<button class="go" data-a="claim" data-v="${i}">Collect</button>`:`<button data-a="skip" data-v="${i}" ${left>0?'':'disabled'} title="${left>0?`Swap this job for another one. This uses up one of today’s ${JOB_DAY} jobs.`:'No new jobs left today'}">Skip</button>`}</div>`}).join('')}
+ ${st.jobs.length<JOB_SLOTS?`<div class="slot"><span class="mute">${left>0?'':'That’s all for today. Mr Vance hands out new jobs tomorrow. “I’m not made of money.”'}</span></div>`:''}</div>`}
 function tabAdventure(){const S=stats(),a=st.act,fighting=a&&a.k==='fight'&&st.c&&st.c.mon;
  return `<div class="stackv">${fighting?fightPanel(S):`<p class="mute">${a&&a.k==='rest'?'Resting at home. ':''}Pick an area on the map and enter it. Foes there appear at random; rarer ones are stronger.</p>`}
- ${jobsCard()}<div class="mapwrap">${mapSvg()}</div>${areaInfo(S)}
- <div class="card stackv"><h3>Battle log</h3><div class="log" id="log"></div></div></div>`}
+ <div class="mapwrap">${mapSvg()}</div>${areaInfo(S)}
+ ${jobsCard()}<div class="card stackv"><h3>Battle log</h3><div class="log" id="log"></div></div></div>`}
 
 function treeSvg(S){const on=id=>!!st.tree[id],v=ui.vb;
  const rings=RINGS.map(w=>`<circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r)}" fill="none" stroke="#16211b" stroke-width="24"/><circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r-19)}" fill="#0d1511" stroke="${w.c}" stroke-opacity=".22" stroke-width="2"/>`).join('');
@@ -736,17 +752,19 @@ function treeSvg(S){const on=id=>!!st.tree[id],v=ui.vb;
   return arc?`<path d="M${A.x} ${A.y}A${Math.round(arc)} ${Math.round(arc)} 0 0 1 ${B.x} ${B.y}" fill="none" ${s2}/>`:`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" ${s2} stroke-linecap="round"/>`}).join('');
  const labels=BR.map((b,i)=>{const p=P(LABR,-90+i*60),q=P(25.6,-90+i*60);return `<text x="${Math.round(p.x)}" y="${Math.round(p.y)}" text-anchor="middle" dominant-baseline="middle" fill="${b.c}" font-size="20" font-family="Pixelify Sans,monospace">${b.n}</text><text x="${Math.round(q.x)}" y="${Math.round(q.y)}" text-anchor="middle" dominant-baseline="middle" fill="${b.c}" fill-opacity=".5" font-size="64" font-family="Pixelify Sans,monospace">${b.n}</text>`}).join('');
  const nodes=Object.values(N).map(n=>{const o=on(n.id),can=canAlloc(n.id,S),r={start:22,key:21,notable:15,small:9}[n.k],big=n.k!=='small';
-  return `<g class="node" data-a="sel" data-v="${n.id}"><circle cx="${n.x}" cy="${n.y}" r="${r+10}" fill="transparent"/>${ui.sel===n.id?`<circle cx="${n.x}" cy="${n.y}" r="${r+7}" fill="none" stroke="#f2c14e" stroke-width="3"/>`:''}${can?`<circle class="pulse" cx="${n.x}" cy="${n.y}" r="${r+4}" fill="none" stroke="${n.c}" stroke-width="2"/>`:''}<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${o?n.c:'#101914'}" stroke="${o||can?n.c:'#3a5247'}" stroke-width="${big?3:2}"/>${big&&n.k!=='start'?`<circle cx="${n.x}" cy="${n.y}" r="${r-6}" fill="none" stroke="${o?'#0e1512':n.c}" stroke-width="2"/>`:''}${n.k==='key'?`<circle cx="${n.x}" cy="${n.y}" r="${r-11}" fill="${o?'#0e1512':n.c}"/>`:''}</g>`}).join('');
+  return `<g class="node" data-a="sel" data-v="${n.id}"><circle cx="${n.x}" cy="${n.y}" r="${r+10}" fill="transparent"/>${ui.path.has(n.id)&&ui.sel!==n.id?`<circle cx="${n.x}" cy="${n.y}" r="${r+6}" fill="none" stroke="#f2c14e" stroke-width="2" stroke-dasharray="4 4"/>`:''}${ui.sel===n.id?`<circle cx="${n.x}" cy="${n.y}" r="${r+7}" fill="none" stroke="#f2c14e" stroke-width="3"/>`:''}${can?`<circle class="pulse" cx="${n.x}" cy="${n.y}" r="${r+4}" fill="none" stroke="${n.c}" stroke-width="2"/>`:''}<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${o?n.c:'#101914'}" stroke="${o||can?n.c:'#3a5247'}" stroke-width="${big?3:2}"/>${big&&n.k!=='start'?`<circle cx="${n.x}" cy="${n.y}" r="${r-6}" fill="none" stroke="${o?'#0e1512':n.c}" stroke-width="2"/>`:''}${n.k==='key'?`<circle cx="${n.x}" cy="${n.y}" r="${r-11}" fill="${o?'#0e1512':n.c}"/>`:''}</g>`}).join('');
  return `<svg class="tree" viewBox="${v.x} ${v.y} ${v.w} ${v.w}" role="img" aria-label="Talent web">${rings}${lines}${labels}${nodes}</svg>`}
 
 const KIND={start:'Starting point',key:'Keystone',notable:'Notable talent',small:'Talent'};
-function tabTalents(){const S=stats(),n=N[ui.sel]||N.S,o=!!st.tree[n.id],can=canAlloc(n.id,S);
- const why=o?(n.id==='S'?'Your starting point.':'Learned.'):S.pts<1?'No talent points. Level up by defeating monsters.':!(ADJ[n.id]||[]).some(x=>st.tree[x])?'Not connected yet. Learn a neighbouring talent first.':'';
- const tot=effL(S.T),cnt=Object.keys(N).length;
- return `<div class="stackv"><div class="row"><h2>Talents</h2><span class="pix" style="color:var(--gold)">${S.pts} point${S.pts===1?'':'s'}</span><span class="mute">${S.spent} of ${cnt} learned. Drag to move, scroll or pinch to zoom.</span></div>
- <div class="treewrap" id="tw">${treeSvg(S)}<div class="zoom"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="zfit" aria-label="Show whole web">◎</button><button data-a="zme" aria-label="Back to the centre">⌂</button></div></div>
- <div class="ctrl"><div class="card stackv"><div><h3 style="color:${n.c}">${esc(n.n)}</h3><span class="mute">${KIND[n.k]}</span></div><div>${effL(n.e).map(x=>`<div>${x}</div>`).join('')}</div>${why?`<p class="mute">${why}</p>`:''}${o?'':`<button class="go" data-a="learn" data-v="${n.id}" ${can?'':'disabled'}>Learn · 1 point</button>`}</div>
- <div class="card stackv"><h3>From talents</h3><div>${tot.map(x=>`<div>${x}</div>`).join('')||'<span class="mute">Nothing yet.</span>'}</div><button data-a="respec" ${S.spent?'':'disabled'}>Reset talents (free in the prototype)</button></div></div></div>`}
+function tabTalents(){const S=stats(),n=N[ui.sel],o=n&&!!st.tree[n.id],path=n&&!o?pathTo(n.id):[];ui.path=new Set(path);
+ const tot=effL(S.T),cnt=Object.keys(N).length,need=path.length;
+ const info=n?`<div class="tinfo"><div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1"><b style="color:${n.c}">${esc(n.n)}</b> <span class="mute small">${KIND[n.k]}</span></div><button class="xbtn" data-a="sel" data-v="" aria-label="Close">✕</button></div>
+  <div class="small">${effL(n.e).map(x=>`<div>${x}</div>`).join('')}</div>
+  ${o?`<span class="mute small">${n.id==='S'?'Your starting point.':'Learned.'}</span>`:need===1?`<button class="go" data-a="learn" data-v="${n.id}" ${S.pts>=1?'':'disabled'}>${S.pts>=1?'Learn · 1 point':'No talent points. Defeat monsters to level up.'}</button>`
+   :need?`<span class="mute small">${need} points away; the path is marked on the web.</span><button class="go" data-a="learnpath" data-v="${n.id}" ${S.pts>=need?'':'disabled'}>${S.pts>=need?`Learn path · ${need} points`:`Needs ${need} points (you have ${S.pts})`}</button>`:''}</div>`:'';
+ return `<div class="stackv"><div class="row"><h2>Talents</h2><span class="pix" style="color:var(--gold)">${S.pts} point${S.pts===1?'':'s'}</span><span class="mute">${S.spent} of ${cnt} learned. Tap a talent to see what it does. Drag to move, scroll or pinch to zoom.</span></div>
+ <div class="treewrap" id="tw">${treeSvg(S)}<div class="zoom"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="zfit" aria-label="Show whole web">◎</button><button data-a="zme" aria-label="Back to the centre">⌂</button></div>${info}<div class="ttip" id="ttip" hidden></div></div>
+ <div class="card stackv"><h3>From talents</h3><div>${tot.map(x=>`<div>${x}</div>`).join('')||'<span class="mute">Nothing yet.</span>'}</div><button data-a="respec" ${S.spent?'':'disabled'}>Reset talents (free in the prototype)</button></div></div>`}
 
 /* ---------- talent web: drag to pan, wheel or pinch to zoom ---------- */
 const VB0=innerWidth<600?{x:-300,y:-300,w:600}:{x:-520,y:-520,w:1040};ui.vb={...VB0};
@@ -755,7 +773,7 @@ function zoomAt(cx,cy,f,base){const s=$('#tw svg');if(!s)return;const R0=s.getBo
  nw=clamp(b.w*f,360,FIT),px=b.x+(cx-ox)*b.w/m,py=b.y+(cy-oy)*b.w/m;ui.vb={x:px-(cx-ox)*nw/m,y:py-(cy-oy)*nw/m,w:nw};applyVB()}
 const zoomMid=f=>{const s=$('#tw svg');if(!s)return;const r=s.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)};
 const PT=new Map();let drag=null;
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tw')||e.target.closest('button'))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tw')||e.target.closest('button')||e.target.closest('.tinfo'))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
  drag={moved:drag?drag.moved:0,sx:e.clientX,sy:e.clientY,vb:{...ui.vb},pinch:null};ui.dragged=false;
  if(PT.size===2){const[a,b]=[...PT.values()];drag.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),vb:{...ui.vb}}}});
 window.addEventListener('pointermove',e=>{if(!drag||!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});const s=$('#tw svg');if(!s)return;
@@ -765,6 +783,10 @@ window.addEventListener('pointermove',e=>{if(!drag||!PT.has(e.pointerId))return;
 const endPtr=e=>{if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(!drag)return;
  if(PT.size===0){ui.dragged=drag.moved>6;drag=null}else{const p=[...PT.values()][0];drag.sx=p.x;drag.sy=p.y;drag.vb={...ui.vb};drag.pinch=null}};
 window.addEventListener('pointerup',endPtr);window.addEventListener('pointercancel',endPtr);
+/* mouse hover: a small tooltip with what a talent does */
+document.addEventListener('pointerover',e=>{const tt=$('#ttip');if(!tt)return;const g=e.pointerType==='mouse'&&!drag&&e.target.closest('#tw .node'),n=g&&N[g.dataset.v];if(!n){tt.hidden=true;return}
+ const p=pathTo(n.id).length;tt.innerHTML=`<b style="color:${n.c}">${esc(n.n)}</b><div>${effL(n.e).join('<br>')}</div><div class="mute">${st.tree[n.id]?'Learned':p<=1?'Click for details and to learn it':p+' points away, click for details'}</div>`;tt.hidden=false});
+document.addEventListener('pointermove',e=>{const tt=$('#ttip'),w=$('#tw');if(!tt||tt.hidden||!w)return;const r=w.getBoundingClientRect();let x=e.clientX-r.left+16,y=e.clientY-r.top+16;if(x+280>r.width)x-=300;if(y+110>r.height)y-=120;tt.style.left=x+'px';tt.style.top=y+'px'});
 document.addEventListener('wheel',e=>{if(!e.target.closest('#tw'))return;e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(clamp(e.deltaY,-100,100)*.002))},{passive:false});
 
 function tabLog(){const L=logbook(),n=st.logN||0;
@@ -786,15 +808,15 @@ function tabLog(){const L=logbook(),n=st.logN||0;
  <div class="card row"><div style="flex:1"><h3>Story moments</h3><p class="mute">${L.sto} / ${L.stoT} written down. Read them in your diary.</p></div><button data-a="tab" data-v="diary">Open diary</button></div></div>`}
 
 function tabHero(){const S=stats();
- return `<div class="stackv"><div class="ctrl"><div class="card stackv"><h3>Stats</h3>${[['Level',st.lvl],['XP',`${fx(st.xp)} / ${fx(need(st.lvl))}`],['Max HP',S.maxHp],['Damage',`${Math.round(S.dmin*S.dmul)}–${Math.round(S.dmax*S.dmul)}`],['Damage precision',pct(S.prec)],['Accuracy',S.acc],['Evasion',S.eva],['Armour',S.def],['Attack time',S.int.toFixed(2)+'s'],['Critical chance',(Math.round(S.crit*1000)/10)+'%'],['Critical damage','×'+S.critMul.toFixed(2)],['Regeneration',S.regen.toFixed(1)+' HP/s'],['Extra coins per kill',S.coin],['Item drop bonus',pct(S.loot-1)],
+ return `<div class="stackv"><div class="ctrl"><div class="card stackv"><h3>Stats</h3>${[['Level',st.lvl],['XP',`${fx(st.xp)} / ${fx(need(st.lvl))}`],['Max HP',S.maxHp],['Max damage',Math.round(S.dmax*S.dmul)],['Damage precision',S.precFix!=null?pct(S.precFix)+' (fixed)':`${pct(precVs(S.acc,S.acc))} vs equal Evasion`],['Accuracy',S.acc],['Evasion',S.eva],['Armour',S.def],['Attack time',S.int.toFixed(2)+'s'],['Critical chance',(Math.round(S.crit*1000)/10)+'%'],['Critical damage','×'+S.critMul.toFixed(2)],['Regeneration',S.regen.toFixed(1)+' HP/s'],['Extra coins per kill',S.coin],['Item drop bonus',pct(S.loot-1)],
  ...[['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Extra loaves',S.brd],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
- <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Each point of Accuracy also raises your damage precision by 1%, your critical chance by 0.2% and your critical damage by ×0.01.</p></div>
+ <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
  <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div><h3>Equipment</h3><p class="mute small">What you wear shows on your hero.</p></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr(ic,32,{a:'#2b3f36',k:'#2b3f36',y:'#2b3f36',b:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=BAG?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
- <div class="card stackv"><h3>Sets</h3><p class="mute small">Wear several pieces of a set, in any condition, to add up its bonuses.</p><div class="grid">${SETS.map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
+ <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Wear several pieces of a set, in any condition, to add up its bonuses.':'Some items belong to a set. Wear one to find out which.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
   return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${n} / ${X.items.length}${X.id==='lucky'?' (2 trinket slots)':''}</span></div>
   <div class="nums">${X.items.map(i=>`${ids.has(i)?'✓':'·'} ${esc(ITEMS[i].n)}`).join('<br>')}</div>${Object.entries(X.b).map(([k,e])=>`<div class="small ${n>=+k?'':'mute'}">${n>=+k?'✓':'·'} ${k} pieces: ${effL(e).join(', ')}</div>`).join('')}</div>`}).join('')}</div></div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Bag ${st.bag.length} / ${BAG}</h3><button data-a="sellc" ${st.bag.some(i=>!i.r)?'':'disabled'}>Throw out the junk</button></div>
- ${st.bag.length?`<div class="grid">${st.bag.map(it=>{const worn=slotsFor(ITEMS[it.id].sl).map(k=>st.eq[k]).filter(Boolean);return `<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}<div class="nums">${effL(it.st).join(' · ')}${worn.map(cur=>`<br>Worn: ${esc(cur.n)} (${effL(cur.st).join(', ')})`).join('')}</div></div><div class="stackv" style="gap:6px">${worn.length>1?worn.map((w,j)=>`<button class="go" data-a="equip" data-v="${it.uid}:trinket${j+1}" title="Replace ${esc(w.n)}">Swap ${j+1}</button>`).join(''):`<button class="go" data-a="equip" data-v="${it.uid}">Equip</button>`}<button data-a="sell" data-v="${it.uid}">${it.val} c</button></div></div>`}).join('')}</div>`:'<p class="mute">Empty. Monsters sometimes drop gear.</p>'}</div>
+ ${st.bag.length?`<div class="grid">${st.bag.map(it=>{const worn=slotsFor(ITEMS[it.id].sl).map(k=>st.eq[k]).filter(Boolean);return `<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}<div class="nums">${effL(it.st).join(' · ')}${worn.map(cur=>`<br>Worn: ${esc(cur.n)} (${effL(cur.st).join(', ')})`).join('')}</div></div><div class="stackv" style="gap:6px">${worn.length>1?worn.map((w,j)=>`<button class="go" data-a="equip" data-v="${it.uid}:trinket${j+1}" title="Replace ${esc(w.n)}">Swap ${j+1}</button>`).join(''):`<button class="go" data-a="equip" data-v="${it.uid}">Equip</button>`}<button data-a="sell" data-v="${it.uid}">${money(it.val)} c</button></div></div>`}).join('')}</div>`:'<p class="mute">Empty. Monsters sometimes drop gear.</p>'}</div>
  <div class="card stackv"><h3>Save game</h3>${canStore?'<p class="mute">Saved in this browser every 10 seconds. Download a save file now and then as a backup, before a new version of the game, or to move to another device.</p>':'<p class="warnbar">This browser is not saving your progress. Download a save file before you close the game and load it next time.</p>'}
  <div class="row"><button class="go" data-a="dlsave">Download save file</button><label class="btnlike">Load save file<input type="file" id="impf" accept=".txt,text/plain" hidden></label></div>
  <div class="row"><button data-a="export">Show save code</button><button data-a="copy">Copy save code</button></div>${ui.exp?`<textarea readonly aria-label="Save code">${esc(ui.exp)}</textarea>`:''}
@@ -802,8 +824,11 @@ function tabHero(){const S=stats();
 
 function render(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=NAV.map(([k,n,i])=>`<button class="${st.tab===k?'on':''}" data-a="tab" data-v="${k}">${spr(i,24)}<span>${n}</span>${(k==='talents'&&S.pts>0)||(k==='log'&&logPending().length>0)||(k==='adventure'&&st.tab!=='adventure'&&st.jobs.some(j=>j.p>=j.n))||(k==='diary'&&st.tab!=='diary'&&diaryOpen().length>st.diarySeen)?'<i class="dot"></i>':''}</button>`).join('');
  /* the talent web is big: only rebuild it when something on it changed */
- const key=st.tab==='talents'?Object.keys(st.tree).join()+'|'+S.pts+'|'+ui.sel:null;
- if(!(key&&key===ui.mainKey&&$('#tw'))){$('#main').innerHTML={home:tabHome,adventure:tabAdventure,talents:tabTalents,hero:tabHero,log:tabLog,diary:tabDiary}[st.tab]();logShown=-1;ui.mainKey=key}
+ /* tabs you read or type in are only rebuilt when their content changes (a rebuild would close diary entries or wipe text you typed) */
+ const key=st.tab==='talents'?Object.keys(st.tree).join()+'|'+S.pts+'|'+ui.sel
+  :st.tab==='diary'?'d|'+diaryOpen().length+'|'+st.story.length
+  :st.tab==='hero'?['h',st.lvl,S.maxHp,S.dmax,S.acc,S.eva,S.def,st.bag.map(i=>i.uid).join(),Object.values(st.eq).map(i=>i&&i.uid).join(),ui.exp.length,ui.reset,canStore].join('|'):null;
+ if(!(key&&key===ui.mainKey&&$('#main').firstElementChild)){$('#main').innerHTML={home:tabHome,adventure:tabAdventure,talents:tabTalents,hero:tabHero,log:tabLog,diary:tabDiary}[st.tab]();logShown=-1;ui.mainKey=key}
  const warn=!canStore?'This browser is not saving your progress.':EPHEMERAL&&!ui.hideEph?'Safari forgets your progress when it closes while the game runs inside this page. Open the game in its own tab to keep it.':'';
  let wb=$('#main > .warnbar');if(wb&&wb.dataset.t!==warn){wb.remove();wb=null}
  if(warn&&!wb&&(st.tab!=='hero'||EPHEMERAL)){const d=document.createElement('div');d.className='warnbar';d.dataset.t=warn;d.style.marginBottom='14px';
@@ -812,7 +837,7 @@ function render(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=
  if(st.intro)$('#modal').innerHTML=`<div class="modal"><div class="card stackv"><div class="scene">${spr('house',72)}${spr('dale',48)}${spr('sharon',48)}${heroSpr(36)}</div><div class="prose">${INTRO}</div><button class="go" data-a="begin">Pick up the broom handle</button></div></div>`;
  live()}
 const setW=(s,f)=>{const e=$(s);if(e)e.style.width=clamp(f,0,1)*100+'%'},setT=(s,t)=>{const e=$(s);if(e)e.textContent=t};
-function live(){const S=stats(),hp=Math.max(0,st.hp);setT('#coins',fmt(st.coins));setW('#hhp',hp/S.maxHp);setT('#hhpt',`${Math.ceil(hp)} / ${S.maxHp}`);setW('#hxp',st.xp/need(st.lvl));setT('#hxpt',`${fx(st.xp)} / ${fx(need(st.lvl))} XP`);
+function live(){const S=stats(),hp=Math.max(0,st.hp);setT('#coins',money(st.coins));setW('#hhp',hp/S.maxHp);setT('#hhpt',`${Math.ceil(hp)} / ${S.maxHp}`);setW('#hxp',st.xp/need(st.lvl));setT('#hxpt',`${fx(st.xp)} / ${fx(need(st.lvl))} XP`);
  const a=st.act;if(a&&a.k==='fight'&&st.c&&st.c.mon){const c=st.c,m=foe(c);setW('#php',hp/S.maxHp);setT('#phpt',`${Math.ceil(hp)} / ${S.maxHp}${c.sh>0?` · shield ${c.sh}`:''}${S.combo&&st.combo?` · combo ${Math.min(COMBO_MAX,st.combo)}`:''}`);setW('#ehp',c.ehp/m.hp);setT('#ehpt',c.resp>0?'Next foe approaches…':`${Math.ceil(c.ehp)} / ${m.hp}${c.bl>0?' · bleeding':''}`);
   setW('#pat',c.resp>0?0:c.pt/S.int);setW('#eat',c.resp>0?0:c.et/m.sp);setT('#pl',c.pl||'');setT('#el',c.el||'');setT('#breadn',st.bread);setT('#steakn',st.steak)}
  if(logShown!==logV){const L=$('#log');if(L){L.innerHTML=LOG.map(x=>`<div class="${x.cls||''}">${esc(x.m)}</div>`).join('')||'<div class="mute">Enter an area to start your first fight.</div>';logShown=logV}}}
@@ -830,16 +855,17 @@ function act(a,v){const S=stats();
  case'rest':{const back=st.act&&st.act.k==='fight'?st.act.a:null;st.act={k:'rest',back};st.c=null;break}
  case'eat':eat(S,v==='steak'?'steak':'bread');break;
  case'cook':if(st.meat>0){const back=st.act&&st.act.k==='fight'?st.act.a:(st.act&&st.act.back)||null;st.act={k:'cook',back,t:0};st.c=null}break;
- case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins-=c;st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
+ case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins=r2(st.coins-c);st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;break}
  case'uneq':if(st.eq[v]&&st.bag.length<BAG){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
- case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0){st.coins+=st.bag[i].val;st.bag.splice(i,1)}break}
- case'sellc':{let g=0;st.bag=st.bag.filter(it=>{if(!it.r){g+=it.val;return false}return true});st.coins+=g;note(`Threw out the junk. Somebody gave you ${g} coin${g===1?'':'s'} for it.`);break}
- case'sel':ui.sel=v;break;
+ case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0){st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
+ case'sellc':{let g=0;st.bag=st.bag.filter(it=>{if(!it.r){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
+ case'sel':ui.sel=v||null;break;
  case'lpick':{const[at,i]=String(v).split(':').map(Number),r=LOG_REW.find(r=>r.at===at);if(r&&r.at<=(st.logN||0)&&st.logPick[at]==null&&(i===0||i===1)){st.logPick[at]=i;SC=null;note(`Logbook reward: ${effL(r.o[i]).join(', ')}`,'good',true)}break}
- case'claim':{const j=st.jobs[+v];if(j&&j.p>=j.n){const x=need(st.lvl)*JOB_XP;st.coins+=j.c;st.jobsDone=(st.jobsDone||0)+1;st.jobs.splice(+v,1,newJob());note(`Job done: +${j.c} coins, +${fx(x)} XP. ${JOB_PAY[fl(R()*JOB_PAY.length)]}`,'good',true);addXp(x)}break}
- case'skip':if(st.jobs[+v]&&Date.now()>=st.skipT){st.jobs.splice(+v,1,newJob());st.skipT=Date.now()+JOB_SKIP}break;
+ case'claim':{const j=st.jobs[+v];if(j&&j.p>=j.n){const x=need(st.lvl)*JOB_XP;st.coins=r2(st.coins+j.c);st.jobsDone=(st.jobsDone||0)+1;st.jobs.splice(+v,1);ensureJobs();note(`Job done: +${money(j.c)} coins, +${fx(x)} XP. ${JOB_PAY[fl(R()*JOB_PAY.length)]}`,'good',true);addXp(x)}break}
+ case'skip':if(st.jobs[+v]&&(st.jobsToday||0)<JOB_DAY){st.jobs.splice(+v,1);ensureJobs()}break;
  case'learn':if(canAlloc(v,S)){st.tree[v]=1;SC=null}break;
+ case'learnpath':{const p=pathTo(v);if(p.length&&p.length<=S.pts){for(const id of p)st.tree[id]=1;SC=null}break}
  case'respec':st.tree={S:1};SC=null;break;
  case'export':ui.exp=enc();break;
  case'copy':ui.exp=enc();try{navigator.clipboard.writeText(ui.exp).then(()=>note('Save code copied.','good',true),()=>{})}catch(e){}break;
@@ -855,6 +881,7 @@ function act(a,v){const S=stats();
 function importCode(t){t=String(t).trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||o.lvl==null)throw 0;load(o);SC=null;save();note('Save loaded.','good',true)}catch(e){note('That save could not be read.','bad',true)}dirty=true}
 const enc=()=>{st.t=Date.now();return btoa(unescape(encodeURIComponent(JSON.stringify(st))))};
 document.addEventListener('click',e=>{if(ui.dragged&&e.target.closest('#tw svg')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v)});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open},true);
 document.addEventListener('change',e=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
  if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked});
 document.addEventListener('input',e=>{if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
