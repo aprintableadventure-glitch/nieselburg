@@ -63,6 +63,10 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .slot{display:flex;gap:10px;align-items:center;padding:8px;background:#101914;border-radius:6px}
 .stat{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;border-bottom:1px dashed var(--line);padding:3px 0}
 .cost .no{color:#ff8a8a}
+.advgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:1100px){.advgrid{grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);align-items:start}}
+.subtabs{gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}.subtabs button{min-height:34px}
+.jobgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.jobok{outline:1px solid var(--xp)}
+.log.logmini{max-height:2.4em;overflow:hidden}
 .mapwrap{border-radius:8px;overflow:hidden;border:2px solid var(--line);background:#1f2328}
 .map{display:block;width:100%;height:auto}.map .node{cursor:pointer}
 .treewrap{position:relative;height:min(72vh,780px);overflow:hidden;touch-action:none;cursor:grab;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17241c 0,#090e0c 80%);border:2px solid var(--line)}
@@ -490,16 +494,17 @@ const LADDER={m:{n:'Lunch bag',d:'meal pocket',ic:'bread',per:1,cost:[80,150,300
 const mornaUp=k=>LADDER[k]?((st.morna&&st.morna.lad&&st.morna.lad[k])||0)*LADDER[k].per:SHOP.filter(I=>I.up&&st.morna&&st.morna.up[I.id]).reduce((a,I)=>a+(I.up[k]||0),0);
 const price=I=>r2(I.cost*(1-LOYAL[loyalLv()].disc));
 const UP_TXT={m:'meal pocket space',x:'extra pocket space',bag:'bag space',rod:'lets you fish at the fountain',float:'float: faster casts, more rare bites'};
-function shopInfo(){const L=loyalLv(),sp=st.morna.spent,N=LOYAL[L+1];
+function shopInfo(){const L=loyalLv(),sp=st.morna.spent,N=LOYAL[L+1],MT=['food','ing','fish','bags'].includes(ui.mtab)?ui.mtab:'food';
  const row=I=>{const G=ING[I.id],F=FOOD[I.id]||(G&&{n:G.n,ic:'jar',c:G.c,d:I.id==='bait'?'One per cast at the fountain.':'An ingredient for the Walentino.',ing:1}),lock=I.lv>L,owned=I.up&&st.morna.up[I.id],p=price(I),can=st.coins>=p&&!lock&&!owned;
   return `<div class="slot">${spr(F?F.ic:I.ic,28,F&&F.c?{y:F.c}:null)}<div style="flex:1"><b>${esc(F?F.n:I.n)}</b><div class="nums">${F?`${esc(F.d)}${F.ing?'':` · ${F.p==='m'?'meal':'extra'} pocket`} · ${st.stock[I.id]||0} at home`:Object.entries(I.up).map(([k,v])=>k==='rod'?UP_TXT[k]:`+${v} ${UP_TXT[k]}`).join(', ')}</div></div>
   ${lock?`<span class="mute small" style="text-align:right">From “${LOYAL[I.lv].n}”</span>`:owned?'<span class="mute">Bought</span>':`<button data-a="mbuy" data-v="${I.id}:1" ${can?'':'disabled'}><span class="cost ${st.coins>=p?'':'no'}">${money(p)} c</span></button>${F?`<button data-a="mbuy" data-v="${I.id}:5" ${st.coins>=p*5?'':'disabled'}>×5</button>`:''}`}</div>`};
  return `<div class="card stackv"><div class="row">${spr('shop',40)}<div style="flex:1"><h3>Morna</h3><p class="mute">An independent discounter with strip lights and opinions. Mr Vance says it ruins his rents. You spend his wages here.</p></div></div>
  <div class="slot"><div style="flex:1"><b>${LOYAL[L].n}</b> <span class="mute small">${money(sp)} coins spent here</span><div class="quote">${esc(LOYAL[L].g)}</div>${N?`<div class="nums">Next: ${N.n} at ${N.at} coins spent${N.disc>LOYAL[L].disc?` (${pct(N.disc)} off)`:''}</div><div class="bar sw thin"><i style="width:${Math.min(1,(sp-LOYAL[L].at)/(N.at-LOYAL[L].at))*100}%"></i></div>`:'<div class="nums">Gloria could not like you more.</div>'}</div></div>
- <h3>Food</h3>${SHOP.filter(I=>FOOD[I.id]).map(row).join('')}<p class="mute small">Bought food waits at home. Put it in a pocket in the flat’s lunch bag.</p>
- <h3>Ingredients</h3>${SHOP.filter(I=>ING[I.id]&&!I.fishing).map(row).join('')}<p class="mute small">For the Walentino, up the street.</p>
- <h3>Fishing</h3>${SHOP.filter(I=>I.fishing).map(row).join('')}
- <h3>Bags</h3>${Object.entries(LADDER).map(([k,Ld])=>{const n=st.morna.lad[k]||0,max=Ld.cost.length,c=n<max?r2(Ld.cost[n]*(1-LOYAL[L].disc)):0,lock=n<max&&Ld.lv[n]>L;
+ ${subTabs('mtab',[['food','Food'],['ing','Ingredients'],['fish','Fishing'],['bags','Bags']],MT)}
+ ${MT==='food'?`${SHOP.filter(I=>FOOD[I.id]).map(row).join('')}<p class="mute small">Bought food waits at home. Put it in a pocket in the flat’s lunch bag.</p>`:''}
+ ${MT==='ing'?`${SHOP.filter(I=>ING[I.id]&&!I.fishing).map(row).join('')}<p class="mute small">For the Walentino, up the street.</p>`:''}
+ ${MT==='fish'?SHOP.filter(I=>I.fishing).map(row).join(''):''}
+ ${MT!=='bags'?'':Object.entries(LADDER).map(([k,Ld])=>{const n=st.morna.lad[k]||0,max=Ld.cost.length,c=n<max?r2(Ld.cost[n]*(1-LOYAL[L].disc)):0,lock=n<max&&Ld.lv[n]>L;
   return `<div class="slot">${spr(Ld.ic,28)}<div style="flex:1"><b>${esc(Ld.n)} ${n} / ${max}</b><div class="nums">${n?`You have: ${esc(Ld.names[n-1])}. `:''}${n<max?`Next: ${esc(Ld.names[n])}, +${Ld.per} ${Ld.d} space`:'The biggest one Morna sells.'}</div></div>
   ${n>=max?'<span class="mute">Done</span>':lock?`<span class="mute small" style="text-align:right">From “${LOYAL[Ld.lv[n]].n}”</span>`:`<button data-a="mlad" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button>`}</div>`}).join('')}</div>`}
 /* ---------- ingredients and fishing gear (sold at Morna, kept in st.stock). Mystery meat counts as the ingredient 'meat' ---------- */
@@ -540,7 +545,7 @@ function cookInfo(){const L=st.cook.lv;
  <p class="mute small">Cooking keeps going until an ingredient runs out. Ingredients come from Morna; mystery meat from your fights. Put dishes in a pocket in the flat’s lunch bag.</p></div>`}
 /* ---------- fishing in the fountain: a rod and bait from Morna, every cast takes castT() seconds and one bait.
    Most casts bring up junk (materials for the tenants' shops, later), coins or fish; sometimes a foe bites and you fight it on the spot ---------- */
-const FISH_T=8,MATS={bikechain:{n:'Bike Chain',ic:'chain',c:'#7d838d'},wheel:{n:'Trolley Wheel',ic:'wheel',c:'#c8323b'},phone:{n:'Old Phone',ic:'phone',c:'#3a3f47'},wellie:{n:'Single Wellie',ic:'wellies',c:'#2f6b4a'},spoon:{n:'Bent Spoon',ic:'spoon',c:'#c9ced6'},
+const FISH_T=8,MATS={bikechain:{n:'Bike Chain',ic:'chain',c:'#7d838d',fish:1},wheel:{n:'Trolley Wheel',ic:'wheel',c:'#c8323b',fish:1},phone:{n:'Old Phone',ic:'phone',c:'#3a3f47',fish:1},wellie:{n:'Single Wellie',ic:'wellies',c:'#2f6b4a',fish:1},spoon:{n:'Bent Spoon',ic:'spoon',c:'#c9ced6',fish:1},
  can:{n:'Crushed Can',ic:'can',c:'#c8323b'},bottle:{n:'Deposit Bottle',ic:'bottle',c:'#2f8a4a'},cable:{n:'Tangled Cable',ic:'cable',c:'#3a3f47'},battery:{n:'Swollen Battery',ic:'battery',c:'#5aa845'},board:{n:'Circuit Board',ic:'board',c:'#2f8a4a'},
  rags:{n:'Old Clothes',ic:'rags',c:'#8a6ab8'},stuffing:{n:'Puffer Stuffing',ic:'stuffing',c:'#e9ecef'},silk:{n:'Cobweb Silk',ic:'silk',c:'#d7ded9'},feather:{n:'Pigeon Feathers',ic:'feather',c:'#7d8aa0'},yarn:{n:'Knitting Yarn',ic:'yarn',c:'#c58cf2'},
  plank:{n:'Pallet Plank',ic:'plank',c:'#b08a5a'},chairleg:{n:'Chair Leg',ic:'chairleg',c:'#8c5a34'}};
@@ -554,15 +559,15 @@ function fishRoll(boost=1){const L=st.fish.lv,B=(1+.25*mornaUp('float'))*boost,p
 /* ---------- materials from foes (MAT_DROP: [material, chance per kill, amount]); elites and harder shifts bring more ---------- */
 const MAT_DROP={roomba:[['cable',.4],['board',.2],['battery',.2]],spider:[['silk',.06]],matriarch:[['silk',1,3]],bigred:[['silk',1,3]],
  lad:[['can',.3],['bottle',.15],['plank',.05]],smoker:[['can',.2],['plank',.1]],bus:[['plank',.6,3],['battery',.5,2],['can',1,3],['board',.2]],
- kid:[['bottle',.15],['bikechain',.08],['battery',.05]],teen:[['rags',.2],['stuffing',.12],['bottle',.08]],clothesbin:[['rags',1,4],['stuffing',.6,2],['wellie',.4]],
- trolley:[['wheel',.15],['bikechain',.05]],gull:[['feather',.1]],warden:[['wheel',.6,2],['board',.3]],
- pigeon:[['feather',.2]],dryer:[['cable',.2],['board',.05]],door:[['board',.5,2],['cable',.5,2],['spoon',.3]],
- wetrat:[['wellie',.1]],carp:[['bottle',.15]],mergran:[['yarn',1,4]],
- customer:[['phone',.06],['spoon',.05]],kiosk:[['cable',.25],['board',.1]],mascot:[['stuffing',.6,3],['rags',.5,2]],
- relative:[['phone',.1]],visitor:[['phone',.08],['rags',.05]],inheritor:[['phone',.6,2],['board',.3]],
- trayman:[['spoon',.15],['chairleg',.05]],dinnerlady:[['spoon',.2],['chairleg',.08]],pudding:[['chairleg',.6,3],['wheel',.5]],
- temp:[['phone',.06],['battery',.05]],manager:[['plank',.08],['board',.05]],matron:[['yarn',.4,2],['cable',.3]],
- commando:[['chairleg',.1],['yarn',.08]],squadron:[['battery',.2],['wheel',.1]],whisperer:[['feather',.5,2],['yarn',.3]],
+ kid:[['bottle',.15],['battery',.08]],teen:[['rags',.2],['stuffing',.12],['bottle',.08]],clothesbin:[['rags',1,4],['stuffing',.6,2]],
+ trolley:[['can',.1],['cable',.05]],gull:[['feather',.1]],warden:[['board',.4,2],['battery',.2]],
+ pigeon:[['feather',.2]],dryer:[['cable',.2],['board',.05]],door:[['board',.5,2],['cable',.5,2]],
+ wetrat:[['bottle',.1]],carp:[['bottle',.15]],mergran:[['yarn',1,4]],
+ customer:[['bottle',.06]],kiosk:[['cable',.25],['board',.1]],mascot:[['stuffing',.6,3],['rags',.5,2]],
+ relative:[['rags',.06]],visitor:[['rags',.08]],inheritor:[['board',.5,2],['battery',.3]],
+ trayman:[['chairleg',.06],['yarn',.04]],dinnerlady:[['chairleg',.1]],pudding:[['chairleg',.6,3]],
+ temp:[['battery',.06]],manager:[['plank',.08],['board',.05]],matron:[['yarn',.4,2],['cable',.3]],
+ commando:[['chairleg',.1],['yarn',.08]],squadron:[['battery',.25]],whisperer:[['feather',.5,2],['yarn',.3]],
  pidge:[['feather',1,6]],eileen:[['yarn',1,6],['chairleg',1,4]],gaz:[['can',1,6],['plank',1,4]]};
 for(const k in MAT_DROP)MON[k].mt=MAT_DROP[k];
 const matIc=(id,px=24)=>{const M=MATS[id];return spr('ic:'+M.ic,px,{a:M.c,b:dk(M.c),c:lt(M.c)})};
@@ -622,7 +627,7 @@ const TEN={
    {k:'craft',n:3,m:{battery:15,cable:30},t:'A repair shop that never repairs anything gets bad reviews. Let’s build something.'},
    {k:'area',a:'carpark',n:400,m:{board:15,battery:25,phone:15},t:'The warden’s ticket machine has a better chip than my phone. Liberate it.'},
    {k:'elite',n:30,m:{phone:30,board:25,cable:50},t:'Every phone has a story. Mostly it’s “dropped it in the toilet”.'},
-   {k:'area',a:'home0',n:400,m:{phone:40,battery:40},t:'Visitors leave their old phones with Gran. Gran leaves them in a drawer. Go and look in the drawer.'},
+   {k:'area',a:'home0',n:400,m:{phone:40,battery:40},t:'Visitors leave their old phones with Gran. Gran throws them in the fountain. Clear the visitors out, then go fishing.'},
    {k:'shift',s:1,n:400,m:{board:50,cable:70,spoon:20},t:'Night shift. That’s when the good stuff breaks.'},
    {k:'mast',a:'mkd',n:5,m:{battery:70,phone:60,board:60},t:'I’m opening a second counter. It’s the same counter, turned round.'},
    {k:'shift',s:2,n:500,m:{board:90,cable:100,battery:80,phone:80},t:'My prototype. Nobody has ever seen one. Mainly because it keeps catching fire.'}],
@@ -646,7 +651,7 @@ const TEN={
   pitch:'Batrick is a carpenter. Not Patrick: Batrick. His mum spelled it wrong on the form and he has been correcting people for fifty-one years. He makes furniture, fixes doors and, if you ask nicely, things to hit people with.',
   d:'Sawdust on every surface, a radio tuned to a station that only plays the shipping forecast, and a sign: MEASURE TWICE, CUT ONCE, COMPLAIN NEVER. Batrick taps the sign whenever you speak.',
   q:[{k:'area',a:'busstop',n:200,m:{plank:15,can:10},t:'Measure twice, cut once. You, go and measure that bench at the shelter.'},
-   {k:'area',a:'carpark',n:250,m:{wheel:10,plank:25},t:'Trolley wheels. Don’t ask what for. It’s a jig.'},
+   {k:'area',a:'carpark',n:250,m:{wheel:10,plank:25},t:'Trolley wheels. The fountain is full of them. Don’t ask what for. It’s a jig.'},
    {k:'craft',n:3,m:{plank:35,bikechain:10},t:'Three pieces, start to finish. Then we talk about proper timber.'},
    {k:'area',a:'home1',n:400,m:{chairleg:30,spoon:15,plank:40},t:'Those dining chairs are older than me and built better. Bring me the legs.'},
    {k:'elite',n:30,m:{chairleg:40,wheel:20,bikechain:20},t:'Anyone can hit things with wood. It takes a craftsman to hit things with the right wood.'},
@@ -706,7 +711,7 @@ const SWAP_IN=6,swapOut=lv=>3+fl(lv/3);
 const vendPool=()=>[...new Set(AREAS.filter(A=>isOpen(A.id)&&A.zone&&!A.fishing).flatMap(A=>A.sp.flatMap(([id])=>MON[id].d.map(([i])=>i))))].filter(i=>!ITEMS[i].uq);
 function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
  if(k==='food'){putStock(a,1);note(`${V.n}: a ${FOOD[a].n}. It waits at home.`,'good',true)}
- else if(k==='mat'){const ks=Object.keys(MATS),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
+ else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!MATS[x].fish),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
  else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
  else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
 function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
@@ -720,7 +725,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  let quest='';if(Q){const p=tenProg(id),cost=TEN_COST[lv+1],matsOk=Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n),canGive=Object.entries(Q.m).some(([k,n])=>(t.dl[k]||0)<n&&(st.mats[k]||0)>0);
   quest=`<div class="card stackv" style="border-left:4px solid ${T.c}"><h3>Level ${lv+1}: what ${esc(T.who)} needs</h3><div class="quote">${esc(Q.t)}</div>
   <div><div class="row"><span style="flex:1">${p>=Q.n?'✓ ':''}${esc(TEN_TASK[Q.k](Q,id))}</span><span class="nums">${p} / ${Q.n}</span></div><div class="bar sw thin"><i style="width:${p/Q.n*100}%"></i></div></div>
-  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
+  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${MATS[k].fish?', fountain only':''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
   <div class="row"><button data-a="tgive" data-v="${id}" ${canGive?'':'disabled'}>Hand over materials</button><button class="go" data-a="tlvl" data-v="${id}" ${tenReady(id)?'':'disabled'}>Move up to level ${lv+1} · <span class="cost ${st.coins>=cost?'':'no'}">${money(cost)} c</span></button></div>
   <p class="mute small">You can hand over materials bit by bit. ${matsOk?'All materials are in.':''}</p></div>`}
  else quest=`<div class="card"><p class="quote">${esc(T.top)}</p></div>`;
@@ -742,8 +747,9 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
   ${VEND.filter(V=>!V.swap).map((V,j)=>{const open=lv>=V.lv,can=open&&hasMats(V.m)&&st.coins>=V.c,tot=V.p.reduce((a,p)=>a+p[0],0);
    return `<div class="slot">${spr('vend',32,open?null:SIL)}<div style="flex:1"><b>${open?esc(V.n):'???'}</b> <span class="mute small">${open?'':'from level '+V.lv}</span>${open?`<div class="nums">${V.p.map(p=>`${Math.round(p[0]/tot*100)}% ${p[1]==='food'?FOOD[p[2]].n:p[1]==='mat'?`${p[2]} random materials`:p[1]==='coins'?'coins':p[1]==='vitem'?ITEMS[p[2]].n:`an item, ${RAR[Math.max(p[2],lv>=8?3:lv>=5?2:1)].n} or better${p[3]?`, ${pct(p[3])} with a set`:''}`}`).join(' · ')}</div><div class="nums">${matCost(V.m)}</div>`:''}</div>
    ${open?`<button class="go" data-a="tvend" data-v="${VEND.indexOf(V)}" ${can?'':'disabled'}><span class="cost ${st.coins>=V.c?'':'no'}">${money(V.c)} c</span></button>`:''}</div>`}).join('')}
-  <h3>Scrap Swap</h3>${swap?`<p class="mute small">Feed it ${SWAP_IN} of one material, get ${swapOut(lv)} random other materials back (more at higher levels).</p><div class="row" style="flex-wrap:wrap;gap:6px">${mk.length?mk.map(k=>`<button data-a="tswap" data-v="${k}">${matIc(k,18)} ${SWAP_IN} ${esc(MATS[k].n)}</button>`).join(''):'<span class="mute small">You need at least 6 of one kind.</span>'}</div>`:'<p class="mute small">Arrives at level 3.</p>'}</div>`}
- return head+quest+goods}
+  <h3>Scrap Swap</h3>${swap?`<p class="mute small">Feed it ${SWAP_IN} of one material, get ${swapOut(lv)} random other materials back (more at higher levels). Things from the fountain never come out of it.</p><div class="row" style="flex-wrap:wrap;gap:6px">${mk.length?mk.map(k=>`<button data-a="tswap" data-v="${k}">${matIc(k,18)} ${SWAP_IN} ${esc(MATS[k].n)}</button>`).join(''):'<span class="mute small">You need at least 6 of one kind.</span>'}</div>`:'<p class="mute small">Arrives at level 3.</p>'}</div>`}
+ const cur=ui.ttab==='goods'?'goods':'job';
+ return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':'Made to order']],cur)+(cur==='job'?quest:goods)}
 
 function fishGet(c,hand){const m=hand?2:1;st.cnt.fish++;let xp=hand?2:1;
  if(c.k==='mat'){const n=addMat(c.id,m);if(n)note(`You fish out: ${MATS[c.id].n}${n>1?` ×${n}`:''}.`)}
@@ -1420,7 +1426,7 @@ const hitsYou=(S,m)=>{const u=S.untouch?KS.untouch.dmg:1;return range(dmgTaken(M
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.66</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.67</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -1511,15 +1517,16 @@ function areaInfo(S){if(/^unit[012]$/.test(st.area))return tenInfo(+st.area[4]);
  const rows=A.sp.map(([id,w])=>{const m=MON[id],[rn,rc]=RTY(w),seen=st.kills[m.n]||0,hide=rn==='Rare'&&!seen;
   return `<div class="slot">${spr(m.s,44,hide?SIL:null)}<div style="flex:1"><b>${hide?'???':esc(m.n)}</b><span class="tag" style="color:${rc}">${rn} · ${w}%</span>${!hide&&MTYPE[m.tp]?`<span class="tag" style="color:${MTYPE[m.tp].c}">${MTYPE[m.tp].n}</span>`:''}${!hide&&m.act?`<span class="tag" style="color:#ff9f6b" title="${FOE_ACT[m.act].d}">${FOE_ACT[m.act].n}</span>`:''}
   <div class="nums">${hide?'Not met yet. Keep fighting here.':`${m.hp} HP · Armour ${m.arm} · ${foeAP(m)?`ignores ${pct(foeAP(m))} of your Armour · `:''}${fx(m.xp)} XP${m.meat?` · meat ${pct(m.meat)}`:''} · defeated ${seen}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(foeHit(m,S))}) every ${m.sp}s${MTYPE[m.tp]?' · '+MTYPE[m.tp].d:''}${m.act?' · '+FOE_ACT[m.act].d:''}${seen?'<br>'+dropsLine(id):''}`}</div></div></div>`}).join('');
+ const TB=[['foes','Foes'],['shift','Shifts'],...(A.boss?[['boss','Boss']]:[]),['mastery','Mastery']],cur=TB.some(t=>t[0]===ui.atab)?ui.atab:'foes';
  return `<div class="card stackv"><div class="row"><div style="flex:1"><h3>${esc(A.n)}</h3><p class="mute">${esc(A.d)}</p></div><button class="${here?'on':'go'}" data-a="enter" data-v="${A.id}" ${here?'disabled':''}>${here?'Fighting here':'Enter area'}</button></div>
  <div><div class="nums">${done(A.id)?`Cleared. Total defeated here: ${k}`:`Defeat ${A.goal} foes to open the next area: ${k} / ${A.goal}`}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
- <div class="stackv" style="gap:8px">${rows}</div>${shiftBox(A)}${bossBox(S,A)}${masteryBox(A)}</div>`}
+ ${subTabs('atab',TB,cur)}${cur==='foes'?`<div class="stackv" style="gap:8px">${rows}</div>`:cur==='shift'?shiftBox(A):cur==='boss'?bossBox(S,A):masteryBox(A)}</div>`}
 function shiftBox(A){const k=st.ak[A.id]||0,cur=shiftOf(A.id),open=shiftsOpen(A.id),D=SHIFTS[cur];
  return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Shift</h3><span class="nums">${cur?`Foes: +${SHIFT_FLAT} to every base value, then HP ×${D.hp}, damage ×${D.dmg} · rewards: XP and coins ×${D.xp}, loot ×${D.loot}`:'Normal foes and rewards'} · items up to ${RAR[MAX_TIER+cur].n}</span></div>
  <div class="row" style="gap:6px">${SHIFTS.map((X,i)=>`<button ${i===cur?'class="on"':''} data-a="shift" data-v="${A.id}:${i}" ${i<=open?'':'disabled'} title="${i<=open?'':`Unlocks after ${X.k} foes defeated here`}">${X.n}${i>open?` · ${X.k}`:''}</button>`).join('')}</div>
  ${(A.uq||[]).length?'':'<!--'}<div class="mute small">Legends of this area, dropped only by its rare foe (${pct(UNQ_CH)} each): ${(A.uq||[]).map((id,i)=>{const I=ITEMS[id],U=UNQ[I.uq];return `<span style="color:${U.c}">${st.found[id+':u']?esc(I.n):U.n+' ???'}</span> from ${SHIFTS[i+1].n.toLowerCase()} on`}).join(' · ')}</div>${(A.uq||[]).length?'':'-->'}</div>`}
 function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['boss_'+A.id],ready=bossReady(A),cur=st.act&&st.act.k==='fight'&&st.act.a===A.id&&st.act.boss;
- return `<div class="slot" style="border:2px solid #7a3a3a">${spr(m.s,48)}<div style="flex:1"><b>${esc(m.n)}</b><span class="tag" style="color:var(--hp)">BOSS</span>
+ return `<div class="slot" style="border:2px solid #7a3a3a;flex-wrap:wrap">${spr(m.s,48)}<div style="flex:1;min-width:180px"><b>${esc(m.n)}</b><span class="tag" style="color:var(--hp)">BOSS</span>
  <div class="nums">${m.hp} HP${m.regen?` (heals ${+(m.hp*m.regen).toFixed(1)} HP/s)`:''} · Armour ${m.arm} · ${fx(m.xp)} XP${beat?' · defeated':''}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(foeHit(m,S))})<br>${m.mech?Object.keys(m.mech).map(k=>MECH_TXT[k]).join('. ')+'. ':''}No running away once it starts. After every fight you need ${BOSS_CD/60} minutes before you can challenge again.</div></div>
  ${cur?'<span class="mute">Fighting</span>':!ready?`<span class="mute small">${!done(A.id)?`Defeat ${A.goal} foes here first`:A.bossFlag?'Big Gaz is not here. The lads say he is visiting his gran.':`The committee only receives people Gloria at Morna vouches for: reach “${LOYAL[A.bossLoyal].n}” there first`}</span>`:st.bossCD>0?`<span class="mute small" style="text-align:right">Catching your breath<br>Ready in <b id="bosscd">${mmss(st.bossCD)}</b></span>`:`<button class="warn" data-a="boss" data-v="${A.id}">${beat?'Fight again':'Challenge'}</button>`}</div>`}
 function masteryBox(A){const k=st.ak[A.id]||0,M=mast(A.id),N2=M.next,prev=M.lvl?MASTERY[M.lvl-1].k:0;
@@ -1634,13 +1641,16 @@ function fightPanel(S){const A=AR[st.act.a],c=st.c,m=foe(c),w=(A.sp.find(x=>x[0]
   <div class="stackv"><p class="mute">Knocked out? You wake up at home, lose a third of your coins and stay home until you head out again.</p>${st.act.boss?'<button class="warn" disabled>No running from a boss</button>':'<button class="warn" data-a="rest">Run home</button>'}</div></div>`}
 
 function jobsCard(){const left=JOB_DAY-(st.jobsToday||0);
- return `<div class="card stackv"><div class="row"><h3 style="flex:1">Mr Vance’s jobs</h3><span class="mute small">${st.jobsToday||0} / ${JOB_DAY} handed out today · ${st.jobsDone||0} done in total</span></div>
- ${st.jobs.map((j,i)=>{const ok=j.p>=j.n;return `<div class="slot"><div style="flex:1" class="stackv"><div class="quote">“${esc(j.txt)}”</div><b>${esc(j.goal)}</b><div class="nums">${Math.min(j.p,j.n)} / ${j.n} · pays ${money(j.c)} coins + XP</div><div class="bar sw thin"><i style="width:${Math.min(1,j.p/j.n)*100}%"></i></div></div>${ok?`<button class="go" data-a="claim" data-v="${i}">Collect</button>`:`<button data-a="skip" data-v="${i}" ${left>0?'':'disabled'} title="${left>0?`Swap this job for another one. This uses up one of today’s ${JOB_DAY} jobs.`:'No new jobs left today'}">Skip</button>`}</div>`}).join('')}
- ${st.jobs.length<JOB_SLOTS?`<div class="slot"><span class="mute">${left>0?'':'That’s all for today. Mr Vance hands out new jobs tomorrow. “I’m not made of money.”'}</span></div>`:''}</div>`}
+ return `<div class="card stackv"><div class="row"><h3 style="flex:1">Mr Vance’s jobs</h3><span class="mute small">${st.jobsToday||0} / ${JOB_DAY} handed out today · ${st.jobsDone||0} done in total</span></div><div class="jobgrid">
+ ${st.jobs.map((j,i)=>{const ok=j.p>=j.n;return `<div class="slot${ok?' jobok':''}" title="“${esc(j.txt)}”"><div style="flex:1;min-width:0" class="stackv"><b>${esc(j.goal)}</b><div class="nums">${Math.min(j.p,j.n)} / ${j.n} · pays ${money(j.c)} coins + XP</div><div class="bar sw thin"><i style="width:${Math.min(1,j.p/j.n)*100}%"></i></div></div>${ok?`<button class="go" data-a="claim" data-v="${i}">Collect</button>`:`<button data-a="skip" data-v="${i}" ${left>0?'':'disabled'} title="${left>0?`Swap this job for another one. This uses up one of today’s ${JOB_DAY} jobs.`:'No new jobs left today'}">Skip</button>`}</div>`}).join('')}
+ ${st.jobs.length<JOB_SLOTS?`<div class="slot"><span class="mute">${left>0?'':'That’s all for today. Mr Vance hands out new jobs tomorrow. “I’m not made of money.”'}</span></div>`:''}</div></div>`}
+/* adventure tab: map (and the fight) on the left, the selected place on the right; jobs as tiles and a folded battle log below. Narrow screens stack it */
 function tabAdventure(){const S=stats(),a=st.act,fighting=a&&a.k==='fight'&&st.c&&st.c.mon;
- return `<div class="stackv">${fighting?fightPanel(S):`<p class="mute">${a&&a.k==='rest'?'Resting at home. ':''}Pick an area on the map and enter it. Foes there appear at random; rarer ones are stronger.</p>`}
- ${st.flags.bigred?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street']].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap">${mapSvg()}</div>${areaInfo(S)}
- ${jobsCard()}<div class="card stackv"><h3>Battle log</h3><div class="log" id="log"></div></div></div>`}
+ return `<div class="stackv"><div class="advgrid"><div class="stackv">${fighting?fightPanel(S):`<p class="mute">${a&&a.k==='rest'?'Resting at home. ':''}Pick an area on the map and enter it. Foes there appear at random; rarer ones are stronger.</p>`}
+ ${st.flags.bigred?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street']].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap">${mapSvg()}</div></div>
+ <div class="stackv advside">${areaInfo(S)}</div></div>
+ ${jobsCard()}<div class="card stackv"><div class="row"><h3 style="flex:1">Battle log</h3><button data-a="logtog" aria-expanded="${!!ui.logOpen}">${ui.logOpen?'Show less':'Show all'}</button></div><div class="log${ui.logOpen?'':' logmini'}" id="log"></div></div></div>`}
+const subTabs=(key,L,cur)=>`<div class="row subtabs" role="tablist">${L.map(([k,n])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-a="subtab" data-v="${key}:${k}">${n}</button>`).join('')}</div>`;
 
 function treeSvg(S){const on=id=>!!st.tree[id],v=ui.vb;
  const rings=RINGS.map(w=>`<circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r)}" fill="none" stroke="#16211b" stroke-width="24"/><circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r-19)}" fill="#0d1511" stroke="${w.c}" stroke-opacity=".22" stroke-width="2"/>`).join('');
@@ -1723,7 +1733,7 @@ function tabHero(){const S=stats();
   return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${esc(X.dir)} · ${n} / 8</span></div>
   <div class="nums">${Object.values(st.eq).filter(i=>i&&i.set===X.id).map(i=>'✓ '+esc(i.n)).join('<br>')}</div>${Object.entries(X.b).map(([k,e])=>`<div class="small ${n>=+k?'':'mute'}">${n>=+k?'✓':'·'} ${k} pieces: ${effL(e).join(', ')}</div>`).join('')}</div>`}).join('')}</div></div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Materials</h3><span class="nums">up to ${matCap()} of each kind</span></div><p class="mute small">Odds and ends from foes and the fountain, kept apart from your bag. The tenants in the shops downstairs need them. The pest diary shows who drops what. Morna sells more storage.</p>
- <div class="grid">${Object.entries(MATS).map(([k,M])=>`<div class="stat"><span>${st.matSeen[k]?matIc(k,20)+' '+esc(M.n):'<span class="mute">???</span>'}</span><b>${st.mats[k]||0} / ${matCap()}</b></div>`).join('')}</div></div>
+ <div class="grid">${Object.entries(MATS).map(([k,M])=>`<div class="stat"><span>${st.matSeen[k]?matIc(k,20)+' '+esc(M.n)+(M.fish?' <span class="tag" style="color:#6fb7ff">fountain only</span>':''):'<span class="mute">???</span>'}</span><b>${st.mats[k]||0} / ${matCap()}</b></div>`).join('')}</div></div>
  ${duelCard()}
  <div class="card stackv"><h3>Save game</h3>${canStore?'<p class="mute">Saved in this browser every 10 seconds. Download a save file now and then as a backup, before a new version of the game, or to move to another device.</p>':'<p class="warnbar">This browser is not saving your progress. Download a save file before you close the game and load it next time.</p>'}
  <div class="row"><button class="go" data-a="dlsave">Download save file</button><label class="btnlike">Load save file<input type="file" id="impf" accept=".txt,text/plain" hidden></label></div>
@@ -1756,6 +1766,8 @@ function act(a,v){const S=stats();
  switch(a){
  case'begin':st.intro=false;st.tab='adventure';$('#modal').innerHTML='';hint('fight');break;
  case'hintok':$('#modal').innerHTML='';break;
+ case'subtab':{const[k,x]=v.split(':');if(['atab','ttab','mtab'].includes(k))ui[k]=x;break}
+ case'logtog':ui.logOpen=!ui.logOpen;break;
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
@@ -1769,7 +1781,7 @@ function act(a,v){const S=stats();
  case'tengit':{const t=st.ten.t.laser,E=ENG.find(e=>e.k===(ui.eng||'init'));if(!t||!E||E.lv>t.lv||!hasMats(E.m)||st.coins<E.c||(E.set&&!SET_BY[ui.emb]))break;const it=[...Object.values(st.eq),...st.bag].find(x=>x&&x.uid===+v);if(!it)break;
   payMats(E.m);st.coins=r2(st.coins-E.c);engrave(it,E,t.lv,ui.emb);st.cnt.craft.laser=(st.cnt.craft.laser||0)+1;note(E.set?`Jess burns the ${SET_BY[ui.emb].n} emblem into your ${it.n}.`:`Jess engraves your ${it.n}: ${effL(it.eng.b).join(', ')}.`,'good',true);break}
  case'tvend':{const t=st.ten.t.vend,V=VEND[+v];if(!t||!V||V.swap||V.lv>t.lv||!hasMats(V.m)||st.coins<V.c)break;payMats(V.m);st.coins=r2(st.coins-V.c);st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;vendPull(V,t.lv);break}
- case'tswap':{const t=st.ten.t.vend;if(!t||t.lv<3||!MATS[v]||(st.mats[v]||0)<SWAP_IN)break;st.mats[v]-=SWAP_IN;const ks=Object.keys(MATS).filter(k=>k!==v),got={};for(let i=0;i<swapOut(t.lv);i++){const k=ks[fl(R()*ks.length)];got[k]=(got[k]||0)+addMat(k,1)}st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;note(`Scrap Swap: ${Object.entries(got).filter(([,n])=>n).map(([k,n])=>`${MATS[k].n} ×${n}`).join(', ')||'nothing fits in your store'}.`,'good',true);break}
+ case'tswap':{const t=st.ten.t.vend;if(!t||t.lv<3||!MATS[v]||(st.mats[v]||0)<SWAP_IN)break;st.mats[v]-=SWAP_IN;const ks=Object.keys(MATS).filter(k=>k!==v&&!MATS[k].fish),got={};for(let i=0;i<swapOut(t.lv);i++){const k=ks[fl(R()*ks.length)];got[k]=(got[k]||0)+addMat(k,1)}st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;note(`Scrap Swap: ${Object.entries(got).filter(([,n])=>n).map(([k,n])=>`${MATS[k].n} ×${n}`).join(', ')||'nothing fits in your store'}.`,'good',true);break}
  case'tab':if(st.tab!==v)scrollTo(0,0);st.tab=v;ui.reset=false;if(v==='diary')st.diarySeen=diaryOpen().length;break;
  case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb={x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb={...VB0};applyVB();return;
  case'area':st.area=v;if(/^unit[012]$/.test(v))st.zone='block';else if(v==='walentino'){st.zone='street';hint('cooking');if(!st.flags.walentino)story('walentino')}else if(v==='morna'){st.zone='square';hint('morna');if(!st.flags.morna)story('morna')}else if(AR[v]&&AR[v].fishing)hint('fishing');else if(AR[v])st.zone=zoneOf(v);break;
