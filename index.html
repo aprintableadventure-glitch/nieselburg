@@ -205,12 +205,12 @@ const MON={
  rabbit:{n:'Rabbit With Attitude',lv:9,s:'rabbit',meat:.5,hp:30,dm:[2,6],arm:0,acc:9,eva:9,sp:2.4,xp:2,c:[2,5],d:[['foot',.05],['joggers',.04],['track',.03],['fork',.02]]},
  rooster:{n:'Rooster of the Year',tp:'brute',lv:14,s:'rooster',meat:1,hp:170,dm:[4,13],arm:3,acc:16,eva:10,sp:2.8,xp:15,c:[30,60],d:[['fork',.6],['track',.5],['joggers',.4],['lid',.4],['foot',.3]]},
  spider:{n:'Spiteful Spider',tp:'swift',lv:12,s:'spider',hp:60,dm:[3,10],arm:1,acc:15,eva:12,sp:2.6,xp:4,c:[4,9],d:[['hide',.03],['torch',.03],['helmet',.02]]},
- marten:{n:'Morally Flexible Marten',ap:0.15,lv:16,s:'marten',meat:.35,hp:80,dm:[3,11],arm:1,acc:18,eva:16,sp:2.4,xp:7,c:[6,12],d:[['tooth',.04],['boots',.03],['helmet',.03],['torch',.02]]},
- matriarch:{n:'Spider Matriarch',ap:0.25,tp:'brute',lv:22,s:'matriarch',hp:280,dm:[6,20],arm:3,acc:28,eva:22,sp:2.2,xp:30,c:[40,80],d:[['tooth',.5],['torch',.5],['hide',.4],['helmet',.4],['boots',.4]]},
+ marten:{n:'Morally Flexible Marten',ap:0.075,lv:16,s:'marten',meat:.35,hp:80,dm:[3,11],arm:1,acc:18,eva:16,sp:2.4,xp:7,c:[6,12],d:[['tooth',.04],['boots',.03],['helmet',.03],['torch',.02]]},
+ matriarch:{n:'Spider Matriarch',ap:0.125,tp:'brute',lv:22,s:'matriarch',hp:280,dm:[6,20],arm:3,acc:28,eva:22,sp:2.2,xp:30,c:[40,80],d:[['tooth',.5],['torch',.5],['hide',.4],['helmet',.4],['boots',.4]]},
  cat:{n:'Bunker Cat',tp:'swift',lv:17,s:'cat',hp:85,dm:[3,11],arm:1,acc:19,eva:18,sp:2.4,xp:7,c:[6,12],d:[['hatchet',.03],['windb',.03]]},
  tomcat:{n:'Tomcat in a Bad Mood',lv:20,s:'tomcat',hp:110,dm:[4,14],arm:1,acc:22,eva:18,sp:2.2,xp:10,c:[8,15],d:[['hatchet',.04],['windb',.03],['blade',.01]]},
- enforcer:{n:'One-Eyed Enforcer',ap:0.25,tp:'brute',lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['hatchet',.5],['windb',.5],['blade',.35]]},
- bigred:{n:'Big Red',s:'bigred',boss:1,ap:.15,lv:1,hp:1250,regen:.002,dm:[23,43],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['hatchet',.5]]},
+ enforcer:{n:'One-Eyed Enforcer',ap:0.125,tp:'brute',lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['hatchet',.5],['windb',.5],['blade',.35]]},
+ bigred:{n:'Big Red',s:'bigred',boss:1,ap:0.075,lv:1,hp:1250,regen:.002,dm:[23,43],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['hatchet',.5]]},
  /* V2: the market square. act = what a foe does on a hit (FOE_ACT) */
  lad:{n:'Lad With a Can',lv:28,s:'lad',hp:242,dm:[7,22],arm:5,acc:44,eva:36,sp:2.4,xp:12,c:[10,18],d:[['crate',.03],['benchjacket',.03]]},
  smoker:{n:'Smoker on the Bench',tp:'slippery',act:'stun',lv:31,s:'smoker',hp:308,dm:[9,23],arm:5,acc:47,eva:39,sp:2.4,xp:16,c:[12,22],d:[['busstop',.03],['crate',.03]]},
@@ -218,35 +218,35 @@ const MON={
  kid:{n:'Kid on a Kick Scooter',tp:'swift',lv:32,s:'kid',hp:264,dm:[9,25],arm:4,acc:52,eva:44,sp:2.6,xp:14,c:[10,20],d:[['scooter',.03],['bblid',.03]]},
  teen:{n:'Teen in a Puffer Jacket',tp:'slippery',lv:35,s:'teen',hp:374,dm:[11,29],arm:5,acc:55,eva:49,sp:2.4,xp:20,c:[14,26],d:[['puffer',.04],['scooter',.03]]},
  clothesbin:{n:'The Overflowing Clothes Bin',tp:'brute',lv:42,s:'clothesbin',hp:1760,dm:[18,47],arm:7,acc:62,eva:29,sp:3,xp:90,c:[100,160],d:[['puffer',.5],['bblid',.5],['scooter',.4]]},
- trolley:{n:'Feral Shopping Trolley',ap:0.15,tp:'swift',act:'pack',lv:36,s:'trolley',hp:330,dm:[11,27],arm:7,acc:57,eva:44,sp:2.6,xp:18,c:[12,24],d:[['handle',.03],['hubcap',.03]]},
- gull:{n:'Chip-Thief Seagull',ap:0.2,tp:'swift',act:'steal',lv:39,s:'gull',hp:308,dm:[11,29],arm:4,acc:65,eva:60,sp:2.4,xp:22,c:[14,26],d:[['wcap',.03],['hubcap',.03]]},
- warden:{n:'The Parking Warden',ap:0.3,tp:'armoured',act:'ticket',lv:46,s:'warden',hp:1980,dm:[22,54],arm:9,acc:73,eva:36,sp:2.8,xp:110,c:[140,220],d:[['wcap',.5],['handle',.5],['hubcap',.4]]},
+ trolley:{n:'Feral Shopping Trolley',ap:0.075,tp:'swift',act:'pack',lv:36,s:'trolley',hp:330,dm:[11,27],arm:7,acc:57,eva:44,sp:2.6,xp:18,c:[12,24],d:[['handle',.03],['hubcap',.03]]},
+ gull:{n:'Chip-Thief Seagull',ap:0.1,tp:'swift',act:'steal',lv:39,s:'gull',hp:308,dm:[11,29],arm:4,acc:65,eva:60,sp:2.4,xp:22,c:[14,26],d:[['wcap',.03],['hubcap',.03]]},
+ warden:{n:'The Parking Warden',ap:0.15,tp:'armoured',act:'ticket',lv:46,s:'warden',hp:1980,dm:[22,54],arm:9,acc:73,eva:36,sp:2.8,xp:110,c:[140,220],d:[['wcap',.5],['handle',.5],['hubcap',.4]]},
  pigeon:{n:'Pigeon of the Faithful',tp:'swift',lv:40,s:'pigeon',hp:330,dm:[13,31],arm:4,acc:68,eva:60,sp:2.4,xp:22,c:[14,28],d:[['feather',.03],['plunger',.02]]},
  dryer:{n:'Hand Dryer That Fights Back',tp:'brute',act:'stun',lv:44,s:'dryer',hp:660,dm:[18,47],arm:9,acc:70,eva:36,sp:2.8,xp:34,c:[20,40],d:[['loo',.03],['seat',.03]]},
  door:{n:'The Coin-Operated Door',tp:'armoured',lv:52,s:'door',hp:2640,dm:[25,61],arm:13,acc:78,eva:23,sp:3,xp:150,c:[200,300],d:[['seat',.5],['plunger',.5],['loo',.4]]},
  /* caught while fishing in the fountain */
  wetrat:{n:'Very Wet Rat',lv:30,s:'wetrat',hp:240,dm:[8,20],arm:3,acc:50,eva:40,sp:2.4,xp:15,c:[10,20],d:[]},
  carp:{n:'Fountain Carp',tp:'slippery',lv:38,s:'carp',hp:380,dm:[10,24],arm:4,acc:58,eva:50,sp:2.6,xp:30,c:[20,40],d:[]},
- mergran:{n:'The Mer-Gran',ap:0.2,tp:'brute',lv:50,s:'mergran',hp:1600,dm:[20,44],arm:8,acc:80,eva:60,sp:3,xp:200,c:[200,400],d:[['needles',.6]]},
+ mergran:{n:'The Mer-Gran',ap:0.1,tp:'brute',lv:50,s:'mergran',hp:1600,dm:[20,44],arm:8,acc:80,eva:60,sp:3,xp:200,c:[200,400],d:[['needles',.6]]},
  /* the street: MKD and the old people's home (one area per floor) */
  customer:{n:'Hangry Customer',lv:46,s:'customer',hp:400,dm:[16,36],arm:5,acc:72,eva:62,sp:2.4,xp:26,c:[16,30],d:[['tray',.03],['mascothead',.02]]},
  kiosk:{n:'Self-Order Kiosk',tp:'armoured',act:'stun',lv:50,s:'kiosk',hp:520,dm:[18,40],arm:6,acc:76,eva:50,sp:2.8,xp:40,c:[22,40],d:[['tray',.04]]},
  mascot:{n:'Patty, the Mascot',tp:'brute',act:'pack',lv:58,s:'mascot',hp:2200,dm:[30,70],arm:10,acc:88,eva:50,sp:3,xp:180,c:[220,320],d:[['mascothead',.5],['tray',.5]]},
  relative:{n:'Relative on a Duty Visit',lv:50,s:'relative',hp:440,dm:[18,40],arm:5,acc:76,eva:64,sp:2.4,xp:30,c:[18,32],d:[['carnations',.03]]},
  visitor:{n:'Visitor With Carnations',tp:'slippery',lv:53,s:'visitor',hp:480,dm:[18,42],arm:5,acc:80,eva:70,sp:2.4,xp:40,c:[22,40],d:[['carnations',.04],['briefcase',.02]]},
- inheritor:{n:'The Inheritance Hunter',ap:0.3,tp:'armoured',act:'ticket',lv:60,s:'inheritor',hp:2400,dm:[30,72],arm:12,acc:92,eva:56,sp:2.8,xp:200,c:[240,340],d:[['briefcase',.5],['carnations',.5]]},
+ inheritor:{n:'The Inheritance Hunter',ap:0.15,tp:'armoured',act:'ticket',lv:60,s:'inheritor',hp:2400,dm:[30,72],arm:12,acc:92,eva:56,sp:2.8,xp:200,c:[240,340],d:[['briefcase',.5],['carnations',.5]]},
  trayman:{n:'Pensioner With a Tray',tp:'swift',act:'steal',lv:54,s:'trayman',hp:480,dm:[20,44],arm:6,acc:82,eva:70,sp:2.4,xp:34,c:[20,36],d:[['ladle',.03],['hairnet',.03]]},
- dinnerlady:{n:'Dinner Lady With a Ladle',ap:0.2,tp:'brute',act:'stun',lv:57,s:'dinnerlady',hp:620,dm:[24,52],arm:8,acc:84,eva:52,sp:2.8,xp:48,c:[26,46],d:[['ladle',.04],['hairnet',.03]]},
+ dinnerlady:{n:'Dinner Lady With a Ladle',ap:0.1,tp:'brute',act:'stun',lv:57,s:'dinnerlady',hp:620,dm:[24,52],arm:8,acc:84,eva:52,sp:2.8,xp:48,c:[26,46],d:[['ladle',.04],['hairnet',.03]]},
  pudding:{n:'The Pudding Trolley',tp:'armoured',act:'pack',lv:64,s:'pudding',hp:2600,dm:[32,76],arm:14,acc:96,eva:50,sp:3,xp:220,c:[260,360],d:[['ladle',.5],['hairnet',.5]]},
  temp:{n:'Agency Temp on Hour Fourteen',tp:'slippery',lv:58,s:'temp',hp:540,dm:[22,48],arm:6,acc:86,eva:80,sp:2.4,xp:40,c:[24,40],d:[['scrubs',.03],['stafflanyard',.03]]},
  manager:{n:'Home Manager With a Clipboard',tp:'armoured',act:'ticket',lv:61,s:'manager',hp:680,dm:[24,54],arm:10,acc:88,eva:60,sp:2.6,xp:54,c:[30,50],d:[['stafflanyard',.04]]},
- matron:{n:'The Night Matron',ap:0.3,tp:'brute',act:'stun',lv:68,s:'matron',hp:2900,dm:[36,82],arm:14,acc:100,eva:60,sp:3,xp:240,c:[280,400],d:[['scrubs',.5],['stafflanyard',.5]]},
+ matron:{n:'The Night Matron',ap:0.15,tp:'brute',act:'stun',lv:68,s:'matron',hp:2900,dm:[36,82],arm:14,acc:100,eva:60,sp:3,xp:240,c:[280,400],d:[['scrubs',.5],['stafflanyard',.5]]},
  commando:{n:'Pensioner Commando',tp:'swift',lv:62,s:'commando',hp:600,dm:[26,56],arm:8,acc:94,eva:84,sp:2.4,xp:48,c:[28,46],d:[['cane',.02],['cardigan',.02]]},
  squadron:{n:'Mobility Scooter Squadron',tp:'brute',act:'pack',lv:65,s:'squadron',hp:760,dm:[30,64],arm:10,acc:96,eva:64,sp:2.8,xp:62,c:[34,56],d:[['cane',.03]]},
- whisperer:{n:'The Pigeon Whisperer',ap:0.25,tp:'slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
- eileen:{n:'Chair Eileen',s:'eileen',boss:1,ap:.25,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
- pidge:{n:'Saint Pidge',s:'pidge',boss:1,ap:.2,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
- gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,ap:.3,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};
+ whisperer:{n:'The Pigeon Whisperer',ap:0.125,tp:'slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
+ eileen:{n:'Chair Eileen',s:'eileen',boss:1,ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
+ pidge:{n:'Saint Pidge',s:'pidge',boss:1,ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
+ gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};
 /* foes grow with their level like the hero does: lv sets HP, damage, Accuracy and Evasion on top of the base values above */
 const MSCALE={hp:.03,dmg:.025,acc:.5,eva:.5},MON_DMG=1.25; /* MON_DMG: extra damage for all normal foes */
 /* fighting styles: swift foes attack more often with lighter hits (Armour shines), brutes attack rarely but hard (HP and Evasion matter more) */
@@ -320,7 +320,7 @@ const ETRAIT={
  beefy:{n:'Beefy',d:'80% more HP',f:m=>{m.hp=Math.round(m.hp*1.8)}},
  sharp:{n:'Sharp',d:'hits 40% harder',f:m=>{m.dm=m.dm.map(d=>Math.round(d*1.4))}},
  slip:{n:'Slippery',d:'50% more Evasion',f:m=>{m.eva=Math.round(m.eva*1.5)}},
- shin:{n:'Shin-Kicking',d:'ignores half of your Armour',f:m=>{m.apen=.5}}};
+ shin:{n:'Shin-Kicking',d:'ignores 40% of your Armour',f:m=>{m.apen=.4}}};
 function mkFoe(id,d,ts){const B=MON[id],m={...B,dm:[...B.dm]};
  if(d){const D=SHIFTS[d],F=SHIFT_FLAT;m.hp=Math.round((m.hp+F)*D.hp);m.dm=m.dm.map(x=>Math.round((x+F)*D.dmg));m.acc=Math.round((m.acc+F)*D.acc);m.eva=Math.round((m.eva+F)*D.eva);m.arm+=F+D.arm;m.xp*=D.xp;m.shift=d}
  if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
@@ -1139,12 +1139,12 @@ function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const
 const canAlloc=(id,S)=>!st.tree[id]&&S.pts>0&&(ADJ[id]||[]).some(x=>st.tree[x]);
 const range=(a,b)=>a===b?String(a):`${a}–${b}`;
 const youHit=(S,m)=>range(dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)),dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)));
-const foeArm=(S,m)=>fl(S.def*(1-(m.apen||0))*(1-foeAP(m))); /* your Armour against this foe (Shin-Kicking elites ignore another half) */
+const foeArm=(S,m)=>fl(S.def*(1-(m.apen||0))*(1-foeAP(m))); /* your Armour against this foe (Shin-Kicking elites ignore another 40%) */
 const hitsYou=(S,m)=>{const u=S.untouch?KS.untouch.dmg:1;return range(dmgTaken(Math.round(m.dm[0]*u),foeArm(S,m)),dmgTaken(Math.round(m.dm[1]*u),foeArm(S,m)))};
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.62</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.63</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
