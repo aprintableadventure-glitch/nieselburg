@@ -197,7 +197,7 @@ const MON={
  cat:{n:'Bunker Cat',tp:'swift',lv:17,s:'cat',hp:85,dm:[3,11],arm:1,acc:19,eva:18,sp:2.4,xp:7,c:[6,12],d:[['hatchet',.03],['tooth',.04],['boots',.03],['windb',.03]]},
  tomcat:{n:'Tomcat in a Bad Mood',lv:20,s:'tomcat',hp:110,dm:[4,14],arm:1,acc:22,eva:18,sp:2.2,xp:10,c:[8,15],d:[['tooth',.04],['cargo',.04],['hide',.03],['lid',.03]]},
  enforcer:{n:'One-Eyed Enforcer',tp:'brute',lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['tooth',.5],['boots',.5],['helmet',.4],['blade',.35]]},
- bigred:{n:'Big Red',s:'bigred',boss:1,lv:1,hp:2900,dm:[8,28],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['tooth',.5]]}};
+ bigred:{n:'Big Red',s:'bigred',boss:1,lv:1,hp:1000,regen:.003,dm:[23,43],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['tooth',.5]]}};
 /* foes grow with their level like the hero does: lv sets HP, damage, Accuracy and Evasion on top of the base values above */
 const MSCALE={hp:.03,dmg:.025,acc:.5,eva:.5},MON_DMG=1.25; /* MON_DMG: extra damage for all normal foes */
 /* fighting styles: swift foes attack more often with lighter hits (Armour shines), brutes attack rarely but hard (HP and Evasion matter more) */
@@ -743,7 +743,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.40</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.41</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -800,7 +800,7 @@ function areaInfo(S){const A=AR[st.area],a=st.act,here=a&&a.k==='fight'&&a.a===A
  <div class="stackv" style="gap:8px">${rows}</div>${bossBox(S,A)}${masteryBox(A)}</div>`}
 function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['boss_'+A.id],ready=done(A.id),cur=st.act&&st.act.k==='fight'&&st.act.a===A.id&&st.act.boss;
  return `<div class="slot" style="border:2px solid #7a3a3a">${spr(m.s,48)}<div style="flex:1"><b>${esc(m.n)}</b><span class="tag" style="color:var(--hp)">BOSS</span>
- <div class="nums">${m.hp} HP · Armour ${m.arm} · ${fx(m.xp)} XP${beat?' · defeated':''}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(hitCh(m.acc,S.eva))})<br>No running away once it starts. After every fight you need ${BOSS_CD/60} minutes before you can challenge again.</div></div>
+ <div class="nums">${m.hp} HP${m.regen?` (heals ${+(m.hp*m.regen).toFixed(1)} HP/s)`:''} · Armour ${m.arm} · ${fx(m.xp)} XP${beat?' · defeated':''}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(hitCh(m.acc,S.eva))})<br>No running away once it starts. After every fight you need ${BOSS_CD/60} minutes before you can challenge again.</div></div>
  ${cur?'<span class="mute">Fighting</span>':!ready?`<span class="mute small">Defeat ${A.goal} foes here first</span>`:st.bossCD>0?`<span class="mute small" style="text-align:right">Catching your breath<br>Ready in <b id="bosscd">${mmss(st.bossCD)}</b></span>`:`<button class="warn" data-a="boss" data-v="${A.id}">${beat?'Fight again':'Challenge'}</button>`}</div>`}
 function masteryBox(A){const k=st.ak[A.id]||0,M=mast(A.id),N2=M.next,prev=M.lvl?MASTERY[M.lvl-1].k:0;
  return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Area mastery ${M.lvl} / ${MASTERY.length}</h3><span class="nums">Foes appear every ${M.spawn.toFixed(1)}s · elite chance ${pct(M.elite)}${M.elite2?' (up to 2 traits)':''}</span></div>
