@@ -365,11 +365,12 @@ ghost:()=>KD(`Evasion ×${KS.ghost.eva}`,'Armour no longer counts'),hoard:()=>KD
 brick:()=>KD(`Armour ×${KS.brick.def}`,`Attacks take ${pct(KS.brick.spd-1)} longer`),stomach:()=>KD(`Food heals ×${KS.stomach.food}`,'Sharon packs only half as much toast'),
 called:()=>KD(`Every ${KS.called.every}th attack always hits and is critical`,`Your other attacks deal ${pct(1-KS.called.mul)} less damage`),feint:()=>KD('Every time you dodge, you strike back',`${pct(1-KS.feint.hp)} less Max HP`),
 pick:()=>KD(`Your hits have a ${pct(KS.pick.ch)} chance to steal an item from the foe`,'Mr Vance pays you half as much per kill'),tincan:()=>KD(`+1 Armour for every ${KS.tincan.per} items in your bag (up to +${KS.tincan.max})`,`Attacks take ${pct(KS.tincan.spd-1)} longer`),
+hpdmg:v=>`Your hits deal +${pct(v)} of your Max HP as extra damage`,heavy:()=>`<span class="down">Drawback: Evasion ×${KS.heavy.eva}, you are too big to dodge</span>`,
 unbreak:()=>KD(`A single hit never takes more than ${pct(KS.unbreak.cap)} of your Max HP`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
 const KS={wreck:{mul:1.5,prec:.3},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:1},wts:{coin:2,cut:.25},razor:{},roach:{food:.5},
  haymaker:{spd:1.5,mul:2},steady:{},ghost:{eva:1.5},hoard:{per:.01,max:.5,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
- called:{every:4,mul:.8},feint:{hp:.8},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
+ called:{every:4,mul:.8},heavy:{eva:.5},feint:{hp:.8},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
 const HYK=[{n:'Called Shot',e:{dmg:2,acc:4,called:1}},{n:'Feint',e:{acc:3,eva:4,feint:1}},{n:'Pickpocket',e:{eva:3,loot:.2,pick:1}},
  {n:'Tin-Can Armour',e:{def:2,tincan:1}},{n:'Unbreakable',e:{def:2,hp:15,unbreak:1}},{n:'Bloodthirst',e:{hp:10,dmg:2,blood:1}}];
@@ -407,8 +408,8 @@ const BR=[
   ou:{2:{n:'Zipped Hoodie',e:{shield:6,def:2}},3:{n:'Bin-Lid Bash',e:{stun:.12,def:2}},8:{n:'Brick House',e:{def:4,hp:20,brick:1}}}},
  {n:'Stamina',c:'#e5484d',s:{hp:5},lv:{hpL:1},alt:{regen:.1},no:[
   {n:'Microwave Dinners',e:{hp:20,regen:.3}},{n:'Free Samples',e:{hp:10,ls:.04}},{n:'Hearty Appetite',e:{killheal:3,hp:5}},{n:'Plasters',e:{regen:.5}},{n:'Second Helping',e:{killheal:2,stk:1}},
-  {n:'Ox Strength',e:{hp:30}},{n:'Radiator Nap',e:{regen:.6,hp:10}},{n:'All You Can Eat',e:{killheal:4,hp:10,stk:2}},{n:'Cockroach Constitution',e:{hp:40,regen:1,roach:1}}],
-  ou:{2:{n:'Butcher’s Eye',e:{meatC:.5,brgH:10,hp:10}},8:{n:'Iron Stomach',e:{hp:30,stk:2,stomach:1}}}}];
+  {n:'Ox Strength',e:{hp:30}},{n:'Radiator Nap',e:{regen:.6,hp:10}},{n:'All You Can Eat',e:{killheal:4,hp:10,stk:2}},{n:'Heavyweight',e:{hp:30,hpdmg:.05,heavy:1}}],
+  ou:{2:{n:'Butcher’s Eye',e:{meatC:.5,brgH:10,hp:10}},6:{n:'Throwing Your Weight Around',e:{hp:20,hpdmg:.04}},8:{n:'Iron Stomach',e:{hp:30,stk:2,stomach:1}}}}];
 /* Cluster shapes: ring size, ring radius (units), ring positions that hold notables (0 = entry side) */
 const SHAPE={tri:{n:3,r:.5,nk:[]},w6:{n:6,r:.75,nk:[3]},w8:{n:8,r:1,nk:[3,5]},w10:{n:10,r:1.35,nk:[3,5,7]}};
 /* Cluster layout per direction: r = distance from centre (units), o = angle offset (deg), from = linked clusters ('+x' = cluster x of the next direction),
@@ -624,6 +625,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
   dmul:K('wreck')?KS.wreck.mul:1,coinMul:K('wts')?KS.wts.coin:1,cut:K('wts')?KS.wts.cut:0,sugar:K('sugar')?KS.sugar.cost:0,roach:K('roach'),food:K('roach')?KS.roach.food:1};
  /* keystones that reshape whole stats (see KS) */
  if(K('haymaker')){S.int*=KS.haymaker.spd;S.dmul*=KS.haymaker.mul}
+ if(K('heavy'))S.eva=Math.round(S.eva*KS.heavy.eva);
  if(K('ghost')){S.eva=Math.round(S.eva*KS.ghost.eva);S.def=0}
  if(K('brick')){S.def=Math.round(S.def*KS.brick.def);S.int*=KS.brick.spd}
  if(K('tincan')){S.def+=Math.min(KS.tincan.max,fl(st.bag.length/KS.tincan.per));S.int*=KS.tincan.spd}
@@ -633,6 +635,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  if(K('unbreak'))S.unbreak=KS.unbreak.cap;
  if(K('pick'))S.coinMul*=KS.pick.coin;
  S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
+ S.hpdmg=g('hpdmg');if(S.hpdmg){S.hpAdd=Math.round(S.maxHp*S.hpdmg);S.dmax+=S.hpAdd} /* Heavyweight: a share of Max HP added to your highest hit (your lowest hit follows from precision) */
  S.thornsTot=S.thorns+Math.floor(S.def*S.thornsArm);S.spent=Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;S.pts=st.lvl-1-S.spent;return SC=S}
 
 /* ---------- duels without a server: a duel code is a snapshot of a hero's fighting stats; paste a friend's code to fight that hero.
@@ -822,7 +825,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.45</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.46</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -980,7 +983,7 @@ function duelCard(){const r=ui.duel,rec=st.duelRec||{w:0,l:0};
  <label class="mute" for="dimp">Paste a friend’s duel code</label><textarea id="dimp"></textarea><button class="go" data-a="dfight">Fight!</button>${ui.dErr?`<p class="warnbar">${esc(ui.dErr)}</p>`:''}</div>`}
 function tabHero(){const S=stats();
  return `<div class="stackv"><div class="ctrl"><div class="card stackv"><h3>Stats</h3>${[['Level',st.lvl],['XP',`${fx(st.xp)} / ${fx(need(st.lvl))}`],['Max HP',S.maxHp],['Max damage',Math.round(S.dmax*S.dmul)],['Damage precision',S.precFix!=null?pct(S.precFix)+' (fixed)':`${pct(precVs(S.acc,S.acc))} vs equal Evasion`],['Accuracy',S.acc],['Evasion',S.eva],['Armour',S.def],['Attack time',S.int.toFixed(2)+'s'],['Critical chance',(Math.round(S.crit*1000)/10)+'%'],['Critical damage','×'+S.critMul.toFixed(2)],['Regeneration',S.regen.toFixed(1)+' HP/s'],['Extra coins per kill',S.coin],['Item drop bonus',pct(S.loot-1)],
- ...[['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Extra loaves',S.brd],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
+ ...[['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Damage from Max HP',S.hpAdd?`+${S.hpAdd} (${pct(S.hpdmg)} of Max HP)`:0],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Extra loaves',S.brd],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
  <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
  <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div><h3>Equipment</h3><p class="mute small">What you wear shows on your hero.</p></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr(ic,32,{a:'#2b3f36',k:'#2b3f36',y:'#2b3f36',b:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=BAG?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
  <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Wear several pieces of a set, in any condition, to add up its bonuses.':'Some items belong to a set. Wear one to find out which.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
