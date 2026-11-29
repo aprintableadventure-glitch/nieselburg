@@ -170,7 +170,7 @@ const LOOK={
  pebble:{px:[[6,7,'o']]}};
 const LOOK_LETTER={body:'B',legs:'L',feet:'F',head:'C',main:'W',off:'O'};
 const LOOK_ORDER=['body','legs','feet','trinket1','trinket2','head','main','off'];
-function heroSpr(px){const ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id),name='me:'+ids.join(','),ov={...HERO_DEF};
+function heroSpr(px,ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id)){ids=ids.map(i=>ITEMS[i]?i:null);const name='me:'+ids.join(','),ov={...HERO_DEF};
  LOOK_ORDER.forEach((k,j)=>{const id=ids[j];if(!id)return;const L=LOOK[id]||{};if(LOOK_LETTER[k])ov[LOOK_LETTER[k]]=ITEMS[id].t;Object.assign(ov,L.c||{})});
  if(!SPR[name]){const g=HERO_BASE.map(r=>r.split(''));
   for(const id of ids)if(id&&LOOK[id])for(const[r,c,t]of LOOK[id].px||[])for(let i=0;i<t.length;i++)if(t[i]!==' '&&g[r]&&c+i<g[r].length)g[r][c+i]=t[i];
@@ -488,7 +488,7 @@ const FRAMED=(()=>{try{return window.top!==window.self}catch(e){return true}})()
 const WEBKIT=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(UA)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(UA));
 const EPHEMERAL=FRAMED&&WEBKIT;
 const save=()=>{st.t=Date.now();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(st));if(localStorage.getItem(KEY)===null)ok=false}catch(e){ok=false}if(ok!==canStore){canStore=ok;dirty=true}};
-const ui={dOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
+const ui={dcode:'',duelV:0,duel:null,dOpp:null,dOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
 let SC=null,dirty=true,sim=false,logV=0,logShown=-1;const LOG=[];
 const cap=()=>{const S=stats(),n=5+2*st.home.basket+S.brd;return S.stomach?Math.ceil(n/2):n};
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
@@ -561,6 +561,39 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
  S.thornsTot=S.thorns+Math.floor(S.def*S.thornsArm);S.spent=Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;S.pts=st.lvl-1-S.spent;return SC=S}
 
+/* ---------- duels without a server: a duel code is a snapshot of a hero's fighting stats; paste a friend's code to fight that hero.
+   Just for fun: no food, no stakes. Codes are not protected against editing ---------- */
+const DUEL_KEYS=['maxHp','dmax','precFix','acc','eva','def','int','crit','critMul','critdmg','pierce','dodgeheal','thornsTot','ls','counter','blk','open','fin','adr','combo','stun','bleed','rip','twice','shield','dmul','sugar','sure','called','feint','unbreak','roach','regen'];
+const DUEL_MAX=180,DUEL_PRE='NDUEL1-';
+function duelSnap(){const S=stats(),o={n:(st.duelName||'The Pruitts’ kid').slice(0,24),lvl:st.lvl,look:LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id)};
+ for(const k of DUEL_KEYS)if(S[k]!=null&&S[k]!==false)o[k]=+S[k];
+ if(S.hoard)o.dmul*=1+Math.min(KS.hoard.max,st.coins*KS.hoard.per);return o}
+const duelCode=()=>DUEL_PRE+btoa(unescape(encodeURIComponent(JSON.stringify(duelSnap()))));
+function duelRead(t){t=String(t).trim();if(!t.startsWith(DUEL_PRE))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(DUEL_PRE.length)))));
+ const F={n:String(o.n||'Someone').slice(0,24),lvl:Math.max(1,fl(+o.lvl||1)),look:Array.isArray(o.look)?o.look.slice(0,LOOK_ORDER.length):[]};
+ for(const k of DUEL_KEYS){const v=+o[k];F[k]=Number.isFinite(v)?v:0}
+ if(o.precFix==null)F.precFix=null;F.maxHp=Math.max(1,F.maxHp);F.dmax=Math.max(1,F.dmax);F.int=Math.max(.3,F.int);F.critMul=Math.max(1,F.critMul);F.dmul=F.dmul||1;return F}
+/* the same combat rules as against monsters, run between two hero snapshots (side 0 = you) */
+function duel(A,B){const mk=S=>({S,hp:S.maxHp,sh:S.shield||0,t:0,cb:0,fh:0,rip:0,bl:0,blS:0,calls:0,roach:!!S.roach}),F=[mk(A),mk(B)],log=[],who=i=>i?B.n:'You';let time=0;
+ const say=m=>{log.push(`${time.toFixed(1)}s · ${m}`);if(log.length>60)log.shift()};
+ function strike(i,mode){const a=F[i],d=F[1-i],S=a.S,D=d.S;if(a.hp<=0||d.hp<=0)return;const call=S.called&&!mode&&(++a.calls)%KS.called.every===0;
+  if(call||S.sure||R()<hitCh(S.acc,D.eva)){const cr=call||a.rip||R()<S.crit;a.rip=0;
+   const dmin=Math.max(1,Math.round(S.dmax*(S.precFix??precVs(S.acc,D.eva))));let base=dmin+fl(R()*(S.dmax-dmin+1));
+   if(S.open&&!a.fh)base+=S.open;a.fh=1;if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,a.cb));if(S.adr)base+=S.adr*fl((1-a.hp/S.maxHp)*10);if(S.fin&&d.hp<D.maxHp*FIN_AT)base=Math.round(base*(1+S.fin));
+   let raw=Math.round((cr?Math.round(base*S.critMul)+(S.critdmg||0):base)*S.dmul*(S.called&&!call?KS.called.mul:1));const bl=D.blk&&R()<D.blk;if(bl)raw=fl(raw*BLOCK_CUT);
+   let dm=Math.max(0,raw-Math.max(0,D.def-(S.pierce||0)));const ab=Math.min(d.sh,dm);d.sh-=ab;dm-=ab;if(D.unbreak)dm=Math.min(dm,Math.ceil(D.maxHp*D.unbreak));
+   d.hp-=dm;a.cb++;if(S.ls&&dm)a.hp=Math.min(S.maxHp,a.hp+dm*S.ls);if(S.bleed){d.bl=BLEED_T;d.blS=S.bleed}if(S.stun&&R()<S.stun)d.t-=D.int*STUN_DELAY;
+   if(D.thornsTot)a.hp-=D.thornsTot;
+   say(`${who(i)}: ${mode?mode+' ':''}${cr?'critical ':''}${bl?'blocked ':''}hit for ${dm}`)}
+  else{a.cb=0;say(`${who(i)}: ${mode?mode+' ':''}miss`);if(D.dodgeheal)d.hp=Math.min(D.maxHp,d.hp+D.dodgeheal);if(D.rip&&R()<D.rip)d.rip=1;if(D.feint&&!mode)strike(1-i,'Feint')}
+  if(S.sugar&&!mode)a.hp=Math.max(1,a.hp-S.sugar);
+  if(!mode&&D.counter&&R()<D.counter)strike(1-i,'Counter');
+  if(!mode&&S.twice&&R()<S.twice)strike(i,'Double')}
+ const dt=.05;while(time<DUEL_MAX&&F[0].hp>0&&F[1].hp>0){time+=dt;
+  for(let i=0;i<2;i++){const a=F[i];if(a.S.regen)a.hp=Math.min(a.S.maxHp,a.hp+a.S.regen*dt);if(a.bl>0){a.bl-=dt;a.hp-=a.blS*dt}a.t+=dt;while(a.t>=a.S.int&&F[0].hp>0&&F[1].hp>0){a.t-=a.S.int;strike(i)}}
+  for(let i=0;i<2;i++){const a=F[i];if(a.hp<=0&&a.roach){a.roach=false;a.hp=1;say(`${who(i)} should be out cold, but gets up again`)}}}
+ const p=F.map(f=>Math.max(0,f.hp)/f.S.maxHp),win=F[1].hp<=0&&F[0].hp>0?true:F[0].hp<=0&&F[1].hp>0?false:p[0]>=p[1];
+ return{win,time,hp:F.map(f=>Math.max(0,Math.ceil(f.hp))),max:[A.maxHp,B.maxHp],timeout:time>=DUEL_MAX,log}}
 function note(m,cls,toast){LOG.unshift({m,cls});if(LOG.length>40)LOG.pop();logV++;if(toast&&!sim){const d=document.createElement('div');d.className='toast'+(cls?' '+cls:'');d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),4000)}}
 function story(k){if(st.flags[k])return;st.flags[k]=1;checkLog();st.story.push(BEAT[k]);note(BEAT[k],'story',true);const d=DIARY.find(e=>e.id===k);if(d)note(`New diary entry: ${d.t}`,'story',true);if(st.tab==='diary')st.diarySeen=diaryOpen().length;dirty=true}
 function addXp(x){st.xp=Math.round((st.xp+x)*1000)/1000;while(st.xp>=need(st.lvl)){st.xp=Math.round((st.xp-need(st.lvl))*1000)/1000;st.lvl++;SC=null;dirty=true;note(`Level ${st.lvl}! +1 talent point`,'good',true);if(BEAT['l'+st.lvl])story('l'+st.lvl)}}
@@ -697,7 +730,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.38</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.39</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -841,6 +874,17 @@ function tabLog(){const L=logbook(),n=st.logN||0;
  <div class="card stackv"><div class="row"><h3 style="flex:1">Finds</h3><span class="nums">${L.item} / ${L.itemT}</span></div><p class="mute small">One stamp per item in every condition from ${RAR[0].n} to ${RAR[MAX_TIER].n}, even the junk.</p>${items}</div>
  <div class="card row"><div style="flex:1"><h3>Story moments</h3><p class="mute">${L.sto} / ${L.stoT} written down. Read them in your diary.</p></div><button data-a="tab" data-v="diary">Open diary</button></div></div>`}
 
+function duelCard(){const r=ui.duel,rec=st.duelRec||{w:0,l:0};
+ const res=r?(r.err?`<p class="warnbar">${esc(r.err)}</p>`:`<div class="slot" style="flex-direction:column;align-items:stretch">
+  <div class="row" style="justify-content:center;gap:18px">${heroSpr(64)}<span class="vs">VS</span><span style="display:inline-block;transform:scaleX(-1)">${heroSpr(64,r.opp.look)}</span></div>
+  <b class="pix" style="text-align:center;color:${r.win?'var(--xp)':'var(--hp)'}">${r.win?'You win':'You lose'} against ${esc(r.opp.n)} (Lv ${r.opp.lvl})</b>
+  <div class="nums" style="text-align:center">${r.timeout?`Nobody went down in ${DUEL_MAX/60} minutes; decided on remaining HP. `:`Over after ${r.time.toFixed(1)}s. `}You ${r.hp[0]} / ${r.max[0]} HP · ${esc(r.opp.n)} ${r.hp[1]} / ${r.max[1]} HP</div>
+  <div class="log" style="max-height:200px">${r.log.slice(-14).reverse().map(x=>`<div>${esc(x)}</div>`).join('')}</div>
+  <button data-a="dfight" data-v="again">Rematch</button></div>`):'';
+ return `<div class="card stackv"><h3>Duels</h3><p class="mute small">Swap duel codes with friends and fight each other’s heroes. Just for fun: no food, no stakes, nothing to lose.</p>
+ <div class="row"><label class="mute" for="dname">Fighter name</label><input id="dname" maxlength="24" value="${esc(st.duelName||'')}" placeholder="The Pruitts’ kid" style="min-height:40px;padding:0 10px;flex:1;max-width:260px"></div>
+ <div class="row"><button data-a="dcopy">Copy my duel code</button><span class="mute small">Record: ${rec.w} won, ${rec.l} lost</span></div>${ui.dcode?`<textarea readonly aria-label="Your duel code">${esc(ui.dcode)}</textarea>`:''}
+ <label class="mute" for="dimp">Paste a friend’s duel code</label><textarea id="dimp"></textarea><button class="go" data-a="dfight">Fight!</button>${res}</div>`}
 function tabHero(){const S=stats();
  return `<div class="stackv"><div class="ctrl"><div class="card stackv"><h3>Stats</h3>${[['Level',st.lvl],['XP',`${fx(st.xp)} / ${fx(need(st.lvl))}`],['Max HP',S.maxHp],['Max damage',Math.round(S.dmax*S.dmul)],['Damage precision',S.precFix!=null?pct(S.precFix)+' (fixed)':`${pct(precVs(S.acc,S.acc))} vs equal Evasion`],['Accuracy',S.acc],['Evasion',S.eva],['Armour',S.def],['Attack time',S.int.toFixed(2)+'s'],['Critical chance',(Math.round(S.crit*1000)/10)+'%'],['Critical damage','×'+S.critMul.toFixed(2)],['Regeneration',S.regen.toFixed(1)+' HP/s'],['Extra coins per kill',S.coin],['Item drop bonus',pct(S.loot-1)],
  ...[['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Extra loaves',S.brd],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
@@ -851,6 +895,7 @@ function tabHero(){const S=stats();
   <div class="nums">${X.items.map(i=>`${ids.has(i)?'✓':'·'} ${esc(ITEMS[i].n)}`).join('<br>')}</div>${Object.entries(X.b).map(([k,e])=>`<div class="small ${n>=+k?'':'mute'}">${n>=+k?'✓':'·'} ${k} pieces: ${effL(e).join(', ')}</div>`).join('')}</div>`}).join('')}</div></div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Bag ${st.bag.length} / ${BAG}</h3><button data-a="sellc" ${st.bag.some(i=>!i.r)?'':'disabled'}>Throw out the junk</button></div>
  ${st.bag.length?`<div class="grid">${st.bag.map(it=>{const worn=slotsFor(ITEMS[it.id].sl).map(k=>st.eq[k]).filter(Boolean);return `<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}<div class="nums">${effL(it.st).join(' · ')}${worn.map(cur=>`<br>Worn: ${esc(cur.n)} (${effL(cur.st).join(', ')})`).join('')}</div></div><div class="stackv" style="gap:6px">${worn.length>1?worn.map((w,j)=>`<button class="go" data-a="equip" data-v="${it.uid}:trinket${j+1}" title="Replace ${esc(w.n)}">Swap ${j+1}</button>`).join(''):`<button class="go" data-a="equip" data-v="${it.uid}">Equip</button>`}<button data-a="sell" data-v="${it.uid}">${money(it.val)} c</button></div></div>`}).join('')}</div>`:'<p class="mute">Empty. Monsters sometimes drop gear.</p>'}</div>
+ ${duelCard()}
  <div class="card stackv"><h3>Save game</h3>${canStore?'<p class="mute">Saved in this browser every 10 seconds. Download a save file now and then as a backup, before a new version of the game, or to move to another device.</p>':'<p class="warnbar">This browser is not saving your progress. Download a save file before you close the game and load it next time.</p>'}
  <div class="row"><button class="go" data-a="dlsave">Download save file</button><label class="btnlike">Load save file<input type="file" id="impf" accept=".txt,text/plain" hidden></label></div>
  <div class="row"><button data-a="export">Show save code</button><button data-a="copy">Copy save code</button></div>${ui.exp?`<textarea readonly aria-label="Save code">${esc(ui.exp)}</textarea>`:''}
@@ -861,7 +906,7 @@ function render(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=
  /* tabs you read or type in are only rebuilt when their content changes (a rebuild would close diary entries or wipe text you typed) */
  const key=st.tab==='talents'?Object.keys(st.tree).join()+'|'+S.pts+'|'+ui.sel
   :st.tab==='diary'?'d|'+diaryOpen().length+'|'+st.story.length
-  :st.tab==='hero'?['h',st.lvl,S.maxHp,S.dmax,S.acc,S.eva,S.def,st.bag.map(i=>i.uid).join(),Object.values(st.eq).map(i=>i&&i.uid).join(),ui.exp.length,ui.reset,canStore].join('|'):null;
+  :st.tab==='hero'?['h',ui.duelV||0,ui.dcode.length,st.lvl,S.maxHp,S.dmax,S.acc,S.eva,S.def,st.bag.map(i=>i.uid).join(),Object.values(st.eq).map(i=>i&&i.uid).join(),ui.exp.length,ui.reset,canStore].join('|'):null;
  if(!(key&&key===ui.mainKey&&$('#main').firstElementChild)){$('#main').innerHTML={home:tabHome,adventure:tabAdventure,talents:tabTalents,hero:tabHero,log:tabLog,diary:tabDiary}[st.tab]();logShown=-1;ui.mainKey=key}
  const warn=!canStore?'This browser is not saving your progress.':EPHEMERAL&&!ui.hideEph?'Safari forgets your progress when it closes while the game runs inside this page. Open the game in its own tab to keep it.':'';
  let wb=$('#main > .warnbar');if(wb&&wb.dataset.t!==warn){wb.remove();wb=null}
@@ -897,6 +942,9 @@ function act(a,v){const S=stats();
  case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
  case'sel':ui.sel=v||null;break;
  case'lpick':{const[at,i]=String(v).split(':').map(Number),r=LOG_REW.find(r=>r.at===at);if(r&&r.at<=(st.logN||0)&&st.logPick[at]==null&&(i===0||i===1)){st.logPick[at]=i;SC=null;note(`Logbook reward: ${effL(r.o[i]).join(', ')}`,'good',true)}break}
+ case'dcopy':ui.dcode=duelCode();try{navigator.clipboard.writeText(ui.dcode).then(()=>note('Duel code copied. Send it to a friend.','good',true),()=>{})}catch(e){}ui.duelV++;break;
+ case'dfight':{let opp=ui.dOpp;if(v!=='again'||!opp){try{opp=duelRead(($('#dimp')||{}).value||'')}catch(e){ui.duel={err:'That duel code could not be read. Ask your friend to copy it again.'};ui.duelV++;break}}
+  ui.dOpp=opp;const r=duel(duelSnap(),opp);r.opp=opp;ui.duel=r;st.duelRec=st.duelRec||{w:0,l:0};st.duelRec[r.win?'w':'l']++;ui.duelV++;break}
  case'claim':{const j=st.jobs[+v];if(j&&j.p>=j.n){const x=need(st.lvl)*JOB_XP;st.coins=r2(st.coins+j.c);st.jobsDone=(st.jobsDone||0)+1;st.jobs.splice(+v,1);ensureJobs();note(`Job done: +${money(j.c)} coins, +${fx(x)} XP. ${JOB_PAY[fl(R()*JOB_PAY.length)]}`,'good',true);addXp(x)}break}
  case'skip':if(st.jobs[+v]&&(st.jobsToday||0)<JOB_DAY){st.jobs.splice(+v,1);ensureJobs()}break;
  case'learn':if(canAlloc(v,S)){st.tree[v]=1;SC=null}break;
@@ -919,7 +967,7 @@ document.addEventListener('click',e=>{if(ui.dragged&&e.target.closest('#tw svg')
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open},true);
 document.addEventListener('change',e=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
  if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked});
-document.addEventListener('input',e=>{if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
+document.addEventListener('input',e=>{if(e.target.id==='dname')st.duelName=e.target.value.trim().slice(0,24);if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
 document.addEventListener('pointerup',()=>{if(document.activeElement&&document.activeElement.type==='range')document.activeElement.blur()});
 
 /* ---------- loop ---------- */
