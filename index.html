@@ -232,6 +232,7 @@ const SHIFTS=[{n:'Day shift',k:0},
  {n:'Night shift',k:500,hp:4,dmg:3,acc:1.15,eva:1.15,arm:2,xp:3,coin:3,loot:1.5,tier:.25},
  {n:'Double shift',k:1500,hp:7,dmg:4.5,acc:1.3,eva:1.3,arm:4,xp:6,coin:6,loot:2,tier:.5},
  {n:'Graveyard shift',k:4000,hp:12,dmg:6.5,acc:1.5,eva:1.5,arm:8,xp:10,coin:10,loot:3,tier:1}];
+const SHIFT_FLAT=10; /* on every harder shift, foes first get +10 to each base value (HP, damage, Accuracy, Evasion, Armour), then the shift multipliers */
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
@@ -258,9 +259,10 @@ const ETRAIT={
  veng:{n:'Vengeful',d:'heals 2% of its HP per second',f:m=>{m.regen=.02}},
  beefy:{n:'Beefy',d:'80% more HP',f:m=>{m.hp=Math.round(m.hp*1.8)}},
  sharp:{n:'Sharp',d:'hits 40% harder',f:m=>{m.dm=m.dm.map(d=>Math.round(d*1.4))}},
- slip:{n:'Slippery',d:'50% more Evasion',f:m=>{m.eva=Math.round(m.eva*1.5)}}};
+ slip:{n:'Slippery',d:'50% more Evasion',f:m=>{m.eva=Math.round(m.eva*1.5)}},
+ shin:{n:'Shin-Kicking',d:'ignores half of your Armour',f:m=>{m.apen=.5}}};
 function mkFoe(id,d,ts){const B=MON[id],m={...B,dm:[...B.dm]};
- if(d){const D=SHIFTS[d];m.hp=Math.round(m.hp*D.hp);m.dm=m.dm.map(x=>Math.round(x*D.dmg));m.acc=Math.round(m.acc*D.acc);m.eva=Math.round(m.eva*D.eva);m.arm+=D.arm;m.xp*=D.xp;m.shift=d}
+ if(d){const D=SHIFTS[d],F=SHIFT_FLAT;m.hp=Math.round((m.hp+F)*D.hp);m.dm=m.dm.map(x=>Math.round((x+F)*D.dmg));m.acc=Math.round((m.acc+F)*D.acc);m.eva=Math.round((m.eva+F)*D.eva);m.arm+=F+D.arm;m.xp*=D.xp;m.shift=d}
  if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
 const foe=c=>c.em||MON[c.mon];
 function mast(id){const k=st.ak[id]||0,M={spawn:SPAWN0,loot:0,coin:0,rare:1,lvl:0,elite:ELITE_BASE,elite2:0,xp:0,tier:0};
@@ -755,7 +757,7 @@ function pAtk(S,m,c,mode){const pre=mode?mode+' ':'';
  else{c.pl=mode?mode+' missed':'Miss';st.combo=0}
  if(S.sugar&&!mode)st.hp=Math.max(1,st.hp-S.sugar);
  if(!mode&&S.twice&&c.ehp>0&&R()<S.twice)pAtk(S,m,c,'Double')}
-function eAtk(S,m,c){if(R()<hitCh(m.acc,S.eva)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,S.def);
+function eAtk(S,m,c){if(R()<hitCh(m.acc,S.eva)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m));
   const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;if(S.unbreak)d=Math.min(d,Math.ceil(S.maxHp*S.unbreak));st.hp-=d;c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':'Hit ')+d:(bl||ab?'':'No damage'));
   if(S.thornsTot){c.ehp=Math.max(0,c.ehp-S.thornsTot);c.pl='Thorns '+S.thornsTot}autoEat(S);
   if(st.hp<=0&&S.roach&&!st.roachUsed){st.hp=1;st.roachUsed=1;note('You should be out cold. You get up anyway, like a cockroach.','story',true);autoEat(S)}
@@ -821,11 +823,12 @@ function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const
 const canAlloc=(id,S)=>!st.tree[id]&&S.pts>0&&(ADJ[id]||[]).some(x=>st.tree[x]);
 const range=(a,b)=>a===b?String(a):`${a}–${b}`;
 const youHit=(S,m)=>range(dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)),dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)));
-const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
+const foeArm=(S,m)=>m.apen?fl(S.def*(1-m.apen)):S.def; /* your Armour against this foe */
+const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],foeArm(S,m)),dmgTaken(m.dm[1],foeArm(S,m)));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.46</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.47</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -881,7 +884,7 @@ function areaInfo(S){const A=AR[st.area],a=st.act,here=a&&a.k==='fight'&&a.a===A
  <div><div class="nums">${done(A.id)?`Cleared. Total defeated here: ${k}`:`Defeat ${A.goal} foes to open the next area: ${k} / ${A.goal}`}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
  <div class="stackv" style="gap:8px">${rows}</div>${shiftBox(A)}${bossBox(S,A)}${masteryBox(A)}</div>`}
 function shiftBox(A){const k=st.ak[A.id]||0,cur=shiftOf(A.id),open=shiftsOpen(A.id),D=SHIFTS[cur];
- return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Shift</h3><span class="nums">${cur?`Foes: HP ×${D.hp}, damage ×${D.dmg} · rewards: XP and coins ×${D.xp}, loot ×${D.loot}`:'Normal foes and rewards'}</span></div>
+ return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Shift</h3><span class="nums">${cur?`Foes: +${SHIFT_FLAT} to every base value, then HP ×${D.hp}, damage ×${D.dmg} · rewards: XP and coins ×${D.xp}, loot ×${D.loot}`:'Normal foes and rewards'}</span></div>
  <div class="row" style="gap:6px">${SHIFTS.map((X,i)=>`<button ${i===cur?'class="on"':''} data-a="shift" data-v="${A.id}:${i}" ${i<=open?'':'disabled'} title="${i<=open?'':`Unlocks after ${X.k} foes defeated here`}">${X.n}${i>open?` · ${X.k}`:''}</button>`).join('')}</div>
  <div class="mute small">Legends of this area, dropped only by its rare foe (${pct(UNQ_CH)} each): ${A.uq.map((id,i)=>{const I=ITEMS[id],U=UNQ[I.uq];return `<span style="color:${U.c}">${st.found[id+':u']?esc(I.n):U.n+' ???'}</span> from ${SHIFTS[i+1].n.toLowerCase()} on`}).join(' · ')}</div></div>`}
 function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['boss_'+A.id],ready=done(A.id),cur=st.act&&st.act.k==='fight'&&st.act.a===A.id&&st.act.boss;
