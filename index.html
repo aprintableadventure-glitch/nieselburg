@@ -77,6 +77,10 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .toasts{position:fixed;top:76px;right:12px;display:grid;gap:8px;z-index:20;max-width:min(320px,90vw)}
 .toast{background:#22352c;border:2px solid var(--xp);padding:10px 12px;border-radius:6px;font-weight:700;animation:pop .25s ease-out}.toast.bad{border-color:var(--hp)}.toast.story{border-color:var(--gold)}
 @keyframes pop{from{transform:translateY(-8px);opacity:0}}
+/* hand-fishing minigame */
+.fbar{position:relative;width:56px;height:300px;background:linear-gradient(#3b6fa1,#1f3a5a);border:3px solid #5b3d22;border-radius:6px;overflow:hidden;touch-action:none;cursor:pointer}
+.fzone{position:absolute;left:3px;right:3px;background:rgba(123,224,138,.35);border:2px solid #7be08a;border-radius:4px}.fzone.in{background:rgba(123,224,138,.6)}
+.fbite{position:absolute;left:12px;width:28px;height:28px}.fprog{width:14px;height:300px;background:#0a100d;border:2px solid var(--line);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden}.fprog i{display:block;width:100%;background:var(--gold)}
 /* fight stage */
 .stage{position:relative;width:100%;aspect-ratio:200/72;background-size:100% 100%;image-rendering:pixelated;border:2px solid var(--line);border-radius:8px;overflow:hidden}
 .stage .tint{position:absolute;inset:0;pointer-events:none}.stage .t1{background:rgba(12,18,58,.46)}.stage .t2{background:rgba(44,10,62,.52)}.stage .t3{background:radial-gradient(ellipse at 50% 60%,rgba(8,30,22,.3),rgba(4,10,8,.75))}
@@ -277,7 +281,7 @@ const AREAS=[
  {id:'home0',zone:'street',uq:[],n:'Reception',from:'pidge',x:150,y:392,goal:80,beat:'home0',d:'The ground floor of the old people’s home. Visitors queue at reception, sign the book and look at their watches.',sp:[['relative',85],['visitor',14],['inheritor',1]]},
  {id:'home1',zone:'street',uq:[],n:'Dining Hall',from:'home0',x:250,y:340,goal:90,beat:'home1',d:'First floor. Lunch is at half eleven, dinner at four and the pudding trolley waits for no one. Somebody has been saving bread for pigeons that are not coming back.',sp:[['trayman',85],['dinnerlady',14],['pudding',1]]},
  {id:'home2',zone:'street',uq:[],n:'Staff Floor',from:'home1',x:380,y:290,goal:100,beat:'home2',d:'Second floor: the staff room, a rota nobody can follow and a kettle that never gets a rest. Three people do the work of nine.',sp:[['temp',85],['manager',14],['matron',1]]},
- {id:'roof',zone:'street',uq:[],n:'The Roof Garden',from:'home2',x:510,y:240,goal:110,beat:'roof',boss:'eileen',bossBeat:'eileen',bossLoyal:2,d:'The roof garden, where the residents used to feed the pigeons every morning. Now it is the headquarters of the Residents’ Committee, and the committee has declared war.',sp:[['commando',85],['squadron',14],['whisperer',1]]},
+ {id:'roof',zone:'street',uq:[],n:'The Roof Garden',from:'home2',x:510,y:240,goal:110,beat:'roof',boss:'eileen',bossBeat:'eileen',d:'The roof garden, where the residents used to feed the pigeons every morning. Now it is the headquarters of the Residents’ Committee, and the committee has declared war.',sp:[['commando',85],['squadron',14],['whisperer',1]]},
  {id:'fountain',zone:'square',fishing:1,uq:[],n:'Fountain',from:'gate',x:308,y:250,goal:0,d:'A fountain with a stone fish that spits on the hour. People throw coins in for luck. Things live in it that should not.',sp:[['wetrat',85],['carp',14],['mergran',1]]},
  {id:'toilet',zone:'square',uq:[],n:'Public Toilet',from:'carpark',x:548,y:272,goal:80,beat:'toilet',boss:'pidge',bossBeat:'pidge',d:'A council toilet from a more optimistic decade. It costs 20p, the hand dryer has opinions, and on the roof something with wings is holding court.',sp:[['pigeon',85],['dryer',14],['door',1]]}];
 const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
@@ -537,17 +541,43 @@ const FISH_T=8,MATS={bikechain:{n:'Bike Chain'},wheel:{n:'Trolley Wheel'},phone:
 const CATCH=[{k:'mat',id:'bikechain',w:20},{k:'mat',id:'wheel',w:15},{k:'mat',id:'wellie',w:15},{k:'mat',id:'spoon',w:15},{k:'mat',id:'phone',w:10,lv:3,r:1},
  {k:'coins',w:10},{k:'ing',id:'fish',w:10,lv:2},{k:'foe',id:'wetrat',w:8},{k:'foe',id:'carp',w:4,lv:5,r:1},{k:'foe',id:'mergran',w:.6,lv:10,r:1}];
 const fishNeed=L=>Math.round(8*L**1.6),castT=()=>FISH_T*Math.max(.5,1-.02*(st.fish.lv-1))*(1-.1*mornaUp('float'));
-function fishCast(S){if(!(st.stock.bait>0)){st.act=null;note('Out of bait. Morna sells more.','bad',true);dirty=true;return}st.stock.bait--;if(!st.flags.fish)story('fish');
- const L=st.fish.lv,B=1+.25*mornaUp('float'),pool=CATCH.filter(x=>!x.lv||L>=x.lv);let t=0;for(const x of pool)t+=x.w*(x.r?B:1);let r=R()*t,c=pool[0];for(const x of pool){r-=x.w*(x.r?B:1);if(r<0){c=x;break}}
- let xp=1;
- if(c.k==='mat'){st.mats[c.id]=(st.mats[c.id]||0)+1;note(`You fish out: ${MATS[c.id].n}.`)}
- else if(c.k==='coins'){const n=r2(.05+R()*.3);st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
- else if(c.k==='ing'){st.stock[c.id]=(st.stock[c.id]||0)+1;note('You catch a fish. It looks surprised too.')}
- else{xp=3;note(`Something bites hard: ${MON[c.id].n}!`,'story',true);st.act={k:'fight',a:'fountain',one:c.id};st.c={};spawn()}
+function fishRoll(boost=1){const L=st.fish.lv,B=(1+.25*mornaUp('float'))*boost,pool=CATCH.filter(x=>!x.lv||L>=x.lv);let t=0;for(const x of pool)t+=x.w*(x.r?B:1);let r=R()*t;for(const x of pool){r-=x.w*(x.r?B:1);if(r<0)return x}return pool[0]}
+function fishGet(c,hand){const m=hand?2:1;let xp=hand?2:1;
+ if(c.k==='mat'){st.mats[c.id]=(st.mats[c.id]||0)+m;note(`You fish out: ${MATS[c.id].n}${m>1?` ×${m}`:''}.`)}
+ else if(c.k==='coins'){const n=r2((.05+R()*.3)*m);st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
+ else if(c.k==='ing'){st.stock[c.id]=(st.stock[c.id]||0)+m;note(`You catch ${m>1?'two fish':'a fish'}. It looks surprised too.`)}
+ else{xp*=3;note(`Something bites hard: ${MON[c.id].n}!`,'story',true);st.act={k:'fight',a:'fountain',one:c.id};st.c={};spawn()}
  st.fish.xp+=xp;while(st.fish.xp>=fishNeed(st.fish.lv)){st.fish.xp-=fishNeed(st.fish.lv);st.fish.lv++;note(`Fishing level ${st.fish.lv}!`,'good',true)}dirty=true}
+function fishCast(S){if(!(st.stock.bait>0)){st.act=null;note('Out of bait. Morna sells more.','bad',true);dirty=true;return}st.stock.bait--;if(!st.flags.fish)story('fish');fishGet(fishRoll(),false)}
+/* ---------- fishing by hand: a reeling minigame. Hold to lift the float, let go to sink it; keep the catch inside the float to reel it in.
+   Hand fishing doubles rare bites, the catch and the XP. Harder catches move faster and more often (FISH_DIFF) ---------- */
+const FISH_DIFF={mat:.25,coins:.3,ing:.5,phone:.45,wetrat:.55,carp:.75,mergran:.95},FG_TIME=25;
+let FG=null;
+function fishHand(){if(!(mornaUp('rod')>0)||!(st.stock.bait>0)||bossFight()||(st.act&&st.act.k==='fight'))return;if(st.act&&st.act.k==='fish')st.act=null;
+ st.stock.bait--;if(!st.flags.fish)story('fish');const c=fishRoll(2),d=FISH_DIFF[c.id]??FISH_DIFF[c.k]??.4,zone=Math.min(.42,.22+.006*st.fish.lv+.03*mornaUp('float'));
+ FG={c,d,zone,z:.5-zone/2,zv:0,f:.5,fv:0,ft:.5,next:0,prog:.35,t:0,hold:false,done:false,last:performance.now()};
+ $('#modal').innerHTML=`<div class="modal"><div class="card stackv" style="max-width:360px"><h2>Fishing by hand</h2><p class="mute small">Hold the button (or Space) to lift the float, let go to let it sink. Keep the bite inside the green float until the bar on the right is full.</p>
+ <div class="row" style="align-items:stretch;justify-content:center;gap:12px"><div class="fbar" id="fbar"><div class="fzone" id="fzone"></div><img class="px fbite" id="fbite" src="${sprUrl('carp')}" alt="Bite"></div><div class="fprog"><i id="fprog"></i></div></div>
+ <div class="nums" id="fmsg" style="text-align:center">Something is nibbling…</div><button class="go" id="fhold" style="min-height:56px;touch-action:none">Hold to reel</button><button data-a="fgquit">Let it go</button></div></div>`;
+ requestAnimationFrame(fgStep)}
+function fgStep(now){const G=FG;if(!G||G.done)return;const bar=$('#fbar');if(!bar){FG=null;return}let dt=Math.min(.05,(now-G.last)/1000);G.last=now;G.t+=dt;
+ G.zv+=(G.hold?2.6:-2.2)*dt;G.zv*=.96;G.z+=G.zv*dt;if(G.z<0){G.z=0;G.zv=Math.max(0,G.zv)*-.3}if(G.z>1-G.zone){G.z=1-G.zone;G.zv=Math.min(0,G.zv)*-.3}
+ G.next-=dt;if(G.next<=0){G.ft=R();G.next=.4+R()*(1.6-1.2*G.d)}G.fv+=(G.ft-G.f)*(2+G.d*10)*dt;G.fv*=.9;G.f=Math.max(0,Math.min(1,G.f+G.fv*dt*2.5));
+ const inZone=G.f>=G.z&&G.f<=G.z+G.zone;G.prog=Math.max(0,Math.min(1,G.prog+(inZone?.3:-.13*(.5+G.d))*dt));
+ const H=bar.clientHeight;$('#fzone').style.height=G.zone*H+'px';$('#fzone').style.bottom=G.z*H+'px';$('#fzone').classList.toggle('in',inZone);$('#fbite').style.bottom=(G.f*(H-24))+'px';$('#fprog').style.height=G.prog*100+'%';
+ if(G.prog>=1||G.prog<=0||G.t>FG_TIME){fgEnd(G.prog>=1);return}requestAnimationFrame(fgStep)}
+function fgEnd(win){const G=FG;if(!G||G.done)return;G.done=true;const c=G.c;
+ const what=c.k==='mat'?MATS[c.id].n:c.k==='coins'?'Wishing coins':c.k==='ing'?'A fish':MON[c.id].n;
+ if(win)fishGet(c,true);else note(`It got away${c.k==='foe'?` (${MON[c.id].n})`:''}. The bait is gone.`,'bad');
+ $('#modal').innerHTML=`<div class="modal"><div class="card stackv" style="max-width:360px"><h2>${win?'Caught!':'It got away'}</h2><p>${win?esc(what)+(c.k==='foe'?' is on the line, and it is not happy.':' (double catch, double XP).'):'Whatever it was, it is still down there.'}</p>
+ <div class="row">${c.k==='foe'&&win?'':`<button class="go" data-a="fghand" ${(st.stock.bait||0)>0?'':'disabled'}>Cast again (${st.stock.bait||0} bait)</button>`}<button data-a="fgclose">${c.k==='foe'&&win?'Fight!':'Done'}</button></div></div></div>`;FG=null;dirty=true}
+const fgHold=v=>{if(FG)FG.hold=v};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#fhold,#fbar')){e.preventDefault();fgHold(true)}});
+document.addEventListener('pointerup',()=>fgHold(false));document.addEventListener('pointercancel',()=>fgHold(false));
+document.addEventListener('keydown',e=>{if(FG&&e.code==='Space'){e.preventDefault();fgHold(true)}});document.addEventListener('keyup',e=>{if(FG&&e.code==='Space')fgHold(false)});
 function fishInfo(S){const A=AR.fountain,rod=mornaUp('rod')>0,bait=st.stock.bait||0,on=st.act&&st.act.k==='fish';
  return `<div class="card stackv"><div class="row">${spr('rod',40)}<div style="flex:1"><h3>The fountain</h3><p class="mute">${esc(A.d)}</p></div>
- <button class="${on?'on':'go'}" data-a="fish" ${rod&&bait&&!on?'':'disabled'}>${on?'Fishing…':'Start fishing'}</button></div>
+ <div class="stackv" style="gap:6px"><button class="${on?'on':'go'}" data-a="fish" ${rod&&bait&&!on?'':'disabled'}>${on?'Fishing…':'Fish idly'}</button><button data-a="fghand" ${rod&&bait?'':'disabled'} title="A reeling minigame: double rare bites, double catch, double XP">Fish by hand</button></div></div>
  <div><div class="row"><b style="flex:1">Fishing level ${st.fish.lv}</b><span class="nums">${st.fish.xp} / ${fishNeed(st.fish.lv)} XP · a cast every ${castT().toFixed(1)}s</span></div><div class="bar ex"><i style="width:${Math.min(1,st.fish.xp/fishNeed(st.fish.lv))*100}%"></i></div></div>
  <div class="nums">${rod?'Fishing rod ✓':'<span class="down">No fishing rod. Morna sells one.</span>'} · bait at home: ${bait} · floats: ${mornaUp('float')}</div>
  <div class="nums">Odds and ends: ${Object.entries(MATS).map(([k,M])=>`${esc(M.n)} ${st.mats[k]||0}`).join(' · ')}. The new tenants will want these.</div>
@@ -1108,7 +1138,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],foeArm(S,m)),dmgTaken(m.dm[1],foeArm
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.58</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.59</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -1451,6 +1481,9 @@ function act(a,v){const S=stats();
  case'mlad':{const Ld=LADDER[v];if(!Ld)break;const n=st.morna.lad[v]||0;if(n>=Ld.cost.length||Ld.lv[n]>loyalLv())break;const c=r2(Ld.cost[n]*(1-LOYAL[loyalLv()].disc)),L0=loyalLv();if(st.coins<c)break;
   st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.morna.lad[v]=n+1;SC=null;note(`Bought: ${Ld.names[n]}.`,'good',true);if(!(st.act&&st.act.k==='fight')){packSteaks();packMeal()}
   if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
+ case'fghand':fishHand();return;
+ case'fgquit':if(FG)fgEnd(false);return;
+ case'fgclose':$('#modal').innerHTML='';break;
  case'mbuy':{const[id,nn]=String(v).split(':'),I=SHOP.find(x=>x.id===id),n=+nn||1;if(!I||I.lv>loyalLv()||(I.up&&st.morna.up[id]))break;const c=r2(price(I)*n),L0=loyalLv();if(st.coins<c)break;
   st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);if(I.up){st.morna.up[id]=1;SC=null;note(`Bought: ${I.n}.`,'good',true)}else{putStock(id,n);if(!(st.act&&st.act.k==='fight')&&FOOD[id]){packSteaks();packMeal()}}
   if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
