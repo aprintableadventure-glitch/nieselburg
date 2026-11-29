@@ -245,10 +245,10 @@ const AREAS=[
  {id:'cellar',uq:['socks','masterkey','cloak'],n:'Old Cellar',from:'garden',x:362,y:280,goal:35,beat:'cellar',d:'The cellar under the block. The light switch has not worked since the last landlord. Neither has anything else down here.',sp:[['spider',85],['marten',14],['matriarch',1]]},
  {id:'bunker',uq:['eyepatch','fatigues','pipe'],n:'Old Bunker',from:'cellar',x:478,y:280,goal:45,beat:'bunker',boss:'bigred',bossBeat:'bigred',d:'A civil-defence bunker the council sold to an investor who never turned up. Something big and red runs it now.',sp:[['cat',85],['tomcat',14],['enforcer',1]]},
  /* V2: the market square across the road (zone 'square'); opens after Big Red */
- {id:'busstop',zone:'square',uq:[],n:'Bus Shelter',from:'gate',x:118,y:150,goal:50,beat:'busstop',boss:'gaz',bossBeat:'gaz',bossLoyal:2,d:'A bus shelter with one working bench and a timetable nobody believes. The lads of the Bench Council sit here all day with cans and cigarettes, waiting for something that is not the bus.',sp:[['lad',85],['smoker',14],['bus',1]]},
- {id:'bottlebank',zone:'square',uq:[],n:'Bottle Bank & Clothes Bins',from:'busstop',x:140,y:300,goal:60,beat:'bottlebank',d:'Three bottle banks, two clothes bins and a lot of glass. The kids from the estate run this corner on scooters, and the teenagers run the kids.',sp:[['kid',85],['teen',14],['clothesbin',1]]},
- {id:'carpark',zone:'square',uq:[],n:'Morna Car Park',from:'bottlebank',x:470,y:316,goal:70,beat:'carpark',d:'Forty spaces, three trolley bays and one parking warden who takes it personally. The trolleys have gone feral. The seagulls were never tame.',sp:[['trolley',85],['gull',14],['warden',1]]},
- {id:'toilet',zone:'square',uq:[],n:'Public Toilet',from:'carpark',x:318,y:386,goal:80,beat:'toilet',boss:'pidge',bossBeat:'pidge',d:'A council toilet from a more optimistic decade. It costs 20p, the hand dryer has opinions, and on the roof something with wings is holding court.',sp:[['pigeon',85],['dryer',14],['door',1]]}];
+ {id:'busstop',zone:'square',uq:[],n:'Bus Shelter',from:'gate',x:236,y:118,goal:50,beat:'busstop',boss:'gaz',bossBeat:'gaz',bossLoyal:2,d:'A bus shelter with one working bench and a timetable nobody believes. The lads of the Bench Council sit here all day with cans and cigarettes, waiting for something that is not the bus.',sp:[['lad',85],['smoker',14],['bus',1]]},
+ {id:'bottlebank',zone:'square',uq:[],n:'Bottle Bank & Clothes Bins',from:'busstop',x:480,y:136,goal:60,beat:'bottlebank',d:'Three bottle banks, two clothes bins and a lot of glass. The kids from the estate run this corner on scooters, and the teenagers run the kids.',sp:[['kid',85],['teen',14],['clothesbin',1]]},
+ {id:'carpark',zone:'square',uq:[],n:'Morna Car Park',from:'bottlebank',x:420,y:300,goal:70,beat:'carpark',d:'Forty spaces, three trolley bays and one parking warden who takes it personally. The trolleys have gone feral. The seagulls were never tame.',sp:[['trolley',85],['gull',14],['warden',1]]},
+ {id:'toilet',zone:'square',uq:[],n:'Public Toilet',from:'carpark',x:548,y:272,goal:80,beat:'toilet',boss:'pidge',bossBeat:'pidge',d:'A council toilet from a more optimistic decade. It costs 20p, the hand dryer has opinions, and on the roof something with wings is holding court.',sp:[['pigeon',85],['dryer',14],['door',1]]}];
 const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 /* ---------- shifts: harder versions of an area, unlocked by foes defeated there. Stronger foes, more XP, coins and loot.
    Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
@@ -545,7 +545,7 @@ roomba:'The roomba fought like it had nothing left to lose. Underneath you find 
 garden:'Mrs Annen’s hens finally settle. She watches from behind her net curtains and does not thank you. She does stop calling you “the Pruitts’ kid”. Now she calls you “that one”. In this block, that counts as a promotion.',
 cellar:'Behind the last shelf in the cellar is a steel door with a faded sign: CIVIL DEFENCE – AUTHORISED PERSONNEL ONLY. Underneath, someone has written SOLD. Underneath that, in fresh claw marks: MINE.',
 bunker:'The bunker smells of old sandbags and premium cat food that somebody is clearly paying for. At the far end, on a throne of shredded council documents, something big and red opens one eye. Challenge it when you are ready.',
-bigred:'Big Red escapes through a ventilation shaft and is never seen on the property again. Mr Vance inspects the empty bunker, says the words “wine cellar” and “loft conversion”, and finally takes a key off his ring: the back gate. “Across the road is the market square. It is ruining my rents. Same deal as always: I pay per problem solved.” For the first time, you are allowed off the property. (Switch the map to the market square.)',
+bigred:'Big Red escapes through a ventilation shaft and is never seen on the property again. Mr Vance inspects the empty bunker, says the words “wine cellar” and “loft conversion”, and finally takes a key off his ring: the front gate. “Across the road is the market square. It is ruining my rents. Same deal as always: I pay per problem solved.” For the first time, you are allowed off the property. (Switch the map to the market square.)',
 morna:'Morna smells of bleach and warm bread. The woman at the till, Gloria according to her badge, scans a tin of beans as if it owes her money. She does not look up. You decide that one day she will.',
 busstop:'The Bench Council moves its cans to the far end of the shelter. Nobody leaves. Big Gaz watches you over the top of his can and says, to nobody in particular, that the bus is his business.',
 bottlebank:'The scooter kids scatter, then come back to watch. One of them asks if you are Vance’s kid. You say no. He says, “Same thing, innit.” You do not have an answer.',
@@ -592,10 +592,10 @@ const DIARY=[
   `He is the size of a sofa. Not Dale’s sofa, a proper one. He looked at me with one eye, like I was a mouse that had got ideas.`,
   `I went home and ate two burgers. Dale said “alright”, but slower than usual, like he meant it.`,
   `Tomorrow.`]},
- {id:'bigred',t:'The back gate',p:[
+ {id:'bigred',t:'The front gate',p:[
   `He’s gone. Up the ventilation shaft, with a noise like a bin lorry falling down the stairs. I don’t think he’ll come back. I wouldn’t.`,
   `Mr Vance came down with a torch and a man in a nice coat. They walked around saying “wine cellar” and “loft conversion”, which is funny, because it’s underground. Nobody said thank you. The man in the coat asked if I came with the property.`,
-  `Then Mr Vance took a key off his ring and held it out. The back gate. I have looked at that gate every day since I got here. Behind it is the road, and behind the road the market square: the Morna, the bottle bank, the old men on the benches, the kids by the clothes containers.`,
+  `Then Mr Vance took a key off his ring and held it out. The front gate. I have looked at that gate every day since I got here. Behind it is the road, and behind the road the market square: the Morna, the bottle bank, the old men on the benches, the kids by the clothes containers.`,
   `“That square is ruining my rents,” he said. “Same deal as always. I pay per problem solved.”`,
   `I took the key. I know what he wants: a nicer street, so he can charge more for it. I know the people on that square never did anything to me.`,
   `But it’s the first time anybody has let me out. I’m going.`]}];
@@ -957,7 +957,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],foeArm(S,m)),dmgTaken(m.dm[1],foeArm
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.55</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.56</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -979,7 +979,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
  <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
  <div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
- <p class="mute">${st.flags.bigred?'The back gate is open. Across the road: the market square, and Morna.':'Behind the back gate lies the market square. Mr Vance has not given you the key yet.'}</p></div>`}
+ <p class="mute">${st.flags.bigred?'The front gate is open. Across the road: the market square, and Morna.':'Behind the front gate lies the market square. Mr Vance has not given you the key yet.'}</p></div>`}
 
 function mapSvg(){const Z=st.zone==='square'&&st.flags.bigred?'square':'block',ZA=AREAS.filter(A=>zoneOf(A.id)===Z),a=st.act,fight=a&&a.k==='fight'?a.a:null,pt=id=>id==='home'?HOMEPT:id==='gate'?GATEPT:AR[id];
  /* one property seen from above: front block on the street (flat, empty shops, basement with cellar and bunker), courtyard behind it with the old club and the garden; neighbours outside the fence */
@@ -1008,21 +1008,23 @@ function mapSvg(){const Z=st.zone==='square'&&st.flags.bigred?'square':'block',Z
   ${o?`<image href="${sprUrl(m.s)}" x="${x-18}" y="${y-19}" width="36" height="36" style="image-rendering:pixelated"/>`:lab(x,y+8,'?','#3a5247',24)}
   ${lab(x,y+48,esc(A.n),o?'#e8efe7':'#5c7268',16)}${lab(x,y+64,d?'Cleared'+(mast(A.id).lvl?' · ★'+mast(A.id).lvl:''):o?`${Math.min(k,A.goal)} / ${A.goal}`:'Locked',d?'#f2c14e':'#9db0a5',13)}</g>`}).join('');
  return `<svg class="map" viewBox="0 0 640 440" role="img" aria-label="Map of the block around the Pruitt flat">${Z==='square'?squareDecor():decor}${paths}${Z==='square'?squareNodes(lab):home}${nodes}</svg>`}
-/* the market square across the road: the block's back gate at the top left, Morna top right, the areas around the fountain */
+/* the market square across the road: the block's front gate on the street at the top left, the bus shelter on the street,
+   bottle banks top right, the public toilet below them, the fountain in the middle with the car park around it, Morna at the bottom */
 function squareDecor(){let pv='';for(let y=72;y<440;y+=24)pv+=`<line x1="0" y1="${y}" x2="640" y2="${y}" stroke="#34373c"/>`;for(let x=0;x<640;x+=32)pv+=`<line x1="${x}" y1="64" x2="${x}" y2="440" stroke="#34373c"/>`;
+ const bays=[];for(let i=0;i<9;i++){bays.push(`<line x1="${158+i*36}" y1="156" x2="${158+i*36}" y2="186" stroke="#d7ded9" stroke-width="2" opacity=".6"/>`,`<line x1="${158+i*36}" y1="314" x2="${158+i*36}" y2="344" stroke="#d7ded9" stroke-width="2" opacity=".6"/>`)}
  return `<rect width="640" height="440" fill="#3a3d42"/>${pv}<rect width="640" height="62" fill="#2b2f35"/><line x1="0" y1="31" x2="640" y2="31" stroke="#c9b27a" stroke-width="2" stroke-dasharray="14 12" opacity=".45"/>
  <rect x="62" y="8" width="44" height="22" fill="#5b3d22" stroke="#8a6a44"/><text x="84" y="24" text-anchor="middle" fill="#e9e3c8" font-size="9" font-family="Pixelify Sans,monospace">GATE</text>
- <rect x="384" y="76" width="236" height="148" fill="#2c3138" stroke="#4a515b" stroke-width="2"/><rect x="430" y="86" width="140" height="28" fill="#f2c14e"/><text x="500" y="107" text-anchor="middle" fill="#1f3a7a" font-size="20" font-weight="700" font-family="Pixelify Sans,monospace">MORNA</text>
- ${[0,1,2,3,4].map(i=>`<rect x="${398+i*44}" y="124" width="34" height="22" fill="#4a5a6a"/>`).join('')}<rect x="480" y="190" width="40" height="34" fill="#9fd3ff" opacity=".5"/>
- <rect x="384" y="240" width="244" height="150" fill="#2a2d31" stroke="#45494f" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<line x1="${400+i*32}" y1="250" x2="${400+i*32}" y2="290" stroke="#d7ded9" stroke-width="2" opacity=".7"/><line x1="${400+i*32}" y1="340" x2="${400+i*32}" y2="380" stroke="#d7ded9" stroke-width="2" opacity=".7"/>`).join('')}
- <rect x="56" y="120" width="104" height="10" fill="#7d838d"/><rect x="60" y="130" width="96" height="34" fill="#9fd3ff" opacity=".18" stroke="#9aa3ad"/><rect x="66" y="152" width="84" height="6" fill="#8a6a44"/>
- ${[['#2f6b4a',112],['#6b4a2a',146],['#d7ded9',180],['#2f6b4a',214]].map(([c,x])=>`<rect x="${x}" y="290" width="28" height="30" rx="6" fill="${c}" stroke="#1b1b22"/>`).join('')}
- <rect x="262" y="350" width="112" height="70" fill="#3a5a5a" stroke="#4f7a7a" stroke-width="2"/><text x="318" y="368" text-anchor="middle" fill="#e9ecef" font-size="11" font-family="Pixelify Sans,monospace">WC 20p</text>
- <circle cx="300" cy="212" r="46" fill="#5a5f6b"/><circle cx="300" cy="212" r="38" fill="#3b6fa1"/><circle cx="300" cy="212" r="10" fill="#9aa3ad"/><circle cx="300" cy="212" r="4" fill="#9fd3ff"/>
- ${[[200,110],[250,96],[360,300],[40,250],[40,380]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="#2e4a2b"/><circle cx="${x-3}" cy="${y-3}" r="7" fill="#3d6b34"/>`).join('')}`}
+ <rect x="186" y="64" width="104" height="8" fill="#7d838d"/><rect x="190" y="72" width="96" height="26" fill="#9fd3ff" opacity=".18" stroke="#9aa3ad"/><rect x="196" y="88" width="84" height="6" fill="#8a6a44"/><rect x="300" y="64" width="4" height="34" fill="#9aa3ad"/><circle cx="302" cy="64" r="7" fill="#c8323b"/>
+ <rect x="140" y="148" width="336" height="204" rx="18" fill="#2a2d31" stroke="#45494f" stroke-width="2"/>${bays.join('')}
+ <circle cx="308" cy="250" r="48" fill="#5a5f6b"/><circle cx="308" cy="250" r="40" fill="#3b6fa1"/><circle cx="308" cy="250" r="10" fill="#9aa3ad"/><circle cx="308" cy="250" r="4" fill="#9fd3ff"/>
+ ${[['#2f6b4a',440],['#6b4a2a',474],['#d7ded9',508],['#2f5a3a',556]].map(([c,x],i)=>`<rect x="${x}" y="${i===3?78:88}" width="${i===3?40:28}" height="${i===3?40:30}" rx="6" fill="${c}" stroke="#1b1b22"/>`).join('')}
+ <rect x="488" y="212" width="124" height="80" fill="#3a5a5a" stroke="#4f7a7a" stroke-width="2"/><text x="550" y="230" text-anchor="middle" fill="#e9ecef" font-size="11" font-family="Pixelify Sans,monospace">WC 20p</text>
+ <rect x="150" y="362" width="340" height="78" fill="#2c3138" stroke="#4a515b" stroke-width="2"/><rect x="250" y="368" width="140" height="22" fill="#f2c14e"/><text x="320" y="385" text-anchor="middle" fill="#1f3a7a" font-size="17" font-weight="700" font-family="Pixelify Sans,monospace">MORNA</text>
+ ${[0,1,2,3,4,5].map(i=>`<rect x="${162+i*54}" y="398" width="40" height="18" fill="#4a5a6a"/>`).join('')}
+ ${[[60,120],[40,250],[90,330],[600,360],[560,410],[110,200]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="#2e4a2b"/><circle cx="${x-3}" cy="${y-3}" r="7" fill="#3d6b34"/>`).join('')}`}
 function squareNodes(lab){const sel=st.area==='morna';
- return `${lab(GATEPT.x,GATEPT.y+20,'Back gate','#c9b27a',12)}<g class="node" data-a="area" data-v="morna"><circle cx="500" cy="160" r="40" fill="transparent"/>${sel?'<circle cx="500" cy="160" r="33" fill="none" stroke="#f2c14e" stroke-width="3"/>':''}
- <circle cx="500" cy="160" r="27" fill="#16211c" stroke="#f2c14e" stroke-width="4"/><image href="${sprUrl('shop')}" x="482" y="142" width="36" height="36" style="image-rendering:pixelated"/>${lab(500,210,'Morna','#f2c14e',16)}${lab(500,226,LOYAL[loyalLv()].n,'#9db0a5',12)}</g>`}
+ return `${lab(GATEPT.x,GATEPT.y+20,'Front gate','#c9b27a',12)}<g class="node" data-a="area" data-v="morna"><circle cx="210" cy="410" r="34" fill="transparent"/>${sel?'<circle cx="210" cy="410" r="31" fill="none" stroke="#f2c14e" stroke-width="3"/>':''}
+ <circle cx="210" cy="410" r="25" fill="#16211c" stroke="#f2c14e" stroke-width="4"/><image href="${sprUrl('shop')}" x="193" y="393" width="34" height="34" style="image-rendering:pixelated"/>${lab(268,410,'Morna','#f2c14e',16)}${lab(268,426,LOYAL[loyalLv()].n,'#9db0a5',12)}</g>`}
 
 function areaInfo(S){if(st.area==='morna')return shopInfo();const A=AR[st.area],a=st.act,here=a&&a.k==='fight'&&a.a===A.id;
  if(!isOpen(A.id)){const F=AR[A.from];return `<div class="card stackv"><h3>${esc(A.n)}</h3><p class="mute">Locked. Defeat ${F.goal} foes in ${esc(F.n)} to open the way.</p></div>`}
