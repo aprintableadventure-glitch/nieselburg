@@ -390,7 +390,9 @@ const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3;
 const POCKET=3,TALENT_FOOD=.5;
 const FOOD={toast:{n:'Toast',p:'m',ic:'bread',d:'Sharon packs it for free whenever you rest.'},
  burger:{n:'Burger',p:'x',ic:'steak',d:'Eaten when a big chunk of HP is missing. Fried from mystery meat.'},
- energy:{n:'Energy Drink',p:'x',ic:'can',buff:{spd:.25},dur:60,cost:.4,d:'−0.25s attack time for 60 seconds of fighting; you drink the next one when it wears off.'}};
+ energy:{n:'Energy Drink',p:'x',ic:'can',shop:'morna',buff:{spd:.25},dur:60,cost:.4,d:'−0.25s attack time for 60 seconds of fighting; you drink the next one when it wears off. Sold at Morna.'}};
+/* food sold in a shop shows up once that shop is open (st.flags[shop]), or if you still have some */
+const foodOpen=id=>{const F=FOOD[id];return !F.shop||st.flags[F.shop]||st.pkM===id||st.pkX===id||(st.stock[id]||0)>0};
 const stockOf=id=>id==='toast'?Infinity:id==='burger'?st.pantry:(st.stock[id]||0);
 const putStock=(id,n)=>{if(id==='burger')st.pantry+=n;else if(id!=='toast')st.stock[id]=(st.stock[id]||0)+n}; /* toast heals a flat amount, a burger a share of your Max HP; STEAK_CAP burgers carried, the rest waits in the freezer at home */
 const LEVEL_GAIN={hp:2,dmg:.5,acc:.5,eva:.5};
@@ -845,18 +847,18 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],foeArm(S,m)),dmgTaken(m.dm[1],foeArm
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.52</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.53</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
  <div class="doing">${doing}${a&&!bossFight()?' <button data-a="stop">Stop</button>':''}</div>`}
 
-function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([,F])=>F.p===p).map(([id,F])=>`<button class="${(p==='m'?st.pkM:st.pkX)===id?'on':''}" data-a="pocket" data-v="${id}" style="min-height:36px">${spr(F.ic,18)} ${F.n}${id==='toast'?'':` · ${id==='burger'?st.pantry:(st.stock[id]||0)} at home`}</button>`).join('');
+function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F])=>F.p===p&&foodOpen(id)).map(([id,F])=>`<button class="${(p==='m'?st.pkM:st.pkX)===id?'on':''}" data-a="pocket" data-v="${id}" style="min-height:36px">${spr(F.ic,18)} ${F.n}${id==='toast'?'':` · ${id==='burger'?st.pantry:(st.stock[id]||0)} at home`}</button>`).join('');
  const M=FOOD[st.pkM],X=FOOD[st.pkX],E=FOOD.energy;
  return `<div class="stackv" style="gap:8px"><h3>Lunch bag</h3>
- <div class="slot" style="flex-wrap:wrap">${spr(M.ic,28)}<div style="flex:1;min-width:200px"><b>Meal pocket: ${M.n} ${st.bread} / ${cap()}</b><div class="nums">${st.pkM==='toast'?`Heals ${healB(S)} HP each. `:''}${M.d}</div></div><div class="row" style="gap:6px">${opt('m')}<span class="mute small">More meals come from the Valentino and from Morna, across the road.</span></div></div>
+ <div class="slot" style="flex-wrap:wrap">${spr(M.ic,28)}<div style="flex:1;min-width:200px"><b>Meal pocket: ${M.n} ${st.bread} / ${cap()}</b><div class="nums">${st.pkM==='toast'?`Heals ${healB(S)} HP each. `:''}${M.d}</div></div><div class="row" style="gap:6px">${opt('m')}<span class="mute small">More meals come from the Walentino and from Morna, across the road.</span></div></div>
  <div class="slot" style="flex-wrap:wrap">${spr(X.ic,28)}<div style="flex:1;min-width:200px"><b>Extra pocket: ${X.n} ${st.steak} / ${capS()}</b><div class="nums">${st.pkX==='burger'?`Heals ${healS(S)} HP each. `:''}${X.d}</div></div><div class="row" style="gap:6px">${opt('x')}</div></div>
- <div class="slot">${spr('can',28)}<div style="flex:1"><b>Dale’s secret stash</b><div class="nums">Energy Drinks, “for emergencies”. He sells them to you at ${money(E.cost)} coins a can. You have ${st.stock.energy||0} at home.</div></div><button data-a="buyfood" data-v="energy:1" ${st.coins>=E.cost?'':'disabled'}>Buy 1</button><button data-a="buyfood" data-v="energy:5" ${st.coins>=E.cost*5?'':'disabled'}>Buy 5</button></div></div>`}
+</div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  return `<div class="stackv"><div class="card stackv"><div class="scene">${spr('house',96)}${spr('dale',56)}${spr('sharon',56)}${heroSpr(44)}</div>
  <div><h2>The Pruitt flat</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mr Vance that makes you, technically, the caretaker.</p></div>
@@ -1111,9 +1113,9 @@ function act(a,v){const S=stats();
  case'rest':{const back=st.act&&st.act.k==='fight'?st.act.a:null;st.act={k:'rest',back};st.c=null;break}
  case'eat':eat(S,v==='steak'?'steak':'bread');break;
  case'cook':if(st.meat>0){const back=st.act&&st.act.k==='fight'?st.act.a:(st.act&&st.act.back)||null;st.act={k:'cook',back,t:0};st.c=null}break;
- case'pocket':{const F=FOOD[v];if(!F)break;const k=F.p==='m'?'pkM':'pkX',n=F.p==='m'?'bread':'steak';if(st[k]===v)break;putStock(st[k],st[n]);st[n]=0;st[k]=v;
+ case'pocket':{const F=FOOD[v];if(!F||!foodOpen(v))break;const k=F.p==='m'?'pkM':'pkX',n=F.p==='m'?'bread':'steak';if(st[k]===v)break;putStock(st[k],st[n]);st[n]=0;st[k]=v;
   if(!(st.act&&st.act.k==='fight')){if(F.p==='x')packSteaks();else if(v==='toast')st.bread=cap()}note(`${F.p==='m'?'Meal':'Extra'} pocket: ${F.n}${st.act&&st.act.k==='fight'?'. It gets packed the next time you rest':''}.`);break}
- case'buyfood':{const F=FOOD[String(v).split(':')[0]],n=+String(v).split(':')[1]||1,c=F&&F.cost?r2(F.cost*n):0;if(c&&st.coins>=c){st.coins=r2(st.coins-c);putStock(String(v).split(':')[0],n);if(!(st.act&&st.act.k==='fight'))packSteaks()}break}
+ case'buyfood':{const F=FOOD[String(v).split(':')[0]];if(!F||!foodOpen(String(v).split(':')[0]))break;const n=+String(v).split(':')[1]||1,c=F&&F.cost?r2(F.cost*n):0;if(c&&st.coins>=c){st.coins=r2(st.coins-c);putStock(String(v).split(':')[0],n);if(!(st.act&&st.act.k==='fight'))packSteaks()}break}
  case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins=r2(st.coins-c);st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<BAG){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
