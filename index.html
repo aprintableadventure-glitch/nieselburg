@@ -167,6 +167,9 @@ const LOOK={
  boots:{px:[[10,4,'F'],[10,9,'F'],[11,3,'kFFk'],[11,8,'kFFk']]},
  trainers:{px:[]},
  tooth:{px:[[6,6,'w']]},
+ gloves:{px:[[7,3,'W'],[7,10,'W']]},bumper:{px:[[6,0,' kk'],[7,0,'kOO'],[8,0,'kOO'],[9,0,' kk']]},pipe:{px:col(11,2,9,'W')},shears:{px:[[5,11,'A'],[6,11,'A'],[7,11,'W']]},
+ crown:{px:[[0,0,'....kCkCk.....'],[1,0,'....kCCCCk....'],[2,0,'....khhhhk....']]},eyepatch:{px:[[4,5,'k'],[3,5,'k'],[3,6,'k'],[3,7,'k'],[3,8,'k']]},
+ cloak:{px:[[7,2,'B'],[7,11,'B'],[8,2,'B'],[8,11,'B'],[9,2,'B'],[9,11,'B']]},belt:{px:[[8,4,'yyyyyy']],c:{y:'#f2c14e'}},
  pebble:{px:[[6,7,'o']]}};
 const LOOK_LETTER={body:'B',legs:'L',feet:'F',head:'C',main:'W',off:'O'};
 const LOOK_ORDER=['body','legs','feet','trinket1','trinket2','head','main','off'];
@@ -216,11 +219,20 @@ const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
 /* ---------- areas on the map: spawn weights in %, goal = foes to defeat before the next area opens ---------- */
 const HOMEPT={x:168,y:288};
 const AREAS=[
- {id:'hall',n:'Abandoned Fight Club',from:'home',x:202,y:92,goal:20,beat:'hall',d:'An old boxing club behind the block: a sagging ring, rusty lockers and a row of showers nobody has used in years. The mice train here now.',sp:[['mouse',85],['rat',14],['roomba',1]]},
- {id:'garden',n:'Mrs Annen’s Garden',from:'hall',x:430,y:104,goal:30,beat:'garden',d:'The garden next door. Award-winning roses, a hen house and a rabbit hutch, run like a small and well-armed dictatorship.',sp:[['hen',85],['rabbit',14],['rooster',1]]},
- {id:'cellar',n:'Old Cellar',from:'garden',x:362,y:280,goal:35,beat:'cellar',d:'The cellar under the block. The light switch has not worked since the last landlord. Neither has anything else down here.',sp:[['spider',85],['marten',14],['matriarch',1]]},
- {id:'bunker',n:'Old Bunker',from:'cellar',x:478,y:280,goal:45,beat:'bunker',boss:'bigred',bossBeat:'bigred',d:'A civil-defence bunker the council sold to an investor who never turned up. Something big and red runs it now.',sp:[['cat',85],['tomcat',14],['enforcer',1]]}];
+ {id:'hall',uq:['bumper','belt','gloves'],n:'Abandoned Fight Club',from:'home',x:202,y:92,goal:20,beat:'hall',d:'An old boxing club behind the block: a sagging ring, rusty lockers and a row of showers nobody has used in years. The mice train here now.',sp:[['mouse',85],['rat',14],['roomba',1]]},
+ {id:'garden',uq:['rosette','shears','crown'],n:'Mrs Annen’s Garden',from:'hall',x:430,y:104,goal:30,beat:'garden',d:'The garden next door. Award-winning roses, a hen house and a rabbit hutch, run like a small and well-armed dictatorship.',sp:[['hen',85],['rabbit',14],['rooster',1]]},
+ {id:'cellar',uq:['socks','masterkey','cloak'],n:'Old Cellar',from:'garden',x:362,y:280,goal:35,beat:'cellar',d:'The cellar under the block. The light switch has not worked since the last landlord. Neither has anything else down here.',sp:[['spider',85],['marten',14],['matriarch',1]]},
+ {id:'bunker',uq:['eyepatch','fatigues','pipe'],n:'Old Bunker',from:'cellar',x:478,y:280,goal:45,beat:'bunker',boss:'bigred',bossBeat:'bigred',d:'A civil-defence bunker the council sold to an investor who never turned up. Something big and red runs it now.',sp:[['cat',85],['tomcat',14],['enforcer',1]]}];
 const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+/* ---------- shifts: harder versions of an area, unlocked by foes defeated there. Stronger foes, more XP, coins and loot.
+   Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
+const SHIFTS=[{n:'Day shift',k:0},
+ {n:'Night shift',k:500,hp:1.6,dmg:1.3,acc:1.1,eva:1.1,arm:1,xp:1.6,coin:1.6,loot:1.3,tier:.25},
+ {n:'Double shift',k:1500,hp:2.5,dmg:1.7,acc:1.2,eva:1.2,arm:2,xp:2.5,coin:2.5,loot:1.6,tier:.5},
+ {n:'Graveyard shift',k:4000,hp:4,dmg:2.3,acc:1.35,eva:1.35,arm:4,xp:4,coin:4,loot:2,tier:1}];
+const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
+/* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
+const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
 /* ---------- area mastery: the more foes you defeat in an area, the better it gets (same tiers for every area) ---------- */
 const SPAWN0=2.5;
 const MASTERY=[
@@ -245,7 +257,9 @@ const ETRAIT={
  beefy:{n:'Beefy',d:'80% more HP',f:m=>{m.hp=Math.round(m.hp*1.8)}},
  sharp:{n:'Sharp',d:'hits 40% harder',f:m=>{m.dm=m.dm.map(d=>Math.round(d*1.4))}},
  slip:{n:'Slippery',d:'50% more Evasion',f:m=>{m.eva=Math.round(m.eva*1.5)}}};
-function mkElite(id,ts){const B=MON[id],m={...B,dm:[...B.dm],elite:ts,n:ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n};ts.forEach(t=>ETRAIT[t].f(m));return m}
+function mkFoe(id,d,ts){const B=MON[id],m={...B,dm:[...B.dm]};
+ if(d){const D=SHIFTS[d];m.hp=Math.round(m.hp*D.hp);m.dm=m.dm.map(x=>Math.round(x*D.dmg));m.acc=Math.round(m.acc*D.acc);m.eva=Math.round(m.eva*D.eva);m.arm+=D.arm;m.xp*=D.xp;m.shift=d}
+ if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
 const foe=c=>c.em||MON[c.mon];
 function mast(id){const k=st.ak[id]||0,M={spawn:SPAWN0,loot:0,coin:0,rare:1,lvl:0,elite:ELITE_BASE,elite2:0,xp:0,tier:0};
  for(const T of MASTERY){if(k<T.k)break;M.lvl++;const e=T.e;if(e.spawn)M.spawn=Math.min(M.spawn,e.spawn);M.loot+=e.loot||0;M.coin+=e.coin||0;if(e.rare)M.rare=Math.max(M.rare,e.rare);if(e.elite)M.elite=Math.max(M.elite,e.elite);if(e.elite2)M.elite2=1;M.xp+=e.xp||0;M.tier+=e.tier||0}
@@ -272,6 +286,20 @@ const SETS=[
  {id:'lucky',n:'Lucky Charms',c:'#6fb7ff',items:['pebble','foot','tooth'],b:{2:{loot:.1,coin:1}}}];
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
 const setWorn=S=>{const ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));return S.items.filter(i=>ids.has(i)).length};
+/* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
+Object.assign(ITEMS,{
+ bumper:{n:'Roomba Bumper',sl:'off',uq:'mythic',st:{def:4,hp:15,blk:.08},t:'#5a5f6b'},
+ belt:{n:'Champion’s Belt',sl:'trinket',uq:'legendary',st:{dmg:4,hp:20,critdmg:4},t:'#f2c14e'},
+ gloves:{n:'The Golden Gloves',sl:'main',uq:'divine',st:{dmg:20,acc:10,twice:.1,crit:.05},t:'#f2c14e'},
+ rosette:{n:'Prize Rosette',sl:'trinket',uq:'mythic',st:{acc:6,eva:6,coin:2},t:'#3b6fd1'},
+ shears:{n:'Mrs Annen’s Pruning Shears',sl:'main',uq:'legendary',st:{dmg:16,acc:8,bleed:2},t:'#9aa3ad'},
+ crown:{n:'Crown of the Rooster',sl:'head',uq:'divine',st:{hp:30,def:5,counter:.1,thorns:3},t:'#f2c14e'},
+ socks:{n:'Spider-Silk Socks',sl:'feet',uq:'mythic',st:{eva:8,dodgeheal:2},t:'#f4efe6'},
+ masterkey:{n:'Caretaker’s Master Key',sl:'trinket',uq:'legendary',st:{loot:.25,pierce:3,dmg:3},t:'#d9a24b'},
+ cloak:{n:'Matriarch’s Web Cloak',sl:'body',uq:'divine',st:{eva:12,hp:25,stun:.1,rip:.3},t:'#d7ded9'},
+ eyepatch:{n:'Enforcer’s Eyepatch',sl:'head',uq:'mythic',st:{acc:10,crit:.06,critdmg:4},t:'#1b1b22'},
+ fatigues:{n:'Bunker Fatigues',sl:'legs',uq:'legendary',st:{def:5,hp:25,regen:.5},t:'#5a6b3a'},
+ pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{dmg:24,pierce:4,stun:.08,ls:.04},t:'#7d858f'}});
 const SLOT_ICON={main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
 const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:[sl];
 /* item tiers: w = drop weight in %, f = flat bonus per stat (Max HP ×5), x = extra random stats, sp = one special effect.
@@ -470,7 +498,7 @@ function tabDiary(){const open=diaryOpen(),next=DIARY[open.length];
 /* ---------- state ---------- */
 const KEY='emberwick-city-v1'; /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
 const fresh=()=>({v:7,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
-area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
+area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
 function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fantasy prototype.');
@@ -503,13 +531,15 @@ const LOG_REW=[
  {at:110,o:[{dmg:2},{ls:.03}]},{at:130,o:[{xp:.1},{loot:.1}]},{at:150,o:[{loot:.1,def:1},{dmg:2,acc:2}]},{at:170,o:[{crit:.03},{counter:.05}]},{at:185,o:[{hp:20},{dmg:3}]}];
 const logPending=()=>LOG_REW.filter(r=>r.at<=(st.logN||0)&&st.logPick[r.at]==null);
 const BOSSES=new Set(AREAS.map(A=>A.boss).filter(Boolean));
-const LOG_ITEMS=SLOTS.flatMap(([k])=>k==='trinket2'?[]:Object.keys(ITEMS).filter(id=>id!=='stick'&&slotsFor(ITEMS[id].sl)[0]===k));
+const LOG_ITEMS=SLOTS.flatMap(([k])=>k==='trinket2'?[]:Object.keys(ITEMS).filter(id=>id!=='stick'&&!ITEMS[id].uq&&slotsFor(ITEMS[id].sl)[0]===k));
+const LOG_UNQ=AREAS.flatMap(A=>A.uq||[]);
 function logbook(){let foe=0,foeT=0,item=0,itemT=0,sto=0,stoT=0;
  for(const id in MON){const m=MON[id],k=st.kills[m.n]||0;if(BOSSES.has(id)){foeT++;foe+=k>0}else{foeT+=3;foe+=(k>0)+(k>=LOG_KILLS)+!!st.ek[id]}}
  for(const id of LOG_ITEMS)for(let r=0;r<=MAX_TIER;r++){itemT++;item+=!!st.found[id+':'+r]}
  for(const k in BEAT){stoT++;sto+=!!st.flags[k]}
+ let un=0,unT=LOG_UNQ.length;for(const id of LOG_UNQ)un+=!!st.found[id+':u'];
  let ar=0,arT=0;for(const A of AREAS){const l=mast(A.id).lvl;arT+=LOG_MAST.length;ar+=LOG_MAST.filter(x=>l>=x).length}
- return{foe,foeT,item,itemT,sto,stoT,ar,arT,have:foe+item+sto+ar,total:foeT+itemT+stoT+arT}}
+ return{foe,foeT,item,itemT,sto,stoT,ar,arT,un,unT,have:foe+item+sto+ar+un,total:foeT+itemT+stoT+arT+unT}}
 function checkLog(){const n=logbook().have,old=st.logN;if(n===old)return;st.logN=n;SC=null;dirty=true;if(old==null)return;
  for(const r of LOG_REW)if(r.at>old&&r.at<=n)note(`Logbook: ${r.at} stamps! Pick your reward in the logbook.`,'good',true)}
 /* ---------- Mr Vance's jobs: three small contracts at a time; collect the pay when one is done ---------- */
@@ -619,7 +649,8 @@ const FLEE=90,BOSS_MAX=15*60,BOSS_CD=5*60; /* normal fights: slip away after FLE
 const mmss=t=>`${fl(t/60)}:${String(fl(t%60)).padStart(2,'0')}`;
 const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
 function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.act.boss?[A.boss,0]:pick(A.sp,M.rare*(1+S.rare));let em=null;
- if(!st.act.boss&&R()<M.elite){const ks=Object.keys(ETRAIT),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkElite(id,ts)}
+ if(!st.act.boss&&R()<M.elite){const ks=Object.keys(ETRAIT),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkFoe(id,shiftOf(A.id),ts)}
+ if(!em&&!st.act.boss&&shiftOf(A.id))em=mkFoe(id,shiftOf(A.id));
  const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,bacc:0,sh:S.shield});
  if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
 const capS=()=>STEAK_CAP+stats().stk;
@@ -687,9 +718,10 @@ function eAtk(S,m,c){if(R()<hitCh(m.acc,S.eva)){let raw=m.dm[0]+fl(R()*(m.dm[1]-
 /* auto-eat: a burger when a big chunk of HP is missing (or no toast is left), otherwise toast */
 function autoEat(S){if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
 function eat(S,k='bread'){if(st[k]<1)return;st[k]--;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));if(k==='bread'&&!st.bread){note('Out of toast!','bad',true);dirty=true}}
-function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},L={...S,loot:S.loot+M.loot+E.loot,tier:M.tier},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
- const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin),xp=m.xp*(1+S.xp+M.xp)*E.xp;st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mr Vance');
+function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1),tier:M.tier+(D.tier||0)},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
+ const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp;st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mr Vance');
  for(const[id,ch]of m.d)if(R()<ch*L.loot*E.drop)got.push(drop(id,L));
+ const w=(A.sp.find(e=>e[0]===m.id)||[])[1];if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH)got.push(dropU(A.uq[i]));
  if(m.meat&&R()<m.meat*(1+S.meatC)){st.meat++;got.push('raw meat');jobProg('meat')}
  jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
@@ -706,6 +738,8 @@ function mkItem(id,S){const B=ITEMS[id],r=rollTier(S),T=RAR[r],s={};
  if(T.sp){const e=T.sp[fl(R()*T.sp.length)];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}
  const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom'].includes(k)?v*50:v),0);
  return{uid:st.nid++,id,r,st:s,n:B.n,val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
+function dropU(id){const B=ITEMS[id],U=UNQ[B.uq],it={uid:st.nid++,id,r:MAX_TIER,u:B.uq,st:{...B.st},n:B.n,val:U.val},nm=`${U.n} ${B.n}`;SC=null;st.found[id+':u']=1;jobProg('find',id);
+ note(`${nm}! One of a kind.`,'story',true);if(st.bag.length>=BAG){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
 function drop(id,S){const it=mkItem(id,S),nm=RAR[it.r].n+' '+it.n;SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(st.bag.length>=BAG){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
 const DEATH_COIN_LOSS=.33;
 /* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
@@ -731,7 +765,7 @@ const NAV=[['home','Home','house'],['adventure','Adventure','sword'],['talents',
 const itemIcon=(it,px=32)=>spr(SLOT_ICON[ITEMS[it.id].sl],px,{a:ITEMS[it.id].t});
 /* where an item goes: its slot, or for trinkets the empty one, else the one holding the less valuable trinket */
 const targetSlot=it=>{const sl=slotsFor(ITEMS[it.id].sl);return sl.find(k=>!st.eq[k])||sl.reduce((a,b)=>st.eq[b].val<st.eq[a].val?b:a)};
-const iname=it=>`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${SET_OF[it.id]&&setWorn(SET_OF[it.id])?`<span class="tag" style="color:${SET_OF[it.id].c}">${esc(SET_OF[it.id].n)} ${setWorn(SET_OF[it.id])}/${SET_OF[it.id].items.length}</span>`:''}`;
+const iname=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b><span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${SET_OF[it.id]&&setWorn(SET_OF[it.id])?`<span class="tag" style="color:${SET_OF[it.id].c}">${esc(SET_OF[it.id].n)} ${setWorn(SET_OF[it.id])}/${SET_OF[it.id].items.length}</span>`:''}`;
 /* shortest chain of unlearned talents from what you already have to id (including id) */
 function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
  for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}
@@ -743,7 +777,7 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],S.def),dmgTaken(m.dm[1],S.def));
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.42</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.43</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
@@ -797,7 +831,11 @@ function areaInfo(S){const A=AR[st.area],a=st.act,here=a&&a.k==='fight'&&a.a===A
   <div class="nums">${hide?'Not met yet. Keep fighting here.':`${m.hp} HP · Armour ${m.arm} · ${fx(m.xp)} XP${m.meat?` · meat ${pct(m.meat)}`:''} · defeated ${seen}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(hitCh(m.acc,S.eva))}) every ${m.sp}s${MTYPE[m.tp]?' · '+MTYPE[m.tp].d:''}`}</div></div></div>`}).join('');
  return `<div class="card stackv"><div class="row"><div style="flex:1"><h3>${esc(A.n)}</h3><p class="mute">${esc(A.d)}</p></div><button class="${here?'on':'go'}" data-a="enter" data-v="${A.id}" ${here?'disabled':''}>${here?'Fighting here':'Enter area'}</button></div>
  <div><div class="nums">${done(A.id)?`Cleared. Total defeated here: ${k}`:`Defeat ${A.goal} foes to open the next area: ${k} / ${A.goal}`}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
- <div class="stackv" style="gap:8px">${rows}</div>${bossBox(S,A)}${masteryBox(A)}</div>`}
+ <div class="stackv" style="gap:8px">${rows}</div>${shiftBox(A)}${bossBox(S,A)}${masteryBox(A)}</div>`}
+function shiftBox(A){const k=st.ak[A.id]||0,cur=shiftOf(A.id),open=shiftsOpen(A.id),D=SHIFTS[cur];
+ return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Shift</h3><span class="nums">${cur?`Foes: HP ×${D.hp}, damage ×${D.dmg} · rewards: XP and coins ×${D.xp}, loot ×${D.loot}`:'Normal foes and rewards'}</span></div>
+ <div class="row" style="gap:6px">${SHIFTS.map((X,i)=>`<button ${i===cur?'class="on"':''} data-a="shift" data-v="${A.id}:${i}" ${i<=open?'':'disabled'} title="${i<=open?'':`Unlocks after ${X.k} foes defeated here`}">${X.n}${i>open?` · ${X.k}`:''}</button>`).join('')}</div>
+ <div class="mute small">Legends of this area, dropped only by its rare foe (${pct(UNQ_CH)} each): ${A.uq.map((id,i)=>{const I=ITEMS[id],U=UNQ[I.uq];return `<span style="color:${U.c}">${st.found[id+':u']?esc(I.n):U.n+' ???'}</span> from ${SHIFTS[i+1].n.toLowerCase()} on`}).join(' · ')}</div></div>`}
 function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['boss_'+A.id],ready=done(A.id),cur=st.act&&st.act.k==='fight'&&st.act.a===A.id&&st.act.boss;
  return `<div class="slot" style="border:2px solid #7a3a3a">${spr(m.s,48)}<div style="flex:1"><b>${esc(m.n)}</b><span class="tag" style="color:var(--hp)">BOSS</span>
  <div class="nums">${m.hp} HP${m.regen?` (heals ${+(m.hp*m.regen).toFixed(1)} HP/s)`:''} · Armour ${m.arm} · ${fx(m.xp)} XP${beat?' · defeated':''}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)} (${pct(hitCh(m.acc,S.eva))})<br>No running away once it starts. After every fight you need ${BOSS_CD/60} minutes before you can challenge again.</div></div>
@@ -810,7 +848,7 @@ function masteryBox(A){const k=st.ak[A.id]||0,M=mast(A.id),N2=M.next,prev=M.lvl?
 function fightPanel(S){const A=AR[st.act.a],c=st.c,m=foe(c),w=(A.sp.find(x=>x[0]===m.id)||[0,0])[1],[rn,rc]=RTY(w),k=st.ak[A.id]||0;
  return `<div class="fight"><div class="fighter">${heroSpr(80)}<b>You <span class="mute">Lv ${st.lvl}</span></b><div class="bar hp"><i id="php"></i></div><div class="nums" id="phpt"></div><div class="bar sw thin"><i id="pat"></i></div><div class="hitline" id="pl"></div>
   <div class="nums">Hit ${pct(pHit(S,m))} · ${youHit(S,m)} dmg · ${S.int.toFixed(2)}s</div></div><div class="vs">VS</div>
-  <div class="fighter">${spr(m.s,80,m.elite?{k:'#c9a227'}:null)}<b>${esc(m.n)}${st.act.boss?'<span class="tag" style="color:var(--hp)">BOSS</span>':`<span class="tag" style="color:${rc}">${rn}</span>`}${m.elite?'<span class="tag" style="color:var(--gold)">ELITE</span>':''}${MTYPE[m.tp]?`<span class="tag" style="color:${MTYPE[m.tp].c}">${MTYPE[m.tp].n}</span>`:''}</b><div class="bar hp"><i id="ehp"></i></div><div class="nums" id="ehpt"></div><div class="bar sw thin"><i id="eat"></i></div><div class="hitline" id="el"></div>
+  <div class="fighter">${spr(m.s,80,m.elite?{k:'#c9a227'}:null)}<b>${esc(m.n)}${st.act.boss?'<span class="tag" style="color:var(--hp)">BOSS</span>':`<span class="tag" style="color:${rc}">${rn}</span>`}${m.elite?'<span class="tag" style="color:var(--gold)">ELITE</span>':''}${m.shift?`<span class="tag" style="color:#c58cf2">${SHIFTS[m.shift].n.toUpperCase()}</span>`:''}${MTYPE[m.tp]?`<span class="tag" style="color:${MTYPE[m.tp].c}">${MTYPE[m.tp].n}</span>`:''}</b><div class="bar hp"><i id="ehp"></i></div><div class="nums" id="ehpt"></div><div class="bar sw thin"><i id="eat"></i></div><div class="hitline" id="el"></div>
   <div class="nums">Hits you ${pct(hitCh(m.acc,S.eva))} · ${hitsYou(S,m)} dmg · ${m.sp}s</div>${m.elite?`<div class="nums" style="color:var(--gold)">${m.elite.map(t=>`${ETRAIT[t].n}: ${ETRAIT[t].d}`).join(' · ')} · rewards ×${ELITE_REW.xp}</div>`:''}</div></div>
   <div class="card ctrl"><div class="stackv"><b>${esc(A.n)}</b><div class="nums">${done(A.id)?`Cleared · ${k} defeated`:`${k} / ${A.goal} defeated`} · mastery ${mast(A.id).lvl}${mast(A.id).next?` (next at ${mast(A.id).next.k})`:''}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
   <div class="stackv"><b>Food</b><div class="row">${spr('bread',24)}<span><b id="breadn"></b> toast · heals ${healB(S)}</span><button data-a="eat" data-v="bread">Eat</button></div><div class="row">${spr('steak',24)}<span><b id="steakn"></b> burgers · heal ${healS(S)}</span><button data-a="eat" data-v="steak">Eat</button></div></div>
@@ -884,6 +922,7 @@ function tabLog(){const L=logbook(),n=st.logN||0;
    :got?`<span style="text-align:right"><b>${opt(p)}</b> <s class="mute small">${opt(1-p)}</s></span>`:`<span class="mute" style="text-align:right">${opt(0)} <i>or</i> ${opt(1)}</span>`}</div>`}).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Pests</h3><span class="nums">${L.foe} / ${L.foeT}</span></div>${foes}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Areas</h3><span class="nums">${L.ar} / ${L.arT}</span></div>${AREAS.map(A=>{const l=mast(A.id).lvl;return `<div class="stat"><span>${isOpen(A.id)?esc(A.n):'???'} <span class="mute small">mastery ${l} / ${MASTERY.length}</span></span><span>${LOG_MAST.map(x=>pill(l>=x,x)).join('')}</span></div>`}).join('')}</div>
+ <div class="card stackv"><div class="row"><h3 style="flex:1">Legends</h3><span class="nums">${L.un} / ${L.unT}</span></div><p class="mute small">One-of-a-kind items. Only an area’s rare foe drops them, and only on its harder shifts.</p>${AREAS.map(A=>`<div class="stat"><span>${isOpen(A.id)?esc(A.n):'???'}</span><span>${A.uq.map(id=>{const I=ITEMS[id],U=UNQ[I.uq];return st.found[id+':u']?`<span class="pill on" style="background:${U.c};border-color:${U.c}">${esc(I.n)}</span>`:pill(false,U.n+' ???')}).join('')}</span></div>`).join('')}</div>
  <div class="card stackv"><div class="row"><h3 style="flex:1">Finds</h3><span class="nums">${L.item} / ${L.itemT}</span></div><p class="mute small">One stamp per item in every condition from ${RAR[0].n} to ${RAR[MAX_TIER].n}, even the junk.</p>${items}</div>
  <div class="card row"><div style="flex:1"><h3>Story moments</h3><p class="mute">${L.sto} / ${L.stoT} written down. Read them in your diary.</p></div><button data-a="tab" data-v="diary">Open diary</button></div></div>`}
 
@@ -948,6 +987,7 @@ function act(a,v){const S=stats();
  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
  case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
  case'sel':ui.sel=v||null;break;
+ case'shift':{const[aid,d]=String(v).split(':');if(AR[aid]&&+d>=0&&+d<=shiftsOpen(aid)){st.adiff=st.adiff||{};st.adiff[aid]=+d;note(`${AR[aid].n}: ${SHIFTS[+d].n}. The next foe already knows.`)}break}
  case'lpick':{const[at,i]=String(v).split(':').map(Number),r=LOG_REW.find(r=>r.at===at);if(r&&r.at<=(st.logN||0)&&st.logPick[at]==null&&(i===0||i===1)){st.logPick[at]=i;SC=null;note(`Logbook reward: ${effL(r.o[i]).join(', ')}`,'good',true)}break}
  case'dcopy':ui.dcode=duelCode();try{navigator.clipboard.writeText(ui.dcode).then(()=>note('Duel code copied. Send it to a friend.','good',true),()=>{})}catch(e){}ui.duelV++;break;
  case'dfight':{let opp=ui.dOpp;ui.dErr='';if(v!=='again'||!opp){try{opp=duelRead(($('#dimp')||{}).value||'')}catch(e){ui.dErr='That duel code could not be read. Ask your friend to copy it again.';ui.duelV++;break}}
