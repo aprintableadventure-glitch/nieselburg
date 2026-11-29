@@ -93,6 +93,12 @@ LO={
 'scarf':lambda c:(c.rect(9,10,15,11,Q),c.rect(13,12,14,15,Q)),
 'tape':lambda c:(cord(c),c.ell(12,14,1,1,Q)),
 'twine':lambda c:cord(c,Q),
+'headphones':lambda c:(c.line(7,2,7,0,H),c.rect(8,0,16,0,H),c.line(17,0,17,2,H),c.rect(6,3,7,6,H),c.rect(17,3,18,6,H)),
+'tablet':lambda c:(c.rect(0,11,5,18,K),c.rect(1,12,4,17,O),c.px(2,13,WH)),
+'door':lambda c:(c.rect(0,9,5,19,O),c.rect(1,10,4,13,dark(O)),c.rect(1,15,4,18,dark(O)),c.px(4,14,YL)),
+'bat':lambda c:(c.line(18,14,18,20,M),c.rect(17,4,19,13,M)),
+'mallet':lambda c:(c.line(18,6,18,20,M),c.rect(16,2,21,5,M)),
+'plank':lambda c:(c.rect(18,4,19,20,M),c.px(18,7,MT),c.px(19,12,MT)),
 'belt':lambda c:(c.rect(9,17,15,17,YL),c.px(12,17,WH)),
 }
 POST={'eyepatch':lambda c:(c.line(8,4,16,6,K),c.rect(15,6,16,7,K))}

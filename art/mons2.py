@@ -97,3 +97,14 @@ def squad():
 M3['kiosk']=kiosk();M3['squadron']=squad()
 M2.update(M3)
 if __name__=='__main__':sheet([(n,M3[n].export()) for n in M3],scale=5,cols=8,path='/tmp/m3.png')
+# ---- tenants (0.65)
+def tiffani():return person('#e05a9a','#2b2f38','#f4efe6',hair='#f2c14e',extra=[lambda c:(c.rect(7,1,17,4,'#f2c14e'),c.rect(16,5,18,10,'#f2c14e'),c.rect(8,12,15,12,W))],post=[lambda c:(c.rect(12,9,14,9,R),c.px(6,8,Y))])
+def mo():return person('#3b6fd1','#3a3f47','#1b1b22',hair='#2b2420',extra=[lambda c:(c.rect(9,12,10,14,W),c.rect(17,14,19,18,K),c.px(18,15,'#9fd3ff'))],post=[lambda c:(c.line(11,10,15,10,'#2b2420'),c.rect(13,8,14,8,K))])
+def jess():return person('#5aa845','#4a5a7a','#e9ecef',hair='#8c3a2a',extra=[lambda c:(c.rect(8,11,15,19,'#c9b29a'),c.rect(10,13,13,14,'#8c5a34'),c.rect(15,3,18,5,'#8c3a2a'))],post=[lambda c:(c.rect(11,6,17,7,'#3a3f47'),c.rect(12,6,13,6,'#9fd3ff'),c.rect(15,6,16,6,'#9fd3ff'))])
+def batrick():return person('#c8323b','#5a4a3a','#5b3d22',hair='#9a6a3a',extra=[lambda c:([c.line(x,10,x,17,'#7a1f26') for x in(8,11,14)],c.line(6,13,17,13,'#7a1f26'),c.rect(7,1,9,2,Y),c.rect(16,15,19,16,'#9aa3ad'))],post=[lambda c:(c.rect(11,9,17,11,'#9a6a3a'),c.rect(13,10,15,10,K))])
+def vend():
+    c=C(24,24);c.rect(3,1,20,22,'#c8323b');c.shade(lit=False);c.rect(5,3,14,18,'#1b1f27')
+    for y in(4,8,12):
+        for i,x in enumerate((6,9,12)):c.rect(x,y,x+1,y+2,[Y,'#5aa845','#3b6fd1','#f08a4b'][(i+y)%4])
+    c.rect(5,19,14,20,K);c.rect(16,4,18,6,'#9fd3ff');[c.px(16+i%3,9+i//3*2,MT) for i in range(6)];c.rect(16,14,18,15,K);c.rect(4,22,19,23,K);c.outline();return c
+M2.update({'tiffani':tiffani(),'mo':mo(),'jess':jess(),'batrick':batrick(),'vend':vend()})

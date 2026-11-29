@@ -216,6 +216,60 @@ def ring_(c):c.ell(8,10,5,4,I);c.ell(8,10,3,2,None);c.poly([(6,5),(10,5),(8,2)],
 def sweet(c):c.ell(8,8,3,3,I);c.poly([(5,8),(1,5),(1,11)],light(I,.22));c.poly([(11,8),(15,5),(15,11)],light(I,.22))
 @ic
 def bag(c):c.rect(2,3,13,14,'#d7ded9');c.rect(2,3,13,4,'#6fb7ff');c.poly([(4,7),(11,7),(11,12),(4,12)],I);c.rect(4,9,11,9,GR)
+
+# ---- tenants (0.65): materials, gadgets, carpentry, vending prizes
+@ic
+def wheel(c):c.ell(8,8,6,6,'#3a3f47');c.ell(8,8,3,3,I);c.ell(8,8,1,1,MD);c.line(2,14,5,11,MD)
+@ic
+def cable(c):c.ell(7,8,5,4,I);c.ell(7,8,3,2,None);c.ell(9,7,3,3,None);c.ell(9,7,4,4,I);c.ell(9,7,2,2,None);c.line(12,10,15,15,I);c.rect(0,1,2,3,MT)
+@ic
+def battery(c):c.ell(8,8,5,6,I);c.rect(6,1,9,2,MT);c.rect(7,6,8,10,WH);c.rect(5,8,10,8,WH)
+@ic
+def board(c):c.rect(1,3,14,12,GR);[c.line(x,4,x,11,YL) for x in(3,12)];c.rect(5,5,10,9,K);c.line(3,7,5,7,YL);c.line(10,7,12,7,YL);c.px(4,10,MT);c.px(11,4,MT)
+@ic
+def rags(c):c.poly([(1,14),(3,6),(8,9),(12,4),(15,14)],I);c.line(3,12,8,9,dark(I));c.line(8,9,13,12,dark(I));c.rect(6,11,9,12,WH)
+@ic
+def stuffing(c):[c.ell(x,y,3,3,I) for x,y in((5,9),(9,6),(11,10),(7,12))];c.px(8,5,WH);c.px(4,8,WH)
+@ic
+def silk(c):[c.line(8,8,8+round(7*math.cos(a*.785)),8+round(7*math.sin(a*.785)),I) for a in range(8)];c.ell(8,8,4,4,None);c.ell(8,8,4,4,I);c.ell(8,8,3,3,None);c.ell(8,8,1,1,I)
+@ic
+def plank(c):thick(c,2,13,12,3,I,3);c.px(4,11,MT);c.px(10,5,MT);c.line(3,12,11,4,dark(I))
+@ic
+def chairleg(c):c.rect(7,1,9,14,I);c.ell(8,4,2,1,I);c.ell(8,9,2,1,I);c.rect(6,14,10,15,dark(I))
+@ic
+def feather(c):c.poly([(3,14),(6,6),(12,1),(10,8)],I);c.line(2,15,11,2,WH)
+@ic
+def yarn(c):c.ell(8,9,6,6,I);[c.line(4,4+i*3,12,8+i*3,dark(I)) for i in range(3)];c.line(13,12,15,15,I)
+@ic
+def spoon(c):c.ell(4,4,3,2,MT);c.line(6,6,9,9,MT);c.line(9,9,9,14,MT);c.px(8,10,MT)
+@ic
+def can(c):c.poly([(4,3),(12,3),(10,8),(12,13),(4,13),(6,8)],I);c.rect(4,3,12,4,MT);c.rect(4,12,12,13,MT);c.line(6,8,10,8,dark(I))
+@ic
+def phone(c):c.rect(4,1,11,14,K);c.rect(5,2,10,12,I);c.line(5,4,10,10,WH);c.px(7,13,MD)
+@ic
+def earbuds(c):c.ell(4,4,2,2,WH);c.ell(11,4,2,2,WH);c.line(4,6,7,11,I);c.line(11,6,8,11,I);c.line(7,11,8,15,I)
+@ic
+def powerbank(c):c.rect(3,2,12,14,I);c.rect(5,4,10,5,'#6fb7ff');c.rect(5,7,6,7,GR);c.rect(8,7,9,7,GR);c.rect(6,15,9,15,MD)
+@ic
+def watch(c):c.rect(6,0,9,15,I);c.rect(4,4,11,11,K);c.rect(5,5,10,10,'#3a3f47');c.line(7,7,7,9,GR);c.line(8,8,9,8,GR)
+@ic
+def headphones(c):c.ell(8,8,6,6,I);c.ell(8,8,4,4,None);clear(c,0,9,15,15);c.rect(1,8,4,13,I);c.rect(11,8,14,13,I);c.rect(2,9,3,12,K);c.rect(12,9,13,12,K)
+@ic
+def tablet(c):c.rect(2,1,13,14,K);c.rect(3,2,12,12,I);c.line(3,9,8,2,WH);c.line(6,12,12,5,WH);c.px(8,13,MD)
+@ic
+def bat(c):c.poly([(2,10),(9,3),(12,6),(5,13)],I);thick(c,10,5,13,2,I);c.rect(13,1,14,2,K);c.line(4,11,10,5,dark(I))
+@ic
+def mallet(c):thick(c,2,14,9,7,I);c.rect(7,1,14,7,dark(I));c.rect(8,2,13,6,I)
+@ic
+def door(c):c.rect(2,1,13,14,I);c.rect(4,3,11,7,dark(I));c.rect(4,9,11,12,dark(I));c.px(11,8,YL)
+@ic
+def capsule(c):c.ell(8,8,6,6,I);clear(c,0,8,15,15);c.ell(8,8,6,6,None) if False else None;c.ell(8,9,6,5,WH);clear(c,0,0,15,8);c.ell(8,8,6,6,I);clear(c,0,9,15,15);c.ell(8,10,6,4,WH);c.rect(2,8,14,8,MD)
+@ic
+def plushie(c):c.ell(8,10,5,5,I);c.ell(8,5,4,3,I);c.ell(4,2,1,2,I);c.ell(12,2,1,2,I);c.px(6,5,K);c.px(10,5,K);c.px(8,6,RD);c.rect(7,12,9,12,light(I,.22))
+@ic
+def card(c):c.rect(3,1,12,14,'#24302a');c.rect(4,2,11,13,I);c.ell(8,7,2,2,YL);[c.px(x,y,WH) for x,y in((5,4),(10,11),(6,11),(10,3))]
+@ic
+def keyring(c):c.ell(5,5,4,4,MT);c.ell(5,5,2,2,None);c.rect(8,8,13,14,I);c.rect(9,9,12,10,YL)
 IFIX.update({'d':'#d7ded9','D':dark('#d7ded9'),'B':'#6fb7ff','o':dark('#6fb7ff'),'s':'#3b6fd1','S':dark('#3b6fd1'),'t':'#3a3f47','T':light('#d7ded9',.22),'O':light('#6fb7ff',.22),'Q':light(BOARD,.22),'Z':dark(BOARD),'R':dark(RD),'y':dark(YL),'F':light('#3b6fd1',.22),'k':K})
 def make(name):
     c=C(16,16);D[name](c);c.shade(cols=SH|{'#d7ded9','#6fb7ff','#3b6fd1'});c.outline();r,P=c.export(IFIX)
