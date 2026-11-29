@@ -138,6 +138,7 @@ bread:["........","........","..kkkk..",".kooook.","koeoeook","kooooook",".kkkkk
 coin:["..kkkk..",".kyyyyk.","kyywyyyk","kyyyyyyk","kyyyyyyk","kyyyyyyk",".kyyyyk.","..kkkk.."],
 house:["kkkkkkkk","kayaayak","kaaaaaak","kayaayak","kaaaaaak","kayaayak","kaakkaak","kkkkkkkk"],
 meat:["........","..kkkk..",".krrrrk.","krrwrrrk","krrrrwrk",".krrrrk.","..kkkk..","........"],
+can:["..kkkk..",".kaaaak.",".kggggk.",".kgyygk.",".kgyygk.",".kggggk.",".kaaaak.","..kkkk.."],
 steak:["..kkkk..",".kooook.","koeoeook","kggggggk","knnnnnnk","kyyyyyyk",".kooook.","..kkkk.."],
 book:["kkkkkkk.","kbbbbbwk","kbyybbwk","kbbbbbwk","kbyyybwk","kbbbbbwk","kkkkkkwk",".kkkkkkk"],
 cap:["........","..kkkk..",".kaaaak.","kaaaaaak","kaaaaaak","kkkkkkkk","...kaaak","...kkkk."],
@@ -198,7 +199,7 @@ const MON={
  cat:{n:'Bunker Cat',tp:'swift',lv:17,s:'cat',hp:85,dm:[3,11],arm:1,acc:19,eva:18,sp:2.4,xp:7,c:[6,12],d:[['hatchet',.03],['windb',.03]]},
  tomcat:{n:'Tomcat in a Bad Mood',lv:20,s:'tomcat',hp:110,dm:[4,14],arm:1,acc:22,eva:18,sp:2.2,xp:10,c:[8,15],d:[['hatchet',.04],['windb',.03],['blade',.01]]},
  enforcer:{n:'One-Eyed Enforcer',tp:'brute',lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['hatchet',.5],['windb',.5],['blade',.35]]},
- bigred:{n:'Big Red',s:'bigred',boss:1,lv:1,hp:1500,regen:.002,dm:[23,43],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['hatchet',.5]]}};
+ bigred:{n:'Big Red',s:'bigred',boss:1,lv:1,hp:1250,regen:.002,dm:[23,43],arm:5,acc:52,eva:41,sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['hatchet',.5]]}};
 /* foes grow with their level like the hero does: lv sets HP, damage, Accuracy and Evasion on top of the base values above */
 const MSCALE={hp:.03,dmg:.025,acc:.5,eva:.5},MON_DMG=1.25; /* MON_DMG: extra damage for all normal foes */
 /* fighting styles: swift foes attack more often with lighter hits (Armour shines), brutes attack rarely but hard (HP and Evasion matter more) */
@@ -351,9 +352,9 @@ const RAR=[
 const RAR_GROW=.2,MAX_TIER=4;
 const EFF={hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${+v.toFixed(2)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${Math.round(v*100)}% critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,coin:v=>`+${money(v*COIN_SCALE)} coins per kill`,loot:v=>`+${Math.round(v*100)}% item drop chance`,
 pierce:v=>`Your hits ignore ${fl(v)} enemy Armour`,critdmg:v=>`Critical hits deal +${fl(v)} damage`,dodgeheal:v=>`Heal ${fl(v)} HP whenever you dodge`,thorns:v=>`Foes take ${fl(v)} damage when they hit you`,ls:v=>`Heal ${Math.round(v*100)}% of the damage you deal`,counter:v=>`${Math.round(v*100)}% chance to strike back when a foe attacks`,blk:v=>`${Math.round(v*100)}% chance to block a hit (blocked hits deal half damage)`,
-thornsArm:v=>`Foes take ${Math.round(v*100)}% of your Armour as damage when they hit you`,killheal:v=>`Heal ${fl(v)} HP per kill`,stk:v=>`+${fl(v)} burger${v>1?'s':''} carried`,
+thornsArm:v=>`Foes take ${Math.round(v*100)}% of your Armour as damage when they hit you`,killheal:v=>`Heal ${fl(v)} HP per kill`,stk:v=>`+${+v.toFixed(1)} extra pocket space (burgers or drinks; whole spaces count)`,
 hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL:v=>perL(v,'Evasion'),defL:v=>perL(v,'Armour'),
-brd:v=>`+${fl(v)} slices of toast per trip`,
+brd:v=>`+${+v.toFixed(1)} meal pocket space (whole spaces count)`,
 mom:v=>`Momentum: ${pct(v)} of overkill damage hits the next foe`,open:v=>`Opening shot: your first hit on each foe deals +${fl(v)} damage`,fin:v=>`Finisher: +${pct(v)} damage against foes below ${pct(FIN_AT)} HP`,
 adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,combo:v=>`Combo: +${v} Damage for every hit in a row (up to ${COMBO_MAX}, a miss resets it)`,stun:v=>`${pct(v)} chance that a hit stuns: the foe’s next attack comes ${pct(STUN_DELAY)} of its attack time later`,
 bleed:v=>`Tetanus: hits make foes bleed ${fl(v)} damage per second for ${BLEED_T}s (ignores Armour)`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
@@ -364,7 +365,7 @@ sugar:()=>KD(`Attacks ${pct(KS.sugar.spd-1)} faster`,`Every attack costs ${KS.su
 razor:()=>`<span class="down">Drawback: Evasion no longer counts, foes hit you as if you had 0</span>`,roach:()=>KD(`Once per trip, a knockout blow leaves you at 1 HP instead`,`Food heals only ${pct(KS.roach.food)}`),
 haymaker:()=>KD(`Your damage ×${KS.haymaker.mul}`,`Attacks take ${pct(KS.haymaker.spd-1)} longer`),steady:()=>KD('Your attacks always hit','You can no longer land critical hits'),
 ghost:()=>KD(`Evasion ×${KS.ghost.eva}`,'Armour no longer counts'),hoard:()=>KD(`+${pct(KS.hoard.per)} damage for every coin you carry (up to +${pct(KS.hoard.max)})`,`Knockouts cost ${pct(KS.hoard.loss)} of your coins instead of ${pct(DEATH_COIN_LOSS)}`),
-brick:()=>KD(`Armour ×${KS.brick.def}`,`Attacks take ${pct(KS.brick.spd-1)} longer`),stomach:()=>KD(`Food heals ×${KS.stomach.food}`,'Sharon packs only half as much toast'),
+brick:()=>KD(`Armour ×${KS.brick.def}`,`Attacks take ${pct(KS.brick.spd-1)} longer`),stomach:()=>KD(`Food heals ×${KS.stomach.food}`,'Your meal pocket holds half as much'),
 called:()=>KD(`Every ${KS.called.every}th attack always hits and is critical`,`Your other attacks deal ${pct(1-KS.called.mul)} less damage`),feint:()=>KD('Every time you dodge, you strike back',`${pct(1-KS.feint.hp)} less Max HP`),
 pick:()=>KD(`Your hits have a ${pct(KS.pick.ch)} chance to steal an item from the foe`,'Mr Vance pays you half as much per kill'),tincan:()=>KD(`+1 Armour for every ${KS.tincan.per} items in your bag (up to +${KS.tincan.max})`,`Attacks take ${pct(KS.tincan.spd-1)} longer`),
 hpdmg:v=>`Your hits deal +${pct(v)} of your Max HP as extra damage`,heavy:()=>`<span class="down">Drawback: Evasion ×${KS.heavy.eva}, you are too big to dodge</span>`,
@@ -381,7 +382,17 @@ const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,t
 const perL=(v,n)=>`${v<0?'−':'+'}${Math.abs(v)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
 const effL=e=>Object.entries(e).map(([k,v])=>EFF[k](v));
 /* food (internal keys bread/steak/meat = toast/burger/mystery meat): Sharon packs toast after every rest; mystery meat drops from some foes (meat = chance per kill) and is fried at home */
-const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3,STEAK_CAP=5; /* toast heals a flat amount, a burger a share of your Max HP; STEAK_CAP burgers carried, the rest waits in the freezer at home */
+const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3;
+/* food: two pockets that grow separately (POCKET each to start; a little from Sharon and talents, mostly from Morna's bags in V2).
+   Meal pocket (st.bread = how many, st.pkM = what): eaten when HP drop below the threshold.
+   Extra pocket (st.steak, st.pkX): a burger is eaten when a big chunk of HP is missing; a drink is drunk whenever its effect wears off in a fight.
+   Spare food waits at home: burgers in the freezer (st.pantry), everything else in st.stock */
+const POCKET=3,TALENT_FOOD=.5;
+const FOOD={toast:{n:'Toast',p:'m',ic:'bread',d:'Sharon packs it for free whenever you rest.'},
+ burger:{n:'Burger',p:'x',ic:'steak',d:'Eaten when a big chunk of HP is missing. Fried from mystery meat.'},
+ energy:{n:'Energy Drink',p:'x',ic:'can',buff:{spd:.25},dur:60,cost:.4,d:'−0.25s attack time for 60 seconds of fighting; you drink the next one when it wears off.'}};
+const stockOf=id=>id==='toast'?Infinity:id==='burger'?st.pantry:(st.stock[id]||0);
+const putStock=(id,n)=>{if(id==='burger')st.pantry+=n;else if(id!=='toast')st.stock[id]=(st.stock[id]||0)+n}; /* toast heals a flat amount, a burger a share of your Max HP; STEAK_CAP burgers carried, the rest waits in the freezer at home */
 const LEVEL_GAIN={hp:2,dmg:.5,acc:.5,eva:.5};
 
 /* ---------- talent web: a large PoE-style web, generated from data ---------- */
@@ -439,7 +450,7 @@ const mix=(a,b)=>{const o={...a};for(const[k,v]of Object.entries(b))o[k]=(o[k]||
 const dbl=e=>Object.fromEntries(Object.entries(e).map(([k,v])=>[k,KS[k]?v:v*2]));
 /* TALENT_DEF scales every Armour value on talent nodes (flat and per level); keystone effects like ×1.5 stay as they are */
 const TALENT_DEF=.5;
-const addN=(id,x,y,k,n,e,c)=>{if(e.def||e.defL){e={...e};if(e.def)e.def*=TALENT_DEF;if(e.defL)e.defL*=TALENT_DEF}return N[id]={id,x:Math.round(x),y:Math.round(y),k,n,e,c}};
+const addN=(id,x,y,k,n,e,c)=>{if(e.def||e.defL){e={...e};if(e.def)e.def*=TALENT_DEF;if(e.defL)e.defL*=TALENT_DEF}if(e.brd||e.stk){e={...e};if(e.brd)e.brd*=TALENT_FOOD;if(e.stk)e.stk*=TALENT_FOOD} /* food space on talents counts half: bags from Morna are the main source */return N[id]={id,x:Math.round(x),y:Math.round(y),k,n,e,c}};
 addN('S',0,0,'start',"Nobody's Kid",{hp:5},'#e8efe7');
 const CC={};
 BR.forEach((b,i)=>CL.forEach(cl=>{CC[i+cl.id]={...P(cl.r,-90+i*60+cl.o),cl,i,mem:[]}}));
@@ -460,7 +471,7 @@ for(const[key,C]of Object.entries(CC)){const{cl,i}=C,b=BR[i],B=BR[(i+1)%6];
 const ADJ={};for(const[a,b]of E){(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)}
 
 /* ---------- home upgrades ---------- */
-const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+2 toast for every trip',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
+const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+1 space in your meal pocket',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
 
 /* ---------- story ---------- */
 const INTRO=`<p>The form said “suitable home”. Nobody came to check.</p><p>Dale and Sharon Pruitt took you in the same month the city raised the foster allowance. You got the box room, a mattress and a key on a shoelace. They got a monthly payment and something to tell the neighbours.</p><p>There are no rules in the Pruitt flat. Not because Dale and Sharon believe in freedom, but because rules would mean paying attention. Dale watches property shows on a television bigger than your room. Sharon scratches lottery tickets at the kitchen table and calls it “investing”.</p><p>The rest of the block calls you “the Pruitts’ kid”, which is the polite version. Kids like you, they say, end up in trouble.</p><p>Mr Vance, who owns the block, sees it differently. A real caretaker costs money. You cost nothing. He pays per problem solved, in cash, and he has a lot of problems.</p><p>Sharon hands you a broom handle without looking up. “Mr Vance says there’s mice in the old fight club out back. Don’t tell the social.”</p>`;
@@ -533,7 +544,7 @@ function tabDiary(){const open=diaryOpen(),next=DIARY[open.length];
 
 /* ---------- state ---------- */
 const KEY='emberwick-city-v1'; /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
-const fresh=()=>({v:9,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:5,meat:0,steak:0,pantry:0,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+const fresh=()=>({v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:{},buffT:0,buffId:null,autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
@@ -543,6 +554,7 @@ function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fan
  if(o.v===6){o.coins=r2((o.coins||0)*COIN_SCALE);o.tripC=0;o.intAcc=0;o.jobs=[];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.val=r2((it.val||1)*COIN_SCALE);o.v=7} /* coins became small change */
  if(o.v===7){const e=o.eq||{};for(const k of ['trinket1','trinket2'])if(e[k]&&ITEMS[e[k].id]&&ITEMS[e[k].id].sl==='neck'){if(!e.neck)e.neck=e[k];else (o.bag=o.bag||[]).push(e[k]);e[k]=null}o.v=8} /* new neck slot */
  if(o.v===8){for(const it of [...(o.bag||[]),...Object.values(o.eq||{})]){const id=it&&(ID_MOVED[it.id]||it.id);if(it&&!it.u&&it.set===undefined&&SET_OF[id])it.set=SET_OF[id].id}o.v=9} /* sets became tags on items */
+ if(o.v===9){o.pkM='toast';o.pkX='burger';o.stock={};o.buffT=0;o.v=10} /* two food pockets */
  return o}
 const ID_MOVED={paper_head:'cap',paper_feet:'trainers'}; /* set pieces from 0.44 that are existing items now */
 const load=o=>{o=migrate(o);for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it&&ID_MOVED[it.id]){it.id=ID_MOVED[it.id];it.n=ITEMS[it.id].n}
@@ -558,7 +570,7 @@ const EPHEMERAL=FRAMED&&WEBKIT;
 const save=()=>{st.t=Date.now();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(st));if(localStorage.getItem(KEY)===null)ok=false}catch(e){ok=false}if(ok!==canStore){canStore=ok;dirty=true}};
 const ui={D:null,dErr:'',dShown:false,dcode:'',duelV:0,duel:null,dOpp:null,dOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
 let SC=null,dirty=true,sim=false,logV=0,logShown=-1;const LOG=[];
-const cap=()=>{const S=stats(),n=5+2*st.home.basket+S.brd;return S.stomach?Math.ceil(n/2):n};
+const cap=()=>{const S=stats(),n=POCKET+st.home.basket+fl(S.brd);return S.stomach?Math.ceil(n/2):n}; /* meal pocket */
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
 const isOpen=id=>AR[id].from==='home'||done(AR[id].from);
 
@@ -617,6 +629,7 @@ function jobProg(k,x){for(const j of st.jobs)if(j.k===k&&j.p<j.n&&(k==='kill'?j.
 function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+v};
  for(const id in st.tree)if(st.tree[id]&&N[id])add(N[id].e);const T={...t};
  for(const it of Object.values(st.eq))if(it)add(it.st);
+ if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].buff);
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(r.o[st.logPick[r.at]]);
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
@@ -703,19 +716,20 @@ function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.ac
  if(!em&&!st.act.boss&&shiftOf(A.id))em=mkFoe(id,shiftOf(A.id));
  sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,bacc:0,sh:S.shield});
  if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
-const capS=()=>STEAK_CAP+stats().stk;
+const capS=()=>POCKET+fl(stats().stk); /* extra pocket */
 const healB=S=>Math.round(BREAD*S.food),healS=S=>Math.round((S.maxHp*STEAK_PCT+S.brgH)*S.food);
 const respT=(S,aid)=>Math.max(.5,mast(aid).spawn-S.resp);
 /* take steaks from the pantry up to the carry limit; extra carried steaks go back */
-function packSteaks(){const c=capS();if(st.steak>c){st.pantry+=st.steak-c;st.steak=c}const n=Math.min(st.pantry,c-st.steak);if(n>0){st.pantry-=n;st.steak+=n}}
+function packSteaks(){const c=capS(),id=st.pkX;if(st.steak>c){putStock(id,st.steak-c);st.steak=c}const n=Math.min(stockOf(id),c-st.steak);if(n>0){putStock(id,-n);st.steak+=n}} /* fill the extra pocket from home */
 function goBack(back,msg){packSteaks();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
 function startFight(aid,boss){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
 function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJobs();
+ if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
  if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}
  if(!a||a.k!=='fight')st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);
  if(!a)return;
- if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){st.bread=Math.max(st.bread,cap());if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));st.coins=r2(st.coins-t);if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
+ if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){if(st.pkM==='toast')st.bread=Math.max(st.bread,cap());if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));st.coins=r2(st.coins-t);if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
   if(st.autocook&&st.meat>0){st.act={k:'cook',back:a.back,t:0};note(`Sharon fries ${st.meat} mystery meat. You decide not to ask.`)}else goBack(a.back,`Fully rested. Sharon left you ${cap()} slices of toast.`);dirty=true}return}
  if(a.k==='cook'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;while(a.t>=COOK_TIME&&st.meat>0){a.t-=COOK_TIME;st.meat--;st.pantry++;dirty=true}
   if(st.meat<=0){goBack(a.back,`Burgers are ready. You carry ${Math.min(capS(),st.steak+st.pantry)}.`);dirty=true}return}
@@ -766,8 +780,9 @@ function eAtk(S,m,c){if(R()<hitCh(m.acc,S.eva)){let raw=m.dm[0]+fl(R()*(m.dm[1]-
  else{c.el='Miss';sfx('em');if(S.dodgeheal)st.hp=Math.min(S.maxHp,st.hp+S.dodgeheal);if(S.rip&&R()<S.rip)c.rip=1;if(S.feint&&c.ehp>0)pAtk(S,m,c,'Feint')}
  if(S.counter&&c.ehp>0&&R()<S.counter)pAtk(S,m,c,'Counter')}
 /* auto-eat: a burger when a big chunk of HP is missing (or no toast is left), otherwise toast */
-function autoEat(S){if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
-function eat(S,k='bread'){if(st[k]<1)return;st[k]--;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note('Out of toast!','bad',true);dirty=true}}
+function autoEat(S){const X=FOOD[st.pkX];if(X.buff&&st.steak>0&&!(st.buffT>0)&&st.act&&st.act.k==='fight')eat(S,'steak');
+ if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(!X.buff&&st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
+function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&&X.buff){st.steak--;st.buffT=X.dur;st.buffId=st.pkX;SC=null;dirty=true;sfx('drink',{n:X.n});return}st[k]--;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note('Out of toast!','bad',true);dirty=true}}
 function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1),tier:M.tier+(D.tier||0)},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp;st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mr Vance');
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
@@ -830,17 +845,23 @@ const hitsYou=(S,m)=>range(dmgTaken(m.dm[0],foeArm(S,m)),dmgTaken(m.dm[1],foeArm
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';
- return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.51</small></div></div>
+ return `<div class="brand">${heroSpr(36)}<div><h1>Nieselburg</h1><small>working title · prototype 0.52</small></div></div>
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
  <div class="doing">${doing}${a&&!bossFight()?' <button data-a="stop">Stop</button>':''}</div>`}
 
+function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([,F])=>F.p===p).map(([id,F])=>`<button class="${(p==='m'?st.pkM:st.pkX)===id?'on':''}" data-a="pocket" data-v="${id}" style="min-height:36px">${spr(F.ic,18)} ${F.n}${id==='toast'?'':` · ${id==='burger'?st.pantry:(st.stock[id]||0)} at home`}</button>`).join('');
+ const M=FOOD[st.pkM],X=FOOD[st.pkX],E=FOOD.energy;
+ return `<div class="stackv" style="gap:8px"><h3>Lunch bag</h3>
+ <div class="slot" style="flex-wrap:wrap">${spr(M.ic,28)}<div style="flex:1;min-width:200px"><b>Meal pocket: ${M.n} ${st.bread} / ${cap()}</b><div class="nums">${st.pkM==='toast'?`Heals ${healB(S)} HP each. `:''}${M.d}</div></div><div class="row" style="gap:6px">${opt('m')}<span class="mute small">More meals come from the Valentino and from Morna, across the road.</span></div></div>
+ <div class="slot" style="flex-wrap:wrap">${spr(X.ic,28)}<div style="flex:1;min-width:200px"><b>Extra pocket: ${X.n} ${st.steak} / ${capS()}</b><div class="nums">${st.pkX==='burger'?`Heals ${healS(S)} HP each. `:''}${X.d}</div></div><div class="row" style="gap:6px">${opt('x')}</div></div>
+ <div class="slot">${spr('can',28)}<div style="flex:1"><b>Dale’s secret stash</b><div class="nums">Energy Drinks, “for emergencies”. He sells them to you at ${money(E.cost)} coins a can. You have ${st.stock.energy||0} at home.</div></div><button data-a="buyfood" data-v="energy:1" ${st.coins>=E.cost?'':'disabled'}>Buy 1</button><button data-a="buyfood" data-v="energy:5" ${st.coins>=E.cost*5?'':'disabled'}>Buy 5</button></div></div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  return `<div class="stackv"><div class="card stackv"><div class="scene">${spr('house',96)}${spr('dale',56)}${spr('sharon',56)}${heroSpr(44)}</div>
  <div><h2>The Pruitt flat</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mr Vance that makes you, technically, the caretaker.</p></div>
- <div class="row">${spr('bread',28)}<b>Toast ${st.bread} / ${cap()}</b><span class="mute">heals ${healB(stats())} HP each</span></div>
- <div class="row">${spr('steak',28)}<b>Burgers ${st.steak} / ${capS()}</b><span class="mute">carried · ${st.pantry} in the freezer · heal ${healS(stats())} HP each</span>${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens</span></div>
+ ${lunchBag()}
+ <div class="row">${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens · ${st.pantry} burgers in the freezer</span></div>
  <div class="row"><button data-a="cook" ${st.meat&&!(st.act&&st.act.k==='cook')?'':'disabled'}>${st.act&&st.act.k==='cook'?'Frying…':`Fry burgers · ${COOK_TIME}s each`}</button><label class="row mute"><input type="checkbox" id="autocook" ${st.autocook?'checked':''}> Sharon fries all mystery meat whenever you rest</label></div>
  <div class="row"><button class="go" data-a="rest" ${resting?'disabled':''}>${resting?'Resting…':'Rest at home'}</button><span class="mute">Heals you fully. Sharon refills your lunch bag and packs burgers from the freezer when you're rested.</span></div>
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
@@ -948,6 +969,7 @@ function stageSync(){const sg=$('#stage');if(!sg){FXQ.length=0;return}const c=st
   case'ea':re(fo,'atk');if(e.d>0){re(me,'hit');fnum(sg,'me',String(e.d),'hurt')}else fnum(sg,'me',e.bl?'block':'0','miss');break;
   case'em':re(fo,'atk');fnum(sg,'me','dodge','miss');break;
   case'heal':fnum(sg,'me','+'+e.n,'heal');break;
+  case'drink':fnum(sg,'me','gulp!','heal');break;
   case'ko':fo.classList.add('ko');if(e.c)fnum(sg,'foe','+'+e.c,'coin');break;
   case'spawn':fo.classList.remove('ko');re(fo,'spawn');break}}
 function fightPanel(S){const A=AR[st.act.a],c=st.c,m=foe(c),w=(A.sp.find(x=>x[0]===m.id)||[0,0])[1],[rn,rc]=RTY(w),k=st.ak[A.id]||0;
@@ -956,7 +978,7 @@ function fightPanel(S){const A=AR[st.act.a],c=st.c,m=foe(c),w=(A.sp.find(x=>x[0]
   <div class="fighter"><b>${esc(m.n)}${st.act.boss?'<span class="tag" style="color:var(--hp)">BOSS</span>':`<span class="tag" style="color:${rc}">${rn}</span>`}${m.elite?'<span class="tag" style="color:var(--gold)">ELITE</span>':''}${m.shift?`<span class="tag" style="color:#c58cf2">${SHIFTS[m.shift].n.toUpperCase()}</span>`:''}${MTYPE[m.tp]?`<span class="tag" style="color:${MTYPE[m.tp].c}">${MTYPE[m.tp].n}</span>`:''}</b><div class="bar hp"><i id="ehp"></i></div><div class="nums" id="ehpt"></div><div class="bar sw thin"><i id="eat"></i></div><div class="hitline" id="el"></div>
   <div class="nums">Hits you ${pct(hitCh(m.acc,S.eva))} · ${hitsYou(S,m)} dmg · ${m.sp}s</div>${m.elite?`<div class="nums" style="color:var(--gold)">${m.elite.map(t=>`${ETRAIT[t].n}: ${ETRAIT[t].d}`).join(' · ')} · rewards ×${ELITE_REW.xp}</div>`:''}</div></div>
   <div class="card ctrl"><div class="stackv"><b>${esc(A.n)}</b><div class="nums">${done(A.id)?`Cleared · ${k} defeated`:`${k} / ${A.goal} defeated`} · mastery ${mast(A.id).lvl}${mast(A.id).next?` (next at ${mast(A.id).next.k})`:''}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
-  <div class="stackv"><b>Food</b><div class="row">${spr('bread',24)}<span><b id="breadn"></b> toast · heals ${healB(S)}</span><button data-a="eat" data-v="bread">Eat</button></div><div class="row">${spr('steak',24)}<span><b id="steakn"></b> burgers · heal ${healS(S)}</span><button data-a="eat" data-v="steak">Eat</button></div></div>
+  <div class="stackv"><b>Food</b><div class="row">${spr(FOOD[st.pkM].ic,24)}<span><b id="breadn"></b> ${FOOD[st.pkM].n.toLowerCase()} · heals ${healB(S)}</span><button data-a="eat" data-v="bread">Eat</button></div><div class="row">${spr(FOOD[st.pkX].ic,24)}<span><b id="steakn"></b> ${FOOD[st.pkX].n.toLowerCase()}${FOOD[st.pkX].buff?` · <span id="bufft"></span>`:` · heal ${healS(S)}`}</span><button data-a="eat" data-v="steak">${FOOD[st.pkX].buff?'Drink':'Eat'}</button></div></div>
   <div class="stackv"><label class="mute" for="eatAt">Eat automatically below <b id="eatv">${Math.round(st.eatAt*100)}%</b> HP</label><input type="range" id="eatAt" min="0" max="80" value="${Math.round(st.eatAt*100)}"></div>
   <div class="stackv"><p class="mute">Knocked out? You wake up at home, lose a third of your coins and stay home until you head out again.</p>${st.act.boss?'<button class="warn" disabled>No running from a boss</button>':'<button class="warn" data-a="rest">Run home</button>'}</div></div>`}
 
@@ -1043,7 +1065,7 @@ function tabHero(){const S=stats();
 <div class="card stackv"><div class="row"><h3 style="flex:1">Bag ${st.bag.length} / ${BAG}</h3><button data-a="sellc" ${st.bag.some(i=>!i.r&&!i.set)?'':'disabled'} title="Sells every Junk item without a set">Throw out the junk</button>${(()=>{const L=st.bag.filter(i=>!i.u&&i.r<=SELL_UPTO),g=r2(L.reduce((a,i)=>a+i.val,0));return ui.sellAll?`<span class="small">Sell ${L.length} item${L.length===1?'':'s'} for ${money(g)} coins, sets included?</span><button class="warn" data-a="sella2">Yes, sell</button><button data-a="sellano">No</button>`:`<button data-a="sella" ${L.length?'':'disabled'} title="Sells every Junk, Used and Decent item in your bag, also items with a set">Sell all up to ${RAR[SELL_UPTO].n}</button>`})()}</div>
  ${st.bag.length?`<div class="grid">${st.bag.map(it=>{const worn=slotsFor(ITEMS[it.id].sl).map(k=>st.eq[k]).filter(Boolean);return `<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}<div class="nums">${effL(it.st).join(' · ')}${worn.map(cur=>`<br>Worn: ${esc(cur.n)} (${effL(cur.st).join(', ')})`).join('')}</div></div><div class="stackv" style="gap:6px">${worn.length>1?worn.map((w,j)=>`<button class="go" data-a="equip" data-v="${it.uid}:trinket${j+1}" title="Replace ${esc(w.n)}">Swap ${j+1}</button>`).join(''):`<button class="go" data-a="equip" data-v="${it.uid}">Equip</button>`}<button data-a="sell" data-v="${it.uid}">${money(it.val)} c</button></div></div>`}).join('')}</div>`:'<p class="mute">Empty. Monsters sometimes drop gear.</p>'}</div>
  <div class="ctrl"><div class="card stackv"><h3>Stats</h3>${[['Level',st.lvl],['XP',`${fx(st.xp)} / ${fx(need(st.lvl))}`],['Max HP',S.maxHp],['Max damage',Math.round(S.dmax*S.dmul)],['Damage precision',S.precFix!=null?pct(S.precFix)+' (fixed)':`${pct(precVs(S.acc,S.acc))} vs equal Evasion`],['Accuracy',S.acc],['Evasion',S.eva],['Armour',S.def],['Attack time',S.int.toFixed(2)+'s'],['Critical chance',(Math.round(S.crit*1000)/10)+'%'],['Critical damage','×'+S.critMul.toFixed(2)],['Regeneration',S.regen.toFixed(1)+' HP/s'],['Extra coins per kill',S.coin],['Item drop bonus',pct(S.loot-1)],
- ...[['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Damage from Max HP',S.hpAdd?`+${S.hpAdd} (${pct(S.hpdmg)} of Max HP)`:0],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Extra loaves',S.brd],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
+ ...[['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Damage from Max HP',S.hpAdd?`+${S.hpAdd} (${pct(S.hpdmg)} of Max HP)`:0],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Meal pocket space',S.brd],['Extra pocket space',S.stk],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
  <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
  <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div><h3>Equipment</h3><p class="mute small">What you wear shows on your hero.</p></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr('ic:'+ICON_DEF[k.replace(/[12]$/,'')],32,{__all:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=BAG?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
  <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Any item can drop with a set. Wear several items of the same set, in any condition and any slot, to add up its bonuses.':'Some items drop with a set. Wear one to find out what it does.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
@@ -1072,7 +1094,7 @@ function render(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=
 const setW=(s,f)=>{const e=$(s);if(e)e.style.width=clamp(f,0,1)*100+'%'},setT=(s,t)=>{const e=$(s);if(e)e.textContent=t};
 function live(){stageSync();setT('#bosscd',mmss(st.bossCD||0));const S=stats(),hp=Math.max(0,st.hp);setT('#coins',money(st.coins));setW('#hhp',hp/S.maxHp);setT('#hhpt',`${Math.ceil(hp)} / ${S.maxHp}`);setW('#hxp',st.xp/need(st.lvl));setT('#hxpt',`${fx(st.xp)} / ${fx(need(st.lvl))} XP`);
  const a=st.act;if(a&&a.k==='fight'&&st.c&&st.c.mon){const c=st.c,m=foe(c);setW('#php',hp/S.maxHp);setT('#phpt',`${Math.ceil(hp)} / ${S.maxHp}${c.sh>0?` · shield ${c.sh}`:''}${S.combo&&st.combo?` · combo ${Math.min(COMBO_MAX,st.combo)}`:''}`);setW('#ehp',c.ehp/m.hp);setT('#ehpt',c.resp>0?'Next foe approaches…':`${Math.ceil(c.ehp)} / ${m.hp}${c.bl>0?' · bleeding':''}`);
-  setW('#pat',c.resp>0?0:c.pt/S.int);setW('#eat',c.resp>0?0:c.et/m.sp);setT('#pl',c.pl||'');setT('#el',c.el||'');setT('#breadn',st.bread);setT('#steakn',st.steak)}
+  setW('#pat',c.resp>0?0:c.pt/S.int);setW('#eat',c.resp>0?0:c.et/m.sp);setT('#pl',c.pl||'');setT('#el',c.el||'');setT('#breadn',st.bread);setT('#steakn',st.steak);setT('#bufft',st.buffT>0?`active ${Math.ceil(st.buffT)}s`:'not active')}
  if(logShown!==logV){const L=$('#log');if(L){L.innerHTML=LOG.map(x=>`<div class="${x.cls||''}">${esc(x.m)}</div>`).join('')||'<div class="mute">Enter an area to start your first fight.</div>';logShown=logV}}}
 
 /* ---------- actions ---------- */
@@ -1089,6 +1111,9 @@ function act(a,v){const S=stats();
  case'rest':{const back=st.act&&st.act.k==='fight'?st.act.a:null;st.act={k:'rest',back};st.c=null;break}
  case'eat':eat(S,v==='steak'?'steak':'bread');break;
  case'cook':if(st.meat>0){const back=st.act&&st.act.k==='fight'?st.act.a:(st.act&&st.act.back)||null;st.act={k:'cook',back,t:0};st.c=null}break;
+ case'pocket':{const F=FOOD[v];if(!F)break;const k=F.p==='m'?'pkM':'pkX',n=F.p==='m'?'bread':'steak';if(st[k]===v)break;putStock(st[k],st[n]);st[n]=0;st[k]=v;
+  if(!(st.act&&st.act.k==='fight')){if(F.p==='x')packSteaks();else if(v==='toast')st.bread=cap()}note(`${F.p==='m'?'Meal':'Extra'} pocket: ${F.n}${st.act&&st.act.k==='fight'?'. It gets packed the next time you rest':''}.`);break}
+ case'buyfood':{const F=FOOD[String(v).split(':')[0]],n=+String(v).split(':')[1]||1,c=F&&F.cost?r2(F.cost*n):0;if(c&&st.coins>=c){st.coins=r2(st.coins-c);putStock(String(v).split(':')[0],n);if(!(st.act&&st.act.k==='fight'))packSteaks()}break}
  case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins=r2(st.coins-c);st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<BAG){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
