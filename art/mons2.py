@@ -1,0 +1,53 @@
+from px import *
+from hero import base,SKIN,HAIR,TOP,TROU,SHOE,BELT
+import hero as H
+Y='#f2c14e';R='#c8323b';W='#f4efe6';MT='#c9ced6';MD='#7d838d'
+def person(top,trou,shoe,hair=HAIR,extra=(),post=(),bald=False,skin=SKIN):
+    c=C(24,24);base(c,hair=not bald)
+    rep={TOP:top,TROU:trou,SHOE:shoe,HAIR:hair,SKIN:skin}
+    c.g=[[rep.get(v,v) for v in r] for r in c.g]
+    for f in extra:f(c)
+    c.shade(cols={skin,hair},lit=True);c.shade(cols={top,trou,shoe,MT,MD,'#2f5a3a','#6b8f3a'},lit=False)
+    c.rect(13,6,13,7,K);c.rect(16,6,16,7,K)
+    for f in post:f(c)
+    c.outline();return c.flip()
+def can(c,col='#2f8a4a'):c.rect(17,14,18,17,col);c.px(17,14,MT);c.px(18,14,MT)
+def lad():return person('#7d838d','#5a5f6b','#e9ecef',extra=[lambda c:can(c),lambda c:(c.ell(12,3,5,3,'#2b2f35'),c.rect(7,4,17,5,'#2b2f35'))],post=[lambda c:c.line(12,6,17,6,K)])
+def smoker():return person('#6b8f3a','#3a3f47','#3a3f47',hair='#9aa3ad',extra=[lambda c:(c.rect(7,2,17,3,'#5b452c'),c.rect(15,4,19,4,'#5b452c'))],post=[lambda c:(c.rect(17,9,19,9,W),c.px(20,9,R),c.px(20,7,'#9aa3ad'),c.px(21,5,'#9aa3ad'),c.px(20,3,'#9aa3ad'))])
+def kid():return person('#3b6fd1','#4a5a7a','#e9ecef',extra=[lambda c:(c.ell(11,3,5,2,R),c.rect(5,4,9,5,R)),lambda c:(c.rect(4,23,19,23,MD),c.line(19,23,20,16,MD),c.rect(19,15,21,15,MD))])
+def teen():return person('#1b1f27','#3a3f47','#e9ecef',hair='#2b2420',extra=[lambda c:(c.rect(6,10,17,17,'#2b2f38'),[c.rect(6,y,17,y,'#3a3f4a') for y in(12,14,16)],c.rect(7,8,10,11,'#2b2f38'))])
+def warden():return person('#2b3550','#2b3550','#1b1b22',extra=[lambda c:(c.rect(7,1,16,3,'#2b3550'),c.rect(7,4,16,4,Y),c.rect(14,5,18,5,K),c.rect(8,13,15,13,Y),c.rect(16,13,19,17,'#3a3f47'),c.px(17,14,'#9fd3ff'))])
+def gaz():return person(W,'#5a5f6b','#e9ecef',bald=True,extra=[lambda c:can(c,'#c8323b'),lambda c:(c.rect(6,12,7,15,SKIN),c.rect(16,12,17,15,SKIN))],post=[lambda c:(c.line(10,11,12,13,Y),c.line(14,11,12,13,Y),c.line(12,5,16,5,K),c.px(7,13,'#3b6fd1'),c.px(7,14,'#3b6fd1'))])
+def bus():
+    c=C(24,24);c.rect(0,6,23,19,'#2f8a4a');c.rect(0,15,23,16,Y);c.shade(lit=False)
+    for x in range(2,22,5):c.rect(x,8,x+3,12,'#9fd3ff')
+    c.rect(0,4,6,6,K);c.rect(1,5,5,5,'#f2c14e');c.ell(5,20,2,2,K);c.ell(18,20,2,2,K);c.px(5,20,MD);c.px(18,20,MD);c.px(0,17,Y);c.outline();return c
+def clothesbin():
+    c=C(24,24);c.rect(4,3,19,21,'#2f6b4a');c.poly([(4,3),(12,0),(19,3)],'#2f6b4a');c.shade()
+    c.rect(8,7,15,9,K);c.poly([(9,9),(12,9),(11,14),(8,13)],R);c.poly([(13,9),(16,9),(17,13),(14,12)],'#3b6fd1');c.rect(6,5,7,5,Y);c.rect(16,5,17,5,Y)
+    c.rect(6,16,17,17,W);c.line(7,6,9,5,K);c.line(17,6,15,5,K);c.outline();return c
+def trolley():
+    c=C(24,24);c.poly([(2,7),(20,7),(17,17),(5,17)],MT);c.shade(lit=False)
+    for x in range(4,20,3):c.line(x,8,x-1 if x>11 else x,16,MD)
+    for y in(10,13):c.line(3,y,19,y,MD)
+    c.rect(19,4,22,5,R);c.line(20,6,20,7,MD);c.rect(5,18,17,18,MD);c.ell(6,20,1,1,K);c.ell(16,20,1,1,K);c.px(7,9,R);c.px(10,9,R);c.outline();return c
+def gull():
+    c=C(24,24);c.poly([(10,13),(23,9),(21,14),(14,17)],'#9aa3ad');c.ell(12,14,6,4,W);c.ell(7,9,3,3,W);c.shade()
+    c.poly([(1,10),(4,9),(4,11)],Y);c.px(2,11,R);c.rect(0,8,2,8,'#f2c14e');c.px(6,8,K);c.line(5,7,7,8,K);c.line(11,18,11,21,Y);c.line(14,18,14,21,Y);c.outline();return c
+def pigeon(scale=0,col='#7d8aa0'):
+    c=C(24,24);c.ell(13,15,7+scale,5+scale,col);c.ell(7,9-scale,3+scale//2,3+scale//2,col);c.rect(6,11,9,14,'#5a7a6a');c.shade()
+    c.rect(6,11,9,13,'#4f8a6f');c.px(7,12,'#8a5aa8');c.poly([(2,9-scale),(4,8-scale),(4,10-scale)],'#c9a0a0');c.px(6,8-scale,R)
+    c.line(16,13,20,12,'#5a6478');c.line(16,15,21,15,'#5a6478');c.line(11,20,11,22,R);c.line(15,20,15,22,R)
+    if scale:c.rect(4,1,10,2,Y);c.px(4,0,Y);c.px(7,0,Y);c.px(10,0,Y);c.ell(13,4,7,1,None)
+    c.outline();return c
+def dryer():
+    c=C(24,24);c.rect(4,3,19,15,W);c.rect(9,16,14,19,MT);c.shade()
+    c.rect(6,6,8,7,R);c.rect(15,6,17,7,R);c.line(6,5,9,6,K);c.line(17,5,14,6,K);c.rect(8,11,15,12,K)
+    for x in(9,12,15):c.line(x,20,x-1,23,'#9fd3ff')
+    c.outline();return c
+def door():
+    c=C(24,24);c.rect(6,0,17,22,'#2f7a7a');c.rect(8,2,15,9,'#3a9090');c.rect(8,12,15,20,'#3a9090');c.shade(lit=False)
+    c.rect(15,10,18,13,Y);c.rect(16,11,17,11,K);c.rect(9,4,14,5,R);c.px(8,15,MT);c.rect(9,14,10,15,K);c.rect(13,14,14,15,K);c.line(10,18,13,18,K);c.outline();return c
+M2={'lad':lad(),'smoker':smoker(),'bus':bus(),'kid':kid(),'teen':teen(),'clothesbin':clothesbin(),'trolley':trolley(),'gull':gull(),'warden':warden(),
+ 'pigeon':pigeon(),'dryer':dryer(),'door':door(),'gaz':gaz(),'pidge':pigeon(2,'#9aa6c0')}
+if __name__=='__main__':sheet([(n,c.export()) for n,c in M2.items()],scale=6,cols=7,path='/tmp/mons2.png')
