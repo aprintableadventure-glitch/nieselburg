@@ -1,0 +1,14 @@
+import json
+from mons import M
+from looks import LO,POST,diff,BASE,FIX
+from icons import D,make,IFIX
+out={}
+out['mon']={n:dict(zip(('rows','pal'),c.export())) for n,c in M.items()}
+rb,_=BASE.export(FIX);out['hero']=rb;out['heropal']=FIX
+out['looks']={n:diff(n) for n in list(LO)+['eyepatch'] if n not in('trousers','tights','tee')}
+out['looks']={k:v for k,v in out['looks'].items() if v}
+icons={};
+for n in D:r,P,ex=make(n);assert not ex;icons[n]=r
+out['icons']=icons;out['iconpal']={k:v for k,v in IFIX.items() if k not in 'abc'}
+json.dump(out,open('/home/claude/art/art.json','w'),separators=(',',':'))
+print(len(json.dumps(out,separators=(',',':'))),len(out['looks']),len(icons))
