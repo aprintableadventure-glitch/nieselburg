@@ -457,7 +457,7 @@ const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 /* 0.83: rough hero level each area is made for (from bot runs; the street past the toilet is an estimate) */
 const AREA_LV={hall:[1,5],garden:[5,10],yard:[10,15],cellar:[15,20],bunker:[20,30],busstop:[44,48],bottlebank:[46,50],carpark:[48,52],toilet:[50,60],mkd:[60,70],home0:[90,100],home1:[100,110],home2:[110,120],roof:[120,130]},BOSS_LV={bunker:[45,55],toilet:[85,95],roof:[130,140],busstop:[140,150]};
 const XP_PEN={per:.03,min:.1}; /* harder shifts raise the suggested level; -3% XP per level above the top of the range (at least 10% left) */
-const areaLv=(id,sh=0,boss=0)=>{const r=(boss?BOSS_LV:AREA_LV)[id];const f=SHIFT_X**(sh||0);return r?[Math.round(r[0]*f),Math.round(r[1]*f)]:null};
+const areaLv=(id,sh=0,boss=0)=>{const r=(boss?BOSS_LV:AREA_LV)[id];const f=boss?1:shiftF(id,sh);return r?[sh&&!boss?Math.round(r[1]*f*.75):r[0],Math.round(r[1]*f)]:null}; /* on harder shifts the range is 75%-100% of the shift's top level */
 const xpPen=(id,sh=0,boss=0)=>{const r=areaLv(id,sh,boss);if(!r||st.lvl<=r[1])return 1;return Math.max(XP_PEN.min,1-XP_PEN.per*(st.lvl-r[1]))};
 const lvTxt=r=>r?`Lv ${r[0]}–${r[1]}`:'';
 const V2_ROUTE=['busstop','bottlebank','carpark','toilet','mkd','home0','home1','home2','roof'],V2_RAMP={hp:.25,dmg:.15},BOSS_X={pidge:{hp:11,dmg:3},eileen:{hp:6,dmg:3},gaz:{hp:6,dmg:3}};
@@ -481,10 +481,10 @@ const SHIFTS=[{n:'Day shift',k:0},
  {n:'Night shift',k:250,coin:3,loot:1.5,tier:.25},
  {n:'Double shift',k:1000,coin:6,loot:2,tier:.5},
  {n:'Graveyard shift',k:2500,coin:10,loot:3,tier:1}];
-/* 0.85: every harder shift is made for SHIFT_X times the area's top level (Fight Club 5 → 20 → 80 → 320).
+/* 0.85: every harder shift is made for a multiple of the area's top level: SHIFT_STEP per shift (Fight Club ×4 then ×2: 5 → 20 → 40 → 80; garden ×3; from the courtyard on ×2).
    SHIFT_CURVE: how a typical foe's values grow with the level it is made for (value ≈ c × level^b, fitted to all areas' common foes).
-   A shift foe keeps its own strengths and weaknesses: each value × SHIFT_X^(b × shift), but never below SHIFT_FLOOR of the curve at the new level */
-const SHIFT_X=4,SHIFT_FLOOR=.55,SHIFT_CURVE={hp:[.266,2.04],dmg:[.27,1.4],acc:[.781,1.09],eva:[.546,1.12],arm:[.1,.9],xp:[.078,1.39]};
+   A shift foe keeps its own strengths and weaknesses: each value × (level factor)^b, but never below SHIFT_FLOOR of the curve at the new level */
+const SHIFT_STEP={hall:[4,2,2],garden:[3,3,3]},SHIFT_STEP0=[2,2,2],shiftF=(aid,d)=>(SHIFT_STEP[aid]||SHIFT_STEP0).slice(0,d||0).reduce((a,x)=>a*x,1),SHIFT_FLOOR=.55,SHIFT_CURVE={hp:[.266,2.04],dmg:[.27,1.4],acc:[.781,1.09],eva:[.546,1.12],arm:[.1,.9],xp:[.078,1.39]};
 const FOE_AREA={};for(const A of AREAS)for(const[id]of A.sp||[])if(!FOE_AREA[id])FOE_AREA[id]=A.id;
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
@@ -517,7 +517,7 @@ const ETRAIT={
  stub:{n:'Stubborn',only:'brute',d:'no single hit takes more than 20% of its Max HP (bleeding and thorns still work)',f:m=>{m.hitcap=.2}},
  leech:{n:'Leeching',only:'swift',d:'heals for 50% of the damage it deals',f:m=>{m.ls=.5}}}; /* only: trait appears only on Brute or Swift ground */
 function mkFoe(id,d,ts){const B=MON[id],m={...B,dm:[...B.dm]};
- if(d){const r=AREA_LV[FOE_AREA[id]],Lm=r?r[1]:Math.max(5,B.lv),f=SHIFT_X**d,Lt=Lm*f,g=(v,k)=>{const[c,b]=SHIFT_CURVE[k];return Math.max(v*f**b,SHIFT_FLOOR*c*Lt**b)};
+ if(d){const r=AREA_LV[FOE_AREA[id]],Lm=r?r[1]:Math.max(5,B.lv),f=shiftF(FOE_AREA[id],d),Lt=Lm*f,g=(v,k)=>{const[c,b]=SHIFT_CURVE[k];return Math.max(v*f**b,SHIFT_FLOOR*c*Lt**b)};
   m.hp=Math.round(g(m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp,'xp')*100)/100;m.lv=Math.round(B.lv*f);m.shift=d}
  if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
 const foe=c=>c.em||MON[c.mon];
@@ -1678,7 +1678,7 @@ const HINTS={
  elite:{who:'vance',t:'Elite foes',p:['Some foes show up with one or two traits and a golden outline: elite foes. They are tougher, but give three times the XP, coins and drops.']},
  jobs:{who:'vance:h',t:'Mrs Birzer’s jobs',p:['Mrs Birzer hands out small jobs, shown at the top of the “Hero” tab. When one is done, press “Collect” for coins and a bit of XP.','She hands out six a day at most. Skipping one uses one up.']},
  logbook:{who:'vance:h',t:'The logbook',p:['Every first foe, find, story moment, mastery level, legend and harvest earns a stamp in the logbook.','At every milestone you choose one of two small bonuses that stay with you. The choice is final.']},
- shifts:{who:'vance',t:'Harder shifts',p:['After 250 foes in an area you can take the night shift there (double shift after 1,000, graveyard after 2,500). Every shift is made for four times the level of the one before: much tougher foes, but far more XP, coins and loot.','Only harder shifts drop the best conditions: Limited Edition on the night shift, Collector’s Item on the double shift, Urban Legend on the graveyard shift. The rare foe there may also drop one of the area’s legends.']},
+ shifts:{who:'vance',t:'Harder shifts',p:['After 250 foes in an area you can take the night shift there (double shift after 1,000, graveyard after 2,500). Every shift is made for a much higher level than the one before: much tougher foes, but far more XP, coins and loot.','Only harder shifts drop the best conditions: Limited Edition on the night shift, Collector’s Item on the double shift, Urban Legend on the graveyard shift. The rare foe there may also drop one of the area’s legends.']},
  sets:{who:'sharon',t:'Sets',p:['That item carries a set. Wear several items of the same set, in any slot, and you get the set’s bonuses at 2, 4, 6 and 8 pieces.','Any item can drop with any set; themed items carry their own set more often.']},
  boss:{who:'vance:s',t:'Bosses',p:['This area has a boss. Once it is cleared you can challenge it from the area info.','There is no running from a boss, and you have two minutes to bring it down. If it is still standing after that, you limp home. Every boss has a special move, read the info first. After every fight you need five minutes before you can challenge again.']},
  square:{who:'vance',t:'The market square',p:['The front gate is open. Switch the map to “Market square” above the map.','Across the road: new areas, Morna the discounter, and the fountain. Later, the street to the right.']},
