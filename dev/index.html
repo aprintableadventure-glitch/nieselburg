@@ -838,10 +838,10 @@ const tenReady=id=>{const Q=tenQ(id),t=st.ten.t[id];return!!Q&&tenProg(id)>=Q.n&
 /* quality of crafted things grows with the tenant's level, never above Mint Condition (tiers 6-8 only come from the harder shifts) */
 const tenTier=lv=>Math.max(lv>=8?3:lv>=5?2:1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:MAX_TIER}));
 const tenFloor=lv=>RAR[lv>=8?3:lv>=5?2:1].n;
-/* 0.83: crafting rolls a random condition (never Junk); the shop level sets the ceiling: Mint Condition up to level 7, Limited Edition from 8,
-   Collector's Item from 9, Urban Legend at 10. Higher levels also roll better (more loot weight). Every crafted item carries a set */
-const craftMax=lv=>lv>=10?7:lv>=9?6:lv>=8?5:MAX_TIER;
-const craftTier=lv=>Math.max(1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:craftMax(lv)}));
+/* 0.83: crafting rolls a random condition (never Junk); the shop level sets the ceiling: Limited Edition up to level 7, Collector's Item from 8,
+   Urban Legend from 9, and level 10 adds a 3% Collector's chance. Higher levels also roll better (more loot weight). Every crafted item carries a set */
+const craftMax=lv=>lv>=9?7:lv>=8?6:5,CRAFT_CI10=.03; /* shop level 10: at least a 3% chance of Collector's Item */
+const craftTier=lv=>{const r=Math.max(1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:craftMax(lv)}));return lv>=10&&r<6&&R()<CRAFT_CI10?6:r};
 function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);note(`${how}: ${RAR[it.r].n} ${it.n}, but your bag is full. Sold for ${money(it.val)}.`,'bad',true);return}st.bag.push(it);note(`${how}: ${RAR[it.r].n} ${it.n}${it.set&&SET_BY[it.set]?` (${SET_BY[it.set].n} set)`:''}`,'good',true)}
 const payMats=m=>{for(const[k,n]of Object.entries(m))st.mats[k]-=n},hasMats=m=>Object.entries(m).every(([k,n])=>(st.mats[k]||0)>=n);
 const matCost=m=>Object.entries(m).map(([k,n])=>`<span class="${(st.mats[k]||0)>=n?'':'down'}">${n} ${esc(MATS[k].n)} (${st.mats[k]||0})</span>`).join(' + ');
@@ -889,7 +889,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  const head=`<div class="card stackv"><div class="row">${portrait(T.pid+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${T.c}">${esc(T.full)}</h3><span class="mute small">${esc(T.kind)} · ${esc(T.who)} · unit ${i+1}</span><p class="mute">${esc(T.d)}</p></div></div>
   <div class="row"><b style="flex:1">Level ${lv} / ${TEN_MAX}</b><span class="nums">${esc(T.does)}</span></div><div class="bar ex"><i style="width:${lv/TEN_MAX*100}%"></i></div></div>`;
  let goods='';
- if(T.rec)goods=`<div class="card stackv"><h3>Made to order</h3><p class="mute small">Every piece comes out in a random condition from ${RAR[1].n} up to <b style="color:${RAR[craftMax(lv)].c}">${RAR[craftMax(lv)].n}</b> (${RAR[5].n} from level 8, ${RAR[6].n} from level 9, ${RAR[7].n} at level 10). Higher levels roll better. Every piece comes with a set.</p>
+ if(T.rec)goods=`<div class="card stackv"><h3>Made to order</h3><p class="mute small">Every piece comes out in a random condition from ${RAR[1].n} up to <b style="color:${RAR[craftMax(lv)].c}">${RAR[craftMax(lv)].n}</b> (${RAR[6].n} from level 8, ${RAR[7].n} from level 9; level 10 also has a ${pct(CRAFT_CI10)} chance of ${RAR[6].n}). Higher levels roll better. Every piece comes with a set.</p>
   ${T.rec.map(([iid,rl,m,c])=>{const I=ITEMS[iid],open=lv>=rl,can=open&&hasMats(m)&&st.coins>=c;
    return `<div class="slot">${itemIcon({id:iid},32)}<div style="flex:1"><b>${esc(I.n)}</b> <span class="mute small">${SLOTS.find(s=>s[0]===slotsFor(I.sl)[0])[1]}${open?'':` · from level ${rl}`}</span><div class="nums">${effL(I.st).join(', ')} (in ${RAR[0].n} condition)</div>${open?`<div class="nums">${matCost(m)}</div>`:''}</div>
    ${open?`<button class="go" data-a="tcraft" data-v="${id}:${iid}" ${can?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button>`:''}</div>`}).join('')}</div>`;
