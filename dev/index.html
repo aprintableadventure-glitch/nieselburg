@@ -488,29 +488,29 @@ const SET_SLOTS=['head','main','off','body','legs','feet','neck','trinket'];
 const SLOT_BUDGET={main:6,body:6,head:4,legs:4,off:4,feet:3,neck:3,trinket:3},STAT_PER_PT={dmg:1,acc:1.5,eva:1.5,def:.7,hp:5,coin:.5};
 const SET_CH=.02,SET_RARE=5,SET_TAG_CH=.3,SET_TAG_BOOST=1.6,SET_HOME=.5,SET_AREA_SCALE={hall:.6,garden:.8,cellar:1,bunker:1.25}; /* later areas drop stronger new pieces */
 const SETS=[
- {id:'bouncer',n:'Bouncer',dir:'Muscle',c:'#f08a4b',area:'hall',prof:{dmg:.8,hp:.2},b:{2:{dmg:2},4:{pierce:2},6:{dmg:3,critdmg:3},8:{twice:.12,dmg:3}},
+ {id:'bouncer',n:'Bouncer',dir:'Muscle',c:'#f08a4b',area:'hall',prof:{dmg:.8,hp:.2},b:{2:{dmg:3,dmgP:.04},4:{pierce:2,apen:.05,dmgP:.04},6:{dmg:4,dmgP:.06,critdmg:4},8:{twice:.12,dmg:3}},
   items:['Bouncer’s Beanie','Velvet Rope Post','Guest-List Clipboard','vest','Black Suit Trousers','Doc Boots','Gold-Look Chain','Earpiece']},
- {id:'darts',n:'Darts Night',dir:'Aim',c:'#f2c14e',area:'bunker',prof:{acc:1},b:{2:{acc:3},4:{crit:.03},6:{acc:4,critdmg:4},8:{open:6,crit:.05}},
+ {id:'darts',n:'Darts Night',dir:'Aim',c:'#f2c14e',area:'bunker',prof:{acc:1},b:{2:{acc:4,accP:.06},4:{crit:.04,accP:.05},6:{acc:5,accP:.08,critdmg:5},8:{open:6,crit:.05}},
   items:['Darts Visor','Tungsten Darts','Chalk Scoreboard','Team Darts Shirt','Lucky Slacks','Oche Shoes','Pub League Medal','Spare Flights']},
- {id:'sunday',n:'Sunday League',dir:'Hustle',c:'#5fb86c',area:'garden',prof:{eva:1},b:{2:{eva:3},4:{spd:.1},6:{eva:4,dodgeheal:2},8:{rip:.4,twice:.1}},
+ {id:'sunday',n:'Sunday League',dir:'Hustle',c:'#5fb86c',area:'garden',prof:{eva:1},b:{2:{eva:4,evaP:.06},4:{spd:.08,evaP:.06},6:{eva:5,evaP:.08,dodgeheal:2},8:{rip:.4,twice:.1}},
   items:['Team Bobble Hat','Corner Flag','Water Bottle','track','joggers','Moulded Studs','Whistle on a String','foot']},
- {id:'carboot',n:'Car Boot Sale',dir:'Scrounging',c:'#c58cf2',area:'hall',prof:{coin:.6,eva:.4},b:{2:{coin:1},4:{loot:.1},6:{coin:2,meatC:.3},8:{loot:.2,rare:.5}},
+ {id:'carboot',n:'Car Boot Sale',dir:'Scrounging',c:'#c58cf2',area:'hall',prof:{coin:.6,eva:.4},b:{2:{coin:1,xp:.04},4:{loot:.15,gearx:.04},6:{coin:2,meatC:.3,gearx:.06},8:{loot:.2,rare:.5}},
   items:['Bucket Hat','Folding Table Leg','Cash Tin','Fleece With Pockets','Zip-Off Trousers','Market Boots','Coin Pouch on a Cord','pebble']},
- {id:'night',n:'Night Shift',dir:'Thick Skin',c:'#e8d23a',area:'cellar',prof:{def:.7,hp:.3},b:{2:{def:2},4:{hp:15},6:{blk:.08,def:2},8:{thornsArm:.5,blk:.07}},
+ {id:'night',n:'Night Shift',dir:'Thick Skin',c:'#e8d23a',area:'cellar',prof:{def:.7,hp:.3},b:{2:{def:2,defP:.06},4:{hp:20,hpP:.04,defP:.04},6:{blk:.08,def:3,defP:.06},8:{thornsArm:.5,blk:.07}},
   items:['helmet','Monkey Wrench','torch','hide','Reflective Overtrousers','boots','Keycard Lanyard','Thermos Flask']},
- {id:'allot',n:'Allotment',dir:'Stamina',c:'#d9a24b',area:'garden',prof:{hp:.8,def:.2},b:{2:{hp:10},4:{regen:.4},6:{hp:20,killheal:2},8:{ls:.04,regen:.6}},
+ {id:'allot',n:'Allotment',dir:'Stamina',c:'#d9a24b',area:'garden',prof:{hp:.8,def:.2},b:{2:{hp:15,hpP:.04},4:{regenP:.003,hpP:.04},6:{hp:25,hpP:.06,killheal:3},8:{ls:.04,regen:.6}},
   items:['Straw Hat','fork','lid','Gardening Smock','Muddy Corduroys','Wellies','Twine Necklace','Lucky Carrot']},
- {id:'snooker',n:'Snooker Hall',dir:'Muscle and Aim',c:'#3b9a5a',area:'cellar',prof:{dmg:.5,acc:.5},b:{2:{dmg:1,acc:2},4:{crit:.03},6:{pierce:2,critdmg:3},8:{fin:.25,crit:.04}},
+ {id:'snooker',n:'Snooker Hall',dir:'Muscle and Aim',c:'#3b9a5a',area:'cellar',prof:{dmg:.5,acc:.5},b:{2:{dmg:1,acc:3,dmgP:.03,accP:.03},4:{crit:.04,accP:.04},6:{pierce:2,critdmg:4,dmgP:.05},8:{fin:.25,crit:.04}},
   items:['Green Eyeshade','Snooker Cue','Cube of Chalk','Waistcoat','Pressed Trousers','Polished Brogues','Bow Tie','The Black Ball']},
- {id:'paper',n:'Paper Round',dir:'Aim and Hustle',c:'#6fb7ff',area:'hall',prof:{acc:.5,eva:.5},b:{2:{acc:2,eva:2},4:{spd:.1},6:{counter:.08},8:{twice:.12,open:4}},
+ {id:'paper',n:'Paper Round',dir:'Aim and Hustle',c:'#6fb7ff',area:'hall',prof:{acc:.5,eva:.5},b:{2:{acc:3,eva:3,accP:.03,evaP:.03},4:{spd:.08,evaP:.04},6:{counter:.1,accP:.05},8:{twice:.12,open:4}},
   items:['cap','Rolled-Up Newspaper','Bike Bell','Anorak','Cycling Shorts','trainers','Door Key on a String','Rubber-Band Ball']},
- {id:'rider',n:'Delivery Rider',dir:'Hustle and Scrounging',c:'#2fb8a8',area:'bunker',prof:{eva:.6,coin:.4},b:{2:{eva:2,coin:1},4:{resp:.2},6:{loot:.1,eva:3},8:{xp:.1,spd:.1}},
+ {id:'rider',n:'Delivery Rider',dir:'Hustle and Scrounging',c:'#2fb8a8',area:'bunker',prof:{eva:.6,coin:.4},b:{2:{eva:3,coin:1,evaP:.04},4:{resp:.2,xp:.05},6:{loot:.15,eva:4,evaP:.06},8:{xp:.1,spd:.1}},
   items:['Rider Helmet','Bike Lock','Thermal Box Lid','Rider Jacket','Rain Trousers','Pedal Shoes','Phone Lanyard','Tip Token']},
- {id:'skip',n:'Skip Diver',dir:'Scrounging and Thick Skin',c:'#8a7a5a',area:'cellar',prof:{coin:.4,def:.6},b:{2:{def:1,coin:1},4:{thorns:2},6:{meatC:.5,def:2},8:{loot:.15,blk:.08}},
+ {id:'skip',n:'Skip Diver',dir:'Scrounging and Thick Skin',c:'#8a7a5a',area:'cellar',prof:{coin:.4,def:.6},b:{2:{def:2,coin:1,defP:.04},4:{thorns:3,defP:.04},6:{meatC:.5,def:3,gearx:.05},8:{loot:.15,blk:.08}},
   items:['Dented Hard Hat','Litter Picker','Skip Lid','Rubber Apron','Waders','Rigger Boots','Bottle-Opener Chain','Found Wedding Ring']},
- {id:'lollipop',n:'Lollipop Lady',dir:'Thick Skin and Stamina',c:'#f4efe6',area:'garden',prof:{def:.5,hp:.5},b:{2:{def:1,hp:10},4:{regen:.4},6:{shield:8},8:{blk:.1,hp:25}},
+ {id:'lollipop',n:'Lollipop Lady',dir:'Thick Skin and Stamina',c:'#f4efe6',area:'garden',prof:{def:.5,hp:.5},b:{2:{def:2,hp:15,hpP:.03},4:{regenP:.003,defP:.04},6:{shield:10,hpP:.06},8:{blk:.1,hp:25}},
   items:['Peaked Cap','Lollipop Sign','Umbrella','Long White Coat','Thermal Tights','Sensible Shoes','Woolly Scarf','Boiled Sweet']},
- {id:'removal',n:'Removal Crew',dir:'Stamina and Muscle',c:'#8c5a34',area:'bunker',prof:{hp:.5,dmg:.5},b:{2:{hp:10,dmg:1},4:{killheal:3},6:{adr:1},8:{ls:.04,dmg:3}},
+ {id:'removal',n:'Removal Crew',dir:'Stamina and Muscle',c:'#8c5a34',area:'bunker',prof:{hp:.5,dmg:.5},b:{2:{hp:15,dmg:2,hpP:.03},4:{killheal:4,dmgP:.04},6:{adr:1,dmgP:.05,hpP:.04},8:{ls:.04,dmg:3}},
   items:['Sweatband','Crowbar','Furniture Pad','Work Overalls','Knee-Pad Trousers','Safety Trainers','Tape Measure on a Cord','Sandwich Bag']}];
 /* turn new piece names into items */
 for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SET_SLOTS[i],id=X.id+'_'+sl,st={},bud=SLOT_BUDGET[sl]*SET_AREA_SCALE[X.area];
@@ -548,6 +548,9 @@ Object.assign(ITEMS,{
  cane:{n:'Walking Stick of Command',sl:'main',st:{apen:0.12,dmg:28,acc:12},t:'#5b3d22'},cardigan:{n:'Chairwoman’s Cardigan',sl:'body',st:{hp:50,def:8},t:'#c58cf2'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{apen:0.15,dmg:24,pierce:4,stun:.08,ls:.04},t:'#7d858f'}});
+/* 0.83: V2 gear (dropped on the square and the street) gets stronger base values: whole-number stats ×V2_ITEM_X */
+const V2_ITEM_X=1.4;{const v2=new Set();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
+ for(const id of v2){const I=ITEMS[id];if(!I||I.uq||I.cr)continue;for(const k in I.st)if(Number.isInteger(I.st[k]))I.st[k]=Math.round(I.st[k]*V2_ITEM_X)}}
 const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
 const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:[sl];
 /* item tiers: w = drop weight in %, f = flat bonus per stat (Max HP ×5), x = extra random stats, sp = one special effect.
