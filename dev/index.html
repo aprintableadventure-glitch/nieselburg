@@ -1673,9 +1673,9 @@ function mapLife(Z){const car=(y,dur,delay,img,rev)=>`<image href="${MAPIMG[img]
  else if(Z==='square')o=`<image href="${sprUrl('bus')}" width="72" height="72" y="-14" x="-90" style="image-rendering:pixelated"><animate attributeName="x" values="-90;720" dur="30s" keyTimes="0;1" begin="3s" repeatCount="indefinite"/></image>`+car(8,11,9,'car2',1)+pig(308,250,70,58,40)+pig(308,250,82,66,55)+pig(200,330,24,10,14);
  else o=car(150,8,0,'car2')+car(176,10,4,'car1',1)+car(150,14,8,'car3')+`<rect x="380" y="28" width="90" height="26" fill="#fff6c8" opacity="0"><animate attributeName="opacity" values="0;.35;0;0" keyTimes="0;.05;.1;1" dur="5s" repeatCount="indefinite"/></rect>`+win(100,248,9)+win(340,298,12)+win(500,348,7);
  return matchMedia('(prefers-reduced-motion: reduce)').matches?'':o}
-/* ---------- pets: from mastery 8 in an area its pet can turn up (PET_CH per kill). In the garden you pick Bunny or Chris P., in the bunker one of the three cats;
+/* ---------- pets: from mastery 6 (PET_MAST) in an area its pet can turn up (PET_CH per kill). In the garden you pick Bunny or Chris P., in the bunker one of the three cats;
    the choice is final for this journey. One pet goes with you, levels up with the foes you beat together (10 levels) and its bonus grows 15% per level ---------- */
-const PET_CH=1/400,PET_MAST=8,PET_MAX=10,petNeed=lv=>Math.round(80*lv**1.5),petMul=lv=>1+.15*(lv-1);
+const PET_CH=1/400,PET_MAST=6,PET_MAX=10,petNeed=lv=>Math.round(80*lv**1.5),petMul=lv=>1+.15*(lv-1);
 const PET_AREA={garden:['bunny','chris'],bunker:['shinken','luminol','purli'],busstop:['vilma'],toilet:['phrodo']};
 const PETS={
  bunny:{n:'Bunny',kind:'Rabbit',b:{eva:4,dodgeheal:1},d:'A grey, spotted rabbit who ran away from Mrs Annen’s hutch and will not go back. Dodges everything, including bath time.',find:'A grey, spotted rabbit sits at the garden gate and looks at you as if you were late.'},
