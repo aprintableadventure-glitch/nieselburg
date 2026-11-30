@@ -379,6 +379,7 @@ const MTYPE={swift:{sp:.6,dmg:.6,n:'Swift',d:'quick, light hits, hard to hit',be
    Evasion shines against Brutes (slow, telegraphed swings), Swifts still land plenty: Armour is the answer there */
 const MIN_INT=1.2; /* 0.83: attack time cannot go below 1.2s from reductions alone (keystones like Sugar Rush can still go lower) */
 const COIN_DAMP={from:20,span:60,min:.4}; /* 0.83: coins of normal foes grow slower past level 20: x1 at 20, x0.67 at 40, x0.5 at 50, x0.4 from 56 on */
+const OFF_BASE=3; /* 0.83: offline progress counts up to 3 h; Scrounging talents and the rare Night Watch set add more */
 const XP_MUL=1.25; /* 0.83: all foe XP +25% (same level balance, you just get there faster) */
 const FOE_HIT={swift:{base:.3,acc:1.3},brute:{base:.2,acc:.7},'':{base:.25,acc:1}},FOE_AE=.8,THEME_X=.15,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8 (bosses keep their own values); THEME_X: see below */
 const OVER_CRIT={per:.005,max:.25},CHARGE_MAX=3; /* Accuracy above twice the foe's Evasion turns into crit chance */
@@ -521,18 +522,23 @@ const SETS=[
  {id:'lollipop',n:'Lollipop Lady',dir:'Thick Skin and Stamina',c:'#f4efe6',area:'garden',prof:{def:.5,hp:.5},b:{2:{def:2,hp:15,hpP:.03},4:{regenP:.003,defP:.04},6:{shield:10,hpP:.06},8:{blk:.1,hp:30,hpP:.06,defP:.06}},
   items:['Peaked Cap','Lollipop Sign','Umbrella','Long White Coat','Thermal Tights','Sensible Shoes','Woolly Scarf','Boiled Sweet']},
  {id:'removal',n:'Removal Crew',dir:'Stamina and Muscle',c:'#8c5a34',area:'bunker',prof:{hp:.5,dmg:.5},b:{2:{hp:15,dmg:2,hpP:.03},4:{killheal:4,dmgP:.04},6:{adr:1,dmgP:.05,hpP:.04},8:{ls:.04,dmg:5,dmgP:.06,hpP:.06}},
-  items:['Sweatband','Crowbar','Furniture Pad','Work Overalls','Knee-Pad Trousers','Safety Trainers','Tape Measure on a Cord','Sandwich Bag']}];
+  items:['Sweatband','Crowbar','Furniture Pad','Work Overalls','Knee-Pad Trousers','Safety Trainers','Tape Measure on a Cord','Sandwich Bag']},
+ /* rare: only RARE_SET_CH of set-tagged items, no themed drops; made for idling and long offline stretches */
+ {id:'watch',n:'Night Watch',dir:'Scrounging',rare:1,c:'#7a8ad9',area:'bunker',prof:{hp:.4,eva:.3,coin:.3},b:{2:{offh:1,xp:.03},4:{offh:1,coin:2,loot:.05},6:{offh:2,xp:.05},8:{offh:3,loot:.1,xp:.08}},
+  items:['Security Guard Cap','Long Torch','Clipboard of Rounds','Night Watch Parka','Thermal Trousers','Quiet Shoes','Whistle Lanyard','Flask of Tea']}];
+const RARE_SET_CH=.01;
 /* turn new piece names into items */
 for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SET_SLOTS[i],id=X.id+'_'+sl,st={},bud=SLOT_BUDGET[sl]*SET_AREA_SCALE[X.area];
  for(const[k,w]of Object.entries(X.prof)){const v=Math.round(bud*w*STAT_PER_PT[k]);if(v>0)st[k]=v}
  if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
-const setPieces=aid=>SETS.filter(X=>X.area===aid).flatMap(X=>X.items);
+const setPieces=aid=>SETS.filter(X=>X.area===aid&&!X.rare).flatMap(X=>X.items);
 const setWorn=S=>Object.values(st.eq).filter(i=>i&&i.set===S.id).length;
 const SET_BY=Object.fromEntries(SETS.map(X=>[X.id,X]));
 /* roll the set tag of a new item: none, its own themed set, or any set */
-const rollSet=(id,ch)=>{if(R()>=ch)return null;const H=SET_OF[id];return(H&&R()<SET_HOME?H:SETS[fl(R()*SETS.length)]).id};
+const SETS_COMMON=SETS.filter(X=>!X.rare),SETS_RARE=SETS.filter(X=>X.rare);
+const rollSet=(id,ch)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const H=SET_OF[id];return(H&&!H.rare&&R()<SET_HOME?H:SETS_COMMON[fl(R()*SETS_COMMON.length)]).id};
 /* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
 Object.assign(ITEMS,{
  bumper:{n:'Roomba Bumper',sl:'off',uq:'mythic',st:{def:4,hp:15,blk:.08},t:'#5a5f6b'},
@@ -973,8 +979,8 @@ const BR=[
   {n:'Quick Feet',e:{eva:5,spd:.08,charge:.1}},{n:'Clean Sneakers',e:{evaP:.1}},{n:'Second Wind',e:{dodgeheal:2,eva:2}},{n:'Blur',e:{evaP:.15}},{n:'Energy Drink',e:{spd:.1}},
   {n:'Cheap Shot',e:{eva:2,counter:.1}},{n:'Thumb Reflexes',e:{spd:.12,acc:2}},{n:'Fare Dodger',e:{eva:10,dodgeheal:1}},{n:'Sugar Rush',e:{spd:.2,eva:4,sugar:1}}],
   ou:{0:{n:'Quick Turnaround',e:{resp:.3,eva:4}},2:{n:'Sidestep and Slap',e:{rip:.5,eva:6}},3:{n:'Double Tap',e:{twice:.15,spd:.06}},6:{n:'Not Even There',key:1,e:{eva:6,untouch:1}},8:{n:'Ghost',e:{eva:8,ghost:1}}}},
- {n:'Scrounging',nn:{o3:[{n:'Coupon Clipper',e:{coin:5,gearx:.08}},{n:'Bin Day',e:{loot:.1,matx:.15}}],o4:[{n:'Lost Property',e:{loot:.1,gearx:.12}},{n:'Stash Spot',e:{brd:2,coin:2,xp:.06}}]},c:'#c58cf2',s:{coin:1},lv:{stk:1},alt:{loot:.05},no:[
-  {n:'Lucky Find',e:{loot:.2,coin:2,gearx:.16}},{n:'Coins Under the Sofa',e:{coin:2,xp:.05}},{n:'Pocket Pantry',e:{brd:2,stk:1,coin:1}},{n:'Magpie',e:{loot:.12,gearx:.24}},{n:'Haggler',e:{coin:3,xp:.05}},
+ {n:'Scrounging',nn:{o3:[{n:'Coupon Clipper',e:{coin:5,gearx:.08}},{n:'Bin Day',e:{loot:.1,matx:.15}}],o4:[{n:'Lost Property',e:{loot:.1,gearx:.12}},{n:'Stash Spot',e:{brd:2,coin:2,xp:.06,offh:1}}]},c:'#c58cf2',s:{coin:1},lv:{stk:1},alt:{loot:.05},no:[
+  {n:'Lucky Find',e:{loot:.2,coin:2,gearx:.16}},{n:'Coins Under the Sofa',e:{coin:2,xp:.05}},{n:'Pocket Pantry',e:{brd:2,stk:1,coin:1,offh:1}},{n:'Magpie',e:{loot:.12,gearx:.24}},{n:'Haggler',e:{coin:3,xp:.05}},
   {n:'Packed Lunch',e:{brd:2,stk:2}},{n:'Dumpster Diver',e:{loot:.15,coin:1,gearx:.2}},{n:'Deposit Bottles',e:{coin:4,xp:.08}},{n:'Working the System',e:{loot:.3,coin:3,brd:1,gearx:.2,wts:1}}],
   ou:{0:{n:'Shift Work',e:{offh:2,xp:.08}},2:{n:'Rumour Mill',e:{rare:1,loot:.1}},3:{n:'Sock Drawer',e:{intr:.01,coin:2}},8:{n:'Hoarder',e:{coin:3,hoard:1}}}},
  {n:'Thick Skin',nn:{o3:[{n:'Padded Everything',e:{defP:.1,hpP:.05}},{n:'Shrug It Off',e:{def:2,blk:.06}}],o4:[{n:'Barbed Fence',e:{thorns:4,def:2}},{n:'Riot Shield',e:{def:3,blk:.05,shield:6}}]},c:'#6fb7ff',s:{def:1},f0:{def:1,thorns:1},lv:{defL:.05},no:[
@@ -1243,7 +1249,7 @@ function tabDiary(){const open=diaryOpen(),next=DIARY.find(e=>!e.ten&&!e.pet&&!(
 
 /* ---------- state ---------- */
 const KEY='nieselburg-dev'; /* DEV build: own save slot, never touches the live save */ /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
-const fresh=()=>({v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:{},buffT:0,buffId:null,morna:{spent:0,up:{},lad:{}},zone:'block',fish:{lv:1,xp:0},cook:{lv:1,xp:0,d:{}},mats:{},matSeen:{},hints:{},ten:{slots:[null,null,null],t:{}},cnt:{kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:{}},pets:{own:{},act:null,got:{},pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+const fresh=()=>({eq2:{},eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:{},buffT:0,buffId:null,morna:{spent:0,up:{},lad:{}},zone:'block',fish:{lv:1,xp:0},cook:{lv:1,xp:0,d:{}},mats:{},matSeen:{},hints:{},ten:{slots:[null,null,null],t:{}},cnt:{kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:{}},pets:{own:{},act:null,got:{},pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
@@ -1254,6 +1260,7 @@ function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fan
  if(o.v===7){const e=o.eq||{};for(const k of ['trinket1','trinket2'])if(e[k]&&ITEMS[e[k].id]&&ITEMS[e[k].id].sl==='neck'){if(!e.neck)e.neck=e[k];else (o.bag=o.bag||[]).push(e[k]);e[k]=null}o.v=8} /* new neck slot */
  if(o.v===8){for(const it of [...(o.bag||[]),...Object.values(o.eq||{})]){const id=it&&(ID_MOVED[it.id]||it.id);if(it&&!it.u&&it.set===undefined&&SET_OF[id])it.set=SET_OF[id].id}o.v=9} /* sets became tags on items */
  if(o.v===9){o.pkM='toast';o.pkX='burger';o.stock={};o.buffT=0;o.v=10} /* two food pockets */
+ if(!o.eq2){o.eq2={};o.eqi=0} /* 0.83: second gear loadout */
  return o}
 const ID_MOVED={paper_head:'cap',paper_feet:'trainers'}; /* set pieces from 0.44 that are existing items now */
 const load=o=>{o=migrate(o);for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it&&ID_MOVED[it.id]){it.id=ID_MOVED[it.id];it.n=ITEMS[it.id].n}
@@ -1607,8 +1614,8 @@ function die(m){hint('ko');if(bossFight())st.bossCD=BOSS_CD;st.hp=1;const lost=r
    (up to the offline limit) and summed up; the summary shows once the game is visible again ---------- */
 let away=null;
 const snapAway=()=>({food:st.meat+st.steak+st.pantry,coins:st.coins,lvl:st.lvl,bag:st.bag.length,k:Object.values(st.kills).reduce((x,y)=>x+y,0),cl:AREAS.filter(A=>done(A.id)).length,stamps:st.logN||0,jobs:st.jobs.filter(j=>j.p>=j.n).length});
-function runAway(sec){if(!away)away={real:0,simd:0,b:snapAway(),capH:8};away.real+=sec;if(!st.act)return;
- const capH=8+stats().offh,run=Math.min(sec,Math.max(0,capH*3600-away.simd));away.capH=capH;
+function runAway(sec){if(!away)away={real:0,simd:0,b:snapAway(),capH:OFF_BASE};away.real+=sec;if(!st.act)return;
+ const capH=OFF_BASE+stats().offh,run=Math.min(sec,Math.max(0,capH*3600-away.simd));away.capH=capH;
  sim=true;for(let t=0;t<run&&st.act;t+=.25)tick(.25);sim=false;away.simd+=run;SC=null;dirty=true}
 function showAway(){if(!away)return;const a=away,b=a.b,n=snapAway(),L=[];away=null;if(a.real<60)return;
  if(n.k>b.k)L.push(`${n.k-b.k} monsters defeated`);if(n.lvl>b.lvl)L.push(`Level ${b.lvl} → ${n.lvl} (+${n.lvl-b.lvl} talent point${n.lvl-b.lvl>1?'s':''})`);
@@ -2022,9 +2029,9 @@ function tabHero(){const S=stats();
  return `<div class="stackv">
  ${jobsCard()}
  <div class="ctrl"><div class="card stackv"><h3>Stats</h3>${[['Level',st.lvl],['XP',`${fx(st.xp)} / ${fx(need(st.lvl))}`],['Max HP',S.maxHp],['Max damage',Math.round(S.dmax*S.dmul)],['Damage precision',S.precFix!=null?'at most '+pct(S.precFix):`${pct(precVs(S.acc,S.acc))} vs equal Evasion`],['Accuracy',S.acc],['Evasion',S.eva],['Armour',S.def],['Attack time',S.int.toFixed(2)+'s'],['Critical chance',(Math.round(S.crit*1000)/10)+'%'],['Critical damage','×'+S.critMul.toFixed(2)],['Regeneration',S.regen.toFixed(1)+' HP/s'],['Extra coins per kill',S.coin],['Item drop bonus',pct(S.loot-1)],
- ...[['Armour penetration',pct(S.apen)],['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Damage from Armour',S.armAdd?`+${S.armAdd}`:0],['Dodge charge',S.charge?`+${pct(S.charge)} per dodge, up to ×${CHARGE_MAX}`:0],['Crit from spare Accuracy',`+${pct(OVER_CRIT.per)} per point above twice the foe’s Evasion (max ${pct(OVER_CRIT.max)})`],['Damage from Max HP',S.hpAdd?`+${S.hpAdd} (${pct(S.hpdmg)} of Max HP)`:0],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Meal pocket space',S.brd],['Extra pocket space',S.stk],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',S.offh?(8+S.offh)+' h':0],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Gear values',S.gearx?'+'+pct(S.gearx):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
+ ...[['Armour penetration',pct(S.apen)],['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Damage from Armour',S.armAdd?`+${S.armAdd}`:0],['Dodge charge',S.charge?`+${pct(S.charge)} per dodge, up to ×${CHARGE_MAX}`:0],['Crit from spare Accuracy',`+${pct(OVER_CRIT.per)} per point above twice the foe’s Evasion (max ${pct(OVER_CRIT.max)})`],['Damage from Max HP',S.hpAdd?`+${S.hpAdd} (${pct(S.hpdmg)} of Max HP)`:0],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Meal pocket space',S.brd],['Extra pocket space',S.stk],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Bleed',S.bleed?S.bleed+' per second':0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',(OFF_BASE+S.offh)+' h'],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Gear values',S.gearx?'+'+pct(S.gearx):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
  <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
- <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div><h3>Equipment</h3><p class="mute small">What you wear shows on your hero.</p></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr('ic:'+ICON_DEF[k.replace(/[12]$/,'')],32,{__all:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=bagCap()?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
+ <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div style="flex:1"><h3>Equipment</h3><p class="mute small">What you wear shows on your hero. Two loadouts share one bag: switch before going offline or into another area.</p><div class="row" style="gap:6px">${[0,1].map(i=>`<button class="${(st.eqi||0)===i?'on':''}" data-a="loadout" data-v="${i}" ${(st.eqi||0)===i?'disabled':''}>Gear ${i+1}</button>`).join('')}</div></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr('ic:'+ICON_DEF[k.replace(/[12]$/,'')],32,{__all:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=bagCap()?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
  <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Any item can drop with a set. Wear several items of the same set, in any condition and any slot, to add up its bonuses.':'Some items drop with a set. Wear one to find out what it does.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
   return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${esc(X.dir)} · ${n} / 8</span></div>
   <div class="nums">${Object.values(st.eq).filter(i=>i&&i.set===X.id).map(i=>'✓ '+esc(i.n)).join('<br>')}</div>${Object.entries(X.b).map(([k,e])=>`<div class="small ${n>=+k?'':'mute'}">${n>=+k?'✓':'·'} ${k} pieces: ${effL(e).join(', ')}</div>`).join('')}</div>`}).join('')}</div></div>
@@ -2116,6 +2123,7 @@ function act(a,v){const S=stats();
   if(!(st.act&&st.act.k==='fight')){if(F.p==='x')packSteaks();else if(v==='toast')st.bread=cap();else packMeal()}note(`${F.p==='m'?'Meal':'Extra'} pocket: ${F.n}${st.act&&st.act.k==='fight'?'. It gets packed the next time you rest':''}.`);break}
  case'buyfood':{const F=FOOD[String(v).split(':')[0]];if(!F||!foodOpen(String(v).split(':')[0]))break;const n=+String(v).split(':')[1]||1,c=F&&F.cost?r2(F.cost*n):0;if(c&&st.coins>=c){st.coins=r2(st.coins-c);putStock(String(v).split(':')[0],n);if(!(st.act&&st.act.k==='fight'))packSteaks()}break}
  case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins=r2(st.coins-c);st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
+ case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=st.eq2||{};st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<bagCap()){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
