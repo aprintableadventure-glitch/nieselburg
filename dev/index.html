@@ -732,24 +732,24 @@ const TEN_SLOT=[{open:()=>done('busstop'),need:'Clear the Bus Shelter'},{open:()
 const TEN_MAX=10,TEN_COST=[0,0,250,600,1200,2500,4500,7500,12000,18000,26000]; /* coins to move up to level i */
 /* items made by tenants (cr = crafted or won; they do not count as finds in the logbook) */
 Object.assign(ITEMS,{
- ztee:{n:'Fast-Fashion Tee',sl:'body',st:{hp:20,eva:5},t:'#e05a9a',cr:1},zjeans:{n:'Skinny Jeans',sl:'legs',st:{eva:6,hp:10},t:'#3b5a8a',cr:1},
- zsnap:{n:'Logo Snapback',sl:'head',st:{acc:6,eva:4},t:'#2b2f38',cr:1},zchunky:{n:'Chunky Trainers',sl:'feet',st:{eva:8,dmg:2},t:'#f4efe6',cr:1},
- zhoodie:{n:'Oversized Hoodie',sl:'body',st:{hp:35,def:4,eva:6},t:'#8a8f9c',cr:1},zcargo:{n:'Cargo Joggers',sl:'legs',st:{eva:10,hp:20,def:2},t:'#5a6b3a',cr:1},
- zgilet:{n:'Puffer Gilet',sl:'body',st:{hp:45,eva:10,def:3},t:'#2b2f38',cr:1},zdrop:{n:'Limited Drop Sneakers',sl:'feet',st:{eva:12,acc:6,dodgeheal:2},t:'#f2c14e',cr:1},
- zbeanie:{n:'Designer Beanie',sl:'head',st:{eva:12,acc:10,crit:.03},t:'#c58cf2',cr:1},zcollab:{n:'The Zomaco Collab Jacket',sl:'body',st:{hp:60,eva:16,def:6,dodgeheal:3},t:'#e05a9a',cr:1},
- pprot:{n:'Screen Protector Charm',sl:'trinket',st:{acc:4,eva:3},t:'#9fd3ff',cr:1},pbuds:{n:'Tangled Earbuds',sl:'neck',st:{dmg:3,acc:4},t:'#f4efe6',cr:1},
- pbank:{n:'Power Bank',sl:'trinket',st:{hp:20,regen:.3},t:'#3a3f47',cr:1},ptrack:{n:'Fitness Tracker',sl:'trinket',st:{eva:7,hp:10,regen:.2},t:'#5aa845',cr:1},
- phead:{n:'Noise-Cancelling Headphones',sl:'head',st:{def:4,acc:8,hp:15},t:'#3a3f47',cr:1},pwatch:{n:'Refurbished Smartwatch',sl:'trinket',st:{acc:8,crit:.03,regen:.3},t:'#c9ced6',cr:1},
- plany:{n:'Phone on a Lanyard',sl:'neck',st:{dmg:8,acc:8,crit:.02},t:'#3b6fd1',cr:1},ptab:{n:'Cracked Tablet',sl:'off',st:{def:12,acc:8,blk:.05},t:'#1b1f27',cr:1},
- ppad:{n:'Wireless Charging Pad',sl:'trinket',st:{regen:.8,hp:25,def:2},t:'#9fd3ff',cr:1},pproto:{n:'Mo’s Prototype Phone',sl:'neck',st:{dmg:12,acc:12,crit:.04,critdmg:4},t:'#f08a4b',cr:1},
- bclub:{n:'Pallet Club',sl:'main',st:{dmg:12,acc:4},t:'#b08a5a',cr:1},bshield:{n:'Pallet Shield',sl:'off',st:{def:6,hp:15},t:'#b08a5a',cr:1},
- bbat:{n:'Cricket Bat Nobody Asked For',sl:'main',st:{apen:.05,dmg:18,acc:6},t:'#d9b27a',cr:1},bdoor:{n:'Cabinet Door',sl:'off',st:{def:9,eva:4,blk:.04},t:'#8c5a34',cr:1},
- bcudgel:{n:'Chair-Leg Cudgel',sl:'main',st:{dmg:24,acc:8,stun:.04},t:'#8c5a34',cr:1},bblock:{n:'Butcher’s Block',sl:'off',st:{def:12,hp:25},t:'#c9a06a',cr:1},
- bpost:{n:'Fence Post',sl:'main',st:{apen:.08,dmg:30,acc:10},t:'#7a5a3a',cr:1},btable:{n:'Oak Table Top',sl:'off',st:{def:15,hp:30,blk:.06},t:'#a0703a',cr:1},
- bmallet:{n:'The Mallet of Measure Twice',sl:'main',st:{apen:.1,dmg:38,acc:14,crit:.03},t:'#8c5a34',cr:1},bbench:{n:'Batrick’s Workbench Lid',sl:'off',st:{def:20,hp:40,eva:6,blk:.08},t:'#6b4a2a',cr:1},
- vcapsule:{n:'Capsule Toy',sl:'trinket',st:{acc:3,eva:3},t:'#f08a4b',cr:1},vplush:{n:'Claw-Machine Plushie',sl:'trinket',st:{hp:30,eva:6},t:'#c58cf2',cr:1},
- vkey:{n:'Gold-Plated Keyring',sl:'neck',st:{dmg:6,acc:6,coin:1},t:'#f2c14e',cr:1},vcard:{n:'Fortune Teller’s Card',sl:'trinket',st:{crit:.03,acc:8},t:'#3b6fd1',cr:1},
- vcoin:{n:'Uncle Ray’s Lucky Coin',sl:'trinket',st:{coin:3,loot:.1,crit:.03},t:'#f2c14e',cr:1}});
+ ztee:{n:'Fast-Fashion Tee',sl:'body',st:{hp:35,eva:9},t:'#e05a9a',cr:1},zjeans:{n:'Skinny Jeans',sl:'legs',st:{eva:11,hp:18},t:'#3b5a8a',cr:1},
+ zsnap:{n:'Logo Snapback',sl:'head',st:{acc:11,eva:7},t:'#2b2f38',cr:1},zchunky:{n:'Chunky Trainers',sl:'feet',st:{eva:14,dmg:4},t:'#f4efe6',cr:1},
+ zhoodie:{n:'Oversized Hoodie',sl:'body',st:{hp:60,def:7,eva:11,hpP:.03},t:'#8a8f9c',cr:1},zcargo:{n:'Cargo Joggers',sl:'legs',st:{eva:18,hp:35,def:4,evaP:.03},t:'#5a6b3a',cr:1},
+ zgilet:{n:'Puffer Gilet',sl:'body',st:{hp:80,eva:18,def:6,hpP:.04},t:'#2b2f38',cr:1},zdrop:{n:'Limited Drop Sneakers',sl:'feet',st:{eva:22,acc:11,dodgeheal:3,evaP:.05},t:'#f2c14e',cr:1},
+ zbeanie:{n:'Designer Beanie',sl:'head',st:{eva:22,acc:18,crit:.04,evaP:.05},t:'#c58cf2',cr:1},zcollab:{n:'The Zomaco Collab Jacket',sl:'body',st:{hp:110,eva:28,def:11,dodgeheal:4,evaP:.08,hpP:.06},t:'#e05a9a',cr:1},
+ pprot:{n:'Screen Protector Charm',sl:'trinket',st:{acc:7,eva:6},t:'#9fd3ff',cr:1},pbuds:{n:'Tangled Earbuds',sl:'neck',st:{dmg:5,acc:7},t:'#f4efe6',cr:1},
+ pbank:{n:'Power Bank',sl:'trinket',st:{hp:35,regenP:.002},t:'#3a3f47',cr:1},ptrack:{n:'Fitness Tracker',sl:'trinket',st:{eva:12,hp:18,regenP:.002},t:'#5aa845',cr:1},
+ phead:{n:'Noise-Cancelling Headphones',sl:'head',st:{def:7,acc:14,hp:28,accP:.03},t:'#3a3f47',cr:1},pwatch:{n:'Refurbished Smartwatch',sl:'trinket',st:{acc:14,crit:.04,regenP:.003,accP:.04},t:'#c9ced6',cr:1},
+ plany:{n:'Phone on a Lanyard',sl:'neck',st:{dmg:14,acc:14,crit:.03,dmgP:.04},t:'#3b6fd1',cr:1},ptab:{n:'Cracked Tablet',sl:'off',st:{def:20,acc:14,blk:.06,defP:.04},t:'#1b1f27',cr:1},
+ ppad:{n:'Wireless Charging Pad',sl:'trinket',st:{regenP:.006,hp:45,def:4,hpP:.04},t:'#9fd3ff',cr:1},pproto:{n:'Mo’s Prototype Phone',sl:'neck',st:{dmg:22,acc:22,crit:.05,critdmg:7,dmgP:.06,accP:.06},t:'#f08a4b',cr:1},
+ bclub:{n:'Pallet Club',sl:'main',st:{dmg:22,acc:7},t:'#b08a5a',cr:1},bshield:{n:'Pallet Shield',sl:'off',st:{def:11,hp:28},t:'#b08a5a',cr:1},
+ bbat:{n:'Cricket Bat Nobody Asked For',sl:'main',st:{apen:.06,dmg:32,acc:11},t:'#d9b27a',cr:1},bdoor:{n:'Cabinet Door',sl:'off',st:{def:16,eva:7,blk:.05},t:'#8c5a34',cr:1},
+ bcudgel:{n:'Chair-Leg Cudgel',sl:'main',st:{dmg:43,acc:14,stun:.05},t:'#8c5a34',cr:1},bblock:{n:'Butcher’s Block',sl:'off',st:{def:22,hp:45,defP:.03},t:'#c9a06a',cr:1},
+ bpost:{n:'Fence Post',sl:'main',st:{apen:.1,dmg:54,acc:18,dmgP:.03},t:'#7a5a3a',cr:1},btable:{n:'Oak Table Top',sl:'off',st:{def:27,hp:54,blk:.07,defP:.04},t:'#a0703a',cr:1},
+ bmallet:{n:'The Mallet of Measure Twice',sl:'main',st:{apen:.12,dmg:68,acc:25,crit:.04,dmgP:.06},t:'#8c5a34',cr:1},bbench:{n:'Batrick’s Workbench Lid',sl:'off',st:{def:36,hp:72,eva:11,blk:.09,defP:.06,hpP:.04},t:'#6b4a2a',cr:1},
+ vcapsule:{n:'Capsule Toy',sl:'trinket',st:{acc:5,eva:5},t:'#f08a4b',cr:1},vplush:{n:'Claw-Machine Plushie',sl:'trinket',st:{hp:50,eva:10},t:'#c58cf2',cr:1},
+ vkey:{n:'Gold-Plated Keyring',sl:'neck',st:{dmg:10,acc:10,coin:1},t:'#f2c14e',cr:1},vcard:{n:'Fortune Teller’s Card',sl:'trinket',st:{crit:.04,acc:14,accP:.03},t:'#3b6fd1',cr:1},
+ vcoin:{n:'Uncle Ray’s Lucky Coin',sl:'trinket',st:{coin:4,loot:.15,crit:.04},t:'#f2c14e',cr:1}});
 Object.assign(ICON_OF,{ztee:'tee',zjeans:'trousers',zsnap:'cap',zchunky:'trainers',zhoodie:'hoodie',zcargo:'cargo',zgilet:'waistcoat',zdrop:'shoes',zbeanie:'beanie',zcollab:'jacket',
  pprot:'phone',pbuds:'earbuds',pbank:'powerbank',ptrack:'watch',phead:'headphones',pwatch:'watch',plany:'lanyard',ptab:'tablet',ppad:'powerbank',pproto:'phone',
  bclub:'plank',bshield:'boxlid',bbat:'bat',bdoor:'door',bcudgel:'tableleg',bblock:'pad',bpost:'plank',btable:'door',bmallet:'mallet',bbench:'boxlid',
@@ -842,10 +842,10 @@ function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;if(st.bag.length>=b
 const payMats=m=>{for(const[k,n]of Object.entries(m))st.mats[k]-=n},hasMats=m=>Object.entries(m).every(([k,n])=>(st.mats[k]||0)>=n);
 const matCost=m=>Object.entries(m).map(([k,n])=>`<span class="${(st.mats[k]||0)>=n?'':'down'}">${n} ${esc(MATS[k].n)} (${st.mats[k]||0})</span>`).join(' + ');
 /* Kerfuffle: one engraving per item, re-engraving replaces it. Values grow 15% per level; the set emblem changes an item's set */
-const ENG=[{k:'init',lv:1,n:'Your Initials',b:{hp:8},m:{plank:3},c:30},{k:'lucky',lv:2,n:'Lucky Number',b:{dmg:2},m:{plank:4,can:2},c:60},{k:'steady',lv:3,n:'A Steady Line',b:{acc:3},m:{plank:5,chairleg:2},c:100},
- {k:'quick',lv:4,n:'Speed Stripes',b:{eva:3},m:{plank:6,chairleg:3},c:150},{k:'tough',lv:5,n:'Reinforced Edge',b:{def:1.5},m:{chairleg:6,plank:6},c:220},{k:'emblem',lv:6,n:'Set Emblem',set:1,m:{chairleg:10,plank:10,silk:4},c:400},
- {k:'crest',lv:7,n:'Family Crest',b:{coin:1},m:{plank:12,chairleg:8,board:2},c:500},{k:'bold',lv:8,n:'Bold Lettering',b:{crit:.02},m:{plank:14,chairleg:10,yarn:4},c:700},
- {k:'grain',lv:9,n:'Against the Grain',b:{apen:.03},m:{chairleg:16,plank:16,board:4},c:1000},{k:'master',lv:10,n:'Masterpiece',b:{dmg:2,acc:2,eva:2,hp:10,def:1},m:{plank:25,chairleg:25,silk:8,board:6},c:1800}];
+const ENG=[{k:'init',lv:1,n:'Your Initials',b:{hp:15},m:{plank:3},c:30},{k:'lucky',lv:2,n:'Lucky Number',b:{dmg:4},m:{plank:4,can:2},c:60},{k:'steady',lv:3,n:'A Steady Line',b:{acc:6},m:{plank:5,chairleg:2},c:100},
+ {k:'quick',lv:4,n:'Speed Stripes',b:{eva:6},m:{plank:6,chairleg:3},c:150},{k:'tough',lv:5,n:'Reinforced Edge',b:{def:3},m:{chairleg:6,plank:6},c:220},{k:'emblem',lv:6,n:'Set Emblem',set:1,m:{chairleg:10,plank:10,silk:4},c:400},
+ {k:'crest',lv:7,n:'Family Crest',b:{coin:2,xp:.02},m:{plank:12,chairleg:8,board:2},c:500},{k:'bold',lv:8,n:'Bold Lettering',b:{crit:.03},m:{plank:14,chairleg:10,yarn:4},c:700},
+ {k:'grain',lv:9,n:'Against the Grain',b:{apen:.04},m:{chairleg:16,plank:16,board:4},c:1000},{k:'master',lv:10,n:'Masterpiece',b:{dmg:4,acc:4,eva:4,hp:20,def:2,dmgP:.02},m:{plank:25,chairleg:25,silk:8,board:6},c:1800}];
 const engVal=(E,lv)=>Object.fromEntries(Object.entries(E.b).map(([k,v])=>{const x=v*(1+.15*(lv-1));return[k,v<1?Math.round(x*1000)/1000:k==='def'?Math.round(x*10)/10:Math.round(x)]}));
 function engrave(it,E,lv,set){if(E.set){it.set=set;it.emb=1}else{if(it.eng)for(const[k,v]of Object.entries(it.eng.b)){it.st[k]=Math.round(((it.st[k]||0)-v)*1000)/1000;if(!it.st[k])delete it.st[k]}
  const b=engVal(E,lv);for(const[k,v]of Object.entries(b))it.st[k]=Math.round(((it.st[k]||0)+v)*1000)/1000;it.eng={k:E.k,n:E.n,b}}SC=null}
