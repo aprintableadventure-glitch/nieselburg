@@ -478,9 +478,9 @@ for(const a of AREAS){const k=a.fishing||!a.sp?'':(a.sp.map(e=>MON[e[0]].kind).f
 /* ---------- shifts: harder versions of an area, unlocked by foes defeated there. Stronger foes, more XP, coins and loot.
    Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
 const SHIFTS=[{n:'Day shift',k:0},
- {n:'Night shift',k:250,coin:3,loot:1.5,tier:.25},
- {n:'Double shift',k:1000,coin:6,loot:2,tier:.5},
- {n:'Graveyard shift',k:2500,coin:10,loot:3,tier:1}];
+ {n:'Night shift',k:250,coin:3,loot:2,tier:.25},
+ {n:'Double shift',k:1000,coin:6,loot:4,tier:.5},
+ {n:'Graveyard shift',k:2500,coin:10,loot:8,tier:1}];
 /* 0.85: every harder shift is made for a multiple of the area's top level: SHIFT_STEP per shift (Fight Club ×4 then ×2: 5 → 20 → 40 → 80; garden and courtyard ×3; from the cellar on ×2).
    SHIFT_CURVE: how a typical foe's values grow with the level it is made for (value ≈ c × level^b, fitted to all areas' common foes).
    A shift foe keeps its own strengths and weaknesses: each value × (level factor)^b, but never below SHIFT_FLOOR of the curve at the new level */
