@@ -510,9 +510,9 @@ const SETS=[
   items:['Team Bobble Hat','Corner Flag','Water Bottle','track','joggers','Moulded Studs','Whistle on a String','foot']},
  {id:'carboot',n:'Car Boot Sale',dir:'Scrounging',c:'#c58cf2',area:'hall',prof:{coin:.6,eva:.4},b:{2:{coin:1,xp:.04},4:{loot:.15,gearx:.04},6:{coin:2,meatC:.3,gearx:.06},8:{loot:.25,rare:.5,gearx:.1}},
   items:['Bucket Hat','Folding Table Leg','Cash Tin','Fleece With Pockets','Zip-Off Trousers','Market Boots','Coin Pouch on a Cord','pebble']},
- {id:'night',n:'Night Shift',dir:'Thick Skin',c:'#e8d23a',area:'cellar',prof:{def:.7,hp:.3},b:{2:{def:2,defP:.06},4:{hp:20,hpP:.04,defP:.04},6:{blk:.08,def:3,defP:.06},8:{thornsArm:.5,blk:.08,defP:.1}},
+ {id:'night',n:'Night Shift',dir:'Thick Skin',c:'#e8d23a',area:'cellar',prof:{def:.7,hp:.3},b:{2:{def:2,defP:.06},4:{hp:20,hpP:.04,defP:.04},6:{blk:.08,def:3,defP:.06},8:{thornsArm:.35,blk:.08,defP:.1}},
   items:['helmet','Monkey Wrench','torch','hide','Reflective Overtrousers','boots','Keycard Lanyard','Thermos Flask']},
- {id:'allot',n:'Allotment',dir:'Stamina',c:'#d9a24b',area:'garden',prof:{hp:.8,def:.2},b:{2:{hp:15,hpP:.04},4:{regenP:.003,hpP:.04},6:{hp:25,hpP:.06,killheal:3},8:{ls:.04,regenP:.005,hpP:.1}},
+ {id:'allot',n:'Allotment',dir:'Stamina',c:'#d9a24b',area:'garden',prof:{hp:.8,def:.2},b:{2:{hp:15,hpP:.04},4:{regenP:.003,hpP:.04,ls:.02},6:{hp:25,hpP:.06,killheal:3},8:{ls:.04,regenP:.005,hpP:.1}},
   items:['Straw Hat','fork','lid','Gardening Smock','Muddy Corduroys','Wellies','Twine Necklace','Lucky Carrot']},
  {id:'snooker',n:'Snooker Hall',dir:'Muscle and Aim',c:'#3b9a5a',area:'cellar',prof:{dmg:.5,acc:.5},b:{2:{dmg:1,acc:3,dmgP:.03,accP:.03},4:{crit:.04,accP:.04},6:{pierce:2,critdmg:4,dmgP:.05},8:{fin:.3,crit:.05,dmgP:.05,accP:.05}},
   items:['Green Eyeshade','Snooker Cue','Cube of Chalk','Waistcoat','Pressed Trousers','Polished Brogues','Bow Tie','The Black Ball']},
@@ -520,11 +520,11 @@ const SETS=[
   items:['cap','Rolled-Up Newspaper','Bike Bell','Anorak','Cycling Shorts','trainers','Door Key on a String','Rubber-Band Ball']},
  {id:'rider',n:'Delivery Rider',dir:'Hustle and Scrounging',c:'#2fb8a8',area:'bunker',prof:{eva:.6,coin:.4},b:{2:{eva:3,coin:1,evaP:.04},4:{resp:.2,xp:.05},6:{loot:.15,eva:4,evaP:.06},8:{xp:.15,spd:.08,evaP:.08}},
   items:['Rider Helmet','Bike Lock','Thermal Box Lid','Rider Jacket','Rain Trousers','Pedal Shoes','Phone Lanyard','Tip Token']},
- {id:'skip',n:'Skip Diver',dir:'Scrounging and Thick Skin',c:'#8a7a5a',area:'cellar',prof:{coin:.4,def:.6},b:{2:{def:2,coin:1,defP:.04},4:{thorns:3,defP:.04},6:{meatC:.5,def:3,gearx:.05},8:{loot:.2,blk:.08,defP:.06,gearx:.06}},
+ {id:'skip',n:'Skip Diver',dir:'Scrounging and Thick Skin',c:'#8a7a5a',area:'cellar',prof:{coin:.4,def:.6},b:{2:{def:2,coin:1,defP:.04},4:{thornsArm:.25,defP:.04},6:{meatC:.5,def:3,gearx:.05},8:{loot:.2,blk:.08,defP:.06,gearx:.06}},
   items:['Dented Hard Hat','Litter Picker','Skip Lid','Rubber Apron','Waders','Rigger Boots','Bottle-Opener Chain','Found Wedding Ring']},
  {id:'lollipop',n:'Lollipop Lady',dir:'Thick Skin and Stamina',c:'#f4efe6',area:'garden',prof:{def:.5,hp:.5},b:{2:{def:2,hp:15,hpP:.03},4:{regenP:.003,defP:.04},6:{shield:10,hpP:.06},8:{blk:.1,hp:30,hpP:.06,defP:.06}},
   items:['Peaked Cap','Lollipop Sign','Umbrella','Long White Coat','Thermal Tights','Sensible Shoes','Woolly Scarf','Boiled Sweet']},
- {id:'removal',n:'Removal Crew',dir:'Stamina and Muscle',c:'#8c5a34',area:'bunker',prof:{hp:.5,dmg:.5},b:{2:{hp:15,dmg:2,hpP:.03},4:{killheal:4,dmgP:.04},6:{adr:1,dmgP:.05,hpP:.04},8:{ls:.04,dmg:5,dmgP:.06,hpP:.06}},
+ {id:'removal',n:'Removal Crew',dir:'Stamina and Muscle',c:'#8c5a34',area:'bunker',prof:{hp:.5,dmg:.5},b:{2:{hp:15,dmg:2,hpP:.03},4:{killheal:4,dmgP:.04,ls:.02},6:{adr:1,dmgP:.05,hpP:.04},8:{ls:.04,dmg:5,dmgP:.06,hpP:.06}},
   items:['Sweatband','Crowbar','Furniture Pad','Work Overalls','Knee-Pad Trousers','Safety Trainers','Tape Measure on a Cord','Sandwich Bag']},
  /* rare: only RARE_SET_CH of set-tagged items, no themed drops; made for idling and long offline stretches */
  {id:'watch',n:'Night Watch',dir:'Scrounging',rare:1,c:'#7a8ad9',area:'bunker',prof:{hp:.4,eva:.3,coin:.3},b:{2:{offh:1,xp:.03},4:{offh:1,coin:2,loot:.05},6:{offh:2,xp:.05},8:{offh:3,loot:.1,xp:.08}},
@@ -719,8 +719,20 @@ const CATCH=[{k:'mat',id:'bikechain',w:20},{k:'mat',id:'wheel',w:15},{k:'mat',id
 /* materials (junk for the tenants' shops) live in their own store: MAT_CAP of each kind, more with Morna's storage */
 const MAT_CAP=30,matCap=()=>MAT_CAP+mornaUp('mat');
 function addMat(id,n){const c=matCap(),h=st.mats[id]||0,add=Math.max(0,Math.min(n,c-h));st.mats[id]=h+add;st.matSeen[id]=1;if(!st.flags.mat1){st.flags.mat1=1;hint('materials')}if(add<n)note(`Your ${MATS[id].n.toLowerCase()} store is full (${c}). Morna sells more storage.`,'bad');return add}
-const fishNeed=L=>Math.round(8*L**1.6),castT=()=>FISH_T*Math.max(.5,1-.02*(st.fish.lv-1))*(1-.1*mornaUp('float'));
-function fishRoll(boost=1){const L=st.fish.lv,B=(1+.25*mornaUp('float'))*boost,pool=CATCH.filter(x=>!x.lv||L>=x.lv);let t=0;for(const x of pool)t+=x.w*(x.r?B:1);let r=R()*t;for(const x of pool){r-=x.w*(x.r?B:1);if(r<0)return x}return pool[0]}
+/* 0.83: the angler's notebook, a small skill tree for fishing. One point per fishing level after the first; each note needs the one before it,
+   the capstone needs the second note of every branch. Respec is free. */
+const FTREE=[
+ {b:'Patience',c:'#6fb7ff',n:[{k:'p1',n:'Steady Wrist',d:'Casts 6% faster',e:{cast:.06}},{k:'p2',n:'Quiet Bench',d:'Casts 6% faster',e:{cast:.06}},{k:'p3',n:'Second Rod',d:'Idle casts: 12% chance to catch twice',e:{dbl:.12}},{k:'p4',n:'Regular Spot',d:'Casts 10% faster',e:{cast:.1}}]},
+ {b:'Know-how',c:'#c58cf2',n:[{k:'k1',n:'Read the Water',d:'Rare bites 25% more often',e:{rare:.25}},{k:'k2',n:'Old Coin Trick',d:'Wishing coins ×1.5',e:{coin:.5}},{k:'k3',n:'Fountain Lore',d:'Fountain-only junk: 30% chance of one extra',e:{fmat:.3}},{k:'k4',n:'Mer-Gran’s Gossip',d:'The Mer-Gran bites twice as often',e:{mergran:1}}]},
+ {b:'Haul',c:'#5fb86c',n:[{k:'h1',n:'Bait Saver',d:'20% chance a cast keeps its bait',e:{bait:.2}},{k:'h2',n:'Fish Story',d:'+30% fishing XP',e:{fxp:.3}},{k:'h3',n:'Big Float',d:'Hand fishing: bigger float',e:{float:.06}},{k:'h4',n:'Cool Box',d:'Fish caught ×2',e:{fish:1}}]}];
+const FCAP={k:'cap',n:'Local Legend',d:'Idle fishing gets the rare bites of hand fishing',e:{legend:1},need:['p2','k2','h2']};
+const FNODES=Object.fromEntries([...FTREE.flatMap(B=>B.n.map((x,i)=>[x.k,{...x,prev:i?B.n[i-1].k:null,c:B.c}])),[FCAP.k,{...FCAP,c:'#f2c14e'}]]);
+const ftOwn=()=>st.fish.tree||(st.fish.tree={});
+const ftPts=()=>Math.max(0,st.fish.lv-1)-Object.keys(ftOwn()).filter(k=>ftOwn()[k]).length;
+const ftCan=k=>{const N=FNODES[k],T=ftOwn();if(!N||T[k]||ftPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
+const FT=()=>{const o={};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])for(const[e,v]of Object.entries(FNODES[k].e))o[e]=(o[e]||0)+v;return o};
+const fishNeed=L=>Math.round(8*L**1.6),castT=()=>FISH_T*Math.max(.5,1-.02*(st.fish.lv-1))*(1-.1*mornaUp('float'))*(1-(FT().cast||0));
+function fishRoll(boost=1){const L=st.fish.lv,F=FT(),B=(1+.25*mornaUp('float'))*boost*(1+(F.rare||0)),pool=CATCH.filter(x=>!x.lv||L>=x.lv),W=x=>x.w*(x.r?B:1)*(x.id==='mergran'?1+(F.mergran||0):1);let t=0;for(const x of pool)t+=W(x);let r=R()*t;for(const x of pool){r-=W(x);if(r<0)return x}return pool[0]}
 /* ---------- materials from foes (MAT_DROP: [material, chance per kill, amount]); elites and harder shifts bring more ---------- */
 const MAT_DROP={leglad:[['can',.3],['plank',.08]],footy:[['bottle',.12],['rags',.08]],alarm:[['cable',.12],['battery',.08]],rollman:[['rags',.12]],refill:[['bottle',.1],['can',.06]],toddler:[['stuffing',.08]],stan:[['chairleg',.08],['yarn',.04]],cleaner:[['cable',.1],['rags',.08]],spotter:[['yarn',.1],['feather',.06]],roomba:[['cable',.4],['board',.2],['battery',.2]],spider:[['silk',.06]],matriarch:[['silk',1,3]],bigred:[['silk',1,3]],
  lad:[['can',.3],['bottle',.15],['plank',.05]],smoker:[['can',.2],['plank',.1]],bus:[['plank',.6,3],['battery',.5,2],['can',1,3],['board',.2]],
@@ -922,19 +934,19 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  const cur=ui.ttab==='goods'?'goods':'job';
  return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':'Made to order']],cur)+(cur==='job'?quest:goods)}
 
-function fishGet(c,hand){const m=hand?2:1;st.cnt.fish++;let xp=hand?2:1;
- if(c.k==='mat'){const n=addMat(c.id,m);if(n)note(`You fish out: ${MATS[c.id].n}${n>1?` ×${n}`:''}.`)}
- else if(c.k==='coins'){const n=r2((.05+R()*.3)*m);st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
- else if(c.k==='ing'){st.stock[c.id]=(st.stock[c.id]||0)+m;note(`You catch ${m>1?'two fish':'a fish'}. It looks surprised too.`)}
+function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=hand?2:1;
+ if(c.k==='mat'){const n=addMat(c.id,m+(MATS[c.id].fish&&R()<(F.fmat||0)?1:0));if(n)note(`You fish out: ${MATS[c.id].n}${n>1?` ×${n}`:''}.`)}
+ else if(c.k==='coins'){const n=r2((.05+R()*.3)*m*(1+(F.coin||0)));st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
+ else if(c.k==='ing'){const q=m*(1+(F.fish||0));st.stock[c.id]=(st.stock[c.id]||0)+q;note(`You catch ${m>1?'two fish':'a fish'}. It looks surprised too.`)}
  else{xp*=3;note(`Something bites hard: ${MON[c.id].n}!`,'story',true);st.act={k:'fight',a:'fountain',one:c.id};st.c={};spawn()}
- st.fish.xp+=xp;while(st.fish.xp>=fishNeed(st.fish.lv)){st.fish.xp-=fishNeed(st.fish.lv);st.fish.lv++;note(`Fishing level ${st.fish.lv}!`,'good',true)}dirty=true}
-function fishCast(S){if(!(st.stock.bait>0)){st.act=null;note('Out of bait. Morna sells more.','bad',true);dirty=true;return}st.stock.bait--;if(!st.flags.fish)story('fish');fishGet(fishRoll(),false)}
+ st.fish.xp+=Math.round(xp*(1+(F.fxp||0))*10)/10;while(st.fish.xp>=fishNeed(st.fish.lv)){st.fish.xp-=fishNeed(st.fish.lv);st.fish.lv++;note(`Fishing level ${st.fish.lv}!`,'good',true)}dirty=true}
+function fishCast(S){if(!(st.stock.bait>0)){st.act=null;note('Out of bait. Morna sells more.','bad',true);dirty=true;return}const F=FT();if(!(R()<(F.bait||0)))st.stock.bait--;if(!st.flags.fish)story('fish');const c=fishRoll(F.legend?2:1);fishGet(c,false);if(c.k!=='foe'&&R()<(F.dbl||0)){const c2=fishRoll(F.legend?2:1);if(c2.k!=='foe')fishGet(c2,false)}}
 /* ---------- fishing by hand: a reeling minigame. Hold to lift the float, let go to sink it; keep the catch inside the float to reel it in.
    Hand fishing doubles rare bites, the catch and the XP. Harder catches move faster and more often (FISH_DIFF) ---------- */
 const FISH_DIFF={mat:.25,coins:.3,ing:.5,phone:.45,wetrat:.55,carp:.75,mergran:.95},FG_TIME=25;
 let FG=null;
 function fishHand(){if(!(mornaUp('rod')>0)||!(st.stock.bait>0)||bossFight()||(st.act&&st.act.k==='fight'))return;if(st.act&&st.act.k==='fish')st.act=null;
- st.stock.bait--;if(!st.flags.fish)story('fish');const c=fishRoll(2),d=FISH_DIFF[c.id]??FISH_DIFF[c.k]??.4,zone=Math.min(.42,.22+.006*st.fish.lv+.03*mornaUp('float'));
+ if(!(R()<(FT().bait||0)))st.stock.bait--;if(!st.flags.fish)story('fish');const c=fishRoll(2),d=FISH_DIFF[c.id]??FISH_DIFF[c.k]??.4,zone=Math.min(.48,.22+.006*st.fish.lv+.03*mornaUp('float')+(FT().float||0));
  FG={c,d,zone,z:.5-zone/2,zv:0,f:.5,fv:0,ft:.5,next:0,prog:.35,t:0,hold:false,done:false,last:performance.now()};
  $('#modal').innerHTML=`<div class="modal"><div class="card stackv" style="max-width:360px"><h2>Fishing by hand</h2><p class="mute small">Hold the button (or Space) to lift the float, let go to let it sink. Keep the bite inside the green float until the bar on the right is full.</p>
  <div class="row" style="align-items:stretch;justify-content:center;gap:12px"><div class="fbar" id="fbar"><div class="fzone" id="fzone"></div><img class="px fbite" id="fbite" src="${sprUrl('carp')}" alt="Bite"></div><div class="fprog"><i id="fprog"></i></div></div>
@@ -961,7 +973,12 @@ function fishInfo(S){const A=AR.fountain,rod=mornaUp('rod')>0,bait=st.stock.bait
  <div><div class="row"><b style="flex:1">Fishing level ${st.fish.lv}</b><span class="nums">${st.fish.xp} / ${fishNeed(st.fish.lv)} XP · a cast every ${castT().toFixed(1)}s</span></div><div class="bar ex"><i style="width:${Math.min(1,st.fish.xp/fishNeed(st.fish.lv))*100}%"></i></div></div>
  <div class="nums">${rod?'Fishing rod ✓':'<span class="down">No fishing rod. Morna sells one.</span>'} · bait at home: ${bait} · floats: ${mornaUp('float')}</div>
  <div class="nums">Materials: ${Object.entries(MATS).map(([k,M])=>`${esc(M.n)} ${st.mats[k]||0}/${matCap()}`).join(' · ')}. The new tenants will want these.</div>
+ ${ftCard()}
  <div class="stackv" style="gap:8px">${A.sp.map(([id,w])=>{const m=MON[id],seen=st.kills[m.n]||0,[rn,rc]=RTY(w);return `<div class="slot">${spr(m.s,40,seen?null:SIL)}<div style="flex:1"><b>${seen?esc(m.n):'???'}</b><span class="tag" style="color:${rc}">${rn}</span><div class="nums">${seen?`${m.hp} HP · bites from fishing level ${(CATCH.find(x=>x.id===id)||{}).lv||1} · defeated ${seen}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)}`:'Something lives down there.'}</div></div></div>`}).join('')}</div></div>`}
+function ftCard(){const T=ftOwn(),p=ftPts(),node=N=>{const own=!!T[N.k],can=ftCan(N.k);return `<button class="${own?'on':can?'go':''}" data-a="ftlearn" data-v="${N.k}" ${own||!can?'disabled':''} title="${esc(N.d)}" style="text-align:left;border-color:${N.c};min-width:0;${own?`opacity:1;background:${N.c}22`:''}"><b style="color:${own?N.c:'inherit'}">${own?'✓ ':''}${esc(N.n)}</b><div class="small mute">${esc(N.d)}</div></button>`};
+ return `<div class="card stackv" style="border-color:#3a5a7a"><div class="row"><h3 style="flex:1">Angler’s notebook</h3><span class="pix" style="color:var(--gold)">${p} point${p===1?'':'s'}</span><button data-a="ftreset" ${Object.keys(T).length?'':'disabled'}>Reset</button></div>
+ <p class="mute small">One point per fishing level. Each note needs the one above it; Local Legend needs the second note of every column.</p>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${FTREE.map(B=>`<div class="stackv" style="gap:6px"><b style="color:${B.c}">${B.b}</b>${B.n.map(x=>node(FNODES[x.k])).join('')}</div>`).join('')}</div>${node(FNODES.cap)}</div>`}
 const stockOf=id=>id==='toast'?Infinity:id==='burger'?st.pantry:(st.stock[id]||0);
 const putStock=(id,n)=>{if(id==='burger')st.pantry+=n;else if(id!=='toast')st.stock[id]=(st.stock[id]||0)+n}; /* toast heals a flat amount, a burger a share of your Max HP; STEAK_CAP burgers carried, the rest waits in the freezer at home */
 const LEVEL_GAIN={hp:2,dmg:.5,acc:.5,eva:.5};
@@ -2126,6 +2143,8 @@ function act(a,v){const S=stats();
   if(!(st.act&&st.act.k==='fight')){if(F.p==='x')packSteaks();else if(v==='toast')st.bread=cap();else packMeal()}note(`${F.p==='m'?'Meal':'Extra'} pocket: ${F.n}${st.act&&st.act.k==='fight'?'. It gets packed the next time you rest':''}.`);break}
  case'buyfood':{const F=FOOD[String(v).split(':')[0]];if(!F||!foodOpen(String(v).split(':')[0]))break;const n=+String(v).split(':')[1]||1,c=F&&F.cost?r2(F.cost*n):0;if(c&&st.coins>=c){st.coins=r2(st.coins-c);putStock(String(v).split(':')[0],n);if(!(st.act&&st.act.k==='fight'))packSteaks()}break}
  case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins=r2(st.coins-c);st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
+ case'ftlearn':{if(ftCan(v)){ftOwn()[v]=1;note(`Angler’s notebook: ${FNODES[v].n}.`,'good')}break}
+ case'ftreset':{st.fish.tree={};break}
  case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=st.eq2||{};st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<bagCap()){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
