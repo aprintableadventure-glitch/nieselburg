@@ -389,7 +389,7 @@ for(const k in MON){const m=MON[k],l=m.lv||1;m.id=k;m.xp=Math.round(m.xp*XP_MUL*
    hit chance = 35% + 60% × Accuracy / (Accuracy + Evasion), at most 95%: equal values give 65%; each extra point helps a little less.
    Your Accuracy against the foe's Evasion also sets damage precision (see precVs),
    adds 0.2% critical hit chance and +0.01× critical damage per point. Critical hits start at ×1.5. */
-const CB={hitBase:.3,hitRatio:.65,hitMax:.95,hitExp:1.5,prec:.3,critPer:.002,critMul:1.5,critMulPer:.01};
+const CB={hitBase:.3,hitRatio:.65,hitMax:.95,hitExp:1.75,prec:.3,critPer:.002,critMul:1.5,critMulPer:.01};
 /* damage precision (min damage as a share of max) = 30% + 70% × Accuracy ÷ (Accuracy + foe Evasion): slippery foes widen your damage range again */
 const precVs=(acc,eva)=>Math.min(1,CB.prec+(1-CB.prec)*acc/Math.max(1,acc+eva));
 const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
