@@ -435,7 +435,7 @@ const lvTxt=r=>r?`Lv ${r[0]}–${r[1]}`:'';
 const V2_ROUTE=['busstop','bottlebank','carpark','toilet','mkd','home0','home1','home2','roof'],V2_RAMP={hp:.25,dmg:.15},BOSS_X={pidge:{hp:11,dmg:3},eileen:{hp:6,dmg:3},gaz:{hp:6,dmg:3}};
 V2_ROUTE.forEach((id,i)=>{const A=AR[id],f=i+1;for(const[mid]of A.sp){const m=MON[mid];if(m.v2r)continue;m.v2r=f;m.hp=Math.round(m.hp*(1+V2_RAMP.hp*f));m.dm=m.dm.map(d=>Math.round(d*(1+V2_RAMP.dmg*f)))}});
 /* 0.83: the cellar is a step up: every foe there +3 to each value (HP, damage, Armour, Accuracy, Evasion) */
-const AREA_FLAT={cellar:3};for(const[aid,v]of Object.entries(AREA_FLAT))for(const[mid]of AR[aid].sp){const m=MON[mid];if(m.flat)continue;m.flat=v;m.hp+=v;m.dm=m.dm.map(d=>d+v);m.arm+=v;m.acc+=v;m.eva+=v}
+const AREA_FLAT={cellar:3},AREA_ACC={cellar:5};for(const[aid,v]of Object.entries(AREA_FLAT))for(const[mid]of AR[aid].sp){const m=MON[mid];if(m.flat)continue;m.flat=v;m.hp+=v;m.dm=m.dm.map(d=>d+v);m.arm+=v;m.acc+=v+(AREA_ACC[aid]||0);m.eva+=v} /* AREA_ACC: extra Accuracy on top */
 for(const k in BOSS_X){const m=MON[k],X=BOSS_X[k];m.hp=Math.round(m.hp*X.hp);m.dm=m.dm.map(d=>Math.round(d*X.dmg))}
 /* 0.83: on Brute or Swift ground the neutral common foe leans 15% the area's way.
    Brute ground: +15% damage, -15% Accuracy and Evasion. Swift ground: -15% damage, +15% Accuracy and Evasion, attacks 15% faster */
