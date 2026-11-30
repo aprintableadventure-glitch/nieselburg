@@ -44,6 +44,7 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .mute{color:var(--mute);font-size:14px}.small{font-size:13px}
 .bar{height:12px;background:#0a100d;border:1px solid var(--line);border-radius:3px;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:var(--xp);transition:width .1s linear}
+#hhp,#hxp,#php,#ehp,#pat,#eat{width:100%!important;transform-origin:0 50%;transform:scaleX(0);transition:transform .1s linear;will-change:transform}
 .bar.hp>i{background:var(--hp)}.bar.sw>i{background:var(--gold)}.bar.thin{height:6px}.bar.ex>i{background:var(--blue)}
 .fight{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;background:radial-gradient(ellipse at 50% 120%,#2c3b22 0,#16211c 60%);border:2px solid var(--line);border-radius:8px;padding:16px}
 .fighter{display:grid;gap:6px;text-align:center;justify-items:center}.fighter .bar{width:100%}
@@ -64,6 +65,9 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .stat{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums;border-bottom:1px dashed var(--line);padding:3px 0}
 .cost .no{color:#ff8a8a}
 .advgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:1100px){.advgrid{grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);align-items:start}}
+.gearbtn{min-height:36px;min-width:36px;padding:0 8px;font-size:18px}
+body.calm *,body.calm *::before,body.calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+body.nonums .fnum{display:none!important}body.noshake .shake{animation:none!important}body.lite .maplife,body.lite .sfx{display:none!important}
 .wgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.wgrid>.card{margin:0}
 .subtabs{gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}.subtabs button{min-height:34px}
 .jobgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.jobok{outline:1px solid var(--xp)}
@@ -432,21 +436,21 @@ const HOMEPT={x:168,y:288},GATEPT={x:84,y:36};
 const AREAS=[
  {id:'hall',uq:['bumper','belt','gloves'],n:'Abandoned Fight Club',from:'home',x:202,y:92,goal:20,beat:'hall',d:'An old boxing club behind the block: a sagging ring, rusty lockers and a row of showers nobody has used in years. The mice train here now.',sp:[['mouse',42],['roach',42],['rat',15],['roomba',1]]},
  {id:'garden',uq:['rosette','shears','crown'],n:'Mrs Annen’s Garden',from:'hall',x:430,y:104,goal:30,beat:'garden',d:'The garden next door. Award-winning roses, a hen house and a rabbit hutch, run like a small and well-armed dictatorship.',sp:[['goose',42],['hen',42],['rabbit',15],['rooster',1]]},
- {id:'yard',uq:[],n:'The Courtyard',from:'garden',x:326,y:172,goal:35,beat:'yard',d:'The courtyard in front of the old club. The kids who trained there never really left: they still skip, spar and shadow-box between the bins, waiting for a coach who is not coming back.',sp:[['ropekid',42],['twolessons',42],['champ',15],['favourite',1]]},
+ {id:'yard',uq:['skiprope','u14belt','coachwhistle'],n:'The Courtyard',from:'garden',x:326,y:172,goal:35,beat:'yard',d:'The courtyard in front of the old club. The kids who trained there never really left: they still skip, spar and shadow-box between the bins, waiting for a coach who is not coming back.',sp:[['ropekid',42],['twolessons',42],['champ',15],['favourite',1]]},
  {id:'cellar',uq:['socks','masterkey','cloak'],n:'Old Cellar',from:'yard',x:362,y:280,goal:35,beat:'cellar',d:'The cellar under the block. The light switch has not worked since the last landlord. Neither has anything else down here.',sp:[['spider',42],['toad',42],['marten',15],['matriarch',1]]},
  {id:'bunker',uq:['eyepatch','fatigues','pipe'],n:'Old Bunker',from:'cellar',x:478,y:280,goal:45,beat:'bunker',boss:'bigred',bossBeat:'bigred',d:'A civil-defence bunker the council sold to an investor who never turned up. Something big and red runs it now.',sp:[['cat',42],['kitten',42],['tomcat',15],['enforcer',1]]},
  /* V2: the market square across the road (zone 'square'); opens after Big Red */
- {id:'busstop',zone:'square',uq:[],n:'Bus Shelter',from:'gate',x:236,y:118,goal:50,beat:'busstop',boss:'gaz',bossBeat:'gaz',bossFlag:'eileen',d:'A bus shelter with one working bench and a timetable nobody believes. The lads of the Bench Council sit here all day with cans and cigarettes, waiting for something that is not the bus.',sp:[['leglad',42],['lad',42],['smoker',15],['bus',1]]},
- {id:'bottlebank',zone:'square',uq:[],n:'Bottle Bank & Clothes Bins',from:'busstop',x:480,y:136,goal:60,beat:'bottlebank',d:'Three bottle banks, two clothes bins and a lot of glass. The kids from the estate run this corner on scooters, and the teenagers run the kids.',sp:[['kid',42],['footy',42],['teen',15],['clothesbin',1]]},
- {id:'carpark',zone:'square',uq:[],n:'Morna Car Park',from:'bottlebank',x:420,y:300,goal:70,beat:'carpark',d:'Forty spaces, three trolley bays and one parking warden who takes it personally. The trolleys have gone feral. The seagulls were never tame.',sp:[['trolley',42],['alarm',42],['gull',15],['warden',1]]},
+ {id:'busstop',zone:'square',uq:['lastbus','gazring','benchthrone'],n:'Bus Shelter',from:'gate',x:236,y:118,goal:50,beat:'busstop',boss:'gaz',bossBeat:'gaz',bossFlag:'eileen',d:'A bus shelter with one working bench and a timetable nobody believes. The lads of the Bench Council sit here all day with cans and cigarettes, waiting for something that is not the bus.',sp:[['leglad',42],['lad',42],['smoker',15],['bus',1]]},
+ {id:'bottlebank',zone:'square',uq:['scootwheels','bankkey','pufferlegend'],n:'Bottle Bank & Clothes Bins',from:'busstop',x:480,y:136,goal:60,beat:'bottlebank',d:'Three bottle banks, two clothes bins and a lot of glass. The kids from the estate run this corner on scooters, and the teenagers run the kids.',sp:[['kid',42],['footy',42],['teen',15],['clothesbin',1]]},
+ {id:'carpark',zone:'square',uq:['goldtoken','ticketbook','trolleyking'],n:'Morna Car Park',from:'bottlebank',x:420,y:300,goal:70,beat:'carpark',d:'Forty spaces, three trolley bays and one parking warden who takes it personally. The trolleys have gone feral. The seagulls were never tame.',sp:[['trolley',42],['alarm',42],['gull',15],['warden',1]]},
   /* the street to the right of Morna: the Walentino and MKD on one side, the old people's home opposite (a floor per area) */
- {id:'mkd',zone:'street',uq:[],n:'MKD',from:'toilet',x:470,y:96,goal:80,beat:'mkd',d:'MKD: Many Kinds of Dinner, says the sign, although there is only one kind. A self-order kiosk shouts at the queue and a mascot in a burger suit patrols the play area.',sp:[['customer',42],['refill',42],['kiosk',15],['mascot',1]]},
- {id:'home0',zone:'street',uq:[],n:'Reception',from:'pidge',x:150,y:392,goal:80,beat:'home0',d:'The ground floor of the old people’s home. Visitors queue at reception, sign the book and look at their watches.',sp:[['toddler',42],['relative',42],['visitor',15],['inheritor',1]]},
- {id:'home1',zone:'street',uq:[],n:'Dining Hall',from:'home0',x:250,y:340,goal:90,beat:'home1',d:'First floor. Lunch is at half eleven, dinner at four and the pudding trolley waits for no one. Somebody has been saving bread for pigeons that are not coming back.',sp:[['stan',42],['trayman',42],['dinnerlady',15],['pudding',1]]},
- {id:'home2',zone:'street',uq:[],n:'Staff Floor',from:'home1',x:380,y:290,goal:100,beat:'home2',d:'Second floor: the staff room, a rota nobody can follow and a kettle that never gets a rest. Three people do the work of nine.',sp:[['temp',42],['cleaner',42],['manager',15],['matron',1]]},
- {id:'roof',zone:'street',uq:[],n:'The Roof Garden',from:'home2',x:510,y:240,goal:110,beat:'roof',boss:'eileen',bossBeat:'eileen',d:'The roof garden, where the residents used to feed the pigeons every morning. Now it is the headquarters of the Residents’ Committee, and the committee has declared war.',sp:[['commando',42],['spotter',42],['squadron',15],['whisperer',1]]},
+ {id:'mkd',zone:'street',uq:['ovengloves','goldtray','secretsauce'],n:'MKD',from:'toilet',x:470,y:96,goal:80,beat:'mkd',d:'MKD: Many Kinds of Dinner, says the sign, although there is only one kind. A self-order kiosk shouts at the queue and a mascot in a burger suit patrols the play area.',sp:[['customer',42],['refill',42],['kiosk',15],['mascot',1]]},
+ {id:'home0',zone:'street',uq:['visitorbadge','willcopy','heirwatch'],n:'Reception',from:'pidge',x:150,y:392,goal:80,beat:'home0',d:'The ground floor of the old people’s home. Visitors queue at reception, sign the book and look at their watches.',sp:[['toddler',42],['relative',42],['visitor',15],['inheritor',1]]},
+ {id:'home1',zone:'street',uq:['puddingbowl','dinnerspoon','goldhairnet'],n:'Dining Hall',from:'home0',x:250,y:340,goal:90,beat:'home1',d:'First floor. Lunch is at half eleven, dinner at four and the pudding trolley waits for no one. Somebody has been saving bread for pigeons that are not coming back.',sp:[['stan',42],['trayman',42],['dinnerlady',15],['pudding',1]]},
+ {id:'home2',zone:'street',uq:['rota','matrontorch','hourscrubs'],n:'Staff Floor',from:'home1',x:380,y:290,goal:100,beat:'home2',d:'Second floor: the staff room, a rota nobody can follow and a kettle that never gets a rest. Three people do the work of nine.',sp:[['temp',42],['cleaner',42],['manager',15],['matron',1]]},
+ {id:'roof',zone:'street',uq:['birdseed','sparegavel','pigeoncloak'],n:'The Roof Garden',from:'home2',x:510,y:240,goal:110,beat:'roof',boss:'eileen',bossBeat:'eileen',d:'The roof garden, where the residents used to feed the pigeons every morning. Now it is the headquarters of the Residents’ Committee, and the committee has declared war.',sp:[['commando',42],['spotter',42],['squadron',15],['whisperer',1]]},
  {id:'fountain',zone:'square',fishing:1,uq:[],n:'Fountain',from:'gate',x:308,y:250,goal:0,d:'A fountain with a stone fish that spits on the hour. People throw coins in for luck. Things live in it that should not.',sp:[['wetrat',85],['carp',14],['mergran',1]]},
- {id:'toilet',zone:'square',uq:[],n:'Public Toilet',from:'carpark',x:548,y:272,goal:80,beat:'toilet',boss:'pidge',bossBeat:'pidge',d:'A council toilet from a more optimistic decade. It costs 20p, the hand dryer has opinions, and on the roof something with wings is holding court.',sp:[['rollman',42],['pigeon',42],['dryer',15],['door',1]]}];
+ {id:'toilet',zone:'square',uq:['lucky20p','capcrown','goldplunger'],n:'Public Toilet',from:'carpark',x:548,y:272,goal:80,beat:'toilet',boss:'pidge',bossBeat:'pidge',d:'A council toilet from a more optimistic decade. It costs 20p, the hand dryer has opinions, and on the roof something with wings is holding court.',sp:[['rollman',42],['pigeon',42],['dryer',15],['door',1]]}];
 const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 /* 0.83: V2 slows down through tougher foes, not less XP: each step along the V2 route multiplies HP and damage (V2_RAMP);
    bosses get their own factors (BOSS_X) */
@@ -605,6 +609,37 @@ Object.assign(ITEMS,{
  scrubs:{n:'Night-Shift Scrubs',sl:'body',st:{hp:40,eva:8},t:'#6fb7ff'},stafflanyard:{n:'Staff Lanyard',sl:'neck',st:{dmg:6,acc:6},t:'#3b6fd1'},
  cane:{n:'Walking Stick of Command',sl:'main',st:{apen:0.12,dmg:28,acc:12},t:'#5b3d22'},cardigan:{n:'Chairwoman’s Cardigan',sl:'body',st:{hp:50,def:8},t:'#c58cf2'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
+ /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
+ skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
+ u14belt:{n:'Under-14s Title Belt',sl:'neck',uq:'legendary',st:{dmg:5,hp:20,critdmg:4},t:'#f2c14e'},
+ coachwhistle:{n:'Coach Dennis’s Whistle',sl:'trinket',uq:'divine',st:{dmg:6,acc:6,stun:.1,twice:.06},t:'#c9ced6'},
+ lastbus:{n:'Last Bus Timetable',sl:'trinket',uq:'mythic',st:{acc:12,eva:12,coin:3},t:'#f4efe6'},
+ gazring:{n:'Big Gaz’s Sovereign Ring',sl:'trinket',uq:'legendary',st:{dmg:14,critdmg:8,crit:.04},t:'#f2c14e'},
+ benchthrone:{n:'Throne of the Bench',sl:'off',uq:'divine',st:{def:16,hp:80,blk:.12,thorns:8},t:'#8a5a34'},
+ scootwheels:{n:'Light-Up Scooter Wheels',sl:'feet',uq:'mythic',st:{eva:16,spd:.06},t:'#3b6fd1'},
+ bankkey:{n:'Bottle Bank Master Key',sl:'trinket',uq:'legendary',st:{loot:.25,pierce:6,dmg:8},t:'#5aa845'},
+ pufferlegend:{n:'The Puffer Jacket of Legend',sl:'body',uq:'divine',st:{eva:24,hp:70,dodgeheal:6,rip:.3},t:'#2b2f38'},
+ goldtoken:{n:'Golden Trolley Token',sl:'trinket',uq:'mythic',st:{coin:5,loot:.15,acc:10},t:'#f2c14e'},
+ ticketbook:{n:'The Warden’s Ticket Book',sl:'off',uq:'legendary',st:{acc:16,def:10,stun:.1},t:'#2b3550'},
+ trolleyking:{n:'Handle of the Trolley King',sl:'main',uq:'divine',st:{apen:.15,dmg:48,acc:18,twice:.1},t:'#c8323b'},
+ lucky20p:{n:'The Lucky 20p',sl:'trinket',uq:'mythic',st:{crit:.05,coin:4,acc:10},t:'#c9ced6'},
+ capcrown:{n:'Halo of Bottle Caps',sl:'head',uq:'legendary',st:{eva:18,acc:12,ls:.03},t:'#c9ced6'},
+ goldplunger:{n:'The Golden Plunger',sl:'main',uq:'divine',st:{apen:.2,dmg:58,acc:20,psn:.12},t:'#f2c14e'},
+ ovengloves:{n:'Patty’s Oven Gloves',sl:'off',uq:'mythic',st:{def:8,hp:40,thorns:6},t:'#d9a24b'},
+ goldtray:{n:'Golden Employee Tray',sl:'off',uq:'legendary',st:{def:22,eva:8,blk:.1},t:'#f2c14e'},
+ secretsauce:{n:'The Secret Sauce Recipe',sl:'neck',uq:'divine',st:{dmg:14,dmgP:.08,accP:.06,ls:.04},t:'#c8323b'},
+ visitorbadge:{n:'Visitor Badge, Never Returned',sl:'neck',uq:'mythic',st:{eva:14,acc:14,coin:3},t:'#3b6fd1'},
+ willcopy:{n:'Copy of the Will',sl:'trinket',uq:'legendary',st:{crit:.06,critdmg:10,loot:.15},t:'#f4efe6'},
+ heirwatch:{n:'The Heirloom Pocket Watch',sl:'trinket',uq:'divine',st:{dmg:16,acc:16,spd:.08,twice:.08},t:'#f2c14e'},
+ puddingbowl:{n:'Bottomless Pudding Bowl',sl:'off',uq:'mythic',st:{hp:80,def:12,killheal:6},t:'#c9ced6'},
+ dinnerspoon:{n:'Head Dinner Lady’s Spoon',sl:'main',uq:'legendary',st:{apen:.15,dmg:62,acc:22,stun:.1},t:'#c9ced6'},
+ goldhairnet:{n:'The Golden Hairnet',sl:'head',uq:'divine',st:{eva:28,acc:20,rip:.4,dodgeheal:8},t:'#f2c14e'},
+ rota:{n:'The Rota Nobody Can Read',sl:'trinket',uq:'mythic',st:{eva:18,acc:18,xp:.08},t:'#f4efe6'},
+ matrontorch:{n:'The Night Matron’s Torch',sl:'off',uq:'legendary',st:{acc:26,def:14,psn:.1},t:'#f2c14e'},
+ hourscrubs:{n:'Scrubs of the Fourteenth Hour',sl:'body',uq:'divine',st:{hp:140,eva:20,regenP:.006,ls:.05},t:'#6fb7ff'},
+ birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},
+ sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},
+ pigeoncloak:{n:'Cloak of a Thousand Pigeons',sl:'body',uq:'divine',st:{eva:36,hp:120,rip:.5,twice:.1,psn:.1},t:'#7d8aa0'},
  pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{apen:0.15,dmg:24,pierce:4,stun:.08,ls:.04},t:'#7d858f'}});
 /* 0.83: V2 gear (dropped on the square and the street) gets stronger base values: whole-number stats ×V2_ITEM_X */
 const V2_ITEM_X=1.4;{const v2=new Set();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
@@ -850,7 +885,7 @@ Object.assign(ITEMS,{
  vcapsule:{n:'Capsule Toy',sl:'trinket',st:{acc:5,eva:5},t:'#f08a4b',cr:1},vplush:{n:'Claw-Machine Plushie',sl:'trinket',st:{hp:50,eva:10},t:'#c58cf2',cr:1},
  vkey:{n:'Gold-Plated Keyring',sl:'neck',st:{dmg:10,acc:10,coin:1},t:'#f2c14e',cr:1},vcard:{n:'Fortune Teller’s Card',sl:'trinket',st:{crit:.04,acc:14,accP:.03},t:'#3b6fd1',cr:1},
  vcoin:{n:'Uncle Ray’s Lucky Coin',sl:'trinket',st:{coin:4,loot:.15,crit:.04},t:'#f2c14e',cr:1}});
-Object.assign(ICON_OF,{wraps:'gloves',rope:'cable',bshorts:'shorts',headguard:'bikehelmet',ztee:'tee',zjeans:'trousers',zsnap:'cap',zchunky:'trainers',zhoodie:'hoodie',zcargo:'cargo',zgilet:'waistcoat',zdrop:'shoes',zbeanie:'beanie',zcollab:'jacket',
+Object.assign(ICON_OF,{skiprope:'cable',u14belt:'medal',coachwhistle:'whistle',lastbus:'newspaper',gazring:'ring',benchthrone:'plank',scootwheels:'trainers',bankkey:'bigkey',pufferlegend:'windbreaker',goldtoken:'token',ticketbook:'clipboard',trolleyking:'crowbar',lucky20p:'ring',capcrown:'crown',goldplunger:'broom',ovengloves:'gloves',goldtray:'boxlid',secretsauce:'card',visitorbadge:'lanyard',willcopy:'newspaper',heirwatch:'watch',puddingbowl:'lid',dinnerspoon:'spoon',goldhairnet:'beanie',rota:'clipboard',matrontorch:'torch',hourscrubs:'tee',birdseed:'bag',sparegavel:'mallet',pigeoncloak:'cloak',wraps:'gloves',rope:'cable',bshorts:'shorts',headguard:'bikehelmet',ztee:'tee',zjeans:'trousers',zsnap:'cap',zchunky:'trainers',zhoodie:'hoodie',zcargo:'cargo',zgilet:'waistcoat',zdrop:'shoes',zbeanie:'beanie',zcollab:'jacket',
  pprot:'phone',pbuds:'earbuds',pbank:'powerbank',ptrack:'watch',phead:'headphones',pwatch:'watch',plany:'lanyard',ptab:'tablet',ppad:'powerbank',pproto:'phone',
  bclub:'plank',bshield:'boxlid',bbat:'bat',bdoor:'door',bcudgel:'tableleg',bblock:'pad',bpost:'plank',btable:'door',bmallet:'mallet',bbench:'boxlid',
  vcapsule:'capsule',vplush:'plushie',vkey:'keyring',vcard:'card',vcoin:'token'});
@@ -1098,7 +1133,7 @@ function gHarvest(i,quiet){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;
  if(S.coins){const c=r2((S.coins[0]+R()*(S.coins[1]-S.coins[0]))*dbl*(1+(T.gprize||0)));st.coins=r2(st.coins+c);got.push(`${money(c)} coins`)}
  if(R()<SEED_BACK+(T.gsave||0)){G.seeds[p.s]=(G.seeds[p.s]||0)+1;got.push(`${S.n} ×1`)}
  gXp(S.xp*(1+(T.gxp||0)+(T.gprize||0)));st.cnt.harvest=(st.cnt.harvest||0)+1;G.grown=G.grown||{};G.grown[p.s]=(G.grown[p.s]||0)+1;G.plots[i]={s:null};
- if(!quiet)note(`Harvested ${S.crop}${dbl>1?' (bumper crop!)':''}: ${got.join(', ')}.`,'good',true);return p.s}
+ if(!quiet){snd('pluck')}if(!quiet)note(`Harvested ${S.crop}${dbl>1?' (bumper crop!)':''}: ${got.join(', ')}.`,'good',true);return p.s}
 function gPlant(i,id,t0){const G=st.gard,S=SEEDS[id];if(!S||!(G.seeds[id]>0)||G.lv<S.lv||i>=gPlots()||(G.plots[i]&&G.plots[i].s))return false;G.seeds[id]--;G.plots[i]={s:id,t0:t0||Date.now()};return true}
 /* ripe crops: tell once; with Best Kept Garden harvest and replant on their own (chained, so time away counts) */
 function gardTick(){if(!gOpen())return;const G=st.gard,now=Date.now(),auto=GT().gauto;while(G.plots.length<gPlots())G.plots.push({s:null});
@@ -1416,6 +1451,39 @@ function tabDiary(){const open=diaryOpen(),next=DIARY.find(e=>!e.ten&&!e.pet&&!(
 
 /* ---------- state ---------- */
 const KEY='nieselburg-dev'; /* DEV build: own save slot, never touches the live save */ /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
+/* ---------- 0.85: settings (kept per device, not in the save) and sound effects (made on the fly with Web Audio, no files) ---------- */
+const OPT_KEY=KEY+'-opt',OPT={snd:true,vol:.5,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,nums:true,shake:true,lite:false};
+try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'))}catch(e){}
+const optSave=()=>{try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(e){}},calm=()=>!!OPT.calm;
+function optApply(){const b=document.body;if(!b)return;b.classList.toggle('calm',calm());b.classList.toggle('nonums',!OPT.nums);b.classList.toggle('noshake',!OPT.shake);b.classList.toggle('lite',!!OPT.lite)}
+let AC=null;const SND_LAST={};
+/* one short synth note: frequency (start → end), length in seconds, wave, loudness */
+function tone(f0,f1,d,w='square',v=.2,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*OPT.vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.15,at=0,hp=800){if(!AC)return;const t=AC.currentTime+at,n=AC.createBufferSource(),b=AC.createBuffer(1,Math.ceil(AC.sampleRate*d),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);
+ n.buffer=b;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=AC.createGain();g.gain.value=v*OPT.vol;n.connect(f).connect(g).connect(AC.destination);n.start(t)}
+const SND={hit:()=>{tone(220,110,.07,'square',.12)},crit:()=>{tone(330,160,.09,'square',.16);tone(660,330,.06,'square',.08,.02)},miss:()=>noise(.06,.06,0,2500),
+ hurt:()=>{tone(140,70,.1,'sawtooth',.12)},dodge:()=>{tone(700,1000,.06,'sine',.1)},block:()=>{noise(.05,.12,0,300);tone(180,160,.05,'triangle',.1)},
+ ko:()=>{tone(400,120,.16,'square',.12)},coin:()=>{tone(1200,1200,.05,'sine',.1);tone(1600,1600,.08,'sine',.1,.05)},heal:()=>{tone(500,850,.12,'sine',.1)},
+ lvl:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,f,.12,'square',.12,i*.08))},loot:()=>{[880,1175,1568].forEach((f,i)=>tone(f,f,.1,'triangle',.12,i*.06))},
+ big:()=>{[784,988,1175,1568,1976].forEach((f,i)=>tone(f,f,.12,'triangle',.13,i*.06))},stamp:()=>{noise(.08,.2,0,150);tone(90,60,.12,'sine',.25)},
+ click:()=>tone(900,900,.015,'square',.05),boss:()=>{tone(110,55,.6,'sawtooth',.15);tone(165,82,.6,'sawtooth',.08,.05)},pluck:()=>{tone(392,392,.12,'triangle',.14);tone(523,523,.14,'triangle',.12,.07)},
+ steal:()=>tone(300,500,.08,'triangle',.1),bfx:()=>{noise(.15,.15,0,600);tone(200,90,.18,'sawtooth',.1)}};
+/* fight sounds only while you look at the fight (Adventure tab), everything else anywhere; each sound at most every 60 ms */
+const FIGHT_SND=new Set(['hit','crit','miss','hurt','dodge','block','ko','coin','heal','steal','bfx']);
+function snd(k){if(!OPT.snd||sim||document.hidden||!SND[k])return;if(FIGHT_SND.has(k)&&st.tab!=='adventure')return;const now=performance.now();if(now-(SND_LAST[k]||0)<60)return;SND_LAST[k]=now;
+ try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();SND[k]()}catch(e){}}
+const SFX_SND={pa:e=>e.cr?'crit':'hit',pm:()=>'miss',ea:e=>e.d>0?'hurt':'block',em:()=>'dodge',heal:()=>'heal',drink:()=>'heal',steal:()=>'steal',ko:e=>e.c?'coin':'ko',lvl:()=>'lvl',loot:e=>e.big?'big':'loot',bfx:()=>'bfx'};
+function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:nowrap;flex:none">${L.map(([v,n])=>`<button class="${OPT[k]===v?'on':''}" data-a="optset" data-v="${k}:${v}" style="min-height:34px">${n}</button>`).join('')}</span>`,onoff=k=>seg(k,[[true,'On'],[false,'Off']]);
+ return `<div class="modal"><div class="card stackv"><div class="row"><h2 style="flex:1">Settings</h2><button data-a="optclose" aria-label="Close settings">✕</button></div>
+ <div class="stat"><span>Sound effects</span>${onoff('snd')}</div>
+ <div class="stat"><span>Volume</span>${seg('vol',[[.25,'Low'],[.5,'Mid'],[1,'High']])}</div>
+ <div class="stat"><span>Reduce motion<br><span class="mute small">no bobbing, shaking or sliding</span></span>${onoff('calm')}</div>
+ <div class="stat"><span>Damage numbers</span>${onoff('nums')}</div>
+ <div class="stat"><span>Screen shake on critical hits</span>${onoff('shake')}</div>
+ <div class="stat"><span>Battery saver<br><span class="mute small">no weather, traffic or pigeons; fewer screen updates</span></span>${onoff('lite')}</div>
+ <div class="row" style="gap:8px"><button data-a="opthints">Show all tips again</button><button data-a="optnews">What’s new</button></div>
+ <p class="mute small">These settings are kept on this device. Saving and loading your game is on the “Hero” tab.</p></div></div>`}
 const fresh=()=>({eq2:{},eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:{},buffT:0,buffId:null,morna:{spent:0,up:{},lad:{}},zone:'block',fish:{lv:1,xp:0},cook:{lv:1,xp:0,d:{}},gard:{lv:1,xp:0,plots:[],tree:{},seeds:{}},mats:{},matSeen:{},hints:{},ten:{slots:[null,null,null],t:{}},cnt:{kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:{}},pets:{own:{},act:null,got:{},pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st=fresh();
@@ -1463,7 +1531,8 @@ const LOG_REW=[
  {at:50,o:[{acc:2,eva:2},{hp:10}]},{at:65,o:[{loot:.05},{stk:1}]},{at:80,o:[{hp:10},{regen:.3}]},{at:95,o:[{coin:1},{brd:2}]},
  {at:110,o:[{dmg:2},{ls:.03}]},{at:130,o:[{xp:.1},{loot:.1}]},{at:150,o:[{loot:.1,def:1},{dmg:2,acc:2}]},{at:170,o:[{crit:.03},{counter:.05}]},{at:185,o:[{hp:20},{dmg:3}]},
  {at:210,o:[{def:2},{eva:5}]},{at:240,o:[{dmg:3},{acc:6}]},{at:270,o:[{xp:.1},{coin:2}]},{at:300,o:[{hp:30},{regen:.5}]},{at:330,o:[{crit:.03},{apen:.03}]},{at:360,o:[{loot:.1},{stk:2}]},
- {at:390,o:[{dmg:4},{ls:.03}]},{at:420,o:[{def:3},{blk:.04}]},{at:450,o:[{hp:40},{eva:6}]},{at:480,o:[{xp:.15},{loot:.15}]},{at:510,o:[{dmg:5,acc:5},{twice:.05}]},{at:540,o:[{hp:50,def:3},{crit:.05,critdmg:5}]}];
+ {at:390,o:[{dmg:4},{ls:.03}]},{at:420,o:[{def:3},{blk:.04}]},{at:450,o:[{hp:40},{eva:6}]},{at:480,o:[{xp:.15},{loot:.15}]},{at:510,o:[{dmg:5,acc:5},{twice:.05}]},{at:540,o:[{hp:50,def:3},{crit:.05,critdmg:5}]},
+ {at:570,o:[{hpP:.05},{dmgP:.05}]},{at:600,o:[{accP:.05,evaP:.05},{defP:.08}]},{at:630,o:[{xp:.2},{loot:.2}]},{at:660,o:[{psn:.05},{bleedC:.1}]},{at:690,o:[{dmg:8,acc:8},{hp:80}]},{at:720,o:[{twice:.06},{blk:.06}]}]; /* 0.85: milestones up to 720 (the logbook has about 700 stamps now) */
 const logPending=()=>LOG_REW.filter(r=>r.at<=(st.logN||0)&&st.logPick[r.at]==null);
 const BOSSES=new Set(AREAS.map(A=>A.boss).filter(Boolean));
 const LOG_ITEMS=SLOTS.flatMap(([k])=>k==='trinket2'?[]:Object.keys(ITEMS).filter(id=>id!=='stick'&&!ITEMS[id].uq&&!ITEMS[id].setgen&&!ITEMS[id].cr&&slotsFor(ITEMS[id].sl)[0]===k));
@@ -1478,7 +1547,7 @@ function logbook(){let foe=0,foeT=0,item=0,itemT=0,sto=0,stoT=0;
  let ga=0,gaT=0;const gr=(st.gard&&st.gard.grown)||{};for(const id in SEEDS){gaT+=2;ga+=(gr[id]>0)+((gr[id]||0)>=LOG_GROW)}
  let ar=0,arT=0;for(const A of AREAS){const l=mast(A.id).lvl;arT+=LOG_MAST.length;ar+=LOG_MAST.filter(x=>l>=x).length}
  return{foe,foeT,item,itemT,sto,stoT,ar,arT,un,unT,se,seT,ga,gaT,have:foe+item+sto+ar+un+se+ga,total:foeT+itemT+stoT+arT+unT+seT+gaT}}
-function checkLog(){const n=logbook().have,old=st.logN;if(n===old)return;st.logN=n;SC=null;dirty=true;if(old==null)return;
+function checkLog(){const n=logbook().have,old=st.logN;if(n===old)return;st.logN=n;SC=null;dirty=true;if(old==null)return;if(n>old)snd('stamp');
  for(const r of LOG_REW)if(r.at>old&&r.at<=n)hint('logbook'),note(`Logbook: ${r.at} stamps! Pick your reward in the logbook.`,'good',true)}
 /* ---------- Mrs Birzer's jobs: three small contracts at a time; collect the pay when one is done ---------- */
 const JOB_SLOTS=3,JOB_DAY=6,JOB_XP=.25; /* at most JOB_DAY jobs handed out per calendar day (skipping uses one up); every job also pays 10% of the XP for your current level */
@@ -1596,12 +1665,12 @@ const HINTS={
  talents:{who:'dale:s',t:'Talent points',p:['Every level gives you a talent point. Open “Talents”: you start in the middle of the web and can learn any talent next to one you already have.',
   'Each direction is built around one stat. Muscle: Damage. Aim: Accuracy, so you miss less and land more critical hits. Hustle: Evasion and faster attacks. Scrounging: coins, item drops and food space. Thick Skin: Armour, which takes a fixed amount off every hit you take. Stamina: Max HP and healing over time.',
   'Keystones are strong, but always come with a catch.']},
- gear:{who:'sharon',t:'Gear',p:['Foes drop gear. It lands in your bag on the “Hero” tab, where you can put it on or sell it.','Every item comes in a condition from Junk to Mint Condition: better conditions mean better values. What you wear shows on your hero.']},
+ gear:{who:'sharon',t:'Gear',p:['Foes drop gear. It lands in your bag next to the fight on the “Adventure” tab, where you can put it on or sell it.','Every item comes in a condition from Junk to Mint Condition: better conditions mean better values, and Mint Condition carries one small special, like poison or a chance to block. What you wear shows on your hero.']},
  ko:{who:'sharon:h',t:'Knocked out',p:['You woke up on the sofa. Sharon “borrowed” a third of your coins, and you stay at home until you head out again yourself.','Tip: set the eating line higher, take better food, or go back to an easier area for a while.']},
  cleared:{who:'vance',t:'Area cleared',p:['Every area you clear opens the next one. You can always go back.','The more foes you defeat in an area, the higher its mastery: foes appear faster, drop more and give more. Each mastery level also earns a stamp in the logbook.']},
  elite:{who:'vance',t:'Elite foes',p:['Some foes show up with one or two traits and a golden outline: elite foes. They are tougher, but give three times the XP, coins and drops.']},
- jobs:{who:'vance:h',t:'Mrs Birzer’s jobs',p:['Mrs Birzer hands out small jobs, shown above the battle log. When one is done, press “Collect” for coins and a bit of XP.','She hands out six a day at most. Skipping one uses one up.']},
- logbook:{who:'vance:h',t:'The logbook',p:['Every first foe, find, story moment and mastery level earns a stamp in the logbook.','At every milestone you choose one of two small bonuses that stay with you. The choice is final.']},
+ jobs:{who:'vance:h',t:'Mrs Birzer’s jobs',p:['Mrs Birzer hands out small jobs, shown at the top of the “Hero” tab. When one is done, press “Collect” for coins and a bit of XP.','She hands out six a day at most. Skipping one uses one up.']},
+ logbook:{who:'vance:h',t:'The logbook',p:['Every first foe, find, story moment, mastery level, legend and harvest earns a stamp in the logbook.','At every milestone you choose one of two small bonuses that stay with you. The choice is final.']},
  shifts:{who:'vance',t:'Harder shifts',p:['After 500 foes in an area you can take the night shift there: much tougher foes, but far more XP, coins and loot.','Only harder shifts drop the best conditions: Limited Edition on the night shift, Collector’s Item on the double shift, Urban Legend on the graveyard shift. The rare foe there may also drop one of the area’s legends.']},
  sets:{who:'sharon',t:'Sets',p:['That item carries a set. Wear several items of the same set, in any slot, and you get the set’s bonuses at 2, 4, 6 and 8 pieces.','Any item can drop with any set; themed items carry their own set more often.']},
  boss:{who:'vance:s',t:'Bosses',p:['This area has a boss. Once it is cleared you can challenge it from the area info.','There is no running from a boss, and you have two minutes to bring it down. If it is still standing after that, you limp home. Every boss has a special move, read the info first. After every fight you need five minutes before you can challenge again.']},
@@ -1623,8 +1692,8 @@ Object.assign(HINTS,{
  loadout:{who:'sharon',t:'Two sets of gear',p:['On the “Hero” tab you now have Gear 1 and Gear 2. Both share one bag; switch with one tap, for example Evasion for Brute areas and Accuracy for Swift ones.','New finds are always compared with what you are wearing right now. You cannot change gear in the middle of a boss fight.']},
  notebook:{who:'gran',t:'The angler’s notebook',p:['Every fishing level gives you a point for the notebook at the fountain: four columns, Patience, Know-how, Haul and Hands. Learn the top of a column before the next line opens.','You can start over at any time for free. And if you ever find a hat with hooks on it: keep it.']},
  cookhand:{who:'pulent:a',t:'Cooking by hand',p:['“By hand” means you hold the pan. Ingredients fall from above; move the pan and catch them before they hit the floor.','Catch ten and the dish turns out well, fifteen and it is excellent: more portions and twice the XP. Cooking on its own still works as before.']},
- crafted:{who:'vance:h',t:'Made to order',p:['What a tenant makes for you always carries a set, and the higher the shop level, the better the quality.','From level 5 nothing comes out Used, from level 8 only Mint Condition or better. At level 10 there is even a small chance of an Urban Legend.']},
- wiki:{who:'sharon',t:'The wiki',p:['The kid from the second floor keeps a wiki about the block on her phone. It lists every set, the pets, the odd finds and everyone you have met.','Things you have not found yet only show up as shadows. Go and look.']}});
+ crafted:{who:'vance:h',t:'Made to order',p:['What a tenant makes for you always carries a set, and the higher the shop level, the better the quality.','From level 5 nothing comes out Used, from level 7 only Mint Condition or better. At level 10 there is even a small chance of an Urban Legend.']},
+ wiki:{who:'sharon',t:'The wiki',p:['The kid from the second floor keeps a wiki about the block on her phone. It lists every set, the pets, the odd finds, the garden and everyone you have met.','Things you have not found yet only show up as shadows. Go and look.']}});
 const NEWS84=[
  ['sword','Foe types','Swift, Brute and Armoured foes, and every area leans one way. Accuracy beats Swift, Evasion beats Brute. Two new elite kinds: Stubborn (Brute areas) and Leeching (Swift areas).'],
  ['star','Talents in percent','Many talents now give percent instead of flat values, keystones were reworked, and attack speed has a floor of 1.2 seconds.'],
@@ -1940,7 +2009,7 @@ function hdr(){const a=st.act;let doing='Hanging around the flat';
  <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
  <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
  <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
- <div class="doing">${doing}${a&&!bossFight()?' <button data-a="stop">Stop</button>':''}</div>`}
+ <div class="doing">${doing}${a&&!bossFight()?' <button data-a="stop">Stop</button>':''}</div><button class="gearbtn" data-a="opts" aria-label="Settings" title="Settings">⚙</button>`}
 
 function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F])=>F.p===p&&foodOpen(id)).map(([id,F])=>`<button class="${(p==='m'?st.pkM:st.pkX)===id?'on':''}" data-a="pocket" data-v="${id}" style="min-height:36px">${spr(F.ic,18,F.c?{y:F.c}:null)} ${F.n}${id==='toast'?'':` · ${id==='burger'?st.pantry:(st.stock[id]||0)} at home`}</button>`).join('');
  const M=FOOD[st.pkM],X=FOOD[st.pkX],E=FOOD.energy;
@@ -1995,7 +2064,7 @@ function mapLife(Z){const car=(y,dur,delay,img,rev)=>`<image href="${MAPIMG[img]
  let o='';if(Z==='block')o=car(400,9,0,'car1')+car(400,13,5,'car3',1)+win(12,108,7)+win(52,204,11)+win(572,60,9)+win(612,300,13)+win(132,252,8)+win(372,252,10);
  else if(Z==='square')o=`<image href="${sprUrl('bus')}" width="72" height="72" y="-14" x="-90" style="image-rendering:pixelated"><animate attributeName="x" values="-90;720" dur="30s" keyTimes="0;1" begin="3s" repeatCount="indefinite"/></image>`+car(8,11,9,'car2',1)+pig(308,250,70,58,40)+pig(308,250,82,66,55)+pig(200,330,24,10,14);
  else o=car(150,8,0,'car2')+car(176,10,4,'car1',1)+car(150,14,8,'car3')+`<rect x="380" y="28" width="90" height="26" fill="#fff6c8" opacity="0"><animate attributeName="opacity" values="0;.35;0;0" keyTimes="0;.05;.1;1" dur="5s" repeatCount="indefinite"/></rect>`+win(100,248,9)+win(340,298,12)+win(500,348,7);
- return matchMedia('(prefers-reduced-motion: reduce)').matches?'':o}
+ return calm()?'':o}
 /* ---------- pets: from mastery 6 (PET_MAST) in an area its pet can turn up (PET_CH per kill). In the garden you pick Bunny or Chris P., in the bunker one of the three cats;
    the choice is final for this journey. One pet goes with you, levels up with the foes you beat together (10 levels) and its bonus grows 15% per level ---------- */
 const PET_CH=1/400,PET_MAST=6,PET_MAX=10,petNeed=lv=>Math.round(80*lv**1.5),petMul=lv=>1+.15*(lv-1);
@@ -2097,7 +2166,7 @@ function petHint(A,M){const L=PET_AREA[A.id];if(!L)return '';const got=st.pets.g
 
 /* ---------- fight stage: a pixel background per area (drawn once on a 200×72 canvas), the two fighters and short animations.
    Combat pushes events into FXQ (never in fast simulation); live() plays them on the stage ---------- */
-const FXQ=[],sfx=(t,o={})=>{if(!sim&&FXQ.length<30)FXQ.push({t,...o})};
+const FXQ=[],sfx=(t,o={})=>{if(sim)return;if(FXQ.length<30)FXQ.push({t,...o});const k=SFX_SND[t];if(k)snd(k(o))};
 const BG_W=200,BG_H=72,bgC={};
 const BG={
  hall(r,x,rnd){r(0,0,200,48,'#2b2622');for(let y=0;y<48;y+=6){r(0,y,200,1,'#221e1b');for(let i=(y/6%2)*6;i<200;i+=12)r(i,y,1,6,'#221e1b')}
@@ -2329,7 +2398,7 @@ function tabHero(){const S=stats();
  ${jobsCard()}
  <div class="ctrl"><div class="card stackv"><h3>Stats</h3>${[['Level',st.lvl],['XP',`${fx(st.xp)} / ${fx(need(st.lvl))}`],['Max HP',S.maxHp],['Max damage',Math.round(S.dmax*S.dmul)],['Damage precision',S.precFix!=null?'at most '+pct(S.precFix):`${pct(precVs(S.acc,S.acc))} vs equal Evasion`],['Accuracy',S.acc],['Evasion',S.eva],['Armour',S.def],['Attack time',S.int.toFixed(2)+'s'],['Critical chance',(Math.round(S.crit*1000)/10)+'%'],['Critical damage','×'+S.critMul.toFixed(2)],['Regeneration',S.regen.toFixed(1)+' HP/s'],['Extra coins per kill',S.coin],['Item drop bonus',pct(S.loot-1)],
  ...[['Armour penetration',pct(S.apen)],['Enemy Armour ignored',S.pierce],['Critical bonus damage',S.critdmg],['Damage from Armour',S.armAdd?`+${S.armAdd}`:0],['Dodge charge',S.charge?`+${pct(S.charge)} per dodge, up to ×${CHARGE_MAX}`:0],['Crit from spare Accuracy',`+${pct(OVER_CRIT.per)} per point above twice the foe’s Evasion (max ${pct(OVER_CRIT.max)})`],['Damage from Max HP',S.hpAdd?`+${S.hpAdd} (${pct(S.hpdmg)} of Max HP)`:0],['Heal on dodge',S.dodgeheal],['Lifesteal',S.ls?pct(S.ls):0],['Counter chance',S.counter?pct(S.counter):0],['Block chance',S.blk?pct(S.blk):0],['Thorns damage',S.thornsTot],['Heal per kill',S.killheal],['Meal pocket space',S.brd],['Extra pocket space',S.stk],['Momentum',S.mom?pct(S.mom):0],['Opening shot',S.open],['Finisher',S.fin?'+'+pct(S.fin):0],['Adrenaline',S.adr?`+${S.adr} per 10% missing HP`:0],['Combo',S.combo?`+${S.combo} per hit in a row`:0],['Stun chance',S.stun?pct(S.stun):0],['Tetanus',S.bleedC?`${pct(S.bleedC)} chance, ${S.bleed} per second`:0],['Poison chance',S.psn?pct(S.psn):0],['Steal chance',S.steal?pct(S.steal):0],['Riposte',S.rip?pct(S.rip):0],['Double tap',S.twice?pct(S.twice):0],['Shield per fight',S.shield],['Extra XP',S.xp?pct(S.xp):0],['Offline limit',(OFF_BASE+S.offh)+' h'],['Faster spawns',S.resp?S.resp.toFixed(1)+'s':0],['Rare foes',S.rare?'+'+pct(S.rare):0],['Gear values',S.gearx?'+'+pct(S.gearx):0],['Meat chance',S.meatC?'+'+pct(S.meatC):0],['Coin interest',S.intr?pct(S.intr)+' per hour':0]].filter(([,v])=>v)].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('')}
- <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance is 35% + 60% × Accuracy ÷ (Accuracy + Evasion): equal values give 65%. Evasion makes foes miss more. Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
+ <p class="mute small">Every level gives +2 Max HP, +0.5 Damage, +0.5 Accuracy and +0.5 Evasion. Every point of Armour takes 1 off each hit you receive. Hit chance: a floor, plus the rest up to 95% shared out by Accuracy<sup>1.75</sup> against Evasion<sup>1.75</sup>, so being clearly ahead pays off. Your floor is 30%; foes hit you at least 20% of the time (Brute), 25% or 30% (Swift). Accuracy above twice the foe’s Evasion turns into critical chance (+0.5% per point, up to 25%). Your Accuracy against the foe’s Evasion also sets your damage precision, your lowest hit as a share of your highest: 30% + 70% × Accuracy ÷ (Accuracy + Evasion). Each point of Accuracy also adds 0.2% critical chance and ×0.01 critical damage.</p></div>
  <div class="card stackv"><div class="row"><div style="background:radial-gradient(ellipse at 50% 90%,#2c3b22 0,#16211c 70%);border-radius:8px;padding:6px">${heroSpr(112)}</div><div style="flex:1"><h3>Equipment</h3><p class="mute small">What you wear shows on your hero. Two loadouts share one bag: switch before going offline or into another area.</p><div class="row" style="gap:6px">${[0,1].map(i=>`<button class="${(st.eqi||0)===i?'on':''}" data-a="loadout" data-v="${i}" ${(st.eqi||0)===i?'disabled':''}>Gear ${i+1}</button>`).join('')}</div></div></div>${SLOTS.map(([k,n,ic])=>{const it=st.eq[k];return `<div class="slot">${it?itemIcon(it):spr('ic:'+ICON_DEF[k.replace(/[12]$/,'')],32,{__all:'#2b3f36'})}<div style="flex:1"><div class="mute small">${n}</div>${it?iname(it)+`<div class="nums">${effL(it.st).join(' · ')}</div>`:'<span class="mute">Empty</span>'}</div>${it?`<button data-a="uneq" data-v="${k}" ${st.bag.length>=bagCap()?'disabled':''}>Remove</button>`:''}</div>`}).join('')}</div></div>
  <div class="card stackv"><h3>Sets</h3><p class="mute small">${SETS.some(X=>setWorn(X))?'Any item can drop with a set. Wear several items of the same set, in any condition and any slot, to add up its bonuses.':'Some items drop with a set. Wear one to find out what it does.'}</p><div class="grid">${SETS.filter(X=>setWorn(X)>0).map(X=>{const n=setWorn(X),ids=new Set(Object.values(st.eq).filter(Boolean).map(i=>i.id));
   return `<div class="slot" style="flex-direction:column;align-items:stretch;border-left:4px solid ${X.c}"><div class="row"><b style="color:${X.c};flex:1">${esc(X.n)}</b><span class="nums">${esc(X.dir)} · ${n} / 8</span></div>
@@ -2345,15 +2414,16 @@ function tabHero(){const S=stats();
 
 /* bars keep their width across a re-render: rebuilt bars start where the old ones were, without a width transition from zero */
 const KEEP_BARS=['hhp','hxp','php','ehp','pat','eat'];
-function render(){const keep={};for(const id of KEEP_BARS){const e=document.getElementById(id);if(e&&e.style.width)keep[id]=e.style.width}
+function render(){const keep={};for(const id of KEEP_BARS){const e=document.getElementById(id);if(e&&e.style.transform)keep[id]=e.style.transform}
  render0();
- for(const id of KEEP_BARS){const e=document.getElementById(id);if(!e||e.dataset.kb)continue;e.dataset.kb=1;const w=e.style.width||keep[id];if(!w)continue;e.style.transition='none';e.style.width=w;e.getBoundingClientRect();e.style.transition=''}}
+ for(const id of KEEP_BARS){const e=document.getElementById(id);if(!e||e.dataset.kb)continue;e.dataset.kb=1;const w=e.style.transform||keep[id];if(!w)continue;e.style.transition='none';e.style.transform=w;e.getBoundingClientRect();e.style.transition=''}}
 function render0(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=NAV.map(([k,n,i])=>`<button class="${st.tab===k?'on':''}" data-a="tab" data-v="${k}">${spr(i,24)}<span>${n}</span>${(k==='talents'&&S.pts>0)||(k==='log'&&logPending().length>0)||(k==='hero'&&st.tab!=='hero'&&st.jobs.some(j=>j.p>=j.n))||(k==='diary'&&st.tab!=='diary'&&diaryOpen().length>st.diarySeen)?'<i class="dot"></i>':''}</button>`).join('');
  /* the talent web is big: only rebuild it when something on it changed */
  /* tabs you read or type in are only rebuilt when their content changes (a rebuild would close diary entries or wipe text you typed) */
  const key=st.tab==='talents'?Object.keys(st.tree).join()+'|'+S.pts+'|'+ui.sel
   :st.tab==='talents'&&false?'':st.tab==='diary'?'d|'+diaryOpen().length+'|'+st.story.length
   :st.tab==='wiki'?wikiKey()
+  :st.tab==='log'?['l',logbook().have,JSON.stringify(st.logPick),fl(Date.now()/10000)].join('|')
   :st.tab==='hero'?['h',ui.duelV||0,ui.duel?ui.duel.win+ui.duel.n:'',ui.dcode.length,st.lvl,S.maxHp,S.dmax,S.acc,S.eva,S.def,st.bag.map(i=>i.uid).join(),Object.values(st.eq).map(i=>i&&i.uid).join(),ui.exp.length,ui.reset,ui.sellAll,canStore,JSON.stringify(st.mats),mornaUp('mat'),JSON.stringify(st.ten),JSON.stringify(st.pets),JSON.stringify(st.jobs),st.jobsToday].join('|'):null;
  const oldStage=$('#stage'),oldLife=$('.maplife');if(!(key&&key===ui.mainKey&&$('#main').firstElementChild)){$('#main').innerHTML={home:tabHome,adventure:tabAdventure,talents:tabTalents,hero:tabHero,log:tabLog,wiki:tabWiki,diary:tabDiary}[st.tab]();logShown=-1;ui.mainKey=key;const ns=$('#stage');if(oldStage&&ns&&oldStage.dataset.k===ns.dataset.k)ns.replaceWith(oldStage);const nl=$('.maplife');if(oldLife&&nl&&oldLife.dataset.k===nl.dataset.k)nl.replaceWith(oldLife)}
  const warn=!canStore?'This browser is not saving your progress.':EPHEMERAL&&!ui.hideEph?'Safari forgets your progress when it closes while the game runs inside this page. Open the game in its own tab to keep it.':'';
@@ -2363,9 +2433,9 @@ function render0(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML
   $('#main').prepend(d)}
  if(st.intro&&!CUT&&!(st.csq&&st.csq.includes('intro')))$('#modal').innerHTML=`<div class="modal"><div class="card stackv"><div class="scene">${spr('house',72)}${spr('dale',48)}${spr('sharon',48)}${heroSpr(36)}</div><div class="prose">${INTRO}</div><button class="go" data-a="begin">Pick up the broom handle</button></div></div>`;
  live()}
-const setW=(s,f)=>{const e=$(s);if(e)e.style.width=clamp(f,0,1)*100+'%'},setT=(s,t)=>{const e=$(s);if(e)e.textContent=t};
+const setW=(s,f)=>{const e=$(s);if(e){const t=`scaleX(${Math.round(clamp(f,0,1)*1000)/1000})`;if(e.style.transform!==t)e.style.transform=t}} /* 0.85: live bars scale instead of changing width: no page layout ten times a second (phones) */,setT=(s,t)=>{const e=$(s);if(e)e.textContent=t};
 /* the hero walks from the old place to the new one on the map */
-function walkFx(){const w=ui.walk,L=$('.maplife');if(!w||!L||sim)return;ui.walk=null;if(Date.now()-w.t>1500||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const h=heroImg(),ns='http://www.w3.org/2000/svg',im=document.createElementNS(ns,'image');
+function walkFx(){const w=ui.walk,L=$('.maplife');if(!w||!L||sim)return;ui.walk=null;if(Date.now()-w.t>1500||calm())return;const h=heroImg(),ns='http://www.w3.org/2000/svg',im=document.createElementNS(ns,'image');
  im.setAttribute('href',sprUrl(h.name,h.ov));im.setAttribute('width','40');im.setAttribute('height','40');im.setAttribute('x','-20');im.setAttribute('y','-38');im.style.imageRendering='pixelated';im.style.transform=`translate(${w.x0}px,${w.y0}px)`;im.style.transition='transform 1.1s ease-in-out';L.append(im);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{im.style.transform=`translate(${w.x1}px,${w.y1}px)`}));setTimeout(()=>im.remove(),1700)}
 function live(){if(gOpen()&&!st.hints.gardening)hint('gardening');cutShow();stageSync();walkFx();tenHint();showHint();showPetChoice();showNews();setT('#bosscd',mmss(st.bossCD||0));if(st.c&&st.act&&st.act.boss)setT('#btime',mmss(Math.max(0,BOSS_MAX-(st.c.ft||0))));const S=stats(),hp=Math.max(0,st.hp);setT('#coins',money(st.coins));setW('#hhp',hp/S.maxHp);setT('#hhpt',`${Math.ceil(hp)} / ${S.maxHp}`);setW('#hxp',st.xp/need(st.lvl));setT('#hxpt',`${fx(st.xp)} / ${fx(need(st.lvl))} XP`);
@@ -2379,6 +2449,11 @@ function act(a,v){const S=stats();
  switch(a){
  case'begin':st.intro=false;st.newsSeen=NEWS_V;st.tab='adventure';$('#modal').innerHTML='';hint('fight');break;
  case'hintok':$('#modal').innerHTML='';break;
+ case'opts':$('#modal').innerHTML=optCard();return;
+ case'optclose':$('#modal').innerHTML='';return;
+ case'optset':{const[k,x]=String(v).split(':');if(!(k in OPT))return;OPT[k]=x==='true'?true:x==='false'?false:+x;optSave();optApply();$('#modal').innerHTML=optCard();if(k==='snd'||k==='vol')snd('click');dirty=true;return}
+ case'opthints':{for(const k in HINTS)delete st.hints[k];st.hints.fight=1;$('#modal').innerHTML='';note('All tips will show again when their moment comes.','good',true);break}
+ case'optnews':{st.newsSeen='';$('#modal').innerHTML='';break}
  case'newsok':st.newsSeen=NEWS_V;$('#modal').innerHTML='';break;
  case'petpick':{const a=st.pets.pend[0];if(a&&PET_AREA[a].includes(v)){givePet(v);$('#modal').innerHTML=''}break}
  case'petact':if(st.pets.own[v]){st.pets.act=v;SC=null;note(`${PETS[v].n} comes along.`)}break;
@@ -2404,7 +2479,7 @@ function act(a,v){const S=stats();
  case'area':{const a0=AR[st.area],a1=AR[v];if(a0&&a1&&a0!==a1&&a0.x!=null&&a1.x!=null&&(a0.zone||'block')===(a1.zone||'block'))ui.walk={x0:a0.x,y0:a0.y,x1:a1.x,y1:a1.y,t:Date.now()}}st.area=v;if(/^unit[012]$/.test(v))st.zone='block';else if(v==='walentino'){st.zone='street';hint('cooking');hint('cookhand');if(!st.flags.walentino)story('walentino')}else if(v==='morna'){st.zone='square';hint('morna');if(!st.flags.morna)story('morna')}else if(AR[v]&&AR[v].fishing)hint('fishing');else if(AR[v])st.zone=zoneOf(v);break;
  case'zone':if(v==='block'||((v==='square'||v==='street')&&st.flags.bigred)){if(v==='square')cutQueue('gate');st.zone=v;if(v==='street')hint('street')}break;
  case'enter':if(isOpen(v)&&!AR[v].fishing&&!(st.act&&st.act.k==='fight'&&st.act.a===v)){st.area=v;st.zone=zoneOf(v);startFight(v);if(areaKind(AR[v]))hint('types');if(xpPen(v)<1)hint('xppen')}break;
- case'boss':if(AR[v]&&AR[v].boss&&bossReady(AR[v])&&!(st.bossCD>0)){st.area=v;startFight(v,1);bossIntro(AR[v].boss)}break;
+ case'boss':if(AR[v]&&AR[v].boss&&bossReady(AR[v])&&!(st.bossCD>0)){st.area=v;startFight(v,1);bossIntro(AR[v].boss);snd('boss')}break;
  case'stop':st.act=null;st.c=null;break;
  case'rest':{const back=st.act&&st.act.k==='fight'?st.act.a:null;st.act={k:'rest',back};st.c=null;break}
  case'eat':eat(S,v==='steak'?'steak':'bread');break;
@@ -2471,7 +2546,7 @@ function act(a,v){const S=stats();
  dirty=true}
 function importCode(t){t=String(t).trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||o.lvl==null)throw 0;load(o);SC=null;save();note('Save loaded.','good',true)}catch(e){note('That save could not be read.','bad',true)}dirty=true}
 const enc=()=>{st.t=Date.now();return btoa(unescape(encodeURIComponent(JSON.stringify(st))))};
-document.addEventListener('click',e=>{if(ui.dragged&&e.target.closest('#tw svg')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v)});
+document.addEventListener('click',e=>{if(ui.dragged&&e.target.closest('#tw svg')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.tagName==='BUTTON'||b.closest('nav'))snd('click');act(b.dataset.a,b.dataset.v)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('logsec'))ui.lOpen[d.dataset.id]=d.open},true);
 document.addEventListener('change',e=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
  if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked});
@@ -2486,8 +2561,9 @@ if(location.hash.startsWith('#save=')){const code=decodeURIComponent(location.ha
 if(st.treeMsg){delete st.treeMsg;note('The talent web has changed. Your talent points were refunded.','story',true)}
 ensureJobs();checkLog();
 let last=Date.now();
-render();if(!/sim\.html$/.test(location.pathname))showTitle();
+optApply();render();if(!/sim\.html$/.test(location.pathname))showTitle();
 setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(ui.D&&!ui.D.done&&dt<=10)duelStep(ui.D,dt*ui.D.speed);if(ui.D)dliveUpdate();if(dt>10){runAway(dt);if(!document.hidden)showAway()}else tick(dt);
+ if(document.hidden)return;if(OPT.lite&&(ui.liteN=(ui.liteN||0)+1)%3)return; /* 0.85: no drawing in a hidden tab; battery saver draws every 0.3 s */
  if(dirty&&!drag&&!(document.activeElement&&document.activeElement.type==='range')){dirty=false;render();live()}else live()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
 setInterval(save,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else showAway()});
