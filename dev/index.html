@@ -838,6 +838,10 @@ const tenReady=id=>{const Q=tenQ(id),t=st.ten.t[id];return!!Q&&tenProg(id)>=Q.n&
 /* quality of crafted things grows with the tenant's level, never above Mint Condition (tiers 6-8 only come from the harder shifts) */
 const tenTier=lv=>Math.max(lv>=8?3:lv>=5?2:1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:MAX_TIER}));
 const tenFloor=lv=>RAR[lv>=8?3:lv>=5?2:1].n;
+/* 0.83: crafting rolls a random condition (never Junk); the shop level sets the ceiling: Mint Condition up to level 7, Limited Edition from 8,
+   Collector's Item from 9, Urban Legend at 10. Higher levels also roll better (more loot weight). Every crafted item carries a set */
+const craftMax=lv=>lv>=10?7:lv>=9?6:lv>=8?5:MAX_TIER;
+const craftTier=lv=>Math.max(1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:craftMax(lv)}));
 function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);note(`${how}: ${RAR[it.r].n} ${it.n}, but your bag is full. Sold for ${money(it.val)}.`,'bad',true);return}st.bag.push(it);note(`${how}: ${RAR[it.r].n} ${it.n}${it.set&&SET_BY[it.set]?` (${SET_BY[it.set].n} set)`:''}`,'good',true)}
 const payMats=m=>{for(const[k,n]of Object.entries(m))st.mats[k]-=n},hasMats=m=>Object.entries(m).every(([k,n])=>(st.mats[k]||0)>=n);
 const matCost=m=>Object.entries(m).map(([k,n])=>`<span class="${(st.mats[k]||0)>=n?'':'down'}">${n} ${esc(MATS[k].n)} (${st.mats[k]||0})</span>`).join(' + ');
@@ -885,7 +889,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  const head=`<div class="card stackv"><div class="row">${portrait(T.pid+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${T.c}">${esc(T.full)}</h3><span class="mute small">${esc(T.kind)} · ${esc(T.who)} · unit ${i+1}</span><p class="mute">${esc(T.d)}</p></div></div>
   <div class="row"><b style="flex:1">Level ${lv} / ${TEN_MAX}</b><span class="nums">${esc(T.does)}</span></div><div class="bar ex"><i style="width:${lv/TEN_MAX*100}%"></i></div></div>`;
  let goods='';
- if(T.rec)goods=`<div class="card stackv"><h3>Made to order</h3><p class="mute small">Quality at level ${lv}: ${tenFloor(lv)} or better, up to ${RAR[MAX_TIER].n}. Better from levels 5 and 8. Anything made here can come with a set.</p>
+ if(T.rec)goods=`<div class="card stackv"><h3>Made to order</h3><p class="mute small">Every piece comes out in a random condition from ${RAR[1].n} up to <b style="color:${RAR[craftMax(lv)].c}">${RAR[craftMax(lv)].n}</b> (${RAR[5].n} from level 8, ${RAR[6].n} from level 9, ${RAR[7].n} at level 10). Higher levels roll better. Every piece comes with a set.</p>
   ${T.rec.map(([iid,rl,m,c])=>{const I=ITEMS[iid],open=lv>=rl,can=open&&hasMats(m)&&st.coins>=c;
    return `<div class="slot">${itemIcon({id:iid},32)}<div style="flex:1"><b>${esc(I.n)}</b> <span class="mute small">${SLOTS.find(s=>s[0]===slotsFor(I.sl)[0])[1]}${open?'':` · from level ${rl}`}</span><div class="nums">${effL(I.st).join(', ')} (in ${RAR[0].n} condition)</div>${open?`<div class="nums">${matCost(m)}</div>`:''}</div>
    ${open?`<button class="go" data-a="tcraft" data-v="${id}:${iid}" ${can?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button>`:''}</div>`}).join('')}</div>`;
@@ -2075,7 +2079,7 @@ function act(a,v){const S=stats();
  case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${TEN[v].who} ${n} materials.`);break}
  case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=TEN[v];st.coins=r2(st.coins-TEN_COST[t.lv+1]);t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
  case'tcraft':{const[id,iid]=v.split(':'),t=st.ten.t[id],rc=t&&TEN[id].rec&&TEN[id].rec.find(r=>r[0]===iid);if(!rc||t.lv<rc[1]||!hasMats(rc[2])||st.coins<rc[3])break;if(st.bag.length>=bagCap()){note('Your bag is full.','bad',true);break}
-  payMats(rc[2]);st.coins=r2(st.coins-rc[3]);const it=mkItem(iid,{r:tenTier(t.lv)});it.set=rollSet(iid,SET_TAG_CH);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
+  payMats(rc[2]);st.coins=r2(st.coins-rc[3]);const it=mkItem(iid,{r:craftTier(t.lv)});it.set=rollSet(iid,1);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
  case'teng':ui.eng=v;break;
  case'temb':ui.emb=v;break;
  case'tengit':{const t=st.ten.t.laser,E=ENG.find(e=>e.k===(ui.eng||'init'));if(!t||!E||E.lv>t.lv||!hasMats(E.m)||st.coins<E.c||(E.set&&!SET_BY[ui.emb]))break;const it=[...Object.values(st.eq),...st.bag].find(x=>x&&x.uid===+v);if(!it)break;
