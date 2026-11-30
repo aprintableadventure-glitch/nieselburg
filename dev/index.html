@@ -378,7 +378,7 @@ const MTYPE={swift:{sp:.6,dmg:.6,n:'Swift',d:'quick, light hits, hard to hit',be
 /* 0.83: how foes hit you depends on their speed type. base = hit chance at even odds is reached from this floor, acc = their Accuracy multiplier.
    Evasion shines against Brutes (slow, telegraphed swings), Swifts still land plenty: Armour is the answer there */
 const XP_MUL=1.25; /* 0.83: all foe XP +25% (same level balance, you just get there faster) */
-const FOE_HIT={swift:{base:.45,acc:1.3},brute:{base:.2,acc:.7},'':{base:.3,acc:1}},FOE_AE=.8,THEME_X=.15,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8 (bosses keep their own values); THEME_X: see below */
+const FOE_HIT={swift:{base:.3,acc:1.3},brute:{base:.2,acc:.7},'':{base:.25,acc:1}},FOE_AE=.8,THEME_X=.15,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8 (bosses keep their own values); THEME_X: see below */
 const OVER_CRIT={per:.005,max:.25},CHARGE_MAX=3; /* Accuracy above twice the foe's Evasion turns into crit chance */
 const tTags=m=>(m.tps||[]).map(t=>`<span class="tag" style="color:${MTYPE[t].c}" title="${MTYPE[t].beat} works well">${MTYPE[t].n}</span>`).join('');
 const tDesc=m=>(m.tps||[]).map(t=>' · '+MTYPE[t].d+` (${MTYPE[t].beat.toLowerCase()} helps)`).join('');
