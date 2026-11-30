@@ -1749,7 +1749,7 @@ function areaInfo(S){if(/^unit[012]$/.test(st.area))return tenInfo(+st.area[4]);
  const TB=[['foes','Foes'],['shift','Shifts'],...(A.boss?[['boss','Boss']]:[]),['mastery','Mastery']],cur=TB.some(t=>t[0]===ui.atab)?ui.atab:'foes';
  return `<div class="card stackv"><div class="row"><div style="flex:1"><h3>${esc(A.n)}</h3><p class="mute">${esc(A.d)}</p></div><button class="${here?'on':'go'}" data-a="enter" data-v="${A.id}" ${here?'disabled':''}>${here?'Fighting here':'Enter area'}</button></div>
  <div><div class="nums">${done(A.id)?`Cleared. Total defeated here: ${k}`:`Defeat ${A.goal} foes to open the next area: ${k} / ${A.goal}`}</div><div class="bar sw"><i style="width:${Math.min(1,k/A.goal)*100}%"></i></div></div>
- ${subTabs('atab',TB,cur)}${cur==='foes'?`<div class="stackv" style="gap:8px">${areaTheme(A)}${rows}</div>`:cur==='shift'?shiftBox(A):cur==='boss'?bossBox(S,A):masteryBox(A)}</div>`}
+ ${subTabs('atab',TB,cur)}${cur==='foes'?`<div class="stackv" style="gap:8px">${areaTheme(A)}${PET_AREA[A.id]&&!st.pets.got[A.id]?`<div class="nums" style="color:#c58cf2">Something small lives here. From area mastery ${PET_MAST} it may follow you home (see Mastery).</div>`:''}${rows}</div>`:cur==='shift'?shiftBox(A):cur==='boss'?bossBox(S,A):masteryBox(A)}</div>`}
 /* 0.83: every area leans one way (Swift or Brute) or stays neutral; tells the player which build feels at home */
 function areaKind(A){const ks=(A.sp||[]).map(e=>MON[e[0]].kind).filter(Boolean);return ks[0]||''}
 function areaTheme(A){if(A.fishing||!A.sp)return '';const k=areaKind(A),T=MTYPE[k];
@@ -1765,7 +1765,11 @@ function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['bo
 function masteryBox(A){const k=st.ak[A.id]||0,M=mast(A.id),N2=M.next,prev=M.lvl?MASTERY[M.lvl-1].k:0;
  return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Area mastery ${M.lvl} / ${MASTERY.length}</h3><span class="nums">Foes appear every ${M.spawn.toFixed(1)}s · elite chance ${pct(M.elite)}${M.elite2?' (up to 2 traits)':''}</span></div>
  ${N2?`<div><div class="nums">Next at ${N2.k} defeated: ${k} / ${N2.k}</div><div class="bar ex"><i style="width:${clamp((k-prev)/(N2.k-prev),0,1)*100}%"></i></div></div>`:'<p class="nums">Fully mastered.</p>'}
- ${MASTERY.map((T,i)=>`<div class="stat"><span class="${i<M.lvl?'':'mute'}">${i<M.lvl?'✓':'·'} ${T.k} defeated</span><span class="${i<M.lvl?'':'mute'}" style="text-align:right">${T.t}</span></div>`).join('')}</div>`}
+ ${MASTERY.map((T,i)=>`<div class="stat"><span class="${i<M.lvl?'':'mute'}">${i<M.lvl?'✓':'·'} ${T.k} defeated</span><span class="${i<M.lvl?'':'mute'}" style="text-align:right">${T.t}${PET_AREA[A.id]&&i===PET_MAST-1?' · <b style="color:#c58cf2">a pet may turn up</b>':''}</span></div>`).join('')}${petHint(A,M)}</div>`}
+/* 0.83: areas with a pet say so, and from which mastery on it can turn up */
+function petHint(A,M){const L=PET_AREA[A.id];if(!L)return '';const got=st.pets.got[A.id],on=M.lvl>=PET_MAST;
+ return `<div class="slot" style="border:2px dashed #6a4a8a;gap:10px;flex-wrap:wrap">${L.map(id=>spr('pet_'+id,36,st.pets.own[id]?null:SIL)).join('')}<div style="flex:1;min-width:180px"><b style="color:#c58cf2">${got?'Pet found here':L.length>1?'Pets live here':'A pet lives here'}</b>
+ <div class="small">${got?`You took ${L.filter(id=>st.pets.own[id]).map(id=>esc(PETS[id].n)).join(', ')} home from here.`:on?`From now on, every win here has a 1 in ${Math.round(1/PET_CH)} chance that ${L.length>1?`one of ${L.length} pets turns up (you choose who comes along)`:'it turns up'}.`:`Reach area mastery ${PET_MAST} (${MASTERY[PET_MAST-1].k} foes defeated here) and every win has a 1 in ${Math.round(1/PET_CH)} chance that ${L.length>1?`one of ${L.length} pets turns up`:'it turns up'}.`}</div></div></div>`}
 
 
 /* ---------- fight stage: a pixel background per area (drawn once on a 200×72 canvas), the two fighters and short animations.
