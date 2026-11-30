@@ -419,6 +419,11 @@ const AREAS=[
  {id:'fountain',zone:'square',fishing:1,uq:[],n:'Fountain',from:'gate',x:308,y:250,goal:0,d:'A fountain with a stone fish that spits on the hour. People throw coins in for luck. Things live in it that should not.',sp:[['wetrat',85],['carp',14],['mergran',1]]},
  {id:'toilet',zone:'square',uq:[],n:'Public Toilet',from:'carpark',x:548,y:272,goal:80,beat:'toilet',boss:'pidge',bossBeat:'pidge',d:'A council toilet from a more optimistic decade. It costs 20p, the hand dryer has opinions, and on the roof something with wings is holding court.',sp:[['rollman',42],['pigeon',42],['dryer',15],['door',1]]}];
 const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+/* 0.83: V2 slows down through tougher foes, not less XP: each step along the V2 route multiplies HP and damage (V2_RAMP);
+   bosses get their own factors (BOSS_X) */
+const V2_ROUTE=['busstop','bottlebank','carpark','toilet','mkd','home0','home1','home2','roof'],V2_RAMP={hp:.25,dmg:.15},BOSS_X={pidge:{hp:11,dmg:3},eileen:{hp:6,dmg:3},gaz:{hp:6,dmg:3}};
+V2_ROUTE.forEach((id,i)=>{const A=AR[id],f=i+1;for(const[mid]of A.sp){const m=MON[mid];if(m.v2r)continue;m.v2r=f;m.hp=Math.round(m.hp*(1+V2_RAMP.hp*f));m.dm=m.dm.map(d=>Math.round(d*(1+V2_RAMP.dmg*f)))}});
+for(const k in BOSS_X){const m=MON[k],X=BOSS_X[k];m.hp=Math.round(m.hp*X.hp);m.dm=m.dm.map(d=>Math.round(d*X.dmg))}
 /* 0.83: on Brute or Swift ground the neutral common foe leans 15% the area's way.
    Brute ground: +15% damage, -15% Accuracy and Evasion. Swift ground: -15% damage, +15% Accuracy and Evasion, attacks 15% faster */
 for(const a of AREAS){const k=a.fishing||!a.sp?'':(a.sp.map(e=>MON[e[0]].kind).find(Boolean)||'');if(!k)continue;
@@ -458,7 +463,9 @@ const ETRAIT={
  beefy:{n:'Beefy',d:'80% more HP',f:m=>{m.hp=Math.round(m.hp*1.8)}},
  sharp:{n:'Sharp',d:'hits 40% harder',f:m=>{m.dm=m.dm.map(d=>Math.round(d*1.4))}},
  slip:{n:'Slippery',d:'50% more Evasion',f:m=>{m.eva=Math.round(m.eva*1.5)}},
- shin:{n:'Shin-Kicking',d:'ignores 40% of your Armour',f:m=>{m.apen=.4}}};
+ shin:{n:'Shin-Kicking',d:'ignores 40% of your Armour',f:m=>{m.apen=.4}},
+ stub:{n:'Stubborn',only:'brute',d:'no single hit takes more than 20% of its Max HP (bleeding and thorns still work)',f:m=>{m.hitcap=.2}},
+ leech:{n:'Leeching',only:'swift',d:'heals for 50% of the damage it deals',f:m=>{m.ls=.5}}}; /* only: trait appears only on Brute or Swift ground */
 function mkFoe(id,d,ts){const B=MON[id],m={...B,dm:[...B.dm]};
  if(d){const D=SHIFTS[d],F=SHIFT_FLAT;m.hp=Math.round((m.hp+F)*D.hp);m.dm=m.dm.map(x=>Math.round((x+F)*D.dmg));m.acc=Math.round((m.acc+F)*D.acc);m.eva=Math.round((m.eva+F)*D.eva);m.arm+=F+D.arm;m.xp*=D.xp;m.shift=d}
  if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
@@ -1449,7 +1456,7 @@ const FLEE=90,BOSS_MAX=2*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE
 const mmss=t=>`${fl(t/60)}:${String(fl(t%60)).padStart(2,'0')}`;
 const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
 function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.act.boss?[A.boss,0]:st.act.one?[st.act.one,(A.sp.find(e=>e[0]===st.act.one)||[0,50])[1]]:pick(A.sp,M.rare*(1+S.rare));let em=null;
- if(!st.act.boss&&R()<M.elite){hint('elite');const ks=Object.keys(ETRAIT),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkFoe(id,shiftOf(A.id),ts)}
+ if(!st.act.boss&&R()<M.elite){hint('elite');const ak=areaKind(A),ks=Object.keys(ETRAIT).filter(t=>!ETRAIT[t].only||ETRAIT[t].only===ak),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkFoe(id,shiftOf(A.id),ts)}
  if(!em&&!st.act.boss&&shiftOf(A.id))em=mkFoe(id,shiftOf(A.id));
  sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,bacc:0,sh:S.shield});
  if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
@@ -1513,7 +1520,7 @@ function pAtk(S,m,c,mode){const pre=mode?mode+' ':'';
   if(S.adr)base+=S.adr*fl((1-st.hp/S.maxHp)*10);
   if(S.fin&&c.ehp<m.hp*FIN_AT)base=Math.round(base*(1+S.fin));
   const hd=(S.hoard?1+Math.min(KS.hoard.max,st.coins*KS.hoard.per):1)*(S.called&&!call?KS.called.mul:1)*(S.last&&st.hp<S.maxHp*KS.last.at?KS.last.mul:1);
-  const roll=Math.round((cr?Math.round(base*S.critMul)+S.critdmg:base)*S.dmul*hd*(1+S.charge*(c.chg||0)));c.chg=0;let raw=dmgTaken(roll,effArm(S,m));if(c.bsh>0){const ab=Math.min(c.bsh,raw);c.bsh-=ab;raw-=ab;if(c.bsh<=0)note('The carer steps back, exhausted.')}const d=Math.min(raw,c.ehp);c.ehp-=d;st.combo=(st.combo||0)+1;
+  const roll=Math.round((cr?Math.round(base*S.critMul)+S.critdmg:base)*S.dmul*hd*(1+S.charge*(c.chg||0)));c.chg=0;let raw=dmgTaken(roll,effArm(S,m));if(m.hitcap)raw=Math.min(raw,Math.ceil(m.hp*m.hitcap));if(c.bsh>0){const ab=Math.min(c.bsh,raw);c.bsh-=ab;raw-=ab;if(c.bsh<=0)note('The carer steps back, exhausted.')}const d=Math.min(raw,c.ehp);c.ehp-=d;st.combo=(st.combo||0)+1;
   if(S.mom&&raw>d&&c.ehp<=0)c.mom=fl((raw-d)*S.mom);
   if(S.bleed)c.bl=BLEED_T;
   if(S.pick&&d&&m.d.length&&R()<KS.pick.ch){const nm=drop(m.d[fl(R()*m.d.length)][0],S);note(`You pickpocket ${nm}.`,'good')}
@@ -1539,7 +1546,7 @@ function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mec
  else if(m.act==='stun'){c.pt-=S.int*.5;c.el+=' · stunned';sfx('steal',{n:'stunned'})}
  else if(m.act==='pack'&&!c.packing){c.packing=1;c.el+=' · the pack piles in';eAtk(S,m,c);c.packing=0}}
 function eAtk(S,m,c){if(R()<foeHit(m,S)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m));
-  const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;if(S.unbreak)d=Math.min(d,Math.ceil(S.maxHp*S.unbreak));st.hp-=d;sfx('ea',{d,bl});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':'Hit ')+d:(bl||ab?'':'No damage'));
+  const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;if(S.unbreak)d=Math.min(d,Math.ceil(S.maxHp*S.unbreak));st.hp-=d;if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':'Hit ')+d:(bl||ab?'':'No damage'));
   if(S.thornsTot){c.ehp=Math.max(0,c.ehp-S.thornsTot);c.pl='Thorns '+S.thornsTot}foeAct(S,m,c);autoEat(S);
   if(st.hp<=0&&S.roach&&!st.roachUsed){st.hp=1;st.roachUsed=1;note('You should be out cold. You get up anyway, like a cockroach.','story',true);autoEat(S)}
   if(st.hp<=0){die(m);return}}
