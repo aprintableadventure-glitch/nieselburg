@@ -567,7 +567,7 @@ hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL
 brd:v=>`+${+v.toFixed(1)} meal pocket space (whole spaces count)`,
 mom:v=>`Momentum: ${pct(v)} of overkill damage hits the next foe`,open:v=>`Opening shot: your first hit on each foe deals +${fl(v)} damage`,fin:v=>`Finisher: +${pct(v)} damage against foes below ${pct(FIN_AT)} HP`,
 adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,combo:v=>`Combo: +${v} Damage for every hit in a row (up to ${COMBO_MAX}, a miss resets it)`,stun:v=>`${pct(v)} chance that a hit stuns: the foe’s next attack comes ${pct(STUN_DELAY)} of its attack time later`,
-bleed:v=>`Tetanus: hits make foes bleed ${fl(v)} damage per second for ${BLEED_T}s (ignores Armour); a bleeding foe does not regenerate`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
+bleedP:v=>`Tetanus: hits make foes bleed ${pct(v)} of your max damage per second for ${BLEED_T}s (ignores Armour); a bleeding foe does not regenerate`,bleed:v=>`Tetanus: hits make foes bleed ${fl(v)} damage per second for ${BLEED_T}s (ignores Armour); a bleeding foe does not regenerate`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
 shield:v=>`Start every fight with a ${fl(v)} HP shield`,xp:v=>`+${pct(v)} XP`,offh:v=>`+${fl(v)} h offline time`,resp:v=>`Foes appear ${v.toFixed(1)}s faster`,rare:v=>`Rare foes appear ${pct(v)} more often`,
 meatC:v=>`+${pct(v)} mystery meat chance`,brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${money(INT_CAP*COIN_SCALE*v/.01)} coins per hour)`,
 wreck:()=>KD(`Your damage ×${KS.wreck.mul}`,`Damage precision is capped at ${pct(KS.wreck.prec)}: your lowest hit is at most half your highest`),hs:()=>KD(`Critical hits deal ×${CB.critMul*KS.hs.mul} base damage instead of ×${CB.critMul}`,`Critical chance is halved`),
@@ -943,7 +943,7 @@ const BR=[
  {n:'Muscle',nn:{o3:[{n:'Heavy Lifting',e:{dmgP:.15}},{n:'Bruiser',e:{dmgP:.06,hpP:.05}}],o4:[{n:'Splintered Knuckles',e:{dmg:4,pierce:2,apen:.04}},{n:'Follow-Through',e:{dmg:3,mom:.25}}]},c:'#f08a4b',s:{dmg:1},lv:{dmgL:.1},no:[
   {n:'Expired Gym Membership',e:{dmg:3,acc:2}},{n:'Heavy Swing',e:{dmgP:.08,dmg:1}},{n:'Can Opener',e:{pierce:2,apen:.05}},{n:'Knuckle Sandwich',e:{pierce:1,dmg:2,apen:.03}},{n:'Shopping-Bag Grip',e:{dmg:2,hp:10}},
   {n:'Brute Force',e:{dmgP:.1,dmg:2}},{n:'Crushing Blow',e:{critdmg:4,dmg:2}},{n:'Pre-Workout',e:{dmg:4,ls:.03}},{n:'Wrecking Ball',e:{apen:.4,dmg:5,wreck:1}}],
-  ou:{0:{n:'Finishing Move',e:{fin:.3,dmg:4}},1:{n:'Adrenaline',e:{adr:1,hp:10}},2:{n:'Momentum',e:{mom:.5,dmg:3}},3:{n:'Rusty Nail',e:{bleed:2,dmg:2}},8:{n:'Haymaker',e:{dmg:4,haymaker:1}}}},
+  ou:{0:{n:'Finishing Move',e:{fin:.3,dmg:4}},1:{n:'Adrenaline',e:{adr:1,hp:10}},2:{n:'Momentum',e:{mom:.5,dmg:3}},3:{n:'Rusty Nail',e:{bleedP:.2,dmg:2}},8:{n:'Haymaker',e:{dmg:4,haymaker:1}}}},
  {n:'Aim',nn:{o3:[{n:'Laser Pointer',e:{accP:.15,crit:.03}},{n:'Dead Centre',e:{critdmg:5,acc:4}}],o4:[{n:'Spotter',e:{acc:6,open:4}},{n:'Called It',e:{crit:.04,critdmg:2}}]},c:'#f2c14e',s:{acc:2},f0:{acc:2,crit:.01},lv:{accL:.2,dmgL:-.1},no:[
   {n:'Keen Eye',e:{acc:6,crit:.05}},{n:'Steady Hands',e:{accP:.15}},{n:'Bullseye',e:{critdmg:3,crit:.03}},{n:'Pigeon’s Gaze',e:{acc:6,crit:.03}},{n:'Weak Spot',e:{pierce:1,acc:4,apen:.05}},
   {n:'Counterpunch',e:{acc:3,counter:.08}},{n:'Arcade Champion',e:{crit:.06}},{n:'Pinpoint',e:{critdmg:5}},{n:'Headshot',e:{acc:12,crit:.05,hs:1}}],
@@ -1344,6 +1344,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  if(!S.blood)S.regen+=S.maxHp*g('regenP'); /* % of Max HP per second (Bloodthirst: no regeneration) */
  S.charge=g('charge');S.armAdd=Math.round(S.def*g('armdmg'));S.dmax+=S.armAdd; /* Thick Skin: Armour becomes damage */
  S.hpdmg=g('hpdmg');if(S.hpdmg){S.hpAdd=Math.round(S.maxHp*S.hpdmg);S.dmax+=S.hpAdd} /* Heavyweight: a share of Max HP added to your highest hit (your lowest hit follows from precision) */
+ S.bleed+=S.dmax*S.dmul*g('bleedP'); /* Rusty Nail: bleed for a share of your max damage per second */
  S.food*=1+g('feed');S.matx=g('matx');S.gearx=t.gearx||0;
  S.thornsTot=S.thorns+Math.floor(S.def*S.thornsArm);S.spent=Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;S.pts=st.lvl-1-S.spent;return SC=S}
 
