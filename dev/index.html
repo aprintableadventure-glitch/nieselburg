@@ -2013,7 +2013,12 @@ function tabHero(){const S=stats();
  <div class="row"><button data-a="export">Show save code</button><button data-a="copy">Copy save code</button></div>${ui.exp?`<textarea readonly aria-label="Save code">${esc(ui.exp)}</textarea>`:''}
  <label class="mute" for="imp">Paste a save code to load it</label><textarea id="imp"></textarea><div class="row"><button data-a="import">Load save code</button>${ui.reset?`<span>Really start over?</span><button class="warn" data-a="reset2">Yes, wipe it</button><button data-a="resetno">No</button>`:`<button class="warn" data-a="reset">Start over</button>`}</div></div></div>`}
 
-function render(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=NAV.map(([k,n,i])=>`<button class="${st.tab===k?'on':''}" data-a="tab" data-v="${k}">${spr(i,24)}<span>${n}</span>${(k==='talents'&&S.pts>0)||(k==='log'&&logPending().length>0)||(k==='hero'&&st.tab!=='hero'&&st.jobs.some(j=>j.p>=j.n))||(k==='diary'&&st.tab!=='diary'&&diaryOpen().length>st.diarySeen)?'<i class="dot"></i>':''}</button>`).join('');
+/* bars keep their width across a re-render: rebuilt bars start where the old ones were, without a width transition from zero */
+const KEEP_BARS=['hhp','hxp','php','ehp','pat','eat'];
+function render(){const keep={};for(const id of KEEP_BARS){const e=document.getElementById(id);if(e&&e.style.width)keep[id]=e.style.width}
+ render0();
+ for(const id of KEEP_BARS){const e=document.getElementById(id);if(!e||e.dataset.kb)continue;e.dataset.kb=1;const w=e.style.width||keep[id];if(!w)continue;e.style.transition='none';e.style.width=w;e.getBoundingClientRect();e.style.transition=''}}
+function render0(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=NAV.map(([k,n,i])=>`<button class="${st.tab===k?'on':''}" data-a="tab" data-v="${k}">${spr(i,24)}<span>${n}</span>${(k==='talents'&&S.pts>0)||(k==='log'&&logPending().length>0)||(k==='hero'&&st.tab!=='hero'&&st.jobs.some(j=>j.p>=j.n))||(k==='diary'&&st.tab!=='diary'&&diaryOpen().length>st.diarySeen)?'<i class="dot"></i>':''}</button>`).join('');
  /* the talent web is big: only rebuild it when something on it changed */
  /* tabs you read or type in are only rebuilt when their content changes (a rebuild would close diary entries or wipe text you typed) */
  const key=st.tab==='talents'?Object.keys(st.tree).join()+'|'+S.pts+'|'+ui.sel
