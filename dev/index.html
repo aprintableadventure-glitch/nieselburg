@@ -567,7 +567,7 @@ hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL
 brd:v=>`+${+v.toFixed(1)} meal pocket space (whole spaces count)`,
 mom:v=>`Momentum: ${pct(v)} of overkill damage hits the next foe`,open:v=>`Opening shot: your first hit on each foe deals +${fl(v)} damage`,fin:v=>`Finisher: +${pct(v)} damage against foes below ${pct(FIN_AT)} HP`,
 adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,combo:v=>`Combo: +${v} Damage for every hit in a row (up to ${COMBO_MAX}, a miss resets it)`,stun:v=>`${pct(v)} chance that a hit stuns: the foe’s next attack comes ${pct(STUN_DELAY)} of its attack time later`,
-bleed:v=>`Tetanus: hits make foes bleed ${fl(v)} damage per second for ${BLEED_T}s (ignores Armour)`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
+bleed:v=>`Tetanus: hits make foes bleed ${fl(v)} damage per second for ${BLEED_T}s (ignores Armour); a bleeding foe does not regenerate`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
 shield:v=>`Start every fight with a ${fl(v)} HP shield`,xp:v=>`+${pct(v)} XP`,offh:v=>`+${fl(v)} h offline time`,resp:v=>`Foes appear ${v.toFixed(1)}s faster`,rare:v=>`Rare foes appear ${pct(v)} more often`,
 meatC:v=>`+${pct(v)} mystery meat chance`,brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${money(INT_CAP*COIN_SCALE*v/.01)} coins per hour)`,
 wreck:()=>KD(`Your damage ×${KS.wreck.mul}`,`Damage precision is capped at ${pct(KS.wreck.prec)}: your lowest hit is at most half your highest`),hs:()=>KD(`Critical hits deal ×${CB.critMul*KS.hs.mul} base damage instead of ×${CB.critMul}`,`Critical chance is halved`),
@@ -1377,7 +1377,7 @@ function duelStep(D,dt){const F=D.F,A=D.A,B=D.B,who=i=>i?B.n:'You',say=m=>{D.log
   if(!mode&&S.twice&&R()<S.twice)strike(i,'Double')}
  const h=.05;D.acc+=dt;
  while(D.acc>=h&&!D.done){D.acc-=h;D.time+=h;
-  for(let i=0;i<2;i++){const a=F[i];if(a.S.regen)a.hp=Math.min(a.S.maxHp,a.hp+a.S.regen*h);if(a.bl>0){a.bl-=h;a.hp-=a.blS*h}a.t+=h;while(a.t>=a.S.int&&F[0].hp>0&&F[1].hp>0){a.t-=a.S.int;strike(i)}}
+  for(let i=0;i<2;i++){const a=F[i];if(a.S.regen&&!(a.bl>0))a.hp=Math.min(a.S.maxHp,a.hp+a.S.regen*h);if(a.bl>0){a.bl-=h;a.hp-=a.blS*h}a.t+=h;while(a.t>=a.S.int&&F[0].hp>0&&F[1].hp>0){a.t-=a.S.int;strike(i)}}
   for(let i=0;i<2;i++){const a=F[i];if(a.hp<=0&&a.roach){a.roach=false;a.hp=1;say(`${who(i)} should be out cold, but gets up again`)}}
   if(D.time>=DUEL_MAX||F[0].hp<=0||F[1].hp<=0){const p=F.map(f=>Math.max(0,f.hp)/f.S.maxHp);D.done=true;D.timeout=D.time>=DUEL_MAX;
    D.win=F[1].hp<=0&&F[0].hp>0?true:F[0].hp<=0&&F[1].hp>0?false:p[0]>=p[1];st.duelRec=st.duelRec||{w:0,l:0};st.duelRec[D.win?'w':'l']++;
@@ -1478,8 +1478,8 @@ function tick(dt){const S=stats(),a=st.act;if(st.jobs.length<JOB_SLOTS)ensureJob
  /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
  c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Two minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
  if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.one){st.act={k:'fish',t:0};st.c=null;dirty=true;return}c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
- if(S.regen>.1)st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt);
- if(m.regen&&c.ehp>0)c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
+ if(S.regen>.1&&!(c.hbl>0))st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt); /* 0.83: bleeding stops regeneration, both ways */
+ if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
  if(st.pets.act==='chris'&&c.ehp>0){c.egg=(c.egg||0)+dt;if(c.egg>=eggEvery(petLv('chris'))){c.egg=0;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*.05));if(st.hp>h0){c.el='Chris P. lays an egg';sfx('heal',{n:Math.round(st.hp-h0)})}}}
  if(m.mech){bossMech(S,m,c,dt);if(!st.act||st.act.k!=='fight')return}
  if(c.bl>0){const t=Math.min(dt,c.bl);c.bl-=t;c.bacc+=S.bleed*t;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
@@ -1519,11 +1519,11 @@ function pAtk(S,m,c,mode){const pre=mode?mode+' ':'';
  if(!mode&&S.twice&&c.ehp>0&&R()<S.twice)pAtk(S,m,c,'Double')}
 /* boss specials: Big Red's scratches bleed (ignores Armour), Saint Pidge's flock swoops, Chair Eileen calls a carer who shields and tends her,
    Big Gaz's gang throws cans (ignore Armour, stun) */
-const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour)',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you'};
+const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour); while you bleed you do not regenerate',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you'};
 function bossMech(S,m,c,dt){const X=m.mech;if(!X)return;
  if(c.hbl>0){c.hbl-=dt;st.hp-=c.hbs*dt;if(st.hp<=0){die(m);return}}
  if(X.swarm&&(c.mw=(c.mw||0)+dt)>=X.swarm.every){c.mw=0;let tot=0;for(let i=0;i<X.swarm.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.swarm.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`The flock swoops: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}
- if(X.carer){if(c.bsh>0)c.ehp=Math.min(m.hp,c.ehp+m.hp*X.carer.heal*dt);else if((c.mc=(c.mc||0)+dt)>=X.carer.every){c.mc=0;c.bsh=c.bshM=Math.round(m.hp*X.carer.pct);note('A carer rushes to Chair Eileen’s side. Get past the carer first!','story');sfx('steal',{n:'carer!'})}}
+ if(X.carer){if(c.bsh>0){if(!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*X.carer.heal*dt)}else if((c.mc=(c.mc||0)+dt)>=X.carer.every){c.mc=0;c.bsh=c.bshM=Math.round(m.hp*X.carer.pct);note('A carer rushes to Chair Eileen’s side. Get past the carer first!','story');sfx('steal',{n:'carer!'})}}
  if(X.cans&&(c.mn=(c.mn||0)+dt)>=X.cans.every){c.mn=0;const d=Math.round(m.dm[1]*X.cans.mul);st.hp-=d;c.pt-=S.int*.5;c.el=`A can from the gang: ${d}, stunned`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0)die(m)}}
 function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mech.bleed.t;c.hbs=m.mech.bleed.dps;c.el+=' · bleeding';sfx('bfx',{k:'claw'})}
  if(!m.act||R()>=ACT_CH)return;
