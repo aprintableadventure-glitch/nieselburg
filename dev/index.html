@@ -377,7 +377,7 @@ const MON={
 /* foes grow with their level like the hero does: lv sets HP, damage, Accuracy and Evasion on top of the base values above */
 const MSCALE={hp:.03,dmg:.025,acc:.5,eva:.5},MON_DMG=1.25; /* MON_DMG: extra damage for all normal foes */
 /* fighting styles: swift foes attack more often with lighter hits (Armour shines), brutes attack rarely but hard (HP and Evasion matter more) */
-const MTYPE={swift:{sp:.6,dmg:.6,n:'Swift',d:'quick, light hits, hard to hit',beat:'Armour and Accuracy',c:'#9fd3ff'},brute:{sp:1.6,dmg:1.6,n:'Brute',d:'slow, heavy hits',beat:'Evasion',c:'#f08a4b'},
+const MTYPE={swift:{sp:.6,dmg:.72,n:'Swift',d:'quick, light hits, hard to hit',beat:'Armour and Accuracy',c:'#9fd3ff'},brute:{sp:1.6,dmg:1.6,n:'Brute',d:'slow, heavy hits',beat:'Evasion',c:'#f08a4b'},
  armoured:{sp:1,dmg:.8,arm:6,n:'Armoured',d:'thick plating: lots of Armour, softer hits',beat:'Armour penetration',c:'#c9ced6'},slippery:{sp:1,dmg:.9,eva:1.6,n:'Slippery',d:'very hard to hit',beat:'Accuracy',c:'#7be08a'}};
 /* 0.83: how foes hit you depends on their speed type. base = hit chance at even odds is reached from this floor, acc = their Accuracy multiplier.
    Evasion shines against Brutes (slow, telegraphed swings), Swifts still land plenty: Armour is the answer there */
