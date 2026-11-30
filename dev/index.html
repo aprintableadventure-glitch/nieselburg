@@ -82,6 +82,9 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .toast{background:#22352c;border:2px solid var(--xp);padding:10px 12px;border-radius:6px;font-weight:700;animation:pop .25s ease-out}.toast.bad{border-color:var(--hp)}.toast.story{border-color:var(--gold)}
 @keyframes pop{from{transform:translateY(-8px);opacity:0}}
 /* hand-fishing minigame */
+.cgame{position:relative;width:100%;height:300px;background:linear-gradient(#3a2a22,#1b1410);border:3px solid #5b3d22;border-radius:6px;overflow:hidden;touch-action:none;cursor:pointer}.cgame::before{content:'';position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,#8a6a44 0 18px,#6b4f30 18px 36px)}
+.cpan{position:absolute;bottom:10px;width:64px;height:22px;background:#2b2f35;border:2px solid #7d838d;border-radius:0 0 18px 18px;box-shadow:0 0 12px #f08a4b55}.cpan::after{content:'';position:absolute;right:-26px;top:6px;width:26px;height:6px;background:#5b3d22;border-radius:3px}.cpan.hit{animation:shake .3s}
+.citem{position:absolute;width:28px;height:28px;pointer-events:none}.citem img,.citem canvas{width:28px;height:28px}
 .fgame,.fgame *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fbar{position:relative;width:56px;height:300px;background:linear-gradient(#3b6fa1,#1f3a5a);border:3px solid #5b3d22;border-radius:6px;overflow:hidden;touch-action:none;cursor:pointer}
 .fzone{position:absolute;left:3px;right:3px;background:rgba(123,224,138,.35);border:2px solid #7be08a;border-radius:4px}.fzone.in{background:rgba(123,224,138,.6)}
@@ -652,7 +655,7 @@ const LOYAL=[{n:'New Face',at:0,disc:0,g:'Gloria scans your things without looki
 const SHOP=[{id:'energy',lv:0,cost:20},{id:'chips',lv:0,cost:30},{id:'kebab',lv:1,cost:60},
  {id:'mealdeal',lv:3,cost:80},
  {id:'tomato',lv:0,cost:5},{id:'flour',lv:0,cost:4},{id:'pasta',lv:0,cost:6},{id:'coffee',lv:0,cost:8},{id:'cheese',lv:1,cost:10},{id:'fish',lv:1,cost:15},{id:'mushroom',lv:1,cost:10},{id:'prawns',lv:2,cost:25},{id:'mascarpone',lv:2,cost:20},
- {id:'rod',lv:0,cost:200,n:'Fishing Rod',up:{rod:1},ic:'rod',fishing:1},{id:'bait',lv:0,cost:2,fishing:1},{id:'float1',lv:1,cost:600,n:'Bright Float',up:{float:1},ic:'rod',fishing:1},{id:'float2',lv:2,cost:2500,n:'Lucky Float',up:{float:1},ic:'rod',fishing:1}];
+ {id:'rod',lv:0,cost:200,n:'Fishing Rod',up:{rod:1},ic:'rod',fishing:1},{id:'bait',lv:0,cost:1.4,fishing:1},{id:'float1',lv:1,cost:600,n:'Bright Float',up:{float:1},ic:'rod',fishing:1},{id:'float2',lv:2,cost:2500,n:'Lucky Float',up:{float:1},ic:'rod',fishing:1}];
 const loyalLv=()=>{const sp=(st.morna&&st.morna.spent)||0;let i=0;LOYAL.forEach((L,j)=>{if(sp>=L.at)i=j});return i};
 /* bags at Morna: three separate ladders, bought one step at a time (lv = Loyalty level needed for that step).
    Lunch bag and cool bag take each pocket from 3 to 10, backpacks take the item bag from 20 to 40 */
@@ -683,34 +686,67 @@ const ingHave=id=>id==='meat'?st.meat:(st.stock[id]||0),ingName=id=>id==='meat'?
 /* ---------- the Walentino, up the street: Pülent lets you cook for free. Cooking level unlocks dishes; every dish levels up on its own (1-10).
    A dish goes in the meal pocket (espresso in the extra pocket): it heals, and its bonus counts while portions are left in the pocket ---------- */
 const DISH={
- bruschetta:{n:'Bruschetta',lv:1,c:'#c8323b',ing:{flour:1,tomato:1},b:{hp:5}},
- polpette:{n:'Polpette al Sugo',lv:3,c:'#8c3a2a',ing:{meat:1,tomato:1},b:{dmg:1}},
- minestrone:{n:'Minestrone',lv:5,c:'#d9a24b',ing:{tomato:1,pasta:1},b:{regen:.5}},
- espresso:{n:'Espresso',lv:8,c:'#5b3d22',ing:{coffee:1},drink:1,b:{spd:.1}},
- zuppa:{n:'Zuppa di Pesce',lv:10,c:'#e8862a',ing:{fish:1,tomato:1},b:{def:2}},
- rigatoni:{n:'Rigatoni al Forno',lv:15,c:'#f2c14e',ing:{pasta:1,cheese:1,meat:1},b:{hp:15}},
- risotto:{n:'Risotto ai Funghi',lv:20,c:'#c9b29a',ing:{mushroom:1,cheese:1},b:{acc:4}},
- tagliatelle:{n:'Tagliatelle dello Chef con Gamberi',lv:25,c:'#f08a7a',ing:{pasta:1,prawns:1},b:{dmg:3}},
+ bruschetta:{n:'Bruschetta',lv:1,c:'#c8323b',ing:{flour:1,tomato:1},b:{hpP:.04}},
+ polpette:{n:'Polpette al Sugo',lv:3,c:'#8c3a2a',ing:{meat:1,tomato:1},b:{dmgP:.04}},
+ minestrone:{n:'Minestrone',lv:5,c:'#d9a24b',ing:{tomato:1,pasta:1},b:{regenP:.003}},
+ espresso:{n:'Espresso',lv:8,c:'#5b3d22',ing:{coffee:1},drink:1,b:{spd:.08}},
+ zuppa:{n:'Zuppa di Pesce',lv:10,c:'#e8862a',ing:{fish:1,tomato:1},b:{defP:.06}},
+ rigatoni:{n:'Rigatoni al Forno',lv:15,c:'#f2c14e',ing:{pasta:1,cheese:1,meat:1},b:{hpP:.08,hp:10}},
+ risotto:{n:'Risotto ai Funghi',lv:20,c:'#c9b29a',ing:{mushroom:1,cheese:1},b:{accP:.08}},
+ tagliatelle:{n:'Tagliatelle dello Chef con Gamberi',lv:25,c:'#f08a7a',ing:{pasta:1,prawns:1},b:{dmgP:.08}},
  saltimbocca:{n:'Saltimbocca',lv:30,c:'#a85a3a',ing:{meat:1,cheese:1},b:{ls:.03}},
  tiramisu:{n:'Tiramisù',lv:35,c:'#fff7e0',ing:{mascarpone:1,coffee:1},b:{xp:.1}}};
 const DISH_MAX=10,DISH_HEAL=.2;
 const dishLv=id=>(st.cook.d[id]||{l:1}).l,dishMul=id=>1+.1*(dishLv(id)-1);
-const dishBonus=id=>Object.fromEntries(Object.entries(DISH[id].b).map(([k,v])=>[k,Math.round(v*dishMul(id)*100)/100]));
+const dishBonus=id=>Object.fromEntries(Object.entries(DISH[id].b).map(([k,v])=>[k,Math.round(v*dishMul(id)*10000)/10000]));
 for(const[id,D]of Object.entries(DISH))FOOD[id]={n:D.n,p:D.drink?'x':'m',ic:'plate',c:D.c,dish:1,heal:D.drink?0:DISH_HEAL,buff:D.drink?D.b:null,dur:60,d:D.drink?'A drink from the Walentino. Its effect lasts 60 seconds of fighting.':'Cooked at the Walentino. Its bonus counts while portions are left in your pocket.'};
 const cookNeed=L=>Math.round(10*L**1.5),dishNeed=L=>8*L;
 const cookT=id=>Math.max(3,10*(1-.02*(st.cook.lv-1))*(1-.04*(dishLv(id)-1)));
 function cookOne(id){const D=DISH[id];for(const[k,n]of Object.entries(D.ing))if(ingHave(k)<n){st.act=null;note(`Out of ${ingName(k).toLowerCase()}. Pülent shrugs: “No ${ingName(k).toLowerCase()}, no ${D.n}.”`,'bad',true);dirty=true;return}
  for(const[k,n]of Object.entries(D.ing))if(k==='meat')st.meat-=n;else st.stock[k]-=n;
- st.stock[id]=(st.stock[id]||0)+1;st.cnt.cook++;const dd=st.cook.d[id]=st.cook.d[id]||{l:1,x:0};dd.x++;if(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x=0;dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}
- st.cook.xp+=2+D.lv/5;while(st.cook.xp>=cookNeed(st.cook.lv)){st.cook.xp-=cookNeed(st.cook.lv);st.cook.lv++;note(`Cooking level ${st.cook.lv}!${Object.values(DISH).filter(x=>x.lv===st.cook.lv).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true)}
+ cookGive(id,1,1)}
+/* portions n, dish and cooking XP ×xm (cooking by hand gives more of both) */
+function cookGive(id,n,xm){const D=DISH[id];
+ st.stock[id]=(st.stock[id]||0)+n;st.cnt.cook+=n;const dd=st.cook.d[id]=st.cook.d[id]||{l:1,x:0};dd.x+=n*xm;while(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x-=dishNeed(dd.l);dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}if(dd.l>=DISH_MAX)dd.x=0;if(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x=0;dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}
+ st.cook.xp+=(2+D.lv/5)*n*xm;while(st.cook.xp>=cookNeed(st.cook.lv)){st.cook.xp-=cookNeed(st.cook.lv);st.cook.lv++;note(`Cooking level ${st.cook.lv}!${Object.values(DISH).filter(x=>x.lv===st.cook.lv).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true)}
  if(!(st.act&&st.act.k==='fight')){packMeal();packSteaks()}dirty=true}
+/* ---------- 0.83: cooking by hand. Ingredients drop from the shelf; slide the pan under them. Stray wellies and cans spoil the pan.
+   It uses one portion's ingredients: a good round gives ×3 portions, a great one ×4, and the dish and cooking XP double ---------- */
+const CG_TIME=22,CG_GOOD=10,CG_GREAT=15;let CG=null;
+function cookHand(id){const D=DISH[id];if(!D||st.cook.lv<D.lv||!Object.entries(D.ing).every(([k,n])=>ingHave(k)>=n)||bossFight()||(st.act&&st.act.k==='fight'))return;if(st.act&&st.act.k==='cookw')st.act=null;
+ for(const[k,n]of Object.entries(D.ing))if(k==='meat')st.meat-=n;else st.stock[k]-=n;
+ CG={id,x:.5,tx:.5,items:[],t:0,next:.4,score:0,miss:0,done:false,last:performance.now(),keys:{}};
+ $('#modal').innerHTML=`<div class="modal fgame"><div class="card stackv" style="max-width:380px"><h2>Cooking by hand: ${esc(D.n)}</h2><p class="mute small">Slide the pan (drag, tap left or right, or the arrow keys). Catch the ingredients, dodge the junk. ${CG_GOOD} catches: triple portions, ${CG_GREAT}: four.</p>
+ <div class="cgame" id="cgame"><div class="cpan" id="cpan"></div></div><div class="row"><b id="cscore" style="flex:1">0 caught</b><span class="nums" id="ctime">${CG_TIME}s</span></div><div class="bar sw"><i id="cprog" style="width:0%"></i></div>
+ <button data-a="cgquit">Stop and serve</button></div></div>`;
+ requestAnimationFrame(cgStep)}
+function cgStep(now){const G=CG;if(!G||G.done)return;const box=$('#cgame');if(!box){CG=null;return}const dt=Math.min(.05,(now-G.last)/1000);G.last=now;G.t+=dt;
+ if(G.keys.l)G.tx=Math.max(0,G.tx-1.4*dt);if(G.keys.r)G.tx=Math.min(1,G.tx+1.4*dt);G.x+=(G.tx-G.x)*Math.min(1,dt*14);
+ const W=box.clientWidth,H=box.clientHeight,pw=64,px=G.x*(W-pw);$('#cpan').style.left=px+'px';
+ G.next-=dt;if(G.next<=0){const sp=1+G.t/CG_TIME,D=DISH[G.id],ings=Object.keys(D.ing),bad=R()<.25;G.next=(.75-.3*G.t/CG_TIME)*(.7+R()*.6);
+  const e=document.createElement('div');e.className='citem';const k=bad?(R()<.5?'wellie':'can'):ings[fl(R()*ings.length)];
+  e.innerHTML=bad?matIc(k,28):k==='meat'?spr('meat',28):spr('jar',28,{y:ING[k].c});box.append(e);G.items.push({e,x:.05+R()*.9,y:-30,v:(110+R()*60)*sp,bad})}
+ for(const I of G.items){I.y+=I.v*dt;const ix=I.x*(W-28);I.e.style.left=ix+'px';I.e.style.top=I.y+'px';
+  if(!I.gone&&I.y>=H-46&&I.y<=H-22&&ix+20>=px&&ix+8<=px+pw){I.gone=1;I.e.remove();if(I.bad){G.score=Math.max(0,G.score-2);G.miss++;$('#cpan').classList.remove('hit');void $('#cpan').offsetWidth;$('#cpan').classList.add('hit')}else G.score++}
+  else if(!I.gone&&I.y>H){I.gone=1;I.e.remove()}}
+ G.items=G.items.filter(I=>!I.gone);
+ $('#cscore').textContent=`${G.score} caught`;$('#ctime').textContent=Math.ceil(CG_TIME-G.t)+'s';$('#cprog').style.width=Math.min(100,G.score/CG_GREAT*100)+'%';
+ if(G.t>=CG_TIME){cgEnd();return}requestAnimationFrame(cgStep)}
+function cgEnd(){const G=CG;if(!G||G.done)return;G.done=true;const D=DISH[G.id],n=G.score>=CG_GREAT?4:G.score>=CG_GOOD?3:1,xm=n>1?2:1;cookGive(G.id,n,xm);
+ const line=n===4?'Pülent kisses his fingers. “Bellissimo. Don’t tell anyone I said that.”':n===3?'Pülent nods. From him, that is a standing ovation.':'Pülent sighs. “It is food. Technically.”';
+ note(`Cooked by hand: ${n} × ${D.n}.`,'good',true);
+ $('#modal').innerHTML=`<div class="modal"><div class="card stackv" style="max-width:360px"><h2>${n>1?'Service!':'Well, it’s edible'}</h2><p>${G.score} caught: ${n} × ${esc(D.n)}${n>1?' and double XP':''}.</p><p class="mute">${line}</p><button class="go" data-a="cgclose">Back to the kitchen</button></div></div>`;CG=null;dirty=true}
+document.addEventListener('pointermove',e=>{if(!CG)return;const b=$('#cgame');if(!b||!(e.buttons||e.pointerType==='touch'))return;const r=b.getBoundingClientRect();CG.tx=Math.max(0,Math.min(1,(e.clientX-r.left-32)/(r.width-64)))});
+document.addEventListener('pointerdown',e=>{if(!CG)return;const b=e.target.closest&&e.target.closest('#cgame');if(!b)return;e.preventDefault();const r=b.getBoundingClientRect();CG.tx=Math.max(0,Math.min(1,(e.clientX-r.left-32)/(r.width-64)))});
+document.addEventListener('keydown',e=>{if(!CG)return;if(e.key==='ArrowLeft'){CG.keys.l=1;e.preventDefault()}if(e.key==='ArrowRight'){CG.keys.r=1;e.preventDefault()}});
+document.addEventListener('keyup',e=>{if(!CG)return;if(e.key==='ArrowLeft')CG.keys.l=0;if(e.key==='ArrowRight')CG.keys.r=0});
 function cookInfo(){const L=st.cook.lv;
  return `<div class="card stackv"><div class="row">${spr('plate',40,{y:'#c8323b'})}<div style="flex:1"><h3>Ristorante Walentino</h3><p class="mute">Up the street, five tables and a laminated menu. Pülent, the owner, needs kitchen help and does not want to pay for it. You know the type. At least here you learn something.</p></div></div>
  <div><div class="row"><b style="flex:1">Cooking level ${L}</b><span class="nums">${fx(st.cook.xp)} / ${cookNeed(L)} XP</span></div><div class="bar ex"><i style="width:${Math.min(1,st.cook.xp/cookNeed(L))*100}%"></i></div></div>
  ${Object.entries(DISH).map(([id,D])=>{const open=L>=D.lv,dl=dishLv(id),dd=st.cook.d[id]||{x:0},can=open&&Object.entries(D.ing).every(([k,n])=>ingHave(k)>=n),cur=st.act&&st.act.k==='cookw'&&st.act.d===id;
   return `<div class="slot">${spr('plate',28,open?{y:D.c}:SIL)}<div style="flex:1"><b>${open?esc(D.n):'???'}</b> <span class="mute small">${open?`level ${dl}${dl<DISH_MAX?` · ${dd.x} / ${dishNeed(dl)}`:' · signature dish'}`:`from cooking level ${D.lv}`}</span>
   ${open?`<div class="nums">${Object.entries(D.ing).map(([k,n])=>`<span class="${ingHave(k)>=n?'':'down'}">${n} ${esc(ingName(k))} (${ingHave(k)})</span>`).join(' + ')} · ${(cookT(id)).toFixed(1)}s each · ${st.stock[id]||0} at home</div><div class="nums">${D.drink?'Drink: ':'Meal: heals '+pct(DISH_HEAL+.01*(dl-1))+' of Max HP, bonus while in your pocket: '}${effL(dishBonus(id)).join(', ')}</div>`:''}</div>
-  ${open?`<button class="${cur?'on':'go'}" data-a="cookw" data-v="${id}" ${can&&!cur?'':'disabled'}>${cur?'Cooking…':'Cook'}</button>`:''}</div>`}).join('')}
+  ${open?`<div class="stackv" style="gap:4px"><button class="${cur?'on':'go'}" data-a="cookw" data-v="${id}" ${can&&!cur?'':'disabled'}>${cur?'Cooking…':'Cook'}</button><button data-a="cookhand" data-v="${id}" ${can?'':'disabled'} title="A minigame: up to four portions from one set of ingredients, double XP">By hand</button></div>`:''}</div>`}).join('')}
  <p class="mute small">Cooking keeps going until an ingredient runs out. Ingredients come from Morna; mystery meat from your fights. Put dishes in a pocket in the flat’s lunch bag.</p></div>`}
 /* ---------- fishing in the fountain: a rod and bait from Morna, every cast takes castT() seconds and one bait.
    Most casts bring up junk (materials for the tenants' shops, later), coins or fish; sometimes a foe bites and you fight it on the spot ---------- */
@@ -2152,6 +2188,9 @@ function act(a,v){const S=stats();
   st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.morna.lad[v]=n+1;SC=null;note(`Bought: ${Ld.names[n]}.`,'good',true);if(!(st.act&&st.act.k==='fight')){packSteaks();packMeal()}
   if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'fghand':fishHand();return;
+ case'cookhand':cookHand(v);return;
+ case'cgquit':if(CG)cgEnd();return;
+ case'cgclose':$('#modal').innerHTML='';break;
  case'fgquit':if(FG)fgEnd(false);return;
  case'fgclose':$('#modal').innerHTML='';break;
  case'mbuy':{const[id,nn]=String(v).split(':'),I=SHOP.find(x=>x.id===id),n=+nn||1;if(!I||I.lv>loyalLv()||(I.up&&st.morna.up[id]))break;const c=r2(price(I)*n),L0=loyalLv();if(st.coins<c)break;
