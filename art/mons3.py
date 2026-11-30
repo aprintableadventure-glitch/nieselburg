@@ -32,6 +32,12 @@ def toddler():
 def stan():return person('#9a6a3a','#5a5f6b','#3a3f47',hair=OLD,extra=[lambda c:(c.rect(5,11,18,18,'#9a6a3a'),c.rect(15,14,21,14,W),c.ell(18,13,2,1,'#c47a3a'),c.px(17,12,'#5aa845'))])
 def cleaner():return person('#2f8a7a','#2f8a7a','#3a3f47',hair='#2b2420',extra=[lambda c:(c.line(18,8,18,19,MD),c.ell(18,21,4,1,'#c9ced6'),c.rect(15,20,21,20,'#7d838d'))])
 def spotter():return person('#8a6a44','#5a5f6b','#3a3f47',hair=OLD,extra=[lambda c:(c.rect(14,4,15,5,'#9fd3ff'),c.rect(17,4,18,5,'#9fd3ff'))],post=[lambda c:(c.rect(11,6,13,8,K),c.rect(14,6,16,8,K),c.px(12,7,'#6fb7ff'),c.px(15,7,'#6fb7ff'))])
+# 0.85: the courtyard in front of the old fight club: former members of the club
+def glove(c,col=R):c.ell(5,15,2,2,col);c.ell(18,15,2,2,col);c.px(5,14,W);c.px(18,14,W)
+def ropekid():return person('#e9ecef','#c8323b','#e9ecef',hair='#5b3d22',extra=[lambda c:(c.line(5,15,2,6,'#c9a070'),c.line(2,6,12,0,'#c9a070'),c.line(12,0,21,6,'#c9a070'),c.line(21,6,18,15,'#c9a070'),c.rect(4,14,6,16,R),c.rect(17,14,19,16,R))])
+def twolessons():return person('#4a5a7a','#5a5f6b','#e9ecef',hair='#d9a24b',extra=[lambda c:(c.rect(7,1,16,3,'#4a5a7a'),glove(c))],post=[lambda c:c.line(12,9,15,9,K)])
+def champ():return person('#8a2a2a','#2b3550','#1b1b22',hair='#2b2420',extra=[lambda c:(c.rect(6,15,17,16,Y),c.rect(10,14,13,17,'#f2e6a0'),c.px(11,15,R),glove(c,'#3b6fd1'))],post=[lambda c:(c.line(12,9,16,9,K))])
+def favourite():return person('#c8323b','#3b6fd1','#e9ecef',hair='#2b2420',extra=[lambda c:(c.rect(7,1,16,2,'#3b6fd1'),c.rect(6,3,8,8,'#3b6fd1'),c.rect(15,3,17,8,'#3b6fd1'),glove(c,'#f2c14e'),c.rect(8,17,15,18,'#5b7fe0'))],post=[lambda c:(c.line(12,9,15,9,K),c.px(20,2,Y),c.px(21,4,Y),c.px(3,3,Y))])
 M4={'roach':roach(),'goose':goose(),'toad':toad(),'kitten':kitten(),'leglad':leglad(),'footy':footy(),'alarm':alarm(),
- 'rollman':rollman(),'refill':refill(),'toddler':toddler(),'stan':stan(),'cleaner':cleaner(),'spotter':spotter()}
+ 'rollman':rollman(),'refill':refill(),'toddler':toddler(),'stan':stan(),'cleaner':cleaner(),'spotter':spotter(),'ropekid':ropekid(),'twolessons':twolessons(),'champ':champ(),'favourite':favourite()}
 if __name__=='__main__':sheet([(n,c.export()) for n,c in M4.items()],scale=6,cols=7,path='/tmp/mons3.png')
