@@ -377,7 +377,7 @@ const MTYPE={swift:{sp:.6,dmg:.6,n:'Swift',d:'quick, light hits, hard to hit',be
  armoured:{sp:1,dmg:.8,arm:6,n:'Armoured',d:'thick plating: lots of Armour, softer hits',beat:'Armour penetration',c:'#c9ced6'},slippery:{sp:1,dmg:.9,eva:1.6,n:'Slippery',d:'very hard to hit',beat:'Accuracy',c:'#7be08a'}};
 /* 0.83: how foes hit you depends on their speed type. base = hit chance at even odds is reached from this floor, acc = their Accuracy multiplier.
    Evasion shines against Brutes (slow, telegraphed swings), Swifts still land plenty: Armour is the answer there */
-const FOE_HIT={swift:{base:.45,acc:1.3},brute:{base:.1,acc:.7},'':{base:.3,acc:1}},FOE_AE=.8,THEME_X=.15,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8 (bosses keep their own values); THEME_X: see below */
+const FOE_HIT={swift:{base:.45,acc:1.3},brute:{base:.2,acc:.7},'':{base:.3,acc:1}},FOE_AE=.8,THEME_X=.15,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8 (bosses keep their own values); THEME_X: see below */
 const OVER_CRIT={per:.005,max:.25},CHARGE_MAX=3; /* Accuracy above twice the foe's Evasion turns into crit chance */
 const tTags=m=>(m.tps||[]).map(t=>`<span class="tag" style="color:${MTYPE[t].c}" title="${MTYPE[t].beat} works well">${MTYPE[t].n}</span>`).join('');
 const tDesc=m=>(m.tps||[]).map(t=>' · '+MTYPE[t].d+` (${MTYPE[t].beat.toLowerCase()} helps)`).join('');
@@ -586,7 +586,7 @@ unbreak:()=>KD(`A single hit never takes more than ${pct(KS.unbreak.cap)} of you
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
 const KS={wreck:{mul:1.5,prec:.3},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:1},wts:{coin:2,cut:.25},razor:{},roach:{food:.5},
  haymaker:{spd:1.5,mul:2},steady:{},ghost:{eva:1.5},hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
- called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.5,food:.7},heavy:{eva:.5},feint:{hp:.8},untouch:{base:.55,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
+ called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.5,food:.7},heavy:{eva:.5},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
 const HYK=[{n:'Called Shot',e:{dmg:2,acc:4,called:1}},{n:'Feint',e:{acc:3,eva:4,feint:1}},{n:'Pickpocket',e:{eva:3,loot:.2,pick:1}},
  {n:'Tin-Can Armour',e:{def:2,tincan:1}},{n:'Unbreakable',e:{def:2,hp:15,unbreak:1}},{n:'Bloodthirst',e:{hp:10,dmg:2,blood:1}}];
