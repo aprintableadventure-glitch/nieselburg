@@ -578,7 +578,7 @@ ghost:()=>KD(`Evasion ×${KS.ghost.eva}`,'Armour no longer counts'),hoard:()=>KD
 brick:()=>KD(`Armour ×${KS.brick.def}`,`Attacks take ${pct(KS.brick.spd-1)} longer`),stomach:()=>KD(`Food heals ×${KS.stomach.food}`,'Your meal pocket holds half as much'),
 called:()=>KD(`Every ${KS.called.every}th attack always hits and is critical`,`Your other attacks deal ${pct(1-KS.called.mul)} less damage`),feint:()=>KD('Every time you dodge, you strike back',`${pct(1-KS.feint.hp)} less Max HP`),
 pick:()=>KD(`Your hits have a ${pct(KS.pick.ch)} chance to steal an item from the foe`,'Mrs Birzer pays you half as much per kill'),tincan:()=>KD(`+1 Armour for every ${KS.tincan.per} items in your bag (up to +${KS.tincan.max})`,`Attacks take ${pct(KS.tincan.spd-1)} longer`),
-hpdmg:v=>`Your hits deal +${pct(v)} of your Max HP as extra damage`,heavy:()=>`<span class="down">Drawback: Evasion ×${KS.heavy.eva}, you are too big to dodge</span>`,
+hpdmg:v=>`Your hits deal +${pct(v)} of your Max HP as extra damage`,heavy:()=>`<span class="down">Drawback: Evasion ×${KS.heavy.eva} and Max HP ×${KS.heavy.hp}, you are too big to dodge and too heavy to be fit</span>`,
 glass:()=>KD(`Your damage ×${KS.glass.dmg}`,`Max HP ×${KS.glass.hp}`),flow:()=>KD(`Attacks ${pct(1-KS.flow.spd)} faster`,`Your damage ×${KS.flow.dmg}`),
 fivef:()=>KD(`Coins ×${KS.fivef.coin} and +${pct(KS.fivef.loot)} item drop chance`,`Evasion ×${KS.fivef.eva}`),duct:()=>KD('Your worn gear gets 20% stronger','Set bonuses no longer count'),
 fridge:()=>KD(`Max HP and Armour ×${KS.fridge.hp}`,`Attacks take ${pct(KS.fridge.spd-1)} longer`),last:()=>KD(`Below ${pct(KS.last.at)} HP your damage is ×${KS.last.mul}`,`Food heals ${pct(1-KS.last.food)} less`),
@@ -587,7 +587,7 @@ unbreak:()=>KD(`A single hit never takes more than ${pct(KS.unbreak.cap)} of you
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
 const KS={wreck:{mul:1.5,prec:.5},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
  haymaker:{spd:1.5,mul:2},steady:{},ghost:{eva:1.5},hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
- called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.5,food:.7},heavy:{eva:.5},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
+ called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.5,food:.7},heavy:{eva:.5,hp:.85},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
 const HYK=[{n:'Called Shot',e:{dmg:2,acc:4,called:1}},{n:'Feint',e:{acc:3,eva:4,feint:1}},{n:'Pickpocket',e:{eva:3,loot:.2,pick:1}},
  {n:'Tin-Can Armour',e:{def:2,tincan:1}},{n:'Unbreakable',e:{def:2,hp:15,unbreak:1}},{n:'Bloodthirst',e:{hp:10,dmg:2,blood:1}}];
@@ -960,10 +960,10 @@ const BR=[
   {n:'Thick Hide',e:{def:3,hp:10,armdmg:.2}},{n:'Bin-Lid Shield',e:{def:1,blk:.1}},{n:'Thorny Hoodie',e:{thorns:1,def:1}},{n:'Iron Skin',e:{defP:.15}},{n:'Barbed-Wire Jacket',e:{thorns:2}},
   {n:'Bulwark',e:{def:2,hpP:.06}},{n:'Hold the Line',e:{def:2,regenP:.003}},{n:'Concrete Wall',e:{def:3,blk:.08}},{n:'Razor Wire',e:{thornsArm:.5,def:3,razor:1}}],
   ou:{2:{n:'Zipped Hoodie',e:{shield:6,def:2}},3:{n:'Bin-Lid Bash',e:{stun:.12,def:2}},8:{n:'Brick House',e:{def:4,hp:20,brick:1}}}},
- {n:'Stamina',nn:{o3:[{n:'Second Breakfast',e:{hpP:.1,regenP:.003}},{n:'Iron Lungs',e:{hp:20,killheal:2}}],o4:[{n:'Tough Love',e:{hp:25,ls:.02}},{n:'Power Nap',e:{regenP:.004,hpP:.04}}]},c:'#e5484d',s:{hp:5},f0:{hp:5,hpdmg:.01},lv:{hpL:.25},alt:{regenP:.001},no:[
-  {n:'Microwave Dinners',e:{hp:20,regenP:.002,hpdmg:.03}},{n:'Free Samples',e:{hp:10,ls:.04}},{n:'Hearty Appetite',e:{killheal:3,hp:5}},{n:'Plasters',e:{regenP:.005}},{n:'Second Helping',e:{killheal:2,stk:1}},
-  {n:'Ox Strength',e:{hpP:.12}},{n:'Radiator Nap',e:{regenP:.004,hp:10}},{n:'All You Can Eat',e:{killheal:4,hp:10,stk:2}},{n:'Heavyweight',e:{hp:30,hpdmg:.05,heavy:1}}],
-  ou:{2:{n:'Butcher’s Eye',e:{meatC:.5,brgH:10,hp:10}},6:{n:'Throwing Your Weight Around',e:{hp:20,hpdmg:.04}},8:{n:'Iron Stomach',e:{hp:30,stk:2,stomach:1}}}}];
+ {n:'Stamina',nn:{o3:[{n:'Second Breakfast',e:{hpP:.1,regenP:.003}},{n:'Iron Lungs',e:{hp:20,killheal:2}}],o4:[{n:'Tough Love',e:{hp:25,ls:.02}},{n:'Power Nap',e:{regenP:.004,hpP:.04}}]},c:'#e5484d',s:{hp:5},f0:{hp:5,hpdmg:.005},lv:{hpL:.25},alt:{regenP:.001},no:[
+  {n:'Microwave Dinners',e:{hp:20,regenP:.002,hpdmg:.015}},{n:'Free Samples',e:{hp:10,ls:.04}},{n:'Hearty Appetite',e:{killheal:3,hp:5}},{n:'Plasters',e:{regenP:.005}},{n:'Second Helping',e:{killheal:2,stk:1}},
+  {n:'Ox Strength',e:{hpP:.12}},{n:'Radiator Nap',e:{regenP:.004,hp:10}},{n:'All You Can Eat',e:{killheal:4,hp:10,stk:2}},{n:'Heavyweight',e:{hp:30,hpdmg:.07,heavy:1}}],
+  ou:{2:{n:'Butcher’s Eye',e:{meatC:.5,brgH:10,hp:10}},6:{n:'Throwing Your Weight Around',e:{hp:20,hpdmg:.02}},8:{n:'Iron Stomach',e:{hp:30,stk:2,stomach:1}}}}];
 /* Cluster shapes: ring size, ring radius (units), ring positions that hold notables (0 = entry side) */
 const SHAPE={tri:{n:3,r:.5,nk:[]},w6:{n:6,r:.75,nk:[3]},w8:{n:8,r:1,nk:[3,5]},w10:{n:10,r:1.35,nk:[3,5,7]}};
 /* Cluster layout per direction: r = distance from centre (units), o = angle offset (deg), from = linked clusters ('+x' = cluster x of the next direction),
@@ -1324,7 +1324,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
   dmul:K('wreck')?KS.wreck.mul:1,coinMul:K('wts')?KS.wts.coin:1,cut:K('wts')?KS.wts.cut:0,sugar:K('sugar')?KS.sugar.cost:0,roach:K('roach'),food:K('roach')?KS.roach.food:1};
  /* keystones that reshape whole stats (see KS) */
  if(K('haymaker')){S.int*=KS.haymaker.spd;S.dmul*=KS.haymaker.mul}
- if(K('heavy'))S.eva=Math.round(S.eva*KS.heavy.eva);
+ if(K('heavy')){S.eva=Math.round(S.eva*KS.heavy.eva);S.maxHp=Math.round(S.maxHp*KS.heavy.hp)}
  if(K('ghost')){S.eva=Math.round(S.eva*KS.ghost.eva);S.def=0}
  if(K('brick')){S.def=Math.round(S.def*KS.brick.def);S.int*=KS.brick.spd}
  if(K('tincan')){S.def+=Math.min(KS.tincan.max,fl(st.bag.length/KS.tincan.per));S.int*=KS.tincan.spd}
