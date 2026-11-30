@@ -45,14 +45,17 @@ def sharon():
         {'n':lambda:c.rect(14,18,18,18,R),'h':lambda:(c.px(13,17,R),c.rect(14,18,18,18,R),c.px(19,17,R)),'a':lambda:(c.rect(14,18,18,18,R),c.px(13,19,R),c.px(19,19,R)),'s':lambda:c.ell(16,18,1,1,R)}[m]()
     return make(d,{SK,'#c98a4a','#e05a9a'},p)
 def vance():
+    # Mrs Birzer: landlady. Sharp platinum bob, pearl earrings, plum blazer over a white blouse, red lipstick, gold brooch
+    HB='#d9d2c0'
     def d():
-        c=bust('#4a5563');c.poly([(12,22),(16,28),(20,22)],W);c.poly([(15,23),(17,23),(17,29),(16,30),(15,29)],R)
-        c.ell(16,8,7,4,'#2b2420');c.rect(9,8,10,12,'#2b2420');c.rect(22,8,23,12,'#2b2420');c.line(11,6,21,5,light('#2b2420',.3));c.px(6,29,Y);c.px(7,29,Y);return c
+        c=bust('#5a2f4a');c.poly([(12,22),(16,27),(20,22)],W);c.ell(16,11,9,8,HB);c.ell(16,14,7,7,SK)
+        c.rect(7,11,9,20,HB);c.rect(23,11,25,20,HB);c.line(9,7,20,5,light(HB,.4));c.rect(9,7,23,9,HB)
+        c.ell(8,18,1,1,W);c.ell(24,18,1,1,W);c.ell(22,26,1,1,Y);c.px(22,26,R);return c
     def p(c,m):
-        face(c,m,brow='#2b2420')
-        if m=='n':c.line(11,11,13,12,'#2b2420');c.line(19,12,21,11,'#2b2420');c.rect(14,18,18,18,SK);c.line(13,18,19,17,K)
-        if m=='h':c.px(18,18,Y)
-    return make(d,{SK,'#4a5563','#2b2420'},p)
+        face(c,m,brow='#8a7a5a',mouth=False);c.px(11,12,K);c.px(21,12,K)
+        {'n':lambda:c.rect(14,18,18,18,R),'h':lambda:(c.rect(14,18,18,18,R),c.px(19,17,R),c.px(13,18,R)),'a':lambda:(c.rect(14,18,18,18,R),c.px(13,19,R),c.px(19,19,R)),'s':lambda:c.ell(16,18,1,1,R)}[m]()
+        if m=='h':c.px(18,13,Y)
+    return make(d,{SK,'#5a2f4a',HB},p)
 def gloria():
     def d():
         c=bust('#3b6fd1');c.ell(16,9,8,6,'#5a3a2a');c.ell(16,3,3,2,'#5a3a2a');c.ell(16,14,7,7,SK);c.rect(9,10,10,16,'#5a3a2a');c.rect(22,10,23,16,'#5a3a2a')
