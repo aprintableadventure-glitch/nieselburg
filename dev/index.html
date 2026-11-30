@@ -572,7 +572,7 @@ shield:v=>`Start every fight with a ${fl(v)} HP shield`,xp:v=>`+${pct(v)} XP`,of
 meatC:v=>`+${pct(v)} mystery meat chance`,brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${money(INT_CAP*COIN_SCALE*v/.01)} coins per hour)`,
 wreck:()=>KD(`Your damage ×${KS.wreck.mul}`,`Damage precision is stuck at ${pct(KS.wreck.prec)}`),hs:()=>KD(`Critical hits deal ×${CB.critMul*KS.hs.mul} base damage instead of ×${CB.critMul}`,`Critical chance is halved`),
 sugar:()=>KD(`Attacks ${pct(KS.sugar.spd-1)} faster`,`Every attack costs ${pct(KS.sugar.cost)} of your Max HP (it never knocks you out)`),wts:()=>KD(`Double coins from Mrs Birzer`,`Sharon takes ${pct(KS.wts.cut)} of the coins you earned on every rest “for the household”`),
-razor:()=>`<span class="down">Drawback: Evasion no longer counts, foes hit you as if you had 0</span>`,roach:()=>KD(`Once per trip, a knockout blow leaves you at 1 HP instead`,`Food heals only ${pct(KS.roach.food)}`),
+razor:()=>`<span class="down">Drawback: ${pct(1-KS.razor.def)} less Armour</span>`,roach:()=>KD(`Once per trip, a knockout blow leaves you at 1 HP instead`,`Food heals only ${pct(KS.roach.food)}`),
 haymaker:()=>KD(`Your damage ×${KS.haymaker.mul}`,`Attacks take ${pct(KS.haymaker.spd-1)} longer`),steady:()=>KD('Your attacks always hit','You can no longer land critical hits'),
 ghost:()=>KD(`Evasion ×${KS.ghost.eva}`,'Armour no longer counts'),hoard:()=>KD(`+${(KS.hoard.per*100).toFixed(2)}% damage for every coin you carry (up to +${pct(KS.hoard.max)}, reached at ${Math.round(KS.hoard.max/KS.hoard.per).toLocaleString("en-GB")} coins)`,`Knockouts cost ${pct(KS.hoard.loss)} of your coins instead of ${pct(DEATH_COIN_LOSS)}`),
 brick:()=>KD(`Armour ×${KS.brick.def}`,`Attacks take ${pct(KS.brick.spd-1)} longer`),stomach:()=>KD(`Food heals ×${KS.stomach.food}`,'Your meal pocket holds half as much'),
@@ -585,7 +585,7 @@ fridge:()=>KD(`Max HP and Armour ×${KS.fridge.hp}`,`Attacks take ${pct(KS.fridg
 untouch:()=>KD(`Foes’ base hit chance against you drops by ${pct(1-KS.untouch.base)}`,`Hits that do land deal ${pct(KS.untouch.dmg-1)} more damage`),
 unbreak:()=>KD(`A single hit never takes more than ${pct(KS.unbreak.cap)} of your Max HP`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
-const KS={wreck:{mul:1.5,prec:.3},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{},roach:{food:.5},
+const KS={wreck:{mul:1.5,prec:.3},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.7},roach:{food:.5},
  haymaker:{spd:1.5,mul:2},steady:{},ghost:{eva:1.5},hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
  called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.5,food:.7},heavy:{eva:.5},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
@@ -1317,7 +1317,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;if(!t.duct)for(const[k,e]of Object.entries(X.b))if(n>=+k)addG(e)}{const pb=petB();if(pb)add(pb)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round(5+g('acc')+G.acc*up+g('accL')*L),dmax=Math.max(1,Math.round(3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)),precFix=K('wreck')?KS.wreck.prec:null;
- const S={T,maxHp:Math.round(20+g('hp')+G.hp*up+g('hpL')*L),dmax,precFix,acc,eva:K('razor')?0:Math.round(4+g('eva')+G.eva*up+g('evaL')*L),def:Math.round(g('def')+g('defL')*L),int:Math.max(1,2.6-g('spd'))/(K('sugar')?KS.sugar.spd:1),crit:Math.min(1,(g('crit')+acc*CB.critPer)*(K('hs')?KS.hs.crit:1)),critMul:CB.critMul*(K('hs')?KS.hs.mul:1)+acc*CB.critMulPer,regen:.1+g('regen'),coin:g('coin'),loot:1+g('loot'),stk:g('stk'),
+ const S={T,maxHp:Math.round(20+g('hp')+G.hp*up+g('hpL')*L),dmax,precFix,acc,eva:Math.round(4+g('eva')+G.eva*up+g('evaL')*L),def:Math.round(g('def')+g('defL')*L),int:Math.max(1,2.6-g('spd'))/(K('sugar')?KS.sugar.spd:1),crit:Math.min(1,(g('crit')+acc*CB.critPer)*(K('hs')?KS.hs.crit:1)),critMul:CB.critMul*(K('hs')?KS.hs.mul:1)+acc*CB.critMulPer,regen:.1+g('regen'),coin:g('coin'),loot:1+g('loot'),stk:g('stk'),
   pierce:g('pierce'),apen:Math.min(AP_MAX,g('apen')),untouch:K('untouch'),critdmg:g('critdmg'),dodgeheal:g('dodgeheal'),thorns:g('thorns'),thornsArm:g('thornsArm'),ls:Math.min(CAP.ls,g('ls')),counter:Math.min(CAP.counter,g('counter')),blk:Math.min(CAP.blk,g('blk')),killheal:g('killheal'),brd:g('brd'),
   mom:g('mom'),open:g('open'),fin:g('fin'),adr:g('adr'),combo:g('combo'),stun:Math.min(CAP2.stun,g('stun')),bleed:g('bleed'),rip:Math.min(CAP2.rip,g('rip')),twice:Math.min(CAP2.twice,g('twice')),shield:g('shield'),
   xp:g('xp'),offh:g('offh'),resp:g('resp'),rare:g('rare'),meatC:g('meatC'),brgH:g('brgH'),intr:g('intr'),
@@ -1338,6 +1338,7 @@ function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entr
  if(K('fivef')){S.coinMul*=KS.fivef.coin;S.loot+=KS.fivef.loot;S.eva=Math.round(S.eva*KS.fivef.eva)}
  if(K('fridge')){S.maxHp=Math.round(S.maxHp*KS.fridge.hp);S.def=Math.round(S.def*KS.fridge.hp);S.int*=KS.fridge.spd}
  if(K('last')){S.last=1;S.food*=KS.last.food}
+ if(K('razor'))S.def=Math.round(S.def*KS.razor.def); /* Razor Wire: -30% Armour (also lowers its thorns) */
  S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
  if(S.sugar)S.sugar=Math.max(1,Math.round(S.maxHp*KS.sugar.cost)); /* Sugar Rush: each attack costs a share of Max HP */
  S.charge=g('charge');S.armAdd=Math.round(S.def*g('armdmg'));S.dmax+=S.armAdd; /* Thick Skin: Armour becomes damage */
