@@ -1966,11 +1966,12 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
 /* roll a tier (item drop bonus makes Decent and better more likely), then build the stats */
 function rollTier(S){const w=RAR.map((T,i)=>T.w*(i>=2?S.loot*(1+(S.tier||0)):1));let t=0;for(const v of w)t+=v;let x=R()*t,i=0;for(;i<w.length-1;i++){if((x-=w[i])<0)break}return Math.min(i,S.maxT??MAX_TIER)} /* Day shift: up to Mint Condition; each harder shift one tier higher (Graveyard: Urban Legend) */
 /* 0.89: shift gear. An item that drops on a harder shift is made for that shift's level: its flat values × (level factor)^ITEM_LV_B
-   (Fight Club night ×4 → about ×1.6, double ×8 → ×2.9, graveyard ×16 → ×5.3; halved up to the Courtyard). Chances, percentages and tetanus damage stay as they are.
+   (Fight Club night ×4 → about ×1.6, double ×8 → ×2.9, graveyard ×16 → ×5.3; halved up to the Courtyard; Garden and Courtyard double ×3, graveyard ×6). Chances, percentages and tetanus damage stay as they are.
    Junk that drops on a shift is sold at once (0.89) */
 const ITEM_LV_B=.85,ITEM_LV_KEYS=['dmg','acc','eva','def','hp','regen','thorns','pierce','critdmg','shield','killheal','dodgeheal','open','adr','combo'];
 // the first three areas use steep shift steps (×4 / ×3), so their gear factor is halved (never below ×1). Tetanus damage is not scaled.
-const ITEM_LV_HALF={hall:1,garden:1,yard:1},shiftIlv=(aid,d)=>{const f=shiftF(aid,d)**ITEM_LV_B;return ITEM_LV_HALF[aid]?Math.max(1,f/2):f};
+// Garden and Courtyard double/graveyard set by hand (Ari): ×3 and ×6
+const ITEM_LV_HALF={hall:1,garden:1,yard:1},ITEM_LV_FIX={garden:{2:3,3:6},yard:{2:3,3:6}},shiftIlv=(aid,d)=>{const x=ITEM_LV_FIX[aid]&&ITEM_LV_FIX[aid][d];if(x)return x;const f=shiftF(aid,d)**ITEM_LV_B;return ITEM_LV_HALF[aid]?Math.max(1,f/2):f};
 function mkItem(id,S){const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s={};
  for(const[k,v]of Object.entries(B.st))s[k]=v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1); /* shares like armour penetration only grow by the tier percentage */
  for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
