@@ -230,8 +230,8 @@ nav button{box-shadow:none}
 .portrait{flex:none;background:#0b0e12;border:2px solid #b08a3e;padding:2px;line-height:0}
 /* 0.103: every card with a heading folds up (click the heading) */
 .foldh{cursor:pointer;user-select:none}
-.foldh h3::after,h3.foldh::after{content:' ▾';color:var(--mute,#8a93a6);font-size:.8em}
-.card.fold .foldh h3::after,.card.fold h3.foldh::after{content:' ▸'}
+.foldh h3::after,h3.foldh::after,.foldh h2::after,h2.foldh::after{content:' ▾';color:var(--mute,#8a93a6);font-size:.8em}
+.card.fold .foldh h3::after,.card.fold h3.foldh::after,.card.fold .foldh h2::after,.card.fold h2.foldh::after{content:' ▸'}
 .card.fold>*:not(.foldh){display:none!important}
 .card.fold{padding-bottom:10px}
 </style>
@@ -2477,8 +2477,8 @@ function tabHero(){const S=stats();
 const KEEP_BARS=['hhp','hxp','php','ehp','pat','eat'];
 /* 0.103 (Ari): fold any card by its heading; remembered per device and tab */
 const FOLD_KEY=KEY+'-fold';let FOLD={};try{FOLD=JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')||{}}catch(e){}
-function foldHead(card){const f=card.firstElementChild;if(!f)return null;if(f.tagName==='H3')return f;if(f.tagName!=='BUTTON'&&f.querySelector(':scope > h3'))return f;return null}
-function applyFold(){const M=$('#main');if(!M)return;for(const c of M.querySelectorAll('.card')){if(c.tagName==='DETAILS'||c.closest('.modal'))continue;const h=foldHead(c);if(!h)continue;const t=(h.tagName==='H3'?h:h.querySelector(':scope > h3')).textContent.trim();if(!t)continue;h.classList.add('foldh');c.dataset.fold=st.tab+':'+t;c.classList.toggle('fold',!!FOLD[c.dataset.fold])}}
+function foldHead(card){const f=card.firstElementChild;if(!f||card.children.length<2)return null;if(f.tagName==='H3'||f.tagName==='H2')return f;if(f.tagName!=='BUTTON'&&f.querySelector('h3,h2'))return f;return null}
+function applyFold(){const M=$('#main');if(!M)return;for(const c of M.querySelectorAll('.card')){if(c.tagName==='DETAILS'||c.closest('.modal'))continue;const h=foldHead(c);if(!h)continue;const t=(/^H[23]$/.test(h.tagName)?h:h.querySelector('h3,h2')).textContent.trim();if(!t)continue;h.classList.add('foldh');c.dataset.fold=st.tab+':'+t;c.classList.toggle('fold',!!FOLD[c.dataset.fold])}}
 document.addEventListener('click',e=>{const h=e.target.closest('.foldh');if(!h||e.target.closest('button,a,input,select,label,[data-a]'))return;const c=h.closest('.card');if(!c||!c.dataset.fold)return;const k=c.dataset.fold;if(FOLD[k])delete FOLD[k];else FOLD[k]=1;c.classList.toggle('fold',!!FOLD[k]);try{localStorage.setItem(FOLD_KEY,JSON.stringify(FOLD))}catch(e){}});
 function render(){const keep={};for(const id of KEEP_BARS){const e=document.getElementById(id);if(e&&e.style.transform)keep[id]=e.style.transform}
  render0();if(ui.foldDirty){ui.foldDirty=0;applyFold()}
