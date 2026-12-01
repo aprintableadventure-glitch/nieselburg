@@ -492,8 +492,8 @@ const AREA_FLAT={cellar:3},AREA_ACC={cellar:5,bunker:10},AREA_DMG={bunker:22},AR
 for(const[aid,v]of Object.entries(AREA_DMG))for(const[mid]of AR[aid].sp){const m=MON[mid];if(m.dmgflat)continue;m.dmgflat=v;m.dm=m.dm.map(d=>d+v);m.hp=Math.round(m.hp*(AREA_HPX[aid]||1));m.acc+=AREA_ACC[aid]||0} /* bunker foes: +15 damage, -25% HP (Big Red is the boss, not in the list) */
 for(const[aid,v]of Object.entries(AREA_FLAT))for(const[mid]of AR[aid].sp){const m=MON[mid];if(m.flat)continue;m.flat=v;m.hp+=v;m.dm=m.dm.map(d=>d+v);m.arm+=v;m.acc+=v+(AREA_ACC[aid]||0);m.eva+=v} /* AREA_ACC: extra Accuracy on top */
 /* 0.104: Eileen and Big Gaz moved from level ~120/125 to ~185/222; their values grow along SHIFT_CURVE (HP L^2.04, damage L^1.4, Accuracy/Evasion L^1.1, Armour L^0.9) */
-const BOSS_RELV={eileen:185/120,gaz:222/125};
-for(const k in BOSS_X){const m=MON[k],X=BOSS_X[k],f=BOSS_RELV[k]||1;m.hp=Math.round(m.hp*X.hp*f**2.04);m.dm=m.dm.map(d=>Math.round(d*X.dmg*f**1.4));if(f>1){m.acc=Math.round(m.acc*f**1.1);m.eva=Math.round(m.eva*f**1.1);m.arm=Math.round(m.arm*f**.9)}}
+const BOSS_RELV={eileen:185/120,gaz:222/125},BOSS_TRIM={hp:.5,dmg:.85}; /* Ari: half the HP, 85% of the damage for the two late bosses */
+for(const k in BOSS_X){const m=MON[k],X=BOSS_X[k],f=BOSS_RELV[k]||1,T=f>1?BOSS_TRIM:{hp:1,dmg:1};m.hp=Math.round(m.hp*X.hp*f**2.04*T.hp);m.dm=m.dm.map(d=>Math.round(d*X.dmg*f**1.4*T.dmg));if(f>1){m.acc=Math.round(m.acc*f**1.1);m.eva=Math.round(m.eva*f**1.1);m.arm=Math.round(m.arm*f**.9)}}
 /* 0.83: on Brute or Swift ground the neutral common foe leans 15% the area's way.
    Brute ground: +15% damage, -15% Accuracy and Evasion. Swift ground: -15% damage, +15% Accuracy and Evasion, attacks 15% faster */
 for(const a of AREAS){const k=a.fishing||!a.sp?'':(a.sp.map(e=>MON[e[0]].kind).find(Boolean)||'');if(!k)continue;
