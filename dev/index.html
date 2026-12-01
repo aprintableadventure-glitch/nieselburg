@@ -2000,7 +2000,9 @@ function mkItem(id,S){const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s={
  const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom','psn','bleedC','steal','thornsArm','killhealP','apen'].includes(k)?v*50:v),0);
  return{uid:st.nid++,id,r,st:s,n:B.n,...(S.sh?{sh:S.sh}:{}),val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
 /* 0.98 (Ari): legends grow with the shift they drop on, like shift gear (flat values × shift factor, HP ×ITEM_HP_X) */
-function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st};if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
+/* 0.98: legends get the condition growth of the top tiers on their flat values (mythic and legendary like Mint Condition, divine like Limited Edition) so they beat normal drops of their shift */
+const LEG_GROW={mythic:{r:4,x:1},legendary:{r:4,x:1},divine:{r:5,x:1}};
+function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st},G=LEG_GROW[B.uq],T=RAR[G.r];for(const k of ITEM_LV_KEYS)if(s[k]&&s[k]>=1)s[k]=Math.round((Math.ceil(s[k]*(1+RAR_GROW*G.r))+(T.f||0)*(k==='hp'?5:1))*G.x);if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
  const it={uid:st.nid++,id,r:MAX_TIER,u:B.uq,st:s,n:B.n,val:U.val,...(sh?{sh}:{})},nm=`${U.n} ${B.n}`+(sh?`, ${SHIFTS[sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':u']=1;jobProg('find',id);
  note(`${nm}! One of a kind.`,'story',true);makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
 /* every gear drop on a foe's list gets +1 percentage point (materials and food not included) */
@@ -2042,6 +2044,8 @@ function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const
  for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}
  if(!(id in prev))return[];const p=[];for(let x=id;x&&!st.tree[x];x=prev[x])p.push(x);return p.reverse()}
 const canAlloc=(id,S)=>!st.tree[id]&&S.pts>0&&(ADJ[id]||[]).some(x=>st.tree[x]);
+/* 0.98 (Ari): unlearn a single talent (free), as long as every other learned talent still connects to the start */
+const canUnlearn=id=>{if(id==='S'||!st.tree[id])return false;const seen={S:1},q=['S'];for(let i=0;i<q.length;i++)for(const y of ADJ[q[i]]||[])if(st.tree[y]&&y!==id&&!seen[y]){seen[y]=1;q.push(y)}return Object.keys(st.tree).every(k=>!st.tree[k]||k===id||seen[k])};
 const range=(a,b)=>a===b?String(a):`${a}–${b}`;
 const youHit=(S,m)=>range(dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)),dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)));
 const foeArm=(S,m)=>fl(S.def*(1-(m.apen||0))*(1-foeAP(m))); /* your Armour against this foe (Shin-Kicking elites ignore another 40%) */
@@ -2378,7 +2382,7 @@ function tabTalents(){const S=stats(),n=N[ui.sel],o=n&&!!st.tree[n.id],path=n&&!
  const tot=effL(S.T),cnt=Object.keys(N).length,need=path.length;
  const info=n?`<div class="tinfo"><div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1"><b style="color:${n.c}">${esc(n.n)}</b> <span class="mute small">${KIND[n.k]}</span></div><button class="xbtn" data-a="sel" data-v="" aria-label="Close">✕</button></div>
   <div class="small">${n.k==='portal'?`<div>Learn a portal and the portals in the five other directions count as next to it: you can carry on learning from there, far from the centre.${PORTALS.some(x=>st.tree[x])?'':' Each portal costs one point.'}</div>`:''}${effL(n.e).map(x=>`<div>${x}</div>`).join('')}${o?'':tPreview(path)}</div>
-  ${o?`<span class="mute small">${n.id==='S'?'Your starting point.':'Learned.'}</span>`:need===1?`<button class="go" data-a="learn" data-v="${n.id}" ${S.pts>=1?'':'disabled'}>${S.pts>=1?'Learn · 1 point':'No talent points. Defeat monsters to level up.'}</button>`
+  ${o?(n.id==='S'?`<span class="mute small">Your starting point.</span>`:canUnlearn(n.id)?`<span class="mute small">Learned.</span><button data-a="unlearn" data-v="${n.id}">Unlearn · refund 1 point</button>`:`<span class="mute small">Learned. Other talents hang on this one: unlearn the outer ones first.</span>`):need===1?`<button class="go" data-a="learn" data-v="${n.id}" ${S.pts>=1?'':'disabled'}>${S.pts>=1?'Learn · 1 point':'No talent points. Defeat monsters to level up.'}</button>`
    :need?`<span class="mute small">${need} points away; the path is marked on the web.</span><button class="go" data-a="learnpath" data-v="${n.id}" ${S.pts>0?'':'disabled'}>${S.pts>=need?`Learn path · ${need} points`:S.pts>0?`Learn ${S.pts} of ${need} along the path`:`Needs ${need} points (you have none)`}</button>`:''}</div>`:'';
  return `<div class="stackv"><div class="row"><h2>Talents</h2><span class="pix" style="color:var(--gold)">${S.pts} point${S.pts===1?'':'s'}</span><span class="mute">${S.spent} of ${cnt} learned. Tap a talent to see what it does. Drag to move, scroll or pinch to zoom.</span></div>
  <div class="treewrap" id="tw">${treeSvg(S)}<div class="zoom"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="zfit" aria-label="Show whole web">◎</button><button data-a="zme" aria-label="Back to the centre">⌂</button></div>${info}<div class="ttip" id="ttip" hidden></div></div>
@@ -2581,6 +2585,7 @@ function act(a,v){const S=stats();
  case'learn':if(canAlloc(v,S)){st.tree[v]=1;SC=null;ui.flash=[v];ui.flashT=Date.now()}break;
  case'learnpath':{const p=pathTo(v),n=Math.min(p.length,S.pts);if(n>0){for(const id of p.slice(0,n))st.tree[id]=1;SC=null;ui.flash=p.slice(0,n);ui.flashT=Date.now();if(n<p.length)note(`Learned ${n} of ${p.length} talents on the way. ${p.length-n} to go.`)}break}
  case'respec':st.tree={S:1};SC=null;break;
+ case'unlearn':if(canUnlearn(v)){delete st.tree[v];SC=null}break;
  case'export':ui.exp=enc();break;
  case'copy':ui.exp=enc();try{navigator.clipboard.writeText(ui.exp).then(()=>note('Save code copied.','good',true),()=>{})}catch(e){}break;
  case'import':importCode($('#imp').value||'');break;
