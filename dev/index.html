@@ -511,8 +511,8 @@ const MASTERY=[
  {k:2000,e:{xp:.1},t:'+10% XP here'},
  {k:3500,e:{spawn:1.2,tier:.25},t:'Foes appear faster: 1.5s → 1.2s, better item conditions (+25%)'},
  {k:5000,e:{coin:1,elite:.08,rare:3.06},t:'+0.05 more coins per kill here, elite foes 8%, rare foes 3% of spawns'},
- {k:7500,e:{xp:.1},t:'+10% more XP here'},
- {k:10000,e:{loot:.15,elite:.1,tier:.25,rare:5.21},t:'Area mastered: +15% item drop chance, elite foes 10%, rare foes 5% of spawns, even better item conditions'}];
+ {k:7500,e:{xp:.1,loot:.15},t:'+10% more XP here, +15% item drop chance'},
+ {k:10000,e:{elite:.1,tier:.25,rare:5.21},t:'Area mastered: elite foes 10%, rare foes 5% of spawns, even better item conditions'}];
 /* 0.99 (Ari): rare foes 3% of spawns at mastery 8 and 5% at mastery 10 (weight ×3.06 / ×5.21 against 99 for the rest; talents and pets multiply on top) */
 /* ---------- elite foes: a normal foe with one or two traits. Tougher, but ELITE_REW times the rewards. Never bosses ---------- */
 const ELITE_BASE=.02,ELITE_TWO=.35; /* chance per spawn before mastery; share of elites with two traits once mastery 4 allows it */
