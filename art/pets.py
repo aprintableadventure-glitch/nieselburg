@@ -19,7 +19,7 @@ def chris():
     c.poly([(5,10),(3,6),(7,9)],'#1e4a3a');c.px(4,7,'#2f6b4a');c.ell(9,14,3,2,'#2f3640');c.line(10,19,10,22,Y);c.line(13,19,13,22,Y);c.line(9,22,11,22,Y);c.line(12,22,14,22,Y)
     c.shade(cols={b},lit=True);c.px(17,8,Y);c.outline();return c
 def vilma():
-    c=C(24,24);b='#24262c';tan='#a8643a';c.ell(10,15,8,3,b);c.ell(19,11,3,3,b);c.rect(21,11,23,13,tan);c.px(23,12,K);c.poly([(16,9),(15,15),(18,12)],'#16181c')
+    c=C(24,24);b='#c8955a';tan='#e6c79a';c.ell(10,15,8,3,b);c.ell(19,11,3,3,b);c.rect(21,11,23,13,tan);c.px(23,12,K);c.poly([(16,9),(15,15),(18,12)],'#8a5a32')
     for x in(4,6,14,16):c.rect(x,17,x+1,20,b);c.rect(x,19,x+1,20,tan)
     c.line(2,13,0,10,b);c.rect(7,12,12,13,R);c.px(10,14,Y);c.ell(12,17,3,1,tan)
     c.shade(cols={b},lit=True);c.px(19,10,'#e9e3c8');c.px(19,9,tan);c.px(20,9,tan);c.outline();return c
