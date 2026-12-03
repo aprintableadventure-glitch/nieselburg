@@ -1282,7 +1282,7 @@ const ADJ={};for(const[a,b]of E){(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[])
 /* Points per direction (hybrid nodes count half to each side). With TREE_CAP points learned you may pick: the pure class of your top direction
    (several if tied) and, if your second direction has at least CLASS_HY of the top one's points, the hybrid of both. */
 const DEV_START_LV=200; /* the /dev/ build sets this (test/mkdev.py): heroes there start at least at this level */
-const GEAR_TWOH=2.1;
+const GEAR_TWOH=2.1,SHIELDW_MAIN=.5,WOUND_STACK=2; /* Shield Wall halves the main hand; Open Wound lets Tetanus stack twice */
 const TREE_CAP=150,CLASS_HY=.5,CLASS_PURE=1,CLASS_MIX=.6,RESPEC_K=20,UNLEARN_K=.2,TSET_LV=150; /* respec: level × RESPEC_K coins, unlearning one talent level × UNLEARN_K; second talent set from level TSET_LV */
 const CLASS_E=[{dmgP:.1},{accP:.1},{evaP:.1},{loot:.1,coin:1},{defP:.1},{hpP:.1}]; /* full class bonus per direction: Muscle, Aim, Hustle, Scrounging, Thick Skin, Stamina */
 const CLASSES={0:'Slugger',1:'Sharpshooter',2:'Runner',3:'Scavenger',4:'Doorman',5:'Survivor',
@@ -1339,9 +1339,9 @@ const CT_KEY={0:[['Swing for the Fences',{md:.35,ma:-.15}],['Heavy Bag Rounds',{
 /* special keystones: one rule each, no drawback (k_* flags, read in stats(), the gear loop and combat) */
 const CKS={dual:{n:'Dual Wield',e:{k_dual:1},d:'A main-hand weapon can go in your off hand; its values count in full'},
  twoh:{n:'Two-Hander',e:{k_twoh:1},d:'Your main-hand values ×2.1; your off hand stays unused'},
- shieldw:{n:'Shield Wall',e:{k_shieldw:1},d:'Off-hand values ×2 (not for a weapon in your off hand)'},
+ shieldw:{n:'Shield Wall',e:{k_shieldw:1},d:'Off-hand values ×2 (not for a weapon in your off hand), main-hand values ×0.5'},
  plague:{n:'Plague Rat',e:{k_plague:1},d:'Poison stacks up to 3 more times'},
- wound:{n:'Open Wound',e:{k_wound:1},d:'Tetanus bleeds twice as long'},
+ wound:{n:'Open Wound',e:{k_wound:1},d:'Tetanus bleeds twice as long and stacks twice'},
  bone:{n:'Bone Breaker',e:{trueP:.3},d:'30% of every hit comes on top as true damage (ignores Armour)'},
  iron:{n:'Iron Will',e:{k_iron:1},d:'Foes can no longer stun you'},
  exec:{n:'Executioner',e:{k_exec:1},d:'Normal foes below 15% HP drop at once'},
@@ -1785,7 +1785,7 @@ function jobProg(k,x){for(const j of st.jobs)if(j.k===k&&j.p<j.n&&(k==='kill'?j.
 
 function stats(){if(SC)return SC;const t={},add=e=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+v};
  for(const id in st.tree)if(st.tree[id]&&N[id])add(N[id].e);const T={...t};{const C=classEffects();if(C)add(C)} /* class and class tree (0.107) */
- const gx=1+(t.gearx||0),addG=e=>add(gx===1?e:Object.fromEntries(Object.entries(e).map(([k,v])=>[k,v*gx])));for(const[sl,it]of Object.entries(st.eq))if(it){const w=ITEMS[it.id]&&ITEMS[it.id].sl==='main';let f=1;if(sl==='off'){if(t.k_twoh)continue;if(w&&!t.k_dual)continue;if(!w&&t.k_shieldw)f=2}else if(sl==='main'&&t.k_twoh)f=GEAR_TWOH;addG(f===1?it.st:Object.fromEntries(Object.entries(it.st).map(([k,v])=>[k,v*f])))} /* 0.108 class keystones: Two-Hander (main ×2.1, no off hand), Dual Wield (weapon in the off hand), Shield Wall (off hand ×2) */ /* gearx: talents that make worn gear and its set bonuses stronger */
+ const gx=1+(t.gearx||0),addG=e=>add(gx===1?e:Object.fromEntries(Object.entries(e).map(([k,v])=>[k,v*gx])));for(const[sl,it]of Object.entries(st.eq))if(it){const w=ITEMS[it.id]&&ITEMS[it.id].sl==='main';let f=1;if(sl==='off'){if(t.k_twoh)continue;if(w&&!t.k_dual)continue;if(!w&&t.k_shieldw)f=2}else if(sl==='main'&&t.k_twoh)f=GEAR_TWOH;else if(sl==='main'&&t.k_shieldw)f=SHIELDW_MAIN;addG(f===1?it.st:Object.fromEntries(Object.entries(it.st).map(([k,v])=>[k,v*f])))} /* 0.108 class keystones: Two-Hander (main ×2.1, no off hand), Dual Wield (weapon in the off hand), Shield Wall (off hand ×2) */ /* gearx: talents that make worn gear and its set bonuses stronger */
  if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].dish?dishBonus(st.buffId):FOOD[st.buffId].buff);
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(r.o[st.logPick[r.at]]);
@@ -2081,7 +2081,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
  if(st.pets.act==='chris'&&c.ehp>0){c.egg=(c.egg||0)+dt;if(c.egg>=eggEvery(petLv('chris'))){c.egg=0;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*.05));if(st.hp>h0){c.el='Chris P. lays an egg';sfx('heal',{n:Math.round(st.hp-h0)})}}}
  if(m.mech){bossMech(S,m,c,dt);if(!st.act||st.act.k!=='fight')return}
- if(c.bl>0){const t=Math.min(dt,c.bl);c.bl-=t;c.bacc+=S.bleed*t;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
+ if(c.bl>0){const t=Math.min(dt,c.bl);c.bl-=t;c.bacc+=S.bleed*t*(c.bln||1);if(c.bl<=0)c.bln=0;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
  if(c.pst&&c.pst.length){let dose=0;c.pst=c.pst.map(t=>{const t2=Math.min(dt,t);dose+=t2;return t-t2}).filter(t=>t>0);c.ps=c.pst.length;let pd=m.hp*(m.boss?POISON.boss:POISON.pct)*dose;if(c.bsh>0&&pd>0){const ab=Math.min(c.bsh,pd);c.bsh=Math.max(0,Math.round((c.bsh-ab)*100)/100);pd-=ab;if(c.bsh<1){c.bsh=0;note('The poison gets to the carer. She steps back, exhausted.')}}/* 0.105 (Ari): poison eats Chair Eileen's carer shield first, also below 50% */if(pd>0&&!(m.boss&&c.ehp<=m.hp*POISON.bossFloor))c.bacc=(c.bacc||0)+pd;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
  c.pt+=dt;while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
@@ -2108,8 +2108,9 @@ function castSkill(S,m,c,id){const k=SKILLS[id],pw=1+(S.skp||0),out=[];
   else if(f.t==='buff'){(c.bfs=c.bfs||{})[f.k]={k:f.k,v:f.v*pw,t:f.s};out.push(`+${pct(f.v*pw)} ${BUFF_N[f.k]}`)}
   else if(f.t==='next'){c.nx=c.nx||{};c.nx[f.k]=Math.max(c.nx[f.k]||1,1+(f.x-1)*pw);out.push(`${(1+(f.x-1)*pw).toFixed(1)}× ${f.k==='xp'?'XP':f.k==='coin'?'coins':'drops'}`)}
   else if(f.t==='steal'){c.stole=1;if(m.d&&m.d.length){const nm=drop(m.d[fl(R()*m.d.length)][0],S);out.push('stole '+nm)}}
-  else if(f.t==='dot'){if(f.psn){c.pst=c.pst||[];for(let i=0;i<f.psn;i++){if(c.pst.length<psnMax(S))c.pst.push(POISON.t)}c.ps=c.pst.length;out.push(`poison ×${c.ps}`)}if(f.bleed){c.bl=BLEED_T*(S.k_wound?2:1);out.push('Tetanus')}}}
+  else if(f.t==='dot'){if(f.psn){c.pst=c.pst||[];for(let i=0;i<f.psn;i++){if(c.pst.length<psnMax(S))c.pst.push(POISON.t)}c.ps=c.pst.length;out.push(`poison ×${c.ps}`)}if(f.bleed){bleedOn(S,c);out.push('Tetanus')}}}
  c.pl=`${k.n}: ${out.join(', ')}`;sfx('pa',{d:1,cr:1})}
+const bleedOn=(S,c)=>{c.bln=c.bl>0&&S.k_wound?Math.min(WOUND_STACK,(c.bln||1)+1):1;c.bl=BLEED_T*(S.k_wound?2:1)};
 const psnMax=S=>POISON.max+(S.psnMax||0)+(S.k_plague?3:0);
 const resText=S=>S.resK&&S.resK.length?S.resK.map(r=>`${RES[r].n} ${Math.floor((st.res&&st.res[r])||0)}`).join(' · '):'';
 /* armour penetration: a hit ignores a share of the target's Armour. Only some foes and the bosses have it (ap);
@@ -2133,7 +2134,7 @@ function pAtk(S,m,c,mode){const pre=mode?mode+' ':'';
   const hd=(S.hoard?1+Math.min(KS.hoard.max,st.coins*KS.hoard.per):1)*(S.called&&!call?KS.called.mul:1)*(S.last&&st.hp<S.maxHp*KS.last.at?KS.last.mul:1);
   const roll=Math.round((cr?Math.round(base*critMulVs(S,m.eva))+S.critdmg:base)*S.dmul*hd*(1+S.charge*(c.chg||0)));c.chg=0;let raw=dmgTaken(roll,effArm(S,m))+(S.trueP?Math.round(roll*S.trueP):0);if(m.hitcap)raw=Math.min(raw,Math.ceil(m.hp*m.hitcap));if(c.bsh>0){const ab=Math.min(c.bsh,raw);c.bsh-=ab;raw-=ab;if(c.bsh<=0)note('The carer steps back, exhausted.')}const d=Math.min(raw,c.ehp);c.ehp-=d;st.combo=(st.combo||0)+1;resGain(S,'nerve',RES_GAIN.hit);resGain(S,'rage',RES_GAIN.rageHit);if(S.k_exec&&!m.boss&&c.ehp>0&&c.ehp<m.hp*.15)c.ehp=0;
   if(S.mom&&raw>d&&c.ehp<=0)c.mom=fl((raw-d)*S.mom);
-  if(S.bleedC&&d&&R()<S.bleedC)c.bl=BLEED_T*(S.k_wound?2:1);
+  if(S.bleedC&&d&&R()<S.bleedC)bleedOn(S,c);
   if(S.psn&&d&&c.ehp>0&&R()<S.psn){c.pst=c.pst||[];if(c.pst.length<psnMax(S))c.pst.push(POISON.t);else{const i=c.pst.indexOf(Math.min(...c.pst));c.pst[i]=POISON.t}c.ps=c.pst.length}
   if((S.pick||S.steal)&&d&&m.d.length&&R()<(S.pick?KS.pick.ch:0)+(S.steal||0)){const nm=drop(m.d[fl(R()*m.d.length)][0],S);note(`You pickpocket ${nm}.`,'good')}
   if(m.petty&&d)st.hp=Math.max(1,st.hp-m.petty);
@@ -2694,7 +2695,7 @@ function duelCard(){const r=ui.duel,rec=st.duelRec||{w:0,l:0};
 function bagCard(){return `<div class="card stackv"><div class="row"><h3 style="flex:1">Bag ${st.bag.length} / ${bagCap()}</h3><button data-a="sellc" ${st.bag.some(i=>!i.r&&!i.set)?'':'disabled'} title="Sells every Junk item without a set">Throw out the junk</button>${(()=>{const L=st.bag.filter(i=>!i.u&&i.r<=SELL_UPTO),g=r2(L.reduce((a,i)=>a+i.val,0));return ui.sellAll?`<span class="small">Sell ${L.length} item${L.length===1?'':'s'} for ${money(g)} coins, sets included?</span><button class="warn" data-a="sella2">Yes, sell</button><button data-a="sellano">No</button>`:`<button data-a="sella" ${L.length?'':'disabled'} title="Sells every Junk, Used and Decent item in your bag, also items with a set">Sell all up to ${RAR[SELL_UPTO].n}</button>`})()}</div>
  ${st.bag.length?`<div class="grid">${st.bag.map(it=>{const worn=slotsFor(ITEMS[it.id].sl).map(k=>st.eq[k]).filter(Boolean);return `<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}<div class="nums">${effL(it.st).join(' · ')}</div>${worn.length?worn.map(cur=>{const D=diffL(it.st,cur.st);return `<div class="nums small">Compared with your ${esc(cur.n)}${(it.set||null)!==(cur.set||null)?` (set: ${cur.set&&SET_BY[cur.set]?esc(SET_BY[cur.set].n):'none'} → ${it.set&&SET_BY[it.set]?esc(SET_BY[it.set].n):'none'})`:''}:<br>${D.length?D.join(' · '):'<span class="mute">the same values</span>'}</div>`}).join(''):'<div class="nums small" style="color:var(--xp)">Nothing worn in this slot: all upside.</div>'}</div><div class="stackv" style="gap:6px">${ITEMS[it.id].sl==='main'&&dualOn()?`<button class="go" data-a="equip" data-v="${it.uid}:main">Main hand</button><button class="go" data-a="equip" data-v="${it.uid}:off">Off hand</button>`:worn.length>1?worn.map((w,j)=>`<button class="go" data-a="equip" data-v="${it.uid}:trinket${j+1}" title="Replace ${esc(w.n)}">Swap ${j+1}</button>`).join(''):`<button class="go" data-a="equip" data-v="${it.uid}">Equip</button>`}<button data-a="sell" data-v="${it.uid}">${money(it.val)} c</button></div></div>`}).join('')}</div>`:'<p class="mute">Empty. Monsters sometimes drop gear.</p>'}</div>`}
 /* 0.108: how class keystones change a worn slot */
-function gearNote(k,it){const S=stats();if(k==='main'&&S.k_twoh)return ` · <span style="color:var(--gold)">Two-Hander ×${GEAR_TWOH}</span>`;if(k!=='off'||!it)return '';const w=ITEMS[it.id].sl==='main';
+function gearNote(k,it){const S=stats();if(k==='main'&&S.k_twoh)return ` · <span style="color:var(--gold)">Two-Hander ×${GEAR_TWOH}</span>`;if(k==='main'&&S.k_shieldw&&it)return ` · <span class="down">Shield Wall ×${SHIELDW_MAIN}</span>`;if(k!=='off'||!it)return '';const w=ITEMS[it.id].sl==='main';
  if(S.k_twoh)return ' · <span class="down">not used (Two-Hander)</span>';if(w&&!S.k_dual)return ' · <span class="down">not used (needs Dual Wield)</span>';if(w)return ' · <span style="color:var(--gold)">Dual Wield</span>';if(S.k_shieldw)return ' · <span style="color:var(--gold)">Shield Wall ×2</span>';return ''}
 function classCard(){const S=stats(),act=clsActive();
  return `<div class="card stackv"><div class="row"><h3 style="flex:1">Class: ${act?`<span style="color:${clsCol(st.cls)}">${esc(clsName(st.cls))}</span>`:st.cls?esc(clsName(st.cls))+' <span class="mute">(switched off)</span>':'none yet'}</h3><span class="nums">${act?clsDirs(st.cls).map(i=>BR[i].n).join(' + '):`${S.spent} / ${TREE_CAP} web points`}</span></div>
@@ -2752,7 +2753,7 @@ function walkFx(){const w=ui.walk,L=$('.maplife');if(!w||!L||sim)return;ui.walk=
  requestAnimationFrame(()=>requestAnimationFrame(()=>{im.style.transform=`translate(${w.x1}px,${w.y1}px)`}));setTimeout(()=>im.remove(),1700)}
 function roundShow(){if(!ROUND_OLD||sim||document.querySelector('#title')||$('#modal').innerHTML.trim())return;$('#modal').innerHTML=`<div class="modal"><div class="card gold stackv"><h2>A new test round</h2><p>Nieselburg moves on to the market square, the street and everything that came with them. To keep things fair, this test round starts fresh for everybody.</p><p class="mute">Your old caretaker (level ${ROUND_OLD.lvl}) is archived on this device. You can download that save as a keepsake; it cannot be loaded in this round.</p><div class="row"><button data-a="rounddl" data-v="${ROUND_OLD.r}">Download old save</button><button class="go" data-a="roundok">Start the new round</button></div></div></div>`}
 function live(){roundShow();if(gOpen()&&!st.hints.gardening)hint('gardening');cutShow();stageSync();walkFx();tenHint();showHint();showPetChoice();showNews();setT('#bosscd',mmss(st.bossCD||0));if(st.c&&st.act&&st.act.boss)setT('#btime',mmss(Math.max(0,BOSS_MAX-(st.c.ft||0))));const S=stats(),hp=Math.max(0,st.hp);setT('#coins',money(st.coins));setW('#hhp',hp/S.maxHp);setT('#hhpt',`${Math.ceil(hp)} / ${S.maxHp}`);setW('#hxp',st.xp/need(st.lvl));setT('#hxpt',`${fx(st.xp)} / ${fx(need(st.lvl))} XP`);
- const a=st.act;if(a&&a.k==='fight'&&st.c&&st.c.mon){const c=st.c,m=foe(c);setW('#php',hp/S.maxHp);setT('#phpt',`${Math.ceil(hp)} / ${S.maxHp}${c.hbl>0?' · bleeding':''}${c.sh>0?` · shield ${c.sh}`:''}${S.combo&&st.combo?` · combo ${Math.min(COMBO_MAX,st.combo)}`:''}`);setW('#ehp',c.ehp/m.hp);setT('#ehpt',c.resp>0?'Next foe approaches…':`${Math.ceil(c.ehp)} / ${m.hp}${c.bl>0?' · bleeding':''}${c.ps>0?` · poisoned${c.ps>1?' ×'+c.ps:''}`:''}${c.bsh>0?` · carer ${Math.ceil(c.bsh)}`:''}`);
+ const a=st.act;if(a&&a.k==='fight'&&st.c&&st.c.mon){const c=st.c,m=foe(c);setW('#php',hp/S.maxHp);setT('#phpt',`${Math.ceil(hp)} / ${S.maxHp}${c.hbl>0?' · bleeding':''}${c.sh>0?` · shield ${c.sh}`:''}${S.combo&&st.combo?` · combo ${Math.min(COMBO_MAX,st.combo)}`:''}`);setW('#ehp',c.ehp/m.hp);setT('#ehpt',c.resp>0?'Next foe approaches…':`${Math.ceil(c.ehp)} / ${m.hp}${c.bl>0?` · bleeding${c.bln>1?' ×'+c.bln:''}`:''}${c.ps>0?` · poisoned${c.ps>1?' ×'+c.ps:''}`:''}${c.bsh>0?` · carer ${Math.ceil(c.bsh)}`:''}`);
   setW('#pat',c.resp>0?0:c.pt/S.int);setW('#eat',c.resp>0?0:c.et/m.sp);setT('#pl',c.pl||'');setT('#pres',resText(S));setT('#el',c.el||'');setT('#breadn',st.bread);setT('#steakn',st.steak);setT('#bufft',st.buffT>0?`active ${Math.ceil(st.buffT)}s`:'not active')}
  if(logShown!==logV){const L=$('#log');if(L){L.innerHTML=LOG.map(x=>`<div class="${x.cls||''}">${esc(x.m)}</div>`).join('')||'<div class="mute">Enter an area to start your first fight.</div>';logShown=logV}}}
 
