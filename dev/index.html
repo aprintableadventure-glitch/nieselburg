@@ -524,6 +524,8 @@ for(const[aid,v]of Object.entries(AREA_FLAT))for(const[mid]of AR[aid].sp){const 
 /* 0.104: Eileen and Big Gaz moved from level ~120/125 to ~185/222; their values grow along SHIFT_CURVE (HP L^2.04, damage L^1.4, Accuracy/Evasion L^1.1, Armour L^0.9) */
 const BOSS_RELV={eileen:185/120,gaz:222/125},BOSS_TRIM={hp:.5,dmg:.85}; /* Ari: half the HP, 85% of the damage for the two late bosses */
 for(const k in BOSS_X){const m=MON[k],X=BOSS_X[k],f=BOSS_RELV[k]||1,T=f>1?BOSS_TRIM:{hp:1,dmg:1};m.hp=Math.round(m.hp*X.hp*f**2.04*T.hp);m.dm=m.dm.map(d=>Math.round(d*X.dmg*f**1.4*T.dmg));if(f>1){m.acc=Math.round(m.acc*f**1.1);m.eva=Math.round(m.eva*f**1.1);m.arm=Math.round(m.arm*f**.9)}}
+const BOSS_UP={eileen:{hp:1,dmg:1},gaz:{hp:1,dmg:1}}; /* 0.124: tested HP ×1.5 and damage ×1.15 for Chair Eileen and Big Gaz; it slowed the weak classes far more than the strong ones, so it is off for now */
+for(const k in BOSS_UP){const m=MON[k],U=BOSS_UP[k];m.hp=Math.round(m.hp*U.hp);m.dm=m.dm.map(d=>Math.round(d*U.dmg))}
 const FOE_HP_X=.7; /* 0.110 (Ari): foes and bosses outside the block 30% less HP (the block and Big Red stay); hp0 keeps the old value for the shift curves (so shift XP stays) */
 /* 0.83: on Brute or Swift ground the neutral common foe leans 15% the area's way.
    Brute ground: +15% damage, -15% Accuracy and Evasion. Swift ground: -15% damage, +15% Accuracy and Evasion, attacks 15% faster */
@@ -1248,9 +1250,9 @@ const LEVEL_GAIN={hp:3,dmg:.5,acc:.5,eva:.5};
 /* Each branch has 9 hand-named notables; [8] is the keystone. ou = own outer-ring notables (by notable index);
    outer slots without one reuse the inner notable as a stronger "II" version (placeholder until authored). */
 const BR=[
- {n:'Muscle',nn:{o3:[{n:'Heavy Lifting',e:{dmgP:.15}},{n:'Bruiser',e:{dmgP:.06,hpP:.05}}],o4:[{n:'Splintered Knuckles',e:{dmg:4,pierce:2,apen:.04}},{n:'Follow-Through',e:{dmg:3,mom:.25}}]},c:'#f08a4b',s:{dmg:1},lv:{dmgL:.1},no:[
-  {n:'Expired Gym Membership',e:{dmg:3,acc:2}},{n:'Heavy Swing',e:{dmgP:.08,dmg:1}},{n:'Can Opener',e:{pierce:2,apen:.05}},{n:'Knuckle Sandwich',e:{pierce:1,dmg:2,apen:.03}},{n:'Shopping-Bag Grip',e:{dmg:2,hp:10}},
-  {n:'Brute Force',e:{dmgP:.1,dmg:2}},{n:'Crushing Blow',e:{critdmg:4,dmg:2}},{n:'Pre-Workout',e:{dmg:4,ls:.015}},{n:'Wrecking Ball',e:{apen:.4,dmg:5,wreck:1}}],
+ {n:'Muscle',nn:{o3:[{n:'Heavy Lifting',e:{dmgP:.11}},{n:'Bruiser',e:{dmgP:.045,hpP:.05}}],o4:[{n:'Splintered Knuckles',e:{dmg:4,pierce:2,apen:.04}},{n:'Follow-Through',e:{dmg:3,mom:.25}}]},c:'#f08a4b',s:{dmg:1},lv:{dmgL:.1},no:[
+  {n:'Expired Gym Membership',e:{dmg:3,acc:2}},{n:'Heavy Swing',e:{dmgP:.06,dmg:1}},{n:'Can Opener',e:{pierce:2,apen:.05}},{n:'Knuckle Sandwich',e:{pierce:1,dmg:2,apen:.03}},{n:'Shopping-Bag Grip',e:{dmg:2,hp:10}},
+  {n:'Brute Force',e:{dmgP:.075,dmg:2}},{n:'Crushing Blow',e:{critdmg:4,dmg:2}},{n:'Pre-Workout',e:{dmg:4,ls:.015}},{n:'Wrecking Ball',e:{apen:.4,dmg:5,wreck:1}}],
   ou:{0:{n:'Finishing Move',e:{fin:.3,dmg:4}},1:{n:'Adrenaline',e:{adr:1,hp:10}},2:{n:'Momentum',e:{mom:.5,dmg:3}},3:{n:'Rusty Nail',e:{bleedC:.2,dmg:2,bleedP:.2}},8:{n:'Haymaker',e:{dmg:4,haymaker:1}}}},
  {n:'Aim',nn:{o3:[{n:'Laser Pointer',e:{accP:.15,crit:.03}},{n:'Dead Centre',e:{critdmg:5,acc:4,accP:.06}}],o4:[{n:'Spotter',e:{acc:6,accP:.06,open:4}},{n:'Called It',e:{crit:.04,critdmg:2}}]},c:'#f2c14e',s:{acc:2},so:{acc:2,accP:.02},soAlt:{acc:2,accP:.02},f0:{acc:2,crit:.01},lv:{accL:.2,dmgL:-.1},no:[
   {n:'Keen Eye',e:{acc:6,crit:.05}},{n:'Steady Hands',e:{accP:.15}},{n:'Bullseye',e:{critdmg:3,crit:.03}},{n:'Pigeon’s Gaze',e:{acc:6,crit:.03}},{n:'Weak Spot',e:{pierce:1,acc:4,apen:.05}},
