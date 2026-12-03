@@ -1280,6 +1280,7 @@ const ADJ={};for(const[a,b]of E){(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[])
 /* ---------- classes (0.107): the talent web holds TREE_CAP points; from there you pick a class and level on in its own class tree ---------- */
 /* Points per direction (hybrid nodes count half to each side). With TREE_CAP points learned you may pick: the pure class of your top direction
    (several if tied) and, if your second direction has at least CLASS_HY of the top one's points, the hybrid of both. */
+const DEV_START_LV=200; /* the /dev/ build sets this (test/mkdev.py): heroes there start at least at this level */
 const TREE_CAP=150,CLASS_HY=.5,CLASS_PURE=1,CLASS_MIX=.6,RESPEC_K=20,UNLEARN_K=.2,TSET_LV=150; /* respec: level × RESPEC_K coins, unlearning one talent level × UNLEARN_K; second talent set from level TSET_LV */
 const CLASS_E=[{dmgP:.1},{accP:.1},{evaP:.1},{loot:.1,coin:1},{defP:.1},{hpP:.1}]; /* full class bonus per direction: Muscle, Aim, Hustle, Scrounging, Thick Skin, Stamina */
 const CLASSES={0:'Slugger',1:'Sharpshooter',2:'Runner',3:'Scavenger',4:'Doorman',5:'Survivor',
@@ -2776,7 +2777,7 @@ document.addEventListener('pointerup',()=>{if(document.activeElement&&document.a
 if(location.hash.startsWith('#save=')){const code=decodeURIComponent(location.hash.slice(6));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  try{const o=JSON.parse(decodeURIComponent(escape(atob(code))));if(o&&o.lvl!=null&&!oldRound(o)&&(!localStorage.getItem(KEY)||(o.t||0)>=(st.t||0))){load(o);SC=null;save();note('Your game moved to this tab. Bookmark it, or add it to your home screen, and play here from now on.','story',true)}}catch(e){}}
 {const sec=(Date.now()-(st.t||Date.now()))/1000;if(sec>30&&!st.intro){runAway(sec);showAway()}}
-if(st.treeMsg){delete st.treeMsg;note('The talent web has changed. Your talent points were refunded.','story',true)}capCheck();if(st.treeCapMsg){delete st.treeCapMsg;note(`The talent web now holds at most ${TREE_CAP} points; past that you choose a class and level on in its class tree. Your talent points were refunded.`,'story',true)}
+if(st.treeMsg){delete st.treeMsg;note('The talent web has changed. Your talent points were refunded.','story',true)}if(DEV_START_LV&&st.lvl<DEV_START_LV){st.lvl=DEV_START_LV;st.xp=0;SC=null;st.hp=stats().maxHp;note(`DEV build: your hero starts at level ${DEV_START_LV}.`)}capCheck();if(st.treeCapMsg){delete st.treeCapMsg;note(`The talent web now holds at most ${TREE_CAP} points; past that you choose a class and level on in its class tree. Your talent points were refunded.`,'story',true)}
 ensureJobs();checkLog();
 let last=Date.now();
 optApply();if(!/sim\.html$/.test(location.pathname))showTitle();render(); /* title first, so the intro scene waits behind it */
