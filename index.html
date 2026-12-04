@@ -254,12 +254,12 @@ nav button{box-shadow:none}
 .card.fold{padding-bottom:10px}
 /* 0.126 (phones): the rain on the stage and on the map moves as a finished picture (transform) instead of being repainted every frame;
    slow particle layers (dust, leaves, steam, clouds, fog, drips) step a few times a second in pixel-art style instead of 60 times */
-.sfx.fx-rain{inset:-60px -16px 0 0;animation:rain2 .45s linear infinite;will-change:transform}@keyframes rain2{to{transform:translate(-16px,60px)}}
+.sfx.fx-rain{inset:0;overflow:hidden;background:none;animation:none}.sfx.fx-rain::before{content:'';position:absolute;inset:-60px -16px 0 0;background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(170,200,230,.28) 14px 15px,transparent 15px 31px);background-size:60px 60px;animation:rain2 .45s linear infinite;will-change:transform} /* the moving layer sits inside the box, so the rain never spills over the frame */@keyframes rain2{to{transform:translate(-16px,60px)}}
 .maprain{inset:-76px 0 0 0;animation:maprain2 .7s linear infinite;will-change:transform}@keyframes maprain2{to{transform:translateY(76px)}}
 .fx-dust{animation-timing-function:steps(70)}.dust{animation-timing-function:steps(24)}.fx-leaves{animation-timing-function:steps(54)}
 .fx-drip{animation-timing-function:steps(12)}.fx-shimmer{animation-timing-function:steps(12)}.fx-steam{animation-timing-function:steps(36)}.steamfx{animation-timing-function:steps(18)}
 .fx-clouds{animation-timing-function:steps(80)}.fx-fog{animation-timing-function:steps(72)}.me.bleeding::after{animation-timing-function:steps(6)}.home .win i{animation-timing-function:steps(5)}
-@media(prefers-reduced-motion:reduce){.sfx.fx-rain,.maprain{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.sfx.fx-rain::before,.maprain{animation:none!important}}
 /* 0.126: life on the map as page elements moved by transform (see mapLife) */
 .maplife2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .maplife2>*{position:absolute;display:block;image-rendering:pixelated;will-change:transform}
@@ -305,14 +305,14 @@ nav button{box-shadow:none}
 /* 0.127: time of day and weather (stage outdoors on the day shift, and the map) */
 .tint.tdusk{background:linear-gradient(rgba(120,50,40,.28),rgba(40,20,40,.22))}.tint.tnight{background:rgba(10,16,48,.42)}
 .sfx.fx-lamps{background:radial-gradient(ellipse 9% 40% at 12% 62%,rgba(255,230,160,.32),transparent 70%),radial-gradient(ellipse 9% 40% at 88% 62%,rgba(255,230,160,.28),transparent 70%);z-index:2}
-.sfx.fx-snow{inset:-64px 0 0 0;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.5px);background-size:41px 32px,23px 32px;animation:snow 3.2s linear infinite;will-change:transform;z-index:3}
+.sfx.fx-snow{inset:0;overflow:hidden;z-index:3}.sfx.fx-snow::before{content:'';position:absolute;inset:-64px 0 0 0;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.5px);background-size:41px 32px,23px 32px;animation:snow 3.2s linear infinite;will-change:transform}
 @keyframes snow{to{transform:translate(0,64px)}}
 .sfx.fx-lightning{background:#f4f7ff;opacity:0;animation:bolt 7s steps(1) infinite;z-index:4}@keyframes bolt{0%,91%,93%,95%,100%{opacity:0}92%,94%{opacity:.55}}
 .mapsnow{position:absolute;inset:-64px 0 0 0;pointer-events:none;background-image:radial-gradient(circle,#fff 0 1.5px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.5px);background-size:41px 32px,23px 32px;animation:snow 4s linear infinite;will-change:transform}
 .mapfog{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(200,210,215,.28),rgba(200,210,215,.12) 60%,rgba(200,210,215,.3))}
 .mapflash{position:absolute;inset:0;pointer-events:none;background:#f4f7ff;opacity:0;animation:bolt 9s steps(1) infinite}
 body.lite .mapsnow,body.lite .mapflash{display:none}
-@media(prefers-reduced-motion:reduce){.sfx.fx-snow,.mapsnow,.sfx.fx-lightning,.mapflash{animation:none!important}.sfx.fx-lightning,.mapflash{display:none}}
+@media(prefers-reduced-motion:reduce){.sfx.fx-snow::before,.mapsnow,.sfx.fx-lightning,.mapflash{animation:none!important}.sfx.fx-lightning,.mapflash{display:none}}
 .ml-fig{animation:mlbob 1.4s steps(2) infinite}.ml-fig.hop{animation:mlhop 1.6s steps(4) infinite}.ml-fig.peck{animation:mlpeck 2s steps(2) infinite;transform-origin:50% 90%}.ml-fig.sway{animation:mlsway 2.4s steps(2) infinite;transform-origin:50% 100%}
 @keyframes mlbob{50%{transform:translateY(-6%)}}@keyframes mlhop{25%{transform:translateY(-22%)}50%{transform:translateY(0)}}@keyframes mlpeck{70%,90%{transform:rotate(16deg)}}@keyframes mlsway{50%{transform:rotate(-5deg)}}
 /* 0.127: phone fight view */
