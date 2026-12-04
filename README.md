@@ -17,6 +17,7 @@ A text idle RPG set in a run-down city block. Play it at https://aprintableadven
 npm run build        # dist/index.html, dev/index.html, test/sim.html
 npm run build:live   # also replaces index.html (the live game)
 npm run check        # type check with tsc
-python3 test/check.py
-python3 test/runcls.py 0,0-5 out.jsonl 400
+python3 test/check.py   # pages load without errors
+python3 test/ui.py      # clicks through every tab of the test build
+node test/node/bot.mjs 0,0-5,3-4 10 400 out.jsonl   # bot, 10 seeded runs per class, no browser
 ```
