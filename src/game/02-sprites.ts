@@ -37,11 +37,11 @@ star:["...kk...","...ky...","kkkyykkk",".kyyyyk.","..kyyk..",".kykkyk.",".kk..kk
 const SIL={__all:'#3a424c'}; /* silhouette: every pixel one colour */
 const sprC={};
 function sprCanvas(name,ov){const m=SPR[name],c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=(ov&&(ov.__all||ov[ch]))||(SPAL[name]&&SPAL[name][ch])||PAL[ch]||'#f0f';x.fillRect(i,j,1,1)}});return c}
-function sprUrl(name,ov){const key=name+(ov?JSON.stringify(ov):'');let u=sprC[key];if(!u)u=sprC[key]=sprCanvas(name,ov).toDataURL();return u}
+function sprUrl(name,ov?){const key=name+(ov?JSON.stringify(ov):'');let u=sprC[key];if(!u)u=sprC[key]=sprCanvas(name,ov).toDataURL();return u}
 /* animation sheets for the fight stage, made from one sprite: 4 frames side by side. 0-1 idle (breathing, flapping or rolling), 2 wind-up, 3 strike.
    dir = +1 when the figure faces right (the hero), -1 for foes. kind: walk (upper body moves), fly (whole body bobs), roll (jiggles), still */
 const ANIM_KIND={pet_phrodo:'fly',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',wetrat:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still'};
-function sheetUrl(name,ov,dir=-1){const key='sh:'+name+(ov?JSON.stringify(ov):'')+dir;if(sprC[key])return sprC[key];const src=sprCanvas(name,ov),w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');
+function sheetUrl(name,ov?,dir=-1){const key='sh:'+name+(ov?JSON.stringify(ov):'')+dir;if(sprC[key])return sprC[key];const src=sprCanvas(name,ov),w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');
  const kind=ANIM_KIND[name]||'walk',cut=Math.round(h*.58),band=(f,y0,y1,dx,dy)=>x.drawImage(src,0,y0,w,y1-y0,f*w+dx,y0+dy,w,y1-y0);
  const frame=(f,top,low,whole=[0,0])=>{if(kind==='walk'){band(f,0,cut,top[0]+whole[0],top[1]+whole[1]);band(f,cut,h,low[0]+whole[0],low[1]+whole[1])}else band(f,0,h,top[0]+whole[0],top[1]+whole[1])};
  frame(0,[0,0],[0,0]);

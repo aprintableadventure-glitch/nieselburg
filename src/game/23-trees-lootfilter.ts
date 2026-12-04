@@ -56,14 +56,14 @@ function tabTalents(){const S=stats();if(ui.tview==='class')return `<div class="
 /* ---------- talent web: drag to pan, wheel or pinch to zoom ---------- */
 const VB0=innerWidth<600?{x:-300,y:-300,w:600}:{x:-520,y:-520,w:1040},CVB0=innerWidth<600?{x:-420,y:-520,w:840}:{x:-760,y:-860,w:1520};ui.vb={...VB0};
 const applyVB=()=>{const s=$('#tw svg');if(s)s.setAttribute('viewBox',`${ui.vb.x} ${ui.vb.y} ${ui.vb.w} ${ui.vb.w}`)};
-function zoomAt(cx,cy,f,base){const s=$('#tw svg');if(!s)return;const R0=s.getBoundingClientRect(),m=Math.min(R0.width,R0.height),ox=R0.left+(R0.width-m)/2,oy=R0.top+(R0.height-m)/2,b=base||ui.vb,
+function zoomAt(cx,cy,f,base?){const s=$('#tw svg');if(!s)return;const R0=s.getBoundingClientRect(),m=Math.min(R0.width,R0.height),ox=R0.left+(R0.width-m)/2,oy=R0.top+(R0.height-m)/2,b=base||ui.vb,
  nw=clamp(b.w*f,360,FIT),px=b.x+(cx-ox)*b.w/m,py=b.y+(cy-oy)*b.w/m;ui.vb={x:px-(cx-ox)*nw/m,y:py-(cy-oy)*nw/m,w:nw};applyVB()}
 const zoomMid=f=>{const s=$('#tw svg');if(!s)return;const r=s.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)};
 const PT=new Map();let drag=null;
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#tw')||e.target.closest('button')||e.target.closest('.tinfo'))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+document.addEventListener('pointerdown',(e:any)=>{if(!e.target.closest('#tw')||e.target.closest('button')||e.target.closest('.tinfo'))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
  drag={moved:drag?drag.moved:0,sx:e.clientX,sy:e.clientY,vb:{...ui.vb},pinch:null};ui.dragged=false;
  if(PT.size===2){const[a,b]=[...PT.values()];drag.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),vb:{...ui.vb}}}});
-window.addEventListener('pointermove',e=>{if(!drag||!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});const s=$('#tw svg');if(!s)return;
+window.addEventListener('pointermove',(e:any)=>{if(!drag||!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});const s=$('#tw svg');if(!s)return;
  if(PT.size>=2&&drag.pinch){const[a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0){drag.moved=99;zoomAt((a.x+b.x)/2,(a.y+b.y)/2,drag.pinch.d/d,drag.pinch.vb)}return}
  const r=s.getBoundingClientRect(),m=Math.min(r.width,r.height),dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));
  if(drag.moved>6){ui.vb={x:drag.vb.x-dx*drag.vb.w/m,y:drag.vb.y-dy*drag.vb.w/m,w:drag.vb.w};applyVB()}});
@@ -71,10 +71,10 @@ const endPtr=e=>{if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(!drag)
  if(PT.size===0){ui.dragged=drag.moved>6;drag=null}else{const p=[...PT.values()][0];drag.sx=p.x;drag.sy=p.y;drag.vb={...ui.vb};drag.pinch=null}};
 window.addEventListener('pointerup',endPtr);window.addEventListener('pointercancel',endPtr);
 /* mouse hover: a small tooltip with what a talent does */
-document.addEventListener('pointerover',e=>{const tt=$('#ttip');if(!tt)return;const g=e.pointerType==='mouse'&&!drag&&e.target.closest('#tw .node'),n=g&&N[g.dataset.v];if(!n){tt.hidden=true;return}
+document.addEventListener('pointerover',(e:any)=>{const tt=$('#ttip');if(!tt)return;const g=e.pointerType==='mouse'&&!drag&&e.target.closest('#tw .node'),n=g&&N[g.dataset.v];if(!n){tt.hidden=true;return}
  const p=pathTo(n.id).length;tt.innerHTML=`<b style="color:${n.c}">${esc(n.n)}</b><div>${effL(n.e).join('<br>')}</div><div class="mute">${st.tree[n.id]?'Learned':p<=1?'Click for details and to learn it':p+' points away, click for details'}</div>`;tt.hidden=false});
-document.addEventListener('pointermove',e=>{const tt=$('#ttip'),w=$('#tw');if(!tt||tt.hidden||!w)return;const r=w.getBoundingClientRect();let x=e.clientX-r.left+16,y=e.clientY-r.top+16;if(x+280>r.width)x-=300;if(y+110>r.height)y-=120;tt.style.left=x+'px';tt.style.top=y+'px'});
-document.addEventListener('wheel',e=>{if(!e.target.closest('#tw'))return;e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(clamp(e.deltaY,-100,100)*.002))},{passive:false});
+document.addEventListener('pointermove',(e:any)=>{const tt=$('#ttip'),w=$('#tw');if(!tt||tt.hidden||!w)return;const r=w.getBoundingClientRect();let x=e.clientX-r.left+16,y=e.clientY-r.top+16;if(x+280>r.width)x-=300;if(y+110>r.height)y-=120;tt.style.left=x+'px';tt.style.top=y+'px'});
+document.addEventListener('wheel',(e:any)=>{if(!e.target.closest('#tw'))return;e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(clamp(e.deltaY,-100,100)*.002))},{passive:false});
 
 function tabLog(){const L=logbook(),n=st.logN||0;
  const pill=(on,t)=>`<span class="pill ${on?'on':''}">${t}</span>`;
@@ -114,7 +114,7 @@ function lfKeepBy(it){const f=st.lf;if(!f||!it.st)return null;const h=LF_KEYS.fi
 function lfSell(it){const f=st.lf;if(!f||it.u||it.uq)return false;if(lfKeepBy(it))return false;if(it.set&&f.sets&&f.sets[it.set])return true;if(it.set&&f.keepSet)return false;return f.upto>=0&&it.r<=f.upto}
 function lfCard(){const f=lfOf(),open=ui.lfOpen,setN=Object.keys(f.sets).filter(k=>f.sets[k]).length,keepN=Object.keys(f.keep).filter(k=>f.keep[k]).length,inBag=st.bag.filter(lfSell);
  const banN=Object.keys(f.ban).length;const sum=f.upto<0&&!setN&&!banN?'off':[banN?`${banN} set${banN===1?'':'s'} banned`:'',f.upto>=0?`sells up to ${RAR[f.upto].n}`:'',setN?`${setN} set${setN===1?'':'s'} sold`:'',f.keepSet?'keeps set items':'',keepN?`keeps ${keepN} effect${keepN===1?'':'s'}`:''].filter(Boolean).join(' · ');
- const tg=(a,v,on,label,c)=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}" style="padding:3px 8px;font-size:12px${c?`;color:${c}`:''}">${label}</button>`;
+ const tg=(a,v,on,label,c?)=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}" style="padding:3px 8px;font-size:12px${c?`;color:${c}`:''}">${label}</button>`;
  return `<div class="stackv" style="gap:6px"><div class="row" style="gap:8px"><button data-a="lfopen">${open?'▾':'▸'} Loot filter</button><span class="small mute">${sum}</span></div>${open?`
  <div class="small mute">Works on new drops. Legends are always kept. A ticked effect always keeps an item, even from a sold set. A ticked set is always sold, whatever its condition.</div>
  <div class="small">Sell new drops up to</div><div class="row" style="gap:4px;flex-wrap:wrap">${tg('lfup',-1,f.upto<0,'Off')}${RAR.slice(0,LF_MAX+1).map((R2,i)=>tg('lfup',i,f.upto===i,R2.n,R2.c)).join('')}</div>
@@ -157,7 +157,7 @@ const KEEP_BARS=['hhp','hxp','php','ehp','pat','eat'];
 const FOLD_KEY=KEY+'-fold';let FOLD={};try{FOLD=JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')||{}}catch(e){}
 function foldHead(card){const f=card.firstElementChild;if(!f||card.children.length<2)return null;if(f.tagName==='H3'||f.tagName==='H2')return f;if(f.tagName!=='BUTTON'&&f.querySelector('h3,h2'))return f;return null}
 function applyFold(){const M=$('#main');if(!M)return;for(const c of M.querySelectorAll('.card')){if(c.tagName==='DETAILS'||c.closest('.modal'))continue;const h=foldHead(c);if(!h)continue;const t=(/^H[23]$/.test(h.tagName)?h:h.querySelector('h3,h2')).textContent.trim();if(!t)continue;h.classList.add('foldh');c.dataset.fold=st.tab+':'+t;c.classList.toggle('fold',!!FOLD[c.dataset.fold])}}
-document.addEventListener('click',e=>{const h=e.target.closest('.foldh');if(!h||e.target.closest('button,a,input,select,label,[data-a]'))return;const c=h.closest('.card');if(!c||!c.dataset.fold)return;const k=c.dataset.fold;if(FOLD[k])delete FOLD[k];else FOLD[k]=1;c.classList.toggle('fold',!!FOLD[k]);try{localStorage.setItem(FOLD_KEY,JSON.stringify(FOLD))}catch(e){}});
+document.addEventListener('click',(e:any)=>{const h=e.target.closest('.foldh');if(!h||e.target.closest('button,a,input,select,label,[data-a]'))return;const c=h.closest('.card');if(!c||!c.dataset.fold)return;const k=c.dataset.fold;if(FOLD[k])delete FOLD[k];else FOLD[k]=1;c.classList.toggle('fold',!!FOLD[k]);try{localStorage.setItem(FOLD_KEY,JSON.stringify(FOLD))}catch(e){}});
 function render(){const keep={};for(const id of KEEP_BARS){const e=document.getElementById(id);if(e&&e.style.transform)keep[id]=e.style.transform}
  render0();if(ui.foldDirty){ui.foldDirty=0;applyFold()}
  for(const id of KEEP_BARS){const e=document.getElementById(id);if(!e||e.dataset.kb)continue;e.dataset.kb=1;const w=e.style.transform||keep[id];if(!w)continue;e.style.transition='none';e.style.transform=w;e.getBoundingClientRect();e.style.transition=''}}

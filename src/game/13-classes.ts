@@ -147,8 +147,8 @@ const CT_PLAN=[
  {id:'ky',t:'w10',r:20.6,o:0,from:['c9','c10'],sl:{5:'K',3:'R0b',7:'S0b'}},
  {id:'br',t:'w8',r:12.4,o:60,from:['c8','+c7'],sl:{4:'X'},kind:'bridge'},
  {id:'ob',t:'w6',r:18.2,o:60,from:['c10','+c9'],sl:{3:'C'},kind:'bridge'}];
-function clsTree(k){if(CTC[k])return CTC[k];const d=clsDirs(k),hy=d.length>1,N2={},E2=[],ADJ2={},link=(a,b)=>{E2.push([a,b]);(ADJ2[a]=ADJ2[a]||[]).push(b);(ADJ2[b]=ADJ2[b]||[]).push(a)};
- const at=(r,a)=>({x:r*CU*Math.cos(a*Math.PI/180),y:r*CU*Math.sin(a*Math.PI/180)}),put=(id,p,kind,n,e,c,extra)=>{N2[id]={id,x:Math.round(p.x),y:Math.round(p.y),k:kind,n,e,c,...extra};return id};
+function clsTree(k){if(CTC[k])return CTC[k];const d=clsDirs(k),hy=d.length>1,N2=({} as Dict),E2=[],ADJ2={},link=(a,b)=>{E2.push([a,b]);(ADJ2[a]=ADJ2[a]||[]).push(b);(ADJ2[b]=ADJ2[b]||[]).push(a)};
+ const at=(r,a)=>({x:r*CU*Math.cos(a*Math.PI/180),y:r*CU*Math.sin(a*Math.PI/180)}),put=(id,p,kind,n,e,c,extra?)=>{N2[id]={id,x:Math.round(p.x),y:Math.round(p.y),k:kind,n,e,c,...extra};return id};
  put('R',{x:0,y:0},'start',clsName(k),clsRootE(k),'#f2c14e');
  const secs=hy?[d[0],d[1],'mix']:[d[0],d[0],d[0]],sks=clsSkillIds(k),dirs=b=>b==='mix'?d:[b],col=b=>b==='mix'?'#b9c7be':BR[b].c,nm=b=>b==='mix'?`${BR[d[0]].n} and ${BR[d[1]].n}`:BR[b].n;
  /* notables of a sector: R0..R5 (+R0b), S0..S3 (+S0b, S3b) */
@@ -186,8 +186,8 @@ function clsTree(k){if(CTC[k])return CTC[k];const d=clsDirs(k),hy=d.length>1,N2=
   link(prev,Z.id)})}
  return CTC[k]={N:N2,E:E2,ADJ:ADJ2,n:Object.keys(N2).length-1,rings,secs:secs.map((b,j)=>({a:-90+j*120,c:col(b),n:nm(b)}))}}
 /* points per direction in the talent web (hybrid nodes count half) and the classes they allow */
-function classPts(tree){const p=[0,0,0,0,0,0];tree=tree||st.tree;for(const id in tree)if(tree[id]&&N[id]&&N[id].dr){const d=N[id].dr;for(const i of d)p[i]+=1/d.length}return p}
-function clsOpts(tree){const p=classPts(tree),top=Math.max(...p);if(top<=0)return[];const o=[0,1,2,3,4,5].sort((a,b)=>p[b]-p[a]),A=o[0],B=o[1],out=[0,1,2,3,4,5].filter(i=>p[i]>=top-1e-9).map(String);
+function classPts(tree?){const p=[0,0,0,0,0,0];tree=tree||st.tree;for(const id in tree)if(tree[id]&&N[id]&&N[id].dr){const d=N[id].dr;for(const i of d)p[i]+=1/d.length}return p}
+function clsOpts(tree?){const p=classPts(tree),top=Math.max(...p);if(top<=0)return[];const o=[0,1,2,3,4,5].sort((a,b)=>p[b]-p[a]),A=o[0],B=o[1],out=[0,1,2,3,4,5].filter(i=>p[i]>=top-1e-9).map(String);
  if(p[B]>0&&p[B]>=CLASS_HY*p[A]-1e-9)out.push(Math.min(A,B)+'-'+Math.max(A,B));return out}
 const baseSpent=()=>Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;
 const clsActive=()=>!!st.cls&&baseSpent()>=TREE_CAP&&clsOpts().includes(st.cls);
@@ -199,7 +199,7 @@ const unlearnCost=()=>r2(st.lvl*UNLEARN_K);
 function heroClass(){const p=classPts(),tot=p.reduce((a,b)=>a+b,0),act=clsActive();
  return{k:act?st.cls:null,n:act?clsName(st.cls):st.cls?clsName(st.cls)+' (inactive)':'No class yet',dirs:act?clsDirs(st.cls):null,p,tot,e:act?clsRootE(st.cls):null,d:act?CLASS_D[st.cls]:null}}
 /* effects from the class tree, only while the class is active */
-function classEffects(){if(!clsActive())return null;const T=clsTree(st.cls),e={...clsRootE(st.cls)},put=x=>{for(const[k,v]of Object.entries(x))e[k]=(e[k]||0)+v};
+function classEffects():Dict{if(!clsActive())return null;const T=clsTree(st.cls),e={...clsRootE(st.cls)},put=x=>{for(const[k,v]of Object.entries(x))e[k]=(e[k]||0)+v};
  for(const id in st.ctree)if(st.ctree[id]&&id!=='R'&&T.N[id]&&!T.N[id].sk)put(T.N[id].e);put(clsEndE(st.cls,st.cend||0));return e}
 function clsSkills(){if(!clsActive())return[];const T=clsTree(st.cls);return Object.values(T.N).filter(n=>n.sk&&st.ctree[n.id]).map(n=>n.sk)}
 const cCanAlloc=id=>{const T=st.cls&&clsTree(st.cls);return!!T&&!st.ctree[id]&&cPts()>0&&(T.ADJ[id]||[]).some(x=>x==='R'||st.ctree[x])};

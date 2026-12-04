@@ -21,9 +21,9 @@ function fgEnd(win){const G=FG;if(!G||G.done)return;G.done=true;const c=G.c;
  $('#modal').innerHTML=`<div class="modal"><div class="card stackv" style="max-width:360px"><h2>${win?'Caught!':'It got away'}</h2><p>${win?esc(what)+(c.k==='foe'?' is on the line, and it is not happy.':' (double catch, double XP).'):'Whatever it was, it is still down there.'}</p>
  <div class="row">${c.k==='foe'&&win?'':`<button class="go" data-a="fghand" ${(st.stock.bait||0)>0?'':'disabled'}>Cast again (${st.stock.bait||0} bait)</button>`}<button data-a="fgclose">${c.k==='foe'&&win?'Fight!':'Done'}</button></div></div></div>`;FG=null;dirty=true}
 const fgHold=v=>{if(FG)FG.hold=v};
-document.addEventListener('pointerdown',e=>{if(e.target.closest('#fhold,#fbar')){e.preventDefault();fgHold(true)}});
-document.addEventListener('pointerup',()=>fgHold(false));document.addEventListener('contextmenu',e=>{if(e.target.closest('.fgame'))e.preventDefault()});document.addEventListener('touchstart',e=>{if(e.target.closest('#fhold,#fbar'))e.preventDefault()},{passive:false});document.addEventListener('selectstart',e=>{if(FG&&e.target.closest&&e.target.closest('.fgame'))e.preventDefault()});document.addEventListener('pointercancel',()=>fgHold(false));
-document.addEventListener('keydown',e=>{if(FG&&e.code==='Space'){e.preventDefault();fgHold(true)}});document.addEventListener('keyup',e=>{if(FG&&e.code==='Space')fgHold(false)});
+document.addEventListener('pointerdown',(e:any)=>{if(e.target.closest('#fhold,#fbar')){e.preventDefault();fgHold(true)}});
+document.addEventListener('pointerup',()=>fgHold(false));document.addEventListener('contextmenu',(e:any)=>{if(e.target.closest('.fgame'))e.preventDefault()});document.addEventListener('touchstart',(e:any)=>{if(e.target.closest('#fhold,#fbar'))e.preventDefault()},{passive:false});document.addEventListener('selectstart',(e:any)=>{if(FG&&e.target.closest&&e.target.closest('.fgame'))e.preventDefault()});document.addEventListener('pointercancel',()=>fgHold(false));
+document.addEventListener('keydown',(e:any)=>{if(FG&&e.code==='Space'){e.preventDefault();fgHold(true)}});document.addEventListener('keyup',(e:any)=>{if(FG&&e.code==='Space')fgHold(false)});
 function fishInfo(S){const A=AR.fountain,rod=mornaUp('rod')>0,bait=st.stock.bait||0,on=st.act&&st.act.k==='fish',F=FT(),L=st.fish.lv;
  /* chance of each bite for an idle cast, with everything that changes it */
  const B=(1+.25*mornaUp('float'))*(F.flegend?2:1)*(1+(F.frare||0)),W=x=>x.w*(x.r?B:1)*(x.id==='mergran'?1+(F.fmer||0):1)*(x.k==='gear'?1+(F.fgear||0):1),open=CATCH.filter(x=>!x.lv||L>=x.lv),tot=open.reduce((a,x)=>a+W(x),0);
@@ -67,18 +67,18 @@ const gOpen=()=>mast('garden').lvl>=GARD_MAST;
 const gtOwn=()=>st.gard.tree||(st.gard.tree={});
 const gtPts=()=>Math.max(0,st.gard.lv-1)-Object.keys(gtOwn()).filter(k=>gtOwn()[k]&&GNODES[k]).length;
 const gtCan=k=>{const N=GNODES[k],T=gtOwn();if(!N||T[k]||gtPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
-const GT=()=>{const o={};for(const k in gtOwn())if(gtOwn()[k]&&GNODES[k])for(const[x,v]of Object.entries(GNODES[k].e))o[x]=(o[x]||0)+v;return o};
+const GT=():Dict=>{const o={};for(const k in gtOwn())if(gtOwn()[k]&&GNODES[k])for(const[x,v]of Object.entries(GNODES[k].e))o[x]=(o[x]||0)+v;return o};
 const gNeed=L=>Math.round(12*L**1.35),gPlots=()=>GPLOTS+(GT().gplot||0),gDur=id=>SEEDS[id].t*(1-Math.min(.6,GT().gfast||0));
 const fmtT=s=>s>=3600?`${fl(s/3600)}h ${String(fl(s%3600/60)).padStart(2,'0')}m`:mmss(s);
 function gXp(x){const G=st.gard;G.xp+=x;while(G.xp>=gNeed(G.lv)){G.xp-=gNeed(G.lv);G.lv++;note(`Gardening level ${G.lv}! A new page in the gardening journal.`,'good',true)}}
 function rollSeed(){const T=GT(),L=Object.entries(SEEDS),w=([,S])=>S.w*(T.grare&&S.lv>=6?2:1),tot=L.reduce((a,e)=>a+w(e),0);let r=R()*tot;for(const e of L){r-=w(e);if(r<0)return e[0]}return 'tomato'}
-function gHarvest(i,quiet){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;const S=SEEDS[p.s],T=GT(),dbl=R()<(T.gdbl||0)?2:1,got=[];
+function gHarvest(i,quiet?){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;const S=SEEDS[p.s],T=GT(),dbl=R()<(T.gdbl||0)?2:1,got=[];
  for(const[k,[a,b]]of Object.entries(S.out||{})){const n=(a+fl(R()*(b-a+1))+(T.gyield||0))*dbl;putStock(k,n);got.push(`${ING[k].n} ×${n}`)}
  if(S.coins){const c=r2((S.coins[0]+R()*(S.coins[1]-S.coins[0]))*dbl*(1+(T.gprize||0))*LVG(st.lvl)); /* 0.120: prize crops pay more as you grow */st.coins=r2(st.coins+c);got.push(`${money(c)} coins`)}
  if(R()<SEED_BACK+(T.gsave||0)){G.seeds[p.s]=(G.seeds[p.s]||0)+1;got.push(`${S.n} ×1`)}
  gXp(S.xp*(1+(T.gxp||0)+(T.gprize||0)));st.cnt.harvest=(st.cnt.harvest||0)+1;G.grown=G.grown||{};G.grown[p.s]=(G.grown[p.s]||0)+1;G.plots[i]={s:null};
  if(!quiet){snd('pluck')}if(!quiet)note(`Harvested ${S.crop}${dbl>1?' (bumper crop!)':''}: ${got.join(', ')}.`,'good',true);return p.s}
-function gPlant(i,id,t0){const G=st.gard,S=SEEDS[id];if(!S||!(G.seeds[id]>0)||G.lv<S.lv||i>=gPlots()||(G.plots[i]&&G.plots[i].s))return false;G.seeds[id]--;G.plots[i]={s:id,t0:t0||Date.now()};return true}
+function gPlant(i,id,t0?){const G=st.gard,S=SEEDS[id];if(!S||!(G.seeds[id]>0)||G.lv<S.lv||i>=gPlots()||(G.plots[i]&&G.plots[i].s))return false;G.seeds[id]--;G.plots[i]={s:id,t0:t0||Date.now()};return true}
 /* ripe crops: tell once; with Best Kept Garden harvest and replant on their own (chained, so time away counts) */
 function gardTick(){if(!gOpen())return;const G=st.gard,now=Date.now(),auto=GT().gauto;while(G.plots.length<gPlots())G.plots.push({s:null});
  G.plots.forEach((p,i)=>{if(!p.s)return;let end=p.t0+gDur(p.s)*1000;if(end>now)return;

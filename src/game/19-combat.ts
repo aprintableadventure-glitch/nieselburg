@@ -22,7 +22,7 @@ function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&b
 /* boss intro: a VS screen with both fighters for two seconds (tap to skip) */
 const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.'};
 function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.createElement('div');d.className='vsov';d.innerHTML=`<div class="vsbox"><div class="vsf">${`<img src="${sprUrl(h.name,h.ov)}" alt="You">`}<b>You</b><span>Level ${st.lvl}</span></div><div class="vsx">VS</div><div class="vsf foe"><img src="${sprUrl(m.s)}" alt="${esc(m.n)}"><b>${esc(m.n)}</b><span>“${esc(BOSS_LINE[id]||'…')}”</span></div></div>`;d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),2400)}
-function startFight(aid,boss){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
+function startFight(aid,boss?){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
 function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_SLOTS)ensureJobs();
  if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
@@ -93,7 +93,7 @@ const dminVs=(S,m)=>Math.max(1,Math.round(S.dmax*Math.min(S.precFix??1,precVs(S.
    block: chance to block a hit, blocked hits deal BLOCK_CUT of their damage before Armour */
 const BLOCK_CUT=.5,CAP={blk:.75,counter:.75,ls:.5};
 /* mode: undefined = normal attack, 'Counter' or 'Double' = extra attacks (they never chain into further double taps) */
-function pAtk(S,m,c,mode){const pre=mode?mode+' ':'';
+function pAtk(S,m,c,mode?){const pre=mode?mode+' ':'';
  const call=S.called&&!mode&&(st.calls=(st.calls||0)+1)%KS.called.every===0;
  if(call||R()<pHit(S,m)){const cr=call||c.rip||R()<S.crit+accCrit(S,m.eva);c.rip=0;
   const dmin=dminVs(S,m);let base=dmin+fl(R()*(S.dmax-dmin+1));
@@ -173,7 +173,7 @@ const ITEM_HP_X=1.5,ITEM_LV_B=.85,ITEM_LV_KEYS=['dmg','acc','eva','def','hp','re
 // the first three areas use steep shift steps (×4 / ×3), so their gear factor is halved (never below ×1). Tetanus damage is not scaled.
 // Garden and Courtyard double/graveyard set by hand (Ari): ×3 and ×6
 const ITEM_LV_HALF={hall:1,garden:1,yard:1},ITEM_LV_FIX={hall:{2:2.9,3:5.3},garden:{2:3,3:6},yard:{2:3,3:6}},shiftIlv=(aid,d)=>{const x=ITEM_LV_FIX[aid]&&ITEM_LV_FIX[aid][d];if(x)return x;const f=shiftF(aid,d)**ITEM_LV_B;return ITEM_LV_HALF[aid]?Math.max(1,f/2):f};
-function mkItem(id,S){const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s={};
+function mkItem(id,S){const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s=({} as Dict);
  for(const[k,v]of Object.entries(B.st))s[k]=k==='dodgeheal'?v:v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1); /* shares like armour penetration only grow by the tier percentage */
  for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
  if(T.sp){const pool=[...T.sp];for(let n=0;n<(T.spn||1)&&pool.length;n++){const e=pool.splice(fl(R()*pool.length),1)[0];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}}

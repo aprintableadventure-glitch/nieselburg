@@ -87,10 +87,10 @@ function cgEnd(){const G=CG;if(!G||G.done)return;G.done=true;const D=DISH[G.id],
  const line=n===4?'Pülent kisses his fingers. “Bellissimo. Don’t tell anyone I said that.”':n===3?'Pülent nods. From him, that is a standing ovation.':'Pülent sighs. “It is food. Technically.”';
  note(`Cooked by hand: ${n} × ${D.n}.`,'good',true);
  $('#modal').innerHTML=`<div class="modal"><div class="card stackv" style="max-width:360px"><h2>${n>1?'Service!':'Well, it’s edible'}</h2><p>${G.score} caught: ${n} × ${esc(D.n)}${n>1?' and double XP':''}.</p><p class="mute">${line}</p><button class="go" data-a="cgclose">Back to the kitchen</button></div></div>`;CG=null;dirty=true}
-document.addEventListener('pointermove',e=>{if(!CG)return;const b=$('#cgame');if(!b||!(e.buttons||e.pointerType==='touch'))return;const r=b.getBoundingClientRect();CG.tx=Math.max(0,Math.min(1,(e.clientX-r.left-32)/(r.width-64)))});
-document.addEventListener('pointerdown',e=>{if(!CG)return;const b=e.target.closest&&e.target.closest('#cgame');if(!b)return;e.preventDefault();const r=b.getBoundingClientRect();CG.tx=Math.max(0,Math.min(1,(e.clientX-r.left-32)/(r.width-64)))});
-document.addEventListener('keydown',e=>{if(!CG)return;if(e.key==='ArrowLeft'){CG.keys.l=1;e.preventDefault()}if(e.key==='ArrowRight'){CG.keys.r=1;e.preventDefault()}});
-document.addEventListener('keyup',e=>{if(!CG)return;if(e.key==='ArrowLeft')CG.keys.l=0;if(e.key==='ArrowRight')CG.keys.r=0});
+document.addEventListener('pointermove',(e:any)=>{if(!CG)return;const b=$('#cgame');if(!b||!(e.buttons||e.pointerType==='touch'))return;const r=b.getBoundingClientRect();CG.tx=Math.max(0,Math.min(1,(e.clientX-r.left-32)/(r.width-64)))});
+document.addEventListener('pointerdown',(e:any)=>{if(!CG)return;const b=e.target.closest&&e.target.closest('#cgame');if(!b)return;e.preventDefault();const r=b.getBoundingClientRect();CG.tx=Math.max(0,Math.min(1,(e.clientX-r.left-32)/(r.width-64)))});
+document.addEventListener('keydown',(e:any)=>{if(!CG)return;if(e.key==='ArrowLeft'){CG.keys.l=1;e.preventDefault()}if(e.key==='ArrowRight'){CG.keys.r=1;e.preventDefault()}});
+document.addEventListener('keyup',(e:any)=>{if(!CG)return;if(e.key==='ArrowLeft')CG.keys.l=0;if(e.key==='ArrowRight')CG.keys.r=0});
 function cookInfo(){const L=st.cook.lv;
  return `<div class="card stackv"><div class="row">${spr('plate',40,{y:'#c8323b'})}<div style="flex:1"><h3>Ristorante Walentino</h3><p class="mute">Up the street, five tables and a laminated menu. Pülent, the owner, needs kitchen help and does not want to pay for it. You know the type. At least here you learn something.</p></div></div>
  <div><div class="row"><b style="flex:1">Cooking level ${L}</b><span class="nums">${fx(st.cook.xp)} / ${cookNeed(L)} XP</span></div><div class="bar ex"><i style="width:${Math.min(1,st.cook.xp/cookNeed(L))*100}%"></i></div></div>

@@ -104,7 +104,7 @@ const ETRAIT={
  shin:{n:'Shin-Kicking',d:'ignores 40% of your Armour',f:m=>{m.apen=.4}},
  stub:{n:'Stubborn',only:'brute',d:'no single hit takes more than 20% of its Max HP (bleeding and thorns still work)',f:m=>{m.hitcap=.2}},
  leech:{n:'Leeching',only:'swift',d:'heals for 50% of the damage it deals',f:m=>{m.ls=.5}}}; /* only: trait appears only on Brute or Swift ground */
-function mkFoe(id,d,ts){const B=MON[id],m={...B,dm:[...B.dm]};
+function mkFoe(id,d,ts?){const B=MON[id],m={...B,dm:[...B.dm]};
  if(d){const r=AREA_LV[FOE_AREA[id]],Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,g=(v,k)=>{const[c,b]=SHIFT_CURVE[k];return Math.max(v*f**b,SHIFT_FLOOR*c*Lt**b)};
   m.elv=Math.round(Lt); /* 0.120: the level that elite traits grow with */
   m.hp=Math.round(g(B.hp0||m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp,'xp')*100)/100;m.xp=Math.max(m.xp,Math.round(m.hp*xpPerHp(Lt)*100)/100);m.lv=Math.max(Math.round(B.lv*f),Math.round(Lm*F*.75));m.shift=d;if(!isRareFoe(id))m.hp=Math.max(1,Math.round(m.hp*SHIFT_HP));if(isRareFoe(id)){m.dm[1]=Math.max(1,Math.round(m.dm[1]*RARE_SH_DMG));m.dm[0]=Math.min(m.dm[0],m.dm[1])}if(B.hp0)m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}

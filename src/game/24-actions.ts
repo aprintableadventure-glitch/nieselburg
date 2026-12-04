@@ -121,10 +121,10 @@ function act(a,v){const S=stats();
  dirty=true}
 function importCode(t){t=String(t).trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||o.lvl==null)throw 0;if(oldRound(o)){note('That save is from an earlier test round. This round starts fresh for everybody.','bad',true);dirty=true;return}load(o);st.round=ROUND;SC=null;save();note('Save loaded.','good',true)}catch(e){note('That save could not be read.','bad',true)}dirty=true}
 const enc=()=>{st.t=Date.now();return btoa(unescape(encodeURIComponent(JSON.stringify(st))))};
-document.addEventListener('click',e=>{if(ui.dragged&&e.target.closest('#tw svg')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.tagName==='BUTTON'||b.closest('nav'))snd('click');act(b.dataset.a,b.dataset.v)});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('logsec'))ui.lOpen[d.dataset.id]=d.open},true);
-document.addEventListener('change',e=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
+document.addEventListener('click',(e:any)=>{if(ui.dragged&&e.target.closest('#tw svg')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.tagName==='BUTTON'||b.closest('nav'))snd('click');act(b.dataset.a,b.dataset.v)});
+document.addEventListener('toggle',(e:any)=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('logsec'))ui.lOpen[d.dataset.id]=d.open},true);
+document.addEventListener('change',(e:any)=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
  if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked});
-document.addEventListener('input',e=>{if(e.target.id==='dname')st.duelName=e.target.value.trim().slice(0,24);if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
+document.addEventListener('input',(e:any)=>{if(e.target.id==='dname')st.duelName=e.target.value.trim().slice(0,24);if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
 document.addEventListener('pointerup',()=>{if(document.activeElement&&document.activeElement.type==='range')document.activeElement.blur()});
 

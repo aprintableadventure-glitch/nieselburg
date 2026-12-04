@@ -96,7 +96,7 @@ function stageFx(sg,kind){const add=(cls,html,ms)=>{const d=document.createEleme
 /* 0.119: skill animations: a banner in the resource's colour, then one effect per part of the skill */
 function skillAnim(sg,e,me,fo){const col=RES[e.r]?RES[e.r].c:'#fff',sr=sg.getBoundingClientRect(),
  at=who=>{const a=who==='me'?me:fo;if(!a)return{x:50,y:50,w:14};const r=a.getBoundingClientRect();return{x:(r.left+r.width/2-sr.left)/sr.width*100,y:(r.top+r.height/2-sr.top)/sr.height*100,w:r.width/sr.width*100}},
- put=(cls,who,html,ms,st2)=>{const p=at(who),d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=html||'';d.style.left=p.x+'%';d.style.top=p.y+'%';d.style.setProperty('--c',col);d.style.setProperty('--w',p.w+'%');if(st2)for(const[k2,v2]of Object.entries(st2)){if(k2.startsWith('--'))d.style.setProperty(k2,v2);else d.style[k2]=v2}sg.append(d);setTimeout(()=>d.remove(),ms)};
+ put=(cls,who,html,ms,st2?)=>{const p=at(who),d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=html||'';d.style.left=p.x+'%';d.style.top=p.y+'%';d.style.setProperty('--c',col);d.style.setProperty('--w',p.w+'%');if(st2)for(const[k2,v2]of Object.entries(st2)){if(k2.startsWith('--'))d.style.setProperty(k2,v2);else d.style[k2]=v2}sg.append(d);setTimeout(()=>d.remove(),ms)};
  {const b=document.createElement('div');b.className='bfx skban';b.style.color=col;b.textContent=e.n;sg.append(b);setTimeout(()=>b.remove(),1300)}
  re(me,'atk');(e.ev||[]).forEach((x,i)=>setTimeout(()=>{if(!sg.isConnected)return;
   if(x.t==='hit'){strike(me);re(fo,'hit');put('skslash','foe','<i></i><i></i><i></i>',650);for(let j=0;j<Math.min(x.n||1,4);j++)setTimeout(()=>sg.isConnected&&put('skslash','foe','<i></i><i></i>',550,{transform:`translate(-50%,-50%) rotate(${j*35}deg)`}),j*120);fnum(sg,'foe',x.d+'!',x.cr?'crit':'skhit');re(sg,'shake')}
@@ -179,7 +179,7 @@ function dpsVs(S,m){const lo=dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)
  const per=(lo+hi)/2*(1+cr*(critMulVs(S,m.eva)-1))+raw*((S.trueP||0)+accTrue(S,m.eva))+(S.bleedC?Math.min(1,S.bleedC)*raw*TET_HIT*BLEED_T*(1+(S.bleedP||0)):0)+(S.psn?Math.min(1,S.psn)*raw*POISON.hit*POISON.t*(1+(S.psnP||0)):0);
  return pHit(S,m)*per*(1+Math.min(.5,S.twice||0))/S.int}
 const fmtS=x=>!isFinite(x)?'–':x<60?x.toFixed(1)+'s':x<3600?(x/60).toFixed(1)+' min':(x/3600).toFixed(1)+' h';
-function tPreview(ids,kind){if(!ids||!ids.length)return '';const c=st.c,A=AR[st.area];let m=c&&c.mon?foe(c):null;if(!m&&A&&A.sp&&!A.fishing)m=MON[A.sp[0][0]];if(!m)return '';
+function tPreview(ids,kind?){if(!ids||!ids.length)return '';const c=st.c,A=AR[st.area];let m=c&&c.mon?foe(c):null;if(!m&&A&&A.sp&&!A.fishing)m=MON[A.sp[0][0]];if(!m)return '';
  const T=kind==='cls'?st.ctree:st.tree,S1=stats(),sv={};let S2;for(const id of ids){sv[id]=T[id];T[id]=1}SC=null;try{S2=stats()}finally{for(const id of ids){if(sv[id])T[id]=sv[id];else delete T[id]}SC=null;stats()}
  const d1=dpsVs(S1,m),d2=dpsVs(S2,m);
  const L=[[`You hit`,pct(pHit(S1,m)),pct(pHit(S2,m))],[`Your hits`,youHit(S1,m),youHit(S2,m)],[`Damage per second`,Math.round(d1).toLocaleString('en-GB'),Math.round(d2).toLocaleString('en-GB')],[`Time per kill`,fmtS(m.hp/d1),fmtS(m.hp/d2)],[`It hits you`,pct(foeHit(m,S1)),pct(foeHit(m,S2))],[`Its hits`,hitsYou(S1,m),hitsYou(S2,m)],[`Max HP`,S1.maxHp,S2.maxHp],[`Attack time`,S1.int.toFixed(2)+'s',S2.int.toFixed(2)+'s']].filter(x=>x[1]!==x[2]);

@@ -47,7 +47,7 @@ const CL=[
  {id:'o5',t:'w10',r:21.5,o:0,from:['o3','o4'],no:[6,8,7],t2:1},
  {id:'ob',t:'w8',r:13.5,o:30,from:['h','o2','+o1'],hy:1,ky:1}, /* ky: holds the hybrid keystone opposite its entry */
  {id:'ob2',t:'w10',r:19.5,o:30,from:['o4','+o3'],hy:1,ky2:1}]; /* ky2: outer hybrid keystone (HYK2) and two hybrid notables (HYN2) */
-const U=56,N={},E=[],RINGS=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3100;
+const U=56,N=({} as Dict),E=[],RINGS=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3100;
 const P=(r,deg)=>({x:r*U*Math.cos(deg*Math.PI/180),y:r*U*Math.sin(deg*Math.PI/180)});
 /* 0.111 (Ari): flat values on the talent web grow towards the rim: inner rings ×1, middle ×3, outer ×5, outermost ×7 (by cluster distance) */
 const TIER=r=>r<7?1:r<13?3:r<17?5:7,FLATK=new Set(['dmg','acc','eva','def','hp','coin','thorns','shield','critdmg','pierce','regen']);

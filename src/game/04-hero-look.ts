@@ -10,7 +10,7 @@ const CLS_ACC={"0":[[2,3,"kk"],[3,2,"kAAk"],[4,1,"kAaAk"],[5,1,"ka"],[5,4,"k"],[
 const lookDirs=k=>k==null||CLASSES[String(k)]===undefined?[]:String(k).split('-').map(Number);
 const lookCols=k=>lookDirs(k).map(d=>BR[d].c);
 const myCls=()=>clsActive()?st.cls:null;
-function heroImg(ids,cls){if(ids===undefined){ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id);cls=myCls()}ids=ids.map(i=>ITEMS[i]?i:null);
+function heroImg(ids?,cls?){if(ids===undefined){ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id);cls=myCls()}ids=ids.map(i=>ITEMS[i]?i:null);
  const ds=lookDirs(cls),name='me:'+ids.join(',')+(ds.length?'|'+ds.join('-'):''),ov={};
  LOOK_ORDER.forEach((k,j)=>{const id=ids[j],L=LOOK_LETTER[k];if(id&&L){ov[L]=ITEMS[id].t;ov[LOOK_DK[L]]=dk(ITEMS[id].t)}});
  if(!SPR[name]){const g=HERO_BASE.map(r=>r.split('')),pal=Object.assign({},ART.heropal);
@@ -19,6 +19,6 @@ function heroImg(ids,cls){if(ids===undefined){ids=LOOK_ORDER.map(k=>st.eq[k]&&st
    for(const[r,c,t]of CLS_ACC[d])for(let i=0;i<t.length;i++)if(g[r]&&c+i<g[r].length)g[r][c+i]=t[i]==='A'?A:t[i]==='a'?a:t[i]});
   SPR[name]=g.map(r=>r.join(''));SPAL[name]=pal}
  return{name,ov}}
-function heroSpr(px,ids,cls){const h=heroImg(ids,cls);return spr(h.name,px,h.ov)}
-const spr=(name,px,ov)=>`<img class="px" src="${sprUrl(name,ov)}" width="${px}" height="${px}" alt="">`;
+function heroSpr(px,ids?,cls?){const h=heroImg(ids,cls);return spr(h.name,px,h.ov)}
+const spr=(name,px,ov?)=>`<img class="px" src="${sprUrl(name,ov)}" width="${px}" height="${px}" alt="">`;
 

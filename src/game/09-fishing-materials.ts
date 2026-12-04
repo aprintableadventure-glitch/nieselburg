@@ -22,7 +22,7 @@ const ftOwn=()=>st.fish.tree||(st.fish.tree={});
 const ftPts=()=>Math.max(0,st.fish.lv-1)-Object.keys(ftOwn()).filter(k=>ftOwn()[k]&&FNODES[k]).length;
 const ftCan=k=>{const N=FNODES[k],T=ftOwn();if(!N||T[k]||ftPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
 /* fishing bonuses: the notebook plus the Fisher set (FT keys start with f) */
-const FT=()=>{const o={},add=e=>{for(const[k,v]of Object.entries(e))if(k[0]==='f'&&k!=='fin')o[k]=(o[k]||0)+v};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])add(FNODES[k].e);const X=SET_BY.fisher;if(X){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}return o};
+const FT=():Dict=>{const o={},add=e=>{for(const[k,v]of Object.entries(e))if(k[0]==='f'&&k!=='fin')o[k]=(o[k]||0)+v};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])add(FNODES[k].e);const X=SET_BY.fisher;if(X){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}return o};
 const fishNeed=L=>Math.round(8*L**1.6),castT=()=>FISH_T*Math.max(.5,1-.02*(st.fish.lv-1))*(1-.1*mornaUp('float'))*(1-(FT().fcast||0));
 function fishRoll(boost=1){const L=st.fish.lv,F=FT(),B=(1+.25*mornaUp('float'))*boost*(1+(F.frare||0)),pool=CATCH.filter(x=>!x.lv||L>=x.lv),W=x=>x.w*(x.r?B:1)*(x.id==='mergran'?1+(F.fmer||0):1)*(x.k==='gear'?1+(F.fgear||0):1);let t=0;for(const x of pool)t+=W(x);let r=R()*t;for(const x of pool){r-=W(x);if(r<0)return x}return pool[0]}
 /* ---------- materials from foes (MAT_DROP: [material, chance per kill, amount]); elites and harder shifts bring more ---------- */

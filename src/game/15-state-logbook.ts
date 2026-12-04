@@ -35,9 +35,9 @@ function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:
  <div class="stat"><span>Battery saver<br><span class="mute small">no weather, traffic or pigeons; fewer screen updates</span></span>${onoff('lite')}</div>
  <div class="row" style="gap:8px"><button data-a="opthints">Show all tips again</button><button data-a="optnews">What’s new</button></div>
  <p class="mute small">These settings are kept on this device. Saving and loading your game is on the “Hero” tab.</p></div></div>`}
-const fresh=()=>({round:ROUND,ctree:{},cls:null,cend:0,tset:0,talt:null,freeRe:0,eq2:{},eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:{},buffT:0,buffId:null,morna:{spent:0,up:{},lad:{}},zone:'block',fish:{lv:1,xp:0},cook:{lv:1,xp:0,d:{}},gard:{lv:1,xp:0,plots:[],tree:{},seeds:{}},mats:{},matSeen:{},hints:{},ten:{slots:[null,null,null],t:{}},cnt:{kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:{}},pets:{own:{},act:null,got:{},pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
-area:'hall',diarySeen:0,ak:{},act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:{},t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
-let st=fresh();
+const fresh=()=>({round:ROUND,ctree:{},cls:null,cend:0,tset:0,talt:null,freeRe:0,eq2:{},eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({} as Dict),buffT:0,buffId:null,morna:{spent:0,up:{},lad:{}},zone:'block',fish:{lv:1,xp:0},cook:{lv:1,xp:0,d:{}},gard:{lv:1,xp:0,plots:[],tree:{},seeds:{}},mats:{},matSeen:{},hints:({} as Dict),ten:{slots:[null,null,null],t:({} as Dict)},cnt:{kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({} as Dict)},pets:{own:{},act:null,got:{},pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+area:'hall',diarySeen:0,ak:({} as Dict),act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:({} as Dict),t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
+let st:GameState=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
 function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fantasy prototype.');
  if(o.v===4){const map=[1,2,3];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.r=map[it.r]??1;o.v=5} /* 3 old tiers -> 8 new tiers */
@@ -61,7 +61,7 @@ const FRAMED=(()=>{try{return window.top!==window.self}catch(e){return true}})()
 const WEBKIT=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(UA)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(UA));
 const EPHEMERAL=FRAMED&&WEBKIT;
 const save=()=>{st.t=Date.now();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(st));if(localStorage.getItem(KEY)===null)ok=false}catch(e){ok=false}if(ok!==canStore){canStore=ok;dirty=true}};
-const ui={D:null,dErr:'',dShown:false,dcode:'',duelV:0,duel:null,dOpp:null,dOpen:{},lOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
+const ui:UiExtras&Dict={D:null,dErr:'',dShown:false,dcode:'',duelV:0,duel:null,dOpp:null,dOpen:{},lOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
 let SC=null,dirty=true,sim=false,logV=0,logShown=-1;const LOG=[];
 const cap=()=>{const S=stats(),n=POCKET+st.home.basket+fl(S.brd)+mornaUp('m');return S.stomach?Math.ceil(n/2):n}; /* meal pocket */
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
