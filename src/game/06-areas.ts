@@ -51,7 +51,7 @@ const FOE_HP_X=.7; /* 0.110 (Ari): foes and bosses outside the block 30% less HP
 /* 0.83: on Brute or Swift ground the neutral common foe leans 15% the area's way.
    Brute ground: +15% damage, -15% Accuracy and Evasion. Swift ground: -15% damage, +15% Accuracy and Evasion, attacks 15% faster */
 for(const a of AREAS){const k=a.fishing||!a.sp?'':(a.sp.map(e=>MON[e[0]].kind).find(Boolean)||'');if(!k)continue;
- for(const[id,w]of a.sp){const m=MON[id];if(w<30||m.kind||m.themed)continue;m.themed=k;const b=k==='brute',d=b?1+THEME_X:1-THEME_X,ae=b?1-THEME_X:1+THEME_X;
+ for(const[id,w]of a.sp){const m=MON[id];if(w<10||m.kind||m.themed)continue; /* 0.130: commons and the uncommon lean the area's way */m.themed=k;const b=k==='brute',d=b?1+THEME_X:1-THEME_X,ae=b?1-THEME_X:1+THEME_X;
   m.dm=m.dm.map(x=>Math.max(1,Math.round(x*d)));m.acc=Math.round(m.acc*ae);m.eva=Math.round(m.eva*ae);if(!b)m.sp=Math.round(m.sp*(1-THEME_X)*10)/10}}
 /* ---------- shifts: harder versions of an area, unlocked by foes defeated there. Stronger foes, more XP, coins and loot.
    Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
@@ -73,22 +73,24 @@ const FOE_CURHP={bus:.06,clothesbin:.05,warden:.05,mascot:.05,dinnerlady:.04,mat
 for(const[k,v]of Object.entries(FOE_CURHP))if(MON[k])MON[k].curHp=v;
 for(const k in MON){const m=MON[k],A=AR[FOE_AREA[k]];if(k==='bigred'||(A&&!A.zone))continue;const ba=AREAS.find(x=>x.boss===k),lv=m.boss?(ba&&BOSS_LV[ba.id]?BOSS_LV[ba.id][0]:0):(m.lv||1)-1,x=(FOE_AE_LV[m.kind||'']-(m.boss?0:MSCALE.acc))*lv;if(x<=0)continue;
  const f=m.boss?1:FOE_AE;m.acc=Math.round(m.acc+x*f*(m.boss?1:FOE_ACC));m.eva=Math.round(m.eva+x*f*(m.kind==='swift'?SWIFT_EVA:1))}
-/* 0.130 (Ari): every normal foe follows FOE_CURVE at its area's average level (middle of AREA_LV); uncommon and rare foes stand on the same level.
-   Its leanings stay: each value (HP, max damage, Accuracy, Evasion, XP) ÷ the same value of the area's common foes (spawn weight ≥ 30, geometric mean), kept within FOE_LEAN.
-   Armour leans on the old values + 3 (they hardly grew with level). */
-const FOE_LEAN={hp:[.3,8],dmg:[.3,4],acc:[.3,4],eva:[.3,4],arm:[.3,4],xp:[.3,25]};
+/* 0.130 (Ari): every normal foe = FOE_CURVE at its area's average level (middle of AREA_LV) × its rank × its types × the area's theme.
+   Rank by spawn weight (FOE_RANK): common (≥30) ×1; uncommon (10–29) about 25% stronger; rare (<10) about 2.5× (HP ×s, damage ×√s, Accuracy/Evasion ×s^¼,
+   so a rare takes 2.5× as long to beat but hits only ~1.6× as hard). Types (MTYPE): Swift −28% damage, Evasion ×1.4, attacks 40% faster; Brute +60% damage, 60% slower;
+   Armoured Armour ×FOE_ARMD, −20% damage; Slippery Evasion ×1.6. Theme (THEME_X): foes without a speed type on Brute ground +25% damage, −25% Accuracy/Evasion;
+   on Swift ground −25% damage, +25% Accuracy/Evasion, 25% faster. Attack speed keeps each foe's own base value */
+const FOE_RANK=(()=>{const R=s=>({hp:s,dmg:Math.sqrt(s),acc:s**.25,eva:s**.25,arm:Math.sqrt(s)});return{common:{...R(1),xp:1},uncommon:{...R(1.25),xp:1.4},rare:{...R(2.5),xp:5}}})(),FOE_ARMD=2;
+const FOE_LEAN={}; /* 0.130: no per-foe leanings any more (kept empty for old references) */
 /* 0.130 (Ari): bosses follow the curve too: the curve at the lower end of BOSS_LV times BOSS_F (per boss in BOSS_F_ONE). Mechanics, regeneration, Armour penetration, true damage and grinding stay */
 const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={};
-{const gm=a=>Math.exp(a.reduce((t,x)=>t+Math.log(Math.max(1e-6,x)),0)/a.length),cl=(k,v)=>Math.min(FOE_LEAN[k][1],Math.max(FOE_LEAN[k][0],v)),KS=Object.keys(FOE_LEAN);
- const val=m=>({hp:m.hp,dmg:m.dm[1],acc:m.acc,eva:m.eva,arm:m.arm+3,xp:m.xp});
- const put=(m,L,f)=>{const q=m.dm[0]/Math.max(1,m.dm[1]);m.lv=Math.max(1,Math.round(L));m.hp=Math.max(1,Math.round(fCurve('hp',L)*f.hp));if(m.hp0)m.hp0=Math.round(m.hp/FOE_HP_X);
+{const put=(m,L,f)=>{const q=m.dm[0]/Math.max(1,m.dm[1]);m.lv=Math.max(1,Math.round(L));m.hp=Math.max(1,Math.round(fCurve('hp',L)*f.hp));if(m.hp0)m.hp0=Math.round(m.hp/FOE_HP_X);
   m.dm[1]=Math.max(1,Math.round(fCurve('dmg',L)*f.dmg));m.dm[0]=Math.max(1,Math.min(m.dm[1],Math.round(m.dm[1]*q)));
   m.acc=Math.round(fCurve('acc',L)*f.acc);m.eva=Math.round(fCurve('eva',L)*f.eva);m.arm=Math.round(fCurve('arm',L)*f.arm);m.xp=Math.round(fCurve('xp',L)*f.xp*1000)/1000};
- for(const A of AREAS){const r=AREA_LV[A.id];if(!r||!A.sp)continue;
-  const own=A.sp.filter(([id])=>FOE_AREA[id]===A.id&&MON[id]&&!MON[id].boss);if(!own.length)continue;
-  const mx=Math.max(...own.map(e=>e[1])),com=own.filter(([,w])=>w>=Math.min(30,mx)),L=(r[0]+r[1])/2;
-  const ref=Object.fromEntries(KS.map(k=>[k,gm(com.map(([id])=>val(MON[id])[k]))]));
-  for(const[id]of own){const m=MON[id],v=val(m);m.lean=Object.fromEntries(KS.map(k=>[k,Math.round(cl(k,v[k]/ref[k])*100)/100]));put(m,L,m.lean)}}
+ for(const A of AREAS){const r=AREA_LV[A.id];if(!r||!A.sp)continue;const L=(r[0]+r[1])/2;
+  for(const[id,w]of A.sp){const m=MON[id];if(!m||m.boss||FOE_AREA[id]!==A.id)continue;const R=FOE_RANK[w>=30?'common':w>=10?'uncommon':'rare'],f={...R};m.rank=w>=30?'common':w>=10?'uncommon':'rare';
+   for(const t of m.tps||[]){const T=MTYPE[t];f.dmg*=T.dmg;if(T.eva)f.eva*=T.eva;if(t==='armoured')f.arm*=FOE_ARMD}
+   if(m.kind==='swift')f.eva*=SWIFT_EVA;
+   if(m.themed){const b=m.themed==='brute';f.dmg*=b?1+THEME_X:1-THEME_X;f.acc*=b?1-THEME_X:1+THEME_X;f.eva*=b?1-THEME_X:1+THEME_X}
+   put(m,L,f)}}
  for(const A of AREAS)if(A.boss&&BOSS_LV[A.id]&&MON[A.boss])put(MON[A.boss],BOSS_LV[A.id][0],{...BOSS_F,...(BOSS_F_ONE[A.boss]||{})})}
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */

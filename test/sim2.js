@@ -30,8 +30,8 @@ function chooseArea(){const st=E.st,lv=st.lvl;
  if(prog)return{a:prog.id,d:0};const o=options().filter(x=>x.lo<=lv-B.margin);return o.length?o[o.length-1]:{a:'hall',d:0}}
 function go(c){const st=E.st;st.adiff=st.adiff||{};if((st.adiff[c.a]||0)!==c.d)E.act('shift',c.a+':'+c.d);if(!(st.act&&st.act.k==='fight'&&st.act.a===c.a))E.act('enter',c.a);if(!st.act||st.act.k!=='fight')E.act('enter',c.a)}
 function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+aid])continue;const A=E.AR[aid];if(!E.bossReady(A)||st.bossCD>0)return false;const r=E.areaLv(aid,0,1);if(st.lvl<r[0]*.55)return false;
-  B.tries[n]=(B.tries[n]||0)+1;st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss))return false;let t=0;while(st.act&&st.act.boss&&t<200){E.tick(.25);t+=.25}B.t+=t;
-  if(st.flags['boss_'+aid]){B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n]};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop')B.end=true}return true}return false}
+  B.tries[n]=(B.tries[n]||0)+1;st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss))return false;let t=0;while(st.act&&st.act.boss&&t<200){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
+  if(st.flags['boss_'+aid]){B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n]};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&!B.noEnd)B.end=true}return true}return false}
 function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
  while(B.t<end&&!B.end){E.tick(dt);B.t+=dt;const a=st.act;
   if(a&&a.k==='rest'&&!a.back&&!B.inKo){B.inKo=1;B.ko++;B.koRecent.push(B.t)}
@@ -40,8 +40,11 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
    learn();gear();st.autocook=true;
    B.koRecent=B.koRecent.filter(x=>x>B.t-1800);if(B.koRecent.length>=2){B.margin=Math.min(80,B.margin+8);B.koRecent=[]}else if(B.t%1800<dt)B.margin=Math.max(-10,B.margin-2);
    if(B.t-B.lastBoss>1200&&!(st.act&&st.act.k==='rest')){B.lastBoss=B.t;if(bossTry())continue}
+   {const S=E.stats(),snap=()=>({h:+(B.t/3600).toFixed(1),l:st.lvl,a:st.act&&st.act.a,d:st.act&&st.act.a?(st.adiff||{})[st.act.a]||0:0,hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2),ko:B.ko});
+    if(st.lvl>=B.nextL){B.snaps.push(snap());B.nextL=(Math.floor(st.lvl/10)+1)*10}
+    if(B.t>=B.nextH){B.hours.push(snap());B.nextH+=36000}}
    if(!(st.act&&st.act.k==='rest'))go(chooseArea())}}
  E.setSim(false);E.resetLast();return B}
-function reset(k){cls=k;dirs=k.split('-').map(Number);E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25)}}
+function reset(k){cls=k;dirs=k.split('-').map(Number);E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,snaps:[],hours:[],nextL:10,nextH:36000});go({a:'hall',d:0})}
+function summary(){const S=E.stats(),st=E.st;return{cls,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours}}
 return{run,reset,B,summary}})();

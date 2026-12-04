@@ -1,6 +1,7 @@
 /* ---------- levels: one hero level, XP from monsters ---------- */
 /* about level 17-20 after the minimum kills; Big Red is meant to fall around level 30 */
-const need=L=>Math.round((1+.13*(L-1)**2.25)*10)/10;
+const XP_NEED=2.1; /* 0.130 (Ari): XP per level ×2.1 so Big Gaz falls after about 200 h (bot) */
+const need=L=>Math.round((1+.13*(L-1)**2.25)*XP_NEED*10)/10;
 
 /* ---------- monsters: absolute values; damage taken = hit - armour, never below 0.
    Foes roll 30%-100% of their max damage, so Armour cancels many of their weaker hits ---------- */
@@ -83,7 +84,7 @@ const MIN_INT=1.2; /* 0.83: attack time cannot go below 1.2s from reductions alo
 const COIN_DAMP={from:20,span:60,min:.4}; /* 0.83: coins of normal foes grow slower past level 20: x1 at 20, x0.67 at 40, x0.5 at 50, x0.4 from 56 on */
 const OFF_BASE=3; /* 0.83: offline progress counts up to 3 h; Scrounging talents and the rare Night Watch set add more */
 const XP_MUL=1.25; /* 0.83: all foe XP +25% (same level balance, you just get there faster) */
-const FOE_HIT={swift:{base:.3,acc:1.3},brute:{base:.2,acc:.7},'':{base:.25,acc:1}},FOE_AE=.8,FOE_ACC=1.2,THEME_X=.15,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8, FOE_ACC: their Accuracy another ×1.2 (bosses keep their own values); THEME_X: see below */
+const FOE_HIT={swift:{base:.3,acc:1.3},brute:{base:.2,acc:.7},'':{base:.25,acc:1}},FOE_AE=.8,FOE_ACC=1.2,THEME_X=.25,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8, FOE_ACC: their Accuracy another ×1.2 (bosses keep their own values); THEME_X: see below */
 const CHARGE_MAX=3;
 const tTags=m=>(m.tps||[]).map(t=>`<span class="tag" style="color:${MTYPE[t].c}" title="${MTYPE[t].beat} works well">${MTYPE[t].n}</span>`).join('');
 const tDesc=m=>(m.tps||[]).map(t=>' · '+MTYPE[t].d+` (${MTYPE[t].beat.toLowerCase()} helps)`).join('');
@@ -113,7 +114,7 @@ const hitCh=(a,e,base=CB.hitBase)=>{const A=Math.pow(Math.max(0,a),CB.hitExp),E=
 const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
 /* 0.130 (Ari): one curve for every normal foe, from level 1 to thousands: value = start + c × level^b (FOE_CURVE: [start, c, b]).
    A foe is the curve at its level times its own leanings (more HP, harder hits, ...), measured against the common foes of its area (see FOE_LEAN) */
-const FOE_CURVE={hp:[8,.48,1.9],dmg:[2,.4,1.4],acc:[4,.8,1.15],eva:[3,1.1,1.15],arm:[0,.4,1.4],xp:[0,.078,1.39]}; /* xp: about what a common gave before; XP no longer follows foe HP */
+const FOE_CURVE={hp:[8,.48,1.9],dmg:[2,.4,1.4],acc:[4,.8,1.15],eva:[3,1.1,1.15],arm:[0,.15,1.4],xp:[0,.078,1.39]}; /* xp: about what a common gave before; XP no longer follows foe HP */
 const fCurve=(k,L)=>{const[s,c,b]=FOE_CURVE[k];return s+c*Math.max(1,L)**b};
 /* 0.130 (Ari): Armour works in percent. x = Armour ÷ the hit; reduction = cap × x/(x+c) × (at+c)/at, so Armour 6× the hit reaches the cap of 85%.
    Armour equal to the hit: −32%, twice the hit: −51%, half the hit: −18%. Big hits get through Armour better than small ones.
