@@ -6,10 +6,13 @@ if(location.hash.startsWith('#save=')){const code=decodeURIComponent(location.ha
 if(st.treeMsg){delete st.treeMsg;note('The talent web has changed. Your talent points were refunded.','story',true)}if(DEV_START_LV&&st.lvl<DEV_START_LV){st.lvl=DEV_START_LV;st.xp=0;SC=null;st.hp=stats().maxHp;note(`DEV build: your hero starts at level ${DEV_START_LV}.`)}capCheck();if(st.treeCapMsg){delete st.treeCapMsg;note(`The talent web now holds at most ${TREE_CAP} points; past that you choose a class and level on in its class tree. Your talent points were refunded.`,'story',true)}
 ensureJobs();checkLog();
 let last=Date.now();
+/* 0.126 (phones): while you fight, things that happen in the fight redraw the page at most every RENDER_FIGHT ms; your own clicks redraw at once */
+const RENDER_FIGHT=2000;
+const renderDue=(now:number)=>!(st.act&&st.act.k==='fight')||now-(ui.uT||0)<1000||now-(ui.rT||0)>=RENDER_FIGHT;
 optApply();if(!/sim\.html$/.test(location.pathname))showTitle();render(); /* title first, so the intro scene waits behind it */
 setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(ui.D&&!ui.D.done&&dt<=10)duelStep(ui.D,dt*ui.D.speed);if(ui.D)dliveUpdate();if(dt>10){runAway(dt);if(!document.hidden)showAway()}else tick(dt);
  if(document.hidden)return;if(OPT.lite&&(ui.liteN=(ui.liteN||0)+1)%3)return; /* 0.85: no drawing in a hidden tab; battery saver draws every 0.3 s */
- if(dirty&&!drag&&!(document.activeElement&&(document.activeElement as HTMLInputElement).type==='range')){dirty=false;render();live()}else live()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
+ if(dirty&&!drag&&!(document.activeElement&&(document.activeElement as HTMLInputElement).type==='range')&&renderDue(now)){dirty=false;ui.rT=now;render();live()}else live()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
 setInterval(save,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else showAway()});
 window.addEventListener('pagehide',save);

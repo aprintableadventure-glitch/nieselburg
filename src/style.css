@@ -58,7 +58,7 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .advgrid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:1100px){.advgrid{grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);align-items:start}}
 .gearbtn{min-height:36px;min-width:36px;padding:0 8px;font-size:18px}
 body.calm *,body.calm *::before,body.calm *::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
-body.nonums .fnum{display:none!important}body.noshake .shake{animation:none!important}body.lite .maplife,body.lite .sfx{display:none!important}
+body.nonums .fnum{display:none!important}body.noshake .shake{animation:none!important}body.lite .maplife,body.lite .maplife2,body.lite .sfx{display:none!important}
 .maprain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(190,215,240,.22) 18px 19px,transparent 19px 38px);background-size:76px 76px;animation:maprain .7s linear infinite}@keyframes maprain{to{background-position:0 76px}} /* 0.86: map drizzle as a CSS layer (the old SVG pattern did not move on phones) */
 body.lite .maprain{display:none}
 .wgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.wgrid>.card{margin:0}
@@ -243,3 +243,22 @@ nav button{box-shadow:none}
 .card.fold .foldh h3::after,.card.fold h3.foldh::after,.card.fold .foldh h2::after,.card.fold h2.foldh::after{content:' ▸'}
 .card.fold>*:not(.foldh){display:none!important}
 .card.fold{padding-bottom:10px}
+/* 0.126 (phones): the rain on the stage and on the map moves as a finished picture (transform) instead of being repainted every frame;
+   slow particle layers (dust, leaves, steam, clouds, fog, drips) step a few times a second in pixel-art style instead of 60 times */
+.sfx.fx-rain{inset:-60px -16px 0 0;animation:rain2 .45s linear infinite;will-change:transform}@keyframes rain2{to{transform:translate(-16px,60px)}}
+.maprain{inset:-76px 0 0 0;animation:maprain2 .7s linear infinite;will-change:transform}@keyframes maprain2{to{transform:translateY(76px)}}
+.fx-dust{animation-timing-function:steps(70)}.dust{animation-timing-function:steps(24)}.fx-leaves{animation-timing-function:steps(54)}
+.fx-drip{animation-timing-function:steps(12)}.fx-shimmer{animation-timing-function:steps(12)}.fx-steam{animation-timing-function:steps(36)}.steamfx{animation-timing-function:steps(18)}
+.fx-clouds{animation-timing-function:steps(80)}.fx-fog{animation-timing-function:steps(72)}.me.bleeding::after{animation-timing-function:steps(6)}.home .win i{animation-timing-function:steps(5)}
+@media(prefers-reduced-motion:reduce){.sfx.fx-rain,.maprain{animation:none!important}}
+/* 0.126: life on the map as page elements moved by transform (see mapLife) */
+.maplife2{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.maplife2>*{position:absolute;display:block;image-rendering:pixelated;will-change:transform}
+.ml-car{animation:mlcar linear infinite backwards}.ml-car.rev{animation-name:mlcarr}
+@keyframes mlcar{from{transform:translateX(-125%)}to{transform:translateX(1125%)}}@keyframes mlcarr{from{transform:translateX(1125%) scaleX(-1)}to{transform:translateX(-125%) scaleX(-1)}}
+.ml-bus{animation:mlbus 30s linear 3s infinite backwards}@keyframes mlbus{from{transform:translateX(-125%)}to{transform:translateX(1000%)}}
+.ml-win{background:#f2e6a0;opacity:0;animation:mlwin linear infinite}@keyframes mlwin{0%,40%{opacity:0}45%,90%{opacity:.55}100%{opacity:0}}
+.ml-flash{background:#fff6c8;opacity:0;animation:mlflash 5s linear infinite}@keyframes mlflash{0%{opacity:0}5%{opacity:.35}10%,100%{opacity:0}}
+.ml-px{animation:mlx ease-in-out infinite alternate}.ml-py{position:absolute;inset:0;animation:mly ease-in-out infinite alternate}
+@keyframes mlx{from{transform:translateX(calc(var(--rx) * -1))}to{transform:translateX(var(--rx))}}@keyframes mly{from{transform:translateY(calc(var(--ry) * -1))}to{transform:translateY(var(--ry))}}
+.ml-pg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.ml-pg.b{animation:mlflap .5s steps(1) infinite}@keyframes mlflap{50%{opacity:0}}

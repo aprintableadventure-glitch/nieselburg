@@ -95,7 +95,7 @@ function stageFx(sg,kind){const add=(cls,html,ms)=>{const d=document.createEleme
  else if(kind==='can')add('can',`<img class="px" src="${sprUrl('ic:can',{a:'#c8323b',b:dk('#c8323b'),c:lt('#c8323b')})}" alt="">`,800)}
 /* 0.119: skill animations: a banner in the resource's colour, then one effect per part of the skill */
 function skillAnim(sg,e,me,fo){const col=RES[e.r]?RES[e.r].c:'#fff',sr=sg.getBoundingClientRect(),
- at=who=>{const a=who==='me'?me:fo;if(!a)return{x:50,y:50,w:14};const r=a.getBoundingClientRect();return{x:(r.left+r.width/2-sr.left)/sr.width*100,y:(r.top+r.height/2-sr.top)/sr.height*100,w:r.width/sr.width*100}},
+ at=who=>{const a=who==='me'?me:fo;if(!a)return{x:50,y:50,w:14};const r=rectOf(a);return{x:(r.left+r.width/2-sr.left)/sr.width*100,y:(r.top+r.height/2-sr.top)/sr.height*100,w:r.width/sr.width*100}},
  put=(cls,who,html,ms,st2?)=>{const p=at(who),d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=html||'';d.style.left=p.x+'%';d.style.top=p.y+'%';d.style.setProperty('--c',col);d.style.setProperty('--w',p.w+'%');if(st2)for(const[k2,v2]of Object.entries(st2)){if(k2.startsWith('--'))d.style.setProperty(k2,v2);else d.style[k2]=v2}sg.append(d);setTimeout(()=>d.remove(),ms)};
  {const b=document.createElement('div');b.className='bfx skban';b.style.color=col;b.textContent=e.n;sg.append(b);setTimeout(()=>b.remove(),1300)}
  re(me,'atk');(e.ev||[]).forEach((x,i)=>setTimeout(()=>{if(!sg.isConnected)return;
@@ -108,8 +108,11 @@ function skillAnim(sg,e,me,fo){const col=RES[e.r]?RES[e.r].c:'#fff',sr=sg.getBou
   else if(x.t==='steal'){put('skcoin','foe','✋',900)}
   else if(x.t==='psn'){put('skdrop','foe','<i></i><i></i><i></i>',900,{'--c':'#8fbf3a'})}
   else if(x.t==='bleed'){put('skdrop','foe','<i></i><i></i><i></i>',900,{'--c':'#e5484d'})}},i*220))}
-const re=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
-function fnum(sg,who,txt,cls){const a=$(who==='me'?'#sme':'#sfoe');if(!a)return;const d=document.createElement('div'),sr=sg.getBoundingClientRect(),ar=a.getBoundingClientRect();
+/* restart a CSS animation: 0.126 (phones) takes the class off and puts it back on the next frame, instead of forcing a page layout in between */
+const re=(el,c)=>{if(!el)return;if(!el.classList.contains(c)){el.classList.add(c);return}el.classList.remove(c);requestAnimationFrame(()=>el.classList.add(c))};
+/* 0.126 (phones): positions of the stage and fighters are measured at most once a second; measuring after every hit made the phone lay out the page each time */
+const RECT_C=new WeakMap();const rectOf=(e:Element)=>{const n=performance.now(),c=RECT_C.get(e);if(c&&n-c.t<1000)return c.r;const r=e.getBoundingClientRect();RECT_C.set(e,{r,t:n});return r};
+function fnum(sg,who,txt,cls){const a=$(who==='me'?'#sme':'#sfoe');if(!a)return;const d=document.createElement('div'),sr=rectOf(sg),ar=rectOf(a);
  d.className='fnum '+(cls||'');d.textContent=txt;d.style.left=((ar.left+ar.width/2-sr.left)/sr.width*100+(R()*10-5))+'%';d.style.top=((ar.top-sr.top)/sr.height*100+8)+'%';sg.append(d);setTimeout(()=>d.remove(),950)}
 function stageSync(){const sg=$('#stage');if(!sg){FXQ.length=0;return}const c=st.c;if(!c)return;
  const h=heroImg(),hk=h.name+JSON.stringify(h.ov);if(sg.dataset.h!==hk){sg.dataset.h=hk;$('#smeI').style.backgroundImage=`url(${sheetUrl(h.name,h.ov,1)})`;const cc=lookCols(myCls()),me=$('#sme');me.classList.toggle('clsg',!!cc.length);if(cc.length){me.style.setProperty('--cg1',cc[0]);me.style.setProperty('--cg2',cc[1]||cc[0])}}
@@ -147,7 +150,7 @@ function jobsCard(){const left=JOB_DAY-(st.jobsToday||0);
 /* adventure tab: map (and the fight) on the left, the selected place on the right; jobs as tiles and a folded battle log below. Narrow screens stack it */
 function tabAdventure(){const S=stats(),a=st.act,fighting=a&&a.k==='fight'&&st.c&&st.c.mon;
  return `<div class="stackv"><div class="advgrid"><div class="stackv">${fighting?fightPanel(S):`<p class="mute">${a&&a.k==='rest'?'Resting at home. ':''}Pick an area on the map and enter it. Foes there appear at random; rarer ones are stronger.</p>`}
- ${st.flags.bigred?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street']].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap" style="position:relative">${mapSvg()}<svg class="maplife" data-k="${mapZone()}|${hourNow()}|${drizzleNow()?1:0}" viewBox="0 0 640 440" aria-hidden="true">${mapLife(mapZone())}${skyLayer()}</svg>${drizzleNow()?'<div class="maprain" aria-hidden="true"></div>':''}</div></div>
+ ${st.flags.bigred?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street']].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap" style="position:relative">${mapSvg()}<div class="maplife2" data-k="${mapZone()}|${calm()?1:0}" aria-hidden="true">${mapLife(mapZone())}</div><svg class="maplife" data-k="${mapZone()}|${hourNow()}|${drizzleNow()?1:0}" viewBox="0 0 640 440" aria-hidden="true">${skyLayer()}</svg>${drizzleNow()?'<div class="maprain" aria-hidden="true"></div>':''}</div></div>
  <div class="stackv advside">${areaInfo(S)}</div></div>
  ${bagCard()}<div class="card stackv"><div class="row"><h3 style="flex:1">Battle log</h3><button data-a="logtog" aria-expanded="${!!ui.logOpen}">${ui.logOpen?'Show less':'Show all'}</button></div><div class="log${ui.logOpen?'':' logmini'}" id="log"></div></div></div>`}
 const subTabs=(key,L,cur)=>`<div class="row subtabs" role="tablist">${L.map(([k,n])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-a="subtab" data-v="${key}:${k}">${n}</button>`).join('')}</div>`;
