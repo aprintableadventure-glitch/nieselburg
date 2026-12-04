@@ -524,8 +524,8 @@ for(const[aid,v]of Object.entries(AREA_FLAT))for(const[mid]of AR[aid].sp){const 
 /* 0.104: Eileen and Big Gaz moved from level ~120/125 to ~185/222; their values grow along SHIFT_CURVE (HP L^2.04, damage L^1.4, Accuracy/Evasion L^1.1, Armour L^0.9) */
 const BOSS_RELV={eileen:185/120,gaz:222/125},BOSS_TRIM={hp:.5,dmg:.85}; /* Ari: half the HP, 85% of the damage for the two late bosses */
 for(const k in BOSS_X){const m=MON[k],X=BOSS_X[k],f=BOSS_RELV[k]||1,T=f>1?BOSS_TRIM:{hp:1,dmg:1};m.hp=Math.round(m.hp*X.hp*f**2.04*T.hp);m.dm=m.dm.map(d=>Math.round(d*X.dmg*f**1.4*T.dmg));if(f>1){m.acc=Math.round(m.acc*f**1.1);m.eva=Math.round(m.eva*f**1.1);m.arm=Math.round(m.arm*f**.9)}}
-const BOSS_UP={eileen:{hp:1,dmg:1},gaz:{hp:1,dmg:1}}; /* 0.124: tested HP ×1.5 and damage ×1.15 for Chair Eileen and Big Gaz; it slowed the weak classes far more than the strong ones, so it is off for now */
-for(const k in BOSS_UP){const m=MON[k],U=BOSS_UP[k];m.hp=Math.round(m.hp*U.hp);m.dm=m.dm.map(d=>Math.round(d*U.dmg))}
+const BOSS_UP={eileen:{hp:1,dmg:1.1,acc:1.2},gaz:{hp:1,dmg:1.1,acc:1.2}}; /* 0.124 (Ari): Chair Eileen and Big Gaz +10% damage, +20% Accuracy, HP unchanged (HP ×1.5 was tested and slowed the weak classes far more than the strong ones) */
+for(const k in BOSS_UP){const m=MON[k],U=BOSS_UP[k];m.hp=Math.round(m.hp*U.hp);m.dm=m.dm.map(d=>Math.round(d*U.dmg));if(U.acc)m.acc=Math.round(m.acc*U.acc)}
 const FOE_HP_X=.7; /* 0.110 (Ari): foes and bosses outside the block 30% less HP (the block and Big Red stay); hp0 keeps the old value for the shift curves (so shift XP stays) */
 /* 0.83: on Brute or Swift ground the neutral common foe leans 15% the area's way.
    Brute ground: +15% damage, -15% Accuracy and Evasion. Swift ground: -15% damage, +15% Accuracy and Evasion, attacks 15% faster */
