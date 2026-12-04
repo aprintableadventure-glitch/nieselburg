@@ -1,7 +1,7 @@
 /* ---------- simulation ---------- */
 const dmgTaken=(roll,arm)=>roll<=0?0:Math.max(1,Math.round(roll*(1-armRed(arm,roll))-ARM.flat*Math.max(0,arm))); /* 0.130: Armour takes a share off (armRed), then 20% of it as fixed points; every hit still does at least 1 */
 function pick(sp,rare=1){const W=e=>e[1]*(rare>1&&RTY(e[1])[0]==='Rare'?rare:1);let t=0;for(const e of sp)t+=W(e);let r=R()*t;for(const e of sp){if((r-=W(e))<0)return e}return sp[0]}
-const FLEE=90,BOSS_MAX=2*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE seconds. Boss fights: no running away; after BOSS_MAX seconds the boss wears you down.
+const FLEE=90,BOSS_MAX=3*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE seconds. Boss fights: no running away; after BOSS_MAX seconds the boss wears you down.
    After every boss fight you wait BOSS_CD seconds of game time before you can challenge again */
 const mmss=t=>`${fl(t/60)}:${String(fl(t%60)).padStart(2,'0')}`;
 const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
@@ -40,7 +40,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  const m=foe(c);
  if(c.bfs)for(const b of Object.values(c.bfs))if(b.t>0){b.t-=dt;S=buffS(S,b)} /* 0.108: skill buffs */
  /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
- c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Two minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
+ c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Three minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
  if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.one){st.act={k:'fish',t:0};st.c=null;dirty=true;return}c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
  if(S.regen>.1&&!(c.hbl>0))st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt); /* 0.83: bleeding stops regeneration, both ways */
  if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);

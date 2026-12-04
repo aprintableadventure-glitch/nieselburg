@@ -30,7 +30,7 @@ function chooseArea(){const st=E.st,lv=st.lvl;
  if(prog)return{a:prog.id,d:0};const o=options().filter(x=>x.lo<=lv-B.margin);return o.length?o[o.length-1]:{a:'hall',d:0}}
 function go(c){const st=E.st;st.adiff=st.adiff||{};if((st.adiff[c.a]||0)!==c.d)E.act('shift',c.a+':'+c.d);if(!(st.act&&st.act.k==='fight'&&st.act.a===c.a))E.act('enter',c.a);if(!st.act||st.act.k!=='fight')E.act('enter',c.a)}
 function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+aid])continue;const A=E.AR[aid];if(!E.bossReady(A)||st.bossCD>0)return false;const r=E.areaLv(aid,0,1);if(st.lvl<r[0]*.55)return false;
-  B.tries[n]=(B.tries[n]||0)+1;st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss))return false;let t=0;while(st.act&&st.act.boss&&t<200){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
+  B.tries[n]=(B.tries[n]||0)+1;st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss))return false;let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
   if(st.flags['boss_'+aid]){B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n]};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&!B.noEnd)B.end=true}return true}return false}
 function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
  while(B.t<end&&!B.end){E.tick(dt);B.t+=dt;const a=st.act;

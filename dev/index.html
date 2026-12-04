@@ -568,7 +568,9 @@ const precVs=(acc,eva)=>Math.min(1,CB.prec+(1-CB.prec)*acc/Math.max(1,acc+eva));
 /* 0.94 (Ari): glancing hits. Evasion above a foe's Accuracy (after its speed type) takes a share off every hit that still lands:
    (Evasion ÷ Accuracy − 1) × GRAZE_K, up to GRAZE_MAX. Twice its Accuracy: −25%, three times: −50% */
 const GRAZE_K=.25,GRAZE_MAX=.5,graze=(S,m)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],a=Math.max(1,m.acc*F.acc);return Math.max(0,Math.min(GRAZE_MAX,(S.eva/a-1)*GRAZE_K))};
-const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
+/* 0.130 (Ari): Evasion far above a foe's Accuracy (after its speed type) lowers its floor too: from 3× on, every full multiple more takes 15% off the floor, down to 40% of it (EVA_FLOOR) */
+const EVA_FLOOR={from:3,per:.15,min:.4},evaFloor=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],r=(S.eva||0)/Math.max(1,m.acc*F.acc);return Math.max(EVA_FLOOR.min,1-EVA_FLOOR.per*Math.max(0,r-EVA_FLOOR.from))};
+const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1)*evaFloor(m,S))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
 const hitCh=(a,e,base=CB.hitBase)=>{const A=Math.pow(Math.max(0,a),CB.hitExp),E=Math.pow(Math.max(0,e),CB.hitExp);return Math.min(CB.hitMax,base+(CB.hitMax-base)*A/Math.max(1,A+E))}; /* 0.83: ratio to the power hitExp, being clearly ahead pays off */
 const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
 /* 0.130 (Ari): one curve for every normal foe, from level 1 to thousands: value = start + c × level^b (FOE_CURVE: [start, c, b]).
@@ -2146,7 +2148,7 @@ const HINTS=withX                                                       ()({
  logbook:{who:'vance:h',t:'The logbook',p:['Every first foe, find, story moment, mastery level, legend and harvest earns a stamp in the logbook.','At every milestone you choose one of two small bonuses that stay with you. The choice is final.']},
  shifts:{who:'vance',t:'Harder shifts',p:['After 250 foes in an area you can take the night shift there; the double shift opens after 1,000, the graveyard shift after 2,500. Pick the shift in the area info.','Every shift is made for a much higher level than the one before: check the level range on the shift button. The foes are far tougher, so the fights take longer, but they pay for it: item drops and materials ×2, ×4 and ×8, coins ×3, ×6 and ×10, and a lot more XP.','Gear from a harder shift is made for that shift’s level: much higher values than the same item on the day shift, marked with the shift it came from. The scrap man takes the lower conditions straight off your hands, so they never clutter your bag: up to Used on the night shift, up to Decent on the double shift, up to Refurbished on the graveyard shift. Only harder shifts drop the best conditions: up to Limited Edition on the night shift, Collector’s Item on the double shift, Urban Legend on the graveyard shift. And only there does the area’s rare foe carry its legends: the mythic one from the night shift on, the legendary one from the double shift, the divine one on the graveyard shift.']},
  sets:{who:'sharon',t:'Sets',p:['That item carries a set. Wear several items of the same set, in any slot, and you get the set’s bonuses at 2, 4, 6 and 8 pieces.','Any item can drop with any set; themed items carry their own set more often.']},
- boss:{who:'vance:s',t:'Bosses',p:['This area has a boss. Once it is cleared you can challenge it from the area info.','There is no running from a boss, and you have two minutes to bring it down. If it is still standing after that, you limp home. Every boss has a special move, read the info first. After every fight you need five minutes before you can challenge again.']},
+ boss:{who:'vance:s',t:'Bosses',p:['This area has a boss. Once it is cleared you can challenge it from the area info.','There is no running from a boss, and you have three minutes to bring it down. If it is still standing after that, you limp home. Every boss has a special move, read the info first. After every fight you need five minutes before you can challenge again.']},
  square:{who:'vance',t:'The market square',p:['The front gate is open. Switch the map to “Market square” above the map.','Across the road: new areas, Morna the discounter, and the fountain. Later, the street to the right.']},
  morna:{who:'gloria:a',t:'Morna',p:['Food, ingredients, fishing gear and bags. Bigger lunch bags, cool bags and backpacks are bought one step at a time.','The more you spend here, the better Gloria knows you: more shelves open up, and later you get a discount.']},
  pockets:{who:'sharon',t:'Your lunch bag',p:['Your lunch bag has two pockets. The meal pocket is eaten when your HP drop below the line; toast is free, other meals come from Morna and the Walentino.','The extra pocket holds burgers (I fry them from your mystery meat when you rest) or drinks that last a while. Choose what goes in at home.']},
@@ -2280,6 +2282,7 @@ function wikiCombat(){const rows=[
  ['How hits land','Your Accuracy against the foe’s Evasion decides how often you hit, and the other way round. Armour takes a share off every hit: Armour equal to the hit takes about a third, six times the hit takes the most, 85%. Big hits get through better than small ones. Swift foes are hard to hit, Brutes hit hard.'],
  ['Accuracy surplus',`Accuracy above the foe’s Evasion gives crits: +${pct(ACC_CRIT.per)} crit chance and stronger crits per full Evasion of surplus, up to +${pct(ACC_CRIT.max)}. On top, every full Evasion of surplus adds ${pct(ACC_TRUE.per)} of each hit as true damage, without a cap.`],
  ['True damage','Comes on top of a hit and ignores Armour.'],
+ ['Very high Evasion','From three times a foe’s Accuracy on, every further multiple makes even its lucky hits rarer: its lowest hit chance drops by 15% each time, down to 40% of normal.'],
  ['Tetanus',`A chance per hit. Every stack bleeds ${pct(TET_HIT)} of the hit that caused it per second for ${BLEED_T}s, crits included, and stops the foe healing. Normally one stack; a new one replaces the old. Open Wound: half as fast, ${WOUND_STACK} stacks. Thorns can start it too.`],
  ['Poison',`A chance per hit. Every stack deals ${pct(POISON.hit)} of its hit plus ${pct(POISON.pct)} of the foe’s Max HP per second for ${POISON.t}s, up to ${POISON.max} stacks. Bosses take ${pct(POISON.boss)} of their Max HP and only down to ${pct(POISON.bossFloor)}.`],
  ['Grinding foes','Some foes take a share of your current HP with every hit, through your Armour. A huge HP pool does not keep you safe from them.'],
@@ -2341,7 +2344,7 @@ function addXp(x){st.xp=Math.round((st.xp+x)*1000)/1000;if(st.lvl>=1&&st.xp>=nee
 /* ---------- simulation ---------- */
 const dmgTaken=(roll,arm)=>roll<=0?0:Math.max(1,Math.round(roll*(1-armRed(arm,roll))-ARM.flat*Math.max(0,arm))); /* 0.130: Armour takes a share off (armRed), then 20% of it as fixed points; every hit still does at least 1 */
 function pick(sp,rare=1){const W=e=>e[1]*(rare>1&&RTY(e[1])[0]==='Rare'?rare:1);let t=0;for(const e of sp)t+=W(e);let r=R()*t;for(const e of sp){if((r-=W(e))<0)return e}return sp[0]}
-const FLEE=90,BOSS_MAX=2*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE seconds. Boss fights: no running away; after BOSS_MAX seconds the boss wears you down.
+const FLEE=90,BOSS_MAX=3*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE seconds. Boss fights: no running away; after BOSS_MAX seconds the boss wears you down.
    After every boss fight you wait BOSS_CD seconds of game time before you can challenge again */
 const mmss=t=>`${fl(t/60)}:${String(fl(t%60)).padStart(2,'0')}`;
 const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
@@ -2380,7 +2383,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  const m=foe(c);
  if(c.bfs)for(const b of Object.values(c.bfs))if(b.t>0){b.t-=dt;S=buffS(S,b)} /* 0.108: skill buffs */
  /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
- c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Two minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
+ c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Three minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
  if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.one){st.act={k:'fish',t:0};st.c=null;dirty=true;return}c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
  if(S.regen>.1&&!(c.hbl>0))st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt); /* 0.83: bleeding stops regeneration, both ways */
  if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);

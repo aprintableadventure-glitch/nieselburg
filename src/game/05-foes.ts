@@ -109,7 +109,9 @@ const precVs=(acc,eva)=>Math.min(1,CB.prec+(1-CB.prec)*acc/Math.max(1,acc+eva));
 /* 0.94 (Ari): glancing hits. Evasion above a foe's Accuracy (after its speed type) takes a share off every hit that still lands:
    (Evasion ÷ Accuracy − 1) × GRAZE_K, up to GRAZE_MAX. Twice its Accuracy: −25%, three times: −50% */
 const GRAZE_K=.25,GRAZE_MAX=.5,graze=(S,m)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],a=Math.max(1,m.acc*F.acc);return Math.max(0,Math.min(GRAZE_MAX,(S.eva/a-1)*GRAZE_K))};
-const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
+/* 0.130 (Ari): Evasion far above a foe's Accuracy (after its speed type) lowers its floor too: from 3× on, every full multiple more takes 15% off the floor, down to 40% of it (EVA_FLOOR) */
+const EVA_FLOOR={from:3,per:.15,min:.4},evaFloor=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],r=(S.eva||0)/Math.max(1,m.acc*F.acc);return Math.max(EVA_FLOOR.min,1-EVA_FLOOR.per*Math.max(0,r-EVA_FLOOR.from))};
+const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1)*evaFloor(m,S))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
 const hitCh=(a,e,base=CB.hitBase)=>{const A=Math.pow(Math.max(0,a),CB.hitExp),E=Math.pow(Math.max(0,e),CB.hitExp);return Math.min(CB.hitMax,base+(CB.hitMax-base)*A/Math.max(1,A+E))}; /* 0.83: ratio to the power hitExp, being clearly ahead pays off */
 const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
 /* 0.130 (Ari): one curve for every normal foe, from level 1 to thousands: value = start + c × level^b (FOE_CURVE: [start, c, b]).
