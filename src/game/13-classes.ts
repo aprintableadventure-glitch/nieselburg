@@ -52,7 +52,7 @@ const CT_PAIR={'0-1':[['Measured Punch'],['Clean Contact',{crit:.03}]],'0-2':[['
 /* 0.124 (Ari): Wrecking Ball damage ×1.35 (was 1.5), Haymaker ×1.65 (was 2), Last Stand ×1.25 (was 1.5); Rusty Nail 5% Tetanus; Adrenaline and Pain Is Fuel give % damage per 1% missing HP (adrP); Expired Gym Membership +6% Accuracy; Exploit crits deal 15% more (critX); Spotter first hit +10% (openP); Pinpoint crits +50 */
 /* 0.124 (Ari): pure Slugger keystones cost more: Swing for the Fences Accuracy ×0.75, Heavy Bag Rounds attacks 15% slower, so a Slugger wants Accuracy, Hustle speed or Tetanus */
 /* 0.124 (Ari): Muscle damage in the classes about 25% lower (class bonus, small talents, notables, keystones); the talent web is unchanged */
-const CT_KEY={0:[['Swing for the Fences',{md:.25,ma:-.25}],['Heavy Bag Rounds',{md:.2,mi:.15}],['Glass Jaw',{md:.2,mh:-.15}]],
+const CT_KEY={0:[['Swing for the Fences',{md:.25,ma:-.25,lowf:1}],['Heavy Bag Rounds',{md:.2,mi:.15}],['Glass Jaw',{md:.2,mh:-.15}]],
  1:[['Dead Eye',{ma:.3,mi:.1}],['Scope',{crit:.1,me:-.15}],['Bullseye Every Time',{ma:.25,mh:-.1}]],
  2:[['Gone in a Flash',{me:.3,mr:-.3}],['Light on Your Feet',{mi:-.12,mh:-.1}],['Untouchable Afternoon',{me:.2,md:-.1}]],
  3:[['Pockets Everywhere',{loot:.3,md:-.1}],['Cash Only',{mc:.5,mh:-.08}],['Clipboard Tourist',{xp:.25,me:-.1}]],
@@ -209,5 +209,6 @@ const MULT_EFF={md:'Damage',mh:'Max HP',me:'Evasion',ma:'Accuracy',mr:'Armour',m
 Object.assign(EFF,{defDmg:v=>`Your hits deal +${pct(v)} of your Armour as extra damage`,evaDmg:v=>`Your hits deal +${pct(v)} of your Evasion as extra damage`,accDmg:v=>`Your hits deal +${pct(v)} of your Accuracy as extra damage`,defHp:v=>`+${v} Max HP per point of Armour`,bleedSpd:v=>`Tetanus deals its damage ${pct(v)} faster`,psnP:v=>`+${pct(v)} poison damage`,psnSpd:v=>`Poison deals its damage ${pct(v)} faster`,bleedHp:v=>`Tetanus bleeds +${pct(v)} of your Max HP per second`,thornBleed:v=>`${pct(v)} chance that your thorns start Tetanus (bleeds at least ${pct(THORN_BLEED)} of your thorns per second)`,skill:v=>`<b>Skill</b> · ${skillDesc(v)}`,trueP:v=>`${pct(v)} of every hit comes on top as true damage (ignores Armour)`,psnMax:v=>`Poison stacks ${v} more time${v===1?'':'s'}`,rgain:v=>`+${pct(v)} Nerve, Rage and Mana gain`,skp:v=>`Skills ${pct(v)} stronger`});
 for(const X of Object.values(CKS))for(const k in X.e)if(k.startsWith('k_'))EFF[k]=()=>X.d;
 for(const[k,n]of Object.entries(MULT_EFF))EFF[k]=v=>{const good=k==='mi'?v<0:v>0;return `<span class="${good?'':'down'}">${n} ×${(1+v).toFixed(2)}</span>`};
+(EFF as Dict).md=v=>`<span class="${v>0?'':'down'}">${v>0?'+':'−'}${pct(Math.abs(v))} damage (adds up with other damage keystones)</span>`; /* 0.130 (Ari): damage keystones add up */
 const PORTALS=Object.values(N).filter(n=>n.k==='portal').map(n=>n.id);for(const a of PORTALS)for(const b of PORTALS)if(a!==b)ADJ[a].push(b);
 

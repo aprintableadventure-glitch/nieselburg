@@ -113,7 +113,8 @@ const GRAZE_K=.25,GRAZE_MAX=.5,graze=(S,m)=>{const F=FOE_HIT[m.kind||'']||FOE_HI
 const EVA_FLOOR={from:3,per:.15,min:.4},evaFloor=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],r=(S.eva||0)/Math.max(1,m.acc*F.acc);return Math.max(EVA_FLOOR.min,1-EVA_FLOOR.per*Math.max(0,r-EVA_FLOOR.from))};
 const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1)*evaFloor(m,S))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
 const hitCh=(a,e,base=CB.hitBase)=>{const A=Math.pow(Math.max(0,a),CB.hitExp),E=Math.pow(Math.max(0,e),CB.hitExp);return Math.min(CB.hitMax,base+(CB.hitMax-base)*A/Math.max(1,A+E))}; /* 0.83: ratio to the power hitExp, being clearly ahead pays off */
-const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
+const LOW_FLOOR=.5; /* 0.130 (Ari): Haymaker / Swing for the Fences halve your lowest hit chance (30% → 15%) */
+const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva,CB.hitBase*(S.lowF?LOW_FLOOR:1));
 /* 0.130 (Ari): one curve for every normal foe, from level 1 to thousands: value = start + c × level^b (FOE_CURVE: [start, c, b]).
    A foe is the curve at its level times its own leanings (more HP, harder hits, ...), measured against the common foes of its area (see FOE_LEAN) */
 const FOE_CURVE={hp:[8,.48,1.9],dmg:[2,.4,1.4],acc:[4,.8,1.15],eva:[3,1.1,1.15],arm:[0,.15,1.4],xp:[0,.078,1.39]}; /* xp: about what a common gave before; XP no longer follows foe HP */

@@ -35,9 +35,9 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
   pierce:g('pierce'),apen:Math.min(AP_MAX,g('apen')),untouch:K('untouch'),critdmg:g('critdmg'),dodgeheal:g('dodgeheal'),killhealP:g('killhealP'),thorns:g('thorns'),thornsArm:g('thornsArm'),ls:Math.min(CAP.ls,g('ls')),counter:Math.min(CAP.counter,g('counter')),blk:Math.min(CAP.blk,g('blk')),killheal:g('killheal'),brd:g('brd'),
   mom:g('mom'),open:g('open'),openP:g('openP'),fin:g('fin'),adr:g('adr'),adrP:g('adrP'),critX:g('critX'),combo:g('combo'),stun:Math.min(CAP2.stun,g('stun')),bleed:g('bleed'),rip:Math.min(CAP2.rip,g('rip')),twice:Math.min(CAP2.twice,g('twice')),shield:g('shield'),shieldP:g('shieldP'),
   psn:Math.min(1,g('psn')),bleedC:Math.min(1,g('bleedC')),steal:Math.min(.2,g('steal')),xp:g('xp'),offh:g('offh'),resp:g('resp'),rare:g('rare'),meatC:g('meatC'),brgH:g('brgH'),intr:g('intr'),
-  dmul:K('wreck')?KS.wreck.mul:1,coinMul:K('wts')?KS.wts.coin:1,cut:K('wts')?KS.wts.cut:0,sugar:K('sugar')?KS.sugar.cost:0,roach:K('roach'),food:K('roach')?KS.roach.food:1});
+  dmul:1,dAdd:K('wreck')?KS.wreck.mul-1:0,coinMul:K('wts')?KS.wts.coin:1,cut:K('wts')?KS.wts.cut:0,sugar:K('sugar')?KS.sugar.cost:0,roach:K('roach'),food:K('roach')?KS.roach.food:1});
  /* keystones that reshape whole stats (see KS) */
- if(K('haymaker')){S.int*=KS.haymaker.spd;S.dmul*=KS.haymaker.mul}
+ if(K('haymaker')){S.int*=KS.haymaker.spd;S.dAdd+=KS.haymaker.mul-1}
  if(K('heavy')){S.eva=Math.round(S.eva*KS.heavy.eva);S.maxHp=Math.round(S.maxHp*KS.heavy.hp)}
  if(K('ghost')){S.eva=Math.round(S.eva*KS.ghost.eva);S.def=0;S.ghost=true}
  if(K('brick')){S.def=Math.round(S.def*KS.brick.def);S.int*=KS.brick.spd}
@@ -47,15 +47,15 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  if(K('blood')){S.regen=0;S.blood=KS.blood.heal}
  if(K('unbreak'))S.critRes=KS.unbreak.crit; /* 0.129 (Ari): Unbreakable no longer caps a hit at 30% of Max HP; crits against you deal 30% less, food heals 15% less */
  if(K('pick'))S.coinMul*=KS.pick.coin;
- if(K('glass')){S.dmul*=KS.glass.dmg;S.maxHp=Math.round(S.maxHp*KS.glass.hp)}
- if(K('flow')){S.int*=KS.flow.spd;S.dmul*=KS.flow.dmg}
+ if(K('glass')){S.dAdd+=KS.glass.dmg-1;S.maxHp=Math.round(S.maxHp*KS.glass.hp)}
+ if(K('flow')){S.int*=KS.flow.spd;S.dAdd+=KS.flow.dmg-1}
  if(K('fivef')){S.coinMul*=KS.fivef.coin;S.loot+=KS.fivef.loot;S.eva=Math.round(S.eva*KS.fivef.eva)}
  if(K('fridge')){S.maxHp=Math.round(S.maxHp*KS.fridge.hp);S.def=Math.round(S.def*KS.fridge.hp);S.int*=KS.fridge.spd}
  if(K('last')){S.last=1;S.food*=KS.last.food}
  if(K('razor'))S.def=Math.round(S.def*KS.razor.def); /* Razor Wire: -25% Armour (also lowers its thorns) */
  if(g('defHp'))S.maxHp+=Math.round(S.def*g('defHp')); /* 0.117: Armour as Max HP */
  /* class keystones: whole-stat multipliers (MULT_EFF) */
- if(g('md'))S.dmul*=Math.max(.1,1+g('md'));if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
+ S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
  S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
  if(S.sugar)S.sugar=Math.max(1,Math.round(S.maxHp*KS.sugar.cost)); /* Sugar Rush: each attack costs a share of Max HP */
  if(!S.blood)S.regen+=S.maxHp*g('regenP'); /* % of Max HP per second (Bloodthirst: no regeneration) */
@@ -68,7 +68,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
 
 /* ---------- duels without a server: a duel code is a snapshot of a hero's fighting stats; paste a friend's code to fight that hero.
    Just for fun: no food, no stakes. Codes are not protected against editing ---------- */
-const DUEL_KEYS=['maxHp','dmax','precFix','acc','eva','def','int','crit','critF','critMul','critdmg','pierce','apen','untouch','dodgeheal','thornsTot','ls','counter','blk','open','openP','fin','adr','adrP','critX','combo','stun','bleed','bleedC','rip','twice','shield','shieldP','dmul','sugar','sure','called','feint','critRes','roach','regen',
+const DUEL_KEYS=['lowF','maxHp','dmax','precFix','acc','eva','def','int','crit','critF','critMul','critdmg','pierce','apen','untouch','dodgeheal','thornsTot','ls','counter','blk','open','openP','fin','adr','adrP','critX','combo','stun','bleed','bleedC','rip','twice','shield','shieldP','dmul','sugar','sure','called','feint','critRes','roach','regen',
  'trueP','psn','psnP','psnSpd','psnMax','bleedFlat','bleedP','bleedSpd','bleedHp','thornBleed','k_wound','k_plague','k_quick','k_full','k_iron','rgain','skp']; /* 0.120: duels know the newer rules: true damage, stacking Tetanus and poison, skills */
 const DUEL_MAX=180,DUEL_PRE='NDUEL1-';
 function duelSnap(){const S=stats(),o=withX<{dmul?:any;sk?:any;res?:any}>()({n:(st.duelName||'The Pruitts’ kid').slice(0,24),lvl:st.lvl,look:LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id),cls:myCls()});
@@ -87,7 +87,7 @@ function duelStep(D,dt){const F=D.F,A=D.A,B=D.B,who=i=>i?B.n:'You',say=m=>{D.log
  const dBleed=(f,base,S)=>{const spd=1+(S.bleedSpd||0),slow=S.k_wound?2:1,dd=((base||0)*TET_HIT+(S.bleedFlat||0)+S.maxHp*(S.bleedHp||0))*(1+(S.bleedP||0))*spd/slow,max=S.k_wound?WOUND_STACK:1;if(f.bls.length>=max){f.bls.sort((x,y)=>x.t-y.t);f.bls.shift()}f.bls.push({t:BLEED_T*slow/spd,d:dd})};
  const dPsn=(f,base,S,X)=>{const spd=1+(S.psnSpd||0),dd=((base||0)*POISON.hit+X.maxHp*POISON.pct)*(1+(S.psnP||0))*spd,max=POISON.max+(S.psnMax||0)+(S.k_plague?3:0);if(f.pst.length>=max){f.pst.sort((x,y)=>x.t-y.t);f.pst.shift()}f.pst.push({t:POISON.t/spd,d:dd})};
  function strike(i,mode?){const a=F[i],d=F[1-i],S=BS(a),X=BS(d);if(a.hp<=0||d.hp<=0)return;const call=S.called&&!mode&&(++a.calls)%KS.called.every===0,pre=mode?mode+' ':'';
-  if(call||S.sure||R()<hitCh(S.acc,X.eva,CB.hitBase*(X.untouch?KS.untouch.base:1))){const cr=call||a.rip||R()<S.crit+accCrit(S,X.eva);a.rip=0;
+  if(call||S.sure||R()<hitCh(S.acc,X.eva,CB.hitBase*(X.untouch?KS.untouch.base:1)*(S.lowF?LOW_FLOOR:1))){const cr=call||a.rip||R()<S.crit+accCrit(S,X.eva);a.rip=0;
    const dmin=Math.max(1,Math.round(S.dmax*Math.min(S.precFix??1,precVs(S.acc,X.eva))));let base=dmin+fl(R()*(S.dmax-dmin+1));
    if(!a.fh){if(S.open)base+=S.open;if(S.openP)base=Math.round(base*(1+S.openP))}a.fh=1;if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,a.cb));if(S.adr)base+=S.adr*fl((1-a.hp/S.maxHp)*10);if(S.adrP)base=Math.round(base*(1+S.adrP*fl((1-a.hp/S.maxHp)*100)));if(S.fin&&d.hp<X.maxHp*FIN_AT)base=Math.round(base*(1+S.fin));
    let raw=Math.round((cr?Math.round(base*critMulVs(S,X.eva))+(S.critdmg||0):base)*S.dmul*(S.called&&!call?KS.called.mul:1));if(cr&&X.critRes)raw=Math.round(raw*(1-X.critRes));if(X.untouch)raw=Math.round(raw*KS.untouch.dmg);const bl=X.blk&&R()<X.blk;if(bl)raw=fl(raw*BLOCK_CUT);
