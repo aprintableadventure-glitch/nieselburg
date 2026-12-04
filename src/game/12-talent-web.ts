@@ -18,10 +18,10 @@ const BR=[
   {n:'Lucky Find',e:{loot:.2,coin:2,gearx:.16}},{n:'Coins Under the Sofa',e:{coin:2,xp:.05}},{n:'Pocket Pantry',e:{brd:2,stk:1,coin:1,offh:1}},{n:'Magpie',e:{loot:.12,gearx:.24}},{n:'Haggler',e:{coin:3,xp:.05}},
   {n:'Packed Lunch',e:{brd:2,stk:2}},{n:'Dumpster Diver',e:{loot:.15,coin:1,gearx:.2}},{n:'Deposit Bottles',e:{coin:4,xp:.08}},{n:'Working the System',e:{loot:.3,coin:3,brd:1,gearx:.2,wts:1}}],
   ou:{0:{n:'Shift Work',e:{offh:2,xp:.08}},2:{n:'Rumour Mill',e:{rare:1,loot:.1}},3:{n:'Sock Drawer',e:{intr:.01,coin:2}},8:{n:'Hoarder',e:{coin:3,hoard:1}}}},
- {n:'Thick Skin',nn:{o3:[{n:'Padded Everything',e:{defP:.1,hpP:.08}},{n:'Shrug It Off',e:{def:2,blk:.06}}],o4:[{n:'Barbed Fence',e:{thorns:4,def:2}},{n:'Riot Shield',e:{def:3,blk:.05,shield:6}}]},c:'#6fb7ff',s:{def:1},f0:{def:1,thorns:1},lv:{defL:.05},no:[
-  {n:'Thick Hide',e:{def:3,hp:10,armdmg:.2}},{n:'Bin-Lid Shield',e:{def:1,blk:.1}},{n:'Thorny Hoodie',e:{thorns:1,def:1}},{n:'Iron Skin',e:{defP:.15}},{n:'Barbed-Wire Jacket',e:{thorns:2}},
-  {n:'Bulwark',e:{def:2,hpP:.06}},{n:'Hold the Line',e:{def:2,regenP:.003}},{n:'Concrete Wall',e:{def:3,blk:.08}},{n:'Razor Wire',e:{thornsArm:.5,def:3,razor:1}}],
-  ou:{2:{n:'Zipped Hoodie',e:{shieldP:.05,def:2}},3:{n:'Bin-Lid Bash',e:{stun:.12,def:2}},8:{n:'Brick House',e:{def:4,hp:20,brick:1}}}},
+ {n:'Thick Skin',nn:{o3:[{n:'Padded Everything',e:{defP:.1,hpP:.08}},{n:'Shrug It Off',e:{def:2,blk:.06,retal:.1}}],o4:[{n:'Barbed Fence',e:{thorns:8,thornsArm:.08,def:2}},{n:'Riot Shield',e:{def:3,blk:.05,shield:6}}]},c:'#6fb7ff',s:{def:1},alt:{def:1,thorns:1},f0:{def:1,thorns:1},lv:{defL:.05},no:[
+  {n:'Thick Hide',e:{def:3,hp:10,armdmg:.2}},{n:'Bin-Lid Shield',e:{def:1,blk:.1}},{n:'Thorny Hoodie',e:{thorns:3,thornsArm:.05,def:1}},{n:'Iron Skin',e:{defP:.15}},{n:'Barbed-Wire Jacket',e:{thorns:5,thornsArm:.08}},
+  {n:'Bulwark',e:{def:2,hpP:.06}},{n:'Hold the Line',e:{def:2,regenP:.003}},{n:'Concrete Wall',e:{def:3,blk:.08,retal:.08}},{n:'Razor Wire',e:{thornsArm:.75,def:3,razor:1}}],
+  ou:{2:{n:'Zipped Hoodie',e:{shieldP:.05,def:2}},3:{n:'Bin-Lid Bash',e:{stun:.12,def:2}},8:{n:'Brick House',e:{def:4,hp:20,brick:1,defDmg:.2}}}},
  {n:'Stamina',nn:{o3:[{n:'Second Breakfast',e:{hpP:.15,regenP:.003}},{n:'Iron Lungs',e:{hp:20,hpP:.06,killheal:2}}],o4:[{n:'Tough Love',e:{hp:25,hpP:.06,regenP:.002}},{n:'Power Nap',e:{regenP:.004,hpP:.08}}]},c:'#e5484d',s:{hp:5},so:{hp:5,hpP:.02},soAlt:{regenP:.001,hpP:.01},f0:{hp:5,hpdmg:.005},lv:{hpL:.25},alt:{regenP:.001},no:[
   {n:'Microwave Dinners',e:{hp:20,regenP:.002,hpdmg:.015}},{n:'Free Samples',e:{hp:10,regenP:.003}},{n:'Hearty Appetite',e:{killheal:3,hp:5,bleedC:.05}},{n:'Plasters',e:{regenP:.005}},{n:'Second Helping',e:{killheal:2,stk:1}},
   {n:'Ox Strength',e:{hpP:.12}},{n:'Radiator Nap',e:{regenP:.004,hp:10}},{n:'All You Can Eat',e:{killheal:4,hp:10,stk:2}},{n:'Heavyweight',e:{hp:30,hpdmg:.07,heavy:1}}],
