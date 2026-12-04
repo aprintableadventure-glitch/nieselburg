@@ -111,4 +111,12 @@ const GRAZE_K=.25,GRAZE_MAX=.5,graze=(S,m)=>{const F=FOE_HIT[m.kind||'']||FOE_HI
 const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
 const hitCh=(a,e,base=CB.hitBase)=>{const A=Math.pow(Math.max(0,a),CB.hitExp),E=Math.pow(Math.max(0,e),CB.hitExp);return Math.min(CB.hitMax,base+(CB.hitMax-base)*A/Math.max(1,A+E))}; /* 0.83: ratio to the power hitExp, being clearly ahead pays off */
 const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
+/* 0.130 (Ari): one curve for every normal foe, from level 1 to thousands: value = start + c × level^b (FOE_CURVE: [start, c, b]).
+   A foe is the curve at its level times its own leanings (more HP, harder hits, ...), measured against the common foes of its area (see FOE_LEAN) */
+const FOE_CURVE={hp:[8,.48,1.9],dmg:[2,.4,1.4],acc:[4,.8,1.15],eva:[3,1.1,1.15],arm:[0,.4,1.4]};
+const fCurve=(k,L)=>{const[s,c,b]=FOE_CURVE[k];return s+c*Math.max(1,L)**b};
+/* 0.130 (Ari): Armour works in percent. x = Armour ÷ the hit; reduction = cap × x/(x+c) × (at+c)/at, so Armour 6× the hit reaches the cap of 85%.
+   Armour equal to the hit: −32%, twice the hit: −51%, half the hit: −18%. Big hits get through Armour better than small ones */
+const ARM={cap:.85,at:6,c:3};
+const armRed=(arm,hit)=>{if(arm<=0||hit<=0)return 0;const x=arm/hit;return Math.min(ARM.cap,ARM.cap*x/(x+ARM.c)*(ARM.at+ARM.c)/ARM.at)};
 

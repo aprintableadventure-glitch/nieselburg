@@ -73,6 +73,23 @@ const FOE_CURHP={bus:.06,clothesbin:.05,warden:.05,mascot:.05,dinnerlady:.04,mat
 for(const[k,v]of Object.entries(FOE_CURHP))if(MON[k])MON[k].curHp=v;
 for(const k in MON){const m=MON[k],A=AR[FOE_AREA[k]];if(k==='bigred'||(A&&!A.zone))continue;const ba=AREAS.find(x=>x.boss===k),lv=m.boss?(ba&&BOSS_LV[ba.id]?BOSS_LV[ba.id][0]:0):(m.lv||1)-1,x=(FOE_AE_LV[m.kind||'']-(m.boss?0:MSCALE.acc))*lv;if(x<=0)continue;
  const f=m.boss?1:FOE_AE;m.acc=Math.round(m.acc+x*f*(m.boss?1:FOE_ACC));m.eva=Math.round(m.eva+x*f*(m.kind==='swift'?SWIFT_EVA:1))}
+/* 0.130 (Ari): every normal foe follows FOE_CURVE. Its level moves onto the hero's scale: the area's common foes (spawn weight ≥ 30) spread over its AREA_LV range,
+   uncommon and rare foes above it in the same proportion as before. Its leanings stay: each value ÷ the curve at its level, relative to the area's commons,
+   kept within FOE_LEAN. Armour leans on the old values directly (they hardly grew with level). Big Red keeps his values (Ari); the other bosses get Armour from the curve */
+const FOE_LEAN={hp:[.3,8],dmg:[.3,4],acc:[.3,4],eva:[.3,4],arm:[.3,4]};
+{const gm=a=>Math.exp(a.reduce((t,x)=>t+Math.log(Math.max(1e-6,x)),0)/a.length),cl=(k,v)=>Math.min(FOE_LEAN[k][1],Math.max(FOE_LEAN[k][0],v));
+ for(const A of AREAS){const r=AREA_LV[A.id];if(!r||!A.sp)continue;
+  const own=A.sp.filter(([id])=>FOE_AREA[id]===A.id&&MON[id]&&!MON[id].boss);if(!own.length)continue;
+  const mx=Math.max(...own.map(e=>e[1])),com=own.filter(([,w])=>w>=Math.min(30,mx)),lvs=com.map(([id])=>MON[id].lv||1),cmin=Math.min(...lvs),cmax=Math.max(...lvs),mid=(r[0]+r[1])/2;
+  const Lof=lv=>cmax>cmin?(lv<cmin?r[0]*lv/cmin:lv<=cmax?r[0]+(lv-cmin)/(cmax-cmin)*(r[1]-r[0]):r[1]*lv/cmax):mid*lv/cmax;
+  const raw=(m,L)=>({hp:m.hp/fCurve('hp',L),dmg:m.dm[1]/fCurve('dmg',L),acc:m.acc/fCurve('acc',L),eva:m.eva/fCurve('eva',L),arm:m.arm+3});
+  const base=com.map(([id])=>raw(MON[id],Lof(MON[id].lv||1))),ref=Object.fromEntries(Object.keys(FOE_LEAN).map(k=>[k,gm(base.map(b=>b[k]))]));
+  for(const[id]of own){const m=MON[id],L=Lof(m.lv||1),w=raw(m,L),ln=k=>cl(k,w[k]/ref[k]),q=m.dm[0]/Math.max(1,m.dm[1]);
+   m.lean=Object.fromEntries(Object.keys(FOE_LEAN).map(k=>[k,Math.round(ln(k)*100)/100]));
+   m.lv=Math.max(1,Math.round(L));m.hp=Math.max(1,Math.round(fCurve('hp',L)*ln('hp')));if(m.hp0)m.hp0=Math.round(m.hp/FOE_HP_X);
+   m.dm[1]=Math.max(1,Math.round(fCurve('dmg',L)*ln('dmg')));m.dm[0]=Math.max(1,Math.min(m.dm[1],Math.round(m.dm[1]*q)));
+   m.acc=Math.round(fCurve('acc',L)*ln('acc'));m.eva=Math.round(fCurve('eva',L)*ln('eva'));m.arm=Math.round(fCurve('arm',L)*ln('arm'))}}
+ for(const A of AREAS)if(A.boss&&A.boss!=='bigred'&&BOSS_LV[A.id]&&MON[A.boss])MON[A.boss].arm=Math.round(fCurve('arm',BOSS_LV[A.id][0]))}
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
@@ -105,7 +122,7 @@ const ETRAIT={
  stub:{n:'Stubborn',only:'brute',d:'no single hit takes more than 20% of its Max HP (bleeding and thorns still work)',f:m=>{m.hitcap=.2}},
  leech:{n:'Leeching',only:'swift',d:'heals for 50% of the damage it deals',f:m=>{m.ls=.5}}}; /* only: trait appears only on Brute or Swift ground */
 function mkFoe(id,d,ts?){const B=MON[id],m={...B,dm:[...B.dm]};
- if(d){const r=AREA_LV[FOE_AREA[id]],Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,g=(v,k)=>{const[c,b]=SHIFT_CURVE[k];return Math.max(v*f**b,SHIFT_FLOOR*c*Lt**b)};
+ if(d){const r=AREA_LV[FOE_AREA[id]],Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,Ls=Math.min(B.lv,Lm*RARE_CAP)*F,g=(v,k)=>{if(k==='xp'){const[c,b]=SHIFT_CURVE.xp;return Math.max(v*f**b,SHIFT_FLOOR*c*Lt**b)}return Math.max(v*fCurve(k,Ls)/fCurve(k,B.lv),SHIFT_FLOOR*fCurve(k,Lt))}; /* 0.130: values move along FOE_CURVE (XP along the old curve) */
   m.elv=Math.round(Lt); /* 0.120: the level that elite traits grow with */
   m.hp=Math.round(g(B.hp0||m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp,'xp')*100)/100;m.xp=Math.max(m.xp,Math.round(m.hp*xpPerHp(Lt)*100)/100);m.lv=Math.max(Math.round(B.lv*f),Math.round(Lm*F*.75));m.shift=d;if(!isRareFoe(id))m.hp=Math.max(1,Math.round(m.hp*SHIFT_HP));if(isRareFoe(id)){m.dm[1]=Math.max(1,Math.round(m.dm[1]*RARE_SH_DMG));m.dm[0]=Math.min(m.dm[0],m.dm[1])}if(B.hp0)m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}
  if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
