@@ -10,8 +10,8 @@ const BR=[
   {n:'Keen Eye',e:{acc:6,crit:.05}},{n:'Steady Hands',e:{accP:.15}},{n:'Bullseye',e:{critdmg:3,crit:.03}},{n:'Pigeon’s Gaze',e:{acc:6,crit:.03}},{n:'Weak Spot',e:{pierce:1,acc:4,apen:.05}},
   {n:'Counterpunch',e:{acc:3,counter:.08}},{n:'Arcade Champion',e:{crit:.06}},{n:'Pinpoint',e:{critdmg:50/3}},{n:'Headshot',e:{acc:12,crit:.05,hs:1}}],
   ou:{0:{n:'Night School',e:{xp:.15,acc:4}},2:{n:'Opening Shot',e:{open:5,acc:6}},3:{n:'Combo Meter',e:{combo:1,acc:4}},6:{n:'Combo Meter II',e:{combo:2,acc:8}},8:{n:'Steady Aim',e:{acc:10,steady:1}}}},
- {n:'Hustle',nn:{o3:[{n:'Parkour',e:{evaP:.2}},{n:'Elbows Out',e:{eva:5,evaP:.06,counter:.06}}],o4:[{n:'Double Espresso',e:{spd:.08,eva:3}},{n:'Slippery When Wet',e:{eva:6,evaP:.06,rip:.2}}]},c:'#5fb86c',s:{eva:2},so:{eva:2,evaP:.02},soAlt:{spd:.02,evaP:.01},f0:{eva:2,spd:.02},lv:{evaL:.15},alt:{spd:.02},no:[
-  {n:'Quick Feet',e:{eva:5,spd:.08,charge:.1}},{n:'Clean Sneakers',e:{evaP:.1}},{n:'Second Wind',e:{dodgeheal:2,eva:2}},{n:'Blur',e:{evaP:.15}},{n:'Energy Drink',e:{spd:.1}},
+ {n:'Hustle',nn:{o3:[{n:'Parkour',e:{evaP:.25}},{n:'Elbows Out',e:{eva:5,evaP:.06,counter:.06}}],o4:[{n:'Double Espresso',e:{spd:.08,eva:3}},{n:'Slippery When Wet',e:{eva:6,evaP:.06,rip:.2}}]},c:'#5fb86c',s:{eva:2,evaP:.01},so:{eva:2,evaP:.03},soAlt:{spd:.02,eva:1,evaP:.02},f0:{eva:2,spd:.02},lv:{evaL:.15},alt:{spd:.02,eva:1},no:[
+  {n:'Quick Feet',e:{eva:5,spd:.08,charge:.1}},{n:'Clean Sneakers',e:{evaP:.12}},{n:'Second Wind',e:{dodgeheal:2,eva:2}},{n:'Blur',e:{evaP:.18}},{n:'Energy Drink',e:{spd:.1}},
   {n:'Cheap Shot',e:{eva:2,counter:.1}},{n:'Thumb Reflexes',e:{spd:.12,acc:2}},{n:'Fare Dodger',e:{eva:10,dodgeheal:1}},{n:'Sugar Rush',e:{spd:.2,eva:4,sugar:1}}],
   ou:{0:{n:'Quick Turnaround',e:{resp:.3,eva:4}},2:{n:'Sidestep and Slap',e:{rip:.5,eva:6}},3:{n:'Double Tap',e:{twice:.15,spd:.06}},6:{n:'Not Even There',key:1,e:{eva:6,untouch:1}},8:{n:'Ghost',e:{eva:8,ghost:1}}}},
  {n:'Scrounging',nn:{o3:[{n:'Coupon Clipper',e:{coin:5,gearx:.08}},{n:'Bin Day',e:{loot:.1,matx:.15}}],o4:[{n:'Lost Property',e:{loot:.1,gearx:.12}},{n:'Stash Spot',e:{brd:2,coin:2,xp:.06,offh:1}}]},c:'#c58cf2',s:{coin:1},lv:{stk:1},alt:{loot:.05},no:[
@@ -50,6 +50,7 @@ const CL=[
 const U=56,N=({} as Dict),E=[],RINGS=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3100;
 const P=(r,deg)=>({x:r*U*Math.cos(deg*Math.PI/180),y:r*U*Math.sin(deg*Math.PI/180)});
 /* 0.111 (Ari): flat values on the talent web grow towards the rim: inner rings ×1, middle ×3, outer ×5, outermost ×7 (by cluster distance) */
+/* 0.130 (Ari): Hustle small talents all carry flat Evasion that grows outward (speed talents +1 → +7 in the outermost ring) and more % Evasion */
 const TIER=r=>r<7?1:r<13?3:r<17?5:7,FLATK=new Set(['dmg','acc','eva','def','hp','coin','thorns','shield','critdmg','pierce','regen']);
 /* 0.120 (Ari): things with fixed values grow. Tenant items grow with their shop's level; pets and logbook rewards with the hero's level, plus a small share in percent */
 const TEN_ITEM={};for(const[tid,T]of Object.entries(TEN))for(const r of T.rec||[])TEN_ITEM[r[0]]=tid;for(const V of VEND)for(const p of V.p||[])if(p[1]==='vitem')TEN_ITEM[p[2]]='vend';

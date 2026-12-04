@@ -16,9 +16,9 @@ const CLASS_D={0:'Hits first, asks never.',1:'Never misses a pigeon twice.',2:'G
    12 notables and 10 specialty notables, 3 crossroad names. Three keystones per class (m* keys multiply a whole stat: md damage, mh Max HP,
    me Evasion, ma Accuracy, mr Armour, mi attack time, mc coins), three special keystones per class with a single rule (CKS), three skills (SKILLS) */
 const CT_SM_X=.35,CT_SM=[[{dmgP:.009},{dmgP:.006,acc:3},{dmgP:.006,apen:.004},{dmg:2,dmgP:.0045}],[{accP:.015},{accP:.01,crit:.004},{accP:.01,dmg:1},{acc:4,accP:.006}],
- [{evaP:.015},{evaP:.01,spd:.004},{evaP:.01,rip:.01},{eva:4,evaP:.006}],[{loot:.012},{loot:.008,xp:.006},{gearx:.006},{coin:1,loot:.006}],
+ [{evaP:.02},{evaP:.013,spd:.004},{evaP:.013,rip:.01},{eva:5,evaP:.008}] /* 0.130 (Ari): Hustle ×1.33 % Evasion */,[{loot:.012},{loot:.008,xp:.006},{gearx:.006},{coin:1,loot:.006}],
  [{defP:.015},{defP:.01,hp:8},{defP:.01,blk:.004},{def:1,defP:.006}],[{hpP:.012},{hpP:.008,regenP:.0005},{hpP:.006,regenP:.0008},{hp:15,hpP:.006}]];
-const CT_TR=[[{dmg:2},{dmg:1,acc:3}],[{acc:4},{acc:3,dmg:1}],[{eva:4},{eva:3,acc:2}],[{coin:1},{loot:.005}],[{def:1},{def:1,hp:6}],[{hp:12},{hp:8,def:.5}]]; /* travel talents: small flat values */
+const CT_TR=[[{dmg:2},{dmg:1,acc:3}],[{acc:4},{acc:3,dmg:1}],[{eva:6},{eva:4,acc:2}],[{coin:1},{loot:.005}],[{def:1},{def:1,hp:6}],[{hp:12},{hp:8,def:.5}]]; /* travel talents: small flat values */
 const CT_F0=[{dmg:6,dmgP:.01},{acc:10,accP:.01},{eva:10,evaP:.01},{coin:2,loot:.01},{def:3,defP:.01},{hp:40,hpP:.01}];
 const CT_LV=[{n:'Growing Fists',e:{dmgL:.05}},{n:'Growing Focus',e:{accL:.08}},{n:'Growing Reflexes',e:{evaL:.08}},{n:'Street Smarts',e:{xp:.015,loot:.01}},{n:'Growing Callus',e:{defL:.015}},{n:'Growing Appetite',e:{hpL:.2}}];
 CT_SM.forEach(L=>L.forEach(e=>{for(const k in e)if(!['dmg','acc','eva','def','hp','coin'].includes(k))e[k]=Math.round(e[k]*CT_SM_X*1e5)/1e5})); /* CT_SM_X tunes all shares on small cluster talents at once */

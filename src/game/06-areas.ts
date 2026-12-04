@@ -82,6 +82,9 @@ const FOE_RANK=(()=>{const R=s=>({hp:s,dmg:Math.sqrt(s),acc:s**.25,eva:s**.25,ar
 const FOE_LEAN={}; /* 0.130: no per-foe leanings any more (kept empty for old references) */
 /* 0.130 (Ari): bosses follow the curve too: the curve at the lower end of BOSS_LV times BOSS_F (per boss in BOSS_F_ONE). Mechanics, regeneration, Armour penetration, true damage and grinding stay */
 const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={};
+/* 0.130 (Ari, after the big bot test): each boss is built as if its level were BOSS_LVX times higher (values only; shown level and XP stay),
+   so heroes beat it about at its level: in the test Big Red fell at 44 (made for 48), Saint Pidge 84 (88), Chair Eileen 152 (180), Big Gaz 177 (215) */
+const BOSS_LVX={bigred:1.09,pidge:1.05,eileen:1.18,gaz:1.21};
 {const put=(m,L,f)=>{const q=m.dm[0]/Math.max(1,m.dm[1]);m.lv=Math.max(1,Math.round(L));m.hp=Math.max(1,Math.round(fCurve('hp',L)*f.hp));if(m.hp0)m.hp0=Math.round(m.hp/FOE_HP_X);
   m.dm[1]=Math.max(1,Math.round(fCurve('dmg',L)*f.dmg));m.dm[0]=Math.max(1,Math.min(m.dm[1],Math.round(m.dm[1]*q)));
   m.acc=Math.round(fCurve('acc',L)*f.acc);m.eva=Math.round(fCurve('eva',L)*f.eva);m.arm=Math.round(fCurve('arm',L)*f.arm);m.xp=Math.round(fCurve('xp',L)*f.xp*1000)/1000};
@@ -91,7 +94,7 @@ const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={};
    if(m.kind==='swift')f.eva*=SWIFT_EVA;
    if(m.themed){const b=m.themed==='brute';f.dmg*=b?1+THEME_X:1-THEME_X;f.acc*=b?1-THEME_X:1+THEME_X;f.eva*=b?1-THEME_X:1+THEME_X}
    put(m,L,f)}}
- for(const A of AREAS)if(A.boss&&BOSS_LV[A.id]&&MON[A.boss])put(MON[A.boss],BOSS_LV[A.id][0],{...BOSS_F,...(BOSS_F_ONE[A.boss]||{})})}
+ for(const A of AREAS)if(A.boss&&BOSS_LV[A.id]&&MON[A.boss]){const m=MON[A.boss],L=BOSS_LV[A.id][0],F={...BOSS_F,...(BOSS_F_ONE[A.boss]||{})};put(m,L*(BOSS_LVX[A.boss]||1),F);m.lv=L;m.xp=Math.round(fCurve('xp',L)*F.xp*1000)/1000}}
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;

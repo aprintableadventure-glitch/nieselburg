@@ -665,6 +665,9 @@ const FOE_RANK=(()=>{const R=s=>({hp:s,dmg:Math.sqrt(s),acc:s**.25,eva:s**.25,ar
 const FOE_LEAN={}; /* 0.130: no per-foe leanings any more (kept empty for old references) */
 /* 0.130 (Ari): bosses follow the curve too: the curve at the lower end of BOSS_LV times BOSS_F (per boss in BOSS_F_ONE). Mechanics, regeneration, Armour penetration, true damage and grinding stay */
 const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={};
+/* 0.130 (Ari, after the big bot test): each boss is built as if its level were BOSS_LVX times higher (values only; shown level and XP stay),
+   so heroes beat it about at its level: in the test Big Red fell at 44 (made for 48), Saint Pidge 84 (88), Chair Eileen 152 (180), Big Gaz 177 (215) */
+const BOSS_LVX={bigred:1.09,pidge:1.05,eileen:1.18,gaz:1.21};
 {const put=(m,L,f)=>{const q=m.dm[0]/Math.max(1,m.dm[1]);m.lv=Math.max(1,Math.round(L));m.hp=Math.max(1,Math.round(fCurve('hp',L)*f.hp));if(m.hp0)m.hp0=Math.round(m.hp/FOE_HP_X);
   m.dm[1]=Math.max(1,Math.round(fCurve('dmg',L)*f.dmg));m.dm[0]=Math.max(1,Math.min(m.dm[1],Math.round(m.dm[1]*q)));
   m.acc=Math.round(fCurve('acc',L)*f.acc);m.eva=Math.round(fCurve('eva',L)*f.eva);m.arm=Math.round(fCurve('arm',L)*f.arm);m.xp=Math.round(fCurve('xp',L)*f.xp*1000)/1000};
@@ -674,7 +677,7 @@ const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={};
    if(m.kind==='swift')f.eva*=SWIFT_EVA;
    if(m.themed){const b=m.themed==='brute';f.dmg*=b?1+THEME_X:1-THEME_X;f.acc*=b?1-THEME_X:1+THEME_X;f.eva*=b?1-THEME_X:1+THEME_X}
    put(m,L,f)}}
- for(const A of AREAS)if(A.boss&&BOSS_LV[A.id]&&MON[A.boss])put(MON[A.boss],BOSS_LV[A.id][0],{...BOSS_F,...(BOSS_F_ONE[A.boss]||{})})}
+ for(const A of AREAS)if(A.boss&&BOSS_LV[A.id]&&MON[A.boss]){const m=MON[A.boss],L=BOSS_LV[A.id][0],F={...BOSS_F,...(BOSS_F_ONE[A.boss]||{})};put(m,L*(BOSS_LVX[A.boss]||1),F);m.lv=L;m.xp=Math.round(fCurve('xp',L)*F.xp*1000)/1000}}
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
@@ -1390,8 +1393,8 @@ const BR=[
   {n:'Keen Eye',e:{acc:6,crit:.05}},{n:'Steady Hands',e:{accP:.15}},{n:'Bullseye',e:{critdmg:3,crit:.03}},{n:'Pigeon’s Gaze',e:{acc:6,crit:.03}},{n:'Weak Spot',e:{pierce:1,acc:4,apen:.05}},
   {n:'Counterpunch',e:{acc:3,counter:.08}},{n:'Arcade Champion',e:{crit:.06}},{n:'Pinpoint',e:{critdmg:50/3}},{n:'Headshot',e:{acc:12,crit:.05,hs:1}}],
   ou:{0:{n:'Night School',e:{xp:.15,acc:4}},2:{n:'Opening Shot',e:{open:5,acc:6}},3:{n:'Combo Meter',e:{combo:1,acc:4}},6:{n:'Combo Meter II',e:{combo:2,acc:8}},8:{n:'Steady Aim',e:{acc:10,steady:1}}}},
- {n:'Hustle',nn:{o3:[{n:'Parkour',e:{evaP:.2}},{n:'Elbows Out',e:{eva:5,evaP:.06,counter:.06}}],o4:[{n:'Double Espresso',e:{spd:.08,eva:3}},{n:'Slippery When Wet',e:{eva:6,evaP:.06,rip:.2}}]},c:'#5fb86c',s:{eva:2},so:{eva:2,evaP:.02},soAlt:{spd:.02,evaP:.01},f0:{eva:2,spd:.02},lv:{evaL:.15},alt:{spd:.02},no:[
-  {n:'Quick Feet',e:{eva:5,spd:.08,charge:.1}},{n:'Clean Sneakers',e:{evaP:.1}},{n:'Second Wind',e:{dodgeheal:2,eva:2}},{n:'Blur',e:{evaP:.15}},{n:'Energy Drink',e:{spd:.1}},
+ {n:'Hustle',nn:{o3:[{n:'Parkour',e:{evaP:.25}},{n:'Elbows Out',e:{eva:5,evaP:.06,counter:.06}}],o4:[{n:'Double Espresso',e:{spd:.08,eva:3}},{n:'Slippery When Wet',e:{eva:6,evaP:.06,rip:.2}}]},c:'#5fb86c',s:{eva:2,evaP:.01},so:{eva:2,evaP:.03},soAlt:{spd:.02,eva:1,evaP:.02},f0:{eva:2,spd:.02},lv:{evaL:.15},alt:{spd:.02,eva:1},no:[
+  {n:'Quick Feet',e:{eva:5,spd:.08,charge:.1}},{n:'Clean Sneakers',e:{evaP:.12}},{n:'Second Wind',e:{dodgeheal:2,eva:2}},{n:'Blur',e:{evaP:.18}},{n:'Energy Drink',e:{spd:.1}},
   {n:'Cheap Shot',e:{eva:2,counter:.1}},{n:'Thumb Reflexes',e:{spd:.12,acc:2}},{n:'Fare Dodger',e:{eva:10,dodgeheal:1}},{n:'Sugar Rush',e:{spd:.2,eva:4,sugar:1}}],
   ou:{0:{n:'Quick Turnaround',e:{resp:.3,eva:4}},2:{n:'Sidestep and Slap',e:{rip:.5,eva:6}},3:{n:'Double Tap',e:{twice:.15,spd:.06}},6:{n:'Not Even There',key:1,e:{eva:6,untouch:1}},8:{n:'Ghost',e:{eva:8,ghost:1}}}},
  {n:'Scrounging',nn:{o3:[{n:'Coupon Clipper',e:{coin:5,gearx:.08}},{n:'Bin Day',e:{loot:.1,matx:.15}}],o4:[{n:'Lost Property',e:{loot:.1,gearx:.12}},{n:'Stash Spot',e:{brd:2,coin:2,xp:.06,offh:1}}]},c:'#c58cf2',s:{coin:1},lv:{stk:1},alt:{loot:.05},no:[
@@ -1430,6 +1433,7 @@ const CL=[
 const U=56,N=({}        ),E=[],RINGS=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3100;
 const P=(r,deg)=>({x:r*U*Math.cos(deg*Math.PI/180),y:r*U*Math.sin(deg*Math.PI/180)});
 /* 0.111 (Ari): flat values on the talent web grow towards the rim: inner rings ×1, middle ×3, outer ×5, outermost ×7 (by cluster distance) */
+/* 0.130 (Ari): Hustle small talents all carry flat Evasion that grows outward (speed talents +1 → +7 in the outermost ring) and more % Evasion */
 const TIER=r=>r<7?1:r<13?3:r<17?5:7,FLATK=new Set(['dmg','acc','eva','def','hp','coin','thorns','shield','critdmg','pierce','regen']);
 /* 0.120 (Ari): things with fixed values grow. Tenant items grow with their shop's level; pets and logbook rewards with the hero's level, plus a small share in percent */
 const TEN_ITEM={};for(const[tid,T]of Object.entries(TEN))for(const r of T.rec||[])TEN_ITEM[r[0]]=tid;for(const V of VEND)for(const p of V.p||[])if(p[1]==='vitem')TEN_ITEM[p[2]]='vend';
@@ -1488,9 +1492,9 @@ const CLASS_D={0:'Hits first, asks never.',1:'Never misses a pigeon twice.',2:'G
    12 notables and 10 specialty notables, 3 crossroad names. Three keystones per class (m* keys multiply a whole stat: md damage, mh Max HP,
    me Evasion, ma Accuracy, mr Armour, mi attack time, mc coins), three special keystones per class with a single rule (CKS), three skills (SKILLS) */
 const CT_SM_X=.35,CT_SM=[[{dmgP:.009},{dmgP:.006,acc:3},{dmgP:.006,apen:.004},{dmg:2,dmgP:.0045}],[{accP:.015},{accP:.01,crit:.004},{accP:.01,dmg:1},{acc:4,accP:.006}],
- [{evaP:.015},{evaP:.01,spd:.004},{evaP:.01,rip:.01},{eva:4,evaP:.006}],[{loot:.012},{loot:.008,xp:.006},{gearx:.006},{coin:1,loot:.006}],
+ [{evaP:.02},{evaP:.013,spd:.004},{evaP:.013,rip:.01},{eva:5,evaP:.008}] /* 0.130 (Ari): Hustle ×1.33 % Evasion */,[{loot:.012},{loot:.008,xp:.006},{gearx:.006},{coin:1,loot:.006}],
  [{defP:.015},{defP:.01,hp:8},{defP:.01,blk:.004},{def:1,defP:.006}],[{hpP:.012},{hpP:.008,regenP:.0005},{hpP:.006,regenP:.0008},{hp:15,hpP:.006}]];
-const CT_TR=[[{dmg:2},{dmg:1,acc:3}],[{acc:4},{acc:3,dmg:1}],[{eva:4},{eva:3,acc:2}],[{coin:1},{loot:.005}],[{def:1},{def:1,hp:6}],[{hp:12},{hp:8,def:.5}]]; /* travel talents: small flat values */
+const CT_TR=[[{dmg:2},{dmg:1,acc:3}],[{acc:4},{acc:3,dmg:1}],[{eva:6},{eva:4,acc:2}],[{coin:1},{loot:.005}],[{def:1},{def:1,hp:6}],[{hp:12},{hp:8,def:.5}]]; /* travel talents: small flat values */
 const CT_F0=[{dmg:6,dmgP:.01},{acc:10,accP:.01},{eva:10,evaP:.01},{coin:2,loot:.01},{def:3,defP:.01},{hp:40,hpP:.01}];
 const CT_LV=[{n:'Growing Fists',e:{dmgL:.05}},{n:'Growing Focus',e:{accL:.08}},{n:'Growing Reflexes',e:{evaL:.08}},{n:'Street Smarts',e:{xp:.015,loot:.01}},{n:'Growing Callus',e:{defL:.015}},{n:'Growing Appetite',e:{hpL:.2}}];
 CT_SM.forEach(L=>L.forEach(e=>{for(const k in e)if(!['dmg','acc','eva','def','hp','coin'].includes(k))e[k]=Math.round(e[k]*CT_SM_X*1e5)/1e5})); /* CT_SM_X tunes all shares on small cluster talents at once */
