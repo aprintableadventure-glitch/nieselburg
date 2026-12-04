@@ -146,7 +146,7 @@ function stageSync(){const sg=$('#stage');if(!sg){FXQ.length=0;return}const c=st
  for(const e of FXQ.splice(0))switch(e.t){
   case'pa':re(me,'atk');strike(me);re(fo,'hit');weaponFx(sg,fo);fnum(sg,'foe',e.cr?e.d+'!':String(e.d),e.cr?'crit':'');if(e.cr){re(sg,'shake');critFx(sg,fo)}break;
   case'pm':re(me,'atk');strike(me);fnum(sg,'foe','miss','miss');break;
-  case'ea':re(fo,'atk');strike(fo);if(e.d>0){re(me,'hit');fnum(sg,'me',String(e.d),'hurt')}else fnum(sg,'me',e.bl?'block':'0','miss');break;
+  case'ea':re(fo,'atk');strike(fo);if(e.d>0){re(me,'hit');fnum(sg,'me',e.cr?e.d+'!':String(e.d),'hurt');if(e.cr)re(sg,'shake')}else fnum(sg,'me',e.bl?'block':'0','miss');break;
   case'em':re(fo,'atk');strike(fo);fnum(sg,'me','dodge','miss');break;
   case'heal':fnum(sg,'me','+'+e.n,'heal');break;
   case'drink':fnum(sg,'me','gulp!','heal');break;

@@ -166,11 +166,11 @@ glass:()=>KD(`Your damage ×${KS.glass.dmg}`,`Max HP ×${KS.glass.hp}`),flow:()=
 fivef:()=>KD(`Coins ×${KS.fivef.coin} and +${pct(KS.fivef.loot)} item drop chance`,`Evasion ×${KS.fivef.eva}`),duct:()=>KD('Your worn gear gets 20% stronger','Set bonuses no longer count'),
 fridge:()=>KD(`Max HP and Armour ×${KS.fridge.hp}`,`Attacks take ${pct(KS.fridge.spd-1)} longer`),last:()=>KD(`Below ${pct(KS.last.at)} HP your damage is ×${KS.last.mul}`,`Food heals ${pct(1-KS.last.food)} less`),
 untouch:()=>KD(`Foes’ base hit chance against you drops by ${pct(1-KS.untouch.base)}`,`Hits that do land deal ${pct(KS.untouch.dmg-1)} more damage`),
-unbreak:()=>KD(`A single hit never takes more than ${pct(KS.unbreak.cap)} of your Max HP`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
+unbreak:()=>KD(`Critical hits against you deal ${pct(KS.unbreak.crit)} less damage`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
 const KS={wreck:{mul:1.35,prec:.5},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
  haymaker:{spd:1.5,mul:1.65},steady:{},ghost:{eva:1.5},hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
- called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.25,food:.7},heavy:{eva:.5,hp:.85},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
+ called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.25,food:.7},heavy:{eva:.5,hp:.85},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{crit:.3,food:.85},blood:{heal:.1}};
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
 const HYK=[{n:'Called Shot',e:{dmg:2,acc:4,called:1}},{n:'Feint',e:{acc:3,eva:4,feint:1}},{n:'Pickpocket',e:{eva:3,loot:.2,pick:1}},
  {n:'Tin-Can Armour',e:{def:2,tincan:1}},{n:'Unbreakable',e:{def:2,hp:15,unbreak:1}},{n:'Bloodthirst',e:{hp:10,dmg:2,blood:1}}];

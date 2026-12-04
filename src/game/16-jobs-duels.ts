@@ -45,7 +45,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  if(K('feint'))S.maxHp=Math.round(S.maxHp*KS.feint.hp);
  if(K('steady')){S.sure=1;S.crit=0}
  if(K('blood')){S.regen=0;S.blood=KS.blood.heal}
- if(K('unbreak'))S.unbreak=KS.unbreak.cap;
+ if(K('unbreak'))S.critRes=KS.unbreak.crit; /* 0.129 (Ari): Unbreakable no longer caps a hit at 30% of Max HP; crits against you deal 30% less, food heals 15% less */
  if(K('pick'))S.coinMul*=KS.pick.coin;
  if(K('glass')){S.dmul*=KS.glass.dmg;S.maxHp=Math.round(S.maxHp*KS.glass.hp)}
  if(K('flow')){S.int*=KS.flow.spd;S.dmul*=KS.flow.dmg}
@@ -68,7 +68,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
 
 /* ---------- duels without a server: a duel code is a snapshot of a hero's fighting stats; paste a friend's code to fight that hero.
    Just for fun: no food, no stakes. Codes are not protected against editing ---------- */
-const DUEL_KEYS=['maxHp','dmax','precFix','acc','eva','def','int','crit','critF','critMul','critdmg','pierce','apen','untouch','dodgeheal','thornsTot','ls','counter','blk','open','openP','fin','adr','adrP','critX','combo','stun','bleed','bleedC','rip','twice','shield','shieldP','dmul','sugar','sure','called','feint','unbreak','roach','regen',
+const DUEL_KEYS=['maxHp','dmax','precFix','acc','eva','def','int','crit','critF','critMul','critdmg','pierce','apen','untouch','dodgeheal','thornsTot','ls','counter','blk','open','openP','fin','adr','adrP','critX','combo','stun','bleed','bleedC','rip','twice','shield','shieldP','dmul','sugar','sure','called','feint','critRes','roach','regen',
  'trueP','psn','psnP','psnSpd','psnMax','bleedFlat','bleedP','bleedSpd','bleedHp','thornBleed','k_wound','k_plague','k_quick','k_full','k_iron','rgain','skp']; /* 0.120: duels know the newer rules: true damage, stacking Tetanus and poison, skills */
 const DUEL_MAX=180,DUEL_PRE='NDUEL1-';
 function duelSnap(){const S=stats(),o=withX<{dmul?:any;sk?:any;res?:any}>()({n:(st.duelName||'The Pruitts’ kid').slice(0,24),lvl:st.lvl,look:LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id),cls:myCls()});
@@ -90,8 +90,8 @@ function duelStep(D,dt){const F=D.F,A=D.A,B=D.B,who=i=>i?B.n:'You',say=m=>{D.log
   if(call||S.sure||R()<hitCh(S.acc,X.eva,CB.hitBase*(X.untouch?KS.untouch.base:1))){const cr=call||a.rip||R()<S.crit+accCrit(S,X.eva);a.rip=0;
    const dmin=Math.max(1,Math.round(S.dmax*Math.min(S.precFix??1,precVs(S.acc,X.eva))));let base=dmin+fl(R()*(S.dmax-dmin+1));
    if(!a.fh){if(S.open)base+=S.open;if(S.openP)base=Math.round(base*(1+S.openP))}a.fh=1;if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,a.cb));if(S.adr)base+=S.adr*fl((1-a.hp/S.maxHp)*10);if(S.adrP)base=Math.round(base*(1+S.adrP*fl((1-a.hp/S.maxHp)*100)));if(S.fin&&d.hp<X.maxHp*FIN_AT)base=Math.round(base*(1+S.fin));
-   let raw=Math.round((cr?Math.round(base*critMulVs(S,X.eva))+(S.critdmg||0):base)*S.dmul*(S.called&&!call?KS.called.mul:1));if(X.untouch)raw=Math.round(raw*KS.untouch.dmg);const bl=X.blk&&R()<X.blk;if(bl)raw=fl(raw*BLOCK_CUT);
-   let dm=Math.max(0,raw-Math.max(0,Math.round(X.def*(1-(S.apen||0)))-(S.pierce||0)))+Math.round(raw*((S.trueP||0)+accTrue(S,X.eva)));const ab=Math.min(d.sh,dm);d.sh-=ab;dm-=ab;if(X.unbreak)dm=Math.min(dm,Math.ceil(X.maxHp*X.unbreak));
+   let raw=Math.round((cr?Math.round(base*critMulVs(S,X.eva))+(S.critdmg||0):base)*S.dmul*(S.called&&!call?KS.called.mul:1));if(cr&&X.critRes)raw=Math.round(raw*(1-X.critRes));if(X.untouch)raw=Math.round(raw*KS.untouch.dmg);const bl=X.blk&&R()<X.blk;if(bl)raw=fl(raw*BLOCK_CUT);
+   let dm=Math.max(0,raw-Math.max(0,Math.round(X.def*(1-(S.apen||0)))-(S.pierce||0)))+Math.round(raw*((S.trueP||0)+accTrue(S,X.eva)));const ab=Math.min(d.sh,dm);d.sh-=ab;dm-=ab;
    d.hp-=dm;a.cb++;if(S.ls&&dm)a.hp=Math.min(S.maxHp,a.hp+dm*S.ls);if(S.bleedC&&R()<S.bleedC)dBleed(d,raw,S);if(S.psn&&R()<S.psn)dPsn(d,raw,S,X);if(S.stun&&R()<S.stun&&!X.k_iron){d.t-=X.int*STUN_DELAY;D.line[1-i]='Stunned!'}gain(a,'nerve',RES_GAIN.hit);gain(a,'rage',RES_GAIN.rageHit);gain(d,'rage',RES_GAIN.struck+RES_GAIN.hurt*dm/X.maxHp+(bl?RES_GAIN.block:0));
    if(X.thornsTot){a.hp-=X.thornsTot;if(X.thornBleed&&R()<X.thornBleed)dBleed(a,X.thornsTot*THORN_BLEED/TET_HIT,X)}
    D.line[i]=pre+(bl?'Blocked ':'')+(cr?'Critical ':'Hit ')+dm;say(`${who(i)}: ${pre}${cr?'critical ':''}${bl?'blocked ':''}hit for ${dm}`)}

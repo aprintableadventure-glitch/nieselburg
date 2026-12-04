@@ -149,6 +149,7 @@ function wikiCombat(){const rows=[
  ['Tetanus',`A chance per hit. Every stack bleeds ${pct(TET_HIT)} of the hit that caused it per second for ${BLEED_T}s, crits included, and stops the foe healing. Normally one stack; a new one replaces the old. Open Wound: half as fast, ${WOUND_STACK} stacks. Thorns can start it too.`],
  ['Poison',`A chance per hit. Every stack deals ${pct(POISON.hit)} of its hit plus ${pct(POISON.pct)} of the foe’s Max HP per second for ${POISON.t}s, up to ${POISON.max} stacks. Bosses take ${pct(POISON.boss)} of their Max HP and only down to ${pct(POISON.bossFloor)}.`],
  ['Grinding foes','Some foes take a share of your current HP with every hit, through your Armour. A huge HP pool does not keep you safe from them.'],
+ ['Foe crits','Foes and bosses crit too: one hit in twenty deals 50% more. The Unbreakable keystone takes 30% off those.'],
  ['Graze','If your Evasion is far above a foe’s Accuracy, the hits that still land do less damage, up to half.'],
  ['Talent web and respec',`The web holds ${TREE_CAP} points. Resetting it costs your level × ${RESPEC_K} coins, unlearning one talent your level × ${UNLEARN_K}. The first time the web is full you get one free reset. From level ${TSET_LV} you keep two talent sets.`],
  ['Loot filter',`In the bag on the Adventure tab: sell new drops up to a condition, always sell some sets, ban up to ${LF_BAN} sets from new drops, and always keep items with certain effects.`]];
