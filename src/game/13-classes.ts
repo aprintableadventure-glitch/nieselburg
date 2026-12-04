@@ -15,19 +15,19 @@ const CLASS_D={0:'Hits first, asks never.',1:'Never misses a pigeon twice.',2:'G
 /* class tree data (0.109): per direction — small nodes inside clusters (4 kinds, cycled), flat travel nodes between clusters, first nodes, per-level nodes,
    12 notables and 10 specialty notables, 3 crossroad names. Three keystones per class (m* keys multiply a whole stat: md damage, mh Max HP,
    me Evasion, ma Accuracy, mr Armour, mi attack time, mc coins), three special keystones per class with a single rule (CKS), three skills (SKILLS) */
-const CT_SM_X=.35,CT_SM=[[{dmgP:.009},{dmgP:.006,acc:3},{dmgP:.006,apen:.004},{dmg:2,dmgP:.0045}],[{accP:.015},{accP:.01,crit:.004},{accP:.01,dmg:1},{acc:4,accP:.006}],
+const CT_SM_X=.35,CT_SM=[[{dmgP:.009},{dmgP:.006,acc:3},{dmgP:.006,apen:.004},{dmg:2,dmgP:.0045}],[{accP:.015},{accP:.008,crit:.004,critX:.02},{accP:.008,critdmg:4},{acc:4,accP:.006}] /* 0.130 (Ari): crit damage, flat and % */,
  [{evaP:.02},{evaP:.013,spd:.004},{evaP:.013,rip:.01},{eva:5,evaP:.008}] /* 0.130 (Ari): Hustle ×1.33 % Evasion */,[{loot:.012},{loot:.008,xp:.006},{gearx:.006},{coin:1,loot:.006}],
  [{defP:.015},{defP:.01,hp:8},{defP:.01,blk:.004},{def:1,defP:.006}],[{hpP:.012},{hpP:.008,regenP:.0005},{hpP:.006,regenP:.0008},{hp:15,hpP:.006}]];
 const CT_TR=[[{dmg:2},{dmg:1,acc:3}],[{acc:4},{acc:3,dmg:1}],[{eva:6},{eva:4,acc:2}],[{coin:1},{loot:.005}],[{def:1},{def:1,hp:6}],[{hp:12},{hp:8,def:.5}]]; /* travel talents: small flat values */
 const CT_F0=[{dmg:6,dmgP:.01},{acc:10,accP:.01},{eva:10,evaP:.01},{coin:2,loot:.01},{def:3,defP:.01},{hp:40,hpP:.01}];
 const CT_LV=[{n:'Growing Fists',e:{dmgL:.05}},{n:'Growing Focus',e:{accL:.08}},{n:'Growing Reflexes',e:{evaL:.08}},{n:'Street Smarts',e:{xp:.015,loot:.01}},{n:'Growing Callus',e:{defL:.015}},{n:'Growing Appetite',e:{hpL:.2}}];
-CT_SM.forEach(L=>L.forEach(e=>{for(const k in e)if(!['dmg','acc','eva','def','hp','coin'].includes(k))e[k]=Math.round(e[k]*CT_SM_X*1e5)/1e5})); /* CT_SM_X tunes all shares on small cluster talents at once */
+CT_SM.forEach(L=>L.forEach(e=>{for(const k in e)if(!['dmg','acc','eva','def','hp','coin','critdmg'].includes(k))e[k]=Math.round(e[k]*CT_SM_X*1e5)/1e5})); /* CT_SM_X tunes all shares on small cluster talents at once */
 const CT_SMALL=CT_SM.map(L=>L[0]);
 const CT_NOT=[
  [{n:'Knuckle Duster',e:{dmgP:.045,apen:.03}},{n:'Bulldoze Through',e:{dmgP:.03,mom:.075}},{n:'Rent Collector',e:{dmgP:.03,fin:.15}},{n:'Tetanus Shot',e:{bleedC:.1,bleedP:.2}},{n:'Double Swing',e:{twice:.05,dmgP:.0225}},{n:'Sledge',e:{dmgP:.06}},
   {n:'Iron Grip',e:{dmgP:.0375,hpP:.02}},{n:'Headbutt',e:{dmgP:.03,stun:.02}},{n:'Sucker Punch',e:{dmgP:.03,crit:.02}},{n:'Brick in a Sock',e:{dmg:25,dmgP:.0225}},{n:'Pressure Point',e:{dmgP:.03,trueP:.02}},{n:'Gym Rat',e:{dmgP:.03,xp:.03}}],
- [{n:'Eagle Eye',e:{accP:.08}},{n:'Weak Points',e:{accP:.04,apen:.04}},{n:'Patient Sight',e:{crit:.03,accP:.04}},{n:'Called Again',e:{crit:.04,critdmg:5}},{n:'Trick Shot',e:{twice:.05,accP:.03}},{n:'Spot the Gap',e:{accP:.05,counter:.04}},
-  {n:'Laser Focus',e:{accP:.06,crit:.02}},{n:'Long Range',e:{accP:.05,trueP:.02}},{n:'Marksman',e:{accP:.06,critdmg:8}},{n:'Ricochet',e:{twice:.04,accP:.03}},{n:'Bead On It',e:{accP:.05,fin:.1}},{n:'Trained Eye',e:{accP:.03,accDmg:.005}}],
+ [{n:'Eagle Eye',e:{accP:.06,critX:.05}},{n:'Weak Points',e:{accP:.04,apen:.04}},{n:'Patient Sight',e:{crit:.03,accP:.04}},{n:'Called Again',e:{crit:.04,critdmg:12,critX:.04}},{n:'Trick Shot',e:{twice:.05,accP:.03}},{n:'Spot the Gap',e:{accP:.05,counter:.04}},
+  {n:'Laser Focus',e:{accP:.06,crit:.02}},{n:'Long Range',e:{accP:.05,trueP:.02}},{n:'Marksman',e:{accP:.05,critdmg:20,critX:.06}},{n:'Ricochet',e:{twice:.04,accP:.03}},{n:'Bead On It',e:{accP:.05,fin:.1}},{n:'Trained Eye',e:{accP:.03,accDmg:.005}}],
  [{n:'Footwork',e:{evaP:.08}},{n:'Slip the Punch',e:{evaP:.04,rip:.1}},{n:'Fast Hands',e:{spd:.04,evaP:.03}},{n:'Duck and Weave',e:{evaP:.04,counter:.05}},{n:'Cheeky Jab',e:{rip:.08,twice:.04}},{n:'Breather',e:{dodgeheal:1,evaP:.03}},
   {n:'Slipstream',e:{evaP:.06,spd:.02}},{n:'Shadow',e:{evaP:.04,evaDmg:.005}},{n:'Parkour Roll',e:{evaP:.05,dodgeheal:1}},{n:'Fleet Foot',e:{spd:.05}},{n:'Hit the Deck',e:{evaP:.05,blk:.02}},{n:'Tag Out',e:{evaP:.03,evaDmg:.005}}],
  [{n:'Bargain Bin',e:{loot:.08}},{n:'Tips Jar',e:{coin:2,xp:.04}},{n:'Second-Hand Expert',e:{gearx:.05}},{n:'Overtime Pay',e:{xp:.08}},{n:'Sticky Fingers',e:{steal:.01,loot:.04}},{n:'Scrap Merchant',e:{matx:.15,coin:1}},
