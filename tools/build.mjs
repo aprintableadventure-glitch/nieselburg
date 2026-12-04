@@ -23,5 +23,7 @@ dev=swap(dev,'<small>working title · prototype','<small><b style="color:#ff6b6b
 const hook=rd('tools/sim-exports.js').trim();
 const sim=page(js+hook+'\n');
 wr('dist/index.html',live);wr('dev/index.html',dev);wr('test/sim.html',sim);
+// the same bot build as a plain script for Node (test/node/bot.mjs runs it without a browser)
+wr('test/sim.js','{\n'+js+hook+'\n}\n');
 if(process.argv.includes('--live'))wr('index.html',live);
 console.log(`built ${files.length} files: dist/index.html ${(live.length/1024|0)} KB, dev/index.html, test/sim.html${process.argv.includes('--live')?', index.html (LIVE)':''}`);

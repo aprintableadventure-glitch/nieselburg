@@ -15,10 +15,10 @@ const L=m=>B.log.push(`${(B.t/3600).toFixed(1)}h L${E.st.lvl} ${m}`);
 function dirF(id){const n=E.N[id];if(!n||!n.dr)return .3;const d=n.dr;if(dirs.length===1)return d.includes(dirs[0])?1:.05;
  const p=E.classPts(),[A,Bd]=dirs,hasA=d.includes(A),hasB=d.includes(Bd);if(hasA&&hasB)return 1.1;const lag=p[Bd]<.62*p[A];if(hasA)return lag?.01:1;if(hasB)return lag?6:p[Bd]>.9*p[A]?.005:p[Bd]>.8*p[A]?.4:1.5;return lag?.002:.05}
 function learn(){let S=E.stats();let guard=0;
- while(S.pts>0&&guard++<400){let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const v=(sc(E.N[id].e,S)+1)*dirF(id)+Math.random()*.01;if(v>bs){bs=v;best=id}}if(!best)break;E.act('learn',best);S=E.stats()}
+ while(S.pts>0&&guard++<400){let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const v=(sc(E.N[id].e,S)+1)*dirF(id)+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;E.act('learn',best);S=E.stats()}
  if(S.spent>=E.TREE_CAP&&!E.clsActive()){const o=E.clsOpts();const k=o.includes(cls)?cls:o.find(x=>dirs.every(d=>x.split('-').includes(String(d))))||o.find(x=>x.split('-').includes(String(dirs[0])))||o[0];if(k){E.act('pickcls',k);B.pick=k;L(`class ${k}${k!==cls?' (wanted '+cls+')':''}`);S=E.stats()}}
  if(E.clsActive()){const T=E.clsTree(E.st.cls);guard=0;
-  while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;for(const id in T.N)if(E.cCanAlloc(id)){const n=T.N[id],v=sc(n.e,S)+(n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+Math.random()*.01;if(v>bs){bs=v;best=id}}
+  while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;for(const id in T.N)if(E.cCanAlloc(id)){const n=T.N[id],v=sc(n.e,S)+(n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+E.rnd()*.01;if(v>bs){bs=v;best=id}}
    if(!best){if(E.cSpent()>=T.n){E.act('cend','all')}break}E.act('clearn',best);S=E.stats()}}}
 function gear(){const st=E.st;let S=E.stats();
  for(const it of [...st.bag]){const sl=E.ITEMS[it.id].sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=c?sc(c.st,S):-1;if(v<wv){wv=v;worst=k}}
