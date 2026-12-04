@@ -49,7 +49,7 @@ function ftCard(){const T=ftOwn(),p=ftPts(),node=N=>{const own=!!T[N.k],can=ftCa
 /* ---------- 0.85: gardening. From mastery 4 in Mrs Annen's garden she lends you a few beds. Seeds drop from foes (mostly in the garden) or come from Morna;
    crops grow in real time (also while the game is closed) and give ingredients for the Walentino or coins. Its own level and a small tree (the gardening journal) ---------- */
 const GARD_MAST=4,GPLOTS=3,SEED_BACK=.35;
-const SEEDS={
+const SEEDS:Dict<Dict>={
  tomato:{n:'Tomato Seeds',crop:'Tomato Plants',lv:1,t:15*60,out:{tomato:[2,4]},xp:12,cost:3,w:40,c:'#c8323b'},
  wheat:{n:'Wheat Seeds',crop:'Wheat',lv:3,t:30*60,out:{flour:[2,4]},xp:20,cost:4,w:25,c:'#d9a24b'},
  mush:{n:'Mushroom Spores',crop:'Mushroom Bed',lv:6,t:45*60,out:{mushroom:[2,3]},xp:30,cost:8,w:15,c:'#c9b29a'},

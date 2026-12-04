@@ -51,7 +51,7 @@ Object.assign(BG,{
   for(let i=0;i<5;i++)r(100+i*18,8,16,40,'#7d838d'),r(100+i*18+12,26,2,3,'#c9ced6');r(80,30,14,8,'#3a3f47');r(83,26,8,4,'#c9ced6');r(84,22,2,4,'#e9ecef');
   r(0,50,200,22,'#9aa3ad');for(let i=0;i<200;i+=20)r(i,50,10,22,'#8a939c')},
  roof(r,x,rnd,boss){['#8fb0d0','#a3c0dc','#b8d0e6','#cfe0ee'].forEach((c,i)=>r(0,i*8,200,8,c));for(let i=0;i<8;i++){const px=fl(rnd()*200),py=4+fl(rnd()*20);r(px,py,3,1,'#5a6478')}
-  r(0,32,200,4,'#7d838d');for(let i=0;i<200;i+=10)r(i,26,2,6,'#7d838d');for(const[px,c]of[[20,'#c8323b'],[60,'#3b6fd1'],[150,'#5aa845']])r(px,38,14,4,c),r(px,42,2,8,'#8a6a44'),r(px+12,42,2,8,'#8a6a44');
+  r(0,32,200,4,'#7d838d');for(let i=0;i<200;i+=10)r(i,26,2,6,'#7d838d');for(const[px,c]of[[20,'#c8323b'],[60,'#3b6fd1'],[150,'#5aa845']] as [number,string][])r(px,38,14,4,c),r(px,42,2,8,'#8a6a44'),r(px+12,42,2,8,'#8a6a44');
   r(90,36,22,14,'#5b3d22');for(let i=0;i<4;i++)r(92+i*5,32,3,4,'#5aa845');if(boss){r(160,22,30,26,'#8a5aa8');r(160,18,30,4,'#5b3d22');r(166,28,18,2,'#f2c14e')}
   r(0,50,200,22,'#6b5a4a');for(let i=0;i<200;i+=8)r(i,50,4,22,'#7a6a5a')},
  fountain(r,x,rnd){['#3b5a7a','#45678a','#52779b'].forEach((c,i)=>r(0,i*7,200,7,c));for(let i=0;i<10;i++){const h=10+fl(rnd()*14);r(i*21,22-h+6,19,h,'#2c3138')}
@@ -64,8 +64,8 @@ Object.assign(BG,{
   r(176,8,2,42,'#9aa3ad');x.fillStyle='#c8323b';x.beginPath();x.arc(177,10,6,0,7);x.fill();r(173,9,8,2,'#f4efe6');
   for(let i=0;i<9;i++)r(20+fl(rnd()*160),58+fl(rnd()*10),2,3,['#2f8a4a','#c8323b','#c9ced6'][i%3])},
  bottlebank(r,x,rnd){r(0,0,200,50,'#5a3a30');for(let y=0;y<50;y+=5){r(0,y,200,1,'#4a2e26');for(let i=(y/5%2)*5;i<200;i+=10)r(i,y,1,5,'#4a2e26')}
-  x.lineWidth=2;for(const[c,a]of[['#c8323b',20],['#3b6fd1',70],['#f2c14e',150]]){x.strokeStyle=c;x.beginPath();x.moveTo(a,12);x.bezierCurveTo(a+10,4,a+20,22,a+34,10);x.stroke()}
-  for(const[c,bx]of[['#2f6b4a',8],['#6b4a2a',44],['#d7ded9',80]]){r(bx,22,30,28,c);r(bx+2,24,26,2,'rgba(255,255,255,.15)');x.fillStyle='#1b1b22';x.beginPath();x.arc(bx+15,30,4,0,7);x.fill()}
+  x.lineWidth=2;for(const[c,a]of[['#c8323b',20],['#3b6fd1',70],['#f2c14e',150]] as [string,number][]){x.strokeStyle=c;x.beginPath();x.moveTo(a,12);x.bezierCurveTo(a+10,4,a+20,22,a+34,10);x.stroke()}
+  for(const[c,bx]of[['#2f6b4a',8],['#6b4a2a',44],['#d7ded9',80]] as [string,number][]){r(bx,22,30,28,c);r(bx+2,24,26,2,'rgba(255,255,255,.15)');x.fillStyle='#1b1b22';x.beginPath();x.arc(bx+15,30,4,0,7);x.fill()}
   r(150,14,40,36,'#2f5a3a');r(156,20,28,4,'#1b1b22');r(158,24,6,6,'#c8323b');r(170,24,6,8,'#3b6fd1');
   r(0,50,200,22,'#4a4d52');for(let i=0;i<40;i++)r(fl(rnd()*200),52+fl(rnd()*18),1,1,['#9fd3ff','#7be08a','#e9ecef'][i%3])},
  carpark(r,x,rnd){['#1d2236','#232a42','#2c3450'].forEach((c,i)=>r(0,i*8,200,8,c));for(let i=0;i<14;i++)r(fl(rnd()*200),fl(rnd()*20),1,1,'#e9ecef');

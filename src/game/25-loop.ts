@@ -9,7 +9,7 @@ let last=Date.now();
 optApply();if(!/sim\.html$/.test(location.pathname))showTitle();render(); /* title first, so the intro scene waits behind it */
 setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(ui.D&&!ui.D.done&&dt<=10)duelStep(ui.D,dt*ui.D.speed);if(ui.D)dliveUpdate();if(dt>10){runAway(dt);if(!document.hidden)showAway()}else tick(dt);
  if(document.hidden)return;if(OPT.lite&&(ui.liteN=(ui.liteN||0)+1)%3)return; /* 0.85: no drawing in a hidden tab; battery saver draws every 0.3 s */
- if(dirty&&!drag&&!(document.activeElement&&document.activeElement.type==='range')){dirty=false;render();live()}else live()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
+ if(dirty&&!drag&&!(document.activeElement&&(document.activeElement as HTMLInputElement).type==='range')){dirty=false;render();live()}else live()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
 setInterval(save,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else showAway()});
 window.addEventListener('pagehide',save);

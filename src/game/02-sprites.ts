@@ -1,6 +1,6 @@
 /* ---------- pixel sprites ---------- */
 const PAL={k:'#1b1b22',w:'#f4efe6',s:'#e8b48c',h:'#6b3f22',r:'#c8323b',g:'#5aa845',y:'#f2c14e',b:'#3b6fd1',a:'#8a8f9c',A:'#5a5f6b',n:'#8c5a34',e:'#e9e3c8',t:'#5b3d22',o:'#d9a24b'};
-const SPR={
+const SPR=withX<{dale?:any;sharon?:any;crop_tomato?:any;crop_wheat?:any;crop_mush?:any;crop_coffee?:any;crop_marrow?:any;crop_rose?:any;wiki?:any}>()({
 hero:["....kkkk....","...khhhhk...","...khsshk...","...kskksk...","...kssssk...","..knnnnnnk.n",".ksknnnnkskn","..knnyynnk..","..kttttttk..","..kttkkttk..","..ksk..ksk..","..kkk..kkk.."],
 mouse:["............","............","............","............","............","......kk....","..kkkkaak...",".kaaaaaaakk.","kaaaaaaaaar.",".kakkkkak...","............","............"],
 rat:["............","............","............","............","........kk..","...kkkkkaak.","..kaaaaaakak",".kaaaaaaaaar","k.kaaaaaaak.","k..kakkakk..",".k..k..k....","............"],
@@ -33,7 +33,7 @@ pants:["kkkkkkkk","kaaaaaak","kaaaaaak","kaakkaak","kaakkaak","kaakkaak","kaakka
 boot:["........","..kkk...","..kak...","..kak...","..kaakk.","..kaaaak",".kkkkkkk","........"],
 amulet:["..kkkk..",".k....k.","k......k","k......k",".k....k.","..kaak..","..kaak..","...kk..."],
 clip:["..kkkk..",".kkyykk.","kwwwwwwk","kwkkkkwk","kwwwwwwk","kwkkkwwk","kwwwwwwk","kkkkkkkk"],
-star:["...kk...","...ky...","kkkyykkk",".kyyyyk.","..kyyk..",".kykkyk.",".kk..kk.","........"]};
+star:["...kk...","...ky...","kkkyykkk",".kyyyyk.","..kyyk..",".kykkyk.",".kk..kk.","........"]});
 const SIL={__all:'#3a424c'}; /* silhouette: every pixel one colour */
 const sprC={};
 function sprCanvas(name,ov){const m=SPR[name],c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=(ov&&(ov.__all||ov[ch]))||(SPAL[name]&&SPAL[name][ch])||PAL[ch]||'#f0f';x.fillRect(i,j,1,1)}});return c}

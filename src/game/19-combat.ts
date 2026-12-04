@@ -173,7 +173,7 @@ const ITEM_HP_X=1.5,ITEM_LV_B=.85,ITEM_LV_KEYS=['dmg','acc','eva','def','hp','re
 // the first three areas use steep shift steps (×4 / ×3), so their gear factor is halved (never below ×1). Tetanus damage is not scaled.
 // Garden and Courtyard double/graveyard set by hand (Ari): ×3 and ×6
 const ITEM_LV_HALF={hall:1,garden:1,yard:1},ITEM_LV_FIX={hall:{2:2.9,3:5.3},garden:{2:3,3:6},yard:{2:3,3:6}},shiftIlv=(aid,d)=>{const x=ITEM_LV_FIX[aid]&&ITEM_LV_FIX[aid][d];if(x)return x;const f=shiftF(aid,d)**ITEM_LV_B;return ITEM_LV_HALF[aid]?Math.max(1,f/2):f};
-function mkItem(id,S){const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s=({} as Dict);
+function mkItem(id,S):Dict{const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s=({} as Dict);
  for(const[k,v]of Object.entries(B.st))s[k]=k==='dodgeheal'?v:v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1); /* shares like armour penetration only grow by the tier percentage */
  for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
  if(T.sp){const pool=[...T.sp];for(let n=0;n<(T.spn||1)&&pool.length;n++){const e=pool.splice(fl(R()*pool.length),1)[0];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}}

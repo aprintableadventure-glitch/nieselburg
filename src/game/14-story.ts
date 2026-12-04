@@ -38,7 +38,7 @@ tenant2:'The second shop opens with balloons and a ribbon. The launderette two d
 death:'You wake up on the Pruitts’ sofa. Dale moves his feet so you fit. Sharon has “borrowed” some coins from your jacket for the electricity meter.'};
 
 /* ---------- diary: one longer entry at the start and for every cleared area (unlocked by the story flag of the same id) ---------- */
-const DIARY=[
+const DIARY:Dict[]=[
  {id:'cls',t:'A name',p:[
   `Dear Diary. Something changed this week and I didn’t notice it happening. I stopped thinking about how to fight. My hands just know now.`,
   `The lads at the bus stop have a name for me. Mrs Annen used it when she thought I couldn’t hear. Even the kid from the second floor put it in her wiki, with a little picture, which I am pretending not to be pleased about.`,

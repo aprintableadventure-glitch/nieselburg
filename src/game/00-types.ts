@@ -7,3 +7,5 @@ interface StatsExtras{armAdd?:any;bleedFlat?:any;bleedHp?:any;bleedP?:any;bleedS
 type GameState=ReturnType<typeof fresh>&StateExtras;
 /* adds the type of fields that are set later to an object literal, without changing the object */
 const withX=<X,>()=><T,>(o:T)=>o as T&X;
+/* the game keeps its numbers in plain objects (stat bonuses, counters, materials): reading them back gives plain values */
+interface ObjectConstructor{entries(o:any):[string,any][];values(o:any):any[];fromEntries(e:Iterable<readonly any[]>):any}

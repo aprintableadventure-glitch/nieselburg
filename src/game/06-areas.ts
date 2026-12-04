@@ -1,6 +1,6 @@
 /* ---------- areas on the map: spawn weights in %, goal = foes to defeat before the next area opens ---------- */
 const HOMEPT={x:168,y:288},GATEPT={x:84,y:36};
-const AREAS=[
+const AREAS:Dict[]=[
  {id:'hall',uq:['bumper','belt','gloves'],n:'Abandoned Fight Club',from:'home',x:202,y:92,goal:20,beat:'hall',d:'An old boxing club behind the block: a sagging ring, rusty lockers and a row of showers nobody has used in years. The mice train here now.',sp:[['mouse',42],['roach',42],['rat',15],['roomba',1]]},
  {id:'garden',uq:['rosette','shears','crown'],n:'Mrs Annen’s Garden',from:'hall',x:430,y:104,goal:30,beat:'garden',d:'The garden next door. Award-winning roses, a hen house and a rabbit hutch, run like a small and well-armed dictatorship.',sp:[['goose',42],['hen',42],['rabbit',15],['rooster',1]]},
  {id:'yard',uq:['skiprope','u14belt','coachwhistle'],n:'The Courtyard',from:'garden',x:326,y:172,goal:35,beat:'yard',d:'The courtyard in front of the old club. The kids who trained there never really left: they still skip, spar and shadow-box between the bins, waiting for a coach who is not coming back.',sp:[['ropekid',42],['twolessons',42],['champ',15],['favourite',1]]},
@@ -114,7 +114,7 @@ function mkFoe(id,d,ts?){const B=MON[id],m={...B,dm:[...B.dm]};
 const xpPerHp=L=>SHIFT_CURVE.xp[0]*L**SHIFT_CURVE.xp[1]/(SHIFT_CURVE.hp[0]*L**SHIFT_CURVE.hp[1]);
 const RARE_SH_DMG=.5,SHIFT_HP=.7,/* 0.92 (Ari): commons and uncommons on shifts have 30% less HP */isRareFoe=id=>{const A=AR[FOE_AREA[id]],e=A&&A.sp.find(x=>x[0]===id);return !!e&&e[1]<10};
 const foe=c=>c.em||MON[c.mon];
-function mast(id){const k=st.ak[id]||0,M={spawn:SPAWN0,loot:0,coin:0,rare:1,lvl:0,elite:ELITE_BASE,elite2:0,xp:0,tier:0};
+function mast(id){const k=st.ak[id]||0,M=withX<{next?:any}>()({spawn:SPAWN0,loot:0,coin:0,rare:1,lvl:0,elite:ELITE_BASE,elite2:0,xp:0,tier:0});
  for(const T of MASTERY){if(k<T.k)break;M.lvl++;const e=T.e;if(e.spawn)M.spawn=Math.min(M.spawn,e.spawn);M.loot+=e.loot||0;M.coin+=e.coin||0;if(e.rare)M.rare=Math.max(M.rare,e.rare);if(e.elite)M.elite=Math.max(M.elite,e.elite);if(e.elite2)M.elite2=1;M.xp+=e.xp||0;M.tier+=e.tier||0}
  M.next=MASTERY[M.lvl]||null;return M}
 const RTY=w=>w>=30?['Common','#d7ded9']:w>=10?['Uncommon','#5fb86c']:['Rare','#6fb7ff'];

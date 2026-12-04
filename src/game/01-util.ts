@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s);
+const $=(s:string):any=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* random numbers: R() is the game's dice. The bot can swap in a seeded generator (seedRng) so runs can be repeated exactly */
 let RNG:()=>number=Math.random;

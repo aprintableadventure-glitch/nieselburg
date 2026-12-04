@@ -29,7 +29,7 @@ Object.assign(ICON_OF,{skiprope:'cable',u14belt:'medal',coachwhistle:'whistle',l
  vcapsule:'capsule',vplush:'plushie',vkey:'keyring',vcard:'card',vcoin:'token'});
 /* q: the job for each level-up (index 0 = moving up to level 2); k = what counts: area (foes in an area), kill, elite, fish (casts), cook (portions),
    boss (boss fights won), shift (foes on that shift or harder), craft (things made here), mast (mastery level in an area, absolute) */
-const TEN={
+const TEN:Dict<Dict>={
  zomaco:{pid:'tiffani',n:'Zomaco',full:'Zomaco',who:'Tiffani',spr:'tiffani',c:'#e05a9a',ic:'tee',kind:'Clothes shop',does:'Clothes as armour: tops, trousers, shoes and hats.',
   pitch:'Tiffani, area manager of Zomaco: “fashion for the moment, gone by the next one”. She wants a shop window on the busy side of the block and promises to “elevate the street”. Mrs Birzer loves the word elevate.',
   d:'Racks of clothes that smell of the factory, a mirror that makes everyone look taller and music you can feel in your teeth. Tiffani buys old clothes by the bag and sells them back as “vintage”.',
@@ -132,7 +132,7 @@ const engVal=(E,lv)=>Object.fromEntries(Object.entries(E.b).map(([k,v])=>{const 
 function engrave(it,E,lv,set){if(E.set){it.set=set;it.emb=1}else{if(it.eng)for(const[k,v]of Object.entries(it.eng.b)){it.st[k]=Math.round(((it.st[k]||0)-v)*1000)/1000;if(!it.st[k])delete it.st[k]}
  const b=engVal(E,lv);for(const[k,v]of Object.entries(b))it.st[k]=Math.round(((it.st[k]||0)+v)*1000)/1000;it.eng={k:E.k,n:E.n,b}}SC=null}
 /* Vend & Pray: every level adds a machine. A pull costs coins and materials; p = [weight, prize, ...]: food id, mat (amount), item (lowest tier, set chance), vitem (machine-only item), coins [min,max] */
-const VEND=[{lv:1,n:'Snack Machine',c:5,m:{can:1},p:[[45,'food','chips'],[25,'food','energy'],[15,'mat',2],[10,'food','kebab'],[5,'coins',[10,30]]]},
+const VEND:Dict[]=[{lv:1,n:'Snack Machine',c:5,m:{can:1},p:[[45,'food','chips'],[25,'food','energy'],[15,'mat',2],[10,'food','kebab'],[5,'coins',[10,30]]]},
  {lv:2,n:'Capsule Toys',c:10,m:{can:2},p:[[50,'mat',3],[30,'vitem','vcapsule'],[15,'food','mealdeal'],[5,'coins',[20,60]]]},
  {lv:3,n:'Scrap Swap',swap:1},
  {lv:4,n:'Mystery Box',c:40,m:{can:3,bottle:2},p:[[60,'item',1],[25,'mat',4],[15,'vitem','vplush']]},

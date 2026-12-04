@@ -23,7 +23,7 @@ const SND={hit:()=>{tone(220,110,.07,'square',.12)},crit:()=>{tone(330,160,.09,'
 /* fight sounds only while you look at the fight (Adventure tab), everything else anywhere; each sound at most every 60 ms */
 const FIGHT_SND=new Set(['hit','crit','miss','hurt','dodge','block','ko','coin','heal','steal','bfx']);
 function snd(k){if(!OPT.snd||sim||document.hidden||!SND[k])return;if(FIGHT_SND.has(k)&&st.tab!=='adventure')return;const now=performance.now();if(now-(SND_LAST[k]||0)<60)return;SND_LAST[k]=now;
- try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();SND[k]()}catch(e){}}
+ try{if(!AC){const C=window.AudioContext||(window as any).webkitAudioContext;if(!C)return;AC=new C()}if(AC.state==='suspended')AC.resume();SND[k]()}catch(e){}}
 const SFX_SND={pa:e=>e.cr?'crit':'hit',pm:()=>'miss',ea:e=>e.d>0?'hurt':'block',em:()=>'dodge',heal:()=>'heal',drink:()=>'heal',steal:()=>'steal',ko:e=>e.c?'coin':'ko',lvl:()=>'lvl',loot:e=>e.big?'big':'loot',bfx:()=>'bfx',sk:e=>e.ev&&e.ev.some(x=>x.t==='hit')?'crit':e.ev&&e.ev.some(x=>x.t==='heal')?'heal':'lvl'};
 function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:nowrap;flex:none">${L.map(([v,n])=>`<button class="${OPT[k]===v?'on':''}" data-a="optset" data-v="${k}:${v}" style="min-height:34px">${n}</button>`).join('')}</span>`,onoff=k=>seg(k,[[true,'On'],[false,'Off']]);
  return `<div class="modal"><div class="card stackv"><div class="row"><h2 style="flex:1">Settings</h2><button data-a="optclose" aria-label="Close settings">✕</button></div>
@@ -35,7 +35,7 @@ function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:
  <div class="stat"><span>Battery saver<br><span class="mute small">no weather, traffic or pigeons; fewer screen updates</span></span>${onoff('lite')}</div>
  <div class="row" style="gap:8px"><button data-a="opthints">Show all tips again</button><button data-a="optnews">What’s new</button></div>
  <p class="mute small">These settings are kept on this device. Saving and loading your game is on the “Hero” tab.</p></div></div>`}
-const fresh=()=>({round:ROUND,ctree:{},cls:null,cend:0,tset:0,talt:null,freeRe:0,eq2:{},eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({} as Dict),buffT:0,buffId:null,morna:{spent:0,up:{},lad:{}},zone:'block',fish:{lv:1,xp:0},cook:{lv:1,xp:0,d:{}},gard:{lv:1,xp:0,plots:[],tree:{},seeds:{}},mats:{},matSeen:{},hints:({} as Dict),ten:{slots:[null,null,null],t:({} as Dict)},cnt:{kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({} as Dict)},pets:{own:{},act:null,got:{},pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+const fresh=()=>({round:ROUND,ctree:({} as Dict),cls:null,cend:0,tset:0,talt:null,freeRe:0,eq2:({} as Dict),eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({} as Dict),buffT:0,buffId:null,morna:{spent:0,up:({} as Dict),lad:({} as Dict)},zone:'block',fish:withX<{tree?:any;log?:any}>()({lv:1,xp:0}),cook:{lv:1,xp:0,d:({} as Dict)},gard:withX<{grown?:any}>()({lv:1,xp:0,plots:[],tree:({} as Dict),seeds:({} as Dict)}),mats:({} as Dict),matSeen:({} as Dict),hints:({} as Dict),ten:{slots:[null,null,null],t:({} as Dict)},cnt:withX<{harvest?:any}>()({kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({} as Dict)}),pets:{own:({} as Dict),act:null,got:({} as Dict),pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:({} as Dict),act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:({} as Dict),t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st:GameState=fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
@@ -91,12 +91,12 @@ const LOG_ITEMS=SLOTS.flatMap(([k])=>k==='trinket2'?[]:Object.keys(ITEMS).filter
 const everFound=id=>RAR.some((T,r)=>st.found[id+':'+r]);
 const LOG_UNQ=AREAS.flatMap(A=>A.uq||[]),LOG_GROW=25; /* garden stamps: first harvest and LOG_GROW harvests of every crop */
 function logbook(){let foe=0,foeT=0,item=0,itemT=0,sto=0,stoT=0;
- for(const id in MON){const m=MON[id],k=st.kills[m.n]||0;if(BOSSES.has(id)){foeT++;foe+=k>0}else{foeT+=3;foe+=(k>0)+(k>=LOG_KILLS)+!!st.ek[id]}}
- for(const id of LOG_ITEMS)for(let r=0;r<=MAX_TIER;r++){itemT++;item+=!!st.found[id+':'+r]}
- for(const k in BEAT){stoT++;sto+=!!st.flags[k]}
- let se=0,seT=SETS.length;for(const X of SETS)se+=((st.setBest||{})[X.id]||0)>=8;
- let un=0,unT=LOG_UNQ.length;for(const id of LOG_UNQ)un+=!!st.found[id+':u'];
- let ga=0,gaT=0;const gr=(st.gard&&st.gard.grown)||{};for(const id in SEEDS){gaT+=2;ga+=(gr[id]>0)+((gr[id]||0)>=LOG_GROW)}
+ for(const id in MON){const m=MON[id],k=st.kills[m.n]||0;if(BOSSES.has(id)){foeT++;foe+=Number(k>0)}else{foeT+=3;foe+=Number(k>0)+Number(k>=LOG_KILLS)+Number(!!st.ek[id])}}
+ for(const id of LOG_ITEMS)for(let r=0;r<=MAX_TIER;r++){itemT++;item+=Number(!!st.found[id+':'+r])}
+ for(const k in BEAT){stoT++;sto+=Number(!!st.flags[k])}
+ let se=0,seT=SETS.length;for(const X of SETS)se+=Number(((st.setBest||{})[X.id]||0)>=8);
+ let un=0,unT=LOG_UNQ.length;for(const id of LOG_UNQ)un+=Number(!!st.found[id+':u']);
+ let ga=0,gaT=0;const gr=(st.gard&&st.gard.grown)||{};for(const id in SEEDS){gaT+=2;ga+=Number(gr[id]>0)+Number((gr[id]||0)>=LOG_GROW)}
  let ar=0,arT=0;for(const A of AREAS){const l=mast(A.id).lvl;arT+=LOG_MAST.length;ar+=LOG_MAST.filter(x=>l>=x).length}
  return{foe,foeT,item,itemT,sto,stoT,ar,arT,un,unT,se,seT,ga,gaT,have:foe+item+sto+ar+un+se+ga,total:foeT+itemT+stoT+arT+unT+seT+gaT}}
 function checkLog(){const n=logbook().have,old=st.logN;if(n===old)return;st.logN=n;SC=null;dirty=true;if(old==null)return;if(n>old)snd('stamp');

@@ -10,7 +10,7 @@ const JOB_T={
 const JOB_PAY=['Mrs Birzer counts the coins twice.','“Don’t spend it all at once,” says Mrs Birzer, as if you could.','Mrs Birzer pays and pretends not to notice the smell.','Mrs Birzer pays, then writes something in a little book.'];
 function newJob(){const open=AREAS.filter(A=>isOpen(A.id)&&!A.fishing),meatOk=open.some(B=>B.sp.some(([id])=>MON[id].meat));
  for(let tries=0;tries<8;tries++){const A=open[fl(R()*open.length)],ks=Object.keys(JOB_T).filter(k=>k!=='meat'||meatOk),[k]=pick(ks.map(k=>[k,JOB_T[k].w]));
-  const j={k,p:0,n:1,c:0,goal:'',txt:''};
+  const j=withX<{foe?:any;area?:any;item?:any}>()({k,p:0,n:1,c:0,goal:'',txt:''});
   if(k==='kill'){const pool=A.sp.filter(([,w])=>w>=10),[id,w]=pool[fl(R()*pool.length)],m=MON[id];j.foe=id;j.n=w>=50?10+fl(R()*21):4+fl(R()*5);j.c=r2((j.n*(m.c[0]+m.c[1])/2*1.5+10)*COIN_SCALE);j.goal=`Defeat ${m.n} ×${j.n}`}
   else if(k==='area'){const m=MON[A.sp[0][0]];j.area=A.id;j.n=20+fl(R()*21);j.c=r2((j.n*(m.c[0]+m.c[1])/2*1.5+15)*COIN_SCALE);j.goal=`Defeat ${j.n} foes in ${A.n}`}
   else if(k==='elite'){j.n=2+fl(R()*3);j.c=r2(j.n*20*open.length*COIN_SCALE);j.goal=`Defeat ${j.n} elite foes, anywhere`}
@@ -71,17 +71,17 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
 const DUEL_KEYS=['maxHp','dmax','precFix','acc','eva','def','int','crit','critF','critMul','critdmg','pierce','apen','untouch','dodgeheal','thornsTot','ls','counter','blk','open','openP','fin','adr','adrP','critX','combo','stun','bleed','bleedC','rip','twice','shield','shieldP','dmul','sugar','sure','called','feint','unbreak','roach','regen',
  'trueP','psn','psnP','psnSpd','psnMax','bleedFlat','bleedP','bleedSpd','bleedHp','thornBleed','k_wound','k_plague','k_quick','k_full','k_iron','rgain','skp']; /* 0.120: duels know the newer rules: true damage, stacking Tetanus and poison, skills */
 const DUEL_MAX=180,DUEL_PRE='NDUEL1-';
-function duelSnap(){const S=stats(),o={n:(st.duelName||'The Pruitts’ kid').slice(0,24),lvl:st.lvl,look:LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id),cls:myCls()};
+function duelSnap(){const S=stats(),o=withX<{dmul?:any;sk?:any;res?:any}>()({n:(st.duelName||'The Pruitts’ kid').slice(0,24),lvl:st.lvl,look:LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id),cls:myCls()});
  for(const k of DUEL_KEYS)if(S[k]!=null&&S[k]!==false)o[k]=+S[k];
  if(S.hoard)o.dmul*=1+Math.min(KS.hoard.max,st.coins*KS.hoard.per);o.sk=(S.skills||[]).filter(id=>!(st.skOff&&st.skOff[id]));o.res=S.resK||[];return o}
 const duelCode=()=>DUEL_PRE+btoa(unescape(encodeURIComponent(JSON.stringify(duelSnap()))));
 function duelRead(t){t=String(t).trim();if(!t.startsWith(DUEL_PRE))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(DUEL_PRE.length)))));
- const F={n:String(o.n||'Someone').slice(0,24),lvl:Math.max(1,fl(+o.lvl||1)),look:Array.isArray(o.look)?o.look.slice(0,LOOK_ORDER.length):[],cls:o.cls!=null&&CLASSES[String(o.cls)]!==undefined?String(o.cls):null};
+ const F=withX<{sk?:any;res?:any;precFix?:any;maxHp?:any;dmax?:any;int?:any;critMul?:any;dmul?:any}>()({n:String(o.n||'Someone').slice(0,24),lvl:Math.max(1,fl(+o.lvl||1)),look:Array.isArray(o.look)?o.look.slice(0,LOOK_ORDER.length):[],cls:o.cls!=null&&CLASSES[String(o.cls)]!==undefined?String(o.cls):null});
  for(const k of DUEL_KEYS){const v=+o[k];F[k]=Number.isFinite(v)?v:0}
  F.sk=Array.isArray(o.sk)?o.sk.filter(id=>SKILLS[id]).slice(0,3):[];F.res=Array.isArray(o.res)?o.res.filter(r=>RES[r]).slice(0,2):[];
  if(o.precFix==null)F.precFix=null;F.maxHp=Math.max(1,F.maxHp);F.dmax=Math.max(1,F.dmax);F.int=Math.max(.3,F.int);F.critMul=Math.max(1,F.critMul);F.dmul=F.dmul||1;return F}
 /* the same combat rules as against monsters, between two hero snapshots (side 0 = you). duelInit sets up a fight, duelStep plays it on in time */
-function duelInit(A,B){const mk=S=>({S,hp:S.maxHp,sh:fightShield(S),t:0,cb:0,fh:0,rip:0,bls:[],pst:[],bfs:{},res:Object.fromEntries((S.res||[]).map(r=>[r,S.k_full?RES_MAX:0])),gcd:0,last:{},calls:0,roach:!!S.roach});return{A,B,F:[mk(A),mk(B)],time:0,acc:0,log:[],line:['',''],speed:1,done:false}}
+function duelInit(A,B){const mk=S=>({S,hp:S.maxHp,sh:fightShield(S),t:0,cb:0,fh:0,rip:0,bls:[],pst:[],bfs:({} as Dict),res:Object.fromEntries((S.res||[]).map(r=>[r,S.k_full?RES_MAX:0])),gcd:0,last:{},calls:0,roach:!!S.roach});return{A,B,F:[mk(A),mk(B)],time:0,acc:0,log:[],line:['',''],speed:1,done:false}}
 function duelStep(D,dt){const F=D.F,A=D.A,B=D.B,who=i=>i?B.n:'You',say=m=>{D.log.push(`${D.time.toFixed(1)}s · ${m}`);if(D.log.length>60)D.log.shift()};
  const BS=f=>{let S=f.S;for(const b of Object.values(f.bfs))if(b.t>0)S=buffS(S,b);return S},gain=(f,r,v)=>{if(f.S.res&&f.S.res.includes(r))f.res[r]=Math.min(RES_MAX,(f.res[r]||0)+v*(1+(f.S.rgain||0)))};
  const dBleed=(f,base,S)=>{const spd=1+(S.bleedSpd||0),slow=S.k_wound?2:1,dd=((base||0)*TET_HIT+(S.bleedFlat||0)+S.maxHp*(S.bleedHp||0))*(1+(S.bleedP||0))*spd/slow,max=S.k_wound?WOUND_STACK:1;if(f.bls.length>=max){f.bls.sort((x,y)=>x.t-y.t);f.bls.shift()}f.bls.push({t:BLEED_T*slow/spd,d:dd})};

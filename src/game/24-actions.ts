@@ -69,7 +69,7 @@ function act(a,v){const S=stats();
  case'gharvest':{const p=st.gard.plots[+v];if(p&&p.s&&p.t0+gDur(p.s)*1000<=Date.now())gHarvest(+v);break}
  case'gharvestall':{st.gard.plots.forEach((p,i)=>{if(p&&p.s&&p.t0+gDur(p.s)*1000<=Date.now())gHarvest(i)});break}
  case'gbuy':{const[id,nn]=String(v).split(':'),S=SEEDS[id],n=+nn||1;if(!S||!gOpen())break;const c=r2(S.cost*n*(1-LOYAL[loyalLv()].disc)*(1-(GT().gcheap||0))),L0=loyalLv();if(st.coins<c)break;st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.gard.seeds[id]=(st.gard.seeds[id]||0)+n;note(`Bought ${S.n} ×${n}.`);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
- case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=st.eq2||{};st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
+ case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=(st.eq2||{}) as any;st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<bagCap()){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
@@ -90,7 +90,7 @@ function act(a,v){const S=stats();
  case'dcopy':ui.dcode=duelCode();try{navigator.clipboard.writeText(ui.dcode).then(()=>note('Duel code copied. Send it to a friend.','good',true),()=>{})}catch(e){}ui.duelV++;break;
  case'dfight':{let opp=ui.dOpp;ui.dErr='';if(v!=='again'||!opp){try{opp=duelRead(($('#dimp')||{}).value||'')}catch(e){ui.dErr='That duel code could not be read. Ask your friend to copy it again.';ui.duelV++;break}}
   ui.dOpp=opp;duelOpen(opp);ui.duelV++;break}
- case'dspeed':if(ui.D){ui.D.speed=+v||1;document.querySelectorAll('[data-a="dspeed"]').forEach(b=>b.classList.toggle('on',b.dataset.v===String(v)))}return;
+ case'dspeed':if(ui.D){ui.D.speed=+v||1;document.querySelectorAll('[data-a="dspeed"]').forEach((b:HTMLElement)=>b.classList.toggle('on',b.dataset.v===String(v)))}return;
  case'dskip':if(ui.D){while(!ui.D.done)duelStep(ui.D,1);dliveUpdate()}return;
  case'dclose':ui.D=null;$('#modal').innerHTML='';ui.duelV++;break;
  case'claim':{const j=st.jobs[+v];if(j&&j.p>=j.n){const x=need(st.lvl)*JOB_XP;st.coins=r2(st.coins+j.c);st.jobsDone=(st.jobsDone||0)+1;st.jobs.splice(+v,1);ensureJobs();note(`Job done: +${money(j.c)} coins, +${fx(x)} XP. ${JOB_PAY[fl(R()*JOB_PAY.length)]}`,'good',true);addXp(x)}break}
@@ -126,5 +126,5 @@ document.addEventListener('toggle',(e:any)=>{const d=e.target;if(d.classList&&d.
 document.addEventListener('change',(e:any)=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
  if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked});
 document.addEventListener('input',(e:any)=>{if(e.target.id==='dname')st.duelName=e.target.value.trim().slice(0,24);if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
-document.addEventListener('pointerup',()=>{if(document.activeElement&&document.activeElement.type==='range')document.activeElement.blur()});
+document.addEventListener('pointerup',()=>{if(document.activeElement&&(document.activeElement as HTMLInputElement).type==='range')(document.activeElement as HTMLInputElement).blur()});
 

@@ -124,7 +124,7 @@ Object.assign(ITEMS,{
  pigeoncloak:{n:'Cloak of a Thousand Pigeons',sl:'body',uq:'divine',st:{eva:36,hp:120,rip:.5,twice:.1,psn:.1},t:'#7d8aa0'},
  pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{apen:0.2,dmg:24,stun:.08,ls:.04},t:'#7d858f'}});
 /* 0.83: V2 gear (dropped on the square and the street) gets stronger base values: whole-number stats ×V2_ITEM_X */
-const V2_ITEM_X=1.4;{const v2=new Set();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
+const V2_ITEM_X=1.4;{const v2=new Set<string>();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
  for(const id of v2){const I=ITEMS[id];if(!I||I.uq||I.cr)continue;for(const k in I.st)if(Number.isInteger(I.st[k]))I.st[k]=Math.round(I.st[k]*V2_ITEM_X)}}
 const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
 const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:sl==='main'&&dualOn()?['main','off']:[sl];
@@ -191,7 +191,7 @@ const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3;
    Extra pocket (st.steak, st.pkX): a burger is eaten when a big chunk of HP is missing; a drink is drunk whenever its effect wears off in a fight.
    Spare food waits at home: burgers in the freezer (st.pantry), everything else in st.stock */
 const POCKET=3,TALENT_FOOD=.5;
-const FOOD={toast:{n:'Toast',p:'m',ic:'bread',d:'Sharon packs it for free whenever you rest.'},
+const FOOD:Dict<Dict>={toast:{n:'Toast',p:'m',ic:'bread',d:'Sharon packs it for free whenever you rest.'},
  burger:{n:'Burger',p:'x',ic:'steak',d:'Eaten when a big chunk of HP is missing. Fried from mystery meat.'},
  chips:{n:'Chips',p:'m',ic:'chips',shop:'morna',heal:.25,d:'Heal 25% of your Max HP. Hot, salty and gone in seconds.'},
  kebab:{n:'Kebab',p:'m',ic:'kebab',shop:'morna',heal:.4,d:'Heals 40% of your Max HP. Structurally unsound.'},

@@ -159,7 +159,7 @@ function clsTree(k){if(CTC[k])return CTC[k];const d=clsDirs(k),hy=d.length>1,N2=
   if(j===0)return{R:[0,1,2,3,4,5,6].map(i=>NOT(b,i)),S:[0,1,2,3,4,5].map(i=>SPC(b,i))};
   if(j===1)return{R:[7,8,9,10,11].map(i=>NOT(b,i)).concat([IIx(NOT(b,0)),IIx(NOT(b,1))]),S:[6,7,8,9].map(i=>SPC(b,i)).concat([IIx(SPC(b,0)),IIx(SPC(b,1))])};
   return{R:[2,3,4,5,6,7,8].map(i=>IIx(NOT(b,i))),S:[2,3,4,5,6,7].map(i=>IIx(SPC(b,i)))}};
- const CC={},rings=[];
+ const CC:Dict={},rings=[];
  secs.forEach((b,j)=>{const a=-90+j*120,nt=pick(j,b),slotOf=s=>s==='R0b'?nt.R[6]:s==='S0b'?nt.S[4]:s==='S3b'?nt.S[5]:s[0]==='R'?nt.R[+s[1]]:nt.S[+s[1]];
   for(const pl of CT_PLAN){const sh=SHAPE[pl.t],C={...at(pl.r,a+pl.o),pl,j,b,mem:[]},key=j+pl.id;CC[key]=C;
    const ref0=pl.from[0]==='R'?{x:0,y:0}:pl.from[0][0]==='+'?at(CT_PLAN.find(q=>q.id===pl.from[0].slice(1)).r,a+120+CT_PLAN.find(q=>q.id===pl.from[0].slice(1)).o):at(CT_PLAN.find(q=>q.id===pl.from[0]).r,a+CT_PLAN.find(q=>q.id===pl.from[0]).o);

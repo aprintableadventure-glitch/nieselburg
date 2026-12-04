@@ -36,7 +36,7 @@ const ING={tomato:{n:'Tomatoes',c:'#c8323b'},flour:{n:'Flour',c:'#f4efe6'},pasta
 const ingHave=id=>id==='meat'?st.meat:(st.stock[id]||0),ingName=id=>id==='meat'?'Mystery meat':ING[id].n;
 /* ---------- the Walentino, up the street: Pülent lets you cook for free. Cooking level unlocks dishes; every dish levels up on its own (1-10).
    A dish goes in the meal pocket (espresso in the extra pocket): it heals, and its bonus counts while portions are left in the pocket ---------- */
-const DISH={
+const DISH:Dict<Dict>={
  bruschetta:{n:'Bruschetta',lv:1,c:'#c8323b',ing:{flour:1,tomato:1},b:{hpP:.04}},
  polpette:{n:'Polpette al Sugo',lv:3,c:'#8c3a2a',ing:{meat:1,tomato:1},b:{dmgP:.04}},
  minestrone:{n:'Minestrone',lv:5,c:'#d9a24b',ing:{tomato:1,pasta:1},b:{regenP:.003}},
