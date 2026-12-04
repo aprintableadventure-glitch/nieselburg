@@ -39,7 +39,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  /* keystones that reshape whole stats (see KS) */
  if(K('haymaker')){S.int*=KS.haymaker.spd;S.dmul*=KS.haymaker.mul}
  if(K('heavy')){S.eva=Math.round(S.eva*KS.heavy.eva);S.maxHp=Math.round(S.maxHp*KS.heavy.hp)}
- if(K('ghost')){S.eva=Math.round(S.eva*KS.ghost.eva);S.def=0}
+ if(K('ghost')){S.eva=Math.round(S.eva*KS.ghost.eva);S.def=0;S.ghost=true}
  if(K('brick')){S.def=Math.round(S.def*KS.brick.def);S.int*=KS.brick.spd}
  if(K('tincan')){S.def+=Math.min(KS.tincan.max,fl(st.bag.length/KS.tincan.per));S.int*=KS.tincan.spd}
  if(K('feint'))S.maxHp=Math.round(S.maxHp*KS.feint.hp);

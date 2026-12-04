@@ -345,7 +345,7 @@ body.lite .mapsnow,body.lite .mapflash{display:none}
 /* the save state is what fresh() builds, plus fields that older code adds later on */
                                                                                                                                                                                                                                                           
                                                                                                                                                                                                                                                                              
-                                                                                                                                                                                                                                                                                                                       
+                                                                                                                                                                                                                                                                                                                                      
                                                     
 /* adds the type of fields that are set later to an object literal, without changing the object */
 const withX=    ()=>    (o  )=>o       ;
@@ -885,7 +885,7 @@ wreck:()=>KD(`Your damage ×${KS.wreck.mul}`,`Damage precision is capped at ${pc
 sugar:()=>KD(`Attacks ${pct(KS.sugar.spd-1)} faster`,`Every attack costs ${pct(KS.sugar.cost)} of your Max HP (it never knocks you out)`),wts:()=>KD(`Double coins from Mrs Birzer`,`Sharon takes ${pct(KS.wts.cut)} of the coins you earned on every rest “for the household”`),
 razor:()=>`<span class="down">Drawback: ${pct(1-KS.razor.def)} less Armour</span>`,roach:()=>KD(`Once per trip, a knockout blow leaves you at 1 HP instead`,`Food heals only ${pct(KS.roach.food)}`),
 haymaker:()=>KD(`Your damage ×${KS.haymaker.mul}`,`Attacks take ${pct(KS.haymaker.spd-1)} longer`),steady:()=>KD('Your attacks always hit','You can no longer land critical hits'),
-ghost:()=>KD(`Evasion ×${KS.ghost.eva}`,'Armour no longer counts'),hoard:()=>KD(`+${(KS.hoard.per*100).toFixed(2)}% damage for every coin you carry (up to +${pct(KS.hoard.max)}, reached at ${Math.round(KS.hoard.max/KS.hoard.per).toLocaleString("en-GB")} coins)`,`Knockouts cost ${pct(KS.hoard.loss)} of your coins instead of ${pct(DEATH_COIN_LOSS)}`),
+ghost:()=>KD(`Evasion ×${KS.ghost.eva}; after every dodge the next hit that lands deals ${pct(KS.ghost.cut)} less`,'Armour no longer counts'),hoard:()=>KD(`+${(KS.hoard.per*100).toFixed(2)}% damage for every coin you carry (up to +${pct(KS.hoard.max)}, reached at ${Math.round(KS.hoard.max/KS.hoard.per).toLocaleString("en-GB")} coins)`,`Knockouts cost ${pct(KS.hoard.loss)} of your coins instead of ${pct(DEATH_COIN_LOSS)}`),
 brick:()=>KD(`Armour ×${KS.brick.def}`,`Attacks take ${pct(KS.brick.spd-1)} longer`),stomach:()=>KD(`Food heals ×${KS.stomach.food}`,'Your meal pocket holds half as much'),
 called:()=>KD(`Every ${KS.called.every}th attack always hits and is critical`,`Your other attacks deal ${pct(1-KS.called.mul)} less damage`),feint:()=>KD('Every time you dodge, you strike back',`${pct(1-KS.feint.hp)} less Max HP`),
 pick:()=>KD(`Your hits have a ${pct(KS.pick.ch)} chance to steal an item from the foe`,'Mrs Birzer pays you half as much per kill'),tincan:()=>KD(`+1 Armour for every ${KS.tincan.per} items in your bag (up to +${KS.tincan.max})`,`Attacks take ${pct(KS.tincan.spd-1)} longer`),
@@ -897,7 +897,7 @@ untouch:()=>KD(`Foes’ base hit chance against you drops by ${pct(1-KS.untouch.
 unbreak:()=>KD(`Critical hits against you deal ${pct(KS.unbreak.crit)} less damage`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
 const KS={wreck:{mul:1.35,prec:.5},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
- haymaker:{spd:1.5,mul:1.65},steady:{},ghost:{eva:1.5},hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
+ haymaker:{spd:1.5,mul:1.65},steady:{},ghost:{eva:1.5,cut:.5} /* 0.130 (Ari): cut = less damage from the next landed hit after a dodge */,hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
  called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.25,food:.7},heavy:{eva:.5,hp:.85},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{crit:.3,food:.85},blood:{heal:.1}};
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
 const HYK=[{n:'Called Shot',e:{dmg:2,acc:4,called:1}},{n:'Feint',e:{acc:3,eva:4,feint:1}},{n:'Pickpocket',e:{eva:3,loot:.2,pick:1}},
@@ -2045,7 +2045,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  /* keystones that reshape whole stats (see KS) */
  if(K('haymaker')){S.int*=KS.haymaker.spd;S.dmul*=KS.haymaker.mul}
  if(K('heavy')){S.eva=Math.round(S.eva*KS.heavy.eva);S.maxHp=Math.round(S.maxHp*KS.heavy.hp)}
- if(K('ghost')){S.eva=Math.round(S.eva*KS.ghost.eva);S.def=0}
+ if(K('ghost')){S.eva=Math.round(S.eva*KS.ghost.eva);S.def=0;S.ghost=true}
  if(K('brick')){S.def=Math.round(S.def*KS.brick.def);S.int*=KS.brick.spd}
  if(K('tincan')){S.def+=Math.min(KS.tincan.max,fl(st.bag.length/KS.tincan.per));S.int*=KS.tincan.spd}
  if(K('feint'))S.maxHp=Math.round(S.maxHp*KS.feint.hp);
@@ -2477,12 +2477,12 @@ function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mec
    at most +20% and ×2.25 (at four times your Evasion). Unbreakable takes 30% off every crit against you */
 const FOE_CRIT={ch:.05,mul:1.5,per:.05,maxCh:.2,mulPer:.25,maxMul:.75};
 const foeCrit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],ov=Math.max(0,m.acc*F.acc/Math.max(1,S.eva)-1);return{ch:FOE_CRIT.ch+Math.min(FOE_CRIT.maxCh,ov*FOE_CRIT.per),mul:FOE_CRIT.mul+Math.min(FOE_CRIT.maxMul,ov*FOE_CRIT.mulPer)}};
-function eAtk(S,m,c){if(R()<foeHit(m,S)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(raw*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
+function eAtk(S,m,c){if(R()<foeHit(m,S)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(raw*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
   const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;st.hp-=d;resGain(S,'rage',RES_GAIN.struck+RES_GAIN.hurt*d/S.maxHp+(bl?RES_GAIN.block:0));if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl,cr:fcr});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':fcr?'Crit ':'Hit ')+d:(bl||ab?'':'No damage'));
   if(S.thornsTot){c.ehp=Math.max(0,c.ehp-S.thornsTot);c.pl='Thorns '+S.thornsTot;if(S.thornBleed&&c.ehp>0&&R()<S.thornBleed){bleedOn(S,c,S.thornsTot*THORN_BLEED/TET_HIT);c.pl+=' · Tetanus'}}foeAct(S,m,c);autoEat(S);
   if(st.hp<=0&&S.roach&&!st.roachUsed){st.hp=1;st.roachUsed=1;note('You should be out cold. You get up anyway, like a cockroach.','story',true);autoEat(S)}
   if(st.hp<=0){die(m);return}}
- else{c.el='Miss';sfx('em');resGain(S,'nerve',RES_GAIN.dodge);if(S.charge)c.chg=Math.min(CHARGE_MAX,(c.chg||0)+1);if(S.dodgeheal)st.hp=Math.min(S.maxHp,st.hp+dodgeHeal(S));if(S.rip&&R()<S.rip)c.rip=1;if(S.feint&&c.ehp>0)pAtk(S,m,c,'Feint')}
+ else{c.el='Miss';sfx('em');if(S.ghost)c.ghost=1;resGain(S,'nerve',RES_GAIN.dodge);if(S.charge)c.chg=Math.min(CHARGE_MAX,(c.chg||0)+1);if(S.dodgeheal)st.hp=Math.min(S.maxHp,st.hp+dodgeHeal(S));if(S.rip&&R()<S.rip)c.rip=1;if(S.feint&&c.ehp>0)pAtk(S,m,c,'Feint')}
  if(S.counter&&c.ehp>0&&R()<S.counter)pAtk(S,m,c,'Counter')}
 /* auto-eat: a burger when a big chunk of HP is missing (or no toast is left), otherwise toast */
 function autoEat(S){const X=FOOD[st.pkX];if(X.buff&&st.steak>0&&!(st.buffT>0)&&st.act&&st.act.k==='fight')eat(S,'steak');
