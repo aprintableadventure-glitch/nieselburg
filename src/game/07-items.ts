@@ -184,6 +184,15 @@ const KD=(up,down)=>`${up}<br><span class="down">Drawback: ${down}</span>`;
 const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,twice:.5,rip:1};
 const perL=(v,n)=>`${v<0?'−':'+'}${Math.abs(v)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
 const effL=e=>Object.entries(e).map(([k,v])=>EFF[k](v));
+/* 0.128 (Ari): on items the special effects show in a few words ("5% chance of Tetanus"); the full rule sits in a fold underneath */
+const EFF_SHORT:Dict={bleedC:v=>`${pct(v)} chance of Tetanus`,psn:v=>`${pct(v)} chance of poison`,stun:v=>`${pct(v)} chance to stun`,thornBleed:v=>`${pct(v)} chance thorns cause Tetanus`,
+ rip:v=>`${pct(v)} riposte`,steal:v=>`${pct(v)} chance to steal`,mom:v=>`${pct(v)} momentum`,fin:v=>`+${pct(v)} finisher`,open:v=>`+${fl(v)} opening shot`,openP:v=>`+${pct(v)} opening shot`,
+ adr:v=>`+${fl(v)} adrenaline`,adrP:v=>`+${+(v*100).toFixed(2)}% adrenaline`,combo:v=>`+${v} combo`,charge:v=>`+${pct(v)} dodge charge`,apen:v=>`${pct(v)} armour penetration`,
+ counter:v=>`${Math.round(v*100)}% counter`,blk:v=>`${Math.round(v*100)}% block`,thornsArm:v=>`${Math.round(v*100)}% of Armour as thorns`,dodgeheal:v=>`${+(+v).toFixed(2)}% heal on dodge`,
+ shieldP:v=>`${pct(v)} shield`,hpdmg:v=>`+${pct(v)} of Max HP as damage`,trueP:v=>`${pct(v)} true damage`,intr:v=>`${pct(v)} interest`};
+const effShort=(k,v)=>(EFF_SHORT[k]||EFF[k])(v);
+function effI(e,key){const sh:string[]=[],lg:string[]=[];for(const[k,v]of Object.entries(e)){if(!EFF[k])continue;sh.push(effShort(k,v));if(EFF_SHORT[k])lg.push(EFF[k](v))}
+ return sh.join(' · ')+(lg.length?`<details class="effx" data-k="${key}"${ui.effOpen&&ui.effOpen[key]?' open':''}><summary>What these do</summary>${lg.map(x=>`<div>${x}</div>`).join('')}</details>`:'')}
 /* food (internal keys bread/steak/meat = toast/burger/mystery meat): Sharon packs toast after every rest; mystery meat drops from some foes (meat = chance per kill) and is fried at home */
 const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3;
 /* food: two pockets that grow separately (POCKET each to start; a little from Sharon and talents, mostly from Morna's bags in V2).

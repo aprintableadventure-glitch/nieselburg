@@ -306,15 +306,8 @@ body.lite .mapsnow,body.lite .mapflash{display:none}
 @media(prefers-reduced-motion:reduce){.sfx.fx-snow::before,.mapsnow,.sfx.fx-lightning,.mapflash{animation:none!important}.sfx.fx-lightning,.mapflash{display:none}}
 .ml-fig{animation:mlbob 1.4s steps(2) infinite}.ml-fig.hop{animation:mlhop 1.6s steps(4) infinite}.ml-fig.peck{animation:mlpeck 2s steps(2) infinite;transform-origin:50% 90%}.ml-fig.sway{animation:mlsway 2.4s steps(2) infinite;transform-origin:50% 100%}
 @keyframes mlbob{50%{transform:translateY(-6%)}}@keyframes mlhop{25%{transform:translateY(-22%)}50%{transform:translateY(0)}}@keyframes mlpeck{70%,90%{transform:rotate(16deg)}}@keyframes mlsway{50%{transform:rotate(-5deg)}}
-/* 0.127: phone fight view */
+/* 0.127 phone fight view taken out again in 0.128 (Ari: players preferred scrolling); the tabs stay hidden */
 .mtabs{display:none}
-@media(max-width:700px){
- .advwrap.fighting .fightbox{position:sticky;top:var(--hdrh,64px);z-index:4;background:var(--bg,#0f1512);padding-bottom:4px}
- .advwrap.fighting .fight{padding:8px;gap:6px}.advwrap.fighting .fight .nums.small,.advwrap.fighting .fighter>.nums:last-child{display:none}
- .advwrap.fighting .mtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}.advwrap.fighting .mtabs button{padding:8px 4px}
- .advwrap.fighting[data-ms="map"] [data-sec]:not([data-sec="map"]),.advwrap.fighting[data-ms="area"] [data-sec]:not([data-sec="area"]),
- .advwrap.fighting[data-ms="bag"] [data-sec]:not([data-sec="bag"]),.advwrap.fighting[data-ms="log"] [data-sec]:not([data-sec="log"]){display:none}
-}
 /* 0.127: talent web search and overview */
 .tfind{gap:8px;align-items:center}.tfind input{flex:1;min-width:0;background:var(--panel2);color:var(--ink);border:2px solid var(--line);padding:8px 10px;font:inherit}
 .treewrap{position:relative}.tmini{position:absolute;left:8px;top:8px;width:min(26%,140px);aspect-ratio:1;background:rgba(10,15,12,.85);border:2px solid var(--line);cursor:pointer;z-index:2}
@@ -325,3 +318,4 @@ body.lite .mapsnow,body.lite .mapflash{display:none}
 .gazette .ghero{position:absolute;left:40%;bottom:4%;width:16%}.gazette .ghero>*{width:100%!important;height:auto!important;aspect-ratio:1}
 .gazette figcaption{font-size:11px;font-style:italic;margin-top:2px}
 .gazette .gads{border:1px solid #24201a;padding:6px 8px;font-size:12px;display:grid;gap:4px}.gazette .gads b{font-variant:small-caps;letter-spacing:.05em}.gazette .gads div{border-top:1px dotted #8a7a66;padding-top:3px}
+.effx{margin-top:2px}.effx summary{cursor:pointer;color:var(--mute);font-size:12px;list-style:none}.effx summary::before{content:'▸ '}.effx[open] summary::before{content:'▾ '}.effx div{font-size:12px;color:var(--mute);margin-top:2px}
