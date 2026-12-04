@@ -129,9 +129,12 @@ function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mec
  else if(m.act==='ticket'&&st.coins>0){const f=r2(Math.min(st.coins,Math.max(.05,st.coins*.02)));st.coins=r2(st.coins-f);c.el+=` · ticket −${money(f)}`;sfx('steal',{n:'−'+money(f)})}
  else if(m.act==='stun'&&!S.k_iron){c.pt-=S.int*.5;c.el+=' · stunned';sfx('steal',{n:'stunned'})}
  else if(m.act==='pack'&&!c.packing){c.packing=1;c.el+=' · the pack piles in';eAtk(S,m,c);c.packing=0}}
-/* 0.129 (Ari): foes and bosses land critical hits too: 5% of their hits deal 50% more (Unbreakable takes 30% off that) */
-const FOE_CRIT={ch:.05,mul:1.5};
-function eAtk(S,m,c){if(R()<foeHit(m,S)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const fcr=R()<FOE_CRIT.ch;if(fcr)raw=Math.round(raw*FOE_CRIT.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(raw*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
+/* 0.129 (Ari): foes and bosses land critical hits too, like you: a base 5% for 50% more, and more the further their Accuracy
+   (by speed type, as for hitting) is above your Evasion: per full Evasion of surplus +5% chance and +0.25× crit damage,
+   at most +20% and ×2.25 (at four times your Evasion). Unbreakable takes 30% off every crit against you */
+const FOE_CRIT={ch:.05,mul:1.5,per:.05,maxCh:.2,mulPer:.25,maxMul:.75};
+const foeCrit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],ov=Math.max(0,m.acc*F.acc/Math.max(1,S.eva)-1);return{ch:FOE_CRIT.ch+Math.min(FOE_CRIT.maxCh,ov*FOE_CRIT.per),mul:FOE_CRIT.mul+Math.min(FOE_CRIT.maxMul,ov*FOE_CRIT.mulPer)}};
+function eAtk(S,m,c){if(R()<foeHit(m,S)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(raw*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
   const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;st.hp-=d;resGain(S,'rage',RES_GAIN.struck+RES_GAIN.hurt*d/S.maxHp+(bl?RES_GAIN.block:0));if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl,cr:fcr});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':fcr?'Crit ':'Hit ')+d:(bl||ab?'':'No damage'));
   if(S.thornsTot){c.ehp=Math.max(0,c.ehp-S.thornsTot);c.pl='Thorns '+S.thornsTot;if(S.thornBleed&&c.ehp>0&&R()<S.thornBleed){bleedOn(S,c,S.thornsTot*THORN_BLEED/TET_HIT);c.pl+=' · Tetanus'}}foeAct(S,m,c);autoEat(S);
   if(st.hp<=0&&S.roach&&!st.roachUsed){st.hp=1;st.roachUsed=1;note('You should be out cold. You get up anyway, like a cockroach.','story',true);autoEat(S)}
