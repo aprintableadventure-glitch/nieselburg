@@ -1,5 +1,5 @@
 /* ---------- simulation ---------- */
-const dmgTaken=(roll,arm)=>roll<=0?0:Math.max(1,Math.round(roll*(1-armRed(arm,roll)))); /* 0.130: Armour takes a share off (armRed), every hit still does at least 1 */
+const dmgTaken=(roll,arm)=>roll<=0?0:Math.max(1,Math.round(roll*(1-armRed(arm,roll))-ARM.flat*Math.max(0,arm))); /* 0.130: Armour takes a share off (armRed), then 20% of it as fixed points; every hit still does at least 1 */
 function pick(sp,rare=1){const W=e=>e[1]*(rare>1&&RTY(e[1])[0]==='Rare'?rare:1);let t=0;for(const e of sp)t+=W(e);let r=R()*t;for(const e of sp){if((r-=W(e))<0)return e}return sp[0]}
 const FLEE=90,BOSS_MAX=2*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE seconds. Boss fights: no running away; after BOSS_MAX seconds the boss wears you down.
    After every boss fight you wait BOSS_CD seconds of game time before you can challenge again */

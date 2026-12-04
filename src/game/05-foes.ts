@@ -113,10 +113,11 @@ const hitCh=(a,e,base=CB.hitBase)=>{const A=Math.pow(Math.max(0,a),CB.hitExp),E=
 const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
 /* 0.130 (Ari): one curve for every normal foe, from level 1 to thousands: value = start + c × level^b (FOE_CURVE: [start, c, b]).
    A foe is the curve at its level times its own leanings (more HP, harder hits, ...), measured against the common foes of its area (see FOE_LEAN) */
-const FOE_CURVE={hp:[8,.48,1.9],dmg:[2,.4,1.4],acc:[4,.8,1.15],eva:[3,1.1,1.15],arm:[0,.4,1.4]};
+const FOE_CURVE={hp:[8,.48,1.9],dmg:[2,.4,1.4],acc:[4,.8,1.15],eva:[3,1.1,1.15],arm:[0,.4,1.4],xp:[0,.078,1.39]}; /* xp: about what a common gave before; XP no longer follows foe HP */
 const fCurve=(k,L)=>{const[s,c,b]=FOE_CURVE[k];return s+c*Math.max(1,L)**b};
 /* 0.130 (Ari): Armour works in percent. x = Armour ÷ the hit; reduction = cap × x/(x+c) × (at+c)/at, so Armour 6× the hit reaches the cap of 85%.
-   Armour equal to the hit: −32%, twice the hit: −51%, half the hit: −18%. Big hits get through Armour better than small ones */
-const ARM={cap:.85,at:6,c:3};
+   Armour equal to the hit: −32%, twice the hit: −51%, half the hit: −18%. Big hits get through Armour better than small ones.
+   On top, ARM.flat of the Armour comes off every hit as fixed points (Ari: 20%) */
+const ARM={cap:.85,at:6,c:3,flat:.2};
 const armRed=(arm,hit)=>{if(arm<=0||hit<=0)return 0;const x=arm/hit;return Math.min(ARM.cap,ARM.cap*x/(x+ARM.c)*(ARM.at+ARM.c)/ARM.at)};
 
