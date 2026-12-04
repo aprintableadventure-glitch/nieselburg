@@ -1,0 +1,13 @@
+{
+  "name": "nieselburg",
+  "private": true,
+  "description": "Nieselburg, a text idle RPG. Sources in src/, built into single HTML files.",
+  "scripts": {
+    "build": "node --no-warnings tools/build.mjs",
+    "build:live": "node --no-warnings tools/build.mjs --live",
+    "check": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0"
+  }
+}

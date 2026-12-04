@@ -1,0 +1,197 @@
+/* ---------- tenants: three empty shops on the block's ground floor. Mrs Birzer lets you pick who moves in; the choice is final for this journey.
+   Unit 1 opens when the Bus Shelter is cleared, unit 2 after Big Gaz, unit 3 in V3. Every tenant has 10 levels: a level-up needs a job done
+   for them (q), materials handed over (m) and coins (TEN_COST). Higher levels unlock better goods (rec) and better quality ---------- */
+const TEN_SLOT=[{open:()=>done('busstop'),need:'Clear the Bus Shelter'},{open:()=>!!st.flags.boss_busstop,need:'Defeat Big Gaz at the Bus Shelter'},{open:()=>false,need:'Opens in V3'}];
+const TEN_MAX=10,TEN_COST=[0,0,250,600,1200,2500,4500,7500,12000,18000,26000]; /* coins to move up to level i */
+/* items made by tenants (cr = crafted or won; they do not count as finds in the logbook) */
+Object.assign(ITEMS,{
+ ztee:{n:'Fast-Fashion Tee',sl:'body',st:{hp:35,eva:9},t:'#e05a9a',cr:1},zjeans:{n:'Skinny Jeans',sl:'legs',st:{eva:11,hp:18},t:'#3b5a8a',cr:1},
+ zsnap:{n:'Logo Snapback',sl:'head',st:{acc:11,eva:7},t:'#2b2f38',cr:1},zchunky:{n:'Chunky Trainers',sl:'feet',st:{eva:14,dmg:4},t:'#f4efe6',cr:1},
+ zhoodie:{n:'Oversized Hoodie',sl:'body',st:{hp:60,def:7,eva:11,hpP:.03},t:'#8a8f9c',cr:1},zcargo:{n:'Cargo Joggers',sl:'legs',st:{eva:18,hp:35,def:4,evaP:.03},t:'#5a6b3a',cr:1},
+ zgilet:{n:'Puffer Gilet',sl:'body',st:{hp:80,eva:18,def:6,hpP:.04},t:'#2b2f38',cr:1},zdrop:{n:'Limited Drop Sneakers',sl:'feet',st:{eva:22,acc:11,dodgeheal:1,evaP:.05},t:'#f2c14e',cr:1},
+ zbeanie:{n:'Designer Beanie',sl:'head',st:{eva:22,acc:18,crit:.04,evaP:.05},t:'#c58cf2',cr:1},zcollab:{n:'The Zomaco Collab Jacket',sl:'body',st:{hp:110,eva:28,def:11,dodgeheal:1,evaP:.08,hpP:.06},t:'#e05a9a',cr:1},
+ pprot:{n:'Screen Protector Charm',sl:'trinket',st:{acc:7,eva:6},t:'#9fd3ff',cr:1},pbuds:{n:'Tangled Earbuds',sl:'neck',st:{dmg:5,acc:7},t:'#f4efe6',cr:1},
+ pbank:{n:'Power Bank',sl:'trinket',st:{hp:35,regenP:.002},t:'#3a3f47',cr:1},ptrack:{n:'Fitness Tracker',sl:'trinket',st:{eva:12,hp:18,regenP:.002},t:'#5aa845',cr:1},
+ phead:{n:'Noise-Cancelling Headphones',sl:'head',st:{def:7,acc:14,hp:28,accP:.03},t:'#3a3f47',cr:1},pwatch:{n:'Refurbished Smartwatch',sl:'trinket',st:{acc:14,crit:.04,regenP:.003,accP:.04},t:'#c9ced6',cr:1},
+ plany:{n:'Phone on a Lanyard',sl:'neck',st:{dmg:14,acc:14,crit:.03,dmgP:.04},t:'#3b6fd1',cr:1},ptab:{n:'Cracked Tablet',sl:'off',st:{def:20,acc:14,blk:.06,defP:.04},t:'#1b1f27',cr:1},
+ ppad:{n:'Wireless Charging Pad',sl:'trinket',st:{regenP:.006,hp:45,def:4,hpP:.04},t:'#9fd3ff',cr:1},pproto:{n:'Mo’s Prototype Phone',sl:'neck',st:{dmg:22,acc:22,crit:.05,critdmg:7,dmgP:.06,accP:.06},t:'#f08a4b',cr:1},
+ bclub:{n:'Pallet Club',sl:'main',st:{dmg:22,acc:7},t:'#b08a5a',cr:1},bshield:{n:'Pallet Shield',sl:'off',st:{def:11,hp:28},t:'#b08a5a',cr:1},
+ bbat:{n:'Cricket Bat Nobody Asked For',sl:'main',st:{apen:.06,dmg:32,acc:11},t:'#d9b27a',cr:1},bdoor:{n:'Cabinet Door',sl:'off',st:{def:16,eva:7,blk:.05},t:'#8c5a34',cr:1},
+ bcudgel:{n:'Chair-Leg Cudgel',sl:'main',st:{dmg:43,acc:14,stun:.05},t:'#8c5a34',cr:1},bblock:{n:'Butcher’s Block',sl:'off',st:{def:22,hp:45,defP:.03},t:'#c9a06a',cr:1},
+ bpost:{n:'Fence Post',sl:'main',st:{apen:.1,dmg:54,acc:18,dmgP:.03},t:'#7a5a3a',cr:1},btable:{n:'Oak Table Top',sl:'off',st:{def:27,hp:54,blk:.07,defP:.04},t:'#a0703a',cr:1},
+ bmallet:{n:'The Mallet of Measure Twice',sl:'main',st:{apen:.12,dmg:68,acc:25,crit:.04,dmgP:.06},t:'#8c5a34',cr:1},bbench:{n:'Batrick’s Workbench Lid',sl:'off',st:{def:36,hp:72,eva:11,blk:.09,defP:.06,hpP:.04},t:'#6b4a2a',cr:1},
+ vcapsule:{n:'Capsule Toy',sl:'trinket',st:{acc:5,eva:5},t:'#f08a4b',cr:1},vplush:{n:'Claw-Machine Plushie',sl:'trinket',st:{hp:50,eva:10},t:'#c58cf2',cr:1},
+ vkey:{n:'Gold-Plated Keyring',sl:'neck',st:{dmg:10,acc:10,coin:1},t:'#f2c14e',cr:1},vcard:{n:'Fortune Teller’s Card',sl:'trinket',st:{crit:.04,acc:14,accP:.03},t:'#3b6fd1',cr:1},
+ vcoin:{n:'Uncle Ray’s Lucky Coin',sl:'trinket',st:{coin:4,loot:.15,crit:.04},t:'#f2c14e',cr:1}});
+Object.assign(ICON_OF,{skiprope:'cable',u14belt:'medal',coachwhistle:'whistle',lastbus:'newspaper',gazring:'ring',benchthrone:'plank',scootwheels:'trainers',bankkey:'bigkey',pufferlegend:'windbreaker',goldtoken:'token',ticketbook:'clipboard',trolleyking:'crowbar',lucky20p:'ring',capcrown:'crown',goldplunger:'broom',ovengloves:'gloves',goldtray:'boxlid',secretsauce:'card',visitorbadge:'lanyard',willcopy:'newspaper',heirwatch:'watch',puddingbowl:'lid',dinnerspoon:'spoon',goldhairnet:'beanie',rota:'clipboard',matrontorch:'torch',hourscrubs:'tee',birdseed:'bag',sparegavel:'mallet',pigeoncloak:'cloak',wraps:'gloves',rope:'cable',bshorts:'shorts',headguard:'bikehelmet',ztee:'tee',zjeans:'trousers',zsnap:'cap',zchunky:'trainers',zhoodie:'hoodie',zcargo:'cargo',zgilet:'waistcoat',zdrop:'shoes',zbeanie:'beanie',zcollab:'jacket',
+ pprot:'phone',pbuds:'earbuds',pbank:'powerbank',ptrack:'watch',phead:'headphones',pwatch:'watch',plany:'lanyard',ptab:'tablet',ppad:'powerbank',pproto:'phone',
+ bclub:'plank',bshield:'boxlid',bbat:'bat',bdoor:'door',bcudgel:'tableleg',bblock:'pad',bpost:'plank',btable:'door',bmallet:'mallet',bbench:'boxlid',
+ vcapsule:'capsule',vplush:'plushie',vkey:'keyring',vcard:'card',vcoin:'token'});
+/* q: the job for each level-up (index 0 = moving up to level 2); k = what counts: area (foes in an area), kill, elite, fish (casts), cook (portions),
+   boss (boss fights won), shift (foes on that shift or harder), craft (things made here), mast (mastery level in an area, absolute) */
+const TEN={
+ zomaco:{pid:'tiffani',n:'Zomaco',full:'Zomaco',who:'Tiffani',spr:'tiffani',c:'#e05a9a',ic:'tee',kind:'Clothes shop',does:'Clothes as armour: tops, trousers, shoes and hats.',
+  pitch:'Tiffani, area manager of Zomaco: “fashion for the moment, gone by the next one”. She wants a shop window on the busy side of the block and promises to “elevate the street”. Mrs Birzer loves the word elevate.',
+  d:'Racks of clothes that smell of the factory, a mirror that makes everyone look taller and music you can feel in your teeth. Tiffani buys old clothes by the bag and sells them back as “vintage”.',
+  q:[{k:'area',a:'bottlebank',n:150,m:{rags:15},t:'The clothes bins are our supply chain. Clear them out and bring me what’s inside.'},
+   {k:'area',a:'busstop',n:200,m:{rags:25,stuffing:10},t:'The lads at the shelter keep sitting on our window display. Move them along, babe.'},
+   {k:'craft',n:3,m:{rags:30,stuffing:15,wellie:5},t:'Make something. Influencers can smell a shop that has never sold anything.'},
+   {k:'area',a:'toilet',n:300,m:{feather:25,rags:40},t:'Pigeon feathers are in this season. Don’t ask me why, ask the algorithm.'},
+   {k:'elite',n:25,m:{silk:20,stuffing:30,rags:50},t:'We need a hero piece. Cobweb silk. Yes, from the cellar. It’s artisanal.'},
+   {k:'area',a:'home1',n:400,m:{yarn:25,feather:40,rags:60},t:'Grandma-core is trending. The dining hall has yarn. You know what to do.'},
+   {k:'shift',s:1,n:300,m:{silk:40,stuffing:60,yarn:40},t:'Night-shift capsule collection. Everything black, everything expensive.'},
+   {k:'mast',a:'roof',n:5,m:{feather:60,yarn:60,rags:80,wellie:20},t:'Head office wants a flagship store. Head office is me with a laptop.'},
+   {k:'shift',s:2,n:500,m:{silk:60,stuffing:80,rags:100,feather:80},t:'The Zomaco Collab. It needs your name on it. And everyone’s money.'}],
+  top:'Tiffani has been promoted to regional manager. The region is this shop.',
+  rec:[['ztee',1,{rags:4},40],['zjeans',2,{rags:6,wellie:1},80],['zsnap',3,{rags:6,stuffing:3},150],['zchunky',4,{rags:8,wellie:3,stuffing:4},250],['zhoodie',5,{rags:12,stuffing:8,feather:4},400],
+   ['zcargo',6,{rags:14,silk:6,stuffing:8},650],['zgilet',7,{stuffing:20,yarn:8,silk:6},1000],['zdrop',8,{rags:20,wellie:6,feather:12},1500],['zbeanie',9,{yarn:20,silk:12,feather:12},2200],['zcollab',10,{silk:25,stuffing:30,yarn:25,feather:20},3500]]},
+ phone:{pid:'mo',n:'Phone Damage',full:'Phone Damage',who:'Mo',spr:'mo',c:'#3b6fd1',ic:'phone',kind:'Phone repair',does:'Gadgets for your neck and trinket slots, and a few odd ones.',
+  pitch:'Mo repairs phones, tablets and, he says, “anything with a battery and a dream”. The shop was meant to be called Phone Damage Repair, but the sign maker charged per letter.',
+  d:'A counter, a soldering iron and a wall of phones in plastic bags with names on. Mo fixes them in the order he finds interesting. The sign in the window says NO WATER DAMAGE. Underneath, smaller: probably.',
+  q:[{k:'fish',n:60,m:{phone:8,cable:10},t:'Half the phones in that fountain still work. Well. They turn on. Fish me some.'},
+   {k:'area',a:'mkd',n:200,m:{cable:25,board:5},t:'The kiosk at MKD is full of good parts. It also bites. Good luck.'},
+   {k:'craft',n:3,m:{battery:15,cable:30},t:'A repair shop that never repairs anything gets bad reviews. Let’s build something.'},
+   {k:'area',a:'carpark',n:400,m:{board:15,battery:25,phone:15},t:'The warden’s ticket machine has a better chip than my phone. Liberate it.'},
+   {k:'elite',n:30,m:{phone:30,board:25,cable:50},t:'Every phone has a story. Mostly it’s “dropped it in the toilet”.'},
+   {k:'area',a:'home0',n:400,m:{phone:40,battery:40},t:'Visitors leave their old phones with Gran. Gran throws them in the fountain. Clear the visitors out, then go fishing.'},
+   {k:'shift',s:1,n:400,m:{board:50,cable:70,spoon:20},t:'Night shift. That’s when the good stuff breaks.'},
+   {k:'mast',a:'mkd',n:5,m:{battery:70,phone:60,board:60},t:'I’m opening a second counter. It’s the same counter, turned round.'},
+   {k:'shift',s:2,n:500,m:{board:90,cable:100,battery:80,phone:80},t:'My prototype. Nobody has ever seen one. Mainly because it keeps catching fire.'}],
+  top:'Mo has framed the first phone he ever fixed. It still does not work.',
+  rec:[['pprot',1,{phone:2,cable:2},40],['pbuds',2,{cable:6,phone:2},80],['pbank',3,{battery:4,cable:4},150],['ptrack',4,{battery:5,board:2,cable:5},250],['phead',5,{cable:10,battery:6,board:3},400],
+   ['pwatch',6,{board:8,battery:8,phone:6},650],['plany',7,{phone:12,cable:14,bikechain:6},1000],['ptab',8,{board:14,phone:12,battery:10},1500],['ppad',9,{battery:20,board:16,cable:20},2200],['pproto',10,{board:25,battery:25,phone:20,cable:30},3500]]},
+ laser:{pid:'jess',n:'Kerfuffle',full:'Kerfuffle Laserworks',who:'Jess',spr:'jess',c:'#5aa845',ic:'plank',kind:'Online shop with a laser',does:'Engraves your gear: a bonus on any item, later even its set.',
+  pitch:'Jess runs an online shop from her spare room: laser-cut wooden signs, chopping boards and keyrings with your name on. The spare room is full and so is her flat. She needs a unit, a bigger laser and a lot of wood.',
+  d:'Shelves of parcels, a laser cutter that hums like a fridge and smells like a campfire, and a ring light for the product photos. Jess engraves anything you hand her and asks for a five-star review.',
+  q:[{k:'area',a:'busstop',n:200,m:{plank:15},t:'The bench at the shelter is genuine pallet wood. Rustic. Sellable. Go and get me some.'},
+   {k:'kill',n:600,m:{plank:25,chairleg:5},t:'My shop has 4.9 stars. I need 5.0. Bring me wood and good vibes.'},
+   {k:'craft',n:3,m:{plank:30,chairleg:15,can:10},t:'Let me engrave a few things for you. It’s not personal until somebody spells your name wrong.'},
+   {k:'area',a:'home1',n:400,m:{chairleg:30,plank:40},t:'The chairs in the dining hall are beech. Beech! Do you know what beech goes for online?'},
+   {k:'boss',n:3,m:{plank:50,chairleg:40,board:10},t:'I need a bigger laser. And a stronger fan. And a fire blanket, apparently.'},
+   {k:'elite',n:40,m:{chairleg:60,plank:60,yarn:15},t:'Wedding season. Everyone wants their names on a chopping board.'},
+   {k:'shift',s:1,n:400,m:{plank:80,chairleg:70},t:'A hen party ordered forty signs that say LIVE LAUGH LOVE. Pray for me.'},
+   {k:'mast',a:'home2',n:5,m:{plank:100,chairleg:90,board:30},t:'I am going international. Well. I shipped one thing to Belgium.'},
+   {k:'shift',s:2,n:500,m:{plank:120,chairleg:120,silk:40,board:40},t:'Masterpiece mode. One more upgrade and the laser can engrave anything. Even feelings.'}],
+  top:'Jess has 5.0 stars. She has stopped sleeping to keep them.'},
+ batrick:{pid:'batrick',n:'Batrick',full:'Batrick’s Joinery',who:'Batrick',spr:'batrick',c:'#c8323b',ic:'mallet',kind:'Carpenter',does:'Weapons and shields from wood and scrap.',
+  pitch:'Batrick is a carpenter. Not Patrick: Batrick. His mum spelled it wrong on the form and he has been correcting people for fifty-one years. He makes furniture, fixes doors and, if you ask nicely, things to hit people with.',
+  d:'Sawdust on every surface, a radio tuned to a station that only plays the shipping forecast, and a sign: MEASURE TWICE, CUT ONCE, COMPLAIN NEVER. Batrick taps the sign whenever you speak.',
+  q:[{k:'area',a:'busstop',n:200,m:{plank:15,can:10},t:'Measure twice, cut once. You, go and measure that bench at the shelter.'},
+   {k:'area',a:'carpark',n:250,m:{wheel:10,plank:25},t:'Trolley wheels. The fountain is full of them. Don’t ask what for. It’s a jig.'},
+   {k:'craft',n:3,m:{plank:35,bikechain:10},t:'Three pieces, start to finish. Then we talk about proper timber.'},
+   {k:'area',a:'home1',n:400,m:{chairleg:30,spoon:15,plank:40},t:'Those dining chairs are older than me and built better. Bring me the legs.'},
+   {k:'elite',n:30,m:{chairleg:40,wheel:20,bikechain:20},t:'Anyone can hit things with wood. It takes a craftsman to hit things with the right wood.'},
+   {k:'boss',n:4,m:{plank:70,can:40,spoon:25},t:'I’ve got an order for a coffin. Very small. For a pigeon. Don’t ask.'},
+   {k:'shift',s:1,n:400,m:{chairleg:70,plank:80,wheel:30},t:'Night work. The good glue only sets in the cold.'},
+   {k:'mast',a:'busstop',n:6,m:{plank:100,chairleg:80,bikechain:40},t:'I’m restoring the bench at the shelter. Big Gaz asked. You don’t say no to Big Gaz.'},
+   {k:'shift',s:2,n:500,m:{plank:130,chairleg:110,wheel:50,spoon:50},t:'My workbench lid. Forty years of oak. You’ll carry it into a fight and you’ll be grateful.'}],
+  top:'Batrick says he has nothing left to teach you. He says it every week, then teaches you something.',
+  rec:[['bclub',1,{plank:5},40],['bshield',2,{plank:6,can:3},80],['bbat',3,{plank:8,chairleg:2},150],['bdoor',4,{plank:10,chairleg:3,bikechain:3},250],['bcudgel',5,{chairleg:8,spoon:4,plank:6},400],
+   ['bblock',6,{plank:16,chairleg:8,wheel:4},650],['bpost',7,{plank:20,bikechain:8,can:10},1000],['btable',8,{plank:24,chairleg:14,wheel:6},1500],['bmallet',9,{chairleg:20,plank:20,spoon:10,bikechain:10},2200],['bbench',10,{plank:35,chairleg:25,wheel:12,spoon:12},3500]]},
+ vend:{pid:'ray',n:'Vend & Pray',full:'Vend & Pray',who:'Uncle Ray',spr:'vend',c:'#f2c14e',ic:'capsule',kind:'Vending machines',does:'Machines full of random stuff, fed with coins and cans. And a machine that swaps your spare materials.',
+  pitch:'Nobody has met the owner of Vend & Pray. The application came in an envelope with a key taped inside. The machines would arrive on a lorry at night, and someone called Uncle Ray would restock them at three in the morning.',
+  d:'A narrow room with humming machines along both walls and a strip light that flickers in time with them. No staff. A handwritten sign: NO REFUNDS, NO SHAKING, NO QUESTIONS. Somebody has added: NO RAY.',
+  q:[{k:'area',a:'bottlebank',n:200,m:{bottle:15,can:15},t:'The machines take cans. And bottles. And the odd coin, if they’re in the mood.'},
+   {k:'kill',n:800,m:{can:30,bottle:20},t:'Somebody keeps shaking the snack machine. Find them. Or be them.'},
+   {k:'craft',n:5,m:{can:40,bottle:30,wheel:5},t:'Use the machines. Nobody trusts a vending shop with full machines.'},
+   {k:'fish',n:150,m:{bottle:40,battery:10,board:5},t:'The fountain is basically a vending machine that nobody owns. Respect.'},
+   {k:'elite',n:30,m:{can:60,bottle:50,cable:20},t:'The gold capsule machine arrives on Tuesday. It needs feeding. With cans.'},
+   {k:'area',a:'mkd',n:500,m:{can:70,board:20,battery:20},t:'The MKD crowd love a claw machine. Hangry people have no impulse control.'},
+   {k:'shift',s:1,n:400,m:{bottle:80,can:80,phone:15},t:'Night shift is when the serious gamblers come out. Customers. I mean customers.'},
+   {k:'mast',a:'carpark',n:6,m:{can:100,bottle:100,board:40},t:'I am installing the machine that shouldn’t exist. Don’t look directly at it.'},
+   {k:'shift',s:2,n:500,m:{can:130,bottle:120,battery:50,board:50},t:'Last machine. After that I go back to restocking at three in the morning, where I belong.'}],
+  top:'A note on the door, in pencil: “Nice one. – R.” Nobody saw him write it.'}};
+const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T.n} foes anywhere`,elite:T=>`Defeat ${T.n} elite foes, anywhere`,fish:T=>`Cast ${T.n} times at the fountain`,cook:T=>`Cook ${T.n} portions at the Walentino`,
+ boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:`Make ${T.n} things here`};
+const tenCnt=(T,id)=>T.k==='area'?st.ak[T.a]||0:T.k==='mast'?mast(T.a).lvl:T.k==='craft'?st.cnt.craft[id]||0:T.k==='shift'?st.cnt['s'+T.s]||0:st.cnt[T.k]||0;
+const tenQ=id=>{const t=st.ten.t[id];return t&&t.lv<TEN_MAX?TEN[id].q[t.lv-1]:null};
+const tenProg=id=>{const Q=tenQ(id),t=st.ten.t[id];if(!Q)return 0;return Math.min(Q.n,Q.k==='mast'?tenCnt(Q,id):tenCnt(Q,id)-(t.q0||0))};
+function tenStart(id){const t=st.ten.t[id],Q=tenQ(id);t.dl={};t.q0=Q?tenCnt(Q,id):0}
+const tenReady=id=>{const Q=tenQ(id),t=st.ten.t[id];return!!Q&&tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n)&&st.coins>=TEN_COST[t.lv+1]};
+/* quality of crafted things grows with the tenant's level, never above Mint Condition (tiers 6-8 only come from the harder shifts) */
+const tenTier=lv=>Math.max(lv>=8?3:lv>=5?2:1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:MAX_TIER}));
+const tenFloor=lv=>RAR[lv>=8?3:lv>=5?2:1].n;
+/* 0.83: crafting rolls a random condition (never Junk); the shop level sets the ceiling: Limited Edition up to level 7, Collector's Item from 8,
+   Urban Legend from 9, and level 10 gives a flat 3% Urban Legend chance. Higher levels also roll better (more loot weight). Every crafted item carries a set */
+const craftMax=lv=>lv>=10?7:lv>=7?6:5,CRAFT_UL10=.03; /* shop level 10: a flat 3% chance of Urban Legend, so a full Urban Legend set is reachable */
+const craftMin=lv=>lv>=7?4:lv>=6?3:lv>=5?2:1; /* worst condition: Used until 4, Decent from 5, Refurbished from 6, Mint from 7 */
+const CRAFT_TOP={lim:.06,col:.01},CRAFT_TOP10={lim:.13,col:.07}; /* shop level 7-9: 93% Mint, 6% Limited, 1% Collector's; level 10: 3% Urban Legend, 7% Collector's, 13% Limited, rest Mint */
+const craftTier=lv=>{if(lv>=10&&R()<CRAFT_UL10)return 7;if(lv>=7){const T=lv>=10?{lim:CRAFT_TOP10.lim/(1-CRAFT_UL10),col:CRAFT_TOP10.col/(1-CRAFT_UL10)}:CRAFT_TOP,x=R();return x<T.col?6:x<T.col+T.lim?5:4}return Math.max(craftMin(lv),rollTier({loot:1+.2*lv,tier:.1*lv,maxT:craftMax(lv)}))};
+/* 0.93 (Ari): when the bag is full and a Limited Edition or better (or a legend) drops, the worst item in the bag is sold to make room.
+   Worst = lowest condition, then lowest value; legends are never sold, and only items worse than the new one count */
+const KEEP_RARE_AT=5;function makeRoom(it){if(st.bag.length<bagCap()||!(it.u||it.r>=KEEP_RARE_AT))return null;let w=-1;st.bag.forEach((x,i)=>{if(x.u||x.r>=it.r&&!it.u)return;if(w<0||x.r<st.bag[w].r||x.r===st.bag[w].r&&x.val<st.bag[w].val)w=i});if(w<0)return null;const x=st.bag.splice(w,1)[0];st.coins=r2(st.coins+x.val);const t=`made room: sold ${RAR[x.r].n} ${x.n} for ${money(x.val)}`;note(`Bag full, ${t}.`,'',true);return t}
+function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);note(`${how}: ${RAR[it.r].n} ${it.n}, but your bag is full. Sold for ${money(it.val)}.`,'bad',true);return}st.bag.push(it);note(`${how}: ${RAR[it.r].n} ${it.n}${it.set&&SET_BY[it.set]?` (${SET_BY[it.set].n} set)`:''}`,'good',true)}
+const payMats=m=>{for(const[k,n]of Object.entries(m))st.mats[k]-=n},hasMats=m=>Object.entries(m).every(([k,n])=>(st.mats[k]||0)>=n);
+const matCost=m=>Object.entries(m).map(([k,n])=>`<span class="${(st.mats[k]||0)>=n?'':'down'}">${n} ${esc(MATS[k].n)} (${st.mats[k]||0})</span>`).join(' + ');
+/* Kerfuffle: one engraving per item, re-engraving replaces it. Values grow 15% per level; the set emblem changes an item's set */
+const ENG=[{k:'init',lv:1,n:'Your Initials',b:{hp:15},m:{plank:3},c:30},{k:'lucky',lv:2,n:'Lucky Number',b:{dmg:4},m:{plank:4,can:2},c:60},{k:'steady',lv:3,n:'A Steady Line',b:{acc:6},m:{plank:5,chairleg:2},c:100},
+ {k:'quick',lv:4,n:'Speed Stripes',b:{eva:6},m:{plank:6,chairleg:3},c:150},{k:'tough',lv:5,n:'Reinforced Edge',b:{def:3},m:{chairleg:6,plank:6},c:220},{k:'emblem',lv:6,n:'Set Emblem',set:1,m:{chairleg:10,plank:10,silk:4},c:400},
+ {k:'crest',lv:7,n:'Family Crest',b:{coin:2,xp:.02},m:{plank:12,chairleg:8,board:2},c:500},{k:'bold',lv:8,n:'Bold Lettering',b:{crit:.03},m:{plank:14,chairleg:10,yarn:4},c:700},
+ {k:'grain',lv:9,n:'Against the Grain',b:{apen:.04},m:{chairleg:16,plank:16,board:4},c:1000},{k:'master',lv:10,n:'Masterpiece',b:{dmg:4,acc:4,eva:4,hp:20,def:2,dmgP:.02},m:{plank:25,chairleg:25,silk:8,board:6},c:1800}];
+const engVal=(E,lv)=>Object.fromEntries(Object.entries(E.b).map(([k,v])=>{const x=v*(1+.15*(lv-1));return[k,v<1?Math.round(x*1000)/1000:k==='def'?Math.round(x*10)/10:Math.round(x)]}));
+function engrave(it,E,lv,set){if(E.set){it.set=set;it.emb=1}else{if(it.eng)for(const[k,v]of Object.entries(it.eng.b)){it.st[k]=Math.round(((it.st[k]||0)-v)*1000)/1000;if(!it.st[k])delete it.st[k]}
+ const b=engVal(E,lv);for(const[k,v]of Object.entries(b))it.st[k]=Math.round(((it.st[k]||0)+v)*1000)/1000;it.eng={k:E.k,n:E.n,b}}SC=null}
+/* Vend & Pray: every level adds a machine. A pull costs coins and materials; p = [weight, prize, ...]: food id, mat (amount), item (lowest tier, set chance), vitem (machine-only item), coins [min,max] */
+const VEND=[{lv:1,n:'Snack Machine',c:5,m:{can:1},p:[[45,'food','chips'],[25,'food','energy'],[15,'mat',2],[10,'food','kebab'],[5,'coins',[10,30]]]},
+ {lv:2,n:'Capsule Toys',c:10,m:{can:2},p:[[50,'mat',3],[30,'vitem','vcapsule'],[15,'food','mealdeal'],[5,'coins',[20,60]]]},
+ {lv:3,n:'Scrap Swap',swap:1},
+ {lv:4,n:'Mystery Box',c:40,m:{can:3,bottle:2},p:[[60,'item',1],[25,'mat',4],[15,'vitem','vplush']]},
+ {lv:5,n:'Claw Machine',c:80,m:{can:4,bottle:3},p:[[40,'vitem','vplush'],[30,'mat',5],[25,'item',2],[5,'coins',[100,300]]]},
+ {lv:6,n:'Lucky Dip',c:150,m:{can:6,bottle:4},p:[[60,'item',2,.6],[25,'mat',6],[15,'vitem','vkey']]},
+ {lv:7,n:'Fortune Teller',c:250,m:{can:8,bottle:6},p:[[45,'vitem','vcard'],[35,'item',3],[20,'mat',8]]},
+ {lv:8,n:'Gold Capsule Machine',c:400,m:{can:10,bottle:8,battery:2},p:[[50,'item',3,.5],[30,'vitem','vkey'],[20,'coins',[400,1200]]]},
+ {lv:9,n:'Rare Drop Machine',c:650,m:{can:14,bottle:10,board:2},p:[[70,'item',4,.4],[30,'mat',12]]},
+ {lv:10,n:'The Machine That Shouldn’t Exist',c:1000,m:{can:20,bottle:15,board:4},p:[[50,'item',4,.8],[20,'vitem','vcoin'],[30,'mat',15]]}];
+const SWAP_IN=6,swapOut=lv=>3+fl(lv/3);
+const vendPool=()=>[...new Set(AREAS.filter(A=>isOpen(A.id)&&A.zone&&!A.fishing).flatMap(A=>A.sp.flatMap(([id])=>MON[id].d.map(([i])=>i))))].filter(i=>!ITEMS[i].uq);
+function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
+ if(k==='food'){putStock(a,1);note(`${V.n}: a ${FOOD[a].n}. It waits at home.`,'good',true)}
+ else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!MATS[x].fish),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
+ else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
+ else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
+function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
+ if(!id){if(!S.open())return `<div class="card stackv"><h3>Empty shop · unit ${i+1}</h3><p class="mute">A shop on the ground floor of the block with a FOR RENT sign in the window. ${esc(S.need)} and Mrs Birzer will let you choose a tenant.</p></div>`;
+  const taken=new Set(st.ten.slots.filter(Boolean));
+  return `<div class="card gold stackv"><div class="row">${portrait('vance',48)}<div style="flex:1"><h3>Choose a tenant · unit ${i+1}</h3><p class="mute">Mrs Birzer fans out the applications like a winning hand. “You pick. You know the street now. Whoever it is, the rent goes up.” Once they sign, they stay for good.</p></div></div>
+  ${Object.entries(TEN).filter(([k])=>!taken.has(k)).map(([k,T])=>`<div class="slot" style="border-left:4px solid ${T.c};align-items:flex-start">${spr(T.spr,48)}<div style="flex:1"><b style="color:${T.c}">${esc(T.full)}</b> <span class="mute small">${esc(T.kind)}</span><p class="small">${esc(T.pitch)}</p><div class="nums">${esc(T.does)}</div>
+   ${ui.tconf===k?`<div class="row" style="margin-top:6px"><span class="small">Let unit ${i+1} to ${esc(T.n)} for good?</span><button class="go" data-a="tpick2" data-v="${i}:${k}">Yes, sign</button><button data-a="tnope">No</button></div>`:''}</div>${ui.tconf===k?'':`<button class="go" data-a="tpick" data-v="${k}">Choose</button>`}</div>`).join('')}
+  <p class="mute small">Three shops, five applicants: two of them will not get a unit this time.</p></div>`}
+ const T=TEN[id],t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
+ let quest='';if(Q){const p=tenProg(id),cost=TEN_COST[lv+1],matsOk=Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n),canGive=Object.entries(Q.m).some(([k,n])=>(t.dl[k]||0)<n&&(st.mats[k]||0)>0);
+  quest=`<div class="card stackv" style="border-left:4px solid ${T.c}"><h3>Level ${lv+1}: what ${esc(T.who)} needs</h3><div class="say">${portrait(T.pid+(tenReady(id)?':h':''),32)}<div class="quote">${esc(Q.t)}</div></div>
+  <div><div class="row"><span style="flex:1">${p>=Q.n?'✓ ':''}${esc(TEN_TASK[Q.k](Q,id))}</span><span class="nums">${p} / ${Q.n}</span></div><div class="bar sw thin"><i style="width:${p/Q.n*100}%"></i></div></div>
+  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${MATS[k].fish?', fountain only':''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
+  <div class="row"><button data-a="tgive" data-v="${id}" ${canGive?'':'disabled'}>Hand over materials</button><button class="go" data-a="tlvl" data-v="${id}" ${tenReady(id)?'':'disabled'}>Move up to level ${lv+1} · <span class="cost ${st.coins>=cost?'':'no'}">${money(cost)} c</span></button></div>
+  <p class="mute small">You can hand over materials bit by bit. ${matsOk?'All materials are in.':''}</p></div>`}
+ else quest=`<div class="card"><p class="quote">${esc(T.top)}</p></div>`;
+ const head=`<div class="card stackv"><div class="row">${portrait(T.pid+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${T.c}">${esc(T.full)}</h3><span class="mute small">${esc(T.kind)} · ${esc(T.who)} · unit ${i+1}</span><p class="mute">${esc(T.d)}</p></div></div>
+  <div class="row"><b style="flex:1">Level ${lv} / ${TEN_MAX}</b><span class="nums">${esc(T.does)}</span></div><div class="bar ex"><i style="width:${lv/TEN_MAX*100}%"></i></div></div>`;
+ let goods='';
+ if(T.rec)goods=`<div class="card stackv"><h3>Made to order</h3><p class="mute small">Every piece comes out in a random condition from ${RAR[craftMin(lv)].n} up to <b style="color:${RAR[craftMax(lv)].c}">${RAR[craftMax(lv)].n}</b> (levels 7–9: 93% ${RAR[4].n}, 6% ${RAR[5].n}, 1% ${RAR[6].n}; level 10: 3% ${RAR[7].n}, 7% ${RAR[6].n}, 13% ${RAR[5].n}, the rest ${RAR[4].n}). Higher levels roll better. Every piece comes with a set.</p>
+  ${T.rec.map(([iid,rl,m,c])=>{const I=ITEMS[iid],open=lv>=rl,can=open&&hasMats(m)&&st.coins>=c;
+   return `<div class="slot">${itemIcon({id:iid},32)}<div style="flex:1"><b>${esc(I.n)}</b> <span class="mute small">${SLOTS.find(s=>s[0]===slotsFor(I.sl)[0])[1]}${open?'':` · from level ${rl}`}</span><div class="nums">${effL(I.st).join(', ')} (in ${RAR[0].n} condition)</div>${open?`<div class="nums">${matCost(m)}</div>`:''}</div>
+   ${open?`<button class="go" data-a="tcraft" data-v="${id}:${iid}" ${can?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button>`:''}</div>`}).join('')}</div>`;
+ if(id==='laser'){const E=ENG.find(e=>e.k===ui.eng&&e.lv<=lv)||ENG[0],items=[...SLOTS.map(([k])=>st.eq[k]).filter(Boolean),...st.bag],can=hasMats(E.m)&&st.coins>=E.c&&(!E.set||ui.emb);
+  goods=`<div class="card stackv"><h3>Engraving</h3><p class="mute small">One engraving per item: a new one replaces the old. Engravings get 15% stronger with every level of the shop (now ×${(1+.15*(lv-1)).toFixed(2)}).</p>
+  <div class="row" style="flex-wrap:wrap;gap:6px">${ENG.map(e=>e.lv<=lv?`<button class="${e.k===E.k?'on':''}" data-a="teng" data-v="${e.k}">${esc(e.n)}</button>`:`<button disabled title="From level ${e.lv}">??? · level ${e.lv}</button>`).join('')}</div>
+  <div class="slot"><div style="flex:1"><b>${esc(E.n)}</b><div class="nums">${E.set?'Changes the item’s set to the one you pick:':effL(engVal(E,lv)).join(', ')}</div><div class="nums">${matCost(E.m)} · ${money(E.c)} coins</div></div></div>
+  ${E.set?`<div class="row" style="flex-wrap:wrap;gap:6px">${SETS.map(X=>`<button class="${ui.emb===X.id?'on':''}" style="border-color:${X.c};color:${X.c}" data-a="temb" data-v="${X.id}">${esc(X.n)}</button>`).join('')}</div>`:''}
+  <div class="grid">${items.map(it=>`<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)}${it.eng?`<span class="tag" style="color:${T.c}">engraved: ${esc(it.eng.n)}</span>`:''}<div class="nums">${effL(tenGrowE(it)).join(' · ')}</div></div><button class="go" data-a="tengit" data-v="${it.uid}" ${can&&!(E.set&&it.set===ui.emb)?'':'disabled'}>Engrave</button></div>`).join('')}</div></div>`}
+ if(id==='vend'){const swap=lv>=3,mk=Object.keys(MATS).filter(k=>(st.mats[k]||0)>=SWAP_IN);
+  goods=`<div class="card stackv"><h3>The machines</h3><p class="mute small">Every pull is random. Items come out ${tenFloor(lv)} or better at level ${lv}, and the later machines have better ones. Machine-only items: Capsule Toy, Claw-Machine Plushie, Gold-Plated Keyring, Fortune Teller’s Card and one more.</p>
+  ${VEND.filter(V=>!V.swap).map((V,j)=>{const open=lv>=V.lv,can=open&&hasMats(V.m)&&st.coins>=V.c,tot=V.p.reduce((a,p)=>a+p[0],0);
+   return `<div class="slot">${spr('vend',32,open?null:SIL)}<div style="flex:1"><b>${open?esc(V.n):'???'}</b> <span class="mute small">${open?'':'from level '+V.lv}</span>${open?`<div class="nums">${V.p.map(p=>`${Math.round(p[0]/tot*100)}% ${p[1]==='food'?FOOD[p[2]].n:p[1]==='mat'?`${p[2]} random materials`:p[1]==='coins'?'coins':p[1]==='vitem'?ITEMS[p[2]].n:`an item, ${RAR[Math.max(p[2],lv>=8?3:lv>=5?2:1)].n} or better${p[3]?`, ${pct(p[3])} with a set`:''}`}`).join(' · ')}</div><div class="nums">${matCost(V.m)}</div>`:''}</div>
+   ${open?`<button class="go" data-a="tvend" data-v="${VEND.indexOf(V)}" ${can?'':'disabled'}><span class="cost ${st.coins>=V.c?'':'no'}">${money(V.c)} c</span></button>`:''}</div>`}).join('')}
+  <h3>Scrap Swap</h3>${swap?`<p class="mute small">Feed it ${SWAP_IN} of one material, get ${swapOut(lv)} random other materials back (more at higher levels). Things from the fountain never come out of it.</p><div class="row" style="flex-wrap:wrap;gap:6px">${mk.length?mk.map(k=>`<button data-a="tswap" data-v="${k}">${matIc(k,18)} ${SWAP_IN} ${esc(MATS[k].n)}</button>`).join(''):'<span class="mute small">You need at least 6 of one kind.</span>'}</div>`:'<p class="mute small">Arrives at level 3.</p>'}</div>`}
+ const cur=ui.ttab==='goods'?'goods':'job';
+ return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':'Made to order']],cur)+(cur==='job'?quest:goods)}
+
+const fishLog=t=>{const L=st.fish.log||(st.fish.log=[]);L.push(t);if(L.length>12)L.shift()};
+function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=hand?2:1;fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));
+ if(c.k==='mat'){const n=addMat(c.id,m+(MATS[c.id].fish&&R()<(F.fmat||0)?1:0));if(n)note(`You fish out: ${MATS[c.id].n}${n>1?` ×${n}`:''}.`)}
+ else if(c.k==='coins'){const n=r2((.05+R()*.3)*m*(1+(F.fcoin||0)));st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
+ else if(c.k==='gear'){const X=SET_BY.fisher,id=X.items[fl(R()*X.items.length)],it=mkItem(id,{r:Math.min(MAX_TIER,rollTier({loot:1+.05*st.fish.lv,tier:.03*st.fish.lv,maxT:MAX_TIER}))});it.set='fisher';giveItem(it,'Out of the fountain')}
+ else if(c.k==='ing'){const q=m*(1+(F.ffish||0));st.stock[c.id]=(st.stock[c.id]||0)+q;note(`You catch ${m>1?'two fish':'a fish'}. It looks surprised too.`)}
+ else{xp*=3;note(`Something bites hard: ${MON[c.id].n}!`,'story',true);st.act={k:'fight',a:'fountain',one:c.id};st.c={};spawn()}
+ st.fish.xp+=Math.round(xp*(1+(F.fxp||0))*10)/10;while(st.fish.xp>=fishNeed(st.fish.lv)){st.fish.xp-=fishNeed(st.fish.lv);st.fish.lv++;hint('notebook');note(`Fishing level ${st.fish.lv}!`,'good',true)}dirty=true}
+function fishCast(S){if(!(st.stock.bait>0)){st.act=null;note('Out of bait. Morna sells more.','bad',true);dirty=true;return}const F=FT();if(!(R()<(F.fbait||0)))st.stock.bait--;if(!st.flags.fish)story('fish');const c=fishRoll(F.flegend?2:1);fishGet(c,false);if(c.k!=='foe'&&R()<(F.fdbl||0)){const c2=fishRoll(F.flegend?2:1);if(c2.k!=='foe')fishGet(c2,false)}}

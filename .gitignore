@@ -1,0 +1,4 @@
+dist/
+node_modules/
+test/sim.html
+__pycache__/

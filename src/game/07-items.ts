@@ -1,0 +1,201 @@
+/* ---------- items: absolute values only ---------- */
+/* sl = item type; trinkets fit either trinket slot. Every item drops in one area only (see the d lists in MON and the sets' areas) */
+const ITEMS={stick:{n:'Broom Handle',sl:'main',st:{dmg:1},t:'#8c5a34'},knife:{n:'Butter Knife',sl:'main',st:{dmg:2,acc:1},t:'#c9ced6'},fork:{n:'Garden Rake',sl:'main',st:{dmg:3,acc:2},t:'#9aa3ad'},
+hatchet:{n:'Fireplace Poker',sl:'main',st:{apen:0.05,dmg:5,acc:2},t:'#9aa3ad'},blade:{n:'Hockey Stick',sl:'main',st:{apen:0.05,dmg:7,acc:4},t:'#6f9a4a'},
+lid:{n:'Bin Lid',sl:'off',st:{def:2},t:'#7d858f'},torch:{n:'Torch',sl:'off',st:{acc:3},t:'#f2c14e'},
+cap:{n:'Baseball Cap',sl:'head',st:{acc:2},t:'#3b6fd1'},helmet:{n:'Bike Helmet',sl:'head',st:{def:2,hp:5},t:'#c8323b'},
+shirt:{n:'Hoodie',sl:'body',st:{def:1},t:'#b8a27a'},vest:{n:'Padded Jacket',sl:'body',st:{def:2,hp:5},t:'#8c5a34'},hide:{n:'Hi-Vis Vest',sl:'body',st:{def:4,hp:10},t:'#e8d23a'},
+track:{n:'Tracksuit Top',sl:'body',st:{eva:4},t:'#5aa845'},windb:{n:'Windbreaker',sl:'body',st:{eva:7,hp:5},t:'#6fb7ff'},
+joggers:{n:'Jogging Bottoms',sl:'legs',st:{eva:3},t:'#8a8f9c'},cargo:{n:'Cargo Trousers',sl:'legs',st:{def:1,hp:5},t:'#6b5434'},
+trainers:{n:'Old Trainers',sl:'feet',st:{eva:2},t:'#e9e3c8'},boots:{n:'Steel-Toe Boots',sl:'feet',st:{def:2,dmg:1},t:'#5b3d22'},
+pebble:{n:'Lucky Bottle Cap',sl:'trinket',st:{acc:2},t:'#9aa3ad'},foot:{n:"Rabbit's Foot",sl:'trinket',st:{eva:3},t:'#e9e3c8'},tooth:{n:'Marten-Tooth Necklace',sl:'neck',st:{dmg:2,eva:2},t:'#e9e3c8'},
+wraps:{n:'Hand Wraps',sl:'main',st:{dmg:4,acc:3},t:'#e9e3c8'},rope:{n:'Skipping Rope',sl:'off',st:{eva:3,acc:2},t:'#c8323b'},bshorts:{n:'Boxing Shorts',sl:'legs',st:{eva:3,hp:5},t:'#c8323b'},headguard:{n:'Head Guard',sl:'head',st:{def:2,eva:1},t:'#3b6fd1'}};
+const SLOTS=[['head','Head','cap'],['main','Main hand','sword'],['off','Off hand','shield'],['body','Body','armour'],['legs','Legs','pants'],['feet','Boots','boot'],['neck','Neck','amulet'],['trinket1','Trinket','ring'],['trinket2','Trinket','ring']];
+/* item sets: one per talent direction and one per pair of neighbouring directions. A set is a tag on a dropped item: any item can drop
+   with any set (SET_TAG_CH, more from rare and elite foes). Wearing 2, 4, 6 and 8 items with the same set adds up its bonuses.
+   Each set also has eight themed items (items below); they carry their own set more often (SET_HOME) and drop as extra loot
+   in the set's area (SET_CH per kill). New themed items get their stats from the set's profile */
+const SET_SLOTS=['head','main','off','body','legs','feet','neck','trinket'];
+const SLOT_BUDGET={main:6,body:6,head:4,legs:4,off:4,feet:3,neck:3,trinket:3},STAT_PER_PT={dmg:1,acc:1.5,eva:1.5,def:.7,hp:5,coin:.5};
+const SET_CH=.02,SET_RARE=5,SET_TAG_CH=.3,SET_TAG_BOOST=1.6,SET_HOME=.5,SET_AREA_SCALE={hall:.6,garden:.8,yard:.9,cellar:1,bunker:1.25,fountain:2.2}; /* later areas drop stronger new pieces */
+const SETS=[
+ {id:'bouncer',n:'Bouncer',dir:'Muscle',c:'#f08a4b',area:'yard',prof:{dmg:.8,hp:.2},b:{2:{dmg:3,dmgP:.04},4:{pierce:2,apen:.05,dmgP:.04},6:{dmg:4,dmgP:.06,critdmg:4},8:{twice:.15,dmg:5,dmgP:.1}},
+  items:['Bouncer’s Beanie','Velvet Rope Post','Guest-List Clipboard','vest','Black Suit Trousers','Doc Boots','Gold-Look Chain','Earpiece']},
+ {id:'darts',n:'Darts Night',dir:'Aim',c:'#f2c14e',area:'bunker',prof:{acc:1},b:{2:{acc:4,accP:.06},4:{crit:.04,accP:.05},6:{acc:5,accP:.08,critdmg:5},8:{open:10,crit:.06,accP:.1}},
+  items:['Darts Visor','Tungsten Darts','Chalk Scoreboard','Team Darts Shirt','Lucky Slacks','Oche Shoes','Pub League Medal','Spare Flights']},
+ {id:'sunday',n:'Sunday League',dir:'Hustle',c:'#5fb86c',area:'garden',prof:{eva:1},b:{2:{eva:4,evaP:.06},4:{spd:.08,evaP:.06},6:{eva:5,evaP:.08,dodgeheal:2},8:{rip:.5,twice:.12,evaP:.1}},
+  items:['Team Bobble Hat','Corner Flag','Water Bottle','track','joggers','Moulded Studs','Whistle on a String','foot']},
+ {id:'carboot',n:'Car Boot Sale',dir:'Scrounging',c:'#c58cf2',area:'hall',prof:{coin:.6,eva:.4},b:{2:{coin:1,xp:.04},4:{loot:.15,gearx:.04},6:{coin:2,meatC:.3,gearx:.06},8:{loot:.25,rare:.5,gearx:.1}},
+  items:['Bucket Hat','Folding Table Leg','Cash Tin','Fleece With Pockets','Zip-Off Trousers','Market Boots','Coin Pouch on a Cord','pebble']},
+ {id:'night',n:'Night Shift',dir:'Thick Skin',c:'#e8d23a',area:'cellar',prof:{def:.7,hp:.3},b:{2:{def:2,defP:.06},4:{hp:20,hpP:.04,defP:.04},6:{blk:.08,def:3,defP:.06},8:{thornsArm:.35,blk:.08,defP:.1}},
+  items:['helmet','Monkey Wrench','torch','hide','Reflective Overtrousers','boots','Keycard Lanyard','Thermos Flask']},
+ {id:'allot',n:'Allotment',dir:'Stamina',c:'#d9a24b',area:'garden',prof:{hp:.8,def:.2},b:{2:{hp:15,hpP:.04},4:{regenP:.003,hpP:.04,ls:.02},6:{hp:25,hpP:.06,killheal:3},8:{ls:.04,regenP:.005,hpP:.1}},
+  items:['Straw Hat','fork','lid','Gardening Smock','Muddy Corduroys','Wellies','Twine Necklace','Lucky Carrot']},
+ {id:'snooker',n:'Snooker Hall',dir:'Muscle and Aim',c:'#3b9a5a',area:'cellar',prof:{dmg:.5,acc:.5},b:{2:{dmg:1,acc:3,dmgP:.03,accP:.03},4:{crit:.04,accP:.04},6:{pierce:2,critdmg:4,dmgP:.05},8:{fin:.3,crit:.05,dmgP:.05,accP:.05}},
+  items:['Green Eyeshade','Snooker Cue','Cube of Chalk','Waistcoat','Pressed Trousers','Polished Brogues','Bow Tie','The Black Ball']},
+ {id:'paper',n:'Paper Round',dir:'Aim and Hustle',c:'#6fb7ff',area:'hall',prof:{acc:.5,eva:.5},b:{2:{acc:3,eva:3,accP:.03,evaP:.03},4:{spd:.08,evaP:.04},6:{counter:.1,accP:.05},8:{twice:.12,open:6,accP:.05,evaP:.05}},
+  items:['cap','Rolled-Up Newspaper','Bike Bell','Anorak','Cycling Shorts','trainers','Door Key on a String','Rubber-Band Ball']},
+ {id:'rider',n:'Delivery Rider',dir:'Hustle and Scrounging',c:'#2fb8a8',area:'bunker',prof:{eva:.6,coin:.4},b:{2:{eva:3,coin:1,evaP:.04},4:{resp:.2,xp:.05},6:{loot:.15,eva:4,evaP:.06},8:{xp:.15,spd:.08,evaP:.08}},
+  items:['Rider Helmet','Bike Lock','Thermal Box Lid','Rider Jacket','Rain Trousers','Pedal Shoes','Phone Lanyard','Tip Token']},
+ {id:'skip',n:'Skip Diver',dir:'Scrounging and Thick Skin',c:'#8a7a5a',area:'cellar',prof:{coin:.4,def:.6},b:{2:{def:2,coin:1,defP:.04},4:{thornsArm:.25,defP:.04},6:{meatC:.5,def:3,gearx:.05},8:{loot:.2,blk:.08,defP:.06,gearx:.06}},
+  items:['Dented Hard Hat','Litter Picker','Skip Lid','Rubber Apron','Waders','Rigger Boots','Bottle-Opener Chain','Found Wedding Ring']},
+ {id:'lollipop',n:'Lollipop Lady',dir:'Thick Skin and Stamina',c:'#f4efe6',area:'garden',prof:{def:.5,hp:.5},b:{2:{def:2,hp:15,hpP:.03},4:{regenP:.003,defP:.04},6:{shield:10,hpP:.06},8:{blk:.1,hp:30,hpP:.06,defP:.06}},
+  items:['Peaked Cap','Lollipop Sign','Umbrella','Long White Coat','Thermal Tights','Sensible Shoes','Woolly Scarf','Boiled Sweet']},
+ {id:'removal',n:'Removal Crew',dir:'Stamina and Muscle',c:'#8c5a34',area:'bunker',prof:{hp:.5,dmg:.5},b:{2:{hp:15,dmg:2,hpP:.03},4:{killheal:4,dmgP:.04,ls:.02},6:{adr:1,dmgP:.05,hpP:.04},8:{ls:.04,dmg:5,dmgP:.06,hpP:.06}},
+  items:['Sweatband','Crowbar','Furniture Pad','Work Overalls','Knee-Pad Trousers','Safety Trainers','Tape Measure on a Cord','Sandwich Bag']},
+ /* 0.117 (Ari): a Tetanus set and a poison set */
+ {id:'rusty',n:'Rusty Nails',dir:'Muscle and Stamina',c:'#b5653a',area:'yard',prof:{dmg:.5,hp:.5},b:{2:{bleedC:.05,bleedP:.1},4:{bleedP:.15,hpP:.04},6:{bleedC:.1,bleedSpd:.15,dmgP:.04},8:{bleedP:.3,bleedHp:.003,bleedC:.1}},
+  items:['Rusty Hard Hat','Rusty Garden Shears','Corrugated Iron Sheet','Torn Boiler Suit','Patched Jeans','Steel-Cap Wellies','Chain of Rusty Keys','Tetanus Jab Card']},
+ {id:'pest',n:'Pest Control',dir:'Aim and Hustle',c:'#8fbf3a',area:'cellar',prof:{acc:.5,eva:.5},b:{2:{psn:.05,psnP:.1},4:{psnP:.15,accP:.04},6:{psn:.1,psnSpd:.15,evaP:.04},8:{psnP:.3,psnMax:2,psn:.1}},
+  items:['Pest Control Cap','Spray Lance','Bait Box','Hazmat Overall','Coated Trousers','Rubber Boots','Respirator on a Strap','Rat Trap Keyring']},
+ /* Fisher: only from the fountain (catch k:'gear'), never on other drops; its bonuses work on fishing (f-keys) */
+ {id:'fisher',n:'Fountain Regular',dir:'Fishing',fishing:1,c:'#3aa8c8',area:'fountain',prof:{hp:.4,eva:.3,acc:.3},b:{2:{fcast:.06,fxp:.15,hp:15},4:{frare:.2,fslow:.1,eva:4},6:{ffloat:.04,fbait:.15,fdbl:.08,hpP:.04},8:{frare:.3,ffish:1,fcoin:.5,fline:.2,evaP:.06}},
+  items:['Bucket Hat With Hooks','Telescopic Rod','Tackle Box','Fishing Vest','Rubber Waders','Lucky Wellies','Float on a String','Lucky Lure']},
+ /* rare: only RARE_SET_CH of set-tagged items, no themed drops; made for idling and long offline stretches */
+ {id:'watch',n:'Night Watch',dir:'Scrounging',rare:1,c:'#7a8ad9',area:'bunker',prof:{hp:.4,eva:.3,coin:.3},b:{2:{offh:1,xp:.03},4:{offh:1,coin:2,loot:.05},6:{offh:2,xp:.05},8:{offh:3,loot:.1,xp:.08}},
+  items:['Security Guard Cap','Long Torch','Clipboard of Rounds','Night Watch Parka','Thermal Trousers','Quiet Shoes','Whistle Lanyard','Flask of Tea']}];
+const RARE_SET_CH=.01;
+/* turn new piece names into items */
+for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SET_SLOTS[i],id=X.id+'_'+sl,st={},bud=SLOT_BUDGET[sl]*SET_AREA_SCALE[X.area];
+ for(const[k,w]of Object.entries(X.prof)){const v=Math.round(bud*w*STAT_PER_PT[k]);if(v>0)st[k]=v}
+ if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
+ ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
+const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
+const setPieces=aid=>SETS.filter(X=>X.area===aid&&!X.rare&&!X.fishing).flatMap(X=>X.items);
+const setWorn=S=>Object.values(st.eq).filter(i=>i&&i.set===S.id).length;
+const SET_BY=Object.fromEntries(SETS.map(X=>[X.id,X]));
+/* roll the set tag of a new item: none, its own themed set, or any set */
+const SETS_COMMON=SETS.filter(X=>!X.rare&&!X.fishing),SETS_RARE=SETS.filter(X=>X.rare);
+const rollSet=(id,ch)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const ban=(typeof st!=='undefined'&&st&&st.lf&&st.lf.ban)||{},pool=SETS_COMMON.filter(X=>!ban[X.id]),P=pool.length?pool:SETS_COMMON,H=SET_OF[id];return(H&&!H.rare&&!ban[H.id]&&R()<SET_HOME?H:P[fl(R()*P.length)]).id}; /* 0.117: sets banned in the loot filter never roll */
+/* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
+Object.assign(ITEMS,{
+ bumper:{n:'Roomba Bumper',sl:'off',uq:'mythic',st:{def:4,hp:15,blk:.08},t:'#5a5f6b'},
+ belt:{n:'Champion’s Belt',sl:'trinket',uq:'legendary',st:{dmg:4,hp:20,critdmg:4},t:'#f2c14e'},
+ gloves:{n:'The Golden Gloves',sl:'main',uq:'divine',st:{dmg:20,acc:10,twice:.1,crit:.05},t:'#f2c14e'},
+ rosette:{n:'Prize Rosette',sl:'trinket',uq:'mythic',st:{acc:6,eva:6,coin:2},t:'#3b6fd1'},
+ shears:{n:'Mrs Annen’s Pruning Shears',sl:'main',uq:'legendary',st:{apen:0.1,dmg:16,acc:8,bleedC:.3,bleedP:.1},t:'#9aa3ad'},
+ crown:{n:'Crown of the Rooster',sl:'head',uq:'divine',st:{hp:30,def:5,counter:.1,thornsArm:.15},t:'#f2c14e'},
+ socks:{n:'Spider-Silk Socks',sl:'feet',uq:'mythic',st:{eva:8,dodgeheal:1},t:'#f4efe6'},
+ masterkey:{n:'Caretaker’s Master Key',sl:'trinket',uq:'legendary',st:{loot:.25,apen:.08,dmg:3},t:'#d9a24b'},
+ cloak:{n:'Matriarch’s Web Cloak',sl:'body',uq:'divine',st:{eva:12,hp:25,stun:.1,rip:.3},t:'#d7ded9'},
+ eyepatch:{n:'Enforcer’s Eyepatch',sl:'head',uq:'mythic',st:{acc:10,crit:.06,critdmg:4},t:'#1b1b22'},
+ fatigues:{n:'Bunker Fatigues',sl:'legs',uq:'legendary',st:{def:5,hp:25,regenP:.004},t:'#5a6b3a'},
+ /* V2 loot from the market square */
+ crate:{n:'Beer Crate',sl:'off',st:{def:5,hp:10},t:'#c8323b'},benchjacket:{n:'Bench Warmer Jacket',sl:'body',st:{def:4,hp:20},t:'#4a5563'},busstop:{n:'Bent Bus Stop Pole',sl:'main',st:{apen:0.05,dmg:10,acc:5},t:'#9aa3ad'},
+ scooter:{n:'Kick Scooter Deck',sl:'main',st:{dmg:12,acc:6},t:'#3b6fd1'},bblid:{n:'Bottle Bank Lid',sl:'off',st:{def:6,eva:3},t:'#2f6b4a'},puffer:{n:'Puffer Jacket',sl:'body',st:{eva:12,hp:15},t:'#2b2f38'},
+ handle:{n:'Trolley Handle',sl:'main',st:{apen:0.08,dmg:15,acc:6},t:'#c8323b'},wcap:{n:'Warden’s Cap',sl:'head',st:{acc:8,def:3},t:'#2b3550'},hubcap:{n:'Hubcap',sl:'off',st:{def:8,eva:3},t:'#c9ced6'},
+ plunger:{n:'Plunger',sl:'main',st:{apen:0.1,dmg:18,acc:8},t:'#8a2a2a'},loo:{n:'Loo Roll Bandolier',sl:'body',st:{hp:30,def:4},t:'#f4efe6'},seat:{n:'Toilet Seat',sl:'off',st:{def:10,hp:10},t:'#e9e3c8'},feather:{n:'Pigeon Feather Hat',sl:'head',st:{eva:10,acc:5},t:'#7d8aa0'},
+ tray:{n:'MKD Plastic Tray',sl:'off',st:{def:12,eva:4},t:'#c8323b'},mascothead:{n:'Mascot Head',sl:'head',st:{hp:30,def:5},t:'#d9a24b'},
+ briefcase:{n:'Inheritance Briefcase',sl:'off',st:{def:10,hp:15},t:'#5b3d22'},carnations:{n:'Wilting Carnations',sl:'trinket',st:{hp:15,eva:4},t:'#c8323b'},
+ ladle:{n:'Soup Ladle',sl:'main',st:{apen:0.08,dmg:24,acc:10},t:'#c9ced6'},hairnet:{n:'Hairnet',sl:'head',st:{eva:12,acc:6},t:'#d7ded9'},
+ scrubs:{n:'Night-Shift Scrubs',sl:'body',st:{hp:40,eva:8},t:'#6fb7ff'},stafflanyard:{n:'Staff Lanyard',sl:'neck',st:{dmg:6,acc:6},t:'#3b6fd1'},
+ cane:{n:'Walking Stick of Command',sl:'main',st:{apen:0.12,dmg:28,acc:12},t:'#5b3d22'},cardigan:{n:'Chairwoman’s Cardigan',sl:'body',st:{hp:50,def:8},t:'#c58cf2'},
+ needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
+ /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
+ skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
+ u14belt:{n:'Under-14s Title Belt',sl:'neck',uq:'legendary',st:{dmg:5,hp:20,critdmg:4},t:'#f2c14e'},
+ coachwhistle:{n:'Coach Dennis’s Whistle',sl:'trinket',uq:'divine',st:{dmg:6,acc:6,stun:.1,twice:.06},t:'#c9ced6'},
+ lastbus:{n:'Last Bus Timetable',sl:'trinket',uq:'mythic',st:{acc:12,eva:12,coin:3},t:'#f4efe6'},
+ gazring:{n:'Big Gaz’s Sovereign Ring',sl:'trinket',uq:'legendary',st:{dmg:14,critdmg:8,crit:.04},t:'#f2c14e'},
+ benchthrone:{n:'Throne of the Bench',sl:'off',uq:'divine',st:{def:16,hp:80,blk:.12,thornsArm:.25},t:'#8a5a34'},
+ scootwheels:{n:'Light-Up Scooter Wheels',sl:'feet',uq:'mythic',st:{eva:16,spd:.06},t:'#3b6fd1'},
+ bankkey:{n:'Bottle Bank Master Key',sl:'trinket',uq:'legendary',st:{loot:.25,apen:.12,dmg:8},t:'#5aa845'},
+ pufferlegend:{n:'The Puffer Jacket of Legend',sl:'body',uq:'divine',st:{eva:24,hp:70,dodgeheal:1,rip:.3},t:'#2b2f38'},
+ goldtoken:{n:'Golden Trolley Token',sl:'trinket',uq:'mythic',st:{coin:5,loot:.15,acc:10},t:'#f2c14e'},
+ ticketbook:{n:'The Warden’s Ticket Book',sl:'off',uq:'legendary',st:{acc:16,def:10,stun:.1},t:'#2b3550'},
+ trolleyking:{n:'Handle of the Trolley King',sl:'main',uq:'divine',st:{apen:.15,dmg:48,acc:18,twice:.1},t:'#c8323b'},
+ lucky20p:{n:'The Lucky 20p',sl:'trinket',uq:'mythic',st:{crit:.05,coin:4,acc:10},t:'#c9ced6'},
+ capcrown:{n:'Halo of Bottle Caps',sl:'head',uq:'legendary',st:{eva:18,acc:12,ls:.03},t:'#c9ced6'},
+ goldplunger:{n:'The Golden Plunger',sl:'main',uq:'divine',st:{apen:.2,dmg:58,acc:20,psn:.12},t:'#f2c14e'},
+ ovengloves:{n:'Patty’s Oven Gloves',sl:'off',uq:'mythic',st:{def:8,hp:40,thornsArm:.2},t:'#d9a24b'},
+ goldtray:{n:'Golden Employee Tray',sl:'off',uq:'legendary',st:{def:22,eva:8,blk:.1},t:'#f2c14e'},
+ secretsauce:{n:'The Secret Sauce Recipe',sl:'neck',uq:'divine',st:{dmg:14,dmgP:.08,accP:.06,ls:.04},t:'#c8323b'},
+ visitorbadge:{n:'Visitor Badge, Never Returned',sl:'neck',uq:'mythic',st:{eva:14,acc:14,coin:3},t:'#3b6fd1'},
+ willcopy:{n:'Copy of the Will',sl:'trinket',uq:'legendary',st:{crit:.06,critdmg:10,loot:.15},t:'#f4efe6'},
+ heirwatch:{n:'The Heirloom Pocket Watch',sl:'trinket',uq:'divine',st:{dmg:16,acc:16,spd:.08,twice:.08},t:'#f2c14e'},
+ puddingbowl:{n:'Bottomless Pudding Bowl',sl:'off',uq:'mythic',st:{hp:80,def:12,killhealP:.02},t:'#c9ced6'},
+ dinnerspoon:{n:'Head Dinner Lady’s Spoon',sl:'main',uq:'legendary',st:{apen:.15,dmg:62,acc:22,stun:.1},t:'#c9ced6'},
+ goldhairnet:{n:'The Golden Hairnet',sl:'head',uq:'divine',st:{eva:28,acc:20,rip:.4,dodgeheal:1},t:'#f2c14e'},
+ rota:{n:'The Rota Nobody Can Read',sl:'trinket',uq:'mythic',st:{eva:18,acc:18,xp:.08},t:'#f4efe6'},
+ matrontorch:{n:'The Night Matron’s Torch',sl:'off',uq:'legendary',st:{acc:26,def:14,psn:.1},t:'#f2c14e'},
+ hourscrubs:{n:'Scrubs of the Fourteenth Hour',sl:'body',uq:'divine',st:{hp:140,eva:20,regenP:.006,ls:.05},t:'#6fb7ff'},
+ birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},
+ sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},
+ pigeoncloak:{n:'Cloak of a Thousand Pigeons',sl:'body',uq:'divine',st:{eva:36,hp:120,rip:.5,twice:.1,psn:.1},t:'#7d8aa0'},
+ pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{apen:0.2,dmg:24,stun:.08,ls:.04},t:'#7d858f'}});
+/* 0.83: V2 gear (dropped on the square and the street) gets stronger base values: whole-number stats ×V2_ITEM_X */
+const V2_ITEM_X=1.4;{const v2=new Set();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
+ for(const id of v2){const I=ITEMS[id];if(!I||I.uq||I.cr)continue;for(const k in I.st)if(Number.isInteger(I.st[k]))I.st[k]=Math.round(I.st[k]*V2_ITEM_X)}}
+const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
+const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:sl==='main'&&dualOn()?['main','off']:[sl];
+const dualOn=()=>{const e=classEffects();return!!(e&&e.k_dual)}; /* class keystone Dual Wield: a weapon may go in the off hand */
+/* item tiers: w = drop weight in %, f = flat bonus per stat (Max HP ×5), x = extra random stats, sp = one special effect.
+   Every tier also raises the item's base values by RAR_GROW (20%). V1 only drops up to MAX_TIER (Mint Condition); higher tiers come with V2. */
+const RAR=[
+ {n:'Junk',c:'#7d858f',w:35},
+ {n:'Used',c:'#d7ded9',w:30},
+ {n:'Decent',c:'#5fb86c',w:20,f:1},
+ {n:'Refurbished',c:'#6fb7ff',w:10,f:2,x:1},
+ {n:'Mint Condition',c:'#b07cff',w:4,f:3,x:2,sp:[{thornsArm:.05},{ls:.01},{rip:.05},{blk:.05},{psn:.05},{bleedC:.05},{stun:.05},{steal:.01},{counter:.05}]}, /* 0.85: Mint Condition gets one small special too */
+ {n:'Limited Edition',c:'#f08a4b',w:.8,f:4,x:2,sp:[{thorns:1},{crit:.02},{coin:1},{ls:.02},{counter:.04},{blk:.04},{open:3},{stun:.05},{twice:.05},{bleedC:.1},{shield:4},{bleedP:.15},{psnP:.15}]},
+ {n:"Collector's Item",c:'#e5484d',w:.19,f:5,x:3,sp:[{pierce:1},{killheal:2},{mom:.075},{rip:.15},{fin:.25},{bleedP:.25},{psnP:.25}]},
+ {n:'Urban Legend',c:'#f2c14e',w:.01,f:6,x:3,spn:2,sp:[{killhealP:.02},{mom:.1},{rip:.2},{fin:.3},{twice:.1},{apen:.1},{bleedC:.15},{psn:.1},{ls:.03},{bleedP:.35},{psnP:.35}]}]; /* 0.98 (Ari): two different specials */
+const RAR_GROW=.2,MAX_TIER=4;
+/* 0.85: chance effects from items: poison (a share of the foe's Max HP per second) and a bleed for a share of your max damage per second; both ignore Armour */
+const POISON={t:5,pct:.005,boss:.0025,max:5,bossFloor:.5,hit:.1} /* 0.100: stacks up to max, each stack has its own timer; a new stack at max refreshes the oldest */,TET_BASE=.15,TET_HIT=.35; /* 0.116 (Ari): every stack bleeds TET_HIT of the hit that caused it per second (crits count), poison stacks deal POISON.hit of their hit plus POISON.pct of the foe's Max HP per second; both before their % modifiers */ /* Tetanus: one effect. A chance per hit (bleedC, up to 100%) to make the foe bleed for BLEED_T s; the bleed deals TET_BASE of your max damage per second, plus flat (bleed) and percent (bleedP) bonuses */
+const EFF={psn:v=>`${pct(v)} chance that a hit poisons: each stack deals ${pct(POISON.hit)} of that hit plus ${pct(POISON.pct)} of the foe’s Max HP per second for ${POISON.t}s (bosses ${pct(POISON.boss)}, only down to ${pct(POISON.bossFloor)} of their HP); stacks ${POISON.max} times (ignores Armour)`,bleedC:v=>`Tetanus: ${pct(v)} chance that a hit makes the foe bleed ${pct(TET_HIT)} of that hit per second for ${BLEED_T}s (crits count; ignores Armour, stops its regeneration)`,steal:v=>`${pct(v)} chance that a hit steals an item from the foe`,gearx:v=>`+${pct(v)} to all values from gear and set bonuses`,feed:v=>`Food heals ${pct(v)} more`,matx:v=>`+${pct(v)} materials from foes`,hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${+v.toFixed(2)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${Math.round(v*100)}% critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,regenP:v=>`Regenerate ${+(v*100).toFixed(2)}% of Max HP per second`,hpP:v=>`+${pct(v)} Max HP`,dmgP:v=>`+${pct(v)} Damage`,accP:v=>`+${pct(v)} Accuracy`,evaP:v=>`+${pct(v)} Evasion`,defP:v=>`+${pct(v)} Armour`,coin:v=>`+${money(v*COIN_SCALE)} coins per kill`,loot:v=>`+${Math.round(v*100)}% item drop chance`,
+pierce:v=>`Your hits ignore ${fl(v)} enemy Armour`,apen:v=>`Your hits ignore ${pct(v)} of enemy Armour (armour penetration)`,critdmg:v=>`Critical hits deal +${fl(v)} damage`,dodgeheal:v=>`Heal ${+(+v).toFixed(2)}% of your Max HP whenever you dodge`,fcast:v=>`Fishing: casts ${pct(v)} faster`,fxp:v=>`Fishing: +${pct(v)} XP`,frare:v=>`Fishing: rare bites ${pct(v)} more often`,fslow:v=>`Fishing by hand: bites move ${pct(v)} slower`,ffloat:v=>`Fishing by hand: bigger float`,fbait:v=>`Fishing: ${pct(v)} chance a cast keeps its bait`,fdbl:v=>`Fishing: ${pct(v)} chance to catch twice`,ffish:v=>`Fishing: fish ×${1+v}`,fcoin:v=>`Fishing: wishing coins +${pct(v)}`,fline:v=>`Fishing by hand: catch bar fills ${pct(v)} faster`,charge:v=>`Every dodge charges your next hit: +${pct(v)} damage, stacks up to ${CHARGE_MAX} times`,armdmg:v=>`+1 Damage for every ${+(1/v).toFixed(1)} Armour`,thorns:v=>`Foes take ${fl(v)} damage when they hit you`,ls:v=>`Heal ${Math.round(v*100)}% of the damage you deal`,counter:v=>`${Math.round(v*100)}% chance to strike back when a foe attacks`,blk:v=>`${Math.round(v*100)}% chance to block a hit (blocked hits deal half damage)`,
+thornsArm:v=>`Foes take ${Math.round(v*100)}% of your Armour as damage when they hit you`,killheal:v=>`Heal ${fl(v)} HP per kill`,killhealP:v=>`Heal ${pct(v)} of your Max HP per kill`,stk:v=>`+${+v.toFixed(1)} extra pocket space (burgers or drinks; whole spaces count)`,
+hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL:v=>perL(v,'Evasion'),defL:v=>perL(v,'Armour'),
+brd:v=>`+${+v.toFixed(1)} meal pocket space (whole spaces count)`,
+mom:v=>`Momentum: ${pct(v)} of overkill damage hits the next foe`,open:v=>`Opening shot: your first hit on each foe deals +${fl(v)} damage`,fin:v=>`Finisher: +${pct(v)} damage against foes below ${pct(FIN_AT)} HP`,
+adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,adrP:v=>`Adrenaline: +${+(v*100).toFixed(2)}% damage for every 1% HP you are missing`,openP:v=>`Opening shot: your first hit on each foe deals +${pct(v)} damage`,critX:v=>`Critical hits deal ${pct(v)} more damage`,combo:v=>`Combo: +${v} Damage for every hit in a row (up to ${COMBO_MAX}, a miss resets it)`,stun:v=>`${pct(v)} chance that a hit stuns: the foe’s next attack comes ${pct(STUN_DELAY)} of its attack time later`,
+bleedP:v=>`+${pct(v)} Tetanus damage`,bleed:v=>`Tetanus bleeds an extra ${fl(v)} damage per second`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
+shield:v=>`Start every fight with a ${fl(v)} HP shield`,shieldP:v=>`Start every fight with a shield of ${pct(v)} of your Max HP`,xp:v=>`+${pct(v)} XP`,offh:v=>`+${fl(v)} h offline time`,resp:v=>`Foes appear ${v.toFixed(1)}s faster`,rare:v=>`Rare foes appear ${pct(v)} more often`,
+meatC:v=>`+${pct(v)} mystery meat chance`,brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${money(INT_CAP*COIN_SCALE*v/.01)} coins per hour)`,
+wreck:()=>KD(`Your damage ×${KS.wreck.mul}`,`Damage precision is capped at ${pct(KS.wreck.prec)}: your lowest hit is at most half your highest`),hs:()=>KD(`Critical hits deal ×${CB.critMul*KS.hs.mul} base damage instead of ×${CB.critMul}`,`Critical chance is halved`),
+sugar:()=>KD(`Attacks ${pct(KS.sugar.spd-1)} faster`,`Every attack costs ${pct(KS.sugar.cost)} of your Max HP (it never knocks you out)`),wts:()=>KD(`Double coins from Mrs Birzer`,`Sharon takes ${pct(KS.wts.cut)} of the coins you earned on every rest “for the household”`),
+razor:()=>`<span class="down">Drawback: ${pct(1-KS.razor.def)} less Armour</span>`,roach:()=>KD(`Once per trip, a knockout blow leaves you at 1 HP instead`,`Food heals only ${pct(KS.roach.food)}`),
+haymaker:()=>KD(`Your damage ×${KS.haymaker.mul}`,`Attacks take ${pct(KS.haymaker.spd-1)} longer`),steady:()=>KD('Your attacks always hit','You can no longer land critical hits'),
+ghost:()=>KD(`Evasion ×${KS.ghost.eva}`,'Armour no longer counts'),hoard:()=>KD(`+${(KS.hoard.per*100).toFixed(2)}% damage for every coin you carry (up to +${pct(KS.hoard.max)}, reached at ${Math.round(KS.hoard.max/KS.hoard.per).toLocaleString("en-GB")} coins)`,`Knockouts cost ${pct(KS.hoard.loss)} of your coins instead of ${pct(DEATH_COIN_LOSS)}`),
+brick:()=>KD(`Armour ×${KS.brick.def}`,`Attacks take ${pct(KS.brick.spd-1)} longer`),stomach:()=>KD(`Food heals ×${KS.stomach.food}`,'Your meal pocket holds half as much'),
+called:()=>KD(`Every ${KS.called.every}th attack always hits and is critical`,`Your other attacks deal ${pct(1-KS.called.mul)} less damage`),feint:()=>KD('Every time you dodge, you strike back',`${pct(1-KS.feint.hp)} less Max HP`),
+pick:()=>KD(`Your hits have a ${pct(KS.pick.ch)} chance to steal an item from the foe`,'Mrs Birzer pays you half as much per kill'),tincan:()=>KD(`+1 Armour for every ${KS.tincan.per} items in your bag (up to +${KS.tincan.max})`,`Attacks take ${pct(KS.tincan.spd-1)} longer`),
+hpdmg:v=>`Your hits deal +${pct(v)} of your Max HP as extra damage`,heavy:()=>`<span class="down">Drawback: Evasion ×${KS.heavy.eva} and Max HP ×${KS.heavy.hp}, you are too big to dodge and too heavy to be fit</span>`,
+glass:()=>KD(`Your damage ×${KS.glass.dmg}`,`Max HP ×${KS.glass.hp}`),flow:()=>KD(`Attacks ${pct(1-KS.flow.spd)} faster`,`Your damage ×${KS.flow.dmg}`),
+fivef:()=>KD(`Coins ×${KS.fivef.coin} and +${pct(KS.fivef.loot)} item drop chance`,`Evasion ×${KS.fivef.eva}`),duct:()=>KD('Your worn gear gets 20% stronger','Set bonuses no longer count'),
+fridge:()=>KD(`Max HP and Armour ×${KS.fridge.hp}`,`Attacks take ${pct(KS.fridge.spd-1)} longer`),last:()=>KD(`Below ${pct(KS.last.at)} HP your damage is ×${KS.last.mul}`,`Food heals ${pct(1-KS.last.food)} less`),
+untouch:()=>KD(`Foes’ base hit chance against you drops by ${pct(1-KS.untouch.base)}`,`Hits that do land deal ${pct(KS.untouch.dmg-1)} more damage`),
+unbreak:()=>KD(`A single hit never takes more than ${pct(KS.unbreak.cap)} of your Max HP`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
+/* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
+const KS={wreck:{mul:1.35,prec:.5},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
+ haymaker:{spd:1.5,mul:1.65},steady:{},ghost:{eva:1.5},hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
+ called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.25,food:.7},heavy:{eva:.5,hp:.85},feint:{hp:.8},untouch:{base:.5,dmg:1.25},pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{cap:.3,food:.75},blood:{heal:.1}};
+/* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
+const HYK=[{n:'Called Shot',e:{dmg:2,acc:4,called:1}},{n:'Feint',e:{acc:3,eva:4,feint:1}},{n:'Pickpocket',e:{eva:3,loot:.2,pick:1}},
+ {n:'Tin-Can Armour',e:{def:2,tincan:1}},{n:'Unbreakable',e:{def:2,hp:15,unbreak:1}},{n:'Bloodthirst',e:{hp:10,dmg:2,blood:1}}];
+/* outer hybrid keystones and notables (the big wheel between each direction and the next, out on the rim) */
+const HYK2=[{n:'Glass Cannon',e:{dmg:6,acc:6,glass:1}},{n:'Flow State',e:{acc:10,flow:1}},{n:'Five-Finger Discount',e:{eva:4,fivef:1}},
+ {n:'Duct Tape Everything',e:{def:2,gearx:.2,duct:1}},{n:'Built Like a Fridge',e:{hp:20,fridge:1}},{n:'Last Stand',e:{hp:15,dmg:3,last:1}}];
+const HYN2=[[{n:'Measured Swing',e:{dmg:4,acc:6}},{n:'Exploit',e:{critX:.15,apen:.04}}],[{n:'Quick Draw',e:{acc:5,spd:.05}},{n:'Read the Room',e:{eva:5,crit:.03}}],
+ [{n:'Light Fingers',e:{eva:4,loot:.08}},{n:'Market Runner',e:{eva:4,coin:3}}],[{n:'Reinforced Pockets',e:{def:2,brd:1,coin:2}},{n:'Scrap Plating',e:{def:3,matx:.1}}],
+ [{n:'Thick and Thin',e:{def:2,hp:20}},{n:'Bandaged Up',e:{regen:.4,blk:.04}}],[{n:'Big Breakfast',e:{hp:20,dmg:3}},{n:'Pain Is Fuel',e:{adrP:.0025,hp:10}}]];
+const KD=(up,down)=>`${up}<br><span class="down">Drawback: ${down}</span>`;
+const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,twice:.5,rip:1};
+const perL=(v,n)=>`${v<0?'−':'+'}${Math.abs(v)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
+const effL=e=>Object.entries(e).map(([k,v])=>EFF[k](v));
+/* food (internal keys bread/steak/meat = toast/burger/mystery meat): Sharon packs toast after every rest; mystery meat drops from some foes (meat = chance per kill) and is fried at home */
+const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3;
+/* food: two pockets that grow separately (POCKET each to start; a little from Sharon and talents, mostly from Morna's bags in V2).
+   Meal pocket (st.bread = how many, st.pkM = what): eaten when HP drop below the threshold.
+   Extra pocket (st.steak, st.pkX): a burger is eaten when a big chunk of HP is missing; a drink is drunk whenever its effect wears off in a fight.
+   Spare food waits at home: burgers in the freezer (st.pantry), everything else in st.stock */
+const POCKET=3,TALENT_FOOD=.5;
+const FOOD={toast:{n:'Toast',p:'m',ic:'bread',d:'Sharon packs it for free whenever you rest.'},
+ burger:{n:'Burger',p:'x',ic:'steak',d:'Eaten when a big chunk of HP is missing. Fried from mystery meat.'},
+ chips:{n:'Chips',p:'m',ic:'chips',shop:'morna',heal:.25,d:'Heal 25% of your Max HP. Hot, salty and gone in seconds.'},
+ kebab:{n:'Kebab',p:'m',ic:'kebab',shop:'morna',heal:.4,d:'Heals 40% of your Max HP. Structurally unsound.'},
+ mealdeal:{n:'Meal Deal',p:'m',ic:'meal',shop:'morna',heal:.55,d:'Heals 55% of your Max HP. Sandwich, crisps and a drink, which is the whole point.'},
+ energy:{n:'Energy Drink',p:'x',ic:'can',shop:'morna',buff:{spd:.25},dur:60,d:'−0.25s attack time for 60 seconds of fighting; you drink the next one when it wears off. Sold at Morna.'}};
+/* food sold in a shop shows up once that shop is open (st.flags[shop]), or if you still have some */
+const foodOpen=id=>{const F=FOOD[id];if(F.dish)return (st.stock[id]||0)>0||st.pkM===id||st.pkX===id||!!st.cook.d[id];return !F.shop||st.flags[F.shop]||st.pkM===id||st.pkX===id||(st.stock[id]||0)>0};

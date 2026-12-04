@@ -1,0 +1,43 @@
+/* ---------- fishing in the fountain: a rod and bait from Morna, every cast takes castT() seconds and one bait.
+   Most casts bring up junk (materials for the tenants' shops, later), coins or fish; sometimes a foe bites and you fight it on the spot ---------- */
+const FISH_T=8,MATS={bikechain:{n:'Bike Chain',ic:'chain',c:'#7d838d',fish:1},wheel:{n:'Trolley Wheel',ic:'wheel',c:'#c8323b',fish:1},phone:{n:'Old Phone',ic:'phone',c:'#3a3f47',fish:1},wellie:{n:'Single Wellie',ic:'wellies',c:'#2f6b4a',fish:1},spoon:{n:'Bent Spoon',ic:'spoon',c:'#c9ced6',fish:1},
+ can:{n:'Crushed Can',ic:'can',c:'#c8323b'},bottle:{n:'Deposit Bottle',ic:'bottle',c:'#2f8a4a'},cable:{n:'Tangled Cable',ic:'cable',c:'#3a3f47'},battery:{n:'Swollen Battery',ic:'battery',c:'#5aa845'},board:{n:'Circuit Board',ic:'board',c:'#2f8a4a'},
+ rags:{n:'Old Clothes',ic:'rags',c:'#8a6ab8'},stuffing:{n:'Puffer Stuffing',ic:'stuffing',c:'#e9ecef'},silk:{n:'Cobweb Silk',ic:'silk',c:'#d7ded9'},feather:{n:'Pigeon Feathers',ic:'feather',c:'#7d8aa0'},yarn:{n:'Knitting Yarn',ic:'yarn',c:'#c58cf2'},
+ plank:{n:'Pallet Plank',ic:'plank',c:'#b08a5a'},chairleg:{n:'Chair Leg',ic:'chairleg',c:'#8c5a34'}};
+const CATCH=[{k:'mat',id:'bikechain',w:20},{k:'mat',id:'wheel',w:15},{k:'mat',id:'wellie',w:15},{k:'mat',id:'spoon',w:15},{k:'mat',id:'phone',w:10,lv:3,r:1},
+ {k:'coins',w:10},{k:'ing',id:'fish',w:10,lv:2},{k:'foe',id:'wetrat',w:8},{k:'foe',id:'carp',w:4,lv:5,r:1},{k:'foe',id:'mergran',w:.6,lv:10,r:1},{k:'gear',w:1.5,lv:4,r:1}]; /* gear: a Fisher set piece, only from the fountain */
+/* materials (junk for the tenants' shops) live in their own store: MAT_CAP of each kind, more with Morna's storage */
+const MAT_CAP=30,matCap=()=>MAT_CAP+mornaUp('mat');
+function addMat(id,n){const c=matCap(),h=st.mats[id]||0,add=Math.max(0,Math.min(n,c-h));st.mats[id]=h+add;st.matSeen[id]=1;if(!st.flags.mat1){st.flags.mat1=1;hint('materials')}if(add<n)note(`Your ${MATS[id].n.toLowerCase()} store is full (${c}). Morna sells more storage.`,'bad');return add}
+/* 0.83: the angler's notebook, a small skill tree for fishing. One point per fishing level after the first; each note needs the one before it,
+   the capstone needs the second note of every branch. Respec is free. */
+const FTREE=[
+ {b:'Patience',c:'#6fb7ff',n:[{k:'p1',n:'Steady Wrist',d:'Casts 6% faster',e:{fcast:.06}},{k:'p2',n:'Quiet Bench',d:'Casts 6% faster',e:{fcast:.06}},{k:'p3',n:'Second Rod',d:'Idle casts: 12% chance to catch twice',e:{fdbl:.12}},{k:'p4',n:'Regular Spot',d:'Casts 10% faster',e:{fcast:.1}},{k:'p5',n:'Third Rod',d:'Idle casts: another 12% chance to catch twice',e:{fdbl:.12}}]},
+ {b:'Know-how',c:'#c58cf2',n:[{k:'k1',n:'Read the Water',d:'Rare bites 25% more often',e:{frare:.25}},{k:'k2',n:'Old Coin Trick',d:'Wishing coins ×1.5',e:{fcoin:.5}},{k:'k3',n:'Fountain Lore',d:'Fountain-only junk: 30% chance of one extra',e:{fmat:.3}},{k:'k4',n:'Mer-Gran’s Gossip',d:'The Mer-Gran bites twice as often',e:{fmer:1}},{k:'k5',n:'Deep Water',d:'Rare bites another 25% more often',e:{frare:.25}}]},
+ {b:'Haul',c:'#5fb86c',n:[{k:'h1',n:'Bait Saver',d:'20% chance a cast keeps its bait',e:{fbait:.2}},{k:'h2',n:'Fish Story',d:'+30% fishing XP',e:{fxp:.3}},{k:'h3',n:'Lucky Bait',d:'Fisher set pieces bite twice as often',e:{fgear:1}},{k:'h4',n:'Cool Box',d:'Fish caught ×2',e:{ffish:1}},{k:'h5',n:'Bulk Bait',d:'Another 15% chance a cast keeps its bait',e:{fbait:.15}}]},
+ {b:'Hands',c:'#f08a4b',n:[{k:'f1',n:'Calm Hands',d:'By hand: bites move 15% slower',e:{fslow:.15}},{k:'f2',n:'Wide Float',d:'By hand: bigger float',e:{ffloat:.05}},{k:'f3',n:'Strong Line',d:'By hand: the catch bar fills 25% faster and drains slower',e:{fline:.25}},{k:'f4',n:'Patient Hook',d:'By hand: bites move another 15% slower',e:{fslow:.15}},{k:'f5',n:'Landing Net',d:'By hand: 50% chance to get a second go when a catch slips',e:{fnet:.5}}]}];
+const FCAP={k:'cap',n:'Local Legend',d:'Idle fishing gets the rare bites of hand fishing',e:{flegend:1},need:['p2','k2','h2','f2']};
+const FNODES=Object.fromEntries([...FTREE.flatMap(B=>B.n.map((x,i)=>[x.k,{...x,prev:i?B.n[i-1].k:null,c:B.c}])),[FCAP.k,{...FCAP,c:'#f2c14e'}]]);
+const ftOwn=()=>st.fish.tree||(st.fish.tree={});
+const ftPts=()=>Math.max(0,st.fish.lv-1)-Object.keys(ftOwn()).filter(k=>ftOwn()[k]&&FNODES[k]).length;
+const ftCan=k=>{const N=FNODES[k],T=ftOwn();if(!N||T[k]||ftPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
+/* fishing bonuses: the notebook plus the Fisher set (FT keys start with f) */
+const FT=()=>{const o={},add=e=>{for(const[k,v]of Object.entries(e))if(k[0]==='f'&&k!=='fin')o[k]=(o[k]||0)+v};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])add(FNODES[k].e);const X=SET_BY.fisher;if(X){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}return o};
+const fishNeed=L=>Math.round(8*L**1.6),castT=()=>FISH_T*Math.max(.5,1-.02*(st.fish.lv-1))*(1-.1*mornaUp('float'))*(1-(FT().fcast||0));
+function fishRoll(boost=1){const L=st.fish.lv,F=FT(),B=(1+.25*mornaUp('float'))*boost*(1+(F.frare||0)),pool=CATCH.filter(x=>!x.lv||L>=x.lv),W=x=>x.w*(x.r?B:1)*(x.id==='mergran'?1+(F.fmer||0):1)*(x.k==='gear'?1+(F.fgear||0):1);let t=0;for(const x of pool)t+=W(x);let r=R()*t;for(const x of pool){r-=W(x);if(r<0)return x}return pool[0]}
+/* ---------- materials from foes (MAT_DROP: [material, chance per kill, amount]); elites and harder shifts bring more ---------- */
+const MAT_DROP={leglad:[['can',.3],['plank',.08]],footy:[['bottle',.12],['rags',.08]],alarm:[['cable',.12],['battery',.08]],rollman:[['rags',.12]],refill:[['bottle',.1],['can',.06]],toddler:[['stuffing',.08]],stan:[['chairleg',.08],['yarn',.04]],cleaner:[['cable',.1],['rags',.08]],spotter:[['yarn',.1],['feather',.06]],roomba:[['cable',.4],['board',.2],['battery',.2]],spider:[['silk',.06]],matriarch:[['silk',1,3]],bigred:[['silk',1,3]],
+ lad:[['can',.3],['bottle',.15],['plank',.05]],smoker:[['can',.2],['plank',.1]],bus:[['plank',.6,3],['battery',.5,2],['can',1,3],['board',.2]],
+ kid:[['bottle',.15],['battery',.08]],teen:[['rags',.2],['stuffing',.12],['bottle',.08]],clothesbin:[['rags',1,4],['stuffing',.6,2]],
+ trolley:[['can',.1],['cable',.05]],gull:[['feather',.1]],warden:[['board',.4,2],['battery',.2]],
+ pigeon:[['feather',.2]],dryer:[['cable',.2],['board',.05]],door:[['board',.5,2],['cable',.5,2]],
+ wetrat:[['bottle',.1]],carp:[['bottle',.15]],mergran:[['yarn',1,4]],
+ customer:[['bottle',.06]],kiosk:[['cable',.25],['board',.1]],mascot:[['stuffing',.6,3],['rags',.5,2]],
+ relative:[['rags',.06]],visitor:[['rags',.08]],inheritor:[['board',.5,2],['battery',.3]],
+ trayman:[['chairleg',.06],['yarn',.04]],dinnerlady:[['chairleg',.1]],pudding:[['chairleg',.6,3]],
+ temp:[['battery',.06]],manager:[['plank',.08],['board',.05]],matron:[['yarn',.4,2],['cable',.3]],
+ commando:[['chairleg',.1],['yarn',.08]],squadron:[['battery',.25]],whisperer:[['feather',.5,2],['yarn',.3]],
+ pidge:[['feather',1,6]],eileen:[['yarn',1,6],['chairleg',1,4]],gaz:[['can',1,6],['plank',1,4]]};
+for(const k in MAT_DROP)MON[k].mt=MAT_DROP[k];
+const matIc=(id,px=24)=>{const M=MATS[id];return spr('ic:'+M.ic,px,{a:M.c,b:dk(M.c),c:lt(M.c)})};
+

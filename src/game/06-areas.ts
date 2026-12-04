@@ -1,0 +1,121 @@
+/* ---------- areas on the map: spawn weights in %, goal = foes to defeat before the next area opens ---------- */
+const HOMEPT={x:168,y:288},GATEPT={x:84,y:36};
+const AREAS=[
+ {id:'hall',uq:['bumper','belt','gloves'],n:'Abandoned Fight Club',from:'home',x:202,y:92,goal:20,beat:'hall',d:'An old boxing club behind the block: a sagging ring, rusty lockers and a row of showers nobody has used in years. The mice train here now.',sp:[['mouse',42],['roach',42],['rat',15],['roomba',1]]},
+ {id:'garden',uq:['rosette','shears','crown'],n:'Mrs Annen’s Garden',from:'hall',x:430,y:104,goal:30,beat:'garden',d:'The garden next door. Award-winning roses, a hen house and a rabbit hutch, run like a small and well-armed dictatorship.',sp:[['goose',42],['hen',42],['rabbit',15],['rooster',1]]},
+ {id:'yard',uq:['skiprope','u14belt','coachwhistle'],n:'The Courtyard',from:'garden',x:326,y:172,goal:35,beat:'yard',d:'The courtyard in front of the old club. The kids who trained there never really left: they still skip, spar and shadow-box between the bins, waiting for a coach who is not coming back.',sp:[['ropekid',42],['twolessons',42],['champ',15],['favourite',1]]},
+ {id:'cellar',uq:['socks','masterkey','cloak'],n:'Old Cellar',from:'yard',x:362,y:280,goal:35,beat:'cellar',d:'The cellar under the block. The light switch has not worked since the last landlord. Neither has anything else down here.',sp:[['spider',42],['toad',42],['marten',15],['matriarch',1]]},
+ {id:'bunker',uq:['eyepatch','fatigues','pipe'],n:'Old Bunker',from:'cellar',x:478,y:280,goal:45,beat:'bunker',boss:'bigred',bossBeat:'bigred',d:'A civil-defence bunker the council sold to an investor who never turned up. Something big and red runs it now.',sp:[['cat',42],['kitten',42],['tomcat',15],['enforcer',1]]},
+ /* V2: the market square across the road (zone 'square'); opens after Big Red */
+ {id:'busstop',zone:'square',uq:['lastbus','gazring','benchthrone'],n:'Bus Shelter',from:'gate',x:236,y:118,goal:50,beat:'busstop',boss:'gaz',bossBeat:'gaz',bossFlag:'eileen',d:'A bus shelter with one working bench and a timetable nobody believes. The lads of the Bench Council sit here all day with cans and cigarettes, waiting for something that is not the bus.',sp:[['leglad',42],['lad',42],['smoker',15],['bus',1]]},
+ {id:'bottlebank',zone:'square',uq:['scootwheels','bankkey','pufferlegend'],n:'Bottle Bank & Clothes Bins',from:'busstop',x:480,y:136,goal:60,beat:'bottlebank',d:'Three bottle banks, two clothes bins and a lot of glass. The kids from the estate run this corner on scooters, and the teenagers run the kids.',sp:[['kid',42],['footy',42],['teen',15],['clothesbin',1]]},
+ {id:'carpark',zone:'square',uq:['goldtoken','ticketbook','trolleyking'],n:'Morna Car Park',from:'bottlebank',x:420,y:300,goal:70,beat:'carpark',d:'Forty spaces, three trolley bays and one parking warden who takes it personally. The trolleys have gone feral. The seagulls were never tame.',sp:[['trolley',42],['alarm',42],['gull',15],['warden',1]]},
+  /* the street to the right of Morna: the Walentino and MKD on one side, the old people's home opposite (a floor per area) */
+ {id:'mkd',zone:'street',uq:['ovengloves','goldtray','secretsauce'],n:'MKD',from:'toilet',x:470,y:96,goal:80,beat:'mkd',d:'MKD: Many Kinds of Dinner, says the sign, although there is only one kind. A self-order kiosk shouts at the queue and a mascot in a burger suit patrols the play area.',sp:[['customer',42],['refill',42],['kiosk',15],['mascot',1]]},
+ {id:'home0',zone:'street',uq:['visitorbadge','willcopy','heirwatch'],n:'Reception',from:'pidge',x:150,y:392,goal:80,beat:'home0',d:'The ground floor of the old people’s home. Visitors queue at reception, sign the book and look at their watches.',sp:[['toddler',42],['relative',42],['visitor',15],['inheritor',1]]},
+ {id:'home1',zone:'street',uq:['puddingbowl','dinnerspoon','goldhairnet'],n:'Dining Hall',from:'home0',x:250,y:340,goal:90,beat:'home1',d:'First floor. Lunch is at half eleven, dinner at four and the pudding trolley waits for no one. Somebody has been saving bread for pigeons that are not coming back.',sp:[['stan',42],['trayman',42],['dinnerlady',15],['pudding',1]]},
+ {id:'home2',zone:'street',uq:['rota','matrontorch','hourscrubs'],n:'Staff Floor',from:'home1',x:380,y:290,goal:100,beat:'home2',d:'Second floor: the staff room, a rota nobody can follow and a kettle that never gets a rest. Three people do the work of nine.',sp:[['temp',42],['cleaner',42],['manager',15],['matron',1]]},
+ {id:'roof',zone:'street',uq:['birdseed','sparegavel','pigeoncloak'],n:'The Roof Garden',from:'home2',x:510,y:240,goal:110,beat:'roof',boss:'eileen',bossBeat:'eileen',d:'The roof garden, where the residents used to feed the pigeons every morning. Now it is the headquarters of the Residents’ Committee, and the committee has declared war.',sp:[['commando',42],['spotter',42],['squadron',15],['whisperer',1]]},
+ {id:'fountain',zone:'square',fishing:1,uq:[],n:'Fountain',from:'gate',x:308,y:250,goal:0,d:'A fountain with a stone fish that spits on the hour. People throw coins in for luck. Things live in it that should not.',sp:[['wetrat',85],['carp',14],['mergran',1]]},
+ {id:'toilet',zone:'square',uq:['lucky20p','capcrown','goldplunger'],n:'Public Toilet',from:'carpark',x:548,y:272,goal:80,beat:'toilet',boss:'pidge',bossBeat:'pidge',d:'A council toilet from a more optimistic decade. It costs 20p, the hand dryer has opinions, and on the roof something with wings is holding court.',sp:[['rollman',42],['pigeon',42],['dryer',15],['door',1]]}];
+const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+/* 0.83: V2 slows down through tougher foes, not less XP: each step along the V2 route multiplies HP and damage (V2_RAMP);
+   bosses get their own factors (BOSS_X) */
+/* 0.83: rough hero level each area is made for (from bot runs; the street past the toilet is an estimate) */
+const AREA_LV={hall:[1,5],garden:[5,10],yard:[10,15],cellar:[15,20],bunker:[20,30],busstop:[52,60],bottlebank:[58,66],carpark:[64,74],toilet:[70,80],mkd:[75,85],home0:[90,100],home1:[95,105],home2:[100,110],roof:[110,120]},BOSS_LV={bunker:[48,56],toilet:[88,96],roof:[180,190],busstop:[215,230]}; /* 0.104 (Ari): Eileen ~185, Big Gaz ~222: farm shifts, fish and cook first */ /* 0.88: from bot runs (V2 ranges: level where an area starts to pay off → where it is comfortable) */
+const XP_PEN={per:.03,min:.1}; /* harder shifts raise the suggested level; -3% XP per level above the top of the range (at least 10% left) */
+// Fight Club shifts set by hand (Ari): night 15-20, double 50-80, graveyard 100-140
+const SHIFT_LO={hall:{2:50,3:100}};
+const areaLv=(id,sh=0,boss=0)=>{const r=(boss?BOSS_LV:AREA_LV)[id];const f=boss?1:shiftF(id,sh),lo=!boss&&SHIFT_LO[id]&&SHIFT_LO[id][sh];return r?[lo||(sh&&!boss?Math.round(r[1]*f*.75):r[0]),Math.round(r[1]*f)]:null}; /* on harder shifts the range is 75%-100% of the shift's top level */
+const xpPen=(id,sh=0,boss=0)=>{const r=areaLv(id,sh,boss);if(!r||st.lvl<=r[1])return 1;return Math.max(XP_PEN.min,1-XP_PEN.per*(st.lvl-r[1]))};
+const lvTxt=r=>r?`Lv ${r[0]}–${r[1]}`:'';
+const V2_ROUTE=['busstop','bottlebank','carpark','toilet','mkd','home0','home1','home2','roof'],V2_RAMP={hp:.25,dmg:.15},BOSS_X={pidge:{hp:11,dmg:7},eileen:{hp:6,dmg:8.5},gaz:{hp:6,dmg:8.5}}; /* 0.102 (Ari): boss damage up to their level (was ×3 each), HP unchanged */
+V2_ROUTE.forEach((id,i)=>{const A=AR[id],f=i+1;for(const[mid]of A.sp){const m=MON[mid];if(m.v2r)continue;m.v2r=f;m.hp=Math.round(m.hp*(1+V2_RAMP.hp*f));m.dm=m.dm.map(d=>Math.round(d*(1+V2_RAMP.dmg*f)))}});
+/* 0.83: the cellar is a step up: every foe there +3 to each value (HP, damage, Armour, Accuracy, Evasion) */
+/* 0.85: the courtyard sits between garden and cellar, so cellar and bunker foes move up (lv: levels added, the rest are factors on the base values) */
+const AREA_SCALE={cellar:{lv:5,hp:1.25,dm:1.15,ae:1.15,xp:1.4,c:1.2},bunker:{lv:6,hp:1.25,dm:1.3,ae:1.15,xp:1.4,c:1.2}};
+/* 0.88: V2 balance from bot runs. AREA_TUNE r moves an area's difficulty as if it were made for r times the level
+   (HP × r^2.04, damage × r^1.4, Accuracy and Evasion × r^1.1, the same curve as the shifts); XP and coins stay */
+const AREA_TUNE={busstop:.93,bottlebank:.94,carpark:.96,toilet:.95,mkd:.89,home0:.95,home1:1.02,roof:.96};
+for(const[a,r]of Object.entries(AREA_TUNE))AREA_SCALE[a]={lv:0,hp:r**2.04,dm:r**1.4,ae:r**1.1,xp:1,c:1};
+for(const[aid,f]of Object.entries(AREA_SCALE))for(const[mid]of AR[aid].sp){const m=MON[mid];if(m.scaled)continue;m.scaled=1;m.lv+=f.lv;m.hp=Math.round(m.hp*f.hp);m.dm=m.dm.map(d=>Math.round(d*f.dm));m.acc=Math.round(m.acc*f.ae);m.eva=Math.round(m.eva*f.ae);m.xp=Math.round(m.xp*f.xp*10)/10;m.c=m.c.map(v=>Math.round(v*f.c))}
+const AREA_FLAT={cellar:3},AREA_ACC={cellar:5,bunker:10},AREA_DMG={bunker:22},AREA_HPX={bunker:.75};
+for(const[aid,v]of Object.entries(AREA_DMG))for(const[mid]of AR[aid].sp){const m=MON[mid];if(m.dmgflat)continue;m.dmgflat=v;m.dm=m.dm.map(d=>d+v);m.hp=Math.round(m.hp*(AREA_HPX[aid]||1));m.acc+=AREA_ACC[aid]||0} /* bunker foes: +15 damage, -25% HP (Big Red is the boss, not in the list) */
+for(const[aid,v]of Object.entries(AREA_FLAT))for(const[mid]of AR[aid].sp){const m=MON[mid];if(m.flat)continue;m.flat=v;m.hp+=v;m.dm=m.dm.map(d=>d+v);m.arm+=v;m.acc+=v+(AREA_ACC[aid]||0);m.eva+=v} /* AREA_ACC: extra Accuracy on top */
+/* 0.104: Eileen and Big Gaz moved from level ~120/125 to ~185/222; their values grow along SHIFT_CURVE (HP L^2.04, damage L^1.4, Accuracy/Evasion L^1.1, Armour L^0.9) */
+const BOSS_RELV={eileen:185/120,gaz:222/125},BOSS_TRIM={hp:.5,dmg:.85}; /* Ari: half the HP, 85% of the damage for the two late bosses */
+for(const k in BOSS_X){const m=MON[k],X=BOSS_X[k],f=BOSS_RELV[k]||1,T=f>1?BOSS_TRIM:{hp:1,dmg:1};m.hp=Math.round(m.hp*X.hp*f**2.04*T.hp);m.dm=m.dm.map(d=>Math.round(d*X.dmg*f**1.4*T.dmg));if(f>1){m.acc=Math.round(m.acc*f**1.1);m.eva=Math.round(m.eva*f**1.1);m.arm=Math.round(m.arm*f**.9)}}
+const BOSS_UP={eileen:{hp:1,dmg:1.1*.85,acc:1.2,trueP:.1},gaz:{hp:1,dmg:1.1*.85,acc:1.2,trueP:.1}}; /* 0.124 later (Ari): damage −15% again, but 10% of every hit goes through Armour as true damage */ /* 0.124 (Ari): Chair Eileen and Big Gaz +10% damage, +20% Accuracy, HP unchanged (HP ×1.5 was tested and slowed the weak classes far more than the strong ones) */
+for(const k in BOSS_UP){const m=MON[k],U=BOSS_UP[k];m.hp=Math.round(m.hp*U.hp);m.dm=m.dm.map(d=>Math.round(d*U.dmg));if(U.acc)m.acc=Math.round(m.acc*U.acc);if(U.trueP)m.trueP=U.trueP}
+const FOE_HP_X=.7; /* 0.110 (Ari): foes and bosses outside the block 30% less HP (the block and Big Red stay); hp0 keeps the old value for the shift curves (so shift XP stays) */
+/* 0.83: on Brute or Swift ground the neutral common foe leans 15% the area's way.
+   Brute ground: +15% damage, -15% Accuracy and Evasion. Swift ground: -15% damage, +15% Accuracy and Evasion, attacks 15% faster */
+for(const a of AREAS){const k=a.fishing||!a.sp?'':(a.sp.map(e=>MON[e[0]].kind).find(Boolean)||'');if(!k)continue;
+ for(const[id,w]of a.sp){const m=MON[id];if(w<30||m.kind||m.themed)continue;m.themed=k;const b=k==='brute',d=b?1+THEME_X:1-THEME_X,ae=b?1-THEME_X:1+THEME_X;
+  m.dm=m.dm.map(x=>Math.max(1,Math.round(x*d)));m.acc=Math.round(m.acc*ae);m.eva=Math.round(m.eva*ae);if(!b)m.sp=Math.round(m.sp*(1-THEME_X)*10)/10}}
+/* ---------- shifts: harder versions of an area, unlocked by foes defeated there. Stronger foes, more XP, coins and loot.
+   Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
+const SHIFTS=[{n:'Day shift',k:0},
+ {n:'Night shift',k:250,coin:3,loot:2,tier:.25},
+ {n:'Double shift',k:1000,coin:6,loot:4,tier:.5},
+ {n:'Graveyard shift',k:2500,coin:10,loot:8,tier:1}];
+/* 0.85: every harder shift is made for a multiple of the area's top level: SHIFT_STEP per shift (Fight Club ×4 then ×2: 5 → 20 → 40 → 80; garden and courtyard ×3; from the cellar on ×2).
+   SHIFT_CURVE: how a typical foe's values grow with the level it is made for (value ≈ c × level^b, fitted to all areas' common foes).
+   A shift foe keeps its own strengths and weaknesses: each value × (level factor)^b, but never below SHIFT_FLOOR of the curve at the new level */ /* 0.90: foes far above the area top (rares) are scaled as if they stood at RARE_CAP × the top level; shown levels never below the shift range */
+const SHIFT_STEP={hall:[4,4,1.75],garden:[3,3,3],yard:[3,3,3]},SHIFT_STEP0=[2,2,2],shiftF=(aid,d)=>(SHIFT_STEP[aid]||SHIFT_STEP0).slice(0,d||0).reduce((a,x)=>a*x,1),SHIFT_FLOOR=.55,RARE_CAP=1.15,SHIFT_CURVE={hp:[.266,2.04],dmg:[.27,1.4],acc:[.781,1.09],eva:[.546,1.12],arm:[.1,.9],xp:[.078,1.39]};
+const FOE_AREA={};for(const A of AREAS)for(const[id]of A.sp||[])if(!FOE_AREA[id])FOE_AREA[id]=A.id;
+for(const k in MON){const A=AR[FOE_AREA[k]];if(k==='bigred'||(A&&!A.zone))continue;const m=MON[k];m.hp0=m.hp;m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}
+/* 0.114 (Ari): foes outside the block grow faster in Accuracy and Evasion per level: normal +1, Swift +2, Brute +0.5 (block foes and Big Red keep +0.5).
+   Bosses count their level from BOSS_LV (lower end). The extra goes through the same multipliers as the base values. */
+const FOE_AE_LV={'':1,swift:2,brute:.5};
+/* 0.115 (Ari): some foes and bosses also take a share of your current HP with every hit (ignores Armour): big HP pools don't make you safe */
+const FOE_CURHP={bus:.06,clothesbin:.05,warden:.05,mascot:.05,dinnerlady:.04,matron:.06,squadron:.05,mergran:.05,door:.05,pidge:.03,eileen:.05,gaz:.06};
+for(const[k,v]of Object.entries(FOE_CURHP))if(MON[k])MON[k].curHp=v;
+for(const k in MON){const m=MON[k],A=AR[FOE_AREA[k]];if(k==='bigred'||(A&&!A.zone))continue;const ba=AREAS.find(x=>x.boss===k),lv=m.boss?(ba&&BOSS_LV[ba.id]?BOSS_LV[ba.id][0]:0):(m.lv||1)-1,x=(FOE_AE_LV[m.kind||'']-(m.boss?0:MSCALE.acc))*lv;if(x<=0)continue;
+ const f=m.boss?1:FOE_AE;m.acc=Math.round(m.acc+x*f*(m.boss?1:FOE_ACC));m.eva=Math.round(m.eva+x*f*(m.kind==='swift'?SWIFT_EVA:1))}
+const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
+/* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
+const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
+/* ---------- area mastery: the more foes you defeat in an area, the better it gets (same tiers for every area) ---------- */
+const SPAWN0=2.5;
+const MASTERY=[
+ {k:50,e:{spawn:2},t:'Foes appear faster: 2.5s → 2.0s'},
+ {k:120,e:{loot:.1,elite:.04},t:'+10% item drop chance here, elite foes twice as often (4%)'},
+ {k:250,e:{coin:1},t:'+0.05 coins per kill here'},
+ {k:500,e:{spawn:1.5,elite2:1},t:'Foes appear faster: 2.0s → 1.5s, elite foes can have two traits'},
+ {k:1000,e:{loot:.1,rare:2,elite:.06},t:'+10% more item drop chance, rare foes twice as often, elite foes 6%'},
+ {k:2000,e:{xp:.1},t:'+10% XP here'},
+ {k:3500,e:{spawn:1.2,tier:.25},t:'Foes appear faster: 1.5s → 1.2s, better item conditions (+25%)'},
+ {k:5000,e:{coin:1,elite:.08,rare:3.06},t:'+0.05 more coins per kill here, elite foes 8%, rare foes 3% of spawns'},
+ {k:7500,e:{xp:.1,loot:.15},t:'+10% more XP here, +15% item drop chance'},
+ {k:10000,e:{elite:.1,tier:.25,rare:5.21},t:'Area mastered: elite foes 10%, rare foes 5% of spawns, even better item conditions'}];
+/* 0.99 (Ari): rare foes 3% of spawns at mastery 8 and 5% at mastery 10 (weight ×3.06 / ×5.21 against 99 for the rest; talents and pets multiply on top) */
+/* ---------- elite foes: a normal foe with one or two traits. Tougher, but ELITE_REW times the rewards. Never bosses ---------- */
+const ELITE_BASE=.02,ELITE_TWO=.35; /* chance per spawn before mastery; share of elites with two traits once mastery 4 allows it */
+const ELITE_REW={xp:3,coin:3,drop:3,loot:.5}; /* XP and coins ×3, item drop chance ×3, +50% better item tiers */
+const ETRAIT={
+ caff:{n:'Caffeinated',d:'attacks 30% faster',f:m=>{m.sp=Math.round(m.sp*.7*10)/10}},
+ armd:{n:'Armoured',d:'50% more Armour, plus more with its level',f:m=>{m.arm=Math.round(m.arm*1.5+2+(m.elv||m.lv)*.4)}},
+ petty:{n:'Petty',d:'hurts you whenever you hit it, more with its level',f:m=>{m.petty=Math.round(1+(m.elv||m.lv)*.5)}},
+ veng:{n:'Vengeful',d:'heals 2% of its HP per second',f:m=>{m.regen=.02}},
+ beefy:{n:'Beefy',d:'80% more HP',f:m=>{m.hp=Math.round(m.hp*1.8)}},
+ sharp:{n:'Sharp',d:'hits 40% harder',f:m=>{m.dm=m.dm.map(d=>Math.round(d*1.4))}},
+ slip:{n:'Slippery',d:'50% more Evasion',f:m=>{m.eva=Math.round(m.eva*1.5)}},
+ shin:{n:'Shin-Kicking',d:'ignores 40% of your Armour',f:m=>{m.apen=.4}},
+ stub:{n:'Stubborn',only:'brute',d:'no single hit takes more than 20% of its Max HP (bleeding and thorns still work)',f:m=>{m.hitcap=.2}},
+ leech:{n:'Leeching',only:'swift',d:'heals for 50% of the damage it deals',f:m=>{m.ls=.5}}}; /* only: trait appears only on Brute or Swift ground */
+function mkFoe(id,d,ts){const B=MON[id],m={...B,dm:[...B.dm]};
+ if(d){const r=AREA_LV[FOE_AREA[id]],Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,g=(v,k)=>{const[c,b]=SHIFT_CURVE[k];return Math.max(v*f**b,SHIFT_FLOOR*c*Lt**b)};
+  m.elv=Math.round(Lt); /* 0.120: the level that elite traits grow with */
+  m.hp=Math.round(g(B.hp0||m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp,'xp')*100)/100;m.xp=Math.max(m.xp,Math.round(m.hp*xpPerHp(Lt)*100)/100);m.lv=Math.max(Math.round(B.lv*f),Math.round(Lm*F*.75));m.shift=d;if(!isRareFoe(id))m.hp=Math.max(1,Math.round(m.hp*SHIFT_HP));if(isRareFoe(id)){m.dm[1]=Math.max(1,Math.round(m.dm[1]*RARE_SH_DMG));m.dm[0]=Math.min(m.dm[0],m.dm[1])}if(B.hp0)m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}
+ if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
+// 0.90 (Ari): a rare foe on a shift hits for at most half its scaled max damage
+// 0.96 (Ari): a shift foe gives at least as much XP per HP as a typical day-shift foe of the shift's level (from SHIFT_CURVE; HP before the SHIFT_HP cut)
+const xpPerHp=L=>SHIFT_CURVE.xp[0]*L**SHIFT_CURVE.xp[1]/(SHIFT_CURVE.hp[0]*L**SHIFT_CURVE.hp[1]);
+const RARE_SH_DMG=.5,SHIFT_HP=.7,/* 0.92 (Ari): commons and uncommons on shifts have 30% less HP */isRareFoe=id=>{const A=AR[FOE_AREA[id]],e=A&&A.sp.find(x=>x[0]===id);return !!e&&e[1]<10};
+const foe=c=>c.em||MON[c.mon];
+function mast(id){const k=st.ak[id]||0,M={spawn:SPAWN0,loot:0,coin:0,rare:1,lvl:0,elite:ELITE_BASE,elite2:0,xp:0,tier:0};
+ for(const T of MASTERY){if(k<T.k)break;M.lvl++;const e=T.e;if(e.spawn)M.spawn=Math.min(M.spawn,e.spawn);M.loot+=e.loot||0;M.coin+=e.coin||0;if(e.rare)M.rare=Math.max(M.rare,e.rare);if(e.elite)M.elite=Math.max(M.elite,e.elite);if(e.elite2)M.elite2=1;M.xp+=e.xp||0;M.tier+=e.tier||0}
+ M.next=MASTERY[M.lvl]||null;return M}
+const RTY=w=>w>=30?['Common','#d7ded9']:w>=10?['Uncommon','#5fb86c']:['Rare','#6fb7ff'];
+

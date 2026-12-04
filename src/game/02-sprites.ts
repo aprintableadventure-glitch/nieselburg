@@ -1,0 +1,51 @@
+/* ---------- pixel sprites ---------- */
+const PAL={k:'#1b1b22',w:'#f4efe6',s:'#e8b48c',h:'#6b3f22',r:'#c8323b',g:'#5aa845',y:'#f2c14e',b:'#3b6fd1',a:'#8a8f9c',A:'#5a5f6b',n:'#8c5a34',e:'#e9e3c8',t:'#5b3d22',o:'#d9a24b'};
+const SPR={
+hero:["....kkkk....","...khhhhk...","...khsshk...","...kskksk...","...kssssk...","..knnnnnnk.n",".ksknnnnkskn","..knnyynnk..","..kttttttk..","..kttkkttk..","..ksk..ksk..","..kkk..kkk.."],
+mouse:["............","............","............","............","............","......kk....","..kkkkaak...",".kaaaaaaakk.","kaaaaaaaaar.",".kakkkkak...","............","............"],
+rat:["............","............","............","............","........kk..","...kkkkkaak.","..kaaaaaakak",".kaaaaaaaaar","k.kaaaaaaak.","k..kakkakk..",".k..k..k....","............"],
+roomba:["............","............","............","............","...kkkkkk...",".kkaaaaaakk.","kaaaayyaaaak","kaaaaaaaaaak",".kkAAAAAAkk.","...kkkkkk...","............","............"],
+hen:["............","....rr......","...kwwk.....","..ykwkwk....","...kwwwk..k.","...kwwwwkkwk","..kwwwwwwwwk","..kwwwwwwwk.","...kwwwwwk..","....kyykk...","....y..y....","...yy..yy..."],
+rabbit:["...kk..kk...","...kak.kak..","...kak.kak..","....kaaak...","...karaaak..","...kaaaaak..","..kaaaaaaak.",".kaawaaaaak.",".kaaaaaaaak.","..kaakkaak..","..kk....kk..","............"],
+spider:["............","k..........k",".k..kkkk..k.","..kkAAAAkk..","kk.kArrAk.kk","..kAAAAAAk..",".kkAAAAAAkk.","k..kAAAAk..k","..k.kkkk.k..",".k........k.","k..........k","............"],
+marten:["............","............","..kk........",".knnk.......","knrnnkkkkk..",".knennnnnnk.","..keennnnnnk","...knnnnnnkk","...kn.kn.knn","...kk.kk..kk","............","............"],
+cat:["............",".k...k......",".kk.kk......",".kaaak......","kayayak....k","kaaaaak...ka",".kaaaakkkka.","..kaaaaaaaak","..kaaaaaaak.","..kak.kak...","..kk..kk....","............"],
+sword:["......kk",".....kak","....kak.","k..kak..",".kkak...","..yk....",".kyk....","kk......"],
+armour:[".kk..kk.","kaakkaak","kaaaaaak",".kaaaak.",".kaaaak.",".kayyak.",".kaaaak.",".kkkkkk."],
+ring:["........","..kbbk..",".kykkyk.","kyk..kyk","ky....yk","kyk..kyk",".kykkyk.","..kkkk.."],
+bread:["........","........","..kkkk..",".kooook.","koeoeook","kooooook",".kkkkkk.","........"],
+coin:["..kkkk..",".kyyyyk.","kyywyyyk","kyyyyyyk","kyyyyyyk","kyyyyyyk",".kyyyyk.","..kkkk.."],
+house:["kkkkkkkk","kayaayak","kaaaaaak","kayaayak","kaaaaaak","kayaayak","kaakkaak","kkkkkkkk"],
+meat:["........","..kkkk..",".krrrrk.","krrwrrrk","krrrrwrk",".krrrrk.","..kkkk..","........"],
+chips:["........",".y.y.y..","kyyyyyk.","kryyyrk.","krrrrrk.","krrrrrk.",".krrrk..","..kkk..."],
+kebab:["........","..kkkk..",".kooook.","kgrgrgok","kntntnok",".kooook.","..kkkk..","........"],
+meal:["kkkkkkk.","kwwwwwk.","kwbbbwk.","kwwwwwk.","kyyyyyk.","kooooook","kooooook","kkkkkkkk"],
+shop:["kkkkkkkk","kyyyyyyk","kkkkkkkk","kwawawak","kawawawk","kwakkawk","kaakkaak","kkkkkkkk"],
+jar:["........","..kkkk..",".kwwwwk.",".kyyyyk.","kyyyyyyk","kyyyyyyk","kyyyyyyk",".kkkkkk."],
+plate:["........","........","..kyyk..",".kyyyyk.","kyyyyyyk","kwwwwwwk",".kkkkkk.","........"],
+rod:["......kk","......k.",".....k..","....k..y","...k...y","..k....y",".k.....k","kk......"],
+can:["..kkkk..",".kaaaak.",".kggggk.",".kgyygk.",".kgyygk.",".kggggk.",".kaaaak.","..kkkk.."],
+steak:["..kkkk..",".kooook.","koeoeook","kggggggk","knnnnnnk","kyyyyyyk",".kooook.","..kkkk.."],
+book:["kkkkkkk.","kbbbbbwk","kbyybbwk","kbbbbbwk","kbyyybwk","kbbbbbwk","kkkkkkwk",".kkkkkkk"],
+cap:["........","..kkkk..",".kaaaak.","kaaaaaak","kaaaaaak","kkkkkkkk","...kaaak","...kkkk."],
+shield:[".kkkkkk.","kaaaaaak","kaayyaak","kayaayak","kaayyaak","kaaaaaak",".kaaaak.","..kkkk.."],
+pants:["kkkkkkkk","kaaaaaak","kaaaaaak","kaakkaak","kaakkaak","kaakkaak","kaakkaak","kkk..kkk"],
+boot:["........","..kkk...","..kak...","..kak...","..kaakk.","..kaaaak",".kkkkkkk","........"],
+amulet:["..kkkk..",".k....k.","k......k","k......k",".k....k.","..kaak..","..kaak..","...kk..."],
+clip:["..kkkk..",".kkyykk.","kwwwwwwk","kwkkkkwk","kwwwwwwk","kwkkkwwk","kwwwwwwk","kkkkkkkk"],
+star:["...kk...","...ky...","kkkyykkk",".kyyyyk.","..kyyk..",".kykkyk.",".kk..kk.","........"]};
+const SIL={__all:'#3a424c'}; /* silhouette: every pixel one colour */
+const sprC={};
+function sprCanvas(name,ov){const m=SPR[name],c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=(ov&&(ov.__all||ov[ch]))||(SPAL[name]&&SPAL[name][ch])||PAL[ch]||'#f0f';x.fillRect(i,j,1,1)}});return c}
+function sprUrl(name,ov){const key=name+(ov?JSON.stringify(ov):'');let u=sprC[key];if(!u)u=sprC[key]=sprCanvas(name,ov).toDataURL();return u}
+/* animation sheets for the fight stage, made from one sprite: 4 frames side by side. 0-1 idle (breathing, flapping or rolling), 2 wind-up, 3 strike.
+   dir = +1 when the figure faces right (the hero), -1 for foes. kind: walk (upper body moves), fly (whole body bobs), roll (jiggles), still */
+const ANIM_KIND={pet_phrodo:'fly',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',wetrat:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still'};
+function sheetUrl(name,ov,dir=-1){const key='sh:'+name+(ov?JSON.stringify(ov):'')+dir;if(sprC[key])return sprC[key];const src=sprCanvas(name,ov),w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');
+ const kind=ANIM_KIND[name]||'walk',cut=Math.round(h*.58),band=(f,y0,y1,dx,dy)=>x.drawImage(src,0,y0,w,y1-y0,f*w+dx,y0+dy,w,y1-y0);
+ const frame=(f,top,low,whole=[0,0])=>{if(kind==='walk'){band(f,0,cut,top[0]+whole[0],top[1]+whole[1]);band(f,cut,h,low[0]+whole[0],low[1]+whole[1])}else band(f,0,h,top[0]+whole[0],top[1]+whole[1])};
+ frame(0,[0,0],[0,0]);
+ frame(1,kind==='fly'?[0,-2]:kind==='roll'?[1,0]:kind==='still'?[0,0]:[0,1],[0,0]);
+ frame(2,[-dir*(kind==='walk'?2:1),0],[0,0],kind==='fly'?[0,-1]:[0,0]);
+ frame(3,[dir*(kind==='walk'?3:2),0],[dir,0],kind==='fly'?[dir*2,1]:[0,0]);
+ return sprC[key]=c.toDataURL()}

@@ -1,0 +1,212 @@
+/* ---------- home upgrades ---------- */
+const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+1 space in your meal pocket',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
+
+/* ---------- story ---------- */
+const INTRO=`<p>The form said “suitable home”. Nobody came to check.</p><p>Dale and Sharon Pruitt took you in the same month the city raised the foster allowance. You got the box room, a mattress and a key on a shoelace. They got a monthly payment and something to tell the neighbours.</p><p>There are no rules in the Pruitt flat. Not because Dale and Sharon believe in freedom, but because rules would mean paying attention. Dale watches property shows on a television bigger than your room. Sharon scratches lottery tickets at the kitchen table and calls it “investing”.</p><p>The rest of the block calls you “the Pruitts’ kid”, which is the polite version. Kids like you, they say, end up in trouble.</p><p>Mrs Birzer, who owns the block, sees it differently. A real caretaker costs money. You cost nothing. She pays per problem solved, in cash, and she has a lot of problems.</p><p>Sharon hands you a broom handle without looking up. “Mrs Birzer says there’s mice in the old fight club out back. Don’t tell the social.”</p>`;
+const BEAT={cls:'Dale turns the telly down, which has never happened. “Lads at the bus stop have got a name for you now,” he says. “Could be worse. They call me ‘the sofa’.” He turns it back up.',first:'Your first mouse. Mrs Birzer pays per problem solved. She counts a single coin into your hand as if it were a kidney.',
+l2:'Something clicks inside you. Not hope exactly, more a sense of direction. You can spend your first talent point.',
+l5:'Mrs Birzer gives you a lanyard that says CARETAKER (TRAINEE). It came free with a box of bin bags.',
+l10:'Mrs Birzer raises the rent on the second floor by eight percent “for the improved pest situation”. Your rate stays exactly where it was.',
+l15:'Sharon finds out Mrs Birzer pays you and asks for “board and lodging”. You now pay rent to the people the city pays to house you.',
+l20:'Dale asks your name. You tell him. He nods like a man who fully intends to remember it.',
+l25:'On the stairs, a kid from the second floor asks if you are the one fighting the things in the cellar. You say yes. He looks at you the way people look at superheroes, or at idiots.',
+hall:'The fight club is quiet. Mrs Birzer says professional pest control would have cost her four hundred. She has paid you a fraction of that in coins and calls the difference “experience”. Over the fence, Mrs Annen’s hens are watching you. They look organised.',
+roomba:'The roomba fought like it had nothing left to lose. Underneath you find a sticker: PROPERTY OF THE CITY COUNCIL – SMART HOUSING PILOT. The pilot ended years ago. Nobody came to collect it either.',
+garden:'Mrs Annen’s hens finally settle. She watches from behind her net curtains and does not thank you. She does stop calling you “the Pruitts’ kid”. Now she calls you “that one”. In this block, that counts as a promotion.',
+yard:'The last of the old club kids sits down on an upturned crate, out of breath. “Coach Dennis said we could go pro,” he says. The club closed when the council cut the youth budget; Coach Dennis moved to Spain. Mrs Birzer pays you per kid and calls them “loitering”. You keep that coin in a separate pocket.',
+cellar:'Behind the last shelf in the cellar is a steel door with a faded sign: CIVIL DEFENCE – AUTHORISED PERSONNEL ONLY. Underneath, someone has written SOLD. Underneath that, in fresh claw marks: MINE.',
+bunker:'The bunker smells of old sandbags and premium cat food that somebody is clearly paying for. At the far end, on a throne of shredded council documents, something big and red opens one eye. Challenge it when you are ready.',
+bigred:'Big Red escapes through a ventilation shaft and is never seen on the property again. Mrs Birzer inspects the empty bunker, says the words “wine cellar” and “loft conversion”, and finally takes a key off her ring: the front gate. “Across the road is the market square. It is ruining my rents. Same deal as always: I pay per problem solved.” For the first time, you are allowed off the property. (Switch the map to the market square.)',
+morna:'Morna smells of bleach and warm bread. The woman at the till, Gloria according to her badge, scans a tin of beans as if it owes her money. She does not look up. You decide that one day she will.',
+busstop:'The Bench Council moves its cans to the far end of the shelter. Nobody leaves. Big Gaz watches you over the top of his can and says, to nobody in particular, that the bus is his business.',
+bottlebank:'The scooter kids scatter, then come back to watch. One of them asks if you are Birzer’s kid. You say no. He says, “Same thing, innit.” You do not have an answer.',
+carpark:'The trolleys are back in their bay, mostly. The parking warden writes you a ticket out of habit, then tears it up. “Professional courtesy.” Mrs Birzer asks Morna’s owner what she pays in rent. She laughs at her.',
+toilet:'The hand dryer gives up with a long sigh. On the toilet roof, hundreds of pigeons turn their heads at once. In the middle sits something large, grey and serene, wearing what looks like a crown of bottle caps.',
+pidge:'Saint Pidge rises into the sky and takes the flock with her. The square goes very quiet. Next morning the local paper prints a photo of Mrs Birzer in front of the empty benches: MARKET SQUARE CLEANED UP AT LAST. You are not in the photo. Round the corner, at the old people’s home, the curtains twitch.',
+mkd:'The kiosk reboots with a jingle. Patty the mascot takes off his burger head in the staff toilet and turns out to be a pensioner from the home across the road, working weekends. “Don’t tell my daughter,” he says.',
+home0:'The visitors sign out early. One of them presses a fiver into your hand on the way out and asks you to “keep an eye on Mum”. You do not know which mum.',
+home1:'The dining hall goes quiet. On every table there is a bag of breadcrumbs, folded neatly. Nobody has thrown them away.',
+home2:'The staff room kettle finally clicks off. A carer on her fourteenth hour asks if you are the new hire. You say no. She looks disappointed, then relieved, then asleep.',
+roof:'On the roof garden the Residents’ Committee waits behind a barricade of deck chairs. In the middle, on a folding chair with a cushion, sits Chair Eileen with a gavel and a grudge.',
+eileen:'Chair Eileen lowers her walking stick. “You took my pigeons,” she says. “Now you can explain it to my grandson.” Down on the square, a bus pulls up at the shelter. Big Gaz gets off, followed by the whole Bench Council.',
+gaz:'Big Gaz sits down hard on the bench, out of breath. “Gran says you fight like you mean it. She’s never wrong.” He nods at the bus. “Go on then. Get on it. Somebody should.” For the first time, a bus waits for you. (The city opens in V3.)',
+walentino:'Pülent looks you up and down, hands you an apron and says the job pays in “experience and leftovers”. You have heard that before. The leftovers turn out to be excellent.',
+fish:'You cast a line into the fountain. A pensioner on the bench says nobody has caught anything in there since 1987. Then your line goes tight.',
+mergran:'The thing on the end of your line is an old woman with a fish tail, reading glasses and a cardigan. She tells you that you are holding the rod wrong, that young people never write, and that the fountain was nicer before the pigeons left. Then she sinks back down, still talking.',
+tenant1:'A van pulls up at the block and the first empty shop gets a new sign. Mrs Birzer raises the rent on the flats above “in line with the new commercial character of the street”. The Pruitts do not notice. The woman on the first floor does, and starts looking at small ads.',
+tenant2:'The second shop opens with balloons and a ribbon. The launderette two doors down closes the same week. Nobody puts up balloons for that.',
+death:'You wake up on the Pruitts’ sofa. Dale moves his feet so you fit. Sharon has “borrowed” some coins from your jacket for the electricity meter.'};
+
+/* ---------- diary: one longer entry at the start and for every cleared area (unlocked by the story flag of the same id) ---------- */
+const DIARY=[
+ {id:'cls',t:'A name',p:[
+  `Dear Diary. Something changed this week and I didn’t notice it happening. I stopped thinking about how to fight. My hands just know now.`,
+  `The lads at the bus stop have a name for me. Mrs Annen used it when she thought I couldn’t hear. Even the kid from the second floor put it in her wiki, with a little picture, which I am pretending not to be pleased about.`,
+  `A name is a funny thing to get from people who mostly wanted me gone. I came here as “the Pruitts’ kid”. Then “that one”. Now this. Mrs Birzer still calls me “the caretaker”, but she says it slower.`,
+  `Dale says names stick. I think he means it as a warning. I’m keeping it anyway. It’s the first thing anyone here has given me that I didn’t have to pay rent on.`]},
+ {id:'start',t:'Day one',p:[
+  `Dear Diary. Sharon says diaries are for girls and therapists. I don’t have either, so you’ll have to do.`,
+  `The city sent me here with a bin bag of clothes and a folder thicker than me. The folder stayed with Sharon. I got the box room. It has a mattress, a window that looks straight at another window, and a smell nobody can explain.`,
+  `Dale said “alright” when I arrived. That’s all he has said so far. I think it’s a greeting, a question and a goodbye at the same time.`,
+  `Here is what I have worked out: nobody here is going to tell me what to do. No bedtime. No homework checks. No rules. Kids at the last place would have killed for that. It turns out it mostly feels like nobody’s home.`,
+  `Mrs Birzer came up to collect the rent and looked at me like I was a broken boiler she could still get some use out of. Tomorrow I start as her “caretaker”. She pays per problem solved.`,
+  `I’m going to solve a lot of problems.`]},
+ {id:'hall',t:'The fight club',p:[
+  `The hall out back isn’t really a hall. It used to be a fight club, the boxing kind, with a ring in the middle and a sign over the door: DISCIPLINE · RESPECT · COMMUNITY. Some of the letters have fallen off. I won’t say which.`,
+  `There are lockers with names on them that nobody came back for, a row of showers where the water comes out brown and then stops, and punching bags gone soft like old fruit. Somebody’s gloves are still hanging on a nail. They fit me.`,
+  `The mice live in the showers. Twenty of them. I counted. Mrs Birzer counted too, slower, and somehow came out lower.`,
+  `She said the club closed when the council cut the youth grant. Then she said that was “before her time”, which is strange, because she has owned the building for twenty years.`,
+  `Afterwards she stood in the doorway doing sums on her phone. Pest control would have cost her four hundred. She didn’t say what I cost her. I know, though. I counted that too.`,
+  `Sharon asked where the coins came from. I said “work”. She said “good, then you can chip in for the electric”. Dale said “alright”.`,
+  `Mrs Annen’s hens were lined up on the fence the whole time, watching. I’m not paranoid. They were watching.`]},
+ {id:'garden',t:'The garden',p:[
+  `Mrs Annen has won Best Kept Garden four years running. The certificate hangs in her front window, facing the street, so we can all see it. I think the hens did most of the work, mainly by scaring off anyone who wasn’t Mrs Annen.`,
+  `They are not normal hens. Normal hens don’t have a formation. The rabbits are worse, because they look cute while they do it.`,
+  `Mrs Annen watched the whole thing from behind her net curtain. When I was done she opened the window just wide enough to say “mind the roses”. Then she closed it again. I minded the roses.`,
+  `Mrs Birzer paid me and then spent ten minutes on the phone to someone about “garden-facing units, very desirable”. Mrs Annen rents too. I don’t think she knows yet that her garden is very desirable.`,
+  `Sharon fried something from the garden tonight and called it a burger. I’m not going to write down what I think it was. It was actually pretty good.`]},
+ {id:'yard',t:'The courtyard',p:[
+  `The kids in the courtyard used to train at the club. You can tell: they keep their guard up even when they’re just standing around, and they skip rope like it’s a job. Somebody painted CHAMPS on the wall years ago. The S has nearly washed off.`,
+  `Mrs Birzer calls them loiterers. I asked one of them, the one with the belt, how old the belt was. He said it was from the under-14s, the year before the club shut. He’s nineteen now. He still polishes it.`,
+  `They hit hard and they move fast and they weren’t really angry with me. They were angry that nobody came back. After the last fight the tall one showed me how to wrap my hands properly. It took him ages. I think he liked having someone to show.`]},
+ {id:'cellar',t:'The cellar',p:[
+  `Nobody goes into the cellar. That isn’t a rule, it’s just what everybody does, which in this block is stronger than a rule.`,
+  `The light hasn’t worked since before Mrs Birzer. She says it’s “on the list”. The list is long and nobody has ever seen it.`,
+  `Spiders, big ones, and they seemed personally offended. And a marten who stole my lunch, fought me for it and then tried to sell it back to me. I respected him a bit.`,
+  `At the very back, behind the shelf with the paint tins, there is a steel door. CIVIL DEFENCE, it says. Somebody wrote SOLD underneath. Under that, something wrote MINE, with claws.`,
+  `I told Mrs Birzer. She went pale, then quiet, then she said: “That bunker is an asset.” I asked what was in it. She said: “A cat problem.” I asked how big. She said she’d pay double.`,
+  `She has never paid double for anything. That’s how I know it’s big.`]},
+ {id:'bunker',t:'The bunker',p:[
+  `The bunker goes down further than the block goes up. There are still made-up bunk beds, a calendar from a year with a strange number on it, and a sign that says IN CASE OF EMERGENCY REMAIN CALM.`,
+  `The cats down here are not strays. Strays are thin. These cats are organised and well fed, and somebody is delivering premium cat food. I found the empty tins stacked in neat towers. Somebody is paying. Nobody around here pays for anything unless they get something back.`,
+  `At the end of the last corridor is a room full of shredded council paper. Planning permissions, maybe. Complaints. Maybe my folder. On top of the pile sits Big Red.`,
+  `He is the size of a sofa. Not Dale’s sofa, a proper one. He looked at me with one eye, like I was a mouse that had got ideas.`,
+  `I went home and ate two burgers. Dale said “alright”, but slower than usual, like he meant it.`,
+  `Tomorrow.`]},
+ {id:'bigred',t:'The front gate',p:[
+  `He’s gone. Up the ventilation shaft, with a noise like a bin lorry falling down the stairs. I don’t think he’ll come back. I wouldn’t.`,
+  `Mrs Birzer came down with a torch and a man in a nice coat. They walked around saying “wine cellar” and “loft conversion”, which is funny, because it’s underground. Nobody said thank you. The man in the coat asked if I came with the property.`,
+  `Then Mrs Birzer took a key off her ring and held it out. The front gate. I have looked at that gate every day since I got here. Behind it is the road, and behind the road the market square: Morna, the bottle banks, the lads at the bus shelter, the kids by the clothes bins.`,
+  `“That square is ruining my rents,” she said. “Same deal as always. I pay per problem solved.”`,
+  `I took the key. I know what she wants: a nicer street, so she can charge more for it. I know the people on that square never did anything to me.`,
+  `But it’s the first time anybody has let me out. I’m going.`]}];
+DIARY.push(
+ {id:'busstop',t:'The bus shelter',p:[
+  `There is a bus shelter on the corner of the square, and nobody in it is waiting for a bus.`,
+  `The Bench Council is six or seven men with cans and a lot of time. They were sitting there before Mrs Birzer bought the block, and they say they will be sitting there after. Big Gaz is in charge, because he is big and because he has a folding chair.`,
+  `They are not bad, exactly. One of them offered me a cigarette and laughed when I didn’t know what to do with it. Another one used to drive for the bus depot, until the bus depot stopped needing drivers. He still knows every timetable by heart. He says that is the saddest thing he owns.`,
+  `Mrs Birzer says they lower the tone. I asked what tone. She said, “Exactly.”`,
+  `Gaz won’t let anyone near the bus. He says the bus is for people who are actually going somewhere. He also says his gran would have my ears if I tried anything. I have not met his gran. I have a feeling I will.`]},
+ {id:'bottlebank',t:'The bottle banks',p:[
+  `The kids at the bottle banks are younger than me and much better organised.`,
+  `They have a system: the little ones ride scooters in circles to keep watch, and the teenagers in puffer jackets lean on the clothes bins and decide who is allowed through. Nobody is ever allowed through.`,
+  `The clothes bins are full of other people’s lives: a wedding dress, a school blazer with a name tag sewn in, forty odd socks. One of the bins fought back. I am not going to explain that.`,
+  `A girl with a plaster cast on her arm asked how much Mrs Birzer pays me. I told her. She said they make more than that collecting bottles for the deposit. Then she showed me how. She was right.`,
+  `I think they are what happens to kids like me when nobody gives them a lanyard.`]},
+ {id:'carpark',t:'The car park',p:[
+  `Morna’s car park has forty spaces and three trolley bays, and the trolleys have stopped respecting both.`,
+  `They move in a pack now, rattling. Somebody told me Morna lets them run wild on purpose, because it keeps the big cars away. I prefer that version.`,
+  `The seagulls steal chips out of your hand while looking you in the eye. One took a whole sausage roll from a man in a suit, and he just stood there holding the empty paper bag, like it was a lesson.`,
+  `The parking warden is not technically allowed to be here. Nobody knows who pays him. He has written me four tickets. I have paid none of them.`,
+  `Gloria watched the whole thing from the window. When I came in she gave me the reduced bread without being asked.`]},
+ {id:'toilet',t:'The public toilet',p:[
+  `The public toilet was built back when the council still thought people deserved one. There is a mosaic of a sunrise over the door and a turnstile that eats coins.`,
+  `Inside, the hand dryer is the loudest thing on the square. It goes off when nobody is there. I think it is lonely.`,
+  `The door that takes coins is the worst. You put in 20p, it thinks about it, and then it decides you are not worth it.`,
+  `On the roof live the pigeons. Hundreds of them, all facing the same way, towards a big grey bird that sits on the chimney like a queen. The old people from the home on the corner feed them every morning. They call her Saint Pidge.`,
+  `Mrs Birzer wants the pigeons gone. “Nobody pays premium rent next to a pigeon sanctuary.”`]},
+ {id:'pidge',t:'Saint Pidge',p:[
+  `She did not fight like a bird. She fought like someone defending her home, which I suppose she was.`,
+  `When she finally went, she went up, and the whole flock went with her: three times round the square and then off over the roofs. I have never heard the square so quiet.`,
+  `Next morning there was a photo in the paper. Mrs Birzer in a new coat in front of the clean benches: MARKET SQUARE CLEANED UP AT LAST. Nobody asked where the pigeons went. Nobody asked me anything.`,
+  `On my way home I passed the old people’s home on the corner. An old woman stood at the window with a bag of breadcrumbs and nobody to give them to. She looked at me as if she knew exactly what I had done.`,
+  `I think I have made some enemies.`]},
+ {id:'mkd',t:'MKD',p:[
+  `MKD stands for Many Kinds of Dinner. There is one kind of dinner. It comes in a box with a toy that nobody under forty wants.`,
+  `You order from a screen now. The screen shouts at you if you take too long, and again if you take it too quickly. The girl behind the counter apologises for the screen as if it were her younger brother.`,
+  `The mascot is called Patty. He wears a burger on his head and does a little dance for children who are too scared to look at him. Under the burger is Mr Hollander from the home across the road. He works weekends. His pension does not.`,
+  `Mrs Birzer wants an MKD on the square. “Footfall,” she says. I asked what footfall was. She said, “Feet.”`]},
+ {id:'home0',t:'Sunny Days',p:[
+  `The old people’s home is called Sunny Days. The sign has been there long enough that the sun has faded off it.`,
+  `On the ground floor, visitors queue at reception, sign the book and sit with their relatives for exactly forty minutes. I watched a man check his phone eleven times while his mother told him about her hip.`,
+  `There is a man in a good suit who visits a different resident every week. He brings carnations and a folder. The staff call him the Inheritance Hunter, but not to his face.`,
+  `They all know what happened to the pigeons. They all know it was me.`]},
+ {id:'home1',t:'The dining hall',p:[
+  `Lunch is at half eleven, dinner at four, and the pudding trolley waits for no one.`,
+  `Every resident in the dining hall has a little bag of breadcrumbs next to their plate. They used to take them up to the roof every morning. Now they just sit there, folded. Nobody throws them away.`,
+  `A man with a tray told me he had fed the same pigeon for nine years. He called it Derek. He said Derek could tell the time.`,
+  `I don’t have anything to say to that. I said sorry anyway. He threw a bread roll at me.`]},
+ {id:'home2',t:'The staff floor',p:[
+  `There should be nine people working on the second floor. There are three. One of them is from an agency and has been awake since yesterday.`,
+  `The manager walks around with a clipboard and writes things down. Nobody knows what. The Night Matron runs the place, as far as anyone can tell, and she is the only one who knows where the keys are.`,
+  `The carers are not angry about the pigeons. They are just tired. One of them told me the residents had been happier on the roof than anywhere else in the building. Then she went back to work.`,
+  `I think Mrs Birzer owns this building too. I found her name on the fire certificate.`]},
+ {id:'eileen',t:'Chair Eileen',p:[
+  `Chair Eileen has run the Residents’ Committee for eleven years. She has a gavel, a walking stick, a cardigan with a brooch and the minutes of every meeting since 2014.`,
+  `She did not want to fight me. She wanted an apology, and then she wanted to fight me. The committee had built a barricade out of deck chairs. It was surprisingly good.`,
+  `When it was over she sat back down on her folding chair and said: “You took my pigeons. Now you can explain it to my grandson.”`,
+  `Then a bus pulled up at the shelter on the square, and Big Gaz got off it with the whole Bench Council. I suddenly understood a lot of things.`]},
+ {id:'gaz',t:'The bus',p:[
+  `It turns out Big Gaz visits his gran every Sunday, and every Sunday she tells him about the pigeons. He had been waiting for me for weeks.`,
+  `He made me fight him and the whole Bench Council, one after another, because that is how they do things, and because he wanted to see if I was sorry. I was. He could tell.`,
+  `Afterwards he sat down hard on the bench and opened a can. “Gran says you fight like you mean it,” he said. “She’s never wrong.” Then he nodded at the bus. “Go on then. Get on it. Somebody should.”`,
+  `When the bus pulled away, all of them watched. Nobody waved. That is how I knew they meant it.`,
+  `I don’t know where it goes. That is the point.`]},
+ {id:'walentino',t:'The Walentino',p:[
+  `Up the street, past the betting shop, there is an Italian restaurant with five tables and a menu in a plastic sleeve. It is called the Walentino, because the man who painted the sign spelled it how Pülent said it.`,
+  `Pülent is the owner. He is about seventy, he shouts at the oven, and he needs kitchen help he doesn’t have to pay. So now I am the kitchen help. Everyone I meet wants something for nothing. At least Pülent is honest about it.`,
+  `He makes me chop onions for an hour before he lets me touch anything else. Then he shows me how to make bruschetta, slowly, like it matters. Nobody has ever shown me anything slowly before.`,
+  `I took the leftovers home. Dale ate two and said “alright” in a new voice.`]},
+ {id:'mergran',t:'The Mer-Gran',p:[
+  `I have been fishing in the fountain for weeks. Mostly I catch bike chains, single wellies and spoons that someone bent on purpose.`,
+  `Today I caught a grandmother.`,
+  `She had a fish tail, a cardigan, reading glasses on a chain and a lot of opinions. She told me I was holding the rod wrong. She told me young people never write. She told me the fountain was nicer before the pigeons left, and looked at me as if she knew.`,
+  `When I finally got her out of the water she hit me with a knitting needle, then dropped it and said I could keep it, because I clearly needed something to do with my hands.`,
+  `I don’t think she lives in the fountain. I think she visits.`]});
+/* one entry for each tenant you pick (shown after the bus shelter for unit 1, after Big Gaz for unit 2) */
+DIARY.push(
+ {id:'ten_zomaco',ten:'zomaco',t:'Zomaco',p:[
+  `Mrs Birzer gave the shop downstairs to Zomaco. Tiffani, the area manager, arrived in a car with her face on the side.`,
+  `She buys old clothes by the bin bag, steams them and puts them on a rail called VINTAGE. The kids from the estate buy them back for four times the price. They used to be their clothes.`,
+  `She calls me “babe” and pays me in store credit. I now own a T-shirt that says AUTHENTIC in six languages.`,
+  `Mrs Birzer stood outside the window for ten minutes, looking at the queue. Then she went upstairs and raised the rent.`]},
+ {id:'ten_phone',ten:'phone',t:'Phone Damage',p:[
+  `The shop downstairs is Phone Damage now. Mo says the name is honest marketing.`,
+  `He fixed Sharon’s phone in four minutes and charged her for an hour. She paid. I have never seen Sharon pay for anything.`,
+  `He let me sit behind the counter while he soldered. He talks to the phones, not to the customers. He says the phones listen better.`,
+  `I fished an old phone out of the fountain and he got it working. There were three hundred photos of pigeons on it. Mo said, very quietly, that we should not show anyone.`]},
+ {id:'ten_laser',ten:'laser',t:'Kerfuffle Laserworks',p:[
+  `Jess moved her online shop into the unit downstairs. Kerfuffle Laserworks. She says it is a pun. I am still working out on what.`,
+  `The laser cutter hums all day and the whole stairwell smells like a bonfire. Dale says it reminds him of a holiday he never went on.`,
+  `She engraved my initials into the handle of my weapon. Nobody has ever put my name on anything before, apart from a folder.`,
+  `She asked me for a five-star review. I don’t have a phone. She wrote it for me and said it was what I would have said. It was.`]},
+ {id:'ten_batrick',ten:'batrick',t:'Batrick',p:[
+  `The new tenant is a carpenter called Batrick. Not Patrick. He will tell you.`,
+  `He measured me before he said hello. He says everybody is a bit crooked and the trick is knowing which way.`,
+  `He showed me how to plane a plank. It took all afternoon. He did not shout once, not even when I did it wrong four times.`,
+  `When I left he said, “Same time tomorrow.” Nobody has said that to me in a way that sounded like they wanted it.`]},
+ {id:'ten_vend',ten:'vend',t:'Vend & Pray',p:[
+  `The shop downstairs is full of vending machines now. They arrived at night on a lorry. No one saw who drove it.`,
+  `There is a sign: NO REFUNDS, NO SHAKING, NO QUESTIONS. I have a lot of questions.`,
+  `At three in the morning I heard someone restocking. A man in a flat cap, whistling. He waved at me through the glass as if he knew me. Uncle Ray, I suppose.`,
+  `The claw machine gave me a plushie on the first go. The kid from the second floor says that has never happened to anyone. I gave it to him. He said nothing, which is how you know.`]});
+DIARY.push(...Object.entries({
+ bunny:['Bunny','A grey, spotted rabbit followed me out of Mrs Annen’s garden today. Mrs Annen said I could keep her if I stopped “lurking”. I do not lurk. I wait.','Sharon said no animals in the flat. Then Bunny sat on her slippers and Sharon said nothing at all, which is how Sharon says yes.'],
+ chris:['Chris P.','I have a hen now. Her name is Chris P. Mrs Annen named her and would not explain.','She lays eggs at the worst possible moments, usually in the middle of a fight. They help. Sharon wants to fry them. Over my dead body, and Chris agrees.'],
+ shinken:['Shinkenwurst','A grey cat from the bunker picked me. Dale named him Shinkenwurst after the only thing he will come for.','He sits in front of the fridge like it owes him money. In the fights he always finds the rare ones first. Then he looks at me. Then at my pockets.'],
+ luminol:['Luminol','In the dark of the bunker, two eyes lit up and decided I was hers. Her name is Luminol, because she finds everything.','She does not purr. She watches. Dale says she watches him in particular. Dale is right.'],
+ purli:['Purlimann','Purlimann used to be one of Big Red’s cats. He left because nobody scratched behind his ears. I do it every evening now.','He purrs so loudly that the neighbours knocked. Food tastes better with him on my lap. I don’t know how. I have stopped asking.'],
+ vilma:['Techno Vilma','The gang at the shelter had a dog who danced to their speaker. When they left on the bus, she stayed. With me.','Techno Vilma digs. Bottle tops, bolts, a whole bike chain. Big Gaz sent a message through one of the lads: “Look after her.” I will.'],
+ phrodo:['Phrodo','A green parrot landed on my shoulder at the public toilet and has not left since. He says words I did not know existed.','Sharon wants him gone. Phrodo has learned to say “Sharon” in a way that makes Dale laugh. So he stays.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
+/* diary entries in story order (they were added in several places) */
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz'];
+DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
+const dKey=e=>e.pet?999:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
+const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));
+function tabDiary(){const open=diaryOpen(),next=DIARY.find(e=>!e.ten&&!e.pet&&!(e.id==='start'||st.flags[e.id]));
+ const BA=next&&AREAS.find(A=>A.bossBeat===next.id),hint=next?(AR[next.id]?`Clear ${esc(AR[next.id].n)} to write the next entry.`:BA?`Defeat ${esc(MON[BA.boss].n)} to write the next entry.`:''):'';
+ return `<div class="stackv"><div class="row">${spr('book',32)}<h2>Diary</h2><span class="mute">${open.length} of ${DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(PET_AREA).length} entries</span></div>
+ ${open.map((e,i)=>`<details class="card diary" data-id="${e.id}" ${(ui.dOpen[e.id]??i===open.length-1)?'open':''}><summary><span class="mute small">Entry ${i+1}</span> <b class="pix">${esc(e.t)}</b></summary><div class="prose">${e.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div></details>`).join('')}
+ ${hint?`<div class="card mute">${hint}</div>`:''}
+ <div class="card stackv"><h3>Small moments</h3><div class="log">${[...st.story].reverse().map(x=>{const k=Object.keys(BEAT).find(b=>BEAT[b]===x),w=k&&BEAT_WHO[k];return `<div class="story">${w?`<div class="say">${portrait(w,32)}<div><div class="who">${esc(whoName(w))}</div>${esc(x)}</div></div>`:esc(x)}</div>`}).join('')||'<div class="mute">Nothing yet.</div>'}</div></div></div>`}
+

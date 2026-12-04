@@ -1,0 +1,24 @@
+/* ---------- time away: a closed or locked tab, or a background tab the browser slows down. The time is simulated in one go
+   (up to the offline limit) and summed up; the summary shows once the game is visible again ---------- */
+let away=null;
+const snapAway=()=>({food:st.meat+st.steak+st.pantry,coins:st.coins,lvl:st.lvl,bag:st.bag.length,k:Object.values(st.kills).reduce((x,y)=>x+y,0),cl:AREAS.filter(A=>done(A.id)).length,stamps:st.logN||0,jobs:st.jobs.filter(j=>j.p>=j.n).length});
+function runAway(sec){if(!away)away={real:0,simd:0,b:snapAway(),capH:OFF_BASE};away.real+=sec;if(!st.act)return;
+ const capH=OFF_BASE+stats().offh,run=Math.min(sec,Math.max(0,capH*3600-away.simd));away.capH=capH;
+ sim=true;for(let t=0;t<run&&st.act;t+=.25)tick(.25);sim=false;away.simd+=run;SC=null;dirty=true}
+function showAway(){if(!away)return;const a=away,b=a.b,n=snapAway(),L=[];away=null;if(a.real<60)return;
+ if(n.k>b.k)L.push(`${n.k-b.k} monsters defeated`);if(n.lvl>b.lvl)L.push(`Level ${b.lvl} → ${n.lvl} (+${n.lvl-b.lvl} talent point${n.lvl-b.lvl>1?'s':''})`);
+ if(n.coins!==b.coins)L.push(`${n.coins>b.coins?'+':'−'}${money(Math.abs(n.coins-b.coins))} coins`);if(n.bag>b.bag)L.push(`${n.bag-b.bag} new items in your bag`);if(n.food>b.food)L.push(`+${n.food-b.food} meat (raw or cooked)`);
+ if(n.cl>b.cl)L.push(`${n.cl-b.cl} area${n.cl-b.cl>1?'s':''} cleared`);if(n.stamps>b.stamps)L.push(`+${n.stamps-b.stamps} logbook stamps`);if(n.jobs>b.jobs)L.push(`${n.jobs} of Mrs Birzer’s jobs ready to collect`);
+ if(!L.length)return;if(!st.act)L.push('Your hero is back at home now.');
+ const h=fl(a.real/3600),mi=fl(a.real%3600/60);
+ const A=st.act&&st.act.a&&AR[st.act.a],k=n.k-b.k,K=k.toLocaleString('en-GB'),at=A?' at '+A.n:'',cn=clsActive()?clsName(st.cls):null,pick=L2=>L2[fl(R()*L2.length)];
+ /* 0.119: more headlines and sub-lines for the Gazette */
+ const hl=n.lvl>b.lvl?pick([`Local caretaker reaches level ${n.lvl}. Landlady says she “always believed in the lad”`,`Level ${n.lvl}: block’s youngest employee “still not on the payroll”`,`Caretaker levels up to ${n.lvl}. Dale reportedly looked away from the telly`,`“Level ${n.lvl}? Never heard of him,” says council`,`Kid from the Pruitt flat now level ${n.lvl}. Social services “will look into it eventually”`,`Caretaker hits level ${n.lvl}; Mrs Birzer hits the rent button`])
+  :n.cl>b.cl?pick([`Another corner of Nieselburg “cleaned up”. Rents follow shortly`,`Caretaker clears new ground. Estate agents circle`,`Area cleared overnight. Mrs Birzer unveils plaque with her own name on it`])
+  :k>0?pick([`${K} pests cleared${at}. Mrs Birzer takes the credit`,`${K} problems solved${at}, paid per problem, barely`,`Night shift: ${K} foes sent packing${at}`,`${K} fewer nuisances${at}. Residents unsure who to thank, thank Mrs Birzer`,`Caretaker works through the night${at}. Overtime “not a thing”, says landlady`,`${K} pests down${at}. Pigeons call emergency meeting`,`Peace and quiet returns${at}, ${K} times over`])
+  :n.coins>b.coins?pick([`Caretaker’s savings grow. Sharon asks about “board and lodging”`,`Coins pile up in box room. Dale “just looking”`,`Local child richer than local council, sources say`])
+  :pick([`Quiet night on the block. Nobody can explain why`,`Nothing happened. Mrs Birzer blames the youth`,`Caretaker slept. Block survived. Experts baffled`,`Slow news day: kettle boiled at number 14`]);
+ const sub=pick(['Residents report fewer droppings, more rent','Council says it was “aware of the situation”','Pigeons decline to comment','Mrs Birzer unavailable, “busy with investments”','Sharon “borrows” the paper for the crossword','Dale reads only the property section, aloud','Bench Council issues statement on a beer mat','Gloria at Morna says the kid always pays in coppers','Pülent demands to know who parked outside the Walentino','Mrs Annen’s roses “unharmed, thank you for asking”','Old people’s home requests more pigeons','Letters page: “Who IS this caretaker?”','Weather: drizzle, followed by drizzle','Mrs Birzer’s rent increase “unrelated”, says Mrs Birzer','The kid from the second floor has already updated her wiki',
+  ...(cn?[`Neighbours now call the caretaker “the ${cn}”`,`“The ${cn}” strikes again, say lads at the bus stop`]:[]),...(n.lvl>b.lvl?['Talent point spent before the ink was dry']:[])]);
+ $('#modal').innerHTML=`<div class="modal"><div class="card stackv gazette"><div class="mast">The Nieselburg Gazette</div><div class="gline"><span>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</span><span>Price: 1 coin (Mrs Birzer’s)</span></div><h2 class="ghead">${esc(hl)}</h2><p class="gsub">${esc(sub)}</p><p class="mute small">Our reporter was away for ${h?h+' h ':''}${mi} min${a.real>a.capH*3600?` (the paper only covers ${a.capH} h)`:''}. The numbers:</p><div class="gcols">${L.map(x=>`<div>${esc(x)}</div>`).join('')}</div><button class="go" data-a="close">Read on, get back to work</button></div></div>`}
+

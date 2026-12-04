@@ -1,0 +1,114 @@
+/* ---------- levels: one hero level, XP from monsters ---------- */
+/* about level 17-20 after the minimum kills; Big Red is meant to fall around level 30 */
+const need=L=>Math.round((1+.13*(L-1)**2.25)*10)/10;
+
+/* ---------- monsters: absolute values; damage taken = hit - armour, never below 0.
+   Foes roll 30%-100% of their max damage, so Armour cancels many of their weaker hits ---------- */
+const MON={
+ roach:{n:'Cockroach in Training',lv:2,s:'roach',hp:11,dm:[1,2],arm:0,acc:3,eva:3,sp:2.8,xp:.3,c:[0,1],d:[['shirt',.02],['knife',.02],['pebble',.01]]},
+ mouse:{n:'Unbothered Mouse',lv:1,s:'mouse',hp:8,dm:[1,2],arm:0,acc:2,eva:2,sp:3,xp:.2,c:[0,1],d:[['pebble',.02],['cap',.02],['trainers',.02]]},
+ rat:{n:'Rat of Some Standing',lv:4,s:'rat',hp:24,dm:[1,4],arm:0,acc:6,eva:5,sp:2.6,xp:.8,c:[1,3],d:[['knife',.03],['shirt',.03],['trainers',.03],['cargo',.02]]},
+ roomba:{n:'Abandoned Roomba',lv:7,s:'roomba',hp:60,dm:[2,7],arm:2,acc:8,eva:2,sp:3.2,xp:5,c:[15,30],d:[['shirt',.5],['cargo',.4],['cap',.3],['pebble',.3],['knife',.2],['vest',.2]]},
+ goose:{n:'Goose of Ill Intent',tp:'brute',lv:7,s:'goose',meat:.05,hp:24,dm:[2,9],arm:0,acc:8,eva:5,sp:2.6,xp:1.4,c:[1,4],d:[['lid',.03],['fork',.02],['joggers',.02]]},
+ hen:{n:'Hostile Hen',lv:6,s:'hen',meat:.05,hp:20,dm:[2,9],arm:0,acc:8,eva:6,sp:2.6,xp:1.2,c:[1,4],d:[['track',.03],['lid',.03],['foot',.02]]},
+ rabbit:{n:'Rabbit With Attitude',lv:9,s:'rabbit',meat:.05,hp:30,dm:[2,11],arm:0,acc:9,eva:9,sp:2.4,xp:2,c:[2,5],d:[['foot',.05],['joggers',.04],['track',.03],['fork',.02]]},
+ rooster:{n:'Rooster of the Year',tp:'brute',lv:14,s:'rooster',meat:.05,hp:170,dm:[4,16],arm:3,acc:16,eva:10,sp:2.8,xp:15,c:[30,60],d:[['fork',.6],['track',.5],['joggers',.4],['lid',.4],['foot',.3]]},
+ toad:{n:'Toad Who Lives Rent-Free',lv:13,s:'toad',hp:70,dm:[3,10],arm:1,acc:14,eva:13,sp:2.6,xp:4.5,c:[4,9],d:[['torch',.03],['boots',.02],['helmet',.02]]},
+ /* 0.85: the courtyard in front of the old club (neutral ground): kids who trained at the club before the council closed it */
+ ropekid:{n:'Dropout With a Skipping Rope',lv:11,s:'ropekid',hp:42,dm:[4,13],arm:0,acc:12,eva:11,sp:2.6,xp:2.8,c:[3,7],d:[['rope',.03],['bshorts',.02],['wraps',.02]]},
+ twolessons:{n:'Lad Who Took Two Lessons',lv:12,s:'twolessons',hp:50,dm:[4,13],arm:1,acc:12,eva:10,sp:2.6,xp:3.2,c:[3,7],d:[['wraps',.03],['headguard',.02],['bshorts',.02]]},
+ champ:{n:'Former Junior Champion',lv:15,s:'champ',hp:75,dm:[4,14],arm:1,acc:16,eva:14,sp:2.4,xp:5.5,c:[5,10],d:[['headguard',.04],['wraps',.03],['rope',.03],['bshorts',.02]]},
+ favourite:{n:'The Coach’s Favourite',ap:0.1,lv:20,s:'favourite',hp:240,dm:[7,25],arm:2,acc:24,eva:20,sp:2.2,xp:22,c:[30,60],d:[['wraps',.5],['headguard',.5],['rope',.4],['bshorts',.4]]},
+ spider:{n:'Spiteful Spider',tp:'swift',lv:12,s:'spider',hp:60,dm:[3,10],arm:1,acc:15,eva:12,sp:2.6,xp:4,c:[4,9],d:[['hide',.03],['torch',.03],['helmet',.02]]},
+ marten:{n:'Morally Flexible Marten',ap:0.075,lv:16,s:'marten',meat:.05,hp:80,dm:[3,11],arm:1,acc:18,eva:16,sp:2.4,xp:7,c:[6,12],d:[['tooth',.04],['boots',.03],['helmet',.03],['torch',.02]]},
+ matriarch:{n:'Spider Matriarch',ap:0.125,tp:'swift',lv:22,s:'matriarch',hp:280,dm:[6,20],arm:3,acc:28,eva:22,sp:2.2,xp:30,c:[40,80],d:[['tooth',.5],['torch',.5],['hide',.4],['helmet',.4],['boots',.4]]},
+ kitten:{n:'Kitten With a Grudge',lv:18,s:'kitten',hp:90,dm:[3,12],arm:1,acc:19,eva:19,sp:2.4,xp:7.5,c:[6,12],d:[['windb',.03],['hatchet',.02]]},
+ cat:{n:'Bunker Cat',lv:17,s:'cat',hp:85,dm:[3,11],arm:1,acc:19,eva:18,sp:2.4,xp:7,c:[6,12],d:[['hatchet',.03],['windb',.03]]},
+ tomcat:{n:'Tomcat in a Bad Mood',lv:20,s:'tomcat',hp:110,dm:[4,14],arm:1,acc:22,eva:18,sp:2.2,xp:10,c:[8,15],d:[['hatchet',.04],['windb',.03],['blade',.01]]},
+ enforcer:{n:'One-Eyed Enforcer',ap:0.125,lv:26,s:'enforcer',hp:330,dm:[7,22],arm:2,acc:32,eva:26,sp:2.6,xp:45,c:[60,120],d:[['hatchet',.5],['windb',.5],['blade',.35]]},
+ bigred:{n:'Big Red',s:'bigred',boss:1,mech:{bleed:{ch:.3,dps:7,t:3}},ap:0.075,lv:1,hp:1573,regen:.00125,dm:[58,93],arm:9,acc:92,eva:72, /* 0.85: 1,200 HP and about 30% stronger (Ari); 0.120: everything 35% stronger again (Ari), regeneration stays 1.25 per mille of HP per second */ sp:2.6,xp:150,c:[200,300],d:[['blade',1],['windb',.5],['hatchet',.5]]},
+ /* V2: the market square. act = what a foe does on a hit (FOE_ACT) */
+ leglad:{n:'Lad on Leg Day',tp:'brute',lv:29,s:'leglad',hp:260,dm:[8,23],arm:5,acc:45,eva:34,sp:2.4,xp:13,c:[10,18],d:[['benchjacket',.03],['busstop',.02]]},
+ lad:{n:'Lad With a Can',lv:28,s:'lad',hp:242,dm:[7,22],arm:5,acc:44,eva:36,sp:2.4,xp:12,c:[10,18],d:[['crate',.03],['benchjacket',.03]]},
+ smoker:{n:'Smoker on the Bench',tp:'slippery',act:'stun',lv:31,s:'smoker',hp:308,dm:[9,23],arm:5,acc:47,eva:39,sp:2.4,xp:16,c:[12,22],d:[['busstop',.03],['crate',.03]]},
+ bus:{n:'The Bus That Never Comes',tp:'brute armoured',lv:38,s:'bus',hp:1320,dm:[16,43],arm:7,acc:55,eva:21,sp:3.2,xp:70,c:[80,140],d:[['busstop',.5],['benchjacket',.5],['crate',.4]]},
+ footy:{n:'Kid With a Football',lv:33,s:'footy',hp:280,dm:[9,26],arm:4,acc:52,eva:46,sp:2.6,xp:15,c:[10,20],d:[['scooter',.02],['puffer',.02],['bblid',.02]]},
+ kid:{n:'Kid on a Kick Scooter',lv:32,s:'kid',hp:264,dm:[9,25],arm:4,acc:52,eva:44,sp:2.6,xp:14,c:[10,20],d:[['scooter',.03],['bblid',.03]]},
+ teen:{n:'Teen in a Puffer Jacket',tp:'slippery',lv:35,s:'teen',hp:374,dm:[11,29],arm:5,acc:55,eva:49,sp:2.4,xp:20,c:[14,26],d:[['puffer',.04],['scooter',.03]]},
+ clothesbin:{n:'The Overflowing Clothes Bin',lv:42,s:'clothesbin',hp:1760,dm:[18,47],arm:7,acc:62,eva:29,sp:3,xp:90,c:[100,160],d:[['puffer',.5],['bblid',.5],['scooter',.4]]},
+ alarm:{n:'Car Alarm Nobody Answers',lv:37,s:'alarm',hp:350,dm:[11,28],arm:7,acc:56,eva:40,sp:2.6,xp:19,c:[12,24],d:[['hubcap',.03],['handle',.02]]},
+ trolley:{n:'Feral Shopping Trolley',ap:0.075,tp:'swift',act:'pack',lv:36,s:'trolley',hp:330,dm:[11,27],arm:7,acc:57,eva:44,sp:2.6,xp:18,c:[12,24],d:[['handle',.03],['hubcap',.03]]},
+ gull:{n:'Chip-Thief Seagull',ap:0.1,act:'steal',lv:39,s:'gull',hp:308,dm:[11,29],arm:4,acc:65,eva:60,sp:2.4,xp:22,c:[14,26],d:[['wcap',.03],['hubcap',.03]]},
+ warden:{n:'The Parking Warden',ap:0.15,tp:'swift armoured',act:'ticket',lv:46,s:'warden',hp:1980,dm:[22,54],arm:9,acc:73,eva:36,sp:2.8,xp:110,c:[140,220],d:[['wcap',.5],['handle',.5],['hubcap',.4]]},
+ rollman:{n:'Man Who Bought All the Loo Roll',tp:'brute',lv:41,s:'rollman',hp:360,dm:[14,32],arm:4,acc:66,eva:56,sp:2.4,xp:23,c:[14,28],d:[['loo',.03],['seat',.02]]},
+ pigeon:{n:'Pigeon of the Faithful',lv:40,s:'pigeon',hp:330,dm:[13,31],arm:4,acc:68,eva:60,sp:2.4,xp:22,c:[14,28],d:[['feather',.03],['plunger',.02]]},
+ dryer:{n:'Hand Dryer That Fights Back',act:'stun',lv:44,s:'dryer',hp:660,dm:[18,47],arm:9,acc:70,eva:36,sp:2.8,xp:34,c:[20,40],d:[['loo',.03],['seat',.03]]},
+ door:{n:'The Coin-Operated Door',tp:'brute armoured',lv:52,s:'door',hp:2640,dm:[25,61],arm:13,acc:78,eva:23,sp:3,xp:150,c:[200,300],d:[['seat',.5],['plunger',.5],['loo',.4]]},
+ /* caught while fishing in the fountain */
+ wetrat:{n:'Very Wet Rat',lv:30,s:'wetrat',hp:240,dm:[8,20],arm:3,acc:50,eva:40,sp:2.4,xp:15,c:[10,20],d:[]},
+ carp:{n:'Fountain Carp',tp:'slippery',lv:38,s:'carp',hp:380,dm:[10,24],arm:4,acc:58,eva:50,sp:2.6,xp:30,c:[20,40],d:[]},
+ mergran:{n:'The Mer-Gran',ap:0.1,tp:'brute',lv:50,s:'mergran',hp:1600,dm:[20,44],arm:8,acc:80,eva:60,sp:3,xp:200,c:[200,400],d:[['needles',.6]]},
+ /* the street: MKD and the old people's home (one area per floor) */
+ refill:{n:'Teen on Free Refills',lv:47,s:'refill',hp:410,dm:[16,37],arm:5,acc:73,eva:64,sp:2.4,xp:27,c:[16,30],d:[['tray',.03]]},
+ customer:{n:'Hangry Customer',lv:46,s:'customer',hp:400,dm:[16,36],arm:5,acc:72,eva:62,sp:2.4,xp:26,c:[16,30],d:[['tray',.03],['mascothead',.02]]},
+ kiosk:{n:'Self-Order Kiosk',tp:'armoured',act:'stun',lv:50,s:'kiosk',hp:520,dm:[18,40],arm:6,acc:76,eva:50,sp:2.8,xp:40,c:[22,40],d:[['tray',.04]]},
+ mascot:{n:'Patty, the Mascot',act:'pack',lv:58,s:'mascot',hp:2200,dm:[30,70],arm:10,acc:88,eva:50,sp:3,xp:180,c:[220,320],d:[['mascothead',.5],['tray',.5]]},
+ toddler:{n:'Toddler Let Off the Reins',tp:'swift',lv:51,s:'toddler',hp:420,dm:[18,40],arm:4,acc:78,eva:70,sp:2.4,xp:31,c:[18,32],d:[['carnations',.03],['briefcase',.01]]},
+ relative:{n:'Relative on a Duty Visit',lv:50,s:'relative',hp:440,dm:[18,40],arm:5,acc:76,eva:64,sp:2.4,xp:30,c:[18,32],d:[['carnations',.03]]},
+ visitor:{n:'Visitor With Carnations',tp:'slippery',lv:53,s:'visitor',hp:480,dm:[18,42],arm:5,acc:80,eva:70,sp:2.4,xp:40,c:[22,40],d:[['carnations',.04],['briefcase',.02]]},
+ inheritor:{n:'The Inheritance Hunter',ap:0.15,tp:'swift armoured',act:'ticket',lv:60,s:'inheritor',hp:2400,dm:[30,72],arm:12,acc:92,eva:56,sp:2.8,xp:200,c:[240,340],d:[['briefcase',.5],['carnations',.5]]},
+ stan:{n:'Second-Helpings Stan',tp:'brute',lv:55,s:'stan',hp:520,dm:[21,46],arm:6,acc:80,eva:66,sp:2.4,xp:35,c:[20,36],d:[['hairnet',.03],['ladle',.02]]},
+ trayman:{n:'Pensioner With a Tray',act:'steal',lv:54,s:'trayman',hp:480,dm:[20,44],arm:6,acc:82,eva:70,sp:2.4,xp:34,c:[20,36],d:[['ladle',.03],['hairnet',.03]]},
+ dinnerlady:{n:'Dinner Lady With a Ladle',ap:0.1,act:'stun',lv:57,s:'dinnerlady',hp:620,dm:[24,52],arm:8,acc:84,eva:52,sp:2.8,xp:48,c:[26,46],d:[['ladle',.04],['hairnet',.03]]},
+ pudding:{n:'The Pudding Trolley',tp:'brute armoured',act:'pack',lv:64,s:'pudding',hp:2600,dm:[32,76],arm:14,acc:96,eva:50,sp:3,xp:220,c:[260,360],d:[['ladle',.5],['hairnet',.5]]},
+ cleaner:{n:'Cleaner With a Floor Buffer',lv:59,s:'cleaner',hp:560,dm:[22,49],arm:7,acc:86,eva:76,sp:2.4,xp:41,c:[24,40],d:[['scrubs',.03],['stafflanyard',.02]]},
+ temp:{n:'Agency Temp on Hour Fourteen',tp:'slippery',lv:58,s:'temp',hp:540,dm:[22,48],arm:6,acc:86,eva:80,sp:2.4,xp:40,c:[24,40],d:[['scrubs',.03],['stafflanyard',.03]]},
+ manager:{n:'Home Manager With a Clipboard',tp:'armoured',act:'ticket',lv:61,s:'manager',hp:680,dm:[24,54],arm:10,acc:88,eva:60,sp:2.6,xp:54,c:[30,50],d:[['stafflanyard',.04]]},
+ matron:{n:'The Night Matron',ap:0.15,act:'stun',lv:68,s:'matron',hp:2900,dm:[36,82],arm:14,acc:100,eva:60,sp:3,xp:240,c:[280,400],d:[['scrubs',.5],['stafflanyard',.5]]},
+ spotter:{n:'Pensioner With Binoculars',lv:63,s:'spotter',hp:620,dm:[26,56],arm:8,acc:96,eva:86,sp:2.4,xp:49,c:[28,46],d:[['cardigan',.02],['cane',.01]]},
+ commando:{n:'Pensioner Commando',tp:'swift',lv:62,s:'commando',hp:600,dm:[26,56],arm:8,acc:94,eva:84,sp:2.4,xp:48,c:[28,46],d:[['cane',.02],['cardigan',.02]]},
+ squadron:{n:'Mobility Scooter Squadron',act:'pack',lv:65,s:'squadron',hp:760,dm:[30,64],arm:10,acc:96,eva:64,sp:2.8,xp:62,c:[34,56],d:[['cane',.03]]},
+ whisperer:{n:'The Pigeon Whisperer',ap:0.125,tp:'swift slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
+ eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
+ pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
+ gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};
+/* foes grow with their level like the hero does: lv sets HP, damage, Accuracy and Evasion on top of the base values above */
+const MSCALE={hp:.03,dmg:.025,acc:.5,eva:.5},MON_DMG=1.25; /* MON_DMG: extra damage for all normal foes */
+/* fighting styles: swift foes attack more often with lighter hits (Armour shines), brutes attack rarely but hard (HP and Evasion matter more) */
+const MTYPE={swift:{sp:.6,dmg:.72,n:'Swift',d:'quick, light hits, hard to hit',beat:'Armour and Accuracy',c:'#9fd3ff'},brute:{sp:1.6,dmg:1.6,n:'Brute',d:'slow, heavy hits',beat:'Evasion',c:'#f08a4b'},
+ armoured:{sp:1,dmg:.8,arm:6,n:'Armoured',d:'thick plating: lots of Armour, softer hits',beat:'Armour penetration',c:'#c9ced6'},slippery:{sp:1,dmg:.9,eva:1.6,n:'Slippery',d:'very hard to hit',beat:'Accuracy',c:'#7be08a'}};
+/* 0.83: how foes hit you depends on their speed type. base = hit chance at even odds is reached from this floor, acc = their Accuracy multiplier.
+   Evasion shines against Brutes (slow, telegraphed swings), Swifts still land plenty: Armour is the answer there */
+const MIN_INT=1.2; /* 0.83: attack time cannot go below 1.2s from reductions alone (keystones like Sugar Rush can still go lower) */
+const COIN_DAMP={from:20,span:60,min:.4}; /* 0.83: coins of normal foes grow slower past level 20: x1 at 20, x0.67 at 40, x0.5 at 50, x0.4 from 56 on */
+const OFF_BASE=3; /* 0.83: offline progress counts up to 3 h; Scrounging talents and the rare Night Watch set add more */
+const XP_MUL=1.25; /* 0.83: all foe XP +25% (same level balance, you just get there faster) */
+const FOE_HIT={swift:{base:.3,acc:1.3},brute:{base:.2,acc:.7},'':{base:.25,acc:1}},FOE_AE=.8,FOE_ACC=1.2,THEME_X=.15,SWIFT_EVA=1.4; /* SWIFT_EVA: Swift foes are also harder to hit, so Accuracy matters against them */ /* FOE_AE: all normal foes' Accuracy and Evasion ×0.8, FOE_ACC: their Accuracy another ×1.2 (bosses keep their own values); THEME_X: see below */
+const CHARGE_MAX=3;
+const tTags=m=>(m.tps||[]).map(t=>`<span class="tag" style="color:${MTYPE[t].c}" title="${MTYPE[t].beat} works well">${MTYPE[t].n}</span>`).join('');
+const tDesc=m=>(m.tps||[]).map(t=>' · '+MTYPE[t].d+` (${MTYPE[t].beat.toLowerCase()} helps)`).join('');
+/* things some foes do when they hit you (ACT_CH each hit) */
+const FOE_ACT={steal:{n:'Thief',d:'snatches food from your pockets'},ticket:{n:'Fines',d:'hands out tickets that cost you coins'},stun:{n:'Stunning',d:'can stun you: your next attack comes later'},pack:{n:'Pack',d:'often attacks twice in a row'}},ACT_CH=.2; /* bosses use lv:1 and carry their final values directly */
+for(const k in MON){const m=MON[k],l=m.lv||1;m.id=k;m.xp=Math.round(m.xp*XP_MUL*1000)/1000;if(!m.boss&&l>COIN_DAMP.from)m.c=m.c.map(x=>Math.round(x*Math.max(COIN_DAMP.min,1-(l-COIN_DAMP.from)/COIN_DAMP.span)));m.tps=(m.tp||'').split(' ').filter(t=>MTYPE[t]);m.kind=m.tps.find(t=>FOE_HIT[t])||'';for(const t of m.tps){const T=MTYPE[t];if(T.arm)m.arm+=T.arm;if(T.eva)m.eva=Math.round(m.eva*T.eva);m.sp=Math.round(m.sp*T.sp*10)/10;m.dm=m.dm.map(d=>Math.max(1,Math.round(d*T.dmg)))}if(!m.boss)m.dm=m.dm.map(d=>Math.round(d*MON_DMG));m.hp=Math.round(m.hp*(1+MSCALE.hp*l));m.dm=m.dm.map(d=>Math.round(d*(1+MSCALE.dmg*l)));{const f=m.boss?1:FOE_AE;m.acc=Math.round((m.acc+MSCALE.acc*(l-1))*f*(m.boss?1:FOE_ACC));m.eva=Math.round((m.eva+MSCALE.eva*(l-1))*f*(m.kind==='swift'?SWIFT_EVA:1))}}
+/* ---------- combat rules (absolute, per point) ----------
+   hit chance = 35% + 60% × Accuracy / (Accuracy + Evasion), at most 95%: equal values give 65%; each extra point helps a little less.
+   Your Accuracy against the foe's Evasion also sets damage precision (see precVs),
+   Critical hits start at ×1.5. 0.101 (Ari): Accuracy only adds crit when it beats the foe's Evasion (ACC_CRIT below). */
+const CB={hitBase:.3,hitRatio:.65,hitMax:.95,hitExp:1.75,prec:.3,critPer:0,critMul:1.5,critMulPer:0};
+/* Accuracy over the foe's Evasion: +20% crit chance and +0.83× crit damage per full Evasion of surplus (Accuracy = 2× Evasion),
+   both maxed at 4× its Evasion: +60% chance and crit damage ×4 in total (Ari). Steady Aim still means no crits; Headshot halves the chance */
+const ACC_CRIT={per:.2,max:.6,mul:2.5/3,mulMax:2.5};
+const ACC_TRUE={from:1,per:.03,max:Infinity}; /* 0.116 (Ari): every full Evasion of Accuracy surplus over the foe's Evasion adds 3% of each hit as true damage, no cap */
+const accTrue=(S,e)=>Math.min(ACC_TRUE.max,Math.max(0,(S.acc||0)/Math.max(1,e)-ACC_TRUE.from)*ACC_TRUE.per);
+const accOver=(S,e)=>Math.max(0,(S.acc||0)/Math.max(1,e)-1);
+const accCrit=(S,e)=>S.sure?0:Math.min(ACC_CRIT.max,accOver(S,e)*ACC_CRIT.per)*(S.critF??1);
+const critMulVs=(S,e)=>(S.critMul+Math.min(ACC_CRIT.mulMax,accOver(S,e)*ACC_CRIT.mul))*(1+(S.critX||0)); /* critX (0.124): crits deal X% more */
+/* damage precision (min damage as a share of max) = 30% + 70% × Accuracy ÷ (Accuracy + foe Evasion): slippery foes widen your damage range again */
+const precVs=(acc,eva)=>Math.min(1,CB.prec+(1-CB.prec)*acc/Math.max(1,acc+eva));
+/* 0.94 (Ari): glancing hits. Evasion above a foe's Accuracy (after its speed type) takes a share off every hit that still lands:
+   (Evasion ÷ Accuracy − 1) × GRAZE_K, up to GRAZE_MAX. Twice its Accuracy: −25%, three times: −50% */
+const GRAZE_K=.25,GRAZE_MAX=.5,graze=(S,m)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],a=Math.max(1,m.acc*F.acc);return Math.max(0,Math.min(GRAZE_MAX,(S.eva/a-1)*GRAZE_K))};
+const foeHit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''];return hitCh(m.acc*F.acc,S.eva,F.base*(S.untouch?KS.untouch.base:1))}; /* how often a foe hits you: floor and Accuracy by speed type (Not Even There lowers the floor) */
+const hitCh=(a,e,base=CB.hitBase)=>{const A=Math.pow(Math.max(0,a),CB.hitExp),E=Math.pow(Math.max(0,e),CB.hitExp);return Math.min(CB.hitMax,base+(CB.hitMax-base)*A/Math.max(1,A+E))}; /* 0.83: ratio to the power hitExp, being clearly ahead pays off */
+const pHit=(S,m)=>S.sure?1:hitCh(S.acc,m.eva);
+

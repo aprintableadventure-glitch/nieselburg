@@ -1,0 +1,32 @@
+/* ---------- 0.83: cutscenes. Short pixel scenes in panels (click or Next to go on, Skip ends them); each plays once.
+   Queued in st.csq so that a scene triggered while away or in fast simulation plays when the player looks again ---------- */
+const CUTS={
+ intro:[{bg:'block',tint:'night',a:[{s:'@hero',x:44,y:72}],t:'The form said “suitable home”. Nobody came to check.'},
+  {bg:'block',tint:'night',a:[{s:'dale',x:30,y:70},{s:'sharon',x:42,y:70},{s:'@hero',x:58,y:74}],t:'Dale and Sharon Pruitt took you in the same month the city raised the foster allowance. You got the box room. They got a monthly payment.'},
+  {bg:'block',a:[{s:'@hero',x:44,y:74}],who:'vance:n',t:'Mrs Birzer owns the block. A real caretaker costs money. You cost nothing. She pays per problem solved, in cash, and she has a lot of problems.'},
+  {bg:'block',a:[{s:'@hero',x:30,y:40,anim:'walkr'},{s:'mouse',x:42,y:30,flip:1}],t:'Sharon hands you a broom handle without looking up. There are mice in the old boxing club behind the block.'}],
+ gate:[{bg:'block',tint:'night',a:[{s:'@hero',x:30,y:70,anim:'walkr'}],who:'vance:n',t:'Mrs Birzer hands you the key to the front gate. “Across the road is the market square. It is ruining my rents. Same deal as always.”'},
+  {bg:'block',tint:'night',a:[{s:'@hero',x:62,y:88,anim:'walkr'}],t:'The gate squeaks like it has not been opened since the council still had money. Behind it: the road.'},
+  {bg:'square',a:[{s:'@hero',x:12,y:20,anim:'walkr'},{s:'pigeon',x:46,y:56,anim:'fly'},{s:'pigeon',x:58,y:60,anim:'fly'},{s:'lad',x:36,y:26,flip:1}],t:'For the first time, you are off the property. Pigeons, a fountain, a discounter called Morna. On the bench by the bus shelter, the lads put their cans down to look at you.'}],
+ pidge:[{bg:'square',a:[{s:'pidge',x:50,y:30,anim:'flyaway'}],t:'Saint Pidge rises into the sky and takes the flock with her. The square goes very quiet.'},
+  {bg:'paper',head:'MARKET SQUARE CLEANED UP',sub:'Local landlady: “We all did our bit”',who:'vance:h',t:'Next morning the local paper has a photo of Mrs Birzer in front of the empty benches. You are not in the photo.'},
+  {bg:'street',a:[{s:'eileen',x:22,y:80},{s:'commando',x:34,y:82},{s:'whisperer',x:46,y:80}],t:'Up the street, behind the windows of the Sunny Days Home, a lot of pensioners are looking at an empty sky. They are not happy.'}],
+ eileen:[{bg:'square',a:[{s:'bus',x:-20,y:24,anim:'busin'}],t:'Down on the square, a bus pulls up at the shelter. It has never stopped here before.'},
+  {bg:'square',a:[{s:'bus',x:34,y:24},{s:'gaz',x:48,y:30,anim:'walkl'},{s:'lad',x:56,y:30,anim:'walkl'},{s:'leglad',x:62,y:30,anim:'walkl'}],who:'gaz:a',t:'Big Gaz gets off, followed by the whole Bench Council. “Somebody upset my gran,” he says, to nobody in particular.'}],
+ gaz:[{bg:'square',a:[{s:'@hero',x:44,y:30,anim:'walkl'},{s:'bus',x:30,y:24}],who:'gaz:h',t:'“Go on then. Get on it. Somebody should.” Big Gaz nods at the bus.'},
+  {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:'The doors hiss shut. For the first time, the bus leaves with someone on it. (To be continued.)'}]};
+function cutQueue(k){if(!CUTS[k]||st.flags['cs_'+k])return;st.flags['cs_'+k]=1;(st.csq=st.csq||[]).push(k)}
+let CUT=null;
+function cutShow(){if(ROUND_OLD)return;if(st.intro&&!st.flags.cs_intro)cutQueue('intro');if(CUT||sim||!st.csq||!st.csq.length||(typeof away!=='undefined'&&away)||document.querySelector('#title')||(st.csq[0]!=='intro'&&$('#modal').innerHTML.trim()))return;CUT={k:st.csq.shift(),i:0};cutDraw()}
+function cutDraw(){const P=CUTS[CUT.k][CUT.i];let d=$('#cut');if(!d){d=document.createElement('div');d.id='cut';d.className='cut';document.body.append(d)}
+ const bg=P.bg==='paper'?'':`<img class="cbg" src="${MAPIMG[P.bg]||MAPIMG.square}" alt="">`,h=heroImg();
+ const act=(P.a||[]).map(A=>{const src=A.s==='@hero'?sprUrl(h.name,h.ov):sprUrl(A.s);return `<img class="cact ${A.anim||''}" src="${src}" alt="" style="left:${A.x}%;top:${A.y}%;${A.flip?'transform:scaleX(-1)':''}">`}).join('');
+ const paper=P.bg==='paper'?`<div class="cpaper"><div class="cmast">The Nieselburg Gazette</div><div class="chead">${esc(P.head)}</div><div class="crow"><div class="cphoto">${portrait('vance',72)}</div><div class="csub">${esc(P.sub)}</div></div><div class="clines"></div></div>`:'';
+ d.innerHTML=`<div class="cbox"><div class="cstage ${P.tint||''}">${bg}${paper}${act}${P.tint==='night'?'<div class="sfx fx-rain"></div>':''}</div>
+ <div class="ccap">${P.who?`<div class="cwho">${portrait(P.who,48)}</div>`:''}<p>${esc(P.t)}</p></div>
+ <div class="row" style="justify-content:flex-end;gap:8px"><span class="mute small" style="flex:1">${CUT.i+1} / ${CUTS[CUT.k].length}</span><button data-a="cutskip">Skip</button><button class="go" data-a="cutnext">${CUT.i+1<CUTS[CUT.k].length?'Next':'Done'}</button></div></div>`}
+function cutNext(skip){if(!CUT)return;if(!skip&&CUT.i+1<CUTS[CUT.k].length){CUT.i++;cutDraw();return}const was=CUT.k;CUT=null;const d=$('#cut');if(d)d.remove();if(was==='intro')$('#modal').innerHTML='';dirty=true}
+/* level-up: a golden banner and a flash on the hero (at most one every 3 s) */
+let lvlT=0;function lvlFx(L){if(sim||typeof away!=='undefined'&&away||Date.now()-lvlT<3000)return;lvlT=Date.now();const d=document.createElement('div');d.className='lvlup';d.innerHTML=`<b>LEVEL UP</b><span>Level ${L} · +1 talent point</span>`;document.body.append(d);setTimeout(()=>d.remove(),2600);sfx('lvl')}
+function addXp(x){st.xp=Math.round((st.xp+x)*1000)/1000;if(st.lvl>=1&&st.xp>=need(st.lvl))hint('talents');while(st.xp>=need(st.lvl)){st.xp=Math.round((st.xp-need(st.lvl))*1000)/1000;st.lvl++;SC=null;dirty=true;note(`Level ${st.lvl}! +1 talent point`,'good',true);lvlFx(st.lvl);if(st.lvl>=4)hint('wiki');if(BEAT['l'+st.lvl])story('l'+st.lvl)}}
+

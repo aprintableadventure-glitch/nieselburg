@@ -1,0 +1,199 @@
+/* ---------- simulation ---------- */
+const dmgTaken=(roll,arm)=>Math.max(0,roll-arm);
+function pick(sp,rare=1){const W=e=>e[1]*(rare>1&&RTY(e[1])[0]==='Rare'?rare:1);let t=0;for(const e of sp)t+=W(e);let r=R()*t;for(const e of sp){if((r-=W(e))<0)return e}return sp[0]}
+const FLEE=90,BOSS_MAX=2*60,BOSS_CD=5*60; /* normal fights: slip away after FLEE seconds. Boss fights: no running away; after BOSS_MAX seconds the boss wears you down.
+   After every boss fight you wait BOSS_CD seconds of game time before you can challenge again */
+const mmss=t=>`${fl(t/60)}:${String(fl(t%60)).padStart(2,'0')}`;
+const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
+function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.act.boss?[A.boss,0]:st.act.one?[st.act.one,(A.sp.find(e=>e[0]===st.act.one)||[0,50])[1]]:pick(A.sp,M.rare*(1+S.rare));let em=null;
+ if(!st.act.boss&&R()<M.elite){hint('elite');const ak=areaKind(A),ks=Object.keys(ETRAIT).filter(t=>!ETRAIT[t].only||ETRAIT[t].only===ak),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkFoe(id,shiftOf(A.id),ts)}
+ if(!em&&!st.act.boss&&shiftOf(A.id))em=mkFoe(id,shiftOf(A.id));
+ sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,ps:0,pst:[],bacc:0,sh:fightShield(S),nx:null,stole:0});if(foe(c).curHp)hint('grinding');if(S.k_full&&S.resK){st.res=st.res||{};for(const r of S.resK)st.res[r]=RES_MAX}
+ if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
+const capS=()=>POCKET+fl(stats().stk)+mornaUp('x');
+const bagCap=()=>BAG+mornaUp('bag'); /* extra pocket */
+const healB=S=>{const F=FOOD[st.pkM];return Math.round((F&&F.heal?S.maxHp*(F.heal+(F.dish?.01*(dishLv(st.pkM)-1):0)):BREAD)*S.food)},healS=S=>Math.round((S.maxHp*STEAK_PCT+S.brgH)*S.food);
+const respT=(S,aid)=>Math.max(.5,mast(aid).spawn-S.resp);
+/* take steaks from the pantry up to the carry limit; extra carried steaks go back */
+function packMeal(){if(st.pkM!=='toast'&&st.bread<1&&stockOf(st.pkM)<1){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}: your meal pocket is back to toast.`);st.pkM='toast';st.bread=cap()}const c=cap(),id=st.pkM;if(id==='toast')return;if(st.bread>c){putStock(id,st.bread-c);st.bread=c}const n=Math.min(stockOf(id),c-st.bread);if(n>0){putStock(id,-n);st.bread+=n}} /* fill the meal pocket from home (toast comes from Sharon) */
+function packSteaks(){if(st.pkX!=='burger'&&st.steak<1&&stockOf(st.pkX)<1){note(`Out of ${FOOD[st.pkX].n.toLowerCase()}s: your extra pocket is back to burgers.`);st.pkX='burger'} /* nothing left of the chosen item: fall back to burgers */
+ const c=capS(),id=st.pkX;if(st.steak>c){putStock(id,st.steak-c);st.steak=c}const n=Math.min(stockOf(id),c-st.steak);if(n>0){putStock(id,-n);st.steak+=n}} /* fill the extra pocket from home */
+function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
+/* boss intro: a VS screen with both fighters for two seconds (tap to skip) */
+const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.'};
+function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.createElement('div');d.className='vsov';d.innerHTML=`<div class="vsbox"><div class="vsf">${`<img src="${sprUrl(h.name,h.ov)}" alt="You">`}<b>You</b><span>Level ${st.lvl}</span></div><div class="vsx">VS</div><div class="vsf foe"><img src="${sprUrl(m.s)}" alt="${esc(m.n)}"><b>${esc(m.n)}</b><span>“${esc(BOSS_LINE[id]||'…')}”</span></div></div>`;d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),2400)}
+function startFight(aid,boss){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
+function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_SLOTS)ensureJobs();
+ if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
+ if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
+ if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}
+ if(!a||a.k!=='fight')st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);
+ if(!a)return;
+ if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){if(st.pkM==='toast')st.bread=Math.max(st.bread,cap());else packMeal();if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));st.coins=r2(st.coins-t);if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
+  if(st.autocook&&st.meat>0){st.act={k:'cook',back:a.back,t:0};note(`Sharon fries ${st.meat} mystery meat. You decide not to ask.`)}else goBack(a.back,`Fully rested. Sharon left you ${cap()} slices of toast.`);dirty=true}return}
+ if(a.k==='cook'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;while(a.t>=COOK_TIME&&st.meat>0){a.t-=COOK_TIME;st.meat--;st.pantry++;dirty=true}
+  if(st.meat<=0){goBack(a.back,`Burgers are ready. You carry ${Math.min(capS(),st.steak+st.pantry)}.`);dirty=true}return}
+ if(a.k==='fish'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;const T=castT();if(a.t>=T){a.t-=T;fishCast(S)}return}
+ if(a.k==='cookw'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;const T=cookT(a.d);if(a.t>=T){a.t-=T;cookOne(a.d)}return}
+ const c=st.c;
+ if(c.resp>0){c.resp-=dt;if(c.resp>0)return;spawn()}
+ const m=foe(c);
+ if(c.bfs)for(const b of Object.values(c.bfs))if(b.t>0){b.t-=dt;S=buffS(S,b)} /* 0.108: skill buffs */
+ /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
+ c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Two minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
+ if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.one){st.act={k:'fish',t:0};st.c=null;dirty=true;return}c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
+ if(S.regen>.1&&!(c.hbl>0))st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt); /* 0.83: bleeding stops regeneration, both ways */
+ if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
+ if(st.pets.act==='chris'&&c.ehp>0){c.egg=(c.egg||0)+dt;if(c.egg>=eggEvery(petLv('chris'))){c.egg=0;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*.05));if(st.hp>h0){c.el='Chris P. lays an egg';sfx('heal',{n:Math.round(st.hp-h0)})}}}
+ if(m.mech){bossMech(S,m,c,dt);if(!st.act||st.act.k!=='fight')return}
+ if(c.bls&&c.bls.length){let dmg=0;c.bls=c.bls.filter(b=>{const t2=Math.min(dt,b.t);dmg+=b.d*t2;b.t-=t2;return b.t>0});c.bl=c.bls.length?Math.max(...c.bls.map(b=>b.t)):0;c.bln=c.bls.length;c.bacc+=dmg;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
+ if(c.pst&&c.pst.length){let pd=0;c.pst=c.pst.filter(x=>typeof x==='object'&&(()=>{const t2=Math.min(dt,x.t);pd+=x.d*t2;x.t-=t2;return x.t>0})());c.ps=c.pst.length;if(c.bsh>0&&pd>0){const ab=Math.min(c.bsh,pd);c.bsh=Math.max(0,Math.round((c.bsh-ab)*100)/100);pd-=ab;if(c.bsh<1){c.bsh=0;note('The poison gets to the carer. She steps back, exhausted.')}}/* 0.105 (Ari): poison eats Chair Eileen's carer shield first, also below 50% */if(pd>0&&!(m.boss&&c.ehp<=m.hp*POISON.bossFloor))c.bacc=(c.bacc||0)+pd;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
+ c.pt+=dt;while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
+ if(c.ehp<=0){kill(S,m,a);return}
+ c.et+=dt;while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
+ if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
+ if(c.ehp<=0){kill(S,m,a);return}
+ autoEat(S)}
+/* ---------- class skills in a fight (0.108) ---------- */
+const resGain=(S,k,v)=>{if(!S.resK||!S.resK.includes(k)||!(v>0))return;st.res=st.res||{};st.res[k]=Math.min(RES_MAX,(st.res[k]||0)+v*(1+(S.rgain||0)))};
+const skillCost=(S,id)=>Math.round(SKILLS[id].cost*(S.k_quick?.7:1));
+function buffS(S,b){const v=b.v,o={...S};if(b.k==='dmg')o.dmul=S.dmul*(1+v);else if(b.k==='acc')o.acc=Math.round(S.acc*(1+v));else if(b.k==='eva')o.eva=Math.round(S.eva*(1+v));else if(b.k==='def')o.def=Math.round(S.def*(1+v));else if(b.k==='spd')o.int=S.int/(1+v);else if(b.k==='ls')o.ls=Math.min(CAP.ls,(S.ls||0)+v);else if(b.k==='regen')o.regen=(S.regen||0)+S.maxHp*v;return o}
+function skillTick(S,m,c,dt){st.res=st.res||{};if(S.resK.includes('mana'))resGain(S,'mana',RES_GAIN.mana*dt);c.gcd=Math.max(0,(c.gcd||0)-dt);if(c.gcd>0||c.resp>0)return;
+ /* of the skills that are affordable and useful now, the one used longest ago goes first, so all of them get their turn */
+ st.skLast=st.skLast||{};let best=null;for(const id of S.skills){const k=SKILLS[id];if(st.skOff&&st.skOff[id])continue;if((st.res[k.r]||0)<skillCost(S,id)||!skillUseful(S,c,k))continue;if(!best||(st.skLast[id]||0)<(st.skLast[best]||0))best=id}
+ if(!best)return;st.res[SKILLS[best].r]-=skillCost(S,best);c.gcd=SKILL_GCD;st.skN=(st.skN||0)+1;st.skLast[best]=st.skN;castSkill(S,m,c,best)}
+/* skills wait until they help: no second "next kill" bonus on the same foe, no buff on top of itself, heals below 70% HP, shields when the old one is gone */
+function skillUseful(S,c,k){const pw=1+(S.skp||0);return k.fx.some(f=>f.t==='next'?(c.nx&&c.nx[f.k]||1)<1+(f.x-1)*pw:f.t==='buff'?!(c.bfs&&c.bfs[f.k]&&c.bfs[f.k].t>1):f.t==='heal'?st.hp<S.maxHp*.7:f.t==='shield'?!(c.sh>0):f.t==='steal'?!c.stole:true)}
+function castSkill(S,m,c,id){const k=SKILLS[id],pw=1+(S.skp||0),out=[],ev=[]; /* ev: what the stage animates */
+ for(const f of k.fx){
+  if(f.t==='hit'){let tot=0;for(let i=0;i<(f.n||1);i++){if(c.ehp<=0)break;let dmg=Math.round(S.dmax*S.dmul*f.mul*pw*(f.crit?critMulVs(S,m.eva):1));if(!f.tru)dmg=dmgTaken(dmg,effArm(S,m));if(m.hitcap)dmg=Math.min(dmg,Math.ceil(m.hp*m.hitcap));if(c.bsh>0){const ab=Math.min(c.bsh,dmg);c.bsh-=ab;dmg-=ab}const d=Math.min(dmg,c.ehp);c.ehp-=d;tot+=d;if(S.ls&&d)st.hp=Math.min(S.maxHp,st.hp+d*S.ls)}out.push(`${tot} damage`);ev.push({t:'hit',d:tot,cr:f.crit,n:f.n||1})}
+  else if(f.t==='heal'){const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+S.maxHp*f.p*pw);out.push(`+${Math.round(st.hp-h0)} HP`);ev.push({t:'heal',d:Math.round(st.hp-h0)})}
+  else if(f.t==='shield'){const n=Math.round(S.maxHp*f.p*pw);c.sh=(c.sh||0)+n;out.push(`shield ${n}`);ev.push({t:'shield',d:n})}
+  else if(f.t==='stun'){c.et=Math.max(-m.sp*2,c.et-m.sp*f.n);out.push('stunned');ev.push({t:'stun'})}
+  else if(f.t==='buff'){(c.bfs=c.bfs||{})[f.k]={k:f.k,v:f.v*pw,t:f.s};out.push(`+${pct(f.v*pw)} ${BUFF_N[f.k]}`);ev.push({t:'buff',k:f.k})}
+  else if(f.t==='next'){c.nx=c.nx||{};c.nx[f.k]=Math.max(c.nx[f.k]||1,1+(f.x-1)*pw);out.push(`${(1+(f.x-1)*pw).toFixed(1)}× ${f.k==='xp'?'XP':f.k==='coin'?'coins':'drops'}`);ev.push({t:'next',k:f.k})}
+  else if(f.t==='steal'){c.stole=1;if(m.d&&m.d.length){const nm=drop(m.d[fl(R()*m.d.length)][0],S);out.push('stole '+nm);ev.push({t:'steal'})}}
+  else if(f.t==='dot'){if(f.psn){for(let i=0;i<f.psn;i++)psnOn(S,c,m,S.dmax*S.dmul);out.push(`poison ×${c.ps}`);ev.push({t:'psn'})}if(f.bleed){bleedOn(S,c,S.dmax*S.dmul);out.push('Tetanus');ev.push({t:'bleed'})}}}
+ c.pl=`${k.n}: ${out.join(', ')}`;sfx('sk',{n:k.n,r:k.r,ev})}
+/* a Tetanus stack: base = the hit that caused it; Open Wound: half the speed, 3 stacks. A new stack at the limit replaces the one closest to running out */
+function bleedOn(S,c,base){const spd=1+(S.bleedSpd||0),slow=S.k_wound?2:1,d=((base||0)*TET_HIT+(S.bleedFlat||0)+S.maxHp*(S.bleedHp||0))*(1+(S.bleedP||0))*spd/slow,t=BLEED_T*slow/spd,max=S.k_wound?WOUND_STACK:1;
+ c.bls=c.bls||[];if(c.bls.length>=max){c.bls.sort((a,b)=>a.t-b.t);c.bls.shift()}c.bls.push({t,d});c.bl=Math.max(...c.bls.map(b=>b.t));c.bln=c.bls.length}
+/* a poison stack: base = the hit that caused it, plus a share of the foe's Max HP */
+function psnOn(S,c,m,base){const spd=1+(S.psnSpd||0),d=((base||0)*POISON.hit+m.hp*(m.boss?POISON.boss:POISON.pct))*(1+(S.psnP||0))*spd,t=POISON.t/spd;
+ c.pst=(c.pst||[]).filter(x=>typeof x==='object');if(c.pst.length>=psnMax(S)){c.pst.sort((a,b)=>a.t-b.t);c.pst.shift()}c.pst.push({t,d});c.ps=c.pst.length}
+const psnMax=S=>POISON.max+(S.psnMax||0)+(S.k_plague?3:0);
+const resText=S=>S.resK&&S.resK.length?S.resK.map(r=>`${RES[r].n} ${Math.floor((st.res&&st.res[r])||0)}`).join(' · '):'';
+/* armour penetration: a hit ignores a share of the target's Armour. Only some foes and the bosses have it (ap);
+   the hero gets it from a few items and talents (apen). Flat Armour ignore (pierce) comes after the share */
+const AP_MAX=.6;
+const foeAP=m=>m.ap||0;
+const effArm=(S,m)=>Math.max(0,Math.round(m.arm*(1-S.apen))-S.pierce);
+const dminVs=(S,m)=>Math.max(1,Math.round(S.dmax*Math.min(S.precFix??1,precVs(S.acc,m.eva)))); /* precFix: Wrecking Ball caps precision */
+/* lifesteal: heal a share of the damage you deal; counter: chance to strike back whenever a foe attacks (hit or miss);
+   block: chance to block a hit, blocked hits deal BLOCK_CUT of their damage before Armour */
+const BLOCK_CUT=.5,CAP={blk:.75,counter:.75,ls:.5};
+/* mode: undefined = normal attack, 'Counter' or 'Double' = extra attacks (they never chain into further double taps) */
+function pAtk(S,m,c,mode){const pre=mode?mode+' ':'';
+ const call=S.called&&!mode&&(st.calls=(st.calls||0)+1)%KS.called.every===0;
+ if(call||R()<pHit(S,m)){const cr=call||c.rip||R()<S.crit+accCrit(S,m.eva);c.rip=0;
+  const dmin=dminVs(S,m);let base=dmin+fl(R()*(S.dmax-dmin+1));
+  if(!c.fh){if(S.open)base+=S.open;if(S.openP)base=Math.round(base*(1+S.openP))}c.fh=1;
+  if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,st.combo||0));
+  if(S.adr)base+=S.adr*fl((1-st.hp/S.maxHp)*10);if(S.adrP)base=Math.round(base*(1+S.adrP*fl((1-st.hp/S.maxHp)*100)));
+  if(S.fin&&c.ehp<m.hp*FIN_AT)base=Math.round(base*(1+S.fin));
+  const hd=(S.hoard?1+Math.min(KS.hoard.max,st.coins*KS.hoard.per):1)*(S.called&&!call?KS.called.mul:1)*(S.last&&st.hp<S.maxHp*KS.last.at?KS.last.mul:1);
+  const roll=Math.round((cr?Math.round(base*critMulVs(S,m.eva))+S.critdmg:base)*S.dmul*hd*(1+S.charge*(c.chg||0)));c.chg=0;let raw=dmgTaken(roll,effArm(S,m))+Math.round(roll*((S.trueP||0)+accTrue(S,m.eva)));if(m.hitcap)raw=Math.min(raw,Math.ceil(m.hp*m.hitcap));if(c.bsh>0){const ab=Math.min(c.bsh,raw);c.bsh-=ab;raw-=ab;if(c.bsh<=0)note('The carer steps back, exhausted.')}const d=Math.min(raw,c.ehp);c.ehp-=d;st.combo=(st.combo||0)+1;resGain(S,'nerve',RES_GAIN.hit);resGain(S,'rage',RES_GAIN.rageHit);if(S.k_exec&&!m.boss&&c.ehp>0&&c.ehp<m.hp*.15)c.ehp=0;
+  if(S.mom&&raw>d&&c.ehp<=0)c.mom=fl((raw-d)*S.mom);
+  if(S.bleedC&&d&&R()<S.bleedC)bleedOn(S,c,roll);
+  if(S.psn&&d&&c.ehp>0&&R()<S.psn)psnOn(S,c,m,roll);
+  if((S.pick||S.steal)&&d&&m.d.length&&R()<(S.pick?KS.pick.ch:0)+(S.steal||0)){const nm=drop(m.d[fl(R()*m.d.length)][0],S);note(`You pickpocket ${nm}.`,'good')}
+  if(m.petty&&d)st.hp=Math.max(1,st.hp-m.petty);
+  if(S.ls&&d)st.hp=Math.min(S.maxHp,st.hp+d*S.ls);c.pl=pre+(d?(cr?'Critical ':'Hit ')+d:'No damage');sfx('pa',{d,cr});
+  if(S.stun&&c.ehp>0&&R()<S.stun){c.et=Math.max(-m.sp,c.et-m.sp*STUN_DELAY);c.el='Stunned!'}}
+ else{c.pl=mode?mode+' missed':'Miss';st.combo=0;sfx('pm')}
+ if(S.sugar&&!mode)st.hp=Math.max(1,st.hp-S.sugar);
+ if(!mode&&S.twice&&c.ehp>0&&R()<S.twice)pAtk(S,m,c,'Double')}
+/* boss specials: Big Red's scratches bleed (ignores Armour), Saint Pidge's flock swoops, Chair Eileen calls a carer who shields and tends her,
+   Big Gaz's gang throws cans (ignore Armour, stun) */
+const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour); while you bleed you do not regenerate',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you'};
+function bossMech(S,m,c,dt){const X=m.mech;if(!X)return;
+ if(c.hbl>0){c.hbl-=dt;st.hp-=c.hbs*dt;if(st.hp<=0){die(m);return}}
+ if(X.swarm&&(c.mw=(c.mw||0)+dt)>=X.swarm.every){c.mw=0;let tot=0;for(let i=0;i<X.swarm.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.swarm.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`The flock swoops: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}
+ if(X.carer){if(c.bsh>0){if(!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*X.carer.heal*dt)}else if((c.mc=(c.mc||0)+dt)>=X.carer.every){c.mc=0;c.bsh=c.bshM=Math.round(m.hp*X.carer.pct);note('A carer rushes to Chair Eileen’s side. Get past the carer first!','story');sfx('steal',{n:'carer!'})}}
+ if(X.cans&&(c.mn=(c.mn||0)+dt)>=X.cans.every){c.mn=0;const d=Math.round(m.dm[1]*X.cans.mul);st.hp-=d;if(!S.k_iron)c.pt-=S.int*.5;c.el=`A can from the gang: ${d}${S.k_iron?'':', stunned'}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0)die(m)}}
+function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mech.bleed.t;c.hbs=m.mech.bleed.dps;c.el+=' · bleeding';sfx('bfx',{k:'claw'})}
+ if(!m.act||R()>=ACT_CH)return;
+ if(m.act==='steal'&&st.pets.act==='chris'&&R()<guardCh(petLv('chris'))){c.el+=' · Chris P. pecks the thief';sfx('steal',{n:'pecked!'});return}
+ if(m.act==='steal'){const k=st.steak>0?'steak':st.bread>0?'bread':null;if(k){st[k]--;const f=FOOD[k==='steak'?st.pkX:st.pkM].n.toLowerCase();c.el+=` · stole your ${f}`;sfx('steal',{n:f})}}
+ else if(m.act==='ticket'&&st.coins>0){const f=r2(Math.min(st.coins,Math.max(.05,st.coins*.02)));st.coins=r2(st.coins-f);c.el+=` · ticket −${money(f)}`;sfx('steal',{n:'−'+money(f)})}
+ else if(m.act==='stun'&&!S.k_iron){c.pt-=S.int*.5;c.el+=' · stunned';sfx('steal',{n:'stunned'})}
+ else if(m.act==='pack'&&!c.packing){c.packing=1;c.el+=' · the pack piles in';eAtk(S,m,c);c.packing=0}}
+function eAtk(S,m,c){if(R()<foeHit(m,S)){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(raw*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
+  const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;if(S.unbreak)d=Math.min(d,Math.ceil(S.maxHp*S.unbreak));st.hp-=d;resGain(S,'rage',RES_GAIN.struck+RES_GAIN.hurt*d/S.maxHp+(bl?RES_GAIN.block:0));if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':'Hit ')+d:(bl||ab?'':'No damage'));
+  if(S.thornsTot){c.ehp=Math.max(0,c.ehp-S.thornsTot);c.pl='Thorns '+S.thornsTot;if(S.thornBleed&&c.ehp>0&&R()<S.thornBleed){bleedOn(S,c,S.thornsTot*THORN_BLEED/TET_HIT);c.pl+=' · Tetanus'}}foeAct(S,m,c);autoEat(S);
+  if(st.hp<=0&&S.roach&&!st.roachUsed){st.hp=1;st.roachUsed=1;note('You should be out cold. You get up anyway, like a cockroach.','story',true);autoEat(S)}
+  if(st.hp<=0){die(m);return}}
+ else{c.el='Miss';sfx('em');resGain(S,'nerve',RES_GAIN.dodge);if(S.charge)c.chg=Math.min(CHARGE_MAX,(c.chg||0)+1);if(S.dodgeheal)st.hp=Math.min(S.maxHp,st.hp+dodgeHeal(S));if(S.rip&&R()<S.rip)c.rip=1;if(S.feint&&c.ehp>0)pAtk(S,m,c,'Feint')}
+ if(S.counter&&c.ehp>0&&R()<S.counter)pAtk(S,m,c,'Counter')}
+/* auto-eat: a burger when a big chunk of HP is missing (or no toast is left), otherwise toast */
+function autoEat(S){const X=FOOD[st.pkX];if(X.buff&&st.steak>0&&!(st.buffT>0)&&st.act&&st.act.k==='fight')eat(S,'steak');
+ if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(!X.buff&&st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
+function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&&X.buff){st.steak--;st.buffT=X.dur;st.buffId=st.pkX;SC=null;dirty=true;sfx('drink',{n:X.n});return}st[k]--;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}!`,'bad',true);SC=null;dirty=true}}
+function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
+ const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
+ const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
+ for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*L.loot*E.drop)got.push(drop(id,L,sb));
+ if(SP.length&&R()<SET_CH*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L,sb));
+if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH)got.push(dropU(A.uq[i],m.shift,A.id));
+ for(const[id,ch,q=1]of MON[m.id].mt||[]){const ex=ch*E.drop*(D.loot||1)*q*(1+(S.matx||0));let n=fl(ex);if(R()<ex-n)n++;if(n){const g=addMat(id,n);if(g)got.push(MATS[id].n+(g>1?' ×'+g:''))}}
+ st.cnt.kill++;{const p=petOwn();if(p&&p.lv<PET_MAX&&++p.xp>=petNeed(p.lv)){p.xp=0;p.lv++;SC=null;note(`${PETS[st.pets.act].n} is now level ${p.lv}!`,'good',true)}}
+ if(PET_AREA[A.id]&&!a.boss&&M.lvl>=PET_MAST&&R()<PET_CH)petFound(A.id);if(m.elite)st.cnt.elite++;if(a.boss)st.cnt.boss++;for(let k=1;k<=(m.shift||0);k++)st.cnt['s'+k]++;
+ if(m.meat&&R()<m.meat*(1+S.meatC)){st.meat++;hint('pockets');got.push('raw meat');jobProg('meat')}
+ if(gOpen()&&!a.boss){const T=GT(),ch=(m.id==='rooster'?.3:A.id==='garden'?.04:.005)*(1+(T.gfind||0));if(R()<ch){const id=rollSeed();st.gard.seeds[id]=(st.gard.seeds[id]||0)+1;got.push(SEEDS[id].n)}}
+ jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
+ note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
+ if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');
+ if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
+ if(a.boss){st.bossCD=BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);st.act={k:'fight',a:A.id}}
+ if(st.ak[A.id]===SHIFTS[1].k)hint('shifts');
+ const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
+ checkLog();sfx('ko',{c:coins?money(coins):''});c.resp=respT(S,A.id);c.ehp=0;dirty=true;if(a.one){st.act={k:'fish',t:0};st.c=null}}
+/* roll a tier (item drop bonus makes Decent and better more likely), then build the stats */
+function rollTier(S){const w=RAR.map((T,i)=>T.w*(i>=2?S.loot*(1+(S.tier||0)):1));let t=0;for(const v of w)t+=v;let x=R()*t,i=0;for(;i<w.length-1;i++){if((x-=w[i])<0)break}return Math.min(i,S.maxT??MAX_TIER)} /* Day shift: up to Mint Condition; each harder shift one tier higher (Graveyard: Urban Legend) */
+/* 0.89: shift gear. An item that drops on a harder shift is made for that shift's level: its flat values × (level factor)^ITEM_LV_B
+   (Fight Club night ×4 → about ×1.6, double ×8 → ×2.9, graveyard ×16 → ×5.3; halved up to the Courtyard; Garden and Courtyard double ×3, graveyard ×6). Chances, percentages and tetanus damage stay as they are.
+   Junk that drops on a shift is sold at once (0.89) */
+// 0.91 (Ari): low conditions from a shift are sold at once: night up to Used, double up to Decent, graveyard up to Refurbished
+const SHIFT_SELL=[-1,1,2,3];
+/* 0.95 (Ari): heal on dodge is a share of Max HP: each point = 1% of Max HP, up to DODGE_HEAL_MAX% in total; every item with it gives exactly 1 (no growth with condition or shift) */
+/* 0.97 (Ari): shields can be a share of Max HP (Zipped Hoodie 5%) */
+const fightShield=S=>Math.round((S.shield||0)+(S.shieldP||0)*S.maxHp);
+const DODGE_HEAL_MAX=15,dodgeHeal=S=>Math.max(1,Math.round(S.maxHp*Math.min(DODGE_HEAL_MAX,S.dodgeheal||0)/100));
+const ITEM_HP_X=1.5,ITEM_LV_B=.85,ITEM_LV_KEYS=['dmg','acc','eva','def','hp','regen','thorns','pierce','critdmg','shield','killheal','open','adr','combo'];
+// the first three areas use steep shift steps (×4 / ×3), so their gear factor is halved (never below ×1). Tetanus damage is not scaled.
+// Garden and Courtyard double/graveyard set by hand (Ari): ×3 and ×6
+const ITEM_LV_HALF={hall:1,garden:1,yard:1},ITEM_LV_FIX={hall:{2:2.9,3:5.3},garden:{2:3,3:6},yard:{2:3,3:6}},shiftIlv=(aid,d)=>{const x=ITEM_LV_FIX[aid]&&ITEM_LV_FIX[aid][d];if(x)return x;const f=shiftF(aid,d)**ITEM_LV_B;return ITEM_LV_HALF[aid]?Math.max(1,f/2):f};
+function mkItem(id,S){const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s={};
+ for(const[k,v]of Object.entries(B.st))s[k]=k==='dodgeheal'?v:v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1); /* shares like armour penetration only grow by the tier percentage */
+ for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
+ if(T.sp){const pool=[...T.sp];for(let n=0;n<(T.spn||1)&&pool.length;n++){const e=pool.splice(fl(R()*pool.length),1)[0];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}}
+ if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X); /* 0.94: more base HP on gear */
+ const ilv=S.ilv||1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
+ const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom','psn','bleedC','steal','thornsArm','killhealP','apen'].includes(k)?v*50:v),0);
+ return{uid:st.nid++,id,r,st:s,n:B.n,...(S.sh?{sh:S.sh}:{}),val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
+/* 0.98 (Ari): legends grow with the shift they drop on, like shift gear (flat values × shift factor, HP ×ITEM_HP_X) */
+/* 0.98: legends get the condition growth of the top tiers on their flat values (mythic and legendary like Mint Condition, divine like Limited Edition) so they beat normal drops of their shift */
+const LEG_GROW={mythic:{r:4,x:1},legendary:{r:4,x:1},divine:{r:5,x:1}};
+function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st},G=LEG_GROW[B.uq],T=RAR[G.r];for(const k of ITEM_LV_KEYS)if(s[k]&&s[k]>=1)s[k]=Math.round((Math.ceil(s[k]*(1+RAR_GROW*G.r))+(T.f||0)*(k==='hp'?5:1))*G.x);if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
+ const it={uid:st.nid++,id,r:MAX_TIER,u:B.uq,st:s,n:B.n,val:U.val,...(sh?{sh}:{})},nm=`${U.n} ${B.n}`+(sh?`, ${SHIFTS[sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':u']=1;jobProg('find',id);
+ note(`${nm}! One of a kind.`,'story',true);makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
+/* every gear drop on a foe's list gets +1 percentage point (materials and food not included) */
+const DROP_FLAT=.01;
+const iconUrl=it=>{const B=ITEMS[it.id],t=B.t||'#c9ced6';return sprUrl('ic:'+iconOf(it.id),{a:t,b:dk(t),c:lt(t)})};
+/* compare an item with what you wear: gains in green, losses in red */
+function diffL(a,b){const ks=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>EFF[k]&&!KS[k]);return ks.map(k=>{const d=Math.round(((a[k]||0)-(b[k]||0))*1000)/1000;if(!d)return '';let t=EFF[k](Math.abs(d));if(d<0)t=t.replace(/^\+/,'−').replace(/^−(?=[\d.]+s attack)/,'+');return `<span style="color:${d>0?'var(--xp)':'#ff8a8a'}">${d>0?'▲':'▼'} ${t}</span>`}).filter(Boolean)}
+function drop(id,S,boost=1){const it=mkItem(id,S);it.set=rollSet(id,SET_TAG_CH*boost);if(it.r>=3)sfx('loot',{c:RAR[it.r].c,u:iconUrl(it),big:it.r>=5});const SX=it.set&&SET_BY[it.set];if(SX)hint('sets');else hint('gear');const nm=RAR[it.r].n+' '+it.n+(SX?` (${SX.n} set)`:'')+(it.sh?`, ${SHIFTS[it.sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(it.sh&&!it.uq&&it.r<=SHIFT_SELL[it.sh]){st.coins=r2(st.coins+it.val);return `${nm} (sold for ${money(it.val)})`}if(lfSell(it)){st.coins=r2(st.coins+it.val);return `${nm} (filtered, sold for ${money(it.val)})`}if(st.bag.length>=15)hint('lfilter');if(it.st&&(it.st.bleedC||it.st.psn))hint('dots');makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
+const DEATH_COIN_LOSS=.33,SELL_UPTO=2; /* "Sell all" in the bag: every item up to this tier (2 = Decent) */
+/* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
+function die(m){hint('ko');if(bossFight())st.bossCD=BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
+
