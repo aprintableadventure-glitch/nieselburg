@@ -1,5 +1,5 @@
 /* ---------- actions ---------- */
-function act(a,v){const S=stats();
+function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms=v;document.querySelectorAll('[data-a="msec"]').forEach((b:HTMLElement)=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});return}const S=stats();
  if(bossFight()&&['stop','rest','enter','boss','cook','fish','cookw'].includes(a)){note('There is no running from this fight.','bad',true);dirty=true;return}
  switch(a){
  case'begin':st.intro=false;st.newsSeen=NEWS_V;st.tab='adventure';$('#modal').innerHTML='';hint('fight');break;
@@ -33,6 +33,7 @@ function act(a,v){const S=stats();
  case'tswap':{const t=st.ten.t.vend;if(!t||t.lv<3||!MATS[v]||(st.mats[v]||0)<SWAP_IN)break;st.mats[v]-=SWAP_IN;const ks=Object.keys(MATS).filter(k=>k!==v&&!MATS[k].fish),got={};for(let i=0;i<swapOut(t.lv);i++){const k=ks[fl(R()*ks.length)];got[k]=(got[k]||0)+addMat(k,1)}st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;note(`Scrap Swap: ${Object.entries(got).filter(([,n])=>n).map(([k,n])=>`${MATS[k].n} ×${n}`).join(', ')||'nothing fits in your store'}.`,'good',true);break}
  case'tab':if(st.tab!==v)scrollTo(0,0);st.tab=v;ui.reset=false;if(v==='diary')st.diarySeen=diaryOpen().length;if(v==='hero'&&st.flags.bigred)hint('loadout');if(v==='talents'&&st.lvl>=TSET_LV)hint('tsets');break;
  case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb=ui.tview==='class'?{x:-1450,y:-1450,w:2900}:{x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb=ui.tview==='class'?{...CVB0}:{...VB0};applyVB();return;
+  case'zlast':{const L=Object.keys(st.tree).filter(id=>N[id]&&id!=='S');if(!L.length)return;const last=N[L[L.length-1]];ui.vb={...ui.vb,x:last.x-ui.vb.w/2,y:last.y-ui.vb.w/2};applyVB();return}
  case'area':{const a0=AR[st.area],a1=AR[v];if(a0&&a1&&a0!==a1&&a0.x!=null&&a1.x!=null&&(a0.zone||'block')===(a1.zone||'block'))ui.walk={x0:a0.x,y0:a0.y,x1:a1.x,y1:a1.y,t:Date.now()}}st.area=v;if(/^unit[012]$/.test(v))st.zone='block';else if(v==='walentino'){st.zone='street';hint('cooking');hint('cookhand');if(!st.flags.walentino)story('walentino')}else if(v==='morna'){st.zone='square';hint('morna');if(!st.flags.morna)story('morna')}else if(AR[v]&&AR[v].fishing)hint('fishing');else if(AR[v])st.zone=zoneOf(v);break;
  case'zone':if(v==='block'||((v==='square'||v==='street')&&st.flags.bigred)){if(v==='square')cutQueue('gate');st.zone=v;if(v==='street')hint('street')}break;
  case'enter':if(isOpen(v)&&!AR[v].fishing&&!(st.act&&st.act.k==='fight'&&st.act.a===v)){st.area=v;st.zone=zoneOf(v);startFight(v);if(areaKind(AR[v]))hint('types');if(xpPen(v)<1)hint('xppen')}break;
@@ -72,9 +73,10 @@ function act(a,v){const S=stats();
  case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=(st.eq2||{}) as any;st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<bagCap()){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
- case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
+ case'lock':{const it=st.bag.find(x=>x.uid===+v);if(it){if(it.lock)delete it.lock;else it.lock=1}break} /* 0.127 (Ari): a locked item is never sold by the bag buttons, the loot filter or a full bag */
+  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0&&!st.bag[i].lock){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
  case'sella':ui.sellAll=true;break;case'sellano':ui.sellAll=false;break;
- case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}
+ case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}
  case'sktog':{if(!SKILLS[v])break;st.skOff=st.skOff||{};if(st.skOff[v])delete st.skOff[v];else st.skOff[v]=1;break}
  case'lfopen':ui.lfOpen=!ui.lfOpen;break;
  case'lfup':lfOf().upto=Math.max(-1,Math.min(LF_MAX,+v));break;
@@ -82,8 +84,8 @@ function act(a,v){const S=stats();
  case'lfks':lfOf().keepSet=!lfOf().keepSet;break;
  case'lfset':{const f=lfOf();if(SET_BY[v]){if(f.sets[v])delete f.sets[v];else f.sets[v]=1}break}
  case'lfkeep':{const f=lfOf();if(LF_KEYS.some(([ks])=>ks[0]===v)){if(f.keep[v])delete f.keep[v];else f.keep[v]=1}break}
- case'lfapply':{let g=0,n=0;st.bag=st.bag.filter(it=>{if(lfSell(it)){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);SC=null;note(`Loot filter: sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
- case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r&&!it.set){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
+ case'lfapply':{let g=0,n=0;st.bag=st.bag.filter(it=>{if(!it.lock&&lfSell(it)){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);SC=null;note(`Loot filter: sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
+ case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r&&!it.set&&!it.lock){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
  case'sel':ui.sel=v||null;break;
  case'shift':{const[aid,d]=String(v).split(':');if(AR[aid]&&+d>=0&&+d<=shiftsOpen(aid)){st.adiff=st.adiff||{};st.adiff[aid]=+d;note(`${AR[aid].n}: ${SHIFTS[+d].n}. The next foe already knows.`)}break}
  case'lpick':{const[at,i]=String(v).split(':').map(Number),r=LOG_REW.find(r=>r.at===at);if(r&&r.at<=(st.logN||0)&&st.logPick[at]==null&&(i===0||i===1)){st.logPick[at]=i;SC=null;note(`Logbook reward: ${effL(logE(r.o[i])).join(', ')}`,'good',true)}break}
@@ -121,10 +123,10 @@ function act(a,v){const S=stats();
  dirty=true}
 function importCode(t){t=String(t).trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||o.lvl==null)throw 0;if(oldRound(o)){note('That save is from an earlier test round. This round starts fresh for everybody.','bad',true);dirty=true;return}load(o);st.round=ROUND;SC=null;save();note('Save loaded.','good',true)}catch(e){note('That save could not be read.','bad',true)}dirty=true}
 const enc=()=>{st.t=Date.now();return btoa(unescape(encodeURIComponent(JSON.stringify(st))))};
-document.addEventListener('click',(e:any)=>{ui.uT=Date.now();if(ui.dragged&&e.target.closest('#tw svg')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.tagName==='BUTTON'||b.closest('nav'))snd('click');act(b.dataset.a,b.dataset.v)});
+document.addEventListener('click',(e:any)=>{ui.uT=Date.now();if(ui.dragged&&e.target.closest('#tw svg.tree')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.tagName==='BUTTON'||b.closest('nav'))snd('click');act(b.dataset.a,b.dataset.v)});
 document.addEventListener('toggle',(e:any)=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('logsec'))ui.lOpen[d.dataset.id]=d.open},true);
 document.addEventListener('change',(e:any)=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
  if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked});
-document.addEventListener('input',(e:any)=>{if(e.target.id==='dname')st.duelName=e.target.value.trim().slice(0,24);if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
+document.addEventListener('input',(e:any)=>{if(e.target.id==='tsearch'){ui.tq=e.target.value;tsearchApply();return}if(e.target.id==='dname')st.duelName=e.target.value.trim().slice(0,24);if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
 document.addEventListener('pointerup',()=>{if(document.activeElement&&(document.activeElement as HTMLInputElement).type==='range')(document.activeElement as HTMLInputElement).blur()});
 

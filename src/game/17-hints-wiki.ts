@@ -50,6 +50,14 @@ const NEWS84=[
  ['rod','Fishing and cooking','A notebook of fishing talents, a new fishing screen, and cooking by hand at the Walentino.'],
  ['clip','Tenants','Tenant items are stronger, always carry a set, and get better with the shop level.'],
  ['book','Story','Short scenes at the big moments, Mrs Birzer runs the block, and a few new foes moved in.']];
+/* 0.127: everything since 0.121 that players notice */
+const NEWS127=[
+ ['star','Your class shows','Your class now dresses you: a top and trousers in its colours, a small mark for each of its directions, and a glow under you in a fight. Duels show it too.'],
+ ['sword','Livelier fights','Hits match your weapon, crits freeze for a blink and kills after a crit burst into stars, Tetanus and poison tint the foe, elites wear badges for their traits, battered bosses sweat, and pets do their own thing.'],
+ ['house','Weather and daylight','The map and the stage outdoors follow the real hour: dusk, street lamps at night, drizzle, fog, the odd thunderstorm and, in winter, snow. People now stand about on the map.'],
+ ['clip','Phones, web and bag','Smoother on phones; in a fight the stage stays pinned at the top with map, area, bag and log in tabs. Search the talent web, use its overview map, and lock items so nothing sells them.'],
+ ['book','The Gazette','The morning paper has a front page now: a photo of you at work and small ads from the tenants and the street.'],
+ ['armour','Balance','Squatter and Bodyguard hit harder, Muscle damage is lower, Momentum is halved, and Chair Eileen and Big Gaz now hit partly through your Armour.']];
 const NEWS117=[
  ['star','Classes','The talent web holds 150 points. Fill it and pick one of 21 classes from where your points sit; every level after that goes into your class’s own tree.'],
  ['sword','Skills','Every class has three skills that fire on their own: Nerve for Muscle, Aim and Hustle, Rage for Thick Skin and Stamina, Mana for Scrounging.'],
@@ -62,9 +70,9 @@ const NEWS_V0='0.85',NEWS=[
  ['crop_tomato','Gardening','From mastery 4 in Mrs Annen’s garden you get your own beds. Seeds drop from foes and come from Morna, crops grow in real time, and a gardening journal has its own talents.'],
  ['star','Mint specials','Mint Condition items carry one small special. New: poison, stealing, and Tetanus is now one effect with a chance per hit.'],
  ['house','Kumpfmühler Base','The flat has a proper name now.'],
- ['clip','Logbook and wiki','Logbook sections fold open and shut, the garden earns stamps, and the wiki has a garden page.']],NEWS_LOG:[string,string[][]][]=[['0.117',NEWS117],['0.85',NEWS],['0.84',NEWS84]],NEWS_V='0.117';
+ ['clip','Logbook and wiki','Logbook sections fold open and shut, the garden earns stamps, and the wiki has a garden page.']],NEWS_LOG:[string,string[][]][]=[['0.127',NEWS127],['0.117',NEWS117],['0.85',NEWS],['0.84',NEWS84]],NEWS_V='0.127';
 function showNews(){if(sim||st.intro||st.newsSeen===NEWS_V||FG||CG||CUT||$('#modal').innerHTML.trim()||(ui.hq&&ui.hq.length))return;
- $('#modal').innerHTML=`<div class="modal"><div class="card gold stackv"><h2>What’s new</h2><p class="mute small">The biggest changes since your last visit. You can read this again in the Wiki.</p>${newsList(NEWS117)}<button class="go" data-a="newsok">Got it</button></div></div>`}
+ $('#modal').innerHTML=`<div class="modal"><div class="card gold stackv"><h2>What’s new</h2><p class="mute small">The biggest changes since your last visit. You can read this again in the Wiki.</p>${newsList(NEWS127)}<button class="go" data-a="newsok">Got it</button></div></div>`}
 const newsList=(L=NEWS)=>`<div class="stackv" style="gap:8px">${L.map(([i,t,p])=>`<div class="row" style="align-items:flex-start;flex-wrap:nowrap">${spr(i,24)}<div><b>${esc(t)}</b><div class="small">${esc(p)}</div></div></div>`).join('')}</div>`;
 
 /* ---------- 0.84: the wiki. Sets are listed in full (to plan a build); pets, finds and people show as shadows until found or met ---------- */

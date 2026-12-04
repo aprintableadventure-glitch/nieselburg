@@ -85,8 +85,12 @@ function bgUrl(aid,boss){const key=aid+(boss?':b':'');if(bgC[key])return bgC[key
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
  mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds']},OUTDOOR=new Set(['garden','yard','busstop','bottlebank','carpark','fountain','roof']);
-const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&OUTDOOR.has(A.id)?['stars']:[]),...(d===3?['fog']:[])];
- return `<div class="stage" id="stage" data-k="${A.id}|${boss?1:0}|${d}" style="background-image:url(${bgUrl(A.id,boss)})">${fx.map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${d?`<div class="tint t${d}"></div>`:''}<div class="actor me" id="sme"><div class="bob"><div class="spr" id="smeI" role="img" aria-label="You"></div></div></div><div class="actor petA" id="spet" style="display:none"><div class="bob"><div class="spr" id="spetI" role="img"></div></div></div><div class="actor foe" id="sguard" style="display:none;right:40%;width:14%"><div class="bob"><div class="spr" role="img" aria-label="Carer" style="background-image:url(${sheetUrl('temp')})"></div></div></div><div class="actor foe${boss?' boss':''}" id="sfoe"><div class="bob"><div class="spr" id="sfoeI" role="img"></div></div></div></div>`};
+const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
+ let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
+ /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */
+ if(out){if(w==='snow')fx=fx.filter(f=>f!=='rain').concat('snow');else if(w==='rain'||w==='storm'){if(!fx.includes('rain'))fx.push('rain');if(w==='storm')fx.push('lightning')}else if(w==='fog'&&!fx.includes('fog'))fx.push('fog');else if(!w)fx=fx.filter(f=>f!=='rain')}
+ if(ph==='night')fx.push('stars','lamps');
+ return `<div class="stage" id="stage" data-k="${A.id}|${boss?1:0}|${d}|${w}|${ph}" style="background-image:url(${bgUrl(A.id,boss)})">${fx.map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${d?`<div class="tint t${d}"></div>`:ph!=='day'?`<div class="tint t${ph}"></div>`:''}<div class="actor me" id="sme"><div class="bob"><div class="spr" id="smeI" role="img" aria-label="You"></div></div></div><div class="actor petA" id="spet" style="display:none"><div class="bob"><div class="spr" id="spetI" role="img"></div></div></div><div class="actor foe" id="sguard" style="display:none;right:40%;width:14%"><div class="bob"><div class="spr" role="img" aria-label="Carer" style="background-image:url(${sheetUrl('temp')})"></div></div></div><div class="actor foe${boss?' boss':''}" id="sfoe"><div class="ebadge" id="sfoeB"></div><div class="bob"><div class="spr" id="sfoeI" role="img"></div></div></div></div>`};
 const strike=el=>{if(!el)return;el.classList.add('stk');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('stk'),340)};
 /* boss effects: claw marks, the flock sweeping across, flying cans */
 function stageFx(sg,kind){const add=(cls,html,ms)=>{const d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=html||'';sg.append(d);setTimeout(()=>d.remove(),ms);return d};
@@ -114,25 +118,48 @@ const re=(el,c)=>{if(!el)return;if(!el.classList.contains(c)){el.classList.add(c
 const RECT_C=new WeakMap();const rectOf=(e:Element)=>{const n=performance.now(),c=RECT_C.get(e);if(c&&n-c.t<1000)return c.r;const r=e.getBoundingClientRect();RECT_C.set(e,{r,t:n});return r};
 function fnum(sg,who,txt,cls){const a=$(who==='me'?'#sme':'#sfoe');if(!a)return;const d=document.createElement('div'),sr=rectOf(sg),ar=rectOf(a);
  d.className='fnum '+(cls||'');d.textContent=txt;d.style.left=((ar.left+ar.width/2-sr.left)/sr.width*100+(R()*10-5))+'%';d.style.top=((ar.top-sr.top)/sr.height*100+8)+'%';sg.append(d);setTimeout(()=>d.remove(),950)}
+/* 0.127 stage effects: hits look like the weapon in your main hand, crits freeze for a moment with an impact star,
+   kills right after a crit burst into pixel stars, elites show their traits as small badges */
+const ELITE_ICON={caff:['thermos','#8a5a34'],armd:['hardhat','#c9ced6'],petty:['whistle','#e5484d'],veng:['bottle','#7be08a'],beefy:['belt','#c8823b'],sharp:['knife','#e9ecef'],
+ slip:['wellies','#6fb7ff'],shin:['boots','#a86a3a'],stub:['board','#9aa3ad'],leech:['pipe','#8a2a2a']};
+const W_BLADE=new Set(['knife','shears','opener','spoon','picker']),W_THROW=new Set(['darts','flights','bottlecap','token','card','ball','chalk']);
+const weaponKind=()=>{const it=st.eq.main;if(!it)return'fist';const k=iconOf(it.id);return W_BLADE.has(k)?'blade':W_THROW.has(k)?'throw':'blunt'};
+const posIn=(sg,a)=>{const sr=rectOf(sg),r=rectOf(a);return{x:(r.left+r.width/2-sr.left)/sr.width*100,y:(r.top+r.height/2-sr.top)/sr.height*100,w:r.width/sr.width*100}};
+/* a class for one short animation, taken off again afterwards (so the idle animation comes back) */
+const pulse=(el,c,ms)=>{if(!el)return;el.classList.add(c);clearTimeout(el['_p'+c]);el['_p'+c]=setTimeout(()=>el.classList.remove(c),ms)};
+function fxAt(sg,a,cls,html,ms){if(!a)return null;const p=posIn(sg,a),d=document.createElement('div');d.className='bfx '+cls;d.innerHTML=html||'';d.style.left=p.x+'%';d.style.top=p.y+'%';sg.append(d);setTimeout(()=>d.remove(),ms);return d}
+function weaponFx(sg,fo){if(calm())return;const k=weaponKind();
+ if(k==='blunt'||k==='fist')pulse(fo,'kb',240);
+ else if(k==='blade')fxAt(sg,fo,'wslash','<i></i>',380);
+ else{const me=$('#sme');if(!me)return;const a=posIn(sg,me),b=posIn(sg,fo),d=document.createElement('div');d.className='bfx wproj';d.style.left=a.x+'%';d.style.top=(a.y-6)+'%';d.style.setProperty('--dx',((b.x-a.x)/100*rectOf(sg).width)+'px');sg.append(d);setTimeout(()=>d.remove(),300)}}
+function critFx(sg,fo){ui.critT=performance.now();if(calm())return;sg.classList.add('stop');setTimeout(()=>sg.classList.remove('stop'),70);fxAt(sg,fo,'impact','<i></i>',420)}
+function burst(sg,a,cls,n,ms){if(calm())return;const d=fxAt(sg,a,cls,'',ms);if(d)for(let i=0;i<n;i++){const s=document.createElement('i');s.style.setProperty('--a',(i*360/n)+'deg');d.append(s)}}
 function stageSync(){const sg=$('#stage');if(!sg){FXQ.length=0;return}const c=st.c;if(!c)return;
  const h=heroImg(),hk=h.name+JSON.stringify(h.ov);if(sg.dataset.h!==hk){sg.dataset.h=hk;$('#smeI').style.backgroundImage=`url(${sheetUrl(h.name,h.ov,1)})`;const cc=lookCols(myCls()),me=$('#sme');me.classList.toggle('clsg',!!cc.length);if(cc.length){me.style.setProperty('--cg1',cc[0]);me.style.setProperty('--cg2',cc[1]||cc[0])}}
- const m=c.mon?foe(c):null,fk=m?c.mon+'|'+(m.elite?1:0):'';if(m&&sg.dataset.f!==fk&&!(c.resp>0)){sg.dataset.f=fk;$('#sfoeI').style.backgroundImage=`url(${sheetUrl(m.s,m.elite?{k:'#c9a227'}:null)})`;$('#sfoeI').setAttribute('aria-label',m.n)}
- {const pe=$('#spet'),pid=st.pets.act;if(pe){if(pid&&pe.dataset.p!==pid){pe.dataset.p=pid;$('#spetI').style.backgroundImage=`url(${sheetUrl('pet_'+pid,null,1)})`;$('#spetI').setAttribute('aria-label',PETS[pid].n)}pe.style.display=pid?'':'none'}}
+ const m=c.mon?foe(c):null,fk=m?c.mon+'|'+(m.elite?m.elite.join(','):''):'';if(m&&sg.dataset.f!==fk&&!(c.resp>0)){sg.dataset.f=fk;$('#sfoeI').style.backgroundImage=`url(${sheetUrl(m.s,m.elite?{k:'#c9a227'}:null)})`;$('#sfoeI').setAttribute('aria-label',m.n);
+   const eb=$('#sfoeB');if(eb)eb.innerHTML=(m.elite||[]).map(t=>{const I=ELITE_ICON[t];return I?`<img class="px" src="${sprUrl('ic:'+I[0],{a:I[1],b:dk(I[1]),c:lt(I[1])})}" alt="${ETRAIT[t].n}" title="${ETRAIT[t].n}: ${ETRAIT[t].d}">`:''}).join('')}
+  /* 0.127: a boss below half its HP looks battered; Tetanus and poison tint the foe by their stacks */
+  {const fo2=$('#sfoe');if(fo2&&m){fo2.classList.toggle('hurt',!!(st.act&&st.act.boss)&&c.ehp<m.hp*.5);const nb=(c.bls||[]).length,np=(c.pst||[]).length;fo2.classList.toggle('dotB',nb>0);fo2.classList.toggle('dotP',np>0);
+   const vb=nb?String(Math.min(1,.35+nb*.2)):'',vp=np?String(Math.min(1,.3+np*.14)):'';if(vb&&fo2.dataset.vb!==vb){fo2.dataset.vb=vb;fo2.style.setProperty('--b',vb)}if(vp&&fo2.dataset.vp!==vp){fo2.dataset.vp=vp;fo2.style.setProperty('--p',vp)}}}
+ {const pe=$('#spet'),pid=st.pets.act;if(pe){if(pid&&pe.dataset.p!==pid){pe.dataset.p=pid;pe.className='actor petA k-'+PETS[pid].kind.toLowerCase();$('#spetI').style.backgroundImage=`url(${sheetUrl('pet_'+pid,null,1)})`;$('#spetI').setAttribute('aria-label',PETS[pid].n)}pe.style.display=pid?'':'none'}}
  const me=$('#sme'),fo=$('#sfoe'),gd=$('#sguard');if(gd){const on=c.bsh>0;if(on&&gd.style.display==='none')re(gd,'walkin');gd.style.display=on?'':'none'}me.classList.toggle('bleeding',c.hbl>0);
  for(const e of FXQ.splice(0))switch(e.t){
-  case'pa':re(me,'atk');strike(me);re(fo,'hit');fnum(sg,'foe',e.cr?e.d+'!':String(e.d),e.cr?'crit':'');if(e.cr)re(sg,'shake');break;
+  case'pa':re(me,'atk');strike(me);re(fo,'hit');weaponFx(sg,fo);fnum(sg,'foe',e.cr?e.d+'!':String(e.d),e.cr?'crit':'');if(e.cr){re(sg,'shake');critFx(sg,fo)}break;
   case'pm':re(me,'atk');strike(me);fnum(sg,'foe','miss','miss');break;
   case'ea':re(fo,'atk');strike(fo);if(e.d>0){re(me,'hit');fnum(sg,'me',String(e.d),'hurt')}else fnum(sg,'me',e.bl?'block':'0','miss');break;
   case'em':re(fo,'atk');strike(fo);fnum(sg,'me','dodge','miss');break;
   case'heal':fnum(sg,'me','+'+e.n,'heal');break;
   case'drink':fnum(sg,'me','gulp!','heal');break;
   case'steal':fnum(sg,'me',e.n,'miss');break;
-  case'ko':fo.classList.add('ko');if(e.c)fnum(sg,'foe','+'+e.c,'coin');break;
+  case'ko':fo.classList.add('ko');if(e.c)fnum(sg,'foe','+'+e.c,'coin');if(performance.now()-(ui.critT||0)<600)burst(sg,fo,'ovk',8,700);break;
+   case'dot':if(e.b)fnum(sg,'foe',String(e.b),'dotb');if(e.p)setTimeout(()=>sg.isConnected&&fnum(sg,'foe',String(e.p),'dotp'),180);break;
   case'spawn':fo.classList.remove('ko');re(fo,'spawn');break;
-  case'lvl':re(me,'lvlglow');break;
+  case'lvl':re(me,'lvlglow');pulse(me,'lvlup',650);{const p=posIn(sg,me),d=document.createElement('div');d.className='bfx lvlbeam';d.style.left=p.x+'%';d.style.setProperty('--w',p.w+'%');sg.append(d);setTimeout(()=>d.remove(),1300)}break;
   case'loot':{const d=document.createElement('div');d.className='lootfx'+(e.big?' big':'');d.style.setProperty('--c',e.c);d.innerHTML=`<i class="beam"></i><img src="${e.u}" alt="">${e.big?'<i class="spark"></i><i class="spark s2"></i><i class="spark s3"></i>':''}`;sg.append(d);setTimeout(()=>d.remove(),1700);break}
   case'bfx':stageFx(sg,e.k);if(e.k==='claw')re(me,'hit');break
   case'sk':skillAnim(sg,e,me,fo);break}}
+/* 0.127: the fight panel in two parts: stage and bars (pinned on phones), and the controls (food, leave) under the Area tab on phones */
+const fightSplit=S=>{const fp=fightPanel(S),i=fp.indexOf('<div class="card ctrl"');return i<0?[fp,'']:[fp.slice(0,i),fp.slice(i).replace('<div class="card ctrl"','<div class="card ctrl" data-sec="area"')]};
 function fightPanel(S){const A=AR[st.act.a],c=st.c,m=foe(c),w=(A.sp.find(x=>x[0]===m.id)||[0,0])[1],[rn,rc]=RTY(w),k=st.ak[A.id]||0;
  return `${stageHtml(A,st.act.boss)}<div class="fight"><div class="fighter"><b>You <span class="mute">Lv ${st.lvl}</span></b><div class="bar hp"><i id="php"></i></div><div class="nums" id="phpt"></div><div class="bar sw thin"><i id="pat"></i></div><div class="hitline" id="pl"></div><div class="nums small" id="pres"></div>
   <div class="nums">Hit ${pct(pHit(S,m))} · ${youHit(S,m)} dmg · ${S.int.toFixed(2)}s</div></div><div class="vs">VS</div>
@@ -148,11 +175,13 @@ function jobsCard(){const left=JOB_DAY-(st.jobsToday||0);
  ${st.jobs.map((j,i)=>{const ok=j.p>=j.n;return `<div class="slot${ok?' jobok':''}" title="“${esc(j.txt)}”"><div style="flex:1;min-width:0" class="stackv"><b>${esc(j.goal)}</b><div class="nums">${Math.min(j.p,j.n)} / ${j.n} · pays ${money(j.c)} coins + XP</div><div class="bar sw thin"><i style="width:${Math.min(1,j.p/j.n)*100}%"></i></div></div>${ok?`<button class="go" data-a="claim" data-v="${i}">Collect</button>`:`<button data-a="skip" data-v="${i}" ${left>0?'':'disabled'} title="${left>0?`Swap this job for another one. This uses up one of today’s ${JOB_DAY} jobs.`:'No new jobs left today'}">Skip</button>`}</div>`}).join('')}
  ${st.jobs.length<JOB_SLOTS?`<div class="slot"><span class="mute">${left>0?'':'That’s all for today. Mrs Birzer hands out new jobs tomorrow. “I’m not made of money.”'}</span></div>`:''}</div></div>`}
 /* adventure tab: map (and the fight) on the left, the selected place on the right; jobs as tiles and a folded battle log below. Narrow screens stack it */
-function tabAdventure(){const S=stats(),a=st.act,fighting=a&&a.k==='fight'&&st.c&&st.c.mon;
- return `<div class="stackv"><div class="advgrid"><div class="stackv">${fighting?fightPanel(S):`<p class="mute">${a&&a.k==='rest'?'Resting at home. ':''}Pick an area on the map and enter it. Foes there appear at random; rarer ones are stronger.</p>`}
- ${st.flags.bigred?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street']].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap" style="position:relative">${mapSvg()}<div class="maplife2" data-k="${mapZone()}|${calm()?1:0}" aria-hidden="true">${mapLife(mapZone())}</div><svg class="maplife" data-k="${mapZone()}|${hourNow()}|${drizzleNow()?1:0}" viewBox="0 0 640 440" aria-hidden="true">${skyLayer()}</svg>${drizzleNow()?'<div class="maprain" aria-hidden="true"></div>':''}</div></div>
- <div class="stackv advside">${areaInfo(S)}</div></div>
- ${bagCard()}<div class="card stackv"><div class="row"><h3 style="flex:1">Battle log</h3><button data-a="logtog" aria-expanded="${!!ui.logOpen}">${ui.logOpen?'Show less':'Show all'}</button></div><div class="log${ui.logOpen?'':' logmini'}" id="log"></div></div></div>`}
+/* 0.127 (Ari): on a phone the fight stays pinned under the header, and map, area, bag and log share one row of tabs below it */
+const MSEC=[['map','Map'],['area','Area'],['bag','Bag'],['log','Log']];
+function tabAdventure(){const S=stats(),a=st.act,fighting=a&&a.k==='fight'&&st.c&&st.c.mon,ms=ui.ms||'map',FP=fighting?fightSplit(S):['',''];
+ return `<div class="stackv advwrap${fighting?' fighting':''}" data-ms="${ms}"><div class="advgrid"><div class="stackv">${fighting?`<div class="fightbox">${FP[0]}<div class="row mtabs" role="tablist">${MSEC.map(([k,n])=>`<button role="tab" data-a="msec" data-v="${k}" class="${k===ms?'on':''}" aria-selected="${k===ms}">${n}</button>`).join('')}</div></div>${FP[1]}`:`<p class="mute">${a&&a.k==='rest'?'Resting at home. ':''}Pick an area on the map and enter it. Foes there appear at random; rarer ones are stronger.</p>`}
+ <div class="stackv" data-sec="map">${st.flags.bigred?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street']].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap" style="position:relative">${mapKeep()}<div class="maplife2" data-k="${mapZone()}|${calm()?1:0}|${st.ten.slots.join()}|${isOpen('yard')?1:0}" aria-hidden="true">${mapLife(mapZone())}</div><svg class="maplife" data-k="${mapZone()}|${hourNow()}|${drizzleNow()?1:0}" viewBox="0 0 640 440" aria-hidden="true">${skyLayer()}</svg>${drizzleNow()?'<div class="maprain" aria-hidden="true"></div>':''}${weatherNow()==='snow'?'<div class="mapsnow" aria-hidden="true"></div>':''}${weatherNow()==='fog'?'<div class="mapfog" aria-hidden="true"></div>':''}${weatherNow()==='storm'?'<div class="mapflash" aria-hidden="true"></div>':''}</div></div></div>
+ <div class="stackv advside" data-sec="area">${areaInfo(S)}</div></div>
+ <div data-sec="bag">${bagCard()}</div><div class="card stackv" data-sec="log"><div class="row"><h3 style="flex:1">Battle log</h3><button data-a="logtog" aria-expanded="${!!ui.logOpen}">${ui.logOpen?'Show less':'Show all'}</button></div><div class="log${ui.logOpen?'':' logmini'}" id="log"></div></div></div>`}
 const subTabs=(key,L,cur)=>`<div class="row subtabs" role="tablist">${L.map(([k,n])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-a="subtab" data-v="${key}:${k}">${n}</button>`).join('')}</div>`;
 
 function treeSvg(S){const on=id=>!!st.tree[id],v=ui.vb;

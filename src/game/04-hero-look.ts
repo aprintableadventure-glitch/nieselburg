@@ -11,8 +11,11 @@ const lookDirs=k=>k==null||CLASSES[String(k)]===undefined?[]:String(k).split('-'
 const lookCols=k=>lookDirs(k).map(d=>BR[d].c);
 const myCls=()=>clsActive()?st.cls:null;
 function heroImg(ids?,cls?){if(ids===undefined){ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id);cls=myCls()}ids=ids.map(i=>ITEMS[i]?i:null);
- const ds=lookDirs(cls),name='me:'+ids.join(',')+(ds.length?'|'+ds.join('-'):''),ov={};
+ const ds=lookDirs(cls),name='me:'+ids.join(',')+(ds.length?'|'+ds.join('-'):''),ov:Dict={};
  LOOK_ORDER.forEach((k,j)=>{const id=ids[j],L=LOOK_LETTER[k];if(id&&L){ov[L]=ITEMS[id].t;ov[LOOK_DK[L]]=dk(ITEMS[id].t)}});
+ /* 0.127 (Ari): a class also brings its own clothes: with nothing on the body the hero wears a top in the class colour, with nothing on the legs
+    trousers in a darker shade of the second direction (pure classes: of the same colour) */
+ if(ds.length){if(!ids[0]){const c=BR[ds[0]].c;ov.B=c;ov[LOOK_DK.B]=dk(c)}if(!ids[1]){const c=hexMix(BR[ds[1]??ds[0]].c,.55);ov.L=c;ov[LOOK_DK.L]=dk(c)}}
  if(!SPR[name]){const g=HERO_BASE.map(r=>r.split('')),pal=Object.assign({},ART.heropal);
   for(const id of ids)if(id)for(const[r,c,t]of ART.looks[iconOf(id)]||[])for(let i=0;i<t.length;i++)if(g[r]&&c+i<g[r].length)g[r][c+i]=t[i];
   [...ds].reverse().forEach(d=>{const first=d===ds[0],A=first?'P':'X',a=first?'9':'0';pal[A]=BR[d].c;pal[a]=hexMix(BR[d].c,.62);
