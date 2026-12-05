@@ -91,9 +91,9 @@ function duelStep(D,dt){const F=D.F,A=D.A,B=D.B,who=i=>i?B.n:'You',say=m=>{D.log
    const dmin=Math.max(1,Math.round(S.dmax*Math.min(S.precFix??1,precVs(S.acc,X.eva))));let base=dmin+fl(R()*(S.dmax-dmin+1));
    if(!a.fh){if(S.open)base+=S.open;if(S.openP)base=Math.round(base*(1+S.openP))}a.fh=1;if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,a.cb));if(S.adr)base+=S.adr*fl((1-a.hp/S.maxHp)*10);if(S.adrP)base=Math.round(base*(1+S.adrP*fl((1-a.hp/S.maxHp)*100)));if(S.fin&&d.hp<X.maxHp*FIN_AT)base=Math.round(base*(1+S.fin));
    let raw=Math.round((cr?Math.round(base*critMulVs(S,X.eva))+(S.critdmg||0):base)*S.dmul*(S.called&&!call?KS.called.mul:1));if(cr&&X.critRes)raw=Math.round(raw*(1-X.critRes));if(X.untouch)raw=Math.round(raw*KS.untouch.dmg);const bl=X.blk&&R()<X.blk;if(bl)raw=fl(raw*BLOCK_CUT);
-   let dm=Math.max(0,raw-Math.max(0,Math.round(X.def*(1-(S.apen||0)))-(S.pierce||0)))+Math.round(raw*((S.trueP||0)+accTrue(S,X.eva)));const ab=Math.min(d.sh,dm);d.sh-=ab;dm-=ab;
+   let dm=dmgTaken(raw,Math.max(0,Math.round(X.def*(1-(S.apen||0)))-(S.pierce||0)))+ /* 0.130: Armour in percent in duels too */Math.round(raw*((S.trueP||0)+accTrue(S,X.eva)));const ab=Math.min(d.sh,dm);d.sh-=ab;dm-=ab;
    d.hp-=dm;a.cb++;if(S.ls&&dm)a.hp=Math.min(S.maxHp,a.hp+dm*S.ls);if(S.bleedC&&R()<S.bleedC)dBleed(d,raw,S);if(S.psn&&R()<S.psn)dPsn(d,raw,S,X);if(S.stun&&R()<S.stun&&!X.k_iron){d.t-=X.int*STUN_DELAY;D.line[1-i]='Stunned!'}gain(a,'nerve',RES_GAIN.hit);gain(a,'rage',RES_GAIN.rageHit);gain(d,'rage',RES_GAIN.struck+RES_GAIN.hurt*dm/X.maxHp+(bl?RES_GAIN.block:0));
-   if(X.thornsTot){a.hp-=X.thornsTot;if(X.thornBleed&&R()<X.thornBleed)dBleed(a,X.thornsTot*THORN_BLEED/TET_HIT,X)}
+   if(X.thornsTot){a.hp-=dmgTaken(X.thornsTot,Math.max(0,Math.round(S.def*(1-(X.apen||0)))-(X.pierce||0)));if(X.thornBleed&&R()<X.thornBleed)dBleed(a,X.thornsTot*THORN_BLEED/TET_HIT,X)}
    D.line[i]=pre+(bl?'Blocked ':'')+(cr?'Critical ':'Hit ')+dm;say(`${who(i)}: ${pre}${cr?'critical ':''}${bl?'blocked ':''}hit for ${dm}`)}
   else{a.cb=0;D.line[i]=pre+'Miss';say(`${who(i)}: ${pre}miss`);gain(d,'nerve',RES_GAIN.dodge);if(X.dodgeheal)d.hp=Math.min(X.maxHp,d.hp+dodgeHeal(X));if(X.rip&&R()<X.rip)d.rip=1;if(X.feint&&!mode)strike(1-i,'Feint')}
   if(S.sugar&&!mode)a.hp=Math.max(1,a.hp-S.sugar);
