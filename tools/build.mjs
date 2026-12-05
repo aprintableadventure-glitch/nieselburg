@@ -17,7 +17,7 @@ const live=page(js);
 const swap=(s,a,b)=>{if(s.split(a).length!==2)throw new Error('build: expected exactly one '+a);return s.replace(a,()=>b)};
 // test build for /dev/: own save slot, keeps saves across rounds, starts at level 200, DEV badge
 let dev=swap(live,"const KEY='emberwick-city-v1';","const KEY='nieselburg-dev'; /* DEV build: own save slot, never touches the live save */");
-dev=swap(dev,'ROUND_RESET=true','ROUND_RESET=false');dev=swap(dev,'const DEV_START_LV=0;','const DEV_START_LV=200;');
+dev=swap(dev,'ROUND_RESET=true','ROUND_RESET=false');dev=swap(dev,'const DEV_START_LV=0;','const DEV_START_LV=200;');dev=swap(dev,'const DEV_OPEN=false;','const DEV_OPEN=true;');
 dev=swap(dev,'<small>working title · prototype','<small><b style="color:#ff6b6b">DEV</b> · prototype').replace('<title>','<title>DEV · ');
 // bot build: exposes the game's insides as window.__ew for test/*.py and test/sim2.js
 const hook=rd('tools/sim-exports.js').trim();

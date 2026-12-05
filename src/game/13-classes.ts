@@ -1,7 +1,7 @@
 /* ---------- classes (0.107): the talent web holds TREE_CAP points; from there you pick a class and level on in its own class tree ---------- */
 /* Points per direction (hybrid nodes count half to each side). With TREE_CAP points learned you may pick: the pure class of your top direction
    (several if tied) and, if your second direction has at least CLASS_HY of the top one's points, the hybrid of both. */
-const DEV_START_LV=0; /* the /dev/ build sets this (test/mkdev.py): heroes there start at least at this level */
+const DEV_START_LV=0;const DEV_OPEN=false; /* the /dev/ build sets DEV_OPEN: every area, map and boss is open for testing */ /* the /dev/ build sets this (test/mkdev.py): heroes there start at least at this level */
 const THORN_BLEED=.5,GEAR_TWOH=2.1,SHIELDW_MAIN=.5,WOUND_STACK=3; /* Shield Wall halves the main hand; Open Wound lets Tetanus stack twice */
 const TREE_CAP=150,CLASS_HY=.5,CLASS_PURE=1,CLASS_MIX=.6,RESPEC_K=20,UNLEARN_K=.2,TSET_LV=150; /* respec: level × RESPEC_K coins, unlearning one talent level × UNLEARN_K; second talent set from level TSET_LV */
 const CLASS_E=[{dmgP:.075},{accP:.1},{evaP:.1},{loot:.1,coin:1,accP:.06},{defP:.1},{hpP:.1}]; /* 0.122: Scrounging also knows where to look (+6% Accuracy) */ /* full class bonus per direction: Muscle, Aim, Hustle, Scrounging, Thick Skin, Stamina */

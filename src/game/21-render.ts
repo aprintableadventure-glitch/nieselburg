@@ -43,7 +43,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
  <p class="mute">${st.flags.bigred?'The front gate is open. Across the road: the market square, and Morna.':'Behind the front gate lies the market square. Mrs Birzer has not given you the key yet.'}</p></div>`}
 
-const mapZone=()=>st.flags.bigred&&(st.zone==='square'||st.zone==='street')?st.zone:'block';
+const mapZone=()=>(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';
 /* 0.126 (phones): if the map would come out exactly as it is on screen, keep the drawn one instead of building it again on every redraw */
 function mapKeep(){const s=mapSvg();if(s===ui.mapS&&$('svg.map'))return '<i id="mapkeep"></i>';ui.mapS=s;return s}
 function mapSvg(){const Z=mapZone(),ZA=AREAS.filter(A=>zoneOf(A.id)===Z),a=st.act,fight=a&&a.k==='fight'?a.a:null,pt=id=>id==='home'?HOMEPT:id==='gate'?GATEPT:AR[id];
