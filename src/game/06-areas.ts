@@ -22,11 +22,13 @@ const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
 /* 0.83: V2 slows down through tougher foes, not less XP: each step along the V2 route multiplies HP and damage (V2_RAMP);
    bosses get their own factors (BOSS_X) */
 /* 0.83: rough hero level each area is made for (from bot runs; the street past the toilet is an estimate) */
-const AREA_LV={hall:[1,5],garden:[5,10],yard:[10,15],cellar:[15,20],bunker:[20,30],busstop:[52,60],bottlebank:[58,66],carpark:[64,74],toilet:[70,80],mkd:[75,85],home0:[90,100],home1:[95,105],home2:[100,110],roof:[110,120]},BOSS_LV={bunker:[48,56],toilet:[88,96],roof:[180,190],busstop:[215,230]}; /* 0.104 (Ari): Eileen ~185, Big Gaz ~222: farm shifts, fish and cook first */ /* 0.88: from bot runs (V2 ranges: level where an area starts to pay off → where it is comfortable) */
+const AREA_LV={hall:[1,5],garden:[5,10],yard:[10,15],cellar:[15,20],bunker:[20,30],busstop:[52,60],bottlebank:[58,66],carpark:[64,74],toilet:[70,80],mkd:[95,110],home0:[110,125],home1:[125,140],home2:[140,160],roof:[160,180]} /* 0.130 (Ari): the street climbs to the Roof Garden at 160-180, right below Chair Eileen */,BOSS_LV={bunker:[48,56],toilet:[88,96],roof:[180,190],busstop:[215,230]}; /* 0.104 (Ari): Eileen ~185, Big Gaz ~222: farm shifts, fish and cook first */ /* 0.88: from bot runs (V2 ranges: level where an area starts to pay off → where it is comfortable) */
 const XP_PEN={per:.03,min:.1}; /* harder shifts raise the suggested level; -3% XP per level above the top of the range (at least 10% left) */
 // Fight Club shifts set by hand (Ari): night 15-20, double 50-80, graveyard 100-140
 const SHIFT_LO={hall:{2:50,3:100}};
-const areaLv=(id,sh=0,boss=0)=>{const r=(boss?BOSS_LV:AREA_LV)[id];const f=boss?1:shiftF(id,sh),lo=!boss&&SHIFT_LO[id]&&SHIFT_LO[id][sh];return r?[lo||(sh&&!boss?Math.round(r[1]*f*.75):r[0]),Math.round(r[1]*f)]:null}; /* on harder shifts the range is 75%-100% of the shift's top level */
+/* 0.130 (Ari): after Chair Eileen (flag roof) Big Gaz's gang steps off the bus: the Bus Shelter is made for 190-200 */
+const AREA_LATE={busstop:{flag:'roof',lv:[190,200]}},lateOf=id=>{const L=AREA_LATE[id];return L&&typeof st!=='undefined'&&st&&st.flags&&st.flags[L.flag]?L:null},areaTab=id=>{const L=lateOf(id);return L?L.lv:AREA_LV[id]};
+const areaLv=(id,sh=0,boss=0)=>{const r=boss?BOSS_LV[id]:areaTab(id);const f=boss?1:shiftF(id,sh),lo=!boss&&SHIFT_LO[id]&&SHIFT_LO[id][sh];return r?[lo||(sh&&!boss?Math.round(r[1]*f*.75):r[0]),Math.round(r[1]*f)]:null}; /* on harder shifts the range is 75%-100% of the shift's top level */
 const xpPen=(id,sh=0,boss=0)=>{const r=areaLv(id,sh,boss);if(!r||st.lvl<=r[1])return 1;return Math.max(XP_PEN.min,1-XP_PEN.per*(st.lvl-r[1]))};
 const lvTxt=r=>r?`Lv ${r[0]}–${r[1]}`:'';
 const V2_ROUTE=['busstop','bottlebank','carpark','toilet','mkd','home0','home1','home2','roof'],V2_RAMP={hp:.25,dmg:.15},BOSS_X={pidge:{hp:11,dmg:7},eileen:{hp:6,dmg:8.5},gaz:{hp:6,dmg:8.5}}; /* 0.102 (Ari): boss damage up to their level (was ×3 each), HP unchanged */
@@ -126,8 +128,12 @@ const ETRAIT={
  shin:{n:'Shin-Kicking',d:'ignores 40% of your Armour',f:m=>{m.apen=.4}},
  stub:{n:'Stubborn',only:'brute',d:'no single hit takes more than 20% of its Max HP (bleeding and thorns still work)',f:m=>{m.hitcap=.2}},
  leech:{n:'Leeching',only:'swift',d:'heals for 50% of the damage it deals',f:m=>{m.ls=.5}}}; /* only: trait appears only on Brute or Swift ground */
-function mkFoe(id,d,ts?){const B=MON[id],m={...B,dm:[...B.dm]};
- if(d){const r=AREA_LV[FOE_AREA[id]],Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,Ls=Math.min(B.lv,Lm*RARE_CAP)*F,g=(v,k)=>Math.max(v*fCurve(k,Ls)/fCurve(k,B.lv),SHIFT_FLOOR*fCurve(k,Lt)); /* 0.130: values and XP move along FOE_CURVE */
+const LATE_MON={};
+/* a late area's foes (AREA_LATE) move along FOE_CURVE from their base level to the late level's middle; HP, damage, Accuracy, Evasion, Armour and XP */
+const lateBase=id=>{const L=lateOf(FOE_AREA[id]),B=MON[id];if(!L||B.boss)return B;if(LATE_MON[id])return LATE_MON[id];const Lc=(L.lv[0]+L.lv[1])/2,k=x=>fCurve(x,Lc)/fCurve(x,B.lv),q=(v,x)=>Math.round(v*k(x));
+ const m={...B,dm:B.dm.map(v=>Math.max(1,q(v,'dmg'))),lv:Math.round(Lc),hp:q(B.hp,'hp'),acc:q(B.acc,'acc'),eva:q(B.eva,'eva'),arm:q(B.arm,'arm'),xp:Math.round(B.xp*k('xp')*1000)/1000};if(B.hp0)m.hp0=q(B.hp0,'hp');return LATE_MON[id]=m};
+function mkFoe(id,d,ts?){const B=lateBase(id),m={...B,dm:[...B.dm]};
+ if(d){const r=areaTab(FOE_AREA[id]),Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,Ls=Math.min(B.lv,Lm*RARE_CAP)*F,g=(v,k)=>Math.max(v*fCurve(k,Ls)/fCurve(k,B.lv),SHIFT_FLOOR*fCurve(k,Lt)); /* 0.130: values and XP move along FOE_CURVE */
   m.elv=Math.round(Lt); /* 0.120: the level that elite traits grow with */
   m.hp=Math.round(g(B.hp0||m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp,'xp')*100)/100;/* 0.130 (Ari): XP no longer tied to foe HP (xpPerHp unused) */m.lv=Math.max(Math.round(B.lv*f),Math.round(Lm*F*.75));m.shift=d;if(!isRareFoe(id))m.hp=Math.max(1,Math.round(m.hp*SHIFT_HP));if(isRareFoe(id)){m.dm[1]=Math.max(1,Math.round(m.dm[1]*RARE_SH_DMG));m.dm[0]=Math.min(m.dm[0],m.dm[1])}if(B.hp0)m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}
  if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
