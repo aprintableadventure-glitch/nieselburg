@@ -23,7 +23,7 @@ const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
    bosses get their own factors (BOSS_X) */
 /* 0.83: rough hero level each area is made for (from bot runs; the street past the toilet is an estimate) */
 const AREA_LV={hall:[1,5],garden:[5,10],yard:[10,15],cellar:[15,20],bunker:[20,30],busstop:[52,60],bottlebank:[58,66],carpark:[64,74],toilet:[70,80],mkd:[95,110],home0:[110,125],home1:[125,140],home2:[140,160],roof:[160,180]} /* 0.130 (Ari): the street climbs to the Roof Garden at 160-180, right below Chair Eileen */,BOSS_LV={bunker:[48,56],toilet:[88,96],roof:[180,190],busstop:[215,230]}; /* 0.104 (Ari): Eileen ~185, Big Gaz ~222: farm shifts, fish and cook first */ /* 0.88: from bot runs (V2 ranges: level where an area starts to pay off → where it is comfortable) */
-const XP_PEN={per:.03,min:.1}; /* harder shifts raise the suggested level; -3% XP per level above the top of the range (at least 10% left) */
+const XP_PEN={per:.01,min:.4}; /* harder shifts raise the suggested level; -1% XP per level above the top of the range (at least 40% left; 0.130 naked balancing, was -3% / 10%) */
 // Fight Club shifts set by hand (Ari): night 15-20, double 50-80, graveyard 100-140
 const SHIFT_LO={hall:{2:50,3:100}};
 /* 0.130 (Ari): after Chair Eileen (flag eileen) Big Gaz's gang steps off the bus: the Bus Shelter is made for 190-200 */
@@ -83,10 +83,10 @@ for(const k in MON){const m=MON[k],A=AR[FOE_AREA[k]];if(k==='bigred'||(A&&!A.zon
 const FOE_RANK=(()=>{const R=s=>({hp:s,dmg:Math.sqrt(s),acc:s**.25,eva:s**.25,arm:Math.sqrt(s)});return{common:{...R(1),xp:1},uncommon:{...R(1.25),xp:1.4},rare:{...R(2.5),xp:5}}})(),FOE_ARMD=2;
 const FOE_LEAN={}; /* 0.130: no per-foe leanings any more (kept empty for old references) */
 /* 0.130 (Ari): bosses follow the curve too: the curve at the lower end of BOSS_LV times BOSS_F (per boss in BOSS_F_ONE). Mechanics, regeneration, Armour penetration, true damage and grinding stay */
-const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={};
+const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={eileen:{hp:3,dmg:1.5}}; /* Eileen: fewer HP, harder hits, so her 3-minute carer fight is less of a pure damage check for tanks */
 /* 0.130 (Ari, after the big bot test): each boss is built as if its level were BOSS_LVX times higher (values only; shown level and XP stay),
    so heroes beat it about at its level: in the test Big Red fell at 44 (made for 48), Saint Pidge 84 (88), Chair Eileen 152 (180), Big Gaz 177 (215) */
-const BOSS_LVX={bigred:1.09,pidge:1.05,eileen:1.18,gaz:1.21};
+const BOSS_LVX={bigred:1.3,pidge:1.35,eileen:1.48,gaz:1.32}; /* naked balancing (Ari): a hero without gear needs about 1.5× the boss level */
 {const put=(m,L,f)=>{const q=m.dm[0]/Math.max(1,m.dm[1]);m.lv=Math.max(1,Math.round(L));m.hp=Math.max(1,Math.round(fCurve('hp',L)*f.hp));if(m.hp0)m.hp0=Math.round(m.hp/FOE_HP_X);
   m.dm[1]=Math.max(1,Math.round(fCurve('dmg',L)*f.dmg));m.dm[0]=Math.max(1,Math.min(m.dm[1],Math.round(m.dm[1]*q)));
   m.acc=Math.round(fCurve('acc',L)*f.acc);m.eva=Math.round(fCurve('eva',L)*f.eva);m.arm=Math.round(fCurve('arm',L)*f.arm);m.xp=Math.round(fCurve('xp',L)*f.xp*1000)/1000};

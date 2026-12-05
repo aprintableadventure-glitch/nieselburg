@@ -1,6 +1,6 @@
 /* ---------- levels: one hero level, XP from monsters ---------- */
 /* about level 17-20 after the minimum kills; Big Red is meant to fall around level 30 */
-const XP_NEED=2.1; /* 0.130 (Ari): XP per level ×2.1 so Big Gaz falls after about 200 h (bot) */
+const XP_NEED=1.2; /* 0.130 (Ari): XP per level ×2.1 so Big Gaz falls after about 200 h (bot) */
 const need=L=>Math.round((1+.13*(L-1)**2.25)*XP_NEED*10)/10;
 
 /* ---------- monsters: absolute values; damage taken = hit - armour, never below 0.
