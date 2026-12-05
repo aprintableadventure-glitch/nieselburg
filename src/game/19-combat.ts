@@ -7,7 +7,7 @@ const mmss=t=>`${fl(t/60)}:${String(fl(t%60)).padStart(2,'0')}`;
 const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
 function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.act.boss?[A.boss,0]:st.act.one?[st.act.one,(A.sp.find(e=>e[0]===st.act.one)||[0,50])[1]]:pick(A.sp,M.rare*(1+S.rare));let em=null;
  if(!st.act.boss&&R()<M.elite){hint('elite');const ak=areaKind(A),ks=Object.keys(ETRAIT).filter(t=>!ETRAIT[t].only||ETRAIT[t].only===ak),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkFoe(id,shiftOf(A.id),ts)}
- if(!em&&!st.act.boss&&shiftOf(A.id))em=mkFoe(id,shiftOf(A.id));
+ if(!em&&!st.act.boss&&(shiftOf(A.id)||lateOf(A.id)))em=mkFoe(id,shiftOf(A.id)); /* 0.130: late areas (AREA_LATE) build their foes too */
  sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,ps:0,pst:[],bacc:0,sh:fightShield(S),nx:null,stole:0});if(foe(c).curHp)hint('grinding');if(S.k_full&&S.resK){st.res=st.res||{};for(const r of S.resK)st.res[r]=RES_MAX}
  if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
 const capS=()=>POCKET+fl(stats().stk)+mornaUp('x');
