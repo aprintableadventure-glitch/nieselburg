@@ -40,7 +40,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  const m=foe(c);
  if(c.bfs)for(const b of Object.values(c.bfs))if(b.t>0){b.t-=dt;S=buffS(S,b)} /* 0.108: skill buffs */
  /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
- c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Three minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
+ c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Three minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=DEV_OPEN?0:BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
  if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.one){st.act={k:'fish',t:0};st.c=null;dirty=true;return}c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
  if(S.regen>.1&&!(c.hbl>0))st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt); /* 0.83: bleeding stops regeneration, both ways */
  if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
@@ -161,7 +161,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');
  if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
- if(a.boss){st.bossCD=BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);st.act={k:'fight',a:A.id}}
+ if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);st.act={k:'fight',a:A.id}}
  if(st.ak[A.id]===SHIFTS[1].k)hint('shifts');
  const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
  checkLog();sfx('ko',{c:coins?money(coins):''});c.resp=respT(S,A.id);c.ehp=0;dirty=true;if(a.one){st.act={k:'fish',t:0};st.c=null}}
@@ -202,5 +202,5 @@ function diffL(a,b){const ks=[...new Set([...Object.keys(a),...Object.keys(b)])]
 function drop(id,S,boost=1){const it=mkItem(id,S);it.set=rollSet(id,SET_TAG_CH*boost);if(it.r>=3)sfx('loot',{c:RAR[it.r].c,u:iconUrl(it),big:it.r>=5});const SX=it.set&&SET_BY[it.set];if(SX)hint('sets');else hint('gear');const nm=RAR[it.r].n+' '+it.n+(SX?` (${SX.n} set)`:'')+(it.sh?`, ${SHIFTS[it.sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(it.sh&&!it.uq&&it.r<=SHIFT_SELL[it.sh]){st.coins=r2(st.coins+it.val);return `${nm} (sold for ${money(it.val)})`}if(lfSell(it)){st.coins=r2(st.coins+it.val);return `${nm} (filtered, sold for ${money(it.val)})`}if(st.bag.length>=15)hint('lfilter');if(it.st&&(it.st.bleedC||it.st.psn))hint('dots');makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
 const DEATH_COIN_LOSS=.33,SELL_UPTO=2; /* "Sell all" in the bag: every item up to this tier (2 = Decent) */
 /* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
-function die(m){hint('ko');if(bossFight())st.bossCD=BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
+function die(m){hint('ko');if(bossFight())st.bossCD=DEV_OPEN?0:BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
 
