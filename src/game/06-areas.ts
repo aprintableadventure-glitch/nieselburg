@@ -23,7 +23,7 @@ const AR=Object.fromEntries(AREAS.map(a=>[a.id,a]));
    bosses get their own factors (BOSS_X) */
 /* 0.83: rough hero level each area is made for (from bot runs; the street past the toilet is an estimate) */
 const AREA_LV={hall:[1,5],garden:[5,10],yard:[10,15],cellar:[15,20],bunker:[20,30],busstop:[52,60],bottlebank:[58,66],carpark:[64,74],toilet:[70,80],mkd:[95,110],home0:[110,125],home1:[125,140],home2:[140,160],roof:[160,180]} /* 0.130 (Ari): the street climbs to the Roof Garden at 160-180, right below Chair Eileen */,BOSS_LV={bunker:[48,56],toilet:[88,96],roof:[180,190],busstop:[215,230]}; /* 0.104 (Ari): Eileen ~185, Big Gaz ~222: farm shifts, fish and cook first */ /* 0.88: from bot runs (V2 ranges: level where an area starts to pay off → where it is comfortable) */
-const XP_PEN={per:.01,min:.4}; /* harder shifts raise the suggested level; -1% XP per level above the top of the range (at least 40% left; 0.130 naked balancing, was -3% / 10%) */
+const XP_PEN={per:.03,min:.1}; /* harder shifts raise the suggested level; -3% XP per level above the top of the range (at least 10% left) */
 // Fight Club shifts set by hand (Ari): night 15-20, double 50-80, graveyard 100-140
 const SHIFT_LO={hall:{2:50,3:100}};
 /* 0.130 (Ari): after Chair Eileen (flag eileen) Big Gaz's gang steps off the bus: the Bus Shelter is made for 190-200 */
