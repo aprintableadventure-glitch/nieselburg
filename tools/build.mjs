@@ -16,8 +16,8 @@ const page=(script)=>rd('src/shell.html').replace('/*STYLE*/',()=>rd('src/style.
 const live=page(js);
 const swap=(s,a,b)=>{if(s.split(a).length!==2)throw new Error('build: expected exactly one '+a);return s.replace(a,()=>b)};
 // test build for /dev/: own save slot, keeps saves across rounds, starts at level 200, DEV badge
-let dev=swap(live,"const KEY='emberwick-city-v1';","const KEY='nieselburg-dev'; /* DEV build: own save slot, never touches the live save */");
-dev=swap(dev,'ROUND_RESET=true','ROUND_RESET=false');dev=swap(dev,'const DEV_START_LV=0;','const DEV_START_LV=200;');dev=swap(dev,'const DEV_OPEN=false;','const DEV_OPEN=true;');
+let dev=swap(live,"const KEY='emberwick-city-v1';","const KEY='nieselburg-dev2'; /* DEV build: own save slot, never touches the live save (dev2: fresh start from level 1, 05.12.2026) */");
+dev=swap(dev,'ROUND_RESET=true','ROUND_RESET=false'); /* 05.12.2026 (Ari): dev starts like the real game again (level 1, areas to unlock, boss cooldown); to test from level 200 with everything open, swap DEV_START_LV=200 and DEV_OPEN=true back in */
 dev=swap(dev,'<small>working title · prototype','<small><b style="color:#ff6b6b">DEV</b> · prototype').replace('<title>','<title>DEV · ');
 // bot build: exposes the game's insides as window.__ew for test/*.py and test/sim2.js
 const hook=rd('tools/sim-exports.js').trim();
