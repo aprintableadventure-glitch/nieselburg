@@ -47,4 +47,4 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
  E.setSim(false);E.resetLast();return B}
 function reset(k){cls=k;dirs=k.split('-').map(Number);E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,snaps:[],hours:[],nextL:10,nextH:36000});go({a:'hall',d:0})}
 function summary(){const S=E.stats(),st=E.st;return{cls,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours}}
-return{run,reset,B,summary}})();
+return{run,reset,B,summary,learn}})();

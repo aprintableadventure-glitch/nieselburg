@@ -612,8 +612,8 @@ const AREA_LV={hall:[1,5],garden:[5,10],yard:[10,15],cellar:[15,20],bunker:[20,3
 const XP_PEN={per:.03,min:.1}; /* harder shifts raise the suggested level; -3% XP per level above the top of the range (at least 10% left) */
 // Fight Club shifts set by hand (Ari): night 15-20, double 50-80, graveyard 100-140
 const SHIFT_LO={hall:{2:50,3:100}};
-/* 0.130 (Ari): after Chair Eileen (flag roof) Big Gaz's gang steps off the bus: the Bus Shelter is made for 190-200 */
-const AREA_LATE={busstop:{flag:'roof',lv:[190,200]}},lateOf=id=>{const L=AREA_LATE[id];return L&&typeof st!=='undefined'&&st&&st.flags&&st.flags[L.flag]?L:null},areaTab=id=>{const L=lateOf(id);return L?L.lv:AREA_LV[id]};
+/* 0.130 (Ari): after Chair Eileen (flag eileen) Big Gaz's gang steps off the bus: the Bus Shelter is made for 190-200 */
+const AREA_LATE={busstop:{flag:'eileen',lv:[190,200]}},lateOf=id=>{const L=AREA_LATE[id];return L&&typeof st!=='undefined'&&st&&st.flags&&st.flags[L.flag]?L:null},areaTab=id=>{const L=lateOf(id);return L?L.lv:AREA_LV[id]};
 const areaLv=(id,sh=0,boss=0)=>{const r=boss?BOSS_LV[id]:areaTab(id);const f=boss?1:shiftF(id,sh),lo=!boss&&SHIFT_LO[id]&&SHIFT_LO[id][sh];return r?[lo||(sh&&!boss?Math.round(r[1]*f*.75):r[0]),Math.round(r[1]*f)]:null}; /* on harder shifts the range is 75%-100% of the shift's top level */
 const xpPen=(id,sh=0,boss=0)=>{const r=areaLv(id,sh,boss);if(!r||st.lvl<=r[1])return 1;return Math.max(XP_PEN.min,1-XP_PEN.per*(st.lvl-r[1]))};
 const lvTxt=r=>r?`Lv ${r[0]}–${r[1]}`:'';
