@@ -1,6 +1,8 @@
 /* ---------- levels: one hero level, XP from monsters ---------- */
 /* about level 17-20 after the minimum kills; Big Red is meant to fall around level 30 */
-const XP_NEED=1.2; /* 0.130 (Ari): XP per level ×2.1 so Big Gaz falls after about 200 h (bot) */
+const XP_NEED=0.84; /* 06.12.2026 (Ari): −30% for active play; offline gives less (OFFLINE) */
+/* 06.12.2026 (Ari): time away (game closed or tab hidden) gives only 30% XP and 30% item and material drops; coins stay. Active play pays */
+const OFFLINE={xp:.3,drop:.3}; /* 0.130 (Ari): XP per level ×2.1 so Big Gaz falls after about 200 h (bot) */
 const need=L=>Math.round((1+.13*(L-1)**2.25)*XP_NEED*10)/10;
 
 /* ---------- monsters: absolute values; damage taken = hit - armour, never below 0.
