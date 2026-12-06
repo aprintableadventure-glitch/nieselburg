@@ -47,7 +47,7 @@ const CT_CROSS=[['Bench Press','Deadlift','Clean and Jerk'],['Spirit Level','Plu
 const CT_MAIN=['dmgP','accP','evaP','loot','defP','hpP'];
 const CT_PAIR={'0-1':[['Measured Punch'],['Clean Contact',{crit:.03}]],'0-2':[['Jab and Move'],['Scuffle',{twice:.04}]],'0-3':[['Rough Trade'],['Bin Fight',{coin:2}]],'0-4':[['Shoulder Charge'],['Hard Hat',{thornsArm:.08}]],'0-5':[['Gym Membership'],['Protein Shake',{ls:.005}]],
  '1-2':[['Running Shot'],['Light Trigger',{evaDmg:.01,accDmg:.005}]],'1-3':[['Price Spotter'],['Keen Bargain',{xp:.05}]],'1-4':[['Lookout Post'],['Steady Stance',{blk:.015}]],'1-5':[['Night Vision'],['Patient Watch',{regenP:.00033,regen:.5}]],
- '2-3':[['Fast Change'],['Market Dash',{loot:.05}]],'2-4':[['Shove Past'],['Padded Trainers',{evaDmg:.015,defDmg:.01,counter:.05}]],'2-5':[['Cardio'],['Second Lap',{dodgeheal:1}]],'3-4':[['Squatter’s Rights',{accP:.08,defDmg:.02}],['Found Plywood',{defDmg:.05,matx:.05}]],
+ '2-3':[['Fast Change'],['Market Dash',{loot:.05}]],'2-4':[['Shove Past'],['Padded Trainers',{evaDmg:.015,defDmg:.01,counter:.05,scratch:.3}]],'2-5':[['Cardio'],['Second Lap',{dodgeheal:1}]],'3-4':[['Squatter’s Rights',{accP:.08,defDmg:.02}],['Found Plywood',{defDmg:.05,matx:.05}]],
  '3-5':[['Pantry Raid'],['Foraged Lunch',{killhealP:.005}]],'4-5':[['Thick Coat'],['Hot Water Bottle',{shieldP:.02}]]};
 /* 0.124 (Ari): Wrecking Ball damage ×1.35 (was 1.5), Haymaker ×1.65 (was 2), Last Stand ×1.25 (was 1.5); Rusty Nail 5% Tetanus; Adrenaline and Pain Is Fuel give % damage per 1% missing HP (adrP); Expired Gym Membership +6% Accuracy; Exploit crits deal 15% more (critX); Spotter first hit +10% (openP); Pinpoint crits +50 */
 /* 0.124 (Ari): pure Slugger keystones cost more: Swing for the Fences Accuracy ×0.75, Heavy Bag Rounds attacks 15% slower, so a Slugger wants Accuracy, Hustle speed or Tetanus */
@@ -68,7 +68,7 @@ const CT_KEY={0:[['Swing for the Fences',{md:.25,ma:-.25,lowf:1}],['Heavy Bag Ro
  '1-4':[['Overwatch',{ma:.25,mi:.1}],['Hold the Post',{mr:.3,me:-.15}],['Checkpoint',{ma:.15,mr:.15,md:-.1}]],
  '1-5':[['Long Night',{ma:.25,mh:-.1}],['Thermos',{mh:.25,md:-.1}],['All Clear',{ma:.12,mh:.12,mi:.08}]],
  '2-3':[['Quick Hands',{mi:-.1,mc:-.15}],['Five-Pound Note',{mc:.4,me:-.1}],['Street Smart',{me:.15,loot:.15,md:-.1}]],
- '2-4':[['Take the Hit',{mr:.3,defDmg:.04,me:-.2}],['Sidestep',{me:.25,evaDmg:.03,md:-.05}],['Escort Duty',{me:.15,mr:.15,counter:.15,mi:.05}]], /* 0.122: Bodyguard hits back */
+ '2-4':[['Take the Hit',{mr:.3,defDmg:.04,me:-.2,scratch:.2}],['Sidestep',{me:.25,evaDmg:.03,md:-.05}],['Escort Duty',{me:.15,mr:.15,counter:.15,mi:.05,scratch:.2}]], /* 0.122: Bodyguard hits back */
  '2-5':[['Next-Day Delivery',{mi:-.1,mh:-.12}],['Long Route',{mh:.25,me:-.1}],['Signed For',{me:.12,mh:.12,md:-.1}]],
  '3-4':[['Possession',{mr:.3,defDmg:.08,mc:-.15}],['Nine-Tenths',{loot:.2,gearx:.15,md:-.05}],['Boarded Windows',{mr:.15,thornsArm:.4,mi:.08}]], /* 0.122: Squatter gets damage from Armour and thorns */
  '3-5':[['Wild Garlic',{mh:.25,mc:-.15}],['Full Basket',{loot:.25,me:-.1}],['Hedge Feast',{mh:.12,xp:.15,md:-.1}]],
