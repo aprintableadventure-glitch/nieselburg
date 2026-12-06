@@ -96,7 +96,7 @@ body.lite .maprain{display:none}
 .cact.busin{width:30%;animation:cbi 3s ease-out forwards}@keyframes cbi{to{margin-left:54%}}
 .cact.busout{width:30%;animation:cbo 4s ease-in forwards}@keyframes cbo{to{margin-left:90%}}
 .cact[src*="bus"]{width:30%}
-.ccap{display:flex;gap:10px;align-items:flex-start;min-height:64px}.ccap p{margin:0;line-height:1.5}
+.ccap{display:flex;gap:10px;align-items:flex-start;min-height:64px}.ccap .cwho{flex:none} /* the portrait must not shrink on phones */.ccap p{margin:0;line-height:1.5}
 .cpaper{position:absolute;inset:6% 10%;background:#ece4cf;color:#1b1b22;padding:12px;display:flex;flex-direction:column;gap:8px;transform:rotate(-2deg);box-shadow:0 8px 30px #000a;animation:vsin .5s ease-out}
 .cmast{font-family:Georgia,serif;font-size:20px;text-align:center;border-bottom:3px double #1b1b22}.chead{font-family:Georgia,serif;font-weight:700;font-size:26px;line-height:1.1}.crow{display:flex;gap:10px;align-items:center}.cphoto{filter:grayscale(1) contrast(1.2);border:2px solid #1b1b22}.csub{font-style:italic}.clines{flex:1;background:repeating-linear-gradient(#0000 0 7px,#1b1b2233 7px 9px);columns:2;margin-top:4px}
 @media(prefers-reduced-motion:reduce){.cbg,.cact{animation:none!important;margin:0!important}}
