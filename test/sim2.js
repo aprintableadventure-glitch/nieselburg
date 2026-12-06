@@ -6,7 +6,7 @@ const W={dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4,pierce:3,critdmg:.8,crit:25,spd
  apen:30,psn:40,psnMax:10,bleedC:40,bleedP:20,steal:5,thornsArm:30,thornBleed:20,bleedHp:3000,psnP:15,psnSpd:10,bleedSpd:10,rgain:20,skp:20,gearx:20,matx:2,feed:5,offh:1,resp:5,rare:5,meatC:1,brgH:.2,intr:1};
 function sc(e,S){let v=0;for(const[k,x]of Object.entries(e||{})){if(typeof x!=='number')continue;
  if(k==='dmgP'||k==='md')v+=x*S.dmax*W.dmg;else if(k==='accP'||k==='ma')v+=x*S.acc*W.acc;else if(k==='evaP'||k==='me')v+=x*S.eva*W.eva;else if(k==='defP'||k==='mr')v+=x*S.def*W.def;else if(k==='hpP'||k==='mh')v+=x*S.maxHp*W.hp;
- else if(k==='regenP')v+=x*S.maxHp*W.regen;else if(k==='killhealP')v+=x*S.maxHp*W.killheal;else if(k==='trueP')v+=x*S.dmax*W.dmg;else if(k==='mi')v-=x*W.spd*3;else if(k==='mc')v+=x*5;
+ else if(k==='regenP')v+=x*S.maxHp*W.regen;else if(k==='thornsArm')v+=x*S.def*W.thorns; /* thorns from Armour scale with the Armour you have */else if(k==='retal')v+=x*S.dmax*W.dmg*.5; /* Payback: an extra hit after a landed foe hit */else if(k==='killhealP')v+=x*S.maxHp*W.killheal;else if(k==='trueP')v+=x*S.dmax*W.dmg;else if(k==='mi')v-=x*W.spd*3;else if(k==='mc')v+=x*5;
  else if(k==='hpdmg')v+=x*S.maxHp*W.dmg;else if(k==='defDmg')v+=x*S.def*W.dmg;else if(k==='evaDmg')v+=x*S.eva*W.dmg;else if(k==='accDmg')v+=x*S.acc*W.dmg;else if(k==='ghost'&&dirs.includes(4))v-=1e6;else if(k.endsWith('L')&&W[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]])v+=x*E.st.lvl*W[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]];
  else if(k.startsWith('k_'))v+=30;else v+=(W[k]||0)*x}return v}
 let cls='0',dirs=[0];
@@ -15,7 +15,12 @@ const L=m=>B.log.push(`${(B.t/3600).toFixed(1)}h L${E.st.lvl} ${m}`);
 function dirF(id){const n=E.N[id];if(!n||!n.dr)return .3;const d=n.dr;if(B.strict&&!d.some(x=>dirs.includes(x)))return 0; /* arena: only the class's own directions */if(dirs.length===1)return d.includes(dirs[0])?1:.05;
  const p=E.classPts(),[A,Bd]=dirs,hasA=d.includes(A),hasB=d.includes(Bd);if(hasA&&hasB)return 1.1;const lag=p[Bd]<.62*p[A];if(hasA)return lag?.01:1;if(hasB)return lag?6:p[Bd]>.9*p[A]?.005:p[Bd]>.8*p[A]?.4:1.5;return lag?.002:.05}
 function learn(){let S=E.stats();let guard=0;
- while(S.pts>0&&guard++<400){let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=(sc(E.N[id].e,S)+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;E.act('learn',best);S=E.stats()}
+ while(S.pts>0&&guard++<400){let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=(sc(E.N[id].e,S)+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;
+  /* look ahead (Ari): strong notables and keystones up to 6 points away are worth walking to */
+  let bp=null,bpv=bs;for(const id in E.N){const n=E.N[id];if(E.st.tree[id]||(n.k!=='notable'&&n.k!=='key'))continue;const f=dirF(id);if(!f)continue;const p=E.pathTo(id);if(!p.length||p.length>6||p.length>S.pts)continue;
+   let v=0;for(const x of p){const fx=dirF(x);v+=(sc(E.N[x].e,S)+1)*(fx||.05)}v/=p.length;if(v>bpv){bpv=v;bp=p}}
+  if(bp){for(const x of bp)E.act('learn',x);S=E.stats();continue}
+  E.act('learn',best);S=E.stats()}
  if(S.spent>=E.TREE_CAP&&!E.clsActive()){const o=E.clsOpts();const k=o.includes(cls)?cls:o.find(x=>dirs.every(d=>x.split('-').includes(String(d))))||o.find(x=>x.split('-').includes(String(dirs[0])))||o[0];if(k){E.act('pickcls',k);B.pick=k;L(`class ${k}${k!==cls?' (wanted '+cls+')':''}`);S=E.stats()}}
  if(E.clsActive()){const T=E.clsTree(E.st.cls);guard=0;
   while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;for(const id in T.N)if(E.cCanAlloc(id)){const n=T.N[id],v=sc(n.e,S)+(n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+E.rnd()*.01;if(v>bs){bs=v;best=id}}
