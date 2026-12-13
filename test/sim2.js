@@ -9,7 +9,7 @@
 window.BOT2=(function(){const E=window.__ew;
 const BOSSES=[['bunker','Big Red'],['toilet','Saint Pidge'],['roof','Chair Eileen'],['busstop','Big Gaz']];
 const PROF={
- strong:{engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
+ strong:{real:1,engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
  medium:{engpass:1,caps:1,look:0,rnd:0,sets:0,craft:1,engrave:0,boss2:0,area:'top',bossAt:1,bossFarm:5,bossGap:300,home:1,shop:1,pet:'combat',energy:0},
  weak:{engpass:0,caps:0,look:0,rnd:1/3,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
 // base value of one point of a stat; % keys are scaled by the current stat
@@ -43,6 +43,20 @@ function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.
   if(d.fdps<=(S.regen||0)){for(const k of DEF_K)if(k in w)w[k]*=.3}}
  return w}
 
+/* ---------- strong: real value in the fight (13.12.2026, Lutz: strong over-valued Accuracy and took keystones that slow it down) ----------
+   Instead of fixed weights, strong tries a talent or an item for real (stats with and without it) and measures:
+   kills per second in its area (with a survival factor) and, half as much, how well it would do against the next boss (life ÷ kill time, 3-minute limit).
+   Effects this estimate does not model (bleed, poison, stun, loot, ...) still count with the fixed weights. */
+const CORE=new Set(['dmg','dmgP','md','acc','accP','ma','eva','evaP','me','def','defP','mr','hp','hpP','mh','regen','regenP','crit','spd','mi','blk','apen','pierce','dmgL','accL','evaL','defL','hpL','ghost']);
+function obj(S){const m=refFoe();if(!m)return 0;const a=duel(S,m),gap=B.cur?E.mast(B.cur.a).spawn||2.5:2.5;let o=Math.log(1/(a.ttk+gap)*Math.min(1,a.ttd/(3*a.ttk)));
+ const bm=bossFoe();if(bm){const b=duel(S,bm);o+=.5*Math.log(Math.max(.05,Math.min(3,Math.min(b.ttd,180)/b.ttk)))}return o}
+const exotic=(e,S)=>sc(Object.fromEntries(Object.entries(e||{}).filter(([k])=>!CORE.has(k))),S);
+// value of a change in W units: one log-unit of the objective = 100% more damage = dmax × weight of damage
+const real=(d,S)=>d*S.dmax*W.dmg;
+function trialNodes(ids){const st=E.st,S0=E.stats(),o0=obj(S0);for(const id of ids)st.tree[id]=1;const S1=E.stats(),o1=obj(S1);for(const id of ids)delete st.tree[id];E.resetSC();
+ let ex=0;for(const id of ids)ex+=exotic(E.N[id].e,S0);if(ids.some(id=>E.N[id].e&&E.N[id].e.ghost)&&dirs.includes(4))ex-=1e6;return real(o1-o0,S0)+ex}
+function trialItem(it,slot){const st=E.st,S0=E.stats(),o0=obj(S0),old=st.eq[slot];st.eq[slot]=it;const S1=E.stats(),o1=obj(S1);st.eq[slot]=old;E.resetSC();return real(o1-o0,S0)+exotic(it.st,S0)-(old?exotic(old.st,S0):0)}
+
 /* ---------- talents ---------- */
 function dirF(id){const n=E.N[id];if(!n||!n.dr)return .3;const d=n.dr;if(B.strict&&!d.some(x=>dirs.includes(x)))return 0; /* arena: only the class's own directions */if(dirs.length===1)return d.includes(dirs[0])?1:.05;
  const p=E.classPts(),[A,Bd]=dirs,hasA=d.includes(A),hasB=d.includes(Bd);if(hasA&&hasB)return 1.1;const lag=p[Bd]<.62*p[A];if(hasA)return lag?.01:1;if(hasB)return lag?6:p[Bd]>.9*p[A]?.005:p[Bd]>.8*p[A]?.4:1.5;return lag?.002:.05}
@@ -50,10 +64,10 @@ const pickRnd=a=>a.length?a[Math.floor(E.rnd()*a.length)]:null;
 function learn(){let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m);
  while(S.pts>0&&guard++<400){
   if(P.rnd&&E.rnd()<P.rnd){const c=Object.keys(E.N).filter(id=>E.canAlloc(id,S)&&dirF(id)>=.3);const id=pickRnd(c);if(id){E.act('learn',id);S=E.stats();continue}} /* weak: a random point in an allowed direction */
-  let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=(sc(E.N[id].e,S,w)+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;
+  let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=((P.real?trialNodes([id]):sc(E.N[id].e,S,w))+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;
   /* look ahead (strong): strong notables and keystones up to 6 points away are worth walking to */
   let bp=null,bpv=bs;if(P.look)for(const id in E.N){const n=E.N[id];if(E.st.tree[id]||(n.k!=='notable'&&n.k!=='key'))continue;const f=dirF(id);if(!f)continue;const p=E.pathTo(id);if(!p.length||p.length>6||p.length>S.pts)continue;
-   let v=0;for(const x of p){const fx=dirF(x);v+=(sc(E.N[x].e,S,w)+1)*(fx||.05)}v/=p.length;if(v>bpv){bpv=v;bp=p}}
+   let v=0;if(P.real){let fm=1;for(const x of p)fm=Math.min(fm,dirF(x)||.05);v=(trialNodes(p)/p.length+1)*fm}else{for(const x of p){const fx=dirF(x);v+=(sc(E.N[x].e,S,w)+1)*(fx||.05)}v/=p.length}if(v>bpv){bpv=v;bp=p}}
   if(bp){for(const x of bp)E.act('learn',x);S=E.stats();w=weights(S,m);continue}
   E.act('learn',best);S=E.stats();w=weights(S,m)}
  if(S.spent>=E.TREE_CAP&&!E.clsActive()){const o=E.clsOpts();const k=o.includes(cls)?cls:o.find(x=>dirs.every(d=>x.split('-').includes(String(d))))||o.find(x=>x.split('-').includes(String(dirs[0])))||o[0];if(k){E.act('pickcls',k);B.pick=k;L(`class ${k}${k!==cls?' (wanted '+cls+')':''}`);S=E.stats()}}
@@ -64,12 +78,12 @@ function learn(){let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m)
 
 /* ---------- gear ---------- */
 const BASE_K=['dmg','def','acc','eva','hp'];
-function itemV(it,S,w,slot){if(!it)return-1;if(!P.engpass&&!P.craft)return BASE_K.reduce((a,k)=>a+(it.st[k]||0)*W[k],0); /* weak: base stats only */
+function itemV(it,S,w,slot){if(!it)return-1;if(P.real)return E.st.eq[slot]===it?0:trialItem(it,slot); /* strong: gain over what is worn now */if(!P.engpass&&!P.craft)return BASE_K.reduce((a,k)=>a+(it.st[k]||0)*W[k],0); /* weak: base stats only */
  let v=sc(it.st,S,w);if(P.sets&&it.set){const X=E.SETS.find(s=>s.id===it.set);if(X){const n=E.setWorn(X)+(E.st.eq[slot]===it?0:1)-(E.st.eq[slot]&&E.st.eq[slot].set===it.set&&E.st.eq[slot]!==it?1:0);for(const t in X.b)if(+t<=n&&+t>n-1)v+=sc(X.b[t],S,w)}} /* the set bonus this piece completes */
  return v}
 function wear(m){const st=E.st;let S=E.stats(),w=weights(S,m);
- for(const it of [...st.bag]){const I=E.ITEMS[it.id];if(!I)continue;const sl=I.sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=c?itemV(c,S,w,k):-1;if(v<wv){wv=v;worst=k}}
-  if(worst&&itemV(it,S,w,worst)>wv){E.act('equip',it.uid+':'+worst);S=E.stats();w=weights(S,m)}}}
+ for(const it of [...st.bag]){const I=E.ITEMS[it.id];if(!I)continue;const sl=I.sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=P.real?-trialItem(it,k):c?itemV(c,S,w,k):-1;if(v<wv){wv=v;worst=k}}
+  if(worst&&(P.real?-wv>0:itemV(it,S,w,worst)>wv)){E.act('equip',it.uid+':'+worst);S=E.stats();w=weights(S,m)}}}
 function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq[k]=null;for(const it of [...st.bag])E.act('sell',it.uid);E.resetSC();return} /* naked run: no gear at all */
  wear(refFoe());
  if(P.boss2){const bm=bossFoe();if(bm){E.act('loadout',1);wear(bm);E.act('loadout',0)}} /* strong: the other loadout is kept for the next boss */
