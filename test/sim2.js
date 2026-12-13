@@ -3,7 +3,7 @@
 //   strong: bottleneck scoring for talents and gear, plans keystones ahead, sets as a whole, crafts and engraves,
 //           second loadout against the next boss, picks the area with the most XP per hour, tries bosses from 90% of their level
 //   medium: bottleneck scoring without look-ahead, crafts, highest area without XP penalty, tries bosses at their level
-//   weak:   fixed weights (the old bot), every 3rd point random, drops only, compares base stats only,
+//   weak:   fixed weights (the old bot), every 3rd point random in any direction, no priority for class-tree skills, drops only, compares base stats only,
 //           stays in an area until 10 levels over its top, tries a boss as soon as it is open
 // All profiles: Day and Night shift only, the game's real XP penalty, K.O. brake, sells unused gear, keeps materials.
 window.BOT2=(function(){const E=window.__ew;
@@ -11,7 +11,7 @@ const BOSSES=[['bunker','Big Red'],['toilet','Saint Pidge'],['roof','Chair Eilee
 const PROF={
  strong:{real:1,engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
  medium:{engpass:1,caps:1,look:0,rnd:0,sets:0,craft:1,engrave:0,boss2:0,area:'top',bossAt:1,bossFarm:5,bossGap:300,home:1,shop:1,pet:'combat',energy:0},
- weak:{engpass:0,caps:0,look:0,rnd:1/3,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
+ weak:{engpass:0,caps:0,look:0,rnd:1/3,anyDir:1,noSkill:1,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
 // base value of one point of a stat; % keys are scaled by the current stat
 const W={dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4,pierce:3,critdmg:.8,crit:25,spd:25,dodgeheal:1.5,thorns:2,killheal:1,coin:.1,loot:2,brd:.3,stk:1,ls:40,counter:30,blk:25,mom:15,open:.5,fin:20,adr:4,adrP:600,openP:20,critX:100,combo:3,stun:40,bleed:6,rip:15,twice:60,shield:1,xp:30,
  apen:30,psn:40,psnMax:10,bleedC:40,bleedP:20,steal:5,thornsArm:30,thornBleed:20,bleedHp:3000,psnP:15,psnSpd:10,bleedSpd:10,rgain:20,skp:20,gearx:20,matx:2,feed:5,offh:1,resp:5,rare:5,meatC:1,brgH:.2,intr:1};
@@ -63,7 +63,7 @@ function dirF(id){const n=E.N[id];if(!n||!n.dr)return .3;const d=n.dr;if(B.stric
 const pickRnd=a=>a.length?a[Math.floor(E.rnd()*a.length)]:null;
 function learn(){let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m);
  while(S.pts>0&&guard++<400){
-  if(P.rnd&&E.rnd()<P.rnd){const c=Object.keys(E.N).filter(id=>E.canAlloc(id,S)&&dirF(id)>=.3);const id=pickRnd(c);if(id){E.act('learn',id);S=E.stats();continue}} /* weak: a random point in an allowed direction */
+  if(P.rnd&&E.rnd()<P.rnd){const c=Object.keys(E.N).filter(id=>E.canAlloc(id,S)&&(P.anyDir||dirF(id)>=.3)&&(!B.strict||dirF(id)>0));const id=pickRnd(c);if(id){E.act('learn',id);S=E.stats();continue}} /* weak: a random point, in any direction (13.12.2026, Lutz) */
   let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=((P.real?trialNodes([id]):sc(E.N[id].e,S,w))+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;
   /* look ahead (strong): strong notables and keystones up to 6 points away are worth walking to */
   let bp=null,bpv=bs;if(P.look)for(const id in E.N){const n=E.N[id];if(E.st.tree[id]||(n.k!=='notable'&&n.k!=='key'))continue;const f=dirF(id);if(!f)continue;const p=E.pathTo(id);if(!p.length||p.length>6||p.length>S.pts)continue;
@@ -72,7 +72,7 @@ function learn(){let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m)
   E.act('learn',best);S=E.stats();w=weights(S,m)}
  if(S.spent>=E.TREE_CAP&&!E.clsActive()){const o=E.clsOpts();const k=o.includes(cls)?cls:o.find(x=>dirs.every(d=>x.split('-').includes(String(d))))||o.find(x=>x.split('-').includes(String(dirs[0])))||o[0];if(k){E.act('pickcls',k);B.pick=k;L(`class ${k}${k!==cls?' (wanted '+cls+')':''}`);S=E.stats()}}
  if(E.clsActive()){const T=E.clsTree(E.st.cls);guard=0;
-  while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;const c=[];for(const id in T.N)if(E.cCanAlloc(id)){c.push(id);const n=T.N[id],v=sc(n.e,S,w)+(n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+E.rnd()*.01;if(v>bs){bs=v;best=id}}
+  while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;const c=[];for(const id in T.N)if(E.cCanAlloc(id)){c.push(id);const n=T.N[id],v=sc(n.e,S,w)+(P.noSkill?0:n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+E.rnd()*.01;if(v>bs){bs=v;best=id}}
    if(P.rnd&&c.length&&E.rnd()<P.rnd)best=pickRnd(c);
    if(!best){if(E.cSpent()>=T.n){E.act('cend','all')}break}E.act('clearn',best);S=E.stats();w=weights(S,m)}}}
 
