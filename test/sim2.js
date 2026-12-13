@@ -102,6 +102,7 @@ function tenants(){const st=E.st;if(!P.craft||!st.ten)return;const want=TEN_PICK
    const cur=Math.min(...ks.map(k=>st.eq[k]?sc(st.eq[k].st,S,w):-1));if(sc(I.st,S,w)*1.2>cur){E.act('tcraft',id+':'+rc[0]);break}}}} /* craft when the recipe (it rolls a condition) is likely better */
 function shop(){const st=E.st;
  for(const k in E.HOME){const h=E.HOME[k],c=h.c[st.home[k]];if(c&&st.coins>=c*P.home)E.act('buy',k)} /* weak buys late */
+ if(!st.flags.morna&&st.flags.bigred){const ar=st.area;E.act('area','morna');st.area=ar} /* the shop counts as open once the hero has walked in (story) */
  if(!st.flags.morna)return;
  if(P.shop)for(const k of ['m','x','bag','mat'])for(let i=0;i<3;i++){const c0=st.coins;E.act('mlad',k+'');if(st.coins===c0)break} /* pockets and bags, while there is money */
  const meals=P.shop?['mealdeal','kebab','chips']:['chips'];for(const f of meals){const c0=st.coins;if(c0<200)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}}
