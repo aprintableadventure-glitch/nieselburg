@@ -137,6 +137,7 @@ function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+
   if(st.lvl<r[0]*(B.naked?1:P.bossAt))return false;const lost=B.lost[n]||0;if(P.bossFarm&&lost>=3){if(st.lvl<(B.lostLv[n]||0)+P.bossFarm)return false;B.lost[n]=0} /* after 3 losses: farm a few levels first */
   B.tries[n]=(B.tries[n]||0)+1;if(B.firstTry[n]==null)B.firstTry[n]=B.t;
   if(P.energy){E.act('mbuy','energy:3');E.act('pocket','energy')} /* strong: energy drinks for the fight */
+  if(P.shop&&!B.noGadget)for(const[id,G]of Object.entries(E.GADGET))if(G.boss===A.boss&&!(st.gad||{})[id])E.act('xbuy',id); /* strong and medium: the boss's gadget from Morna (BOT_NOGADGET=1 to leave it out) */
   let alt=0;if(P.boss2){const bm=E.MON[A.boss],q=()=>{const d=duel(E.stats(),bm);return d.ttd/Math.max(.1,d.ttk)},q0=q();E.act('loadout',1);if(q()>q0)alt=1;else E.act('loadout',0)} /* strong: boss loadout only if it looks better */
   st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss)){if(alt)E.act('loadout',0);return false}let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
   if(alt)E.act('loadout',0);if(P.energy)E.act('pocket','burger');

@@ -22,7 +22,10 @@ function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&b
 /* boss intro: a VS screen with both fighters for two seconds (tap to skip) */
 const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.'};
 function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.createElement('div');d.className='vsov';d.innerHTML=`<div class="vsbox"><div class="vsf">${`<img src="${sprUrl(h.name,h.ov)}" alt="You">`}<b>You</b><span>Level ${st.lvl}</span></div><div class="vsx">VS</div><div class="vsf foe"><img src="${sprUrl(m.s)}" alt="${esc(m.n)}"><b>${esc(m.n)}</b><span>“${esc(BOSS_LINE[id]||'…')}”</span></div></div>`;d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),2400)}
-function startFight(aid,boss?){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn()}
+function startFight(aid,boss?){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss)gadgetUse(AR[aid].boss)}
+/* a boss challenge takes its gadget along (GADGET): st.c.gad = {k: ability, n: blocks left} */
+function gadgetUse(bid){st.gad=st.gad||{};for(const[id,G]of Object.entries(GADGET))if(G.boss===bid&&st.gad[id]>0){st.gad[id]--;st.c.gad={k:G.k,n:G.n2,nm:G.n};note(`You brought the ${G.n}.`,'good');return}}
+const gadBlock=(c,k)=>{const g=c&&c.gad;if(!g||g.k!==k||!(g.n>0))return false;g.n--;return true};
 function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_SLOTS)ensureJobs();
  if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
@@ -120,9 +123,9 @@ function pAtk(S,m,c,mode?){const pre=mode?mode+' ':'';
 const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour); while you bleed you do not regenerate',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you'};
 function bossMech(S,m,c,dt){const X=m.mech;if(!X)return;
  if(c.hbl>0){c.hbl-=dt;st.hp-=c.hbs*dt;if(st.hp<=0){die(m);return}}
- if(X.swarm&&(c.mw=(c.mw||0)+dt)>=X.swarm.every){c.mw=0;let tot=0;for(let i=0;i<X.swarm.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.swarm.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`The flock swoops: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}
- if(X.carer){if(c.bsh>0){if(!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*X.carer.heal*dt)}else if((c.mc=(c.mc||0)+dt)>=X.carer.every){c.mc=0;c.bsh=c.bshM=Math.round(m.hp*X.carer.pct);note('A carer rushes to Chair Eileen’s side. Get past the carer first!','story');sfx('steal',{n:'carer!'})}}
- if(X.cans&&(c.mn=(c.mn||0)+dt)>=X.cans.every){c.mn=0;const d=Math.round(m.dm[1]*X.cans.mul);st.hp-=d;if(!S.k_iron)c.pt-=S.int*.5;c.el=`A can from the gang: ${d}${S.k_iron?'':', stunned'}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0)die(m)}}
+ if(X.swarm&&(c.mw=(c.mw||0)+dt)>=X.swarm.every){c.mw=0;if(gadBlock(c,'swarm')){c.el=`The flock swoops, but the ${c.gad.nm} keeps it off`;sfx('bfx',{k:'swarm'})}else{let tot=0;for(let i=0;i<X.swarm.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.swarm.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`The flock swoops: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}}
+ if(X.carer){if(c.bsh>0){if(!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*X.carer.heal*dt)}else if((c.mc=(c.mc||0)+dt)>=X.carer.every){c.mc=0;if(gadBlock(c,'carer')){note(`A carer comes to Chair Eileen’s side, hears the ${c.gad.nm} and turns back.`,'story')}else{c.bsh=c.bshM=Math.round(m.hp*X.carer.pct);note('A carer rushes to Chair Eileen’s side. Get past the carer first!','story');sfx('steal',{n:'carer!'})}}}
+ if(X.cans&&(c.mn=(c.mn||0)+dt)>=X.cans.every){c.mn=0;if(gadBlock(c,'cans')){c.el=`A can from the gang bounces off the ${c.gad.nm}`;sfx('bfx',{k:'can'});return}const d=Math.round(m.dm[1]*X.cans.mul);st.hp-=d;if(!S.k_iron)c.pt-=S.int*.5;c.el=`A can from the gang: ${d}${S.k_iron?'':', stunned'}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0)die(m)}}
 function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mech.bleed.t;c.hbs=m.mech.bleed.dps;c.el+=' · bleeding';sfx('bfx',{k:'claw'})}
  if(!m.act||R()>=ACT_CH)return;
  if(m.act==='steal'&&st.pets.act==='chris'&&R()<guardCh(petLv('chris'))){c.el+=' · Chris P. pecks the thief';sfx('steal',{n:'pecked!'});return}
