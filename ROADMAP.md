@@ -53,10 +53,11 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 - [ ] Jedes V2-Gebiet hat Tagebucheintrag, Bühne, Legenden, Wiki-Seite und Pest-diary-Einträge; `test/ui.py` klickt alle durch.
 - [ ] Jeder der 5 Mieter (Zomaco, Phone Damage, Kerfuffle Laserworks, Batrick, Vend & Pray) hat 10 Stufen mit Aufträgen, die im Bot in 250 h bis mindestens Stufe 6 erreichbar sind.
 - [ ] Fischen und Gärtnern lohnen sich nachweisbar (mindestens ein Material oder Gegenstand, das ein Mieter-Auftrag braucht, ohne Alternative). Optional: Bot kann fischen und gärtnern.
-- [ ] Ende von V2 erzählt: Zeitungsbericht, Big Gaz, Bus; Hinweis auf V3 sichtbar.
+- [ ] **Zeitungsbericht verschieben (Lutz, 14.12.2026):** Der Bericht über den „bereinigten“ Platz kommt nach Big Gaz als Ende von V2, nicht mehr nach Saint Pidge. Im Code 0.130 steht er noch im Story-Text nach Saint Pidge (`src/game/14-story.ts`, `pidge`). Umbauen auf: Saint Pidge → Seniorenheim → Chair Eileen → Big Gaz → Zeitungsbericht → Bus. Saint Pidge braucht dafür einen eigenen Abschluss-Text, der zum Seniorenheim überleitet; Tagebuch und Gazette passend anpassen.
+- [ ] Ende von V2 erzählt: Big Gaz, Zeitungsbericht, Bus; Hinweis auf V3 sichtbar.
 - [ ] Release-Kandidat 0.13x für die Hauptadresse: Changelog („What's new“), keine Konsolenfehler, Handy flüssig. Freigabe für live gibt nur Lutz.
 
-### V3 – Die Stadt (**Freigabe nötig** für Kartenaufbau und Prestige)
+### V3 – Die Stadt (**Freigabe nötig** für den Kartenaufbau; noch kein Prestige)
 
 - [ ] Stadtkarte mit mindestens 3 Richtungen (Vorschlag GDD: Skatepark, Innenstadt, Industriegebiet, Neubausiedlung), jede mit 3–4 Gebieten, eigenem Gegner-Thema, Items und einem Set.
 - [ ] Gebietslevel schließen lückenlos an Big Gaz (230) an und reichen bis etwa Level 450; Gegnerwerte über `FOE_CURVE`, keine Einzelwerte.
@@ -87,8 +88,11 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 
 ---
 
-## 5. Widersprüche, die Lutz klären sollte
+## 5. Entscheidungen und offene Widersprüche
 
-- **Prestige:** GDD („Offene Designfragen“, 29.11.2026) sagt „Prestige kommt in V3, nach der Busfahrt“; Projektanweisungen und GDD-Roadmap legen Prestige „new journey“ in V5. Diese Datei folgt vorerst V5.
-- **Ende von V2:** GDD-Roadmap nennt den Zeitungsbericht als Ende von V2; im Code kommt der Zeitungsbericht nach Saint Pidge, das Ende ist Big Gaz mit dem Bus.
+Entschieden (Lutz, 14.12.2026):
+- **Prestige** „new journey“ kommt erst in V5, nicht in V3.
+- **Zeitungsbericht** über den „bereinigten“ Platz kommt nach Big Gaz als Ende von V2 (Aufgabe unter V2).
+
+Noch offen:
 - **GDD veraltet:** „Nächster Schritt (Stand 04.12.2026)“ und der offene Punkt „Chair Eileen und Big Gaz fallen bei Level 140–200“ stammen aus älteren Ständen.
