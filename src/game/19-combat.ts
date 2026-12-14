@@ -22,6 +22,10 @@ function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&b
 /* boss intro: a VS screen with both fighters for two seconds (tap to skip) */
 const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.'};
 function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.createElement('div');d.className='vsov';d.innerHTML=`<div class="vsbox"><div class="vsf">${`<img src="${sprUrl(h.name,h.ov)}" alt="You">`}<b>You</b><span>Level ${st.lvl}</span></div><div class="vsx">VS</div><div class="vsf foe"><img src="${sprUrl(m.s)}" alt="${esc(m.n)}"><b>${esc(m.n)}</b><span>“${esc(BOSS_LINE[id]||'…')}”</span></div></div>`;d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),2400)}
+/* roadmap P4: challenge a boss again by itself once the cooldown is over (st.autoBoss = its area); a lost fight rests and goes back to where you farmed (st.autoBack) */
+function autoBossTry(){const id=st.autoBoss,A=id&&AR[id];if(!A)return;if(st.flags['boss_'+id]){st.autoBoss=null;return}if(st.bossCD>0||!st.act||st.act.k!=='fight'||st.act.boss||!bossReady(A))return;if(st.hp<stats().maxHp*.9)return;
+ st.autoBack=st.act.a;note(`Cooldown over: you go back for ${MON[A.boss].n}.`,'story');st.area=id;startFight(id,1);snd('boss')}
+const bossBack=()=>st.autoBoss&&st.autoBack&&AR[st.autoBack]?st.autoBack:null;
 function startFight(aid,boss?){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss)gadgetUse(AR[aid].boss)}
 /* a boss challenge takes its gadget along (GADGET): st.c.gad = {k: ability, n: blocks left} */
 function gadgetUse(bid){st.gad=st.gad||{};for(const[id,G]of Object.entries(GADGET))if(G.boss===bid&&st.gad[id]>0){st.gad[id]--;st.c.gad={k:G.k,n:G.n2,nm:G.n};note(`You brought the ${G.n}.`,'good');return}}
@@ -29,10 +33,11 @@ const gadBlock=(c,k)=>{const g=c&&c.gad;if(!g||g.k!==k||!(g.n>0))return false;g.
 function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_SLOTS)ensureJobs();
  if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
+ autoBossTry();
  if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}
  if(!a||a.k!=='fight')st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);
  if(!a)return;
- if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){if(st.pkM==='toast')st.bread=Math.max(st.bread,cap());else packMeal();if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));st.coins=r2(st.coins-t);if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
+ if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){mornaRestock();if(st.pkM==='toast')st.bread=Math.max(st.bread,cap());else packMeal();if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));st.coins=r2(st.coins-t);if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
   if(st.autocook&&st.meat>0){st.act={k:'cook',back:a.back,t:0};note(`Sharon fries ${st.meat} mystery meat. You decide not to ask.`)}else goBack(a.back,`Fully rested. Sharon left you ${cap()} slices of toast.`);dirty=true}return}
  if(a.k==='cook'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;while(a.t>=COOK_TIME&&st.meat>0){a.t-=COOK_TIME;st.meat--;st.pantry++;dirty=true}
   if(st.meat<=0){goBack(a.back,`Burgers are ready. You carry ${Math.min(capS(),st.steak+st.pantry)}.`);dirty=true}return}
@@ -43,7 +48,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  const m=foe(c);
  if(c.bfs)for(const b of Object.values(c.bfs))if(b.t>0){b.t-=dt;S=buffS(S,b)} /* 0.108: skill buffs */
  /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
- c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Three minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=DEV_OPEN?0:BOSS_CD;st.act={k:'rest',back:null};st.c=null;dirty=true;return}
+ c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Three minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=DEV_OPEN?0:BOSS_CD;st.act={k:'rest',back:bossBack()};st.c=null;dirty=true;return}
  if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.one){st.act={k:'fish',t:0};st.c=null;dirty=true;return}c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
  if(S.regen>.1&&!(c.hbl>0))st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt); /* 0.83: bleeding stops regeneration, both ways */
  if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
@@ -210,5 +215,5 @@ function diffL(a,b){const ks=[...new Set([...Object.keys(a),...Object.keys(b)])]
 function drop(id,S,boost=1){const it=mkItem(id,S);it.set=rollSet(id,SET_TAG_CH*boost);if(it.r>=3)sfx('loot',{c:RAR[it.r].c,u:iconUrl(it),big:it.r>=5});const SX=it.set&&SET_BY[it.set];if(SX)hint('sets');else hint('gear');const nm=RAR[it.r].n+' '+it.n+(SX?` (${SX.n} set)`:'')+(it.sh?`, ${SHIFTS[it.sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(it.sh&&!it.uq&&it.r<=SHIFT_SELL[it.sh]){st.coins=r2(st.coins+it.val);return `${nm} (sold for ${money(it.val)})`}if(lfSell(it)){st.coins=r2(st.coins+it.val);return `${nm} (filtered, sold for ${money(it.val)})`}if(st.bag.length>=15)hint('lfilter');if(it.st&&(it.st.bleedC||it.st.psn))hint('dots');makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
 const DEATH_COIN_LOSS=.33,SELL_UPTO=2; /* "Sell all" in the bag: every item up to this tier (2 = Decent) */
 /* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
-function die(m){hint('ko');if(bossFight())st.bossCD=DEV_OPEN?0:BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
+function die(m){hint('ko');if(bossFight())st.bossCD=DEV_OPEN?0:BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:bossFight()?bossBack():null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
 
