@@ -1706,6 +1706,17 @@ const PORTALS=Object.values(N).filter(n=>n.k==='portal').map(n=>n.id);for(const 
 /* ---------- home upgrades ---------- */
 const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+1 space in your meal pocket',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
 
+/* story choices (roadmap S2, 14.12.2026): one pick per run, kept in st.choice[id]; rep = which side it helps ('street' or 'birzer', read by the factions later).
+   e = stats added for good, food / coin = multipliers on food healing and coins from fights, coins = paid once */
+const CHOICE={sunny:{open:()=>!!st.flags.eileen,who:'vance',t:'The Sunny Days file',
+  d:'Mrs Birzer has her eye on the old people’s home. “Sunny Days sits on the best plot on the street. With the right paperwork it is twelve flats with balconies.” She wants the residents’ file from the office on the ground floor. “You know your way around in there now.”',
+  o:{street:{n:'Warn Chair Eileen',rep:'street',who:'eileen',d:'The residents keep you fed and look out for you.',fx:'Food heals 15% more, +5% XP',e:{xp:.05},food:1.15,
+     after:'You take the file to the roof garden instead. Chair Eileen reads it twice, then bangs her gavel on the deck chair. “Committee. We have a landlord.” From now on there is always a biscuit tin with your name on it, and nobody at Sunny Days lets you leave hungry.'},
+   birzer:{n:'Bring Mrs Birzer the file',rep:'birzer',who:'vance',d:'Mrs Birzer pays well and keeps paying.',fx:'2,500 coins now, +10% coins from fights',coins:2500,coin:1.1,
+     after:'Mrs Birzer flicks through the file with one finger and counts out more coins than you have ever held. “A finder’s fee. And a little extra every week, for discretion.” On your way out of Sunny Days, the curtains on the ground floor close one after another.'}}}};
+const choiceFx=()=>{let food=1,coin=1;const e=[];for(const[k,o]of Object.entries(st.choice||{})){const O=CHOICE[k]&&CHOICE[k].o[o];if(!O)continue;food*=O.food||1;coin*=O.coin||1;if(O.e)e.push(O.e)}return {food,coin,e}};
+const choicePending=()=>Object.keys(CHOICE).filter(k=>CHOICE[k].open()&&!(st.choice||{})[k]);
+
 /* ---------- story ---------- */
 const INTRO=`<p>The form said “suitable home”. Nobody came to check.</p><p>Dale and Sharon Pruitt took you in the same month the city raised the foster allowance. You got the box room, a mattress and a key on a shoelace. They got a monthly payment and something to tell the neighbours.</p><p>There are no rules in the Pruitt flat. Not because Dale and Sharon believe in freedom, but because rules would mean paying attention. Dale watches property shows on a television bigger than your room. Sharon scratches lottery tickets at the kitchen table and calls it “investing”.</p><p>The rest of the block calls you “the Pruitts’ kid”, which is the polite version. Kids like you, they say, end up in trouble.</p><p>Mrs Birzer, who owns the block, sees it differently. A real caretaker costs money. You cost nothing. She pays per problem solved, in cash, and she has a lot of problems.</p><p>Sharon hands you a broom handle without looking up. “Mrs Birzer says there’s mice in the old fight club out back. Don’t tell the social.”</p>`;
 const BEAT={cls:'Dale turns the telly down, which has never happened. “Lads at the bus stop have got a name for you now,” he says. “Could be worse. They call me ‘the sofa’.” He turns it back up.',first:'Your first mouse. Mrs Birzer pays per problem solved. She counts a single coin into your hand as if it were a kidney.',
@@ -1954,7 +1965,7 @@ function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:
  <div class="row" style="gap:8px"><button data-a="opthints">Show all tips again</button><button data-a="optnews">What’s new</button></div>
  <p class="mute small">These settings are kept on this device. Saving and loading your game is on the “Hero” tab.</p></div></div>`}
 const fresh=()=>({round:ROUND,ctree:({}        ),cls:null,cend:0,tset:0,talt:null,freeRe:0,eq2:({}        ),eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({}        ),buffT:0,buffId:null,morna:{spent:0,up:({}        ),lad:({}        )},zone:'block',fish:withX                      ()({lv:1,xp:0}),cook:{lv:1,xp:0,d:({}        )},gard:withX              ()({lv:1,xp:0,plots:[],tree:({}        ),seeds:({}        )}),mats:({}        ),matSeen:({}        ),hints:({}        ),ten:{slots:[null,null,null],t:({}        )},cnt:withX                ()({kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({}        )}),pets:{own:({}        ),act:null,got:({}        ),pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
-area:'hall',diarySeen:0,ak:({}        ),act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:({}        ),t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
+area:'hall',diarySeen:0,ak:({}        ),act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:({}        ),t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},choice:({}        ),jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st          =fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
 function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fantasy prototype.');
@@ -2049,6 +2060,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].dish?dishBonus(st.buffId):FOOD[st.buffId].buff);
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(logE(r.o[st.logPick[r.at]]));
+ const CF=choiceFx();for(const e of CF.e)add(e); /* story choices (CHOICE) */
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;if(!t.duct)for(const[k,e]of Object.entries(X.b))if(n>=+k)addG(e)}{const pb=petB();if(pb)add(pb)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round((5+g('acc')+G.acc*up+g('accL')*L)*(1+g('accP'))),dmax=Math.max(1,Math.round((3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)*(1+g('dmgP')))),precFix=K('wreck')?KS.wreck.prec:null;
@@ -2077,7 +2089,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  if(g('defHp'))S.maxHp+=Math.round(S.def*g('defHp')); /* 0.117: Armour as Max HP */
  /* class keystones: whole-stat multipliers (MULT_EFF) */
  S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
- S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
+ S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1)*CF.food;S.coinMul*=CF.coin;Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
  if(S.sugar)S.sugar=Math.max(1,Math.round(S.maxHp*KS.sugar.cost)); /* Sugar Rush: each attack costs a share of Max HP */
  if(!S.blood)S.regen+=S.maxHp*g('regenP'); /* % of Max HP per second (Bloodthirst: no regeneration) */
  S.charge=g('charge');S.armAdd=Math.round(S.def*g('armdmg'));S.dmax+=S.armAdd; /* Thick Skin: Armour becomes damage */
@@ -2324,7 +2336,7 @@ function showHint(){if(!ui.hq||!ui.hq.length||st.intro||FG||ui.D||$('#modal').in
  $('#modal').innerHTML=`<div class="modal"><div class="card stackv"><div class="row"><span class="portrait">${spr(sp,64)}</span><div><h2>${esc(H.t)}</h2><span class="mute small">${esc(who)}</span></div></div><div class="prose" style="font-size:15px">${H.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div><button class="go" data-a="hintok">Got it</button></div></div>`}
 function sayToast(m,who ){if(sim)return;const d=document.createElement('div');d.className='toast story';d.innerHTML=who?`<div class="say">${portrait(who,48)}<div><div class="who">${esc(whoName(who))}</div>${esc(m)}</div></div>`:esc(m);$('#toasts').append(d);setTimeout(()=>d.remove(),8000)}
 function note(m,cls ,toast ){LOG.unshift({m,cls});if(LOG.length>40)LOG.pop();logV++;if(toast&&!sim){const d=document.createElement('div');d.className='toast'+(cls?' '+cls:'');d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),4000)}}
-function story(k){if(st.flags[k])return;if(CUTS[k])cutQueue(k);if(k==='bigred')hint('square');st.flags[k]=1;checkLog();st.story.push(BEAT[k]);note(BEAT[k],'story');sayToast(BEAT[k],BEAT_WHO[k]);const d=DIARY.find(e=>e.id===k);if(d)note(`New diary entry: ${d.t}`,'story',true);if(st.tab==='diary')st.diarySeen=diaryOpen().length;dirty=true}
+function story(k){if(st.flags[k])return;if(CUTS[k])cutQueue(k);if(k==='bigred')hint('square');if(k==='eileen')note('Mrs Birzer is waiting for you at home. She has a job for you that is not about pests.','story');st.flags[k]=1;checkLog();st.story.push(BEAT[k]);note(BEAT[k],'story');sayToast(BEAT[k],BEAT_WHO[k]);const d=DIARY.find(e=>e.id===k);if(d)note(`New diary entry: ${d.t}`,'story',true);if(st.tab==='diary')st.diarySeen=diaryOpen().length;dirty=true}
 /* ---------- 0.83: cutscenes. Short pixel scenes in panels (click or Next to go on, Skip ends them); each plays once.
    Queued in st.csq so that a scene triggered while away or in fast simulation plays when the player looks again ---------- */
 const CUTS={
@@ -2636,8 +2648,13 @@ function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F]
  <div class="slot" style="flex-wrap:wrap">${spr(M.ic,28,M.c?{y:M.c}:null)}<div style="flex:1;min-width:200px"><b>Meal pocket: ${M.n} ${st.bread} / ${cap()}</b><div class="nums">${st.pkM==='toast'?`Heals ${healB(S)} HP each. `:''}${M.d}</div></div><div class="row" style="gap:6px">${opt('m')}<span class="mute small">More meals come from the Walentino and from Morna, across the road.</span></div></div>
  <div class="slot" style="flex-wrap:wrap">${spr(X.ic,28,X.c?{y:X.c}:null)}<div style="flex:1;min-width:200px"><b>Extra pocket: ${X.n} ${st.steak} / ${capS()}</b><div class="nums">${st.pkX==='burger'?`Heals ${healS(S)} HP each. `:''}${X.d}</div></div><div class="row" style="gap:6px">${opt('x')}</div></div>
 </div>`}
+/* story choices waiting on the Home tab (CHOICE); a second click confirms, the pick is final for this run */
+function choiceCards(){return choicePending().map(k=>{const C=CHOICE[k];return `<div class="card gold stackv"><div class="row">${portrait(C.who,48)}<div style="flex:1"><h3>${esc(C.t)}</h3><p class="mute">${esc(C.d)}</p></div></div>
+ ${Object.entries(C.o).map(([o,O])=>{const id=k+':'+o;return `<div class="slot" style="align-items:flex-start">${portrait(O.who,40)}<div style="flex:1"><b>${esc(O.n)}</b><p class="small">${esc(O.d)}</p><div class="nums">${esc(O.fx)}</div>
+  ${ui.cconf===id?`<div class="row" style="margin-top:6px"><span class="small">Final for this run. Sure?</span><button class="go" data-a="choose" data-v="${id}">Yes</button><button data-a="cnope">No</button></div>`:''}</div>${ui.cconf===id?'':`<button class="go" data-a="cpick" data-v="${id}">Choose</button>`}</div>`}).join('')}
+ <p class="mute small">You can only choose once in this run.</p></div>`}).join('')}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
- return `<div class="stackv"><div class="card stackv">${homeScene()}
+ return `<div class="stackv">${choiceCards()}<div class="card stackv">${homeScene()}
  <div><h2>Kumpfmühler Base</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mrs Birzer that makes you, technically, the caretaker.</p></div>
  ${lunchBag()}
  <div class="row">${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens · ${st.pantry} burgers in the freezer</span></div>
@@ -3248,6 +3265,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'logtog':ui.logOpen=!ui.logOpen;break;
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
+ case'cpick':ui.cconf=v;break;
+ case'cnope':ui.cconf=null;break;
+ case'choose':{const[k,o]=String(v).split(':'),C=CHOICE[k];if(!C||!C.open()||(st.choice=st.choice||{})[k]||!C.o[o])break;const O=C.o[o];st.choice[k]=o;if(O.coins)st.coins=r2(st.coins+O.coins);SC=null;ui.cconf=null;st.story.push(O.after);note(O.after,'story',true);break}
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
   const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
  case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${TEN[v].who} ${n} materials.`);break}

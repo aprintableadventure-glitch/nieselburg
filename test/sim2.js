@@ -94,7 +94,8 @@ function engrave(){const st=E.st,t=st.ten&&st.ten.t&&st.ten.t.laser;if(!t)return
 
 /* ---------- tenants, shop, home, pets ---------- */
 const TEN_PICK={strong:['batrick','laser'],medium:['batrick','zomaco']};
-function tenants(){const st=E.st;if(!P.craft||!st.ten)return;const want=TEN_PICK[prof]||[];
+function tenants(){const st=E.st;if(st.flags.eileen&&!(st.choice||{}).sunny){B.chose={o:B.choice||'street',h:+(B.t/3600).toFixed(1),lvl:st.lvl,coins:Math.round(st.coins)};E.act('choose','sunny:'+B.chose.o)} /* story choice S2 (BOT_CHOICE=birzer to test the other side) */
+ if(!P.craft||!st.ten)return;const want=TEN_PICK[prof]||[];
  for(let i=0;i<2;i++)if(!st.ten.slots[i]){const id=want.find(x=>!st.ten.slots.includes(x));if(id)E.act('tpick2',i+':'+id)}
  for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;E.act('tgive',id);if(E.tenReady(id))E.act('tlvl',id);
   const T=E.TEN[id],lv=st.ten.t[id].lv;if(!T.rec)continue;const S=E.stats(),w=weights(S,refFoe());
@@ -161,7 +162,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
 function reset(k,p){cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
   cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build()}}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,coins:Math.round(st.coins)}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),

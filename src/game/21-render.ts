@@ -31,8 +31,13 @@ function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F]
  <div class="slot" style="flex-wrap:wrap">${spr(M.ic,28,M.c?{y:M.c}:null)}<div style="flex:1;min-width:200px"><b>Meal pocket: ${M.n} ${st.bread} / ${cap()}</b><div class="nums">${st.pkM==='toast'?`Heals ${healB(S)} HP each. `:''}${M.d}</div></div><div class="row" style="gap:6px">${opt('m')}<span class="mute small">More meals come from the Walentino and from Morna, across the road.</span></div></div>
  <div class="slot" style="flex-wrap:wrap">${spr(X.ic,28,X.c?{y:X.c}:null)}<div style="flex:1;min-width:200px"><b>Extra pocket: ${X.n} ${st.steak} / ${capS()}</b><div class="nums">${st.pkX==='burger'?`Heals ${healS(S)} HP each. `:''}${X.d}</div></div><div class="row" style="gap:6px">${opt('x')}</div></div>
 </div>`}
+/* story choices waiting on the Home tab (CHOICE); a second click confirms, the pick is final for this run */
+function choiceCards(){return choicePending().map(k=>{const C=CHOICE[k];return `<div class="card gold stackv"><div class="row">${portrait(C.who,48)}<div style="flex:1"><h3>${esc(C.t)}</h3><p class="mute">${esc(C.d)}</p></div></div>
+ ${Object.entries(C.o).map(([o,O])=>{const id=k+':'+o;return `<div class="slot" style="align-items:flex-start">${portrait(O.who,40)}<div style="flex:1"><b>${esc(O.n)}</b><p class="small">${esc(O.d)}</p><div class="nums">${esc(O.fx)}</div>
+  ${ui.cconf===id?`<div class="row" style="margin-top:6px"><span class="small">Final for this run. Sure?</span><button class="go" data-a="choose" data-v="${id}">Yes</button><button data-a="cnope">No</button></div>`:''}</div>${ui.cconf===id?'':`<button class="go" data-a="cpick" data-v="${id}">Choose</button>`}</div>`}).join('')}
+ <p class="mute small">You can only choose once in this run.</p></div>`}).join('')}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
- return `<div class="stackv"><div class="card stackv">${homeScene()}
+ return `<div class="stackv">${choiceCards()}<div class="card stackv">${homeScene()}
  <div><h2>Kumpfmühler Base</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mrs Birzer that makes you, technically, the caretaker.</p></div>
  ${lunchBag()}
  <div class="row">${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens · ${st.pantry} burgers in the freezer</span></div>
