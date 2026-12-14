@@ -161,5 +161,11 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
 function reset(k,p){cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
   cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours}}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build()}}
+// what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
+function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
+ return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),
+  dirs:E.classPts().map(x=>Math.round(x)),big:Object.keys(st.tree).filter(id=>st.tree[id]&&E.N[id]&&(E.N[id].k==='notable'||E.N[id].k==='key')).map(id=>(E.N[id].k==='key'?'K:':'')+E.N[id].n),
+  ctree:T?Object.keys(st.ctree||{}).filter(id=>st.ctree[id]&&T.N[id]&&T.N[id].k!=='small'&&T.N[id].k).map(id=>T.N[id].k+':'+T.N[id].n):[],
+  pet:st.pets&&st.pets.act,crafts:st.cnt&&st.cnt.craft||{},lad:st.morna&&st.morna.lad||{},home:st.home,food:[st.pkM,st.pkX]}}
 return{run,reset,B,summary,learn,PROF}})();
