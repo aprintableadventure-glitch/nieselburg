@@ -22,14 +22,14 @@ busstop:'The Bench Council moves its cans to the far end of the shelter. Nobody 
 bottlebank:'The scooter kids scatter, then come back to watch. One of them asks if you are Birzer’s kid. You say no. He says, “Same thing, innit.” You do not have an answer.',
 carpark:'The trolleys are back in their bay, mostly. The parking warden writes you a ticket out of habit, then tears it up. “Professional courtesy.” Mrs Birzer asks Morna’s owner what she pays in rent. She laughs at her.',
 toilet:'The hand dryer gives up with a long sigh. On the toilet roof, hundreds of pigeons turn their heads at once. In the middle sits something large, grey and serene, wearing what looks like a crown of bottle caps.',
-pidge:'Saint Pidge rises into the sky and takes the flock with her. The square goes very quiet. Next morning the local paper prints a photo of Mrs Birzer in front of the empty benches: MARKET SQUARE CLEANED UP AT LAST. You are not in the photo. Round the corner, at the old people’s home, the curtains twitch.',
+pidge:'Saint Pidge rises into the sky and takes the flock with her. The square goes very quiet. Mrs Birzer rings the local paper; the man says he will send a photographer “once the whole square is sorted”. She looks across at the bus shelter for a long time. Round the corner, at the old people’s home, the curtains twitch.',
 mkd:'The kiosk reboots with a jingle. Patty the mascot takes off his burger head in the staff toilet and turns out to be a pensioner from the home across the road, working weekends. “Don’t tell my daughter,” he says.',
 home0:'The visitors sign out early. One of them presses a fiver into your hand on the way out and asks you to “keep an eye on Mum”. You do not know which mum.',
 home1:'The dining hall goes quiet. On every table there is a bag of breadcrumbs, folded neatly. Nobody has thrown them away.',
 home2:'The staff room kettle finally clicks off. A carer on her fourteenth hour asks if you are the new hire. You say no. She looks disappointed, then relieved, then asleep.',
 roof:'On the roof garden the Residents’ Committee waits behind a barricade of deck chairs. In the middle, on a folding chair with a cushion, sits Chair Eileen with a gavel and a grudge.',
 eileen:'Chair Eileen lowers her walking stick. “You took my pigeons,” she says. “Now you can explain it to my grandson.” Down on the square, a bus pulls up at the shelter. Big Gaz gets off, followed by the whole Bench Council.',
-gaz:'Big Gaz sits down hard on the bench, out of breath. “Gran says you fight like you mean it. She’s never wrong.” He nods at the bus. “Go on then. Get on it. Somebody should.” For the first time, a bus waits for you. (The city opens in V3.)',
+gaz:'Big Gaz sits down hard on the bench, out of breath. “Gran says you fight like you mean it. She’s never wrong.” Next morning the local paper prints a photo of Mrs Birzer in front of the empty bench: MARKET SQUARE CLEANED UP AT LAST. You are not in the photo. At the shelter, for the first time, a bus waits for you. (The city opens in V3.)',
 walentino:'Pülent looks you up and down, hands you an apron and says the job pays in “experience and leftovers”. You have heard that before. The leftovers turn out to be excellent.',
 fish:'You cast a line into the fountain. A pensioner on the bench says nobody has caught anything in there since 1987. Then your line goes tight.',
 mergran:'The thing on the end of your line is an old woman with a fish tail, reading glasses and a cardigan. She tells you that you are holding the rod wrong, that young people never write, and that the fountain was nicer before the pigeons left. Then she sinks back down, still talking.',
@@ -118,7 +118,7 @@ DIARY.push(
  {id:'pidge',t:'Saint Pidge',p:[
   `She did not fight like a bird. She fought like someone defending her home, which I suppose she was.`,
   `When she finally went, she went up, and the whole flock went with her: three times round the square and then off over the roofs. I have never heard the square so quiet.`,
-  `Next morning there was a photo in the paper. Mrs Birzer in a new coat in front of the clean benches: MARKET SQUARE CLEANED UP AT LAST. Nobody asked where the pigeons went. Nobody asked me anything.`,
+  `Mrs Birzer rang the paper that same evening. The man said he would send a photographer “once the whole square is sorted”. She put the phone down and looked over at the bus shelter for a long time. Nobody asked where the pigeons went. Nobody asked me anything.`,
   `On my way home I passed the old people’s home on the corner. An old woman stood at the window with a bag of breadcrumbs and nobody to give them to. She looked at me as if she knew exactly what I had done.`,
   `I think I have made some enemies.`]},
  {id:'mkd',t:'MKD',p:[
@@ -150,6 +150,7 @@ DIARY.push(
   `It turns out Big Gaz visits his gran every Sunday, and every Sunday she tells him about the pigeons. He had been waiting for me for weeks.`,
   `He made me fight him and the whole Bench Council, one after another, because that is how they do things, and because he wanted to see if I was sorry. I was. He could tell.`,
   `Afterwards he sat down hard on the bench and opened a can. “Gran says you fight like you mean it,” he said. “She’s never wrong.” Then he nodded at the bus. “Go on then. Get on it. Somebody should.”`,
+  `I did not get on straight away. Next morning the photographer finally came. The photo was on the front page: Mrs Birzer in a new coat in front of the empty bench, MARKET SQUARE CLEANED UP AT LAST. Rents on the square went up the same week. Nobody asked where the lads went. Nobody asked me anything.`,
   `When the bus pulled away, all of them watched. Nobody waved. That is how I knew they meant it.`,
   `I don’t know where it goes. That is the point.`]},
  {id:'walentino',t:'The Walentino',p:[
