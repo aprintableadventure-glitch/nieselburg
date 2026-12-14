@@ -13,7 +13,7 @@ Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Pro
 1. **Bosswerte nie ändern** (`BOSS_LV`, `BOSS_LVX`, `BOSS_F`, `BOSS_F_ONE`, `BOSS_MAX`, `BOSS_CD`, Boss-Mechaniken). Wenn ein Ziel nur über Bosswerte erreichbar scheint: im PR als Vorschlag mit Bot-Zahlen begründen und Lutz entscheiden lassen.
 2. **Nie live.** Kein `npm run build:live`, keine Änderung an der Haupt-`index.html`. Gebaut wird nur mit `npm run build` (Testfassung `dev/index.html`, eigener Speicherplatz `nieselburg-dev2`).
 3. **Nur Pull Requests**, nie direkt auf `main`. Ein PR = ein Thema, klein und spielbar. Lutz merged.
-4. **Vor jedem PR grün:** `npm run check`, `npm run build`, `python3 test/check.py`, `python3 test/ui.py`. Bei Änderungen an Werten oder Kampfregeln zusätzlich ein Bot-Lauf (siehe 4.); Rohdaten als `test/results-<version>-<thema>.jsonl` mitliefern.
+4. **Vor jedem PR grün:** `npm run check`, `npm run build`, `python3 test/check.py`, `python3 test/ui.py`. Bei Änderungen an Werten oder Kampfregeln zusätzlich ein Bot-Lauf (siehe 5.); Rohdaten als `test/results-<version>-<thema>.jsonl` mitliefern.
 5. **GDD nachtragen:** Jede Änderung an Regeln oder Werten im PR-Text als fertigen GDD-Nachtrag formulieren (Abschnitt „Aktueller Stand“ und Prototyp-Verlauf), weil das GDD nicht im Repository liegt.
 6. **Spielstände nicht brechen.** Neue Felder mit Standardwert laden; wenn die Spielstand-Version steigen muss, alte Stände umrechnen.
 7. **Sprache und Rechte:** Spieltexte, UI und Code-Kommentare auf Englisch, PR-Text auf Deutsch. Nur eigene Namen, Texte und Grafiken; nichts aus Earthbound, Hero Tale, Melvor Idle oder anderen Spielen übernehmen.
@@ -21,7 +21,7 @@ Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Pro
 9. **Daten getrennt von Logik:** Gegner, Gebiete, Items, Talente, Klassen und Mieter als Tabellen in den `src/game/0x-*.ts`-Dateien, keine verstreuten Zahlen in der Logik.
 10. **Grafik:** Pixel-Art über die Skripte in `art/` erzeugen (Stil der bestehenden Sprites, 16×16 Icons, 24×24 Figuren), keine fremden Assets.
 
-Freiheiten: Innerhalb dieser Grenzen darf der Bearbeiter neue Gegner, Items, Texte, Tagebucheinträge, Grafiken, Bot-Verbesserungen und kleine Komfortfunktionen ergänzen, wenn sie einem Ziel dienen oder offensichtlich fehlen. Größere neue Systeme (z. B. Prestige, Fraktionen) erst, wenn Lutz das Ziel unten freigegeben hat (markiert mit **Freigabe nötig**).
+Freiheiten: Innerhalb dieser Grenzen darf der Bearbeiter neue Gegner, Items, Texte, Tagebucheinträge, Grafiken, Bot-Verbesserungen und kleine Komfortfunktionen ergänzen, wenn sie einem Ziel dienen oder offensichtlich fehlen. Größere neue Systeme (z. B. Prestige, Fraktionen) erst, wenn Lutz das Ziel freigegeben hat (markiert mit **Freigabe nötig**; die Arbeitspakete in Abschnitt 3 sind freigegeben).
 
 ---
 
@@ -43,7 +43,41 @@ Gemessen mit `node test/node/bot.mjs` (Profile strong/medium/weak, Day + Night s
 
 ---
 
-## 3. Versionsziele
+## 3. Arbeitspakete in dieser Reihenfolge (Lutz, 14.12.2026)
+
+Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge, je Punkt ein eigener PR. Herkunft der Kürzel: Dokument „Nieselburg – Roadmap-Vorschläge“ (Projektdateien). Die Namen sind Vorschläge und dürfen geändert werden.
+
+### Paket 1 – V2-Abschluss (Ziel: Release-Kandidat 0.131)
+
+- [ ] **S1 Zeitung nach Big Gaz:** Saint Pidge bekommt einen eigenen Abschluss, der zum Seniorenheim überleitet; der Bericht über den „bereinigten“ Platz kommt nach Big Gaz (siehe V2 unten).
+- [ ] **S2 Entscheidung im Seniorenheim:** Nach Chair Eileen will Mrs Birzer Unterlagen aus dem Büro, um das Heim in Wohnungen umzuwandeln. Wahl „Straße“ (Eileen warnen: Bewohner werden Verbündete, Rabatt im Walentino) oder „Birzer“ (viele Münzen, Wohnungs-Upgrade). Wahl endgültig für den Durchgang, gespeichert als Ruf-Wert für V4.
+- [ ] **K1 Schaden aus Verteidigung:** Squatter, Forager und Bulldozer bekommen je ein Notable, das Armour, Max HP oder Heilung in Schaden umrechnet. Erfolgsmaß: Roadmap-Ziel B3.
+- [ ] **I2 Gadgets gegen Boss-Mechaniken:** einmal pro Bosskampf nutzbare Gegenstände (z. B. Schirm gegen Big Gaz' Dose, Pfeife gegen Eileens Pflegekraft, Spikes gegen den Schwarm von Saint Pidge), bei Morna oder von Mietern. Bosswerte bleiben unverändert.
+- [ ] **A2 Abschluss-Gazette:** eigene Titelseite nach Big Gaz mit Foto von Mrs Birzer und Kleinanzeigen, die Folgen zeigen (Mieter, Mieten, S2-Wahl); baut auf der vorhandenen Gazette auf.
+- [ ] **P4 Komfort fürs Idlen:** Einkaufsliste bei Morna (Essen automatisch nachkaufen), Boss nach der Abklingzeit automatisch erneut herausfordern (abschaltbar), Hinweis, wenn ein Gebiet keine XP mehr bringt.
+- [ ] Abschluss: Balance-Ziele B1–B6 prüfen, „What's new“ schreiben, Lutz um Freigabe für live bitten.
+
+### Paket 2 – Werkzeug für den Agenten
+
+- [ ] **T1 Mehr Prüfung bei PRs:** `.github/workflows/check.yml` um `check.py`, `ui.py` und einen kurzen Bot-Lauf mit festen Seeds erweitern; Bot-Ergebnis als Kommentar oder Job-Zusammenfassung.
+- [ ] **T2 Balance-Bericht:** Skript, das zwei Bot-Ergebnisdateien vergleicht und eine Vorher/Nachher-Tabelle gegen die Ziele B1–B6 ausgibt.
+- [ ] **T3 Tests:** Node-Tests für Trefferchance, Armour, XP-Kurve und das Laden alter Spielstände.
+- Danach kann der regelmäßige Agent starten (Einrichtung durch Lutz bzw. den Projekt-Assistenten).
+
+### Paket 3 – V3, erste Richtung (freigegeben: Industriegebiet; Prestige weiterhin erst V5)
+
+- [ ] **A1 Stadtkarte:** Pixel-Karte mit dem Block in der Mitte und vier Richtungen, die sich aufdecken; zunächst nur das Industriegebiet offen.
+- [ ] **G1 Industriegebiet:** Retail Park, Distribution Centre, Scrapyard, Night Depot (etwa Level 230–300) mit Gegnern über `FOE_CURVE`, Items, Tagebuch, Bühnen. Boss „Shift Supervisor Unit 9“: Werte schlägt der Bearbeiter vor, Lutz legt sie fest.
+- [ ] **I4 Erstes V3-Set** (8 Teile, Thema Industriegebiet).
+- [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen den neuen Boss geprüft.
+- [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
+- [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
+
+Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): G2–G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
+
+---
+
+## 4. Versionsziele
 
 ### V2 – Rest (Marktplatz, Straße, Seniorenheim)
 
@@ -57,7 +91,7 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 - [ ] Ende von V2 erzählt: Big Gaz, Zeitungsbericht, Bus; Hinweis auf V3 sichtbar.
 - [ ] Release-Kandidat 0.13x für die Hauptadresse: Changelog („What's new“), keine Konsolenfehler, Handy flüssig. Freigabe für live gibt nur Lutz.
 
-### V3 – Die Stadt (**Freigabe nötig** für den Kartenaufbau; noch kein Prestige)
+### V3 – Die Stadt (erste Richtung über Paket 3 freigegeben, weitere Richtungen **Freigabe nötig**; noch kein Prestige)
 
 - [ ] Stadtkarte mit mindestens 3 Richtungen (Vorschlag GDD: Skatepark, Innenstadt, Industriegebiet, Neubausiedlung), jede mit 3–4 Gebieten, eigenem Gegner-Thema, Items und einem Set.
 - [ ] Gebietslevel schließen lückenlos an Big Gaz (230) an und reichen bis etwa Level 450; Gegnerwerte über `FOE_CURVE`, keine Einzelwerte.
@@ -79,7 +113,7 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 
 ---
 
-## 4. Wie ein Lauf geprüft wird
+## 5. Wie ein Lauf geprüft wird
 
 - Schnelltest für jede Werteänderung: betroffene Klassen, 3 Läufe je Profil, 250 h, z. B. `node test/node/bot.mjs 0,4,7 3 250 out.jsonl 1 strong,medium,weak`.
 - Großer Lauf vor einem Balance-PR, der mehrere Klassen betrifft: 21 Klassen × 3 Profile × 5 Läufe.
@@ -88,7 +122,7 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 
 ---
 
-## 5. Entscheidungen und offene Widersprüche
+## 6. Entscheidungen und offene Widersprüche
 
 Entschieden (Lutz, 14.12.2026):
 - **Prestige** „new journey“ kommt erst in V5, nicht in V3.
