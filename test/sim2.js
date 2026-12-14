@@ -1,56 +1,165 @@
-// class balancing bot (0.113): plays one hero for one target class from level 1 until Big Gaz falls (or a time limit)
+// Balancing bot: plays one hero for one target class from level 1 until Big Gaz falls (or a time limit).
+// 13.12.2026 (Lutz): three player profiles, so we can see whether bosses are roadblocks:
+//   strong: bottleneck scoring for talents and gear, plans keystones ahead, sets as a whole, crafts and engraves,
+//           second loadout against the next boss, picks the area with the most XP per hour, tries bosses from 90% of their level
+//   medium: bottleneck scoring without look-ahead, crafts, highest area without XP penalty, tries bosses at their level
+//   weak:   fixed weights (the old bot), every 3rd point random in any direction, no priority for class-tree skills, drops only, compares base stats only,
+//           stays in an area until 10 levels over its top, tries a boss as soon as it is open
+// All profiles: Day and Night shift only, the game's real XP penalty, K.O. brake, sells unused gear, keeps materials.
 window.BOT2=(function(){const E=window.__ew;
 const BOSSES=[['bunker','Big Red'],['toilet','Saint Pidge'],['roof','Chair Eileen'],['busstop','Big Gaz']];
-// value of a stat package for the current hero: flat weights, % keys scaled by the current stat
+const PROF={
+ strong:{real:1,engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
+ medium:{engpass:1,caps:1,look:0,rnd:0,sets:0,craft:1,engrave:0,boss2:0,area:'top',bossAt:1,bossFarm:5,bossGap:300,home:1,shop:1,pet:'combat',energy:0},
+ weak:{engpass:0,caps:0,look:0,rnd:1/3,anyDir:1,noSkill:1,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
+// base value of one point of a stat; % keys are scaled by the current stat
 const W={dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4,pierce:3,critdmg:.8,crit:25,spd:25,dodgeheal:1.5,thorns:2,killheal:1,coin:.1,loot:2,brd:.3,stk:1,ls:40,counter:30,blk:25,mom:15,open:.5,fin:20,adr:4,adrP:600,openP:20,critX:100,combo:3,stun:40,bleed:6,rip:15,twice:60,shield:1,xp:30,
  apen:30,psn:40,psnMax:10,bleedC:40,bleedP:20,steal:5,thornsArm:30,thornBleed:20,bleedHp:3000,psnP:15,psnSpd:10,bleedSpd:10,rgain:20,skp:20,gearx:20,matx:2,feed:5,offh:1,resp:5,rare:5,meatC:1,brgH:.2,intr:1};
-function sc(e,S){let v=0;for(const[k,x]of Object.entries(e||{})){if(typeof x!=='number')continue;
- if(k==='dmgP'||k==='md')v+=x*S.dmax*W.dmg;else if(k==='accP'||k==='ma')v+=x*S.acc*W.acc;else if(k==='evaP'||k==='me')v+=x*S.eva*W.eva;else if(k==='defP'||k==='mr')v+=x*S.def*W.def;else if(k==='hpP'||k==='mh')v+=x*S.maxHp*W.hp;
- else if(k==='regenP')v+=x*S.maxHp*W.regen;else if(k==='thornsArm')v+=x*S.def*W.thorns; /* thorns from Armour scale with the Armour you have */else if(k==='retal')v+=x*S.dmax*W.dmg*.5;else if(k==='scrP')v+=x*(S.scratch||0)*((S.thornsTot||0)*.33+(S.eva||0)*.1)*W.dmg*.3;else if(k==='scratch')v+=x*((S.thornsTot||0)*.33+(S.eva||0)*.1)*W.dmg*.3; /* scratches on dodge */ /* Payback: an extra hit after a landed foe hit */else if(k==='killhealP')v+=x*S.maxHp*W.killheal;else if(k==='trueP')v+=x*S.dmax*W.dmg;else if(k==='mi')v-=x*W.spd*3;else if(k==='mc')v+=x*5;
- else if(k==='hpdmg')v+=x*S.maxHp*W.dmg;else if(k==='defDmg')v+=x*S.def*W.dmg;else if(k==='evaDmg')v+=x*S.eva*W.dmg;else if(k==='accDmg')v+=x*S.acc*W.dmg;else if(k==='ghost'&&dirs.includes(4))v-=1e6;else if(k.endsWith('L')&&W[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]])v+=x*E.st.lvl*W[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]];
- else if(k.startsWith('k_'))v+=30;else v+=(W[k]||0)*x}return v}
-let cls='0',dirs=[0];
+// which weights count as defence and which as offence for the bottleneck rule (the rest is utility and stays as it is)
+const DEF_K=['def','eva','hp','regen','dodgeheal','killheal','ls','blk','shield','resp','brgH','intr'];
+const OFF_K=['dmg','acc','crit','critdmg','spd','pierce','apen','twice','counter','mom','open','openP','fin','adr','adrP','critX','combo','stun','bleed','rip','psn','psnMax','bleedC','bleedP','steal','thorns','thornsArm','thornBleed','bleedHp','psnP','psnSpd','bleedSpd','offh'];
+function sc(e,S,w=W){let v=0;for(const[k,x]of Object.entries(e||{})){if(typeof x!=='number')continue;
+ if(k==='dmgP'||k==='md')v+=x*S.dmax*w.dmg;else if(k==='accP'||k==='ma')v+=x*S.acc*w.acc;else if(k==='evaP'||k==='me')v+=x*S.eva*w.eva;else if(k==='defP'||k==='mr')v+=x*S.def*w.def;else if(k==='hpP'||k==='mh')v+=x*S.maxHp*w.hp;
+ else if(k==='regenP')v+=x*S.maxHp*w.regen;else if(k==='thornsArm')v+=x*S.def*w.thorns; /* thorns from Armour scale with the Armour you have */else if(k==='retal')v+=x*S.dmax*w.dmg*.5;else if(k==='scrP')v+=x*(S.scratch||0)*((S.thornsTot||0)*.33+(S.eva||0)*.1)*w.dmg*.3;else if(k==='scratch')v+=x*((S.thornsTot||0)*.33+(S.eva||0)*.1)*w.dmg*.3; /* scratches on dodge */ /* Payback: an extra hit after a landed foe hit */else if(k==='killhealP')v+=x*S.maxHp*w.killheal;else if(k==='trueP')v+=x*S.dmax*w.dmg;else if(k==='mi')v-=x*w.spd*3;else if(k==='mc')v+=x*5;
+ else if(k==='hpdmg')v+=x*S.maxHp*w.dmg;else if(k==='defDmg')v+=x*S.def*w.dmg;else if(k==='evaDmg')v+=x*S.eva*w.dmg;else if(k==='accDmg')v+=x*S.acc*w.dmg;else if(k==='ghost'&&dirs.includes(4))v-=1e6;else if(k.endsWith('L')&&w[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]])v+=x*E.st.lvl*w[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]];
+ else if(k.startsWith('k_'))v+=30;else v+=(w[k]||0)*x}return v}
+let cls='0',dirs=[0],P=PROF.medium,prof='medium';
 const B={t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false};
 const L=m=>B.log.push(`${(B.t/3600).toFixed(1)}h L${E.st.lvl} ${m}`);
+
+/* ---------- fight estimate against one foe (for the bottleneck rule and the XP-per-hour guess) ---------- */
+function duel(S,m){const pH=E.pHit(S,m),arm=E.effArm(S,m),hit=E.dmgTaken(Math.round(S.dmax*S.dmul*.8),arm)*(1+(S.crit||0)*.5),dps=pH*hit/Math.max(.3,S.int),ttk=m.hp/Math.max(.01,dps);
+ const raw=(m.dm[0]+m.dm[1])/2*(1-E.graze(S,m)),fh=E.dmgTaken(Math.round(raw),E.foeArm(S,m))+(m.trueP?raw*m.trueP:0),fdps=E.foeHit(m,S)*fh/Math.max(.3,m.sp||2.5)*(1-(S.blk||0)*.5),net=fdps-(S.regen||0);
+ return{ttk,ttd:net<=0?1e9:S.maxHp/net,pH,fdps,raw,accR:(S.eva||0)/Math.max(1,m.acc)}}
+// the typical foe where the hero fights now (the first, most common spawn of the area and shift)
+function refFoe(){const st=E.st,a=st.act&&st.act.k==='fight'?st.act.a:B.cur&&B.cur.a;const A=a&&E.AR[a];if(!A||!A.sp)return null;return E.mkFoe(A.sp[0][0],(st.adiff||{})[a]||0)}
+function bossFoe(){for(const[aid]of BOSSES){if(E.st.flags['boss_'+aid])continue;const A=E.AR[aid];return A.boss&&E.MON[A.boss]||null}return null} /* boss values are built into MON already */
+// weights for the current hero: bottleneck (dies too fast: defence ×2, kills slowly with plenty of life: offence ×1.5) and caps
+function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.ttd/Math.max(.1,d.ttk);
+ const fo=r<3?.7:r>10?1.5:1,fd=r<3?2:r>10?.6:1;for(const k of OFF_K)if(k in w)w[k]*=fo;for(const k of DEF_K)if(k in w)w[k]*=fd;
+ if(P.caps){if(d.pH>=.94)w.acc*=.1; /* hit chance at its top: Accuracy only adds a little precision */
+  if(d.accR>=7)w.eva=0; /* far above the foe's Accuracy: floor reached */
+  if(E.armRed(S.def,d.raw)>=.84)w.def*=.2; /* Armour at the 85% cap: only the flat part still grows */
+  if(d.fdps<=(S.regen||0)){for(const k of DEF_K)if(k in w)w[k]*=.3}}
+ return w}
+
+/* ---------- strong: real value in the fight (13.12.2026, Lutz: strong over-valued Accuracy and took keystones that slow it down) ----------
+   Instead of fixed weights, strong tries a talent or an item for real (stats with and without it) and measures:
+   kills per second in its area (with a survival factor) and, half as much, how well it would do against the next boss (life ÷ kill time, 3-minute limit).
+   Effects this estimate does not model (bleed, poison, stun, loot, ...) still count with the fixed weights. */
+const CORE=new Set(['dmg','dmgP','md','acc','accP','ma','eva','evaP','me','def','defP','mr','hp','hpP','mh','regen','regenP','crit','spd','mi','blk','apen','pierce','dmgL','accL','evaL','defL','hpL','ghost']);
+function obj(S){const m=refFoe();if(!m)return 0;const a=duel(S,m),gap=B.cur?E.mast(B.cur.a).spawn||2.5:2.5;let o=Math.log(1/(a.ttk+gap)*Math.min(1,a.ttd/(3*a.ttk)));
+ const bm=bossFoe();if(bm){const b=duel(S,bm);o+=.5*Math.log(Math.max(.05,Math.min(3,Math.min(b.ttd,180)/b.ttk)))}return o}
+const exotic=(e,S)=>sc(Object.fromEntries(Object.entries(e||{}).filter(([k])=>!CORE.has(k))),S);
+// value of a change in W units: one log-unit of the objective = 100% more damage = dmax × weight of damage
+const real=(d,S)=>d*S.dmax*W.dmg;
+function trialNodes(ids){const st=E.st,S0=E.stats(),o0=obj(S0);for(const id of ids)st.tree[id]=1;const S1=E.stats(),o1=obj(S1);for(const id of ids)delete st.tree[id];E.resetSC();
+ let ex=0;for(const id of ids)ex+=exotic(E.N[id].e,S0);if(ids.some(id=>E.N[id].e&&E.N[id].e.ghost)&&dirs.includes(4))ex-=1e6;return real(o1-o0,S0)+ex}
+function trialItem(it,slot){const st=E.st,S0=E.stats(),o0=obj(S0),old=st.eq[slot];st.eq[slot]=it;const S1=E.stats(),o1=obj(S1);st.eq[slot]=old;E.resetSC();return real(o1-o0,S0)+exotic(it.st,S0)-(old?exotic(old.st,S0):0)}
+
+/* ---------- talents ---------- */
 function dirF(id){const n=E.N[id];if(!n||!n.dr)return .3;const d=n.dr;if(B.strict&&!d.some(x=>dirs.includes(x)))return 0; /* arena: only the class's own directions */if(dirs.length===1)return d.includes(dirs[0])?1:.05;
  const p=E.classPts(),[A,Bd]=dirs,hasA=d.includes(A),hasB=d.includes(Bd);if(hasA&&hasB)return 1.1;const lag=p[Bd]<.62*p[A];if(hasA)return lag?.01:1;if(hasB)return lag?6:p[Bd]>.9*p[A]?.005:p[Bd]>.8*p[A]?.4:1.5;return lag?.002:.05}
-function learn(){let S=E.stats();let guard=0;
- while(S.pts>0&&guard++<400){let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=(sc(E.N[id].e,S)+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;
-  /* look ahead (Ari): strong notables and keystones up to 6 points away are worth walking to */
-  let bp=null,bpv=bs;for(const id in E.N){const n=E.N[id];if(E.st.tree[id]||(n.k!=='notable'&&n.k!=='key'))continue;const f=dirF(id);if(!f)continue;const p=E.pathTo(id);if(!p.length||p.length>6||p.length>S.pts)continue;
-   let v=0;for(const x of p){const fx=dirF(x);v+=(sc(E.N[x].e,S)+1)*(fx||.05)}v/=p.length;if(v>bpv){bpv=v;bp=p}}
-  if(bp){for(const x of bp)E.act('learn',x);S=E.stats();continue}
-  E.act('learn',best);S=E.stats()}
+const pickRnd=a=>a.length?a[Math.floor(E.rnd()*a.length)]:null;
+function learn(){let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m);
+ while(S.pts>0&&guard++<400){
+  if(P.rnd&&E.rnd()<P.rnd){const c=Object.keys(E.N).filter(id=>E.canAlloc(id,S)&&(P.anyDir||dirF(id)>=.3)&&(!B.strict||dirF(id)>0));const id=pickRnd(c);if(id){E.act('learn',id);S=E.stats();continue}} /* weak: a random point, in any direction (13.12.2026, Lutz) */
+  let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=((P.real?trialNodes([id]):sc(E.N[id].e,S,w))+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;
+  /* look ahead (strong): strong notables and keystones up to 6 points away are worth walking to */
+  let bp=null,bpv=bs;if(P.look)for(const id in E.N){const n=E.N[id];if(E.st.tree[id]||(n.k!=='notable'&&n.k!=='key'))continue;const f=dirF(id);if(!f)continue;const p=E.pathTo(id);if(!p.length||p.length>6||p.length>S.pts)continue;
+   let v=0;if(P.real){let fm=1;for(const x of p)fm=Math.min(fm,dirF(x)||.05);v=(trialNodes(p)/p.length+1)*fm}else{for(const x of p){const fx=dirF(x);v+=(sc(E.N[x].e,S,w)+1)*(fx||.05)}v/=p.length}if(v>bpv){bpv=v;bp=p}}
+  if(bp){for(const x of bp)E.act('learn',x);S=E.stats();w=weights(S,m);continue}
+  E.act('learn',best);S=E.stats();w=weights(S,m)}
  if(S.spent>=E.TREE_CAP&&!E.clsActive()){const o=E.clsOpts();const k=o.includes(cls)?cls:o.find(x=>dirs.every(d=>x.split('-').includes(String(d))))||o.find(x=>x.split('-').includes(String(dirs[0])))||o[0];if(k){E.act('pickcls',k);B.pick=k;L(`class ${k}${k!==cls?' (wanted '+cls+')':''}`);S=E.stats()}}
  if(E.clsActive()){const T=E.clsTree(E.st.cls);guard=0;
-  while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;for(const id in T.N)if(E.cCanAlloc(id)){const n=T.N[id],v=sc(n.e,S)+(n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+E.rnd()*.01;if(v>bs){bs=v;best=id}}
-   if(!best){if(E.cSpent()>=T.n){E.act('cend','all')}break}E.act('clearn',best);S=E.stats()}}}
-function gear(){const st=E.st;let S=E.stats();if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq[k]=null;for(const it of [...st.bag])E.act('sell',it.uid);E.resetSC();return} /* naked run: no gear at all */
- for(const it of [...st.bag]){const sl=E.ITEMS[it.id].sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=c?sc(c.st,S):-1;if(v<wv){wv=v;worst=k}}
-  if(sc(it.st,S)>wv){E.act('equip',it.uid+':'+worst);S=E.stats()}}
- for(const it of [...st.bag])E.act('sell',it.uid)}
-function options(){const st=E.st,o=[];for(const A of E.AREAS){if(!A.sp||A.fishing||!E.isOpen(A.id))continue;const n=Math.min(E.shiftsOpen(A.id),B.maxShift??9);for(let d=0;d<=n;d++){const r=E.areaLv(A.id,d);if(r)o.push({a:A.id,d,lo:r[0],hi:r[1]})}}return o.sort((x,y)=>x.hi-y.hi)}
+  while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;const c=[];for(const id in T.N)if(E.cCanAlloc(id)){c.push(id);const n=T.N[id],v=sc(n.e,S,w)+(P.noSkill?0:n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+E.rnd()*.01;if(v>bs){bs=v;best=id}}
+   if(P.rnd&&c.length&&E.rnd()<P.rnd)best=pickRnd(c);
+   if(!best){if(E.cSpent()>=T.n){E.act('cend','all')}break}E.act('clearn',best);S=E.stats();w=weights(S,m)}}}
+
+/* ---------- gear ---------- */
+const BASE_K=['dmg','def','acc','eva','hp'];
+function itemV(it,S,w,slot){if(!it)return-1;if(P.real)return E.st.eq[slot]===it?0:trialItem(it,slot); /* strong: gain over what is worn now */if(!P.engpass&&!P.craft)return BASE_K.reduce((a,k)=>a+(it.st[k]||0)*W[k],0); /* weak: base stats only */
+ let v=sc(it.st,S,w);if(P.sets&&it.set){const X=E.SETS.find(s=>s.id===it.set);if(X){const n=E.setWorn(X)+(E.st.eq[slot]===it?0:1)-(E.st.eq[slot]&&E.st.eq[slot].set===it.set&&E.st.eq[slot]!==it?1:0);for(const t in X.b)if(+t<=n&&+t>n-1)v+=sc(X.b[t],S,w)}} /* the set bonus this piece completes */
+ return v}
+function wear(m){const st=E.st;let S=E.stats(),w=weights(S,m);
+ for(const it of [...st.bag]){const I=E.ITEMS[it.id];if(!I)continue;const sl=I.sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=P.real?-trialItem(it,k):c?itemV(c,S,w,k):-1;if(v<wv){wv=v;worst=k}}
+  if(worst&&(P.real?-wv>0:itemV(it,S,w,worst)>wv)){E.act('equip',it.uid+':'+worst);S=E.stats();w=weights(S,m)}}}
+function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq[k]=null;for(const it of [...st.bag])E.act('sell',it.uid);E.resetSC();return} /* naked run: no gear at all */
+ wear(refFoe());
+ if(P.boss2){const bm=bossFoe();if(bm){E.act('loadout',1);wear(bm);E.act('loadout',0)}} /* strong: the other loadout is kept for the next boss */
+ if(P.engrave)engrave();
+ for(const it of [...st.bag])if(!it.lock)E.act('sell',it.uid)}
+function engrave(){const st=E.st,t=st.ten&&st.ten.t&&st.ten.t.laser;if(!t)return;const ok=E.ENG.filter(e=>!e.set&&e.lv<=t.lv);if(!ok.length)return;const best=ok[ok.length-1];
+ const S=E.stats(),it=Object.values(st.eq).filter(x=>x).sort((a,b)=>sc(b.st,S)-sc(a.st,S)).find(x=>!x.eng||x.eng.k!==best.k);if(!it)return;E.act('teng',best.k);E.act('tengit',String(it.uid))}
+
+/* ---------- tenants, shop, home, pets ---------- */
+const TEN_PICK={strong:['batrick','laser'],medium:['batrick','zomaco']};
+function tenants(){const st=E.st;if(!P.craft||!st.ten)return;const want=TEN_PICK[prof]||[];
+ for(let i=0;i<2;i++)if(!st.ten.slots[i]){const id=want.find(x=>!st.ten.slots.includes(x));if(id)E.act('tpick2',i+':'+id)}
+ for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;E.act('tgive',id);if(E.tenReady(id))E.act('tlvl',id);
+  const T=E.TEN[id],lv=st.ten.t[id].lv;if(!T.rec)continue;const S=E.stats(),w=weights(S,refFoe());
+  for(const rc of [...T.rec].reverse()){if(rc[1]>lv||st.coins<rc[3]*2)continue;const I=E.ITEMS[rc[0]];if(!I)continue;const ks=I.sl==='trinket'?['trinket1','trinket2']:[I.sl];
+   const cur=Math.min(...ks.map(k=>st.eq[k]?sc(st.eq[k].st,S,w):-1));if(sc(I.st,S,w)*1.2>cur){E.act('tcraft',id+':'+rc[0]);break}}}} /* craft when the recipe (it rolls a condition) is likely better */
+function shop(){const st=E.st;
+ for(const k in E.HOME){const h=E.HOME[k],c=h.c[st.home[k]];if(c&&st.coins>=c*P.home)E.act('buy',k)} /* weak buys late */
+ if(!st.flags.morna&&st.flags.bigred){const ar=st.area;E.act('area','morna');st.area=ar} /* the shop counts as open once the hero has walked in (story) */
+ if(!st.flags.morna)return;
+ if(P.shop)for(const k of ['m','x','bag','mat'])for(let i=0;i<3;i++){const c0=st.coins;E.act('mlad',k+'');if(st.coins===c0)break} /* pockets and bags, while there is money */
+ const meals=P.shop?['mealdeal','kebab','chips']:['chips'];for(const f of meals){const c0=st.coins;if(c0<200)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}}
+function pets(){const st=E.st,p=st.pets;if(!p)return;
+ if(p.pend&&p.pend.length){const a=p.pend[0],o=E.PET_AREA[a]||[];const id=P.pet==='best'?o.slice().sort((x,y)=>sc(E.PETS[y].b,E.stats())-sc(E.PETS[x].b,E.stats()))[0]:o[0];if(id)E.act('petpick',id)}
+ const own=Object.keys(p.own||{});if(!own.length)return;const S=E.stats(),w=weights(S,refFoe());const combat=x=>BASE_K.some(k=>E.PETS[x].b[k])||E.PETS[x].b.crit;
+ const id=P.pet==='best'?own.sort((x,y)=>sc(E.PETS[y].b,S,w)-sc(E.PETS[x].b,S,w))[0]:P.pet==='combat'?(own.find(combat)||own[0]):own[0];if(id&&p.act!==id)E.act('petact',id)}
+
+/* ---------- areas ---------- */
+function options(){const o=[];for(const A of E.AREAS){if(!A.sp||A.fishing||!E.isOpen(A.id))continue;const n=Math.min(E.shiftsOpen(A.id),B.maxShift??1);for(let d=0;d<=n;d++){const r=E.areaLv(A.id,d);if(r)o.push({a:A.id,d,lo:r[0],hi:r[1]})}}return o.sort((x,y)=>x.hi-y.hi)}
+const key=c=>c.a+':'+c.d;
+// XP per hour guess from the area's spawns: kill time + spawn gap, XP after the level penalty, much less if the hero would die
+function guessXph(c,S){const A=E.AR[c.a];let tw=0,t=0,xp=0,die=1;const gap=E.mast(c.a).spawn||2.5;
+ for(const[id,wt]of A.sp){const m=E.mkFoe(id,c.d),d=duel(S,m);tw+=wt;t+=wt*(d.ttk+gap);xp+=wt*m.xp;const r=d.ttd/Math.max(.1,d.ttk);if(wt>=30&&r<3)die=Math.min(die,(r/3)**2)}
+ return 3600*xp/Math.max(1,t)*(1+(S.xp||0))*E.xpPen(c.a,c.d)*die}
 function chooseArea(){const st=E.st,lv=st.lvl;
  const prog=E.AREAS.find(A=>A.sp&&!A.fishing&&E.isOpen(A.id)&&!E.done(A.id)&&E.areaLv(A.id,0)&&E.areaLv(A.id,0)[0]<=lv+6-B.margin);
- if(prog)return{a:prog.id,d:0};const o=options().filter(x=>x.lo<=lv-B.margin);return o.length?o[o.length-1]:{a:'hall',d:0}}
-function go(c){const st=E.st;st.adiff=st.adiff||{};if((st.adiff[c.a]||0)!==c.d)E.act('shift',c.a+':'+c.d);if(!(st.act&&st.act.k==='fight'&&st.act.a===c.a))E.act('enter',c.a);if(!st.act||st.act.k!=='fight')E.act('enter',c.a)}
-function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+aid])continue;const A=E.AR[aid];if(!E.bossReady(A)||st.bossCD>0)return false;const r=E.areaLv(aid,0,1);if(st.lvl<r[0]*(B.naked?1.1:.55))return false;
-  B.tries[n]=(B.tries[n]||0)+1;st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss))return false;let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
-  if(st.flags['boss_'+aid]){B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n]};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&!B.noEnd)B.end=true}return true}return false}
+ if(prog)return{a:prog.id,d:0};
+ const o=options().filter(x=>x.lo<=lv-B.margin&&!(B.ban[key(x)]>B.t));if(!o.length)return{a:'hall',d:0};
+ if(P.area==='xph'){const S=E.stats();let best=null,bv=-1;for(const c of o){const r=B.rate[key(c)];const fresh=r&&r.t>=600&&lv-r.lvl<=5;const v=fresh?3600*r.xp/r.t:guessXph(c,S)*1.1; /* a little optimism, so new areas get a try */
+   if(v>bv){bv=v;best=c}}
+  if(B.cur&&B.cur.a&&best&&key(best)!==key(B.cur)){const r=B.rate[key(B.cur)];const cv=r&&r.t>=600&&lv-r.lvl<=5?3600*r.xp/r.t:0;if(cv>bv*.9&&o.some(x=>key(x)===key(B.cur)))return B.cur} /* stay unless clearly better */
+  return best}
+ const top=c=>{const ok=o.filter(x=>x.hi>=lv);return ok.length?ok[ok.length-1]:o[o.length-1]}; /* highest area without XP penalty */
+ if(P.area==='lazy'&&B.cur&&B.cur.a){const cur=o.find(x=>key(x)===key(B.cur));if(cur&&lv<=cur.hi+10)return cur} /* weak: stays until 10 levels over the top */
+ return top()}
+function go(c){const st=E.st;B.cur=c;st.adiff=st.adiff||{};if((st.adiff[c.a]||0)!==c.d)E.act('shift',c.a+':'+c.d);if(!(st.act&&st.act.k==='fight'&&st.act.a===c.a))E.act('enter',c.a);if(!st.act||st.act.k!=='fight')E.act('enter',c.a)}
+
+/* ---------- bosses ---------- */
+function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+aid])continue;const A=E.AR[aid];if(!E.bossReady(A))return false;if(B.open[n]==null)B.open[n]=B.t;if(st.bossCD>0)return false;const r=E.areaLv(aid,0,1);
+  if(st.lvl<r[0]*(B.naked?1:P.bossAt))return false;const lost=B.lost[n]||0;if(P.bossFarm&&lost>=3){if(st.lvl<(B.lostLv[n]||0)+P.bossFarm)return false;B.lost[n]=0} /* after 3 losses: farm a few levels first */
+  B.tries[n]=(B.tries[n]||0)+1;if(B.firstTry[n]==null)B.firstTry[n]=B.t;
+  if(P.energy){E.act('mbuy','energy:3');E.act('pocket','energy')} /* strong: energy drinks for the fight */
+  let alt=0;if(P.boss2){const bm=E.MON[A.boss],q=()=>{const d=duel(E.stats(),bm);return d.ttd/Math.max(.1,d.ttk)},q0=q();E.act('loadout',1);if(q()>q0)alt=1;else E.act('loadout',0)} /* strong: boss loadout only if it looks better */
+  st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss)){if(alt)E.act('loadout',0);return false}let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
+  if(alt)E.act('loadout',0);if(P.energy)E.act('pocket','burger');
+  if(st.flags['boss_'+aid]){const lo=r[0];B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n],bossLv:lo,over:+(st.lvl/lo-1).toFixed(3),farmH:+((B.t-B.firstTry[n])/3600).toFixed(1),openH:+((B.t-B.open[n])/3600).toFixed(1)};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&!B.noEnd)B.end=true}
+  else{B.lost[n]=lost+1;B.lostLv[n]=st.lvl}return true}return false}
+
+/* ---------- main loop ---------- */
 function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
- while(B.t<end&&!B.end){E.tick(dt);B.t+=dt;const a=st.act;
-  if(a&&a.k==='rest'&&!a.back&&!B.inKo){B.inKo=1;B.ko++;B.koRecent.push(B.t)}
+ while(B.t<end&&!B.end){const l0=st.lvl,x0=st.xp;E.tick(dt);B.t+=dt;const a=st.act;
+  if(a&&a.k==='fight'&&B.cur&&a.a===B.cur.a){let g=st.xp-x0;if(st.lvl>l0){g=st.xp;for(let l=l0;l<st.lvl;l++)g+=E.need(l);g-=x0}const k=key(B.cur),r=B.rate[k]&&st.lvl-B.rate[k].lvl<=5?B.rate[k]:(B.rate[k]={xp:0,t:0,lvl:st.lvl});r.xp+=Math.max(0,g);r.t+=dt} /* measured XP per hour */
+  if(a&&a.k==='rest'&&!a.back&&!B.inKo){B.inKo=1;B.ko++;B.koRecent.push(B.t);if(B.cur){const k=key(B.cur);(B.koA[k]=B.koA[k]||[]).push(B.t);B.koA[k]=B.koA[k].filter(x=>x>B.t-1800);if(B.koA[k].length>=2){B.ban[k]=B.t+3600;B.koA[k]=[]}}}
   if(a&&a.k==='fight')B.inKo=0;
   if(B.t%60<dt){const J=st.jobs;for(let j=J.length-1;j>=0;j--)if(J[j].p>=J[j].n)E.act('claim',j);for(const r of E.LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]==null)E.act('lpick',r.at+':0');
-   learn();gear();st.autocook=true;
+   learn();tenants();gear();shop();pets();st.autocook=true;
    B.koRecent=B.koRecent.filter(x=>x>B.t-1800);if(B.koRecent.length>=2){B.margin=Math.min(80,B.margin+8);B.koRecent=[]}else if(B.t%1800<dt)B.margin=Math.max(-10,B.margin-2);
-   if(B.t-B.lastBoss>1200&&!(st.act&&st.act.k==='rest')){B.lastBoss=B.t;if(bossTry())continue}
+   if(B.t-B.lastBoss>P.bossGap&&!(st.act&&st.act.k==='rest')){B.lastBoss=B.t;if(bossTry())continue}
    {const S=E.stats(),snap=()=>({h:+(B.t/3600).toFixed(1),l:st.lvl,a:st.act&&st.act.a,d:st.act&&st.act.a?(st.adiff||{})[st.act.a]||0:0,hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2),ko:B.ko});
     if(st.lvl>=B.nextL){B.snaps.push(snap());B.nextL=(Math.floor(st.lvl/10)+1)*10}
     if(B.t>=B.nextH){B.hours.push(snap());B.nextH+=36000}}
    if(st.lvl>(B.stLv||0)){B.stLv=st.lvl;B.stT=B.t}else if(B.t-(B.stT||0)>5*3600){B.margin=Math.min(120,B.margin+10);B.stT=B.t} /* stalled 5 h without a level: go easier */
-   if(!(st.act&&st.act.k==='rest'))go(chooseArea())}}
+   if(!(st.act&&st.act.k==='rest')&&(B.t%600<dt||P.area!=='xph'||!B.cur||!(st.act&&st.act.k==='fight')))go(chooseArea())}} /* strong re-thinks its area every 10 minutes */
  E.setSim(false);E.resetLast();return B}
-function reset(k){cls=k;dirs=k.split('-').map(Number);E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours}}
-return{run,reset,B,summary,learn}})();
+function reset(k,p){cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
+ Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
+  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours}}
+return{run,reset,B,summary,learn,PROF}})();
