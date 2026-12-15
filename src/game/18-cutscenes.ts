@@ -14,16 +14,23 @@ const CUTS={
  eileen:[{bg:'square',a:[{s:'bus',x:-20,y:24,anim:'busin'}],t:'Down on the square, a bus pulls up at the shelter. It has never stopped here before.'},
   {bg:'square',a:[{s:'bus',x:34,y:24},{s:'gaz',x:48,y:30,anim:'walkl'},{s:'lad',x:56,y:30,anim:'walkl'},{s:'leglad',x:62,y:30,anim:'walkl'}],who:'gaz:a',t:'Big Gaz gets off, followed by the whole Bench Council. “Somebody upset my gran,” he says, to nobody in particular.'}],
  gaz:[{bg:'square',a:[{s:'gaz',x:48,y:30}],who:'gaz:h',t:'Big Gaz sits down hard on the bench. “Gran says you fight like you mean it. She’s never wrong.”'},
-  {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:'Local landlady: “We all did our bit”',who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
+  {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:()=>(st.choice||{}).sunny==='birzer'?'Local landlady: “Sunny Days is next”':'Local landlady: “We all did our bit”',photo:'busstop',ads:()=>endAds(),who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
   {bg:'square',a:[{s:'@hero',x:44,y:30,anim:'walkl'},{s:'bus',x:30,y:24}],who:'gaz:h',t:'“Go on then. Get on it. Somebody should.” Big Gaz nods at the bus.'},
   {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:'The doors hiss shut. For the first time, the bus leaves with someone on it. (To be continued.)'}]};
+/* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let, and your Sunny Days choice */
+const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards. Enquiries to Mrs Birzer, in writing, never.',
+ bench:'FOR SALE: one bus shelter bench, slightly sat on. Collection only. Ask for Gaz.',
+ sunny:{street:'SUNNY DAYS RESIDENTS’ COMMITTEE: bingo on Thursdays. Landlords not welcome. The caretaker is.',birzer:'COMING SOON: SUNNY DAYS LOFTS. Twelve flats with balconies, near the bus. Viewings with Mrs Birzer.'}};
+function endAds(){const c=(st.choice||{}).sunny,L=c&&END_ADS.sunny[c]?[END_ADS.sunny[c]]:[];L.push(END_ADS.rent); /* your choice first: small screens show only the first ad */for(const id of st.ten.slots)if(id&&GAZ_ADS[id]&&L.length<3)L.push(GAZ_ADS[id]);if(L.length<3)L.push(END_ADS.bench);return L}
 function cutQueue(k){if(!CUTS[k]||st.flags['cs_'+k])return;st.flags['cs_'+k]=1;(st.csq=st.csq||[]).push(k)}
 let CUT=null;
 function cutShow(){if(ROUND_OLD)return;if(st.intro&&!st.flags.cs_intro)cutQueue('intro');if(CUT||sim||!st.csq||!st.csq.length||(typeof away!=='undefined'&&away)||document.querySelector('#title')||(st.csq[0]!=='intro'&&$('#modal').innerHTML.trim()))return;CUT={k:st.csq.shift(),i:0};cutDraw()}
 function cutDraw(){const P=CUTS[CUT.k][CUT.i];let d=$('#cut');if(!d){d=document.createElement('div');d.id='cut';d.className='cut';document.body.append(d)}
  const bg=P.bg==='paper'?'':`<img class="cbg" src="${MAPIMG[P.bg]||MAPIMG.square}" alt="">`,h=heroImg();
  const act=(P.a||[]).map(A=>{const src=A.s==='@hero'?sprUrl(h.name,h.ov):sprUrl(A.s);return `<img class="cact ${A.anim||''}" src="${src}" alt="" style="left:${A.x}%;top:${A.y}%;${A.flip?'transform:scaleX(-1)':''}">`}).join('');
- const paper=P.bg==='paper'?`<div class="cpaper"><div class="cmast">The Nieselburg Gazette</div><div class="chead">${esc(P.head)}</div><div class="crow"><div class="cphoto">${portrait('vance',72)}</div><div class="csub">${esc(P.sub)}</div></div><div class="clines"></div></div>`:'';
+ const sub=typeof P.sub==='function'?P.sub():P.sub,ads=typeof P.ads==='function'?P.ads():null;
+ const photo=P.photo?`<div class="cphoto cphoto2" style="background-image:url(${bgUrl(P.photo,false)})">${portrait('vance',56)}</div>`:`<div class="cphoto">${portrait('vance',72)}</div>`;
+ const paper=P.bg==='paper'?`<div class="cpaper"><div class="cmast">The Nieselburg Gazette</div><div class="chead">${esc(P.head)}</div><div class="crow">${photo}<div class="csub">${esc(sub)}</div></div>${ads&&ads.length?`<div class="cads"><b>Classifieds</b>${ads.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<div class="clines"></div>'}</div>`:'';
  d.innerHTML=`<div class="cbox"><div class="cstage ${P.tint||''}">${bg}${paper}${act}${P.tint==='night'?'<div class="sfx fx-rain"></div>':''}</div>
  <div class="ccap">${P.who?`<div class="cwho">${portrait(P.who,48)}</div>`:''}<p>${esc(P.t)}</p></div>
  <div class="row" style="justify-content:flex-end;gap:8px"><span class="mute small" style="flex:1">${CUT.i+1} / ${CUTS[CUT.k].length}</span><button data-a="cutskip">Skip</button><button class="go" data-a="cutnext">${CUT.i+1<CUTS[CUT.k].length?'Next':'Done'}</button></div></div>`}
