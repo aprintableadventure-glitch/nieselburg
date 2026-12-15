@@ -14,8 +14,9 @@ Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 un
 
 **Als Nächstes (oben = zuerst):**
 1. Abschnitt 3, Paket 1: erledigte Punkte abhaken (S1, S2, K1, I2, A2, P4 sind seit 0.131 im Code) und prüfen, was wirklich noch fehlt.
-2. Paket 2 (T1–T3): Werkzeug für den Agenten.
-3. Danach Paket 3 (V3 Industriegebiet, siehe auch Entscheidungen in Abschnitt 6).
+2. **B2 Klassenabstand bei Big Gaz** (vereinbart mit Lutz am 15.12.2026 als nächster Balance-Schritt): Im Release-Lauf 0.131 (`test/node/results-0131-release.jsonl`, PR 12) schaffen Bodyguard (1/3), Sentry (2/5), Juggernaut (2/3) und Bulldozer (3/5) Big Gaz im Profil strong zu selten; die Median-Siegstufen liegen zwischen 194 und 274 (Ziel höchstens 30 auseinander). Diese Klassen über Klassentrees stärken, nicht über Bosswerte; mit dem Bot prüfen, zuerst nur in der Testfassung.
+3. Paket 2 (T1–T3): Werkzeug für den Agenten.
+4. Danach Paket 3 (V3 Industriegebiet, siehe auch Entscheidungen in Abschnitt 6).
 
 **Notizen für den Agenten** (Lutz trägt hier Wünsche, Verbote und Rückmeldungen ein):
 - (leer)
