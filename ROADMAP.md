@@ -19,7 +19,8 @@ Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 un
 4. Danach Paket 3 (Ausrüstung mit komplexen Boni), dann Paket 4 (V3: Regionenwahl per Bus und erste Region Hafenost, siehe „V3 – Die Stadt“ in Abschnitt 4 und Entscheidungen in Abschnitt 6), dann Paket 5 (Grafik-Update).
 
 **Notizen für den Agenten** (Lutz trägt hier Wünsche, Verbote und Rückmeldungen ein):
-- (leer)
+- **Eigene Aufgaben (Lutz, 15.12.2026):** Der Agent darf neben den Paketen selbst wählen, was sinnvoll ist, solange es in die Richtung der Roadmap passt. Beispiele: Wiki, Erklärungen beim ersten Mal und Stamps auf den neuen Stand bringen; Bugs suchen (Tests, Bot, durchklicken) und beheben; zwischendurch Sprites, UI und Grafiken ergänzen. Etwa jeder dritte Lauf darf so eine eigene Aufgabe sein. In der Zusammenfassung sagt der Agent kurz, was er selbst gewählt hat und warum.
+- **Technikwechsel (Lutz, 15.12.2026):** Der Agent beobachtet, ob TypeScript und der jetzige Build (einzelne HTML-Dateien) noch tragen, z. B. für App (Capacitor) und Steam. Wenn ein Wechsel sinnvoll wird, legt er ihn als Vorschlag mit Begründung, Aufwand und Plan vor (offener PR oder Frage an Lutz) und baut ihn nicht selbst um, weil das ein großes neues System ist.
 
 **Pause:** Steht hier `PAUSE`, beendet der Agent den Lauf ohne Änderungen und meldet nur kurz, dass er pausiert.
 
