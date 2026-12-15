@@ -16,7 +16,7 @@ Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 un
 1. ~~Abschnitt 3, Paket 1 abhaken~~ (erledigt 16.12.2026: S1, S2, K1, I2, A2, P4 und der Abschluss sind abgehakt; was davon noch offen ist, steht in Paket 1 unter „Rest aus Paket 1“).
 2. **B2 Klassenabstand bei Big Gaz** (vereinbart mit Lutz am 15.12.2026 als nächster Balance-Schritt): Im Release-Lauf 0.131 (`test/node/results-0131-release.jsonl`, PR 12) schaffen Bodyguard (1/3), Sentry (2/5), Juggernaut (2/3) und Bulldozer (3/5) Big Gaz im Profil strong zu selten; die Median-Siegstufen liegen zwischen 194 und 274 (Ziel höchstens 30 auseinander). Diese Klassen über Klassentrees stärken, nicht über Bosswerte; mit dem Bot prüfen, zuerst nur in der Testfassung.
 3. Paket 2 (T1–T3): Werkzeug für den Agenten.
-4. Danach Paket 3 (V3: Regionenwahl per Bus und erste Region Hafenost, siehe „V3 – Die Stadt“ in Abschnitt 4 und Entscheidungen in Abschnitt 6).
+4. Danach Paket 3 (Ausrüstung mit komplexen Boni), dann Paket 4 (V3: Regionenwahl per Bus und erste Region Hafenost, siehe „V3 – Die Stadt“ in Abschnitt 4 und Entscheidungen in Abschnitt 6), dann Paket 5 (Grafik-Update).
 
 **Notizen für den Agenten** (Lutz trägt hier Wünsche, Verbote und Rückmeldungen ein):
 - (leer)
@@ -89,9 +89,20 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
 - [ ] **T3 Tests:** Node-Tests für Trefferchance, Armour, XP-Kurve und das Laden alter Spielstände.
 - Danach kann der regelmäßige Agent starten (Einrichtung durch Lutz bzw. den Projekt-Assistenten).
 
-### Paket 3 – V3, erste Region (freigegeben: Region Hafenost; Prestige weiterhin erst V5)
+### Paket 3 – Ausrüstung mit komplexen Boni (Lutz, 15.12.2026)
 
-V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ unten. Paket 3 baut die Wahl und die erste Region; die übrigen Regionen sind gesperrt, bis sie gebaut sind („Bus not running yet“).
+Ziel: Beute, die zum Basteln am Build einlädt, ähnlich wie Diablo oder Path of Exile (eigene Umsetzung, keine fremden Namen). Kommt vor der Regionenwahl, damit die neuen Regionen schon mit dem neuen Beutesystem gebaut werden. Baut auf dem auf, was es schon gibt: Seltenheitsstufen `RAR` (Junk bis Urban Legend) mit Zusatzwerten und Specials, Sets und Lootfilter in `src/game/07-items.ts`.
+
+- [ ] **E1 Affixe mit Wertestufen:** Zufällige Präfixe und Suffixe als Datentabelle (eigene Namen), jede mit Wertestufen, die vom Item-Level abhängen; Anzahl der Affixe je Seltenheitsstufe. Bestehende Items und Spielstände laden weiter (alte Zusatzwerte bleiben gültig oder werden umgerechnet).
+- [ ] **E2 Uniques:** einige feste Einzelstücke mit eigenem Namen, Text und einem besonderen Effekt, der einen Build verändert (nicht nur größere Zahlen).
+- [ ] **E3 Umwürfeln und Verbessern:** bei den Mietern (z. B. Affix neu würfeln, Wertestufe anheben, Affix hinzufügen) mit Materialien und Münzen als Kosten.
+- [ ] **E4 Anzeige und Lootfilter:** Affixe mit Stufe im Tooltip, Vergleich mit getragenem Teil, Lootfilter kann nach Affixen filtern.
+- [ ] **E5 Bot spielt das System:** Der Bot bewertet Affixe, rüstet sinnvoll aus und nutzt das Umwürfeln, damit sich das System mit B1–B6 balancen lässt. Vorher/Nachher-Lauf im PR.
+- Später: Die Fraktionen in V4 bringen eigene Affixe und Rezepte (siehe V4).
+
+### Paket 4 – V3, erste Region (freigegeben: Region Hafenost; Prestige weiterhin erst V5)
+
+V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ unten. Paket 4 baut die Wahl und die erste Region; die übrigen Regionen sind gesperrt, bis sie gebaut sind („Bus not running yet“).
 
 - [ ] **A1 Stadtkarte und Busnetz:** Pixel-Karte von Nieselburg, angelehnt an Regensburg, mit Kumpfmühl (Block, Marktplatz, Straße) als Ausgangspunkt und Buslinien in die Regionen. Nach Big Gaz wählt man an der Bushaltestelle eine Linie; die Wahl gilt, bis die Region aufgeräumt ist (`st.region`, eigene Datentabelle `REGIONS`); bis dahin fallen die anderen Linien weg, danach fahren sie wieder, zu den Konkurrenten. Bestätigung wie bei Mietern und der Sunny-Days-Wahl.
 - [ ] **Story der Wahl:** Mrs Birzer „expandiert“: Sie kauft in der Region ein, die der Held aufräumt; Tagebuch und Gazette erzählen das. Die nicht gewählten Regionen bekommen einen kurzen Abschiedstext (z. B. ein Bus, der ohne einen abfährt).
@@ -100,6 +111,13 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen den neuen Boss geprüft.
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
+
+### Paket 5 – Grafik-Update (nach der ersten Region Hafenost, Lutz, 15.12.2026)
+
+- [ ] **G1 Sprites:** Gegner- und Item-Sprites überarbeiten und ergänzen, einheitlicher Stil (16×16 Icons, 24×24 Figuren), über die Skripte in `art/`.
+- [ ] **G2 Portraits:** Portraits für Story-Figuren und Mieter überarbeiten.
+- [ ] **G3 Pixelrahmen und UI:** Pixelrahmen, Karten und Bühnen im 16-Bit-Stil vereinheitlichen.
+- Kleine UI-Verbesserungen sind jederzeit nebenbei erlaubt, wenn sie in einen PR zum jeweiligen Thema passen.
 
 Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): weitere Regionen R2–R5, G5, G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
 
@@ -171,6 +189,7 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 
 - [ ] Fraktionswahl je Region mit Ruf-Leiste; die Gegenseite wird nach der Wahl zum Gegner (eigene Aufträge, Elite-Gegner, Boss).
 - [ ] Jede Seite schaltet eigene Rezepte bei den Mietern und einen eigenen Händler frei.
+- [ ] Jede Seite bringt eigene Affixe und Rezepte für das Beutesystem aus Paket 3.
 - [ ] Der Ruf aus S2 (Straße/Birzer) färbt die Startbeziehung: Wer zu Mrs Birzer hält, wird von Investoren-Seiten freundlicher empfangen, die Straße öffnet die Türen der anderen.
 - [ ] Je Fraktion eigene Aufträge, Händler, Set und Gebiete bis etwa Level 700.
 - [ ] Erster Lauf erreicht im Bot (strong, Day + Night shift) etwa Level 700 in 600–1.000 h.
