@@ -50,6 +50,13 @@ const NEWS84=[
  ['rod','Fishing and cooking','A notebook of fishing talents, a new fishing screen, and cooking by hand at the Walentino.'],
  ['clip','Tenants','Tenant items are stronger, always carry a set, and get better with the shop level.'],
  ['book','Story','Short scenes at the big moments, Mrs Birzer runs the block, and a few new foes moved in.']];
+/* 0.131: the end of V2 (newspaper after Big Gaz, Sunny Days choice, gadgets, comfort, class balance) */
+const NEWS131=[
+ ['book','The end of the market square','Mrs Birzer’s newspaper story about the cleaned-up market square now comes after Big Gaz: a last front page, a few small ads, and a bus waiting at the shelter.'],
+ ['star','The Sunny Days file','After Chair Eileen, Mrs Birzer wants the residents’ file from the old people’s home. Warn Chair Eileen or hand it over: each choice gives its own lasting bonus and changes what the paper writes about you.'],
+ ['ic:picker','Gadgets','Morna sells one-use gadgets for the bosses: a litter picker against Saint Pidge’s flock, a referee’s whistle against Chair Eileen’s carers and an umbrella against Big Gaz’s cans.'],
+ ['clip','Less clicking','A standing order at Morna’s tops up your food after every rest, “Keep trying” sends you back to a boss on its own once you are fit again, and a note tells you when an area stops paying XP.'],
+ ['armour','Balance','Scavenger, Bulldozer, Forager and Squatter are stronger: more damage and more staying power in their class trees.']];
 /* 0.127: everything since 0.121 that players notice */
 const NEWS127=[
  ['star','Your class shows','Your class now dresses you: a top and trousers in its colours, a small mark for each of its directions, and a glow under you in a fight. Duels show it too.'],
@@ -70,9 +77,9 @@ const NEWS_V0='0.85',NEWS=[
  ['crop_tomato','Gardening','From mastery 4 in Mrs Annen’s garden you get your own beds. Seeds drop from foes and come from Morna, crops grow in real time, and a gardening journal has its own talents.'],
  ['star','Mint specials','Mint Condition items carry one small special. New: poison, stealing, and Tetanus is now one effect with a chance per hit.'],
  ['house','Kumpfmühler Base','The flat has a proper name now.'],
- ['clip','Logbook and wiki','Logbook sections fold open and shut, the garden earns stamps, and the wiki has a garden page.']],NEWS_LOG:[string,string[][]][]=[['0.127',NEWS127],['0.117',NEWS117],['0.85',NEWS],['0.84',NEWS84]],NEWS_V='0.127';
+ ['clip','Logbook and wiki','Logbook sections fold open and shut, the garden earns stamps, and the wiki has a garden page.']],NEWS_LOG:[string,string[][]][]=[['0.131',NEWS131],['0.127',NEWS127],['0.117',NEWS117],['0.85',NEWS],['0.84',NEWS84]],NEWS_V='0.131';
 function showNews(){if(sim||st.intro||st.newsSeen===NEWS_V||FG||CG||CUT||$('#modal').innerHTML.trim()||(ui.hq&&ui.hq.length))return;
- $('#modal').innerHTML=`<div class="modal"><div class="card gold stackv"><h2>What’s new</h2><p class="mute small">The biggest changes since your last visit. You can read this again in the Wiki.</p>${newsList(NEWS127)}<button class="go" data-a="newsok">Got it</button></div></div>`}
+ $('#modal').innerHTML=`<div class="modal"><div class="card gold stackv"><h2>What’s new</h2><p class="mute small">The biggest changes since your last visit. You can read this again in the Wiki.</p>${newsList(NEWS131)}<button class="go" data-a="newsok">Got it</button></div></div>`}
 const newsList=(L=NEWS)=>`<div class="stackv" style="gap:8px">${L.map(([i,t,p])=>`<div class="row" style="align-items:flex-start;flex-wrap:nowrap">${spr(i,24)}<div><b>${esc(t)}</b><div class="small">${esc(p)}</div></div></div>`).join('')}</div>`;
 
 /* ---------- 0.84: the wiki. Sets are listed in full (to plan a build); pets, finds and people show as shadows until found or met ---------- */
