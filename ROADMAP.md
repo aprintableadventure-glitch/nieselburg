@@ -8,11 +8,27 @@ Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Pro
 
 ---
 
+## 0. Als Nächstes / Notizen für den Agenten
+
+Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 und 18 Uhr). Der Agent liest diesen Abschnitt bei jedem Lauf zuerst und neu. Was hier steht, geht vor der Reihenfolge in Abschnitt 3.
+
+**Als Nächstes (oben = zuerst):**
+1. Abschnitt 3, Paket 1: erledigte Punkte abhaken (S1, S2, K1, I2, A2, P4 sind seit 0.131 im Code) und prüfen, was wirklich noch fehlt.
+2. Paket 2 (T1–T3): Werkzeug für den Agenten.
+3. Danach Paket 3 (V3 Industriegebiet, siehe auch Entscheidungen in Abschnitt 6).
+
+**Notizen für den Agenten** (Lutz trägt hier Wünsche, Verbote und Rückmeldungen ein):
+- (leer)
+
+**Pause:** Steht hier `PAUSE`, beendet der Agent den Lauf ohne Änderungen und meldet nur kurz, dass er pausiert.
+
+---
+
 ## 1. Grenzen (immer gültig)
 
 1. **Bosswerte nie ändern** (`BOSS_LV`, `BOSS_LVX`, `BOSS_F`, `BOSS_F_ONE`, `BOSS_MAX`, `BOSS_CD`, Boss-Mechaniken). Wenn ein Ziel nur über Bosswerte erreichbar scheint: im PR als Vorschlag mit Bot-Zahlen begründen und Lutz entscheiden lassen.
 2. **Nie live.** Kein `npm run build:live`, keine Änderung an der Haupt-`index.html`. Gebaut wird nur mit `npm run build` (Testfassung `dev/index.html`, eigener Speicherplatz `nieselburg-dev2`).
-3. **Nur Pull Requests**, nie direkt auf `main`. Ein PR = ein Thema, klein und spielbar. Lutz merged.
+3. **Nur Pull Requests**, nie direkt auf `main`. Ein PR = ein Thema, klein und spielbar. Der regelmäßige Agent darf seinen eigenen PR selbst mergen (Lutz, 15.12.2026), wenn alle Prüfungen aus 4. grün sind und der PR keine Freigabe braucht (neue Bosswerte, größere neue Systeme, offene Entscheidungen). Sonst bleibt der PR offen und Lutz entscheidet.
 4. **Vor jedem PR grün:** `npm run check`, `npm run build`, `python3 test/check.py`, `python3 test/ui.py`. Bei Änderungen an Werten oder Kampfregeln zusätzlich ein Bot-Lauf (siehe 5.); Rohdaten als `test/results-<version>-<thema>.jsonl` mitliefern.
 5. **GDD nachtragen:** Jede Änderung an Regeln oder Werten im PR-Text als fertigen GDD-Nachtrag formulieren (Abschnitt „Aktueller Stand“ und Prototyp-Verlauf), weil das GDD nicht im Repository liegt.
 6. **Spielstände nicht brechen.** Neue Felder mit Standardwert laden; wenn die Spielstand-Version steigen muss, alte Stände umrechnen.
