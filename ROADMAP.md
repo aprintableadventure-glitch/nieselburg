@@ -2,7 +2,7 @@
 
 Zielvorgaben für die Weiterentwicklung, auch für einen Agenten, der selbständig daran arbeitet. Hier stehen **Ziele und Grenzen**, nicht der Weg: Wie ein Ziel erreicht wird (Inhalte, Werte, Grafik, Texte), entscheidet der Bearbeiter selbst, solange er die Grenzen einhält.
 
-Stand: 14.12.2026, Testfassung 0.130 (nach PR 2). Lutz pflegt diese Datei; Ziele werden abgehakt, wenn der Nachweis in einem gemergten PR steht.
+Stand: 16.12.2026, live und Testfassung 0.131 (Paket 1 abgeschlossen, PR 6–13). Lutz pflegt diese Datei; Ziele werden abgehakt, wenn der Nachweis in einem gemergten PR steht.
 
 Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Projektdateien, Abschnitt „Aktueller Stand“ gilt vor älteren Abschnitten). Widersprüche zwischen Code und GDD im PR benennen, nicht stillschweigend auflösen.
 
@@ -13,7 +13,7 @@ Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Pro
 Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 und 18 Uhr). Der Agent liest diesen Abschnitt bei jedem Lauf zuerst und neu. Was hier steht, geht vor der Reihenfolge in Abschnitt 3.
 
 **Als Nächstes (oben = zuerst):**
-1. Abschnitt 3, Paket 1: erledigte Punkte abhaken (S1, S2, K1, I2, A2, P4 sind seit 0.131 im Code) und prüfen, was wirklich noch fehlt.
+1. ~~Abschnitt 3, Paket 1 abhaken~~ (erledigt 16.12.2026: S1, S2, K1, I2, A2, P4 und der Abschluss sind abgehakt; was davon noch offen ist, steht in Paket 1 unter „Rest aus Paket 1“).
 2. **B2 Klassenabstand bei Big Gaz** (vereinbart mit Lutz am 15.12.2026 als nächster Balance-Schritt): Im Release-Lauf 0.131 (`test/node/results-0131-release.jsonl`, PR 12) schaffen Bodyguard (1/3), Sentry (2/5), Juggernaut (2/3) und Bulldozer (3/5) Big Gaz im Profil strong zu selten; die Median-Siegstufen liegen zwischen 194 und 274 (Ziel höchstens 30 auseinander). Diese Klassen über Klassentrees stärken, nicht über Bosswerte; mit dem Bot prüfen, zuerst nur in der Testfassung.
 3. Paket 2 (T1–T3): Werkzeug für den Agenten.
 4. Danach Paket 3 (V3: Regionenwahl per Bus und erste Region Hafenost, siehe „V3 – Die Stadt“ in Abschnitt 4 und Entscheidungen in Abschnitt 6).
@@ -56,8 +56,8 @@ Gemessen mit `node test/node/bot.mjs` (Profile strong/medium/weak, Day + Night s
 - [ ] **B3 Chair Eileen als Schadensprüfung (offene Frage):** Squatter, Forager und Bulldozer scheitern vor allem an Eileen (3-Minuten-Grenze, Max-Schaden bei Level 200 etwa 950–1.350 statt über 2.000 bei Slugger-Builds).
   - Ziel: diese drei schaffen Eileen in mindestens 4 von 5 strong-Läufen, ohne Eileens Werte zu ändern.
   - Erlaubte Hebel: Klassentrees, Talentnetz, Items, Sets, Essen, Bot-Logik. **Offen für Lutz:** Soll Eileen absichtlich eine Schadensprüfung bleiben (dann brauchen Verteidigungsklassen einen eigenen Weg zu Schaden), oder soll sie über eine andere Mechanik auch mit Überleben schaffbar sein? Bis zur Entscheidung nur den ersten Weg verfolgen.
-- [ ] **B4 Keine Ausreißer nach oben:** Keine Klasse gewinnt Big Gaz im Median mehr als 15 % unter dem Boss-Level (strong).
-- [ ] **B5 Tempo:** strong erreicht Level 100 nach höchstens 20 h und Big Gaz nach 60–120 h Spielzeit.
+- [x] **B4 Keine Ausreißer nach oben:** (0.131, PR 12: stärkste Klasse im Median −9,8 % unter Big Gaz, Grenze −15 %) Keine Klasse gewinnt Big Gaz im Median mehr als 15 % unter dem Boss-Level (strong).
+- [x] **B5 Tempo:** (0.131, PR 12: strong Level 100 im Median nach 17,5 h, Big Gaz nach 63,5 h) strong erreicht Level 100 nach höchstens 20 h und Big Gaz nach 60–120 h Spielzeit.
 - [ ] **B6 Nackt-Lauf als Untergrenze:** Mit `BOT_NAKED=1` wird Big Red noch geschafft, die späten Bosse nicht (Ausrüstung muss zählen).
 
 ---
@@ -68,13 +68,19 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
 
 ### Paket 1 – V2-Abschluss (Ziel: Release-Kandidat 0.131)
 
-- [ ] **S1 Zeitung nach Big Gaz:** Saint Pidge bekommt einen eigenen Abschluss, der zum Seniorenheim überleitet; der Bericht über den „bereinigten“ Platz kommt nach Big Gaz (siehe V2 unten).
-- [ ] **S2 Entscheidung im Seniorenheim:** Nach Chair Eileen will Mrs Birzer Unterlagen aus dem Büro, um das Heim in Wohnungen umzuwandeln. Wahl „Straße“ (Eileen warnen: Bewohner werden Verbündete, Rabatt im Walentino) oder „Birzer“ (viele Münzen, Wohnungs-Upgrade). Wahl endgültig für den Durchgang, gespeichert als Ruf-Wert für V4.
-- [ ] **K1 Schaden aus Verteidigung:** Squatter, Forager und Bulldozer bekommen je ein Notable, das Armour, Max HP oder Heilung in Schaden umrechnet. Erfolgsmaß: Roadmap-Ziel B3. Stand 14.12.: PR 4 (HP/Armour-Bonus für Bulldozer, Squatter, Forager) ist gemergt, PR 5 (Squatter: +20 % Armour als Schaden) offen; darauf aufbauen, nicht doppelt bauen.
-- [ ] **I2 Gadgets gegen Boss-Mechaniken:** einmal pro Bosskampf nutzbare Gegenstände (z. B. Schirm gegen Big Gaz' Dose, Pfeife gegen Eileens Pflegekraft, Spikes gegen den Schwarm von Saint Pidge), bei Morna oder von Mietern. Bosswerte bleiben unverändert.
-- [ ] **A2 Abschluss-Gazette:** eigene Titelseite nach Big Gaz mit Foto von Mrs Birzer und Kleinanzeigen, die Folgen zeigen (Mieter, Mieten, S2-Wahl); baut auf der vorhandenen Gazette auf.
-- [ ] **P4 Komfort fürs Idlen:** Einkaufsliste bei Morna (Essen automatisch nachkaufen), Boss nach der Abklingzeit automatisch erneut herausfordern (abschaltbar), Hinweis, wenn ein Gebiet keine XP mehr bringt.
-- [ ] Abschluss: Balance-Ziele B1–B6 prüfen, „What's new“ schreiben, Lutz um Freigabe für live bitten.
+- [x] **S1 Zeitung nach Big Gaz:** (PR 6, seit 0.131 im Code) Saint Pidge bekommt einen eigenen Abschluss, der zum Seniorenheim überleitet; der Bericht über den „bereinigten“ Platz kommt nach Big Gaz (siehe V2 unten).
+- [x] **S2 Entscheidung im Seniorenheim:** (PR 7, seit 0.131 im Code) Nach Chair Eileen will Mrs Birzer Unterlagen aus dem Büro, um das Heim in Wohnungen umzuwandeln. Wahl „Straße“ (Eileen warnen: Bewohner werden Verbündete, Rabatt im Walentino) oder „Birzer“ (viele Münzen, Wohnungs-Upgrade). Wahl endgültig für den Durchgang, gespeichert als Ruf-Wert für V4.
+- [x] **K1 Schaden aus Verteidigung:** (PR 2, 4, 5; Squatter: Armour als Schaden `defDmg` am Start und auf Possession/Squatter’s Rights/Found Plywood; Forager: Max HP als Schaden `hpdmg` auf Foraged Lunch; Bulldozer: Armour als Dornen `thornsArm` auf Hard Hat, also Schaden nur indirekt) Squatter, Forager und Bulldozer bekommen je ein Notable, das Armour, Max HP oder Heilung in Schaden umrechnet. Erfolgsmaß: Roadmap-Ziel B3. Stand 14.12.: PR 4 (HP/Armour-Bonus für Bulldozer, Squatter, Forager) ist gemergt, PR 5 (Squatter: +20 % Armour als Schaden) offen; darauf aufbauen, nicht doppelt bauen.
+- [x] **I2 Gadgets gegen Boss-Mechaniken:** (PR 9, seit 0.131 im Code) einmal pro Bosskampf nutzbare Gegenstände (z. B. Schirm gegen Big Gaz' Dose, Pfeife gegen Eileens Pflegekraft, Spikes gegen den Schwarm von Saint Pidge), bei Morna oder von Mietern. Bosswerte bleiben unverändert.
+- [x] **A2 Abschluss-Gazette:** (PR 8, seit 0.131 im Code) eigene Titelseite nach Big Gaz mit Foto von Mrs Birzer und Kleinanzeigen, die Folgen zeigen (Mieter, Mieten, S2-Wahl); baut auf der vorhandenen Gazette auf.
+- [x] **P4 Komfort fürs Idlen:** (PR 10, seit 0.131 im Code) Einkaufsliste bei Morna (Essen automatisch nachkaufen), Boss nach der Abklingzeit automatisch erneut herausfordern (abschaltbar), Hinweis, wenn ein Gebiet keine XP mehr bringt.
+- [x] Abschluss: Balance-Ziele B1–B6 prüfen, „What's new“ schreiben, Lutz um Freigabe für live bitten (PR 12, 13; 0.131 live seit 15.12.2026).
+- **Rest aus Paket 1** (geprüft 16.12.2026 gegen Code und `test/node/results-0131-release.jsonl`):
+  - B1 offen: medium und weak liegen viel zu nah an strong (Weg: Bot-Profile schwächer, siehe B1).
+  - B2 offen: Bodyguard, Sentry, Juggernaut, Bulldozer schaffen Big Gaz in strong zu selten; Siegstufen 194–274 (Abschnitt 0, Punkt 2).
+  - B3 offen: Erfolgsmaß von K1; im Release-Lauf nicht getrennt ausgewertet. Bulldozer hat noch keinen direkten Schaden aus Verteidigung, nur Dornen aus Armour.
+  - B6 offen: kein Nackt-Lauf mit 0.131.
+  - V2-Ziele zu Mietern und Fischen/Gärtnern sind ungeprüft, weil der Bot weder Mieter-Aufträge noch Fischen/Gärtnern spielt (Abschnitt 4, V2).
 
 ### Paket 2 – Werkzeug für den Agenten
 
@@ -109,9 +115,9 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 - [ ] Jedes V2-Gebiet hat Tagebucheintrag, Bühne, Legenden, Wiki-Seite und Pest-diary-Einträge; `test/ui.py` klickt alle durch.
 - [ ] Jeder der 5 Mieter (Zomaco, Phone Damage, Kerfuffle Laserworks, Batrick, Vend & Pray) hat 10 Stufen mit Aufträgen, die im Bot in 250 h bis mindestens Stufe 6 erreichbar sind.
 - [ ] Fischen und Gärtnern lohnen sich nachweisbar (mindestens ein Material oder Gegenstand, das ein Mieter-Auftrag braucht, ohne Alternative). Optional: Bot kann fischen und gärtnern.
-- [ ] **Zeitungsbericht verschieben (Lutz, 14.12.2026):** Der Bericht über den „bereinigten“ Platz kommt nach Big Gaz als Ende von V2, nicht mehr nach Saint Pidge. Im Code 0.130 steht er noch im Story-Text nach Saint Pidge (`src/game/14-story.ts`, `pidge`). Umbauen auf: Saint Pidge → Seniorenheim → Chair Eileen → Big Gaz → Zeitungsbericht → Bus. Saint Pidge braucht dafür einen eigenen Abschluss-Text, der zum Seniorenheim überleitet; Tagebuch und Gazette passend anpassen.
-- [ ] Ende von V2 erzählt: Big Gaz, Zeitungsbericht, Bus; Hinweis auf V3 sichtbar.
-- [ ] Release-Kandidat 0.13x für die Hauptadresse: Changelog („What's new“), keine Konsolenfehler, Handy flüssig. Freigabe für live gibt nur Lutz.
+- [x] **Zeitungsbericht verschieben (Lutz, 14.12.2026):** (PR 6) Der Bericht über den „bereinigten“ Platz kommt nach Big Gaz als Ende von V2, nicht mehr nach Saint Pidge. Im Code 0.130 steht er noch im Story-Text nach Saint Pidge (`src/game/14-story.ts`, `pidge`). Umbauen auf: Saint Pidge → Seniorenheim → Chair Eileen → Big Gaz → Zeitungsbericht → Bus. Saint Pidge braucht dafür einen eigenen Abschluss-Text, der zum Seniorenheim überleitet; Tagebuch und Gazette passend anpassen.
+- [x] Ende von V2 erzählt: Big Gaz, Zeitungsbericht, Bus; Hinweis auf V3 sichtbar. (PR 6, 8)
+- [x] Release-Kandidat 0.13x für die Hauptadresse (0.131 live, PR 12, 13): Changelog („What's new“), keine Konsolenfehler, Handy flüssig. Freigabe für live gibt nur Lutz.
 
 ### V3 – Die Stadt: eine Region pro Durchgang (Lutz, 15.12.2026)
 
