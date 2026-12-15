@@ -47,7 +47,9 @@ Freiheiten: Innerhalb dieser Grenzen darf der Bearbeiter neue Gegner, Items, Tex
 Gemessen mit `node test/node/bot.mjs` (Profile strong/medium/weak, Day + Night shift, 250 h). Boss-Level = unteres Ende von `BOSS_LV`: Big Red 48, Saint Pidge 88, Chair Eileen 180, Big Gaz 215.
 
 - [ ] **B1 Roadblock-Abstände der Profile** (Median-Level beim ersten Sieg über dem Boss-Level, jeder Boss):
-  - strong +0–5 %, medium etwa +10 %, weak +20–30 % mit spürbarem Farmen.
+  - strong +0–5 %, medium etwa 20 % schlechter als strong, weak etwa 40 % schlechter als strong (Lutz, 15.12.2026; vorher medium +10 %, weak +20–30 %).
+  - Gemessen als Median-Level beim ersten Sieg im Verhältnis zu strong: medium braucht etwa das 1,2-fache, weak etwa das 1,4-fache von strongs Level. Bei strong +0–5 % heißt das etwa medium +20–25 %, weak +40–45 % über dem Boss-Level, weak mit spürbarem Farmen.
+  - Stand 0.131 (`test/node/results-0131-release.jsonl`): medium +0–6 %, weak +6–12 %. Die Profile liegen also viel zu nah an strong. Weg dahin: Bot-Profile in `test/sim2.js` realistischer (schwächer) machen, nicht die Bosswerte ändern.
   - Grenzen: weak ohne Farmen = zu leicht; strong über +15 % = zu schwer.
   - Stand 14.12. (Morna-Lauf): Big Gaz strong L203 (−6 %), medium 216 (+0 %), weak 222 (+3 %). Bei Big Red und Saint Pidge liegen alle Profile eng beieinander. Die Profile müssen also über bessere bzw. schlechtere Builds auseinanderrücken, nicht über Bosswerte.
 - [ ] **B2 Klassenabstand bei Big Gaz:** Jede der 21 Klassen schafft Big Gaz im Profil strong in mindestens 4 von 5 Läufen, medium in mindestens 3 von 5. Median-Level beim Sieg aller Klassen höchstens 30 Level auseinander (strong).
