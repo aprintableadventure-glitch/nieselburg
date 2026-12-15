@@ -64,14 +64,14 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
 - [ ] **T3 Tests:** Node-Tests für Trefferchance, Armour, XP-Kurve und das Laden alter Spielstände.
 - Danach kann der regelmäßige Agent starten (Einrichtung durch Lutz bzw. den Projekt-Assistenten).
 
-### Paket 3 – V3, erste Region (freigegeben: Region East Harbour; Prestige weiterhin erst V5)
+### Paket 3 – V3, erste Region (freigegeben: Region Hafenost; Prestige weiterhin erst V5)
 
 V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ unten. Paket 3 baut die Wahl und die erste Region; die übrigen Regionen sind gesperrt, bis sie gebaut sind („Bus not running yet“).
 
-- [ ] **A1 Stadtkarte und Busnetz:** Pixel-Karte von Nieselburg, angelehnt an Regensburg, mit Kumpfmühl (Block, Marktplatz, Straße) als Ausgangspunkt und Buslinien in die Regionen. Nach Big Gaz wählt man an der Bushaltestelle eine Linie; die Wahl ist für den Durchgang endgültig (`st.region`, eigene Datentabelle `REGIONS`), die anderen Linien fallen weg. Bestätigung wie bei Mietern und der Sunny-Days-Wahl.
+- [ ] **A1 Stadtkarte und Busnetz:** Pixel-Karte von Nieselburg, angelehnt an Regensburg, mit Kumpfmühl (Block, Marktplatz, Straße) als Ausgangspunkt und Buslinien in die Regionen. Nach Big Gaz wählt man an der Bushaltestelle eine Linie; die Wahl gilt, bis die Region aufgeräumt ist (`st.region`, eigene Datentabelle `REGIONS`); bis dahin fallen die anderen Linien weg, danach fahren sie wieder, zu den Konkurrenten. Bestätigung wie bei Mietern und der Sunny-Days-Wahl.
 - [ ] **Story der Wahl:** Mrs Birzer „expandiert“: Sie kauft in der Region ein, die der Held aufräumt; Tagebuch und Gazette erzählen das. Die nicht gewählten Regionen bekommen einen kurzen Abschiedstext (z. B. ein Bus, der ohne einen abfährt).
-- [ ] **R1 Region East Harbour** (Vorbild Osthafen und Gewerbegebiete im Osten): Retail Park, Distribution Centre, Harbour Cranes, Night Depot (etwa Level 230–300 als erster Abschnitt) mit Gegnern über `FOE_CURVE`, Items, Tagebuch, Bühnen. Boss „Shift Supervisor Unit 9“: Werte schlägt der Bearbeiter vor, Lutz legt sie fest.
-- [ ] **I4 Erstes V3-Set** (8 Teile, Thema East Harbour).
+- [ ] **R1 Region Hafenost** (Vorbild Osthafen und Gewerbegebiete im Osten): Retail Park, Distribution Centre, Harbour Cranes, Night Depot (etwa Level 230–300 als erster Abschnitt) mit Gegnern über `FOE_CURVE`, Items, Tagebuch, Bühnen. Boss „Shift Supervisor Unit 9“: Werte schlägt der Bearbeiter vor, Lutz legt sie fest.
+- [ ] **I4 Erstes V3-Set** (8 Teile, Thema Hafenost).
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen den neuen Boss geprüft.
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
@@ -96,17 +96,31 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 
 ### V3 – Die Stadt: eine Region pro Durchgang (Lutz, 15.12.2026)
 
-**Grundidee:** Nach Big Gaz fährt der Held mit dem Bus aus Kumpfmühl in eine Region der Stadt. Die Wahl ist eine Entscheidung: Mrs Birzer expandiert in genau diese Region, nachdem der Held sie aufgeräumt hat; die anderen Regionen fallen für diesen Durchgang weg. Mit Prestige (V5) wählt man neu. Die Karte lehnt sich an Regensburg an, im Spiel mit eigenen, erfundenen Namen (keine echten Geschäfte, Firmen oder Personen).
+**Grundidee:** Nach Big Gaz fährt der Held mit dem Bus aus Kumpfmühl in eine Region der Stadt. Die Wahl ist eine Entscheidung: Mrs Birzer expandiert in genau diese Region, nachdem der Held sie aufgeräumt hat; die anderen Regionen fallen erst einmal weg und kommen nach dem Aufräumen mit neuen, stärkeren Konkurrenten zurück (siehe unten). Mit Prestige (V5) wählt man neu. Die Karte lehnt sich an Regensburg an, im Spiel mit verdrehten Namen nah am Original, so wie Weinburging für Burgweinting (Lutz, 15.12.2026). Echte Geschäfte, Firmen oder Personen kommen nicht vor.
 
 Regionen (Vorschläge; Namen und Auswahl entscheidet Lutz):
 
 | Nr | Region (Spielname) | Vorbild in Regensburg | Thema und Gegner | Was Mrs Birzer daraus macht |
 | --- | --- | --- | --- | --- |
-| R1 | East Harbour | Osthafen, Gewerbe im Osten | Lager, Paketroboter, Hafenkräne, Nachtschicht | Logistikpark „mit Wohnen am Wasser“ |
-| R2 | The Old Town | Altstadt mit Dom und Steinerner Brücke | Reisegruppen, Straßenmusiker, Stadtführer, Kopfsteinpflaster | Ferienwohnungen in jedem zweiten Haus |
-| R3 | The Islands | Stadtamhof und die Wöhrde | Kneipen, Studierende, Hochwasser, Schwäne | Luxuslofts mit Flussblick |
-| R4 | Gallows Hill | Galgenberg mit Uni und Hochschule | WGs, Labore, Mensa, Prüfungsstress | Mikro-Apartments zu Wucherpreisen |
-| R5 | The New South | Burgweinting und Neubaugebiete im Süden | Musterhäuser, Vorgartenwettbewerbe, Lastenräder, Eigentümerversammlung | noch mehr Neubau |
+| R1 | Hafenost | Osthafen, Gewerbe im Osten | Lager, Paketroboter, Hafenkräne, Nachtschicht | Logistikpark „mit Wohnen am Wasser“ |
+| R2 | Stadtalt | Altstadt mit Dom und Steinerner Brücke | Reisegruppen, Straßenmusiker, Stadtführer, Kopfsteinpflaster | Ferienwohnungen in jedem zweiten Haus |
+| R3 | Hofamstadt | Stadtamhof und die Wöhrde | Kneipen, Studierende, Hochwasser, Schwäne | Luxuslofts mit Flussblick |
+| R4 | Berggalgen | Galgenberg mit Uni und Hochschule | WGs, Labore, Mensa, Prüfungsstress | Mikro-Apartments zu Wucherpreisen |
+| R5 | Weinburging | Burgweinting und Neubaugebiete im Süden | Musterhäuser, Vorgartenwettbewerbe, Lastenräder, Eigentümerversammlung | noch mehr Neubau |
+
+Namen: Weinburging steht fest (Lutz). Hafenost, Stadtalt, Hofamstadt und Berggalgen sind Vorschläge nach demselben Muster (Silben vertauscht); Lutz entscheidet.
+
+**Gegner-Stil (Lutz, 15.12.2026):** In den Regionen ausgefallenere, alberne Gegner wie die Automaten: Alltagsdinge, die lebendig oder größenwahnsinnig geworden sind, keine gewöhnlichen Schläger. Ideen je Region (Vorrat, keine Pflicht):
+
+| Region | Gegner-Ideen |
+| --- | --- |
+| Hafenost | Parcel That Delivers Itself, Forklift with Feelings, Self-Checkout Uprising, Pallet Mimic, Lost Container Hermit |
+| Stadtalt | Souvenir Gargoyle, Self-Guided Audio Tour, Selfie Stick Swarm, Cobblestone That Trips Back, Haunted Sausage Stand |
+| Hofamstadt | Swan with a Grudge, Flood Barrier Golem, Last-Orders Bell, Bicycle Rack Hydra, Ice Cream Queue |
+| Berggalgen (Uni) | Escaped Lab Experiments: Sentient Petri Dish, Lab Rat with a PhD, Overclocked Centrifuge, Mensa Goulash (too old to die), Exam Paper Swarm; im alten Studentenwohnheim lebendig gewordenes Essen: Communal Yoghurt, Fridge Lasagne, Forgotten Kebab, Mouldy Flatmate Cheese |
+| Weinburging | Robot Lawnmower, Doorbell Camera, Cargo Bike Phalanx, Show Home Mannequin, Hedge Trimmed to Perfection |
+
+**Nach dem Aufräumen: neue Konkurrenten (Lutz, 15.12.2026):** Zuerst fallen die nicht gewählten Regionen weg. Ist die gewählte Region aufgeräumt (Boss besiegt), öffnen die anderen Regionen wieder, aber verändert: Dort haben sich inzwischen Konkurrenten von Mrs Birzer breitgemacht (andere Vermieter, Investoren, Hausverwaltungen, je Region eine eigene Firma mit eigenem Chef). Die Gegner sind schwerer, eine Stufe über dem Level-Bereich der ersten Region (etwa ab 450), und jede weitere eroberte Region hebt die nächste noch einmal an. So wird aus der einen Wahl eine Reihenfolge, und die Konkurrenten sind eine natürliche Brücke zu den Fraktionen in V4.
 
 Ziele:
 - [ ] Jede Region deckt denselben Level-Bereich ab (ab Big Gaz 230 bis etwa 450 in V3), weil man nur eine spielt; keine Region ist Pflicht für eine andere.
@@ -142,7 +156,8 @@ Ziele:
 ## 6. Entscheidungen und offene Widersprüche
 
 Entschieden (Lutz, 15.12.2026):
-- **V3 als Entscheidung:** eine Region pro Durchgang, per Bus aus Kumpfmühl; Mrs Birzer expandiert in die gewählte Region, die anderen fallen weg. Karte angelehnt an Regensburg, Spielnamen erfunden.
+- **V3 als Entscheidung:** eine Region pro Durchgang, per Bus aus Kumpfmühl; Mrs Birzer expandiert in die gewählte Region, die anderen fallen weg. Karte angelehnt an Regensburg.
+- **V3 Nachtrag (15.12.2026):** Spielnamen nah am Original (Weinburging für Burgweinting, die übrigen als Vorschlag); nach dem Aufräumen öffnen die anderen Regionen mit neuen, schwereren Konkurrenten; ausgefallenere Gegner im Stil der Automaten (Laborexperimente an der Uni, lebendiges altes Essen im Studentenwohnheim).
 
 Entschieden (Lutz, 14.12.2026):
 - **Prestige** „new journey“ kommt erst in V5, nicht in V3.
