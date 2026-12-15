@@ -99,7 +99,8 @@ Ziel: Beute, die zum Basteln am Build einlädt, ähnlich wie Diablo oder Path of
 - [ ] **E3 Umwürfeln und Verbessern:** bei den Mietern (z. B. Affix neu würfeln, Wertestufe anheben, Affix hinzufügen) mit Materialien und Münzen als Kosten.
 - [ ] **E4 Anzeige und Lootfilter:** Affixe mit Stufe im Tooltip, Vergleich mit getragenem Teil, Lootfilter kann nach Affixen filtern.
 - [ ] **E5 Bot spielt das System:** Der Bot bewertet Affixe, rüstet sinnvoll aus und nutzt das Umwürfeln, damit sich das System mit B1–B6 balancen lässt. Vorher/Nachher-Lauf im PR.
-- Später: Die Fraktionen in V4 bringen eigene Affixe und Rezepte (siehe V4).
+- **Vorgaben (Lutz, 15.12.2026):** Die Drop-Rate bleibt wie jetzt (Beute ist selten). Es geht um die Werte auf den Items: viele Affixe mit Wertestufen wie in Path of Exile. Affixnamen mit Humor, passend zum Ton des Spiels (eigene Namen). Offen: Umwürfeln knapp und teuer oder dauerhafter Münzfresser? Bis zur Antwort knapp und teuer, mit Materialien aus Mietern, Fischen und Gärtnern.
+- Später: Die Fraktionen in V4 bringen eigene Affixe und Rezepte (siehe V4); Sockel und Gems kommen mit den Regionen (Paket 4, E6).
 
 ### Paket 4 – V3, erste Region (freigegeben: Region Hafenost; Prestige weiterhin erst V5)
 
@@ -109,6 +110,7 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 - [ ] **Story der Wahl:** Mrs Birzer „expandiert“: Sie kauft in der Region ein, die der Held aufräumt; Tagebuch und Gazette erzählen das. Die nicht gewählten Regionen bekommen einen kurzen Abschiedstext (z. B. ein Bus, der ohne einen abfährt).
 - [ ] **R1 Region Hafenost** (Vorbild Osthafen und Gewerbegebiete im Osten): Retail Park, Distribution Centre, Harbour Cranes, Night Depot (etwa Level 230–300 als erster Abschnitt) mit Gegnern über `FOE_CURVE`, Items, Tagebuch, Bühnen. Boss „Shift Supervisor Unit 9“: Werte schlägt der Bearbeiter vor, Lutz legt sie fest.
 - [ ] **I4 Erstes V3-Set** (8 Teile, Thema Hafenost).
+- [ ] **E6 Sockel und Gems** (Lutz, 15.12.2026): Items aus den Regionen haben Sockel, in die Gems kommen. Das Gem-Design (Arten, Wirkung, Herkunft, Verbinden oder Aufwerten) entwirft der Bearbeiter selbst, mit Humor-Namen; als Datentabelle, mit Bot-Unterstützung und Vorher/Nachher-Lauf.
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen den neuen Boss geprüft.
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
