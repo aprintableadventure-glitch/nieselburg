@@ -9,11 +9,13 @@ const CUTS={
   {bg:'block',tint:'night',a:[{s:'@hero',x:62,y:88,anim:'walkr'}],t:'The gate squeaks like it has not been opened since the council still had money. Behind it: the road.'},
   {bg:'square',a:[{s:'@hero',x:12,y:20,anim:'walkr'},{s:'pigeon',x:46,y:56,anim:'fly'},{s:'pigeon',x:58,y:60,anim:'fly'},{s:'lad',x:36,y:26,flip:1}],t:'For the first time, you are off the property. Pigeons, a fountain, a discounter called Morna. On the bench by the bus shelter, the lads put their cans down to look at you.'}],
  pidge:[{bg:'square',a:[{s:'pidge',x:50,y:30,anim:'flyaway'}],t:'Saint Pidge rises into the sky and takes the flock with her. The square goes very quiet.'},
-  {bg:'paper',head:'MARKET SQUARE CLEANED UP',sub:'Local landlady: “We all did our bit”',who:'vance:h',t:'Next morning the local paper has a photo of Mrs Birzer in front of the empty benches. You are not in the photo.'},
+  {bg:'square',a:[{s:'lad',x:36,y:26,flip:1},{s:'leglad',x:44,y:28,flip:1}],who:'vance:h',t:'Mrs Birzer rings the local paper. They will send a photographer “once the whole square is sorted”. She looks across at the bus shelter, where the Bench Council has not moved an inch.'},
   {bg:'street',a:[{s:'eileen',x:22,y:80},{s:'commando',x:34,y:82},{s:'whisperer',x:46,y:80}],t:'Up the street, behind the windows of the Sunny Days Home, a lot of pensioners are looking at an empty sky. They are not happy.'}],
  eileen:[{bg:'square',a:[{s:'bus',x:-20,y:24,anim:'busin'}],t:'Down on the square, a bus pulls up at the shelter. It has never stopped here before.'},
   {bg:'square',a:[{s:'bus',x:34,y:24},{s:'gaz',x:48,y:30,anim:'walkl'},{s:'lad',x:56,y:30,anim:'walkl'},{s:'leglad',x:62,y:30,anim:'walkl'}],who:'gaz:a',t:'Big Gaz gets off, followed by the whole Bench Council. “Somebody upset my gran,” he says, to nobody in particular.'}],
- gaz:[{bg:'square',a:[{s:'@hero',x:44,y:30,anim:'walkl'},{s:'bus',x:30,y:24}],who:'gaz:h',t:'“Go on then. Get on it. Somebody should.” Big Gaz nods at the bus.'},
+ gaz:[{bg:'square',a:[{s:'gaz',x:48,y:30}],who:'gaz:h',t:'Big Gaz sits down hard on the bench. “Gran says you fight like you mean it. She’s never wrong.”'},
+  {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:'Local landlady: “We all did our bit”',who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
+  {bg:'square',a:[{s:'@hero',x:44,y:30,anim:'walkl'},{s:'bus',x:30,y:24}],who:'gaz:h',t:'“Go on then. Get on it. Somebody should.” Big Gaz nods at the bus.'},
   {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:'The doors hiss shut. For the first time, the bus leaves with someone on it. (To be continued.)'}]};
 function cutQueue(k){if(!CUTS[k]||st.flags['cs_'+k])return;st.flags['cs_'+k]=1;(st.csq=st.csq||[]).push(k)}
 let CUT=null;
