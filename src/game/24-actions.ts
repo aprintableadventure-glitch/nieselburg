@@ -40,7 +40,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'area':{const a0=AR[st.area],a1=AR[v];if(a0&&a1&&a0!==a1&&a0.x!=null&&a1.x!=null&&(a0.zone||'block')===(a1.zone||'block'))ui.walk={x0:a0.x,y0:a0.y,x1:a1.x,y1:a1.y,t:Date.now()}}st.area=v;if(/^unit[012]$/.test(v))st.zone='block';else if(v==='walentino'){st.zone='street';hint('cooking');hint('cookhand');if(!st.flags.walentino)story('walentino')}else if(v==='morna'){st.zone='square';hint('morna');if(!st.flags.morna)story('morna')}else if(AR[v]&&AR[v].fishing)hint('fishing');else if(AR[v])st.zone=zoneOf(v);break;
  case'zone':if(v==='block'||((v==='square'||v==='street')&&(st.flags.bigred||DEV_OPEN))){if(v==='square'&&st.flags.bigred)cutQueue('gate');st.zone=v;if(v==='street')hint('street')}break;
  case'enter':if(isOpen(v)&&!AR[v].fishing&&!(st.act&&st.act.k==='fight'&&st.act.a===v)){st.area=v;st.zone=zoneOf(v);startFight(v);if(areaKind(AR[v]))hint('types');if(xpPen(v)<1)hint('xppen')}break;
- case'boss':if(AR[v]&&AR[v].boss&&bossReady(AR[v])&&!(st.bossCD>0)){st.area=v;startFight(v,1);bossIntro(AR[v].boss);snd('boss')}break;
+ case'boss':if(AR[v]&&AR[v].boss&&bossReady(AR[v])&&!(st.bossCD>0)){if(st.act&&st.act.k==='fight'&&!st.act.boss)st.autoBack=st.act.a;st.area=v;startFight(v,1);bossIntro(AR[v].boss);snd('boss')}break;
  case'stop':st.act=null;st.c=null;break;
  case'rest':{const back=st.act&&st.act.k==='fight'?st.act.a:null;st.act={k:'rest',back};st.c=null;break}
  case'eat':eat(S,v==='steak'?'steak':'bread');break;
@@ -58,6 +58,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'cutskip':cutNext(true);return;
  case'fgquit':if(FG)fgEnd(false);return;
  case'fgclose':$('#modal').innerHTML='';break;
+ case'mkeep':{if(!FOOD[v])break;st.restock=st.restock||{};const i=KEEP_STEPS.indexOf(st.restock[v]||0);st.restock[v]=KEEP_STEPS[(i+1)%KEEP_STEPS.length];if(!st.restock[v])delete st.restock[v];break}
  case'xbuy':{const G=GADGET[v];if(!G||G.lv>loyalLv())break;st.gad=st.gad||{};if((st.gad[v]||0)>=GADGET_MAX)break;const c=r2(G.cost*(1-LOYAL[loyalLv()].disc)),L0=loyalLv();if(st.coins<c)break;
   st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.gad[v]=(st.gad[v]||0)+1;note(`Bought: ${G.n}.`,'good',true);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'mbuy':{const[id,nn]=String(v).split(':'),I=SHOP.find(x=>x.id===id),n=+nn||1;if(!I||I.lv>loyalLv()||(I.up&&st.morna.up[id]))break;const c=r2(price(I)*n),L0=loyalLv();if(st.coins<c)break;
@@ -131,7 +132,7 @@ const enc=()=>{st.t=Date.now();return btoa(unescape(encodeURIComponent(JSON.stri
 document.addEventListener('click',(e:any)=>{ui.uT=Date.now();if(ui.dragged&&e.target.closest('#tw svg.tree')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.tagName==='BUTTON'||b.closest('nav'))snd('click');act(b.dataset.a,b.dataset.v)});
 document.addEventListener('toggle',(e:any)=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('logsec'))ui.lOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('effx')){ui.effOpen=ui.effOpen||{};ui.effOpen[d.dataset.k]=d.open}},true);
 document.addEventListener('change',(e:any)=>{if(e.target.id==='impf'&&e.target.files[0]){const f=e.target.files[0];f.text().then(importCode,()=>note('That save could not be read.','bad',true));e.target.value=''}
- if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked});
+ if(e.target.id==='resume')st.resume=e.target.checked;if(e.target.id==='autocook')st.autocook=e.target.checked;if(e.target.id==='autoboss'){st.autoBoss=e.target.checked?e.target.dataset.v:null;dirty=true}});
 document.addEventListener('input',(e:any)=>{if(e.target.id==='tsearch'){ui.tq=e.target.value;tsearchApply();return}if(e.target.id==='dname')st.duelName=e.target.value.trim().slice(0,24);if(e.target.id==='eatAt'){st.eatAt=+e.target.value/100;setT('#eatv',e.target.value+'%')}});
 document.addEventListener('pointerup',()=>{if(document.activeElement&&(document.activeElement as HTMLInputElement).type==='range')(document.activeElement as HTMLInputElement).blur()});
 
