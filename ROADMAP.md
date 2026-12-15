@@ -132,13 +132,27 @@ Ziele:
 
 ### V4 – Fraktionen (**Freigabe nötig**)
 
-- [ ] 3–4 Fraktionen (Vorschlag: Skater, korrupte Polizei, Gentrifizierer, Konzern-Anzugträger) mit Ruf-Leiste; Beitritt sperrt rivalisierende Fraktionen (wie die Lager in Gothic, eigene Umsetzung). Offen für Lutz: Fraktionen stadtweit oder je Region verschieden?
+**Fraktionen je Region (Lutz, 15.12.2026):** Jede Region hat ihre eigenen Fraktionen. Man muss sich dort für eine Seite entscheiden; die Seite bestimmt Boni und Möglichkeiten, etwa beim Craften (eigene Rezepte, Materialien, Mieter-Waren), und sperrt die Gegenseite (wie die Lager in Gothic, eigene Umsetzung). Die Konkurrenten aus V3 sind dabei ein natürlicher Gegenpol.
+
+Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
+
+| Region | Seite A | Seite B | Mögliche Boni und Crafting |
+| --- | --- | --- | --- |
+| Hafenost | Night Shift Union (Lagerarbeiter) | Logistics Management (Schichtleitung, Paketroboter) | Union: Ausdauer, Nachtschicht-XP, Werkzeug-Rezepte; Management: Tempo, Münzen, Roboterteile |
+| Stadtalt | Heritage Society (Altstadtfreunde, Stadtführer) | Holiday Let Syndicate (Ferienwohnungen) | Heritage: Antiquitäten und Rüstung; Syndicate: Miete, Münzen, Schlüssel-Gadgets |
+| Hofamstadt | Pub Regulars (Stammtisch, Fischer) | Riverside Lofts (Investoren am Fluss) | Regulars: Essen, Fischen, Heilung; Lofts: Ausrüstung mit Luxus-Effekten |
+| Berggalgen | Student Collective (WGs, Fachschaft) | Lab Administration (Institut, Drittmittel) | Collective: Kochen aus Resten, Gruppenboni; Lab: Experimente, Tränke, mutierte Items |
+| Weinburging | Residents’ Association (Eigentümerversammlung) | Show Home Developers (Bauträger) | Association: Garten, Verteidigung, Hecken-Rezepte; Developers: Bau, Mieter-Ausbau, Münzen |
+
+- [ ] Fraktionswahl je Region mit Ruf-Leiste; die Gegenseite wird nach der Wahl zum Gegner (eigene Aufträge, Elite-Gegner, Boss).
+- [ ] Jede Seite schaltet eigene Rezepte bei den Mietern und einen eigenen Händler frei.
+- [ ] Der Ruf aus S2 (Straße/Birzer) färbt die Startbeziehung: Wer zu Mrs Birzer hält, wird von Investoren-Seiten freundlicher empfangen, die Straße öffnet die Türen der anderen.
 - [ ] Je Fraktion eigene Aufträge, Händler, Set und Gebiete bis etwa Level 700.
 - [ ] Erster Lauf erreicht im Bot (strong, Day + Night shift) etwa Level 700 in 600–1.000 h.
 
 ### V5 – Feinschliff und Prestige „new journey“ (**Freigabe nötig**)
 
-- [ ] Prestige „new journey“: was bleibt (Vorschlag GDD: Logbuch, Legenden, Wissen), was neu startet (Level, Mieterwahl), Fraktionswechsel möglich.
+- [ ] Prestige „new journey“: was bleibt (Vorschlag GDD: Logbuch, Legenden, Wissen), was neu startet (Level, Mieterwahl), Fraktionen in jeder Region neu wählbar.
 - [ ] Höhere Schichten (Double, Graveyard) tragen den zweiten Lauf bis mehrere tausend Level.
 - [ ] Release-Vorbereitung: Schriften offline, Capacitor-App, Steam (Electron oder Tauri), Speicherstand-Export überall.
 
@@ -158,6 +172,7 @@ Ziele:
 Entschieden (Lutz, 15.12.2026):
 - **V3 als Entscheidung:** eine Region pro Durchgang, per Bus aus Kumpfmühl; Mrs Birzer expandiert in die gewählte Region, die anderen fallen weg. Karte angelehnt an Regensburg.
 - **V3 Nachtrag (15.12.2026):** Spielnamen nah am Original (Weinburging für Burgweinting, die übrigen als Vorschlag); nach dem Aufräumen öffnen die anderen Regionen mit neuen, schwereren Konkurrenten; ausgefallenere Gegner im Stil der Automaten (Laborexperimente an der Uni, lebendiges altes Essen im Studentenwohnheim).
+- **V4 Fraktionen je Region (15.12.2026):** Jede Region hat eigene Fraktionen; man entscheidet sich für eine Seite und bekommt je nach Seite andere Boni und Crafting-Möglichkeiten.
 
 Entschieden (Lutz, 14.12.2026):
 - **Prestige** „new journey“ kommt erst in V5, nicht in V3.
