@@ -58,6 +58,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'cutskip':cutNext(true);return;
  case'fgquit':if(FG)fgEnd(false);return;
  case'fgclose':$('#modal').innerHTML='';break;
+ case'xbuy':{const G=GADGET[v];if(!G||G.lv>loyalLv())break;st.gad=st.gad||{};if((st.gad[v]||0)>=GADGET_MAX)break;const c=r2(G.cost*(1-LOYAL[loyalLv()].disc)),L0=loyalLv();if(st.coins<c)break;
+  st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.gad[v]=(st.gad[v]||0)+1;note(`Bought: ${G.n}.`,'good',true);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'mbuy':{const[id,nn]=String(v).split(':'),I=SHOP.find(x=>x.id===id),n=+nn||1;if(!I||I.lv>loyalLv()||(I.up&&st.morna.up[id]))break;const c=r2(price(I)*n),L0=loyalLv();if(st.coins<c)break;
   st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);if(I.up){st.morna.up[id]=1;SC=null;note(`Bought: ${I.n}.`,'good',true)}else{putStock(id,n);if(!(st.act&&st.act.k==='fight')&&FOOD[id]){packSteaks();packMeal()}}
   if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
