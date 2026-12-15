@@ -80,16 +80,19 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
 - [ ] **T3 Tests:** Node-Tests für Trefferchance, Armour, XP-Kurve und das Laden alter Spielstände.
 - Danach kann der regelmäßige Agent starten (Einrichtung durch Lutz bzw. den Projekt-Assistenten).
 
-### Paket 3 – V3, erste Richtung (freigegeben: Industriegebiet; Prestige weiterhin erst V5)
+### Paket 3 – V3, erste Region (freigegeben: Region Hafenost; Prestige weiterhin erst V5)
 
-- [ ] **A1 Stadtkarte:** Pixel-Karte mit dem Block in der Mitte und vier Richtungen, die sich aufdecken; zunächst nur das Industriegebiet offen.
-- [ ] **G1 Industriegebiet:** Retail Park, Distribution Centre, Scrapyard, Night Depot (etwa Level 230–300) mit Gegnern über `FOE_CURVE`, Items, Tagebuch, Bühnen. Boss „Shift Supervisor Unit 9“: Werte schlägt der Bearbeiter vor, Lutz legt sie fest.
-- [ ] **I4 Erstes V3-Set** (8 Teile, Thema Industriegebiet).
+V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ unten. Paket 3 baut die Wahl und die erste Region; die übrigen Regionen sind gesperrt, bis sie gebaut sind („Bus not running yet“).
+
+- [ ] **A1 Stadtkarte und Busnetz:** Pixel-Karte von Nieselburg, angelehnt an Regensburg, mit Kumpfmühl (Block, Marktplatz, Straße) als Ausgangspunkt und Buslinien in die Regionen. Nach Big Gaz wählt man an der Bushaltestelle eine Linie; die Wahl gilt, bis die Region aufgeräumt ist (`st.region`, eigene Datentabelle `REGIONS`); bis dahin fallen die anderen Linien weg, danach fahren sie wieder, zu den Konkurrenten. Bestätigung wie bei Mietern und der Sunny-Days-Wahl.
+- [ ] **Story der Wahl:** Mrs Birzer „expandiert“: Sie kauft in der Region ein, die der Held aufräumt; Tagebuch und Gazette erzählen das. Die nicht gewählten Regionen bekommen einen kurzen Abschiedstext (z. B. ein Bus, der ohne einen abfährt).
+- [ ] **R1 Region Hafenost** (Vorbild Osthafen und Gewerbegebiete im Osten): Retail Park, Distribution Centre, Harbour Cranes, Night Depot (etwa Level 230–300 als erster Abschnitt) mit Gegnern über `FOE_CURVE`, Items, Tagebuch, Bühnen. Boss „Shift Supervisor Unit 9“: Werte schlägt der Bearbeiter vor, Lutz legt sie fest.
+- [ ] **I4 Erstes V3-Set** (8 Teile, Thema Hafenost).
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen den neuen Boss geprüft.
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
 
-Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): G2–G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
+Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): weitere Regionen R2–R5, G5, G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
 
 ---
 
@@ -107,23 +110,65 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 - [ ] Ende von V2 erzählt: Big Gaz, Zeitungsbericht, Bus; Hinweis auf V3 sichtbar.
 - [ ] Release-Kandidat 0.13x für die Hauptadresse: Changelog („What's new“), keine Konsolenfehler, Handy flüssig. Freigabe für live gibt nur Lutz.
 
-### V3 – Die Stadt (erste Richtung über Paket 3 freigegeben, weitere Richtungen **Freigabe nötig**; noch kein Prestige)
+### V3 – Die Stadt: eine Region pro Durchgang (Lutz, 15.12.2026)
 
-- [ ] Stadtkarte mit mindestens 3 Richtungen (Vorschlag GDD: Skatepark, Innenstadt, Industriegebiet, Neubausiedlung), jede mit 3–4 Gebieten, eigenem Gegner-Thema, Items und einem Set.
-- [ ] Gebietslevel schließen lückenlos an Big Gaz (230) an und reichen bis etwa Level 450; Gegnerwerte über `FOE_CURVE`, keine Einzelwerte.
-- [ ] Je Richtung ein Boss als Roadblock; Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
+**Grundidee:** Nach Big Gaz fährt der Held mit dem Bus aus Kumpfmühl in eine Region der Stadt. Die Wahl ist eine Entscheidung: Mrs Birzer expandiert in genau diese Region, nachdem der Held sie aufgeräumt hat; die anderen Regionen fallen erst einmal weg und kommen nach dem Aufräumen mit neuen, stärkeren Konkurrenten zurück (siehe unten). Mit Prestige (V5) wählt man neu. Die Karte lehnt sich an Regensburg an, im Spiel mit verdrehten Namen nah am Original, so wie Weinburging für Burgweinting (Lutz, 15.12.2026). Echte Geschäfte, Firmen oder Personen kommen nicht vor.
+
+Regionen (Vorschläge; Namen und Auswahl entscheidet Lutz):
+
+| Nr | Region (Spielname) | Vorbild in Regensburg | Thema und Gegner | Was Mrs Birzer daraus macht |
+| --- | --- | --- | --- | --- |
+| R1 | Hafenost | Osthafen, Gewerbe im Osten | Lager, Paketroboter, Hafenkräne, Nachtschicht | Logistikpark „mit Wohnen am Wasser“ |
+| R2 | Stadtalt | Altstadt mit Dom und Steinerner Brücke | Reisegruppen, Straßenmusiker, Stadtführer, Kopfsteinpflaster | Ferienwohnungen in jedem zweiten Haus |
+| R3 | Hofamstadt | Stadtamhof und die Wöhrde | Kneipen, Studierende, Hochwasser, Schwäne | Luxuslofts mit Flussblick |
+| R4 | Berggalgen | Galgenberg mit Uni und Hochschule | WGs, Labore, Mensa, Prüfungsstress | Mikro-Apartments zu Wucherpreisen |
+| R5 | Weinburging | Burgweinting und Neubaugebiete im Süden | Musterhäuser, Vorgartenwettbewerbe, Lastenräder, Eigentümerversammlung | noch mehr Neubau |
+
+Namen: Weinburging steht fest (Lutz). Hafenost, Stadtalt, Hofamstadt und Berggalgen sind Vorschläge nach demselben Muster (Silben vertauscht); Lutz entscheidet.
+
+**Gegner-Stil (Lutz, 15.12.2026):** In den Regionen ausgefallenere, alberne Gegner wie die Automaten: Alltagsdinge, die lebendig oder größenwahnsinnig geworden sind, keine gewöhnlichen Schläger. Ideen je Region (Vorrat, keine Pflicht):
+
+| Region | Gegner-Ideen |
+| --- | --- |
+| Hafenost | Parcel That Delivers Itself, Forklift with Feelings, Self-Checkout Uprising, Pallet Mimic, Lost Container Hermit |
+| Stadtalt | Souvenir Gargoyle, Self-Guided Audio Tour, Selfie Stick Swarm, Cobblestone That Trips Back, Haunted Sausage Stand |
+| Hofamstadt | Swan with a Grudge, Flood Barrier Golem, Last-Orders Bell, Bicycle Rack Hydra, Ice Cream Queue |
+| Berggalgen (Uni) | Escaped Lab Experiments: Sentient Petri Dish, Lab Rat with a PhD, Overclocked Centrifuge, Mensa Goulash (too old to die), Exam Paper Swarm; im alten Studentenwohnheim lebendig gewordenes Essen: Communal Yoghurt, Fridge Lasagne, Forgotten Kebab, Mouldy Flatmate Cheese |
+| Weinburging | Robot Lawnmower, Doorbell Camera, Cargo Bike Phalanx, Show Home Mannequin, Hedge Trimmed to Perfection |
+
+**Nach dem Aufräumen: neue Konkurrenten (Lutz, 15.12.2026):** Zuerst fallen die nicht gewählten Regionen weg. Ist die gewählte Region aufgeräumt (Boss besiegt), öffnen die anderen Regionen wieder, aber verändert: Dort haben sich inzwischen Konkurrenten von Mrs Birzer breitgemacht (andere Vermieter, Investoren, Hausverwaltungen, je Region eine eigene Firma mit eigenem Chef). Die Gegner sind schwerer, eine Stufe über dem Level-Bereich der ersten Region (etwa ab 450), und jede weitere eroberte Region hebt die nächste noch einmal an. So wird aus der einen Wahl eine Reihenfolge, und die Konkurrenten sind eine natürliche Brücke zu den Fraktionen in V4.
+
+Ziele:
+- [ ] Jede Region deckt denselben Level-Bereich ab (ab Big Gaz 230 bis etwa 450 in V3), weil man nur eine spielt; keine Region ist Pflicht für eine andere.
+- [ ] Je Region 3–4 Gebiete, eigenes Gegner-Thema, Items, ein Set (8 Teile), Tagebuch und ein Boss als Roadblock; Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
+- [ ] Regionen sind gleichwertig: Im Bot liegen die Profile in jeder Region bei denselben Roadblock-Zielen (B1), und die Level nach gleicher Spielzeit weichen höchstens 10 % voneinander ab.
+- [ ] Die Wahl wirkt nach: Der Ruf aus S2 (Straße/Birzer) und die Region beeinflussen spätere Texte, Mieter-Anzeigen und in V4 die Fraktionen.
 - [ ] Dritter Mieter-Laden öffnet (`TEN_SLOT[2]`).
-- [ ] Bot kann V3 spielen; B1-Ziele gelten auch für die neuen Bosse.
+- [ ] Bot kann V3 spielen (Region als Parameter, z. B. `BOT_REGION`).
 
 ### V4 – Fraktionen (**Freigabe nötig**)
 
-- [ ] 3–4 Fraktionen (Vorschlag: Skater, korrupte Polizei, Gentrifizierer, Konzern-Anzugträger) mit Ruf-Leiste; Beitritt sperrt rivalisierende Fraktionen (wie die Lager in Gothic, eigene Umsetzung).
+**Fraktionen je Region (Lutz, 15.12.2026):** Jede Region hat ihre eigenen Fraktionen. Man muss sich dort für eine Seite entscheiden; die Seite bestimmt Boni und Möglichkeiten, etwa beim Craften (eigene Rezepte, Materialien, Mieter-Waren), und sperrt die Gegenseite (wie die Lager in Gothic, eigene Umsetzung). Die Konkurrenten aus V3 sind dabei ein natürlicher Gegenpol.
+
+Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
+
+| Region | Seite A | Seite B | Mögliche Boni und Crafting |
+| --- | --- | --- | --- |
+| Hafenost | Night Shift Union (Lagerarbeiter) | Logistics Management (Schichtleitung, Paketroboter) | Union: Ausdauer, Nachtschicht-XP, Werkzeug-Rezepte; Management: Tempo, Münzen, Roboterteile |
+| Stadtalt | Heritage Society (Altstadtfreunde, Stadtführer) | Holiday Let Syndicate (Ferienwohnungen) | Heritage: Antiquitäten und Rüstung; Syndicate: Miete, Münzen, Schlüssel-Gadgets |
+| Hofamstadt | Pub Regulars (Stammtisch, Fischer) | Riverside Lofts (Investoren am Fluss) | Regulars: Essen, Fischen, Heilung; Lofts: Ausrüstung mit Luxus-Effekten |
+| Berggalgen | Student Collective (WGs, Fachschaft) | Lab Administration (Institut, Drittmittel) | Collective: Kochen aus Resten, Gruppenboni; Lab: Experimente, Tränke, mutierte Items |
+| Weinburging | Residents’ Association (Eigentümerversammlung) | Show Home Developers (Bauträger) | Association: Garten, Verteidigung, Hecken-Rezepte; Developers: Bau, Mieter-Ausbau, Münzen |
+
+- [ ] Fraktionswahl je Region mit Ruf-Leiste; die Gegenseite wird nach der Wahl zum Gegner (eigene Aufträge, Elite-Gegner, Boss).
+- [ ] Jede Seite schaltet eigene Rezepte bei den Mietern und einen eigenen Händler frei.
+- [ ] Der Ruf aus S2 (Straße/Birzer) färbt die Startbeziehung: Wer zu Mrs Birzer hält, wird von Investoren-Seiten freundlicher empfangen, die Straße öffnet die Türen der anderen.
 - [ ] Je Fraktion eigene Aufträge, Händler, Set und Gebiete bis etwa Level 700.
 - [ ] Erster Lauf erreicht im Bot (strong, Day + Night shift) etwa Level 700 in 600–1.000 h.
 
 ### V5 – Feinschliff und Prestige „new journey“ (**Freigabe nötig**)
 
-- [ ] Prestige „new journey“: was bleibt (Vorschlag GDD: Logbuch, Legenden, Wissen), was neu startet (Level, Mieterwahl), Fraktionswechsel möglich.
+- [ ] Prestige „new journey“: was bleibt (Vorschlag GDD: Logbuch, Legenden, Wissen), was neu startet (Level, Mieterwahl), Fraktionen in jeder Region neu wählbar.
 - [ ] Höhere Schichten (Double, Graveyard) tragen den zweiten Lauf bis mehrere tausend Level.
 - [ ] Release-Vorbereitung: Schriften offline, Capacitor-App, Steam (Electron oder Tauri), Speicherstand-Export überall.
 
@@ -139,6 +184,11 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 ---
 
 ## 6. Entscheidungen und offene Widersprüche
+
+Entschieden (Lutz, 15.12.2026):
+- **V3 als Entscheidung:** eine Region pro Durchgang, per Bus aus Kumpfmühl; Mrs Birzer expandiert in die gewählte Region, die anderen fallen weg. Karte angelehnt an Regensburg.
+- **V3 Nachtrag (15.12.2026):** Spielnamen nah am Original (Weinburging für Burgweinting, die übrigen als Vorschlag); nach dem Aufräumen öffnen die anderen Regionen mit neuen, schwereren Konkurrenten; ausgefallenere Gegner im Stil der Automaten (Laborexperimente an der Uni, lebendiges altes Essen im Studentenwohnheim).
+- **V4 Fraktionen je Region (15.12.2026):** Jede Region hat eigene Fraktionen; man entscheidet sich für eine Seite und bekommt je nach Seite andere Boni und Crafting-Möglichkeiten.
 
 Entschieden (Lutz, 14.12.2026):
 - **Prestige** „new journey“ kommt erst in V5, nicht in V3.
