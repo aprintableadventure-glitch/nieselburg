@@ -1,4 +1,4 @@
-// Bot runs in Node, no browser: node test/node/bot.mjs <classes, e.g. 0,0-5,3-4> <runs per class> [max hours] [out.jsonl] [first seed] [profiles]
+// Bot runs in Node, no browser: node test/node/bot.mjs <classes: tree directions 0-5 or hybrids like 0-5, e.g. 0,0-5,3-4> <runs per class> [max hours] [out.jsonl] [first seed] [profiles]
 // profiles: comma list of strong, medium, weak (default all three; see test/sim2.js). BOT_NAKED=1 adds the naked run (no gear).
 // Every run has its own seed (seed = first seed + run number), so a run can be repeated exactly. Needs `npm run build` (test/sim.js).
 import fs from 'node:fs';import path from 'node:path';import {fork} from 'node:child_process';import os from 'node:os';
@@ -15,7 +15,9 @@ if(process.argv[2]==='--one'){ // child: one run
   let h=0;while(h<maxH){const B=C.BOT2.run(3600*5,.5);h+=5;if(B.end)break}
   const s=C.BOT2.summary();s.seed=seed;s.naked=!!process.env.BOT_NAKED;s.real_s=Math.round((Date.now()-t0)/1000);process.send(s);process.exit(0);
 }
-const classes=(process.argv[2]||'0').split(','),runs=+(process.argv[3]||3),maxH=+(process.argv[4]||400),out=process.argv[5],seed0=+(process.argv[6]||1);
+const classes=(process.argv[2]||'0').split(',');
+for(const c of classes)if(!/^[0-5](-[0-5])?$/.test(c)){console.error(`unknown class "${c}": use a direction 0-5 or a hybrid like 0-3 (21 classes: 0..5 and a-b with a<b)`);process.exit(2)}
+const runs=+(process.argv[3]||3),maxH=+(process.argv[4]||400),out=process.argv[5],seed0=+(process.argv[6]||1);
 const profs=(process.argv[7]||(process.env.BOT_NAKED?'medium':'strong,medium,weak')).split(',');
 const jobs=[];for(const p of profs)for(const c of classes)for(let i=0;i<runs;i++)jobs.push([c,seed0+i,p]);
 const par=Math.max(1,os.cpus().length),res=[];let next=0;

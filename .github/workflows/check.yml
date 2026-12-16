@@ -13,3 +13,46 @@ jobs:
       - run: npm run build
       - name: built files match the sources
         run: git diff --exit-code dev/index.html
+
+  # Smoke test and click-through of the built game in Chromium (test/check.py, test/ui.py); fails on any page error.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: smoke test (page errors)
+        run: python3 test/check.py
+      - name: click through every tab
+        run: python3 test/ui.py
+
+  # Short balance bot run with fixed seeds (ROADMAP T1): 4 classes x 3 profiles, 1 seed, 250 h.
+  # The bot is deterministic per seed, so the table only changes when the code does. Result in the job summary and as an artifact.
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: bot run
+        run: node test/node/bot.mjs 0,1-2,3-4,5 1 250 bot-ci.jsonl 1 strong,medium,weak
+      - name: summary
+        run: node test/node/ci-summary.mjs bot-ci.jsonl 12 >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bot-ci
+          path: bot-ci.jsonl
+          if-no-files-found: ignore
