@@ -253,7 +253,7 @@ Namen: Weinburging steht fest (Lutz). Hafenost, Stadtalt, Hofamstadt und Berggal
 - Vorschlag Bosse für Hafenost (Namen frei änderbar): Night Shift Union: Shop Steward Brunhilde, The Pallet Jack Twins, Endboss Strike Captain Horst. Logistics Management: Synergy Coach Kevin, Route Optimiser 3000, Endboss Shift Supervisor Unit 9.
 
 **Sockel, Gems und Juwelier (Lutz, 16.12.2026):**
-- **Sockel:** Jedes Item hat 1 Sockel, Körper-Rüstung (Platz `body`) und Zweihandwaffen haben 2. Alte Items bekommen ihre Sockel beim Laden; nutzbar sind Sockel ab Big Gaz.
+- **Sockel:** Sockel haben nur Gegenstände aus den Gebieten nach Big Gaz (Lutz, 16.12.2026); dort hat jedes Item 1 Sockel, Körper-Rüstung (Platz `body`) und Zweihandwaffen 2. Gegenstände aus Block, Marktplatz und Straße bleiben ohne Sockel, auch alte im Spielstand.
 - **Echte Zweihandwaffen (Lutz, 16.12.2026):** neue Item-Art für Waffen (Merkmal in `ITEMS`, z. B. `th:1`), belegt Main Hand und Off Hand, dafür höhere Grundwerte und 2 Sockel; mit Humor-Namen und eigenen Icons. Bisher gibt es Zweihand nur als Keystone Two-Hander (`k_twoh`: Main Hand ×2,1, Off Hand ungenutzt); den passt der Bearbeiter an die neuen Waffen an (z. B. stärkt er dann Zweihandwaffen). Spielstände laden weiter; Bot und Lootfilter kennen die neue Art.
 - **Gems** geben entweder Werte (aus der Werte-Liste E0, mit Wertestufen) oder einen Skill (zusätzlicher aktiver Skill für jede Klasse, läuft wie die Klassen-Skills über Nerve, Rage oder Mana). Humor-Namen, eigene Icons.
 - **Herkunft:** Gems droppen in den Regionen und lassen sich im neuen Laden, beim Juwelier, craften (aus Materialien, auch Aufwerten auf höhere Stufen). Herausnehmen aus dem Sockel kostet Münzen (weiterer Münzfresser).
@@ -334,7 +334,7 @@ Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
 
 Entschieden (Lutz, 16.12.2026):
 - **Fraktionen schon in V3:** Die Regionen (Ortsteile nach Vorbild Regensburg, bis etwa Level 450, Ton und Alltagssatire des Ortsteils) haben je zwei Fraktionen mit je 2 Minibossen und 1 Endboss. Einführung per Zwischensequenz beim Betreten; Wahl über den ersten Miniboss (wer ihn besiegt, schließt sich der Konkurrenz an). Widerspruch zum Stand 15.12. (Fraktionen erst in V4) damit aufgelöst; V4 neu zugeschnitten (Vorschlag).
-- **Gems und Sockel:** Gems geben Werte oder Skills, droppen oder werden im neuen Laden des Juweliers gecraftet (frei nach Big Gaz). Jedes Item 1 Sockel, Körper-Rüstung und Zweihandwaffen 2. Echte Zweihandwaffen werden als neue Item-Art eingeführt (Lutz, 16.12.2026).
+- **Gems und Sockel:** Gems geben Werte oder Skills, droppen oder werden im neuen Laden des Juweliers gecraftet (frei nach Big Gaz). Sockel nur an Gegenständen aus den Gebieten nach Big Gaz: dort jedes Item 1 Sockel, Körper-Rüstung und Zweihandwaffen 2. Echte Zweihandwaffen werden als neue Item-Art eingeführt (Lutz, 16.12.2026).
 - **Bosse je Durchgang:** 3 von 6 (erster Miniboss nach Wahl, dann zweiter Miniboss und Endboss der Gegenseite), bestätigt von Lutz.
 - **Sprite-Größen** aus Paket 5 bestätigt (Lutz, 16.12.2026).
 - **Klassen:** dürfen etwas auseinanderliegen; Ausgleich ganz am Ende (V5). B2-Abstand zurückgestellt.
