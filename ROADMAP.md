@@ -36,7 +36,7 @@ Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 un
 6. **Spielstände nicht brechen.** Neue Felder mit Standardwert laden; wenn die Spielstand-Version steigen muss, alte Stände umrechnen.
 7. **Sprache und Rechte:** Spieltexte, UI und Code-Kommentare auf Englisch, PR-Text auf Deutsch. Nur eigene Namen, Texte und Grafiken; nichts aus Earthbound, Hero Tale, Melvor Idle oder anderen Spielen übernehmen.
 8. **Ton:** Satire trifft Mrs Birzer, die Zeitung und die „Aufwertung“, nicht die Leute auf der Straße. Gegner sind liebevoll überzeichnet, keine Witze über Armut.
-9. **Daten getrennt von Logik:** Gegner, Gebiete, Items, Talente, Klassen und Mieter als Tabellen in den `src/game/0x-*.ts`-Dateien, keine verstreuten Zahlen in der Logik.
+9. **Daten getrennt von Logik:** Gegner, Gebiete, Items, Talente, Klassen, Läden und Mieter als Tabellen in den `src/game/0x-*.ts`-Dateien, keine verstreuten Zahlen in der Logik.
 10. **Grafik:** Pixel-Art über die Skripte in `art/` erzeugen, keine fremden Assets. Bis Paket 5 gilt der Stil der bestehenden Sprites (16×16 Icons, 24×24 Figuren, 32×32 Portraits); neue Grafik ab Paket 5 nach den Vorgaben dort (Palette, Größen). Farben und Stil nur als Anlehnung, keine Sprites, Figuren oder Paletten-Dateien aus anderen Spielen.
 
 Freiheiten: Innerhalb dieser Grenzen darf der Bearbeiter neue Gegner, Items, Texte, Tagebucheinträge, Grafiken, Bot-Verbesserungen und kleine Komfortfunktionen ergänzen, wenn sie einem Ziel dienen oder offensichtlich fehlen. Größere neue Systeme (z. B. Prestige, Fraktionen) erst, wenn Lutz das Ziel freigegeben hat (markiert mit **Freigabe nötig**; die Arbeitspakete in Abschnitt 3 sind freigegeben).
@@ -61,7 +61,7 @@ Gemessen mit `node test/node/bot.mjs` (Profile strong/medium/weak, Day + Night s
 - [x] **B4 Keine Ausreißer nach oben:** (0.131, PR 12: stärkste Klasse im Median −9,8 % unter Big Gaz, Grenze −15 %) Keine Klasse gewinnt Big Gaz im Median mehr als 15 % unter dem Boss-Level (strong).
 - [x] **B5 Tempo:** (0.131, PR 12: strong Level 100 im Median nach 17,5 h, Big Gaz nach 63,5 h) strong erreicht Level 100 nach höchstens 20 h und Big Gaz nach 60–120 h Spielzeit.
 - [ ] **B7 Weniger Münzen, mehr Münzfresser** (Lutz, 16.12.2026: man bekommt zu schnell zu viel Geld):
-  - Erst messen: Der Bot schreibt Einnahmen und Ausgaben je Quelle und Zweck mit (Kämpfe, Aufträge, Verkäufe; Morna, Mieter, Wohnung, Umskillen …) und den Kontostand bei jedem Boss.
+  - Erst messen: Der Bot schreibt Einnahmen und Ausgaben je Quelle und Zweck mit (Kämpfe, Aufträge, Verkäufe; Morna, Läden, Wohnung, Umskillen …) und den Kontostand bei jedem Boss.
   - Dann senken: Münzertrag aus Kämpfen, Verkäufen und Aufträgen so weit herunterdrehen, dass strong bis Big Gaz mindestens 70 % seiner Einnahmen ausgibt und der Kontostand nie über etwa 3 Stunden Einnahmen liegt. Bosswerte bleiben unverändert.
   - Münzfresser (Vorschläge, der Bearbeiter wählt und ergänzt): Umwürfeln mit Locks (E3, schon geplant); Gems aus dem Sockel lösen; Umskillen im Talentnetz und in den Berufs-Bäumen; Wohnungen der kleinen Mieter renovieren (mehr Bonus je Stufe); Eintritt bzw. Ausrüstung für die Berufs-Gebiete (Taucherausrüstung für die Tiefen, Kochmiete für die Großküche, Werkzeug für den Tresor); Kosmetik für Held und Pets (Outfits, Frisuren, Halsbänder); teure Mieter-Aufträge auf hohen Stufen.
 - [ ] **B6 Nackt-Lauf als Untergrenze:** Mit `BOT_NAKED=1` wird Big Red noch geschafft, die späten Bosse nicht (Ausrüstung muss zählen).
@@ -77,8 +77,8 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
 - [x] **S1 Zeitung nach Big Gaz:** (PR 6, seit 0.131 im Code) Saint Pidge bekommt einen eigenen Abschluss, der zum Seniorenheim überleitet; der Bericht über den „bereinigten“ Platz kommt nach Big Gaz (siehe V2 unten).
 - [x] **S2 Entscheidung im Seniorenheim:** (PR 7, seit 0.131 im Code) Nach Chair Eileen will Mrs Birzer Unterlagen aus dem Büro, um das Heim in Wohnungen umzuwandeln. Wahl „Straße“ (Eileen warnen: Bewohner werden Verbündete, Rabatt im Walentino) oder „Birzer“ (viele Münzen, Wohnungs-Upgrade). Wahl endgültig für den Durchgang. Seit 16.12.2026 (Lutz) kein Ruf mehr daraus: Die Wahl wirkt nur über ihre direkten Boni, nicht auf spätere Regionen oder Fraktionen.
 - [x] **K1 Schaden aus Verteidigung:** (PR 2, 4, 5; Squatter: Armour als Schaden `defDmg` am Start und auf Possession/Squatter’s Rights/Found Plywood; Forager: Max HP als Schaden `hpdmg` auf Foraged Lunch; Bulldozer: Armour als Dornen `thornsArm` auf Hard Hat; Lutz, 15.12.2026: die Dornen reichen als Schaden aus Verteidigung, kein direkter Umrechnungs-Notable nötig) Squatter, Forager und Bulldozer bekommen je ein Notable, das Armour, Max HP oder Heilung in Schaden umrechnet. Erfolgsmaß: Roadmap-Ziel B3. Stand 14.12.: PR 4 (HP/Armour-Bonus für Bulldozer, Squatter, Forager) ist gemergt, PR 5 (Squatter: +20 % Armour als Schaden) offen; darauf aufbauen, nicht doppelt bauen.
-- [x] **I2 Gadgets gegen Boss-Mechaniken:** (PR 9, seit 0.131 im Code) einmal pro Bosskampf nutzbare Gegenstände (z. B. Schirm gegen Big Gaz' Dose, Pfeife gegen Eileens Pflegekraft, Spikes gegen den Schwarm von Saint Pidge), bei Morna oder von Mietern. Bosswerte bleiben unverändert.
-- [x] **A2 Abschluss-Gazette:** (PR 8, seit 0.131 im Code) eigene Titelseite nach Big Gaz mit Foto von Mrs Birzer und Kleinanzeigen, die Folgen zeigen (Mieter, Mieten, S2-Wahl); baut auf der vorhandenen Gazette auf.
+- [x] **I2 Gadgets gegen Boss-Mechaniken:** (PR 9, seit 0.131 im Code) einmal pro Bosskampf nutzbare Gegenstände (z. B. Schirm gegen Big Gaz' Dose, Pfeife gegen Eileens Pflegekraft, Spikes gegen den Schwarm von Saint Pidge), bei Morna oder aus den Läden. Bosswerte bleiben unverändert.
+- [x] **A2 Abschluss-Gazette:** (PR 8, seit 0.131 im Code) eigene Titelseite nach Big Gaz mit Foto von Mrs Birzer und Kleinanzeigen, die Folgen zeigen (Läden, Mieten, S2-Wahl); baut auf der vorhandenen Gazette auf.
 - [x] **P4 Komfort fürs Idlen:** (PR 10, seit 0.131 im Code) Einkaufsliste bei Morna (Essen automatisch nachkaufen), Boss nach der Abklingzeit automatisch erneut herausfordern (abschaltbar), Hinweis, wenn ein Gebiet keine XP mehr bringt.
 - [x] Abschluss: Balance-Ziele B1–B6 prüfen, „What's new“ schreiben, Lutz um Freigabe für live bitten (PR 12, 13; 0.131 live seit 15.12.2026).
 - **Rest aus Paket 1** (geprüft 16.12.2026 gegen Code und `test/node/results-0131-release.jsonl`):
@@ -86,7 +86,7 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
   - B2 offen: Bodyguard, Sentry, Juggernaut, Bulldozer schaffen Big Gaz in strong zu selten; Siegstufen 194–274 (Abschnitt 0, Punkt 2).
   - B3 offen: Erfolgsmaß von K1; im Release-Lauf nicht getrennt ausgewertet. Für den Bulldozer zählen die Dornen aus Armour als Schaden aus Verteidigung (Lutz, 15.12.2026).
   - B6 offen: kein Nackt-Lauf mit 0.131.
-  - V2-Ziele zu Mietern und Fischen/Gärtnern sind ungeprüft, weil der Bot weder Mieter-Aufträge noch Fischen/Gärtnern spielt (Abschnitt 4, V2).
+  - V2-Ziele zu Läden und Fischen/Gärtnern sind ungeprüft, weil der Bot weder Laden-Aufträge noch Fischen/Gärtnern spielt (Abschnitt 4, V2).
 
 ### Paket 2 – Werkzeug für den Agenten
 
@@ -102,7 +102,7 @@ Ziel: Beute, die zum Basteln am Build einlädt, ähnlich wie Diablo oder Path of
 - [ ] **E0 Gemeinsame Werte-Liste und Talentbaum-Umbau (zuerst, Lutz, 15.12.2026):** Items und Talentbaum sprechen dieselbe Sprache. Eine Datentabelle aller Werte (heute die Effekt-Texte in `EFF`, `07-items.ts`, rund 95 Schlüssel, erweitert um z. B. Gesundheitsregeneration, Angriffstempo, mehr Rage/Nerve/Mana-Gewinn) mit klarer Unterscheidung „+“ (flach), „increased“ (addiert) und „more“ (multipliziert). Der Talentbaum (`12-talent-web.ts`, Klassentrees in `13-classes.ts`) wird gründlich überarbeitet, nach PoE-Vorbild: kleine Knoten mit einfachen Werten, Notables mit stärkeren oder bedingten Boni, Keystones mit Regeländerungen. Lutz will das ordentlich und genau: Der Bearbeiter darf dafür viel umbauen und neue Boni einführen. Grenzen: Bosswerte bleiben unverändert; Spielstände laden weiter (verteilte Punkte werden bei Bedarf kostenlos zurückgesetzt, mit Hinweis an den Spieler); Vorher/Nachher-Bot-Lauf mit allen 21 Klassen, die Ziele B1–B6 dürfen nicht schlechter werden. Darf auf mehrere PRs verteilt werden (z. B. erst Werte-Liste, dann Baum, dann Klassentrees). Ergänzung (Lutz, 15.12.2026): Der Bearbeiter denkt sich selbst neue Boni und passende Knoten aus; die sechs Grundrichtungen des Baums (Muscle, Aim, Hustle, Scrounging, Thick Skin, Stamina) und damit die 21 Klassen aus ihren Kombinationen bleiben erhalten.
 - [ ] **E1 Affixe mit Wertestufen (nutzen die Werte aus E0):** Zufällige Präfixe und Suffixe als Datentabelle (eigene Namen), jede mit Wertestufen, die vom Item-Level abhängen; Anzahl der Affixe je Seltenheitsstufe. Bestehende Items und Spielstände laden weiter (alte Zusatzwerte bleiben gültig oder werden umgerechnet).
 - [ ] **E2 Uniques:** einige feste Einzelstücke mit eigenem Namen, Text und einem besonderen Effekt, der einen Build verändert (nicht nur größere Zahlen).
-- [ ] **E3 Umwürfeln und Verbessern:** bei den Mietern. Freigeschaltet erst nach Big Gaz, mit den Regionen (Paket 4); in Paket 3 gebaut und gesperrt, wenn die Regionen noch fehlen. Kern (Lutz, 15.12.2026): alle Boni gegen Münzen neu würfeln, beliebig oft; gesperrte Affixe bleiben stehen, jeder Lock erhöht den Preis deutlich. Kosten steigen mit Item-Level und Seltenheit, damit Münzen bis ins Spätspiel einen Zweck haben. Weitere Optionen (Wertestufe anheben, Affix hinzufügen) dürfen Materialien kosten.
+- [ ] **E3 Umwürfeln und Verbessern:** in den Läden. Freigeschaltet erst nach Big Gaz, mit den Regionen (Paket 4); in Paket 3 gebaut und gesperrt, wenn die Regionen noch fehlen. Kern (Lutz, 15.12.2026): alle Boni gegen Münzen neu würfeln, beliebig oft; gesperrte Affixe bleiben stehen, jeder Lock erhöht den Preis deutlich. Kosten steigen mit Item-Level und Seltenheit, damit Münzen bis ins Spätspiel einen Zweck haben. Weitere Optionen (Wertestufe anheben, Affix hinzufügen) dürfen Materialien kosten.
 - [ ] **E4 Anzeige und Lootfilter:** Affixe mit Stufe im Tooltip, Vergleich mit getragenem Teil, Lootfilter kann nach Affixen filtern.
 - [ ] **E5 Bot spielt das System:** Der Bot bewertet Affixe, rüstet sinnvoll aus und nutzt das Umwürfeln, damit sich das System mit B1–B6 balancen lässt. Vorher/Nachher-Lauf im PR.
 - **Vorgaben (Lutz, 15.12.2026):** Die Drop-Rate bleibt wie jetzt (Beute ist selten). Es geht um die Werte auf den Items: viele Affixe mit Wertestufen wie in Path of Exile. Affixnamen mit Humor, passend zum Ton des Spiels (eigene Namen). Umwürfeln ist ein dauerhafter Münzfresser: Die Boni eines Items lassen sich jederzeit gegen Münzen neu würfeln; einzelne Affixe kann man sperren (Lock), jeder Lock macht den Wurf teurer. Umwürfeln wird erst nach Big Gaz freigeschaltet, in den Regionen (Lutz, 15.12.2026); vorher gibt es Affixe nur so, wie sie droppen.
@@ -119,7 +119,7 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 - [ ] **I4 Erstes V3-Set** (8 Teile, Thema Hafenost).
 - [ ] **E7 Echte Zweihandwaffen** (Lutz, 16.12.2026): siehe „Sockel, Gems und Juwelier“ unter V3; vor oder mit E6.
 - [ ] **E6 Sockel und Gems** (Lutz, 15. und 16.12.2026): Vorgaben siehe „Sockel, Gems und Juwelier“ unter V3. Als Datentabelle (`GEMS`), mit Bot-Unterstützung und Vorher/Nachher-Lauf.
-- [ ] **J1 Juwelier als neuer Mieter** (Lutz, 16.12.2026): wird nach Big Gaz freigeschaltet, craftet Gems; 10 Stufen mit Aufträgen wie die anderen Mieter.
+- [ ] **J1 Juwelier als neuer Laden** (Lutz, 16.12.2026): wird nach Big Gaz freigeschaltet, craftet Gems; 10 Stufen mit Aufträgen wie die anderen Läden.
 - [ ] **W1 Kleine Mieter in den Wohnungen** (Lutz, 16.12.2026; darf vor den Regionen gebaut werden, weil es V1/V2 betrifft): Pro abgeschlossener Karte wird eine Wohnung frei: nach Big Red (Block), nach Saint Pidge (Marktplatz), nach Chair Eileen (Straße und Seniorenheim); später eine je Region. Es bewerben sich 2–3 zufällig gezogene kleine Mieter (Datentabelle `LODGERS`, Humor-Namen, Portrait), jeder mit einem kleinen Bonus für die Gebiete dieser Karte (z. B. mehr Münzen, XP, Drops, Mastery oder Essen dort), gern mit kleinem Haken. Man wählt einen; die anderen ziehen weg. Der gewählte Mieter und sein Bonus bleiben auch nach Prestige. Die großen Läden (Crafting-Mieter) bleiben, wie sie sind. Bot wählt nach Nutzen; Spielstände laden weiter.
   Vorschlag für die Pools (Lutz, 16.12.2026: lustige deutsche Namen, Mischung aus Kampf- und Wirtschaftsboni; je Karte werden 3 von 6 gezogen; Werte Richtwerte, mit dem Bot prüfen):
 
@@ -144,14 +144,14 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
   | | Gisela Gardine | sieht alles vom Fenster aus | +10 % Drop-Chance |
   | | Gernot Gartenzwerg | sammelt Zwerge, zielt mit Schleuder auf Tauben | +8 % Accuracy |
 - [ ] **W2 Sichtbarer Wandel und Lokalzeitung** (Lutz, 16.12.2026): Nach jedem Boss und jeder Entscheidung (Wohnung, Fraktion, Region) ändert sich die Karte bzw. Bühne sichtbar (Graffiti weg, Licht an, mehr Leute, der neue Mieter am Fenster), und die Gazette bringt einen Artikel, der die Entscheidung aufgreift. Soll sich anfühlen, als räume man die Gegend wirklich auf.
-- [ ] **P7 Berufe und Mieter wichtig machen** (Lutz, 16.12.2026; darf vor den Regionen gebaut werden): Fischen, Kochen, Gärtnern und die Mieter greifen ineinander, sodass man sie für den Kampf wirklich braucht. Vorschläge (Bearbeiter darf ausgestalten):
+- [ ] **P7 Berufe und Läden wichtig machen** (Lutz, 16.12.2026; darf vor den Regionen gebaut werden): Fischen, Kochen, Gärtnern und die Läden greifen ineinander, sodass man sie für den Kampf wirklich braucht. Vorschläge (Bearbeiter darf ausgestalten):
   - **Kochen = beste Boss-Vorbereitung:** Gerichte aus dem Walentino geben zeitlich begrenzte Kampf-Buffs (z. B. +Schaden, +Armour, schnellere Angriffe für die nächsten 10 Minuten), stärker als alles bei Morna. Zutaten kommen aus Fischen und Garten, nicht aus dem Laden.
-  - **Fischen liefert, was es sonst nicht gibt:** Perlen und Muschelschalen für den Juwelier (Gems), Fischöl und Krempel für höhere Mieter-Stufen, seltene Fische für die stärksten Gerichte. Höheres Fischen-Level öffnet neue Angelplätze in den Regionen.
+  - **Fischen liefert, was es sonst nicht gibt:** Perlen und Muschelschalen für den Juwelier (Gems), Fischöl und Krempel für höhere Laden-Stufen, seltene Fische für die stärksten Gerichte. Höheres Fischen-Level öffnet neue Angelplätze in den Regionen.
   - **Gärtnern liefert Kräuter und Gewürze** für Kochen und für Tränke, dazu Pflanzenfasern für Batrick und Zomaco.
-  - **Mieter brauchen die Berufe:** Ab Stufe 6 verlangen Mieter-Aufträge Materialien aus Fischen, Garten oder Küche, ohne Ersatz. Dafür liefern Mieter die beste Ausrüstung (mehr Affixe, Sockel-Rezepte beim Juwelier, Umwürfeln).
+  - **Läden brauchen die Berufe:** Ab Stufe 6 verlangen Laden-Aufträge Materialien aus Fischen, Garten oder Küche, ohne Ersatz. Dafür liefern die Läden die beste Ausrüstung (mehr Affixe, Sockel-Rezepte beim Juwelier, Umwürfeln).
   - **Bot spielt Berufe mit**, damit die Balance stimmt; Ziel: Mit Berufen erreicht strong einen Boss spürbar früher als ohne (z. B. 5–10 %), ohne dass Berufe Pflicht werden, um ihn überhaupt zu schaffen.
-- [ ] **P8 Spezialisierung auf einen Beruf** (Lutz, 16.12.2026): Nur ein Beruf lässt sich bis zum Höchstlevel bringen, alle anderen nur bis zur Hälfte (Vorschlag: Höchstlevel 100, sonst 50). Gewählt wird, sobald der erste Beruf die Hälfte erreicht (Bestätigung wie bei den Mietern, mit Hinweis auf die Folgen); die Wahl gilt für den Durchgang, mit Prestige neu. Die stärksten Rezepte, Fische, Pflanzen und Gerichte gibt es nur über der Hälfte, sodass die Wahl den Build prägt (z. B. Koch = beste Buffs, Angler = Gem-Material und Seltenes, Gärtner = Tränke und Kräuter). Berufe sind (Lutz, 16.12.2026): Fischen, Kochen, Gärtnern, später Scavenging, und die Juwelierkunst (Gems schleifen und craften, mit eigenem Level, ausgeübt in der Werkstatt des Juweliers). Das Crafting bei den übrigen Mietern zählt nicht als Beruf.
-- [ ] **P9 Zusammenspiel von Berufen und Läden ausarbeiten** (Aufgabe für den Agenten, Lutz, 16.12.2026): Der Agent entwirft das ganze System aus Berufen (Fischen, Kochen, Gärtnern, Scavenging, Juwelierkunst), Mieter-Läden und den neuen Läden (sobald Lutz sie gewählt hat) und baut es dann schrittweise. Zuerst als Entwurf im PR (Tabelle: wer liefert was an wen, was braucht wer, was bringt jedes Berufs-Level), Lutz gibt frei, dann Umsetzung als Datentabellen mit Bot-Lauf.
+- [ ] **P8 Spezialisierung auf einen Beruf** (Lutz, 16.12.2026): Nur ein Beruf lässt sich bis zum Höchstlevel bringen, alle anderen nur bis zur Hälfte (Vorschlag: Höchstlevel 100, sonst 50). Gewählt wird, sobald der erste Beruf die Hälfte erreicht (Bestätigung wie bei den Läden, mit Hinweis auf die Folgen); die Wahl gilt für den Durchgang, mit Prestige neu. Die stärksten Rezepte, Fische, Pflanzen und Gerichte gibt es nur über der Hälfte, sodass die Wahl den Build prägt (z. B. Koch = beste Buffs, Angler = Gem-Material und Seltenes, Gärtner = Tränke und Kräuter). Berufe sind (Lutz, 16.12.2026): Fischen, Kochen, Gärtnern, später Scavenging, und die Juwelierkunst (Gems schleifen und craften, mit eigenem Level, ausgeübt in der Werkstatt des Juweliers). Das Crafting bei den übrigen Mietern zählt nicht als Beruf.
+- [ ] **P9 Zusammenspiel von Berufen und Läden ausarbeiten** (Aufgabe für den Agenten, Lutz, 16.12.2026): Der Agent entwirft das ganze System aus Berufen (Fischen, Kochen, Gärtnern, Scavenging, Juwelierkunst), den bestehenden und den neuen Läden (sobald Lutz sie gewählt hat) und baut es dann schrittweise. Zuerst als Entwurf im PR (Tabelle: wer liefert was an wen, was braucht wer, was bringt jedes Berufs-Level), Lutz gibt frei, dann Umsetzung als Datentabellen mit Bot-Lauf.
   - **Jeder Beruf fühlt sich wie ein eigenes kleines Spiel an** (Lutz, 16.12.2026): eigenes Minispiel, eigene Gegner, eigene Mechanik, nicht nur ein Fortschrittsbalken. Berufe sind die Abwechslung zum Kämpfen: Man levelt sie zwischendurch, wenn man Lust auf etwas anderes hat. Ideen (Agent darf eigene finden): Fischen mit Schnur-Spannung und Tiefen, in die man sich hinunterkämpft; Kochen als Küchenschicht mit Bestellungen unter Zeitdruck und Zutaten, die sich wehren; Gärtnern mit Beeten, Schädlingswellen und dem Komposthaufen; Scavenging als Suche mit Fundwahrscheinlichkeiten und Wühlrunden; Juwelierkunst als Schleifen mit Bruchrisiko und Einbruch in den Tresorraum. Idle-tauglich bleiben: Das Minispiel lohnt sich, ist aber nicht Pflicht; ohne Mitspielen läuft der Beruf im Hintergrund langsamer weiter.
   - **Verflechtung:** Man braucht überall verschiedene Dinge aus verschiedenen Quellen; kein Laden und kein Beruf ist überflüssig.
   - **Jeder Beruf trägt allein:** Wer einen Beruf auf Level 100 bringt (P8), bekommt einen eigenen, starken Endgame-Nutzen, der auch ohne die anderen Berufe funktioniert, nicht nur bessere Zutaten für andere. Beispiele (Agent darf eigene finden): Gärtner 100 zieht Kampfpflanzen (Dornenhecke als Rüstung, Kräuter mit dauerhaften Boni, seltene Pflanzen-Pets); Angler 100 fängt Legenden-Fische mit eigenen Items und Gegnern; Koch 100 kocht Festmahle mit starken, langen Buffs; Juwelier 100 schleift eigene Gems mit Skills, die es sonst nicht gibt; Scavenger 100 findet Uniques im Müll.
@@ -162,7 +162,7 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
   - **Berufs-Gebiete ab der Hälfte (Level 50):** Jeder Beruf schaltet eigene Kampfgebiete frei, in denen man kämpfen muss, mit eigenen Gegnern und eigener Beute. Beispiele: Fischen öffnet neue Tiefen (Brunnenschacht, Kanal, Hafenbecken), in die man sich hinunterkämpft; Kochen öffnet neue Räume (Kühlhaus, Vorratskeller, Großküche) mit lebendig gewordenen Zutaten; Gärtnern den Komposthaufen mit seinen Tieren (Lutz); Scavenging die Deponie; Juwelierkunst einen Tresorraum, in den man einbricht (Lutz). Gebiete über `FOE_CURVE` mit Mastery wie normale Gebiete; Level-Bereich passend zum Spielfortschritt, wenn man dort ankommt.
   - **Balance:** Jede der fünf Spezialisierungen bringt den Spieler gegen Bosse etwa gleich weit (Bot-Lauf mit jeder Spezialisierung, Abweichung höchstens 10 %).
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
-- [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
+- [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Läden.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
 
 ### Paket 5 – Grafik-Update (nach der ersten Region Hafenost, Lutz, 15.12.2026; Vorgaben 16.12.2026)
@@ -184,9 +184,9 @@ Immer ganzzahlig und ohne Glätten skalieren (`image-rendering: pixelated`), dam
 
 - [ ] **G0 Palette:** eine feste Palette (etwa 48 Farben, Rampen zu je 4–5 Tönen) als Daten in `art/px.py`; alle Skripte zeichnen nur mit ihr. Bestehende Sprites auf die Palette umstellen.
 - [ ] **G1 Sprites:** Gegner, Held und Pets in den neuen Größen mit kleiner Leerlauf-Animation; Bosse größer; Items und Gems als Icons.
-- [ ] **G2 Portraits:** jede wichtige Figur (Story-Figuren, Mieter mit Juwelier, Morna, Walentino, Fraktionsanführer und Bosse der Regionen) mit Portrait in 64×64.
+- [ ] **G2 Portraits:** jede wichtige Figur (Story-Figuren, Ladeninhaber mit Juwelier, kleine Mieter, Morna, Walentino, Fraktionsanführer und Bosse der Regionen) mit Portrait in 64×64.
 - [ ] **G3 Pixelrahmen und UI:** Pixelrahmen, Karten und Bühnen im 16-Bit-Stil vereinheitlichen, Bühne auf 256×144.
-- [ ] **G4 Szenenbilder:** eigenes Bild für jeden Laden (Morna, Walentino, jeder Mieter), fürs Fischen und fürs Kochen; es ersetzt die Bühne, solange man dort ist.
+- [ ] **G4 Szenenbilder:** eigenes Bild für jeden Laden (Morna, Walentino, jeder Crafting-Laden), fürs Fischen und fürs Kochen; es ersetzt die Bühne, solange man dort ist.
 - Kleine UI-Verbesserungen sind jederzeit nebenbei erlaubt, wenn sie in einen PR zum jeweiligen Thema passen.
 
 Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): weitere Regionen R2–R5, G5, G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
@@ -201,8 +201,8 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 
 - [ ] Alle Balance-Ziele aus Abschnitt 2 erfüllt.
 - [ ] Jedes V2-Gebiet hat Tagebucheintrag, Bühne, Legenden, Wiki-Seite und Pest-diary-Einträge; `test/ui.py` klickt alle durch.
-- [ ] Jeder der 5 Mieter (Zomaco, Phone Damage, Kerfuffle Laserworks, Batrick, Vend & Pray) hat 10 Stufen mit Aufträgen, die im Bot in 250 h bis mindestens Stufe 6 erreichbar sind.
-- [ ] Fischen und Gärtnern lohnen sich nachweisbar (mindestens ein Material oder Gegenstand, das ein Mieter-Auftrag braucht, ohne Alternative). Optional: Bot kann fischen und gärtnern.
+- [ ] Jeder der 5 Läden (Zomaco, Phone Damage, Kerfuffle Laserworks, Batrick, Vend & Pray) hat 10 Stufen mit Aufträgen, die im Bot in 250 h bis mindestens Stufe 6 erreichbar sind.
+- [ ] Fischen und Gärtnern lohnen sich nachweisbar (mindestens ein Material oder Gegenstand, das ein Laden-Auftrag braucht, ohne Alternative). Optional: Bot kann fischen und gärtnern.
 - [x] **Zeitungsbericht verschieben (Lutz, 14.12.2026):** (PR 6) Der Bericht über den „bereinigten“ Platz kommt nach Big Gaz als Ende von V2, nicht mehr nach Saint Pidge. Im Code 0.130 steht er noch im Story-Text nach Saint Pidge (`src/game/14-story.ts`, `pidge`). Umbauen auf: Saint Pidge → Seniorenheim → Chair Eileen → Big Gaz → Zeitungsbericht → Bus. Saint Pidge braucht dafür einen eigenen Abschluss-Text, der zum Seniorenheim überleitet; Tagebuch und Gazette passend anpassen.
 - [x] Ende von V2 erzählt: Big Gaz, Zeitungsbericht, Bus; Hinweis auf V3 sichtbar. (PR 6, 8)
 - [x] Release-Kandidat 0.13x für die Hauptadresse (0.131 live, PR 12, 13): Changelog („What's new“), keine Konsolenfehler, Handy flüssig. Freigabe für live gibt nur Lutz.
@@ -244,8 +244,8 @@ Namen: Weinburging steht fest (Lutz). Hafenost, Stadtalt, Hofamstadt und Berggal
 - **Sockel:** Jedes Item hat 1 Sockel, Körper-Rüstung (Platz `body`) und Zweihandwaffen haben 2. Alte Items bekommen ihre Sockel beim Laden; nutzbar sind Sockel ab Big Gaz.
 - **Echte Zweihandwaffen (Lutz, 16.12.2026):** neue Item-Art für Waffen (Merkmal in `ITEMS`, z. B. `th:1`), belegt Main Hand und Off Hand, dafür höhere Grundwerte und 2 Sockel; mit Humor-Namen und eigenen Icons. Bisher gibt es Zweihand nur als Keystone Two-Hander (`k_twoh`: Main Hand ×2,1, Off Hand ungenutzt); den passt der Bearbeiter an die neuen Waffen an (z. B. stärkt er dann Zweihandwaffen). Spielstände laden weiter; Bot und Lootfilter kennen die neue Art.
 - **Gems** geben entweder Werte (aus der Werte-Liste E0, mit Wertestufen) oder einen Skill (zusätzlicher aktiver Skill für jede Klasse, läuft wie die Klassen-Skills über Nerve, Rage oder Mana). Humor-Namen, eigene Icons.
-- **Herkunft:** Gems droppen in den Regionen und lassen sich beim neuen Mieter, dem Juwelier, craften (aus Materialien, auch Aufwerten auf höhere Stufen). Herausnehmen aus dem Sockel kostet Münzen (weiterer Münzfresser).
-- **Juwelier:** neuer, sechster Mieter, freigeschaltet nach Big Gaz. Vorschlag: eigene Werkstatt außerhalb der drei Laden-Plätze, damit Gems nicht mit der Mieterwahl konkurrieren. Name und Figur entwirft der Bearbeiter (Humor-Name, Portrait).
+- **Herkunft:** Gems droppen in den Regionen und lassen sich im neuen Laden, beim Juwelier, craften (aus Materialien, auch Aufwerten auf höhere Stufen). Herausnehmen aus dem Sockel kostet Münzen (weiterer Münzfresser).
+- **Juwelier:** neuer, sechster Laden, freigeschaltet nach Big Gaz. Vorschlag: eigene Werkstatt außerhalb der drei Laden-Plätze, damit Gems nicht mit der Ladenwahl konkurrieren. Name und Figur entwirft der Bearbeiter (Humor-Name, Portrait).
 
 **Gegner-Stil (Lutz, 15.12.2026):** In den Regionen ausgefallenere, alberne Gegner wie die Automaten: Alltagsdinge, die lebendig oder größenwahnsinnig geworden sind, keine gewöhnlichen Schläger. Ideen je Region (Vorrat, keine Pflicht):
 
@@ -263,8 +263,8 @@ Ziele:
 - [ ] Jede Region deckt denselben Level-Bereich ab (ab Big Gaz 230 bis etwa 450 in V3), weil man nur eine spielt; keine Region ist Pflicht für eine andere.
 - [ ] Je Region drei Abschnitte mit je 2–3 Gebieten bis etwa Level 450, eigenes Gegner-Thema im Ton des Ortsteils, Items, ein Set (8 Teile), Tagebuch, zwei Fraktionen mit Einführungs-Zwischensequenz und je 2 Minibossen und 1 Endboss als Roadblocks (Lutz, 16.12.2026); Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
 - [ ] Regionen sind gleichwertig: Im Bot liegen die Profile in jeder Region bei denselben Roadblock-Zielen (B1), und die Level nach gleicher Spielzeit weichen höchstens 10 % voneinander ab.
-- [ ] Die Wahl wirkt nach: Die gewählte Region beeinflusst spätere Texte und Mieter-Anzeigen (kein Ruf aus S2, Lutz 16.12.2026).
-- [ ] Dritter Mieter-Laden öffnet (`TEN_SLOT[2]`); der Juwelier kommt nach Big Gaz dazu.
+- [ ] Die Wahl wirkt nach: Die gewählte Region beeinflusst spätere Texte und Laden-Anzeigen (kein Ruf aus S2, Lutz 16.12.2026).
+- [ ] Dritter Laden öffnet (`TEN_SLOT[2]`); der Juwelier kommt nach Big Gaz dazu.
 - [ ] Fraktionswahl je Region wirkt: eigene Händler, Rezepte und Aufträge der gewählten Seite; die Gegenseite stellt die restlichen Bosse.
 - [ ] Bot kann V3 spielen (Region als Parameter, z. B. `BOT_REGION`).
 
@@ -272,7 +272,7 @@ Ziele:
 
 **Umbau (16.12.2026):** Lutz hat die Fraktionen in die Regionen von V3 vorgezogen (je Region zwei Fraktionen, Wahl über den ersten Miniboss, siehe V3). Für V4 bleibt damit (Vorschlag, Lutz entscheidet): die übrigen Regionen nach dem Aufräumen der ersten, mit den Konkurrenten von Mrs Birzer, etwa Level 450 bis 700, dort ebenfalls mit Fraktionswahl; dazu Ruf, Fraktions-Sets und eigene Affixe.
 
-Ursprünglich (Lutz, 15.12.2026): Jede Region hat ihre eigenen Fraktionen. Man muss sich dort für eine Seite entscheiden; die Seite bestimmt Boni und Möglichkeiten, etwa beim Craften (eigene Rezepte, Materialien, Mieter-Waren), und sperrt die Gegenseite (wie die Lager in Gothic, eigene Umsetzung). Die Konkurrenten aus V3 sind dabei ein natürlicher Gegenpol.
+Ursprünglich (Lutz, 15.12.2026): Jede Region hat ihre eigenen Fraktionen. Man muss sich dort für eine Seite entscheiden; die Seite bestimmt Boni und Möglichkeiten, etwa beim Craften (eigene Rezepte, Materialien, Laden-Waren), und sperrt die Gegenseite (wie die Lager in Gothic, eigene Umsetzung). Die Konkurrenten aus V3 sind dabei ein natürlicher Gegenpol.
 
 Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 
@@ -282,17 +282,17 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 | Stadtalt | Heritage Society (Altstadtfreunde, Stadtführer) | Holiday Let Syndicate (Ferienwohnungen) | Heritage: Antiquitäten und Rüstung; Syndicate: Miete, Münzen, Schlüssel-Gadgets |
 | Hofamstadt | Pub Regulars (Stammtisch, Fischer) | Riverside Lofts (Investoren am Fluss) | Regulars: Essen, Fischen, Heilung; Lofts: Ausrüstung mit Luxus-Effekten |
 | Berggalgen | Student Collective (WGs, Fachschaft) | Lab Administration (Institut, Drittmittel) | Collective: Kochen aus Resten, Gruppenboni; Lab: Experimente, Tränke, mutierte Items |
-| Weinburging | Residents’ Association (Eigentümerversammlung) | Show Home Developers (Bauträger) | Association: Garten, Verteidigung, Hecken-Rezepte; Developers: Bau, Mieter-Ausbau, Münzen |
+| Weinburging | Residents’ Association (Eigentümerversammlung) | Show Home Developers (Bauträger) | Association: Garten, Verteidigung, Hecken-Rezepte; Developers: Bau, Laden-Ausbau, Münzen |
 
 - [ ] Die Gegenseite bleibt Gegner (eigene Aufträge, Elite-Gegner). Keine Ruf-Leiste (Lutz, 16.12.2026: kein Ruf im Spiel).
-- [ ] Jede Seite schaltet eigene Rezepte bei den Mietern und einen eigenen Händler frei.
+- [ ] Jede Seite schaltet eigene Rezepte in den Läden und einen eigenen Händler frei.
 - [ ] Jede Seite bringt eigene Affixe und Rezepte für das Beutesystem aus Paket 3.
 - [ ] Je Fraktion eigene Aufträge, Händler, Set und Gebiete bis etwa Level 700.
 - [ ] Erster Lauf erreicht im Bot (strong, Day + Night shift) etwa Level 700 in 600–1.000 h.
 
 ### V5 – Feinschliff und Prestige „new journey“ (**Freigabe nötig**)
 
-- [ ] Prestige „new journey“: was bleibt (Vorschlag GDD: Logbuch, Legenden, Wissen), was neu startet (Level, Mieterwahl), Fraktionen in jeder Region neu wählbar.
+- [ ] Prestige „new journey“: was bleibt (Vorschlag GDD: Logbuch, Legenden, Wissen), was neu startet (Level, Ladenwahl), Fraktionen in jeder Region neu wählbar.
 - [ ] Höhere Schichten (Double, Graveyard) tragen den zweiten Lauf bis mehrere tausend Level.
 - [ ] **Klassenausgleich ganz am Ende** (Lutz, 16.12.2026): erst wenn Story, Bosse und Gebiete stehen; dann B2 (Abstand der Siegstufen) mit dem Bot über alle Bosse angehen. Bis dahin dürfen Klassen etwas auseinanderliegen.
 - [ ] Release-Vorbereitung: Schriften offline, Capacitor-App, Steam (Electron oder Tauri), Speicherstand-Export überall.
@@ -311,6 +311,7 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 ## 6. Entscheidungen und offene Widersprüche
 
 Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
+- **Begriffe (Lutz, 16.12.2026):** Mieter, die craften (Zomaco, Phone Damage, Kerfuffle Laserworks, Batrick, Vend & Pray, Juwelier), heißen jetzt **Läden**. **Mieter** sind nur noch die kleinen Mieter mit Bonus in den Wohnungen (W1). Im Code heißen die Läden weiter `TEN`/`tenants`; Spieltexte bei Gelegenheit angleichen (z. B. „Shops“ statt „Tenants“).
 - **Kleine Mieter (W1):** je abgeschlossener Karte eine Wohnung (nach Big Red, Saint Pidge, Chair Eileen, später je Region) mit 2–3 zufälligen Bewerbern; der gewählte gibt einen kleinen Bonus für diese Karte, der auch Prestige übersteht. Große Läden bleiben unverändert.
 - **Sichtbarer Wandel und Lokalzeitung (W2):** ja.
 - **Kein Ruf im Spiel, nirgends** (Lutz, 16.12.2026, abends): weder Viertel-Ruf noch Ruf aus Story-Wahlen noch Ruf-Leisten bei Fraktionen.
@@ -321,7 +322,7 @@ Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
 
 Entschieden (Lutz, 16.12.2026):
 - **Fraktionen schon in V3:** Die Regionen (Ortsteile nach Vorbild Regensburg, bis etwa Level 450, Ton und Alltagssatire des Ortsteils) haben je zwei Fraktionen mit je 2 Minibossen und 1 Endboss. Einführung per Zwischensequenz beim Betreten; Wahl über den ersten Miniboss (wer ihn besiegt, schließt sich der Konkurrenz an). Widerspruch zum Stand 15.12. (Fraktionen erst in V4) damit aufgelöst; V4 neu zugeschnitten (Vorschlag).
-- **Gems und Sockel:** Gems geben Werte oder Skills, droppen oder werden beim neuen Mieter Juwelier gecraftet (frei nach Big Gaz). Jedes Item 1 Sockel, Körper-Rüstung und Zweihandwaffen 2. Echte Zweihandwaffen werden als neue Item-Art eingeführt (Lutz, 16.12.2026).
+- **Gems und Sockel:** Gems geben Werte oder Skills, droppen oder werden im neuen Laden des Juweliers gecraftet (frei nach Big Gaz). Jedes Item 1 Sockel, Körper-Rüstung und Zweihandwaffen 2. Echte Zweihandwaffen werden als neue Item-Art eingeführt (Lutz, 16.12.2026).
 - **Bosse je Durchgang:** 3 von 6 (erster Miniboss nach Wahl, dann zweiter Miniboss und Endboss der Gegenseite), bestätigt von Lutz.
 - **Sprite-Größen** aus Paket 5 bestätigt (Lutz, 16.12.2026).
 - **Klassen:** dürfen etwas auseinanderliegen; Ausgleich ganz am Ende (V5). B2-Abstand zurückgestellt.
