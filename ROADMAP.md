@@ -71,7 +71,7 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
 ### Paket 1 – V2-Abschluss (Ziel: Release-Kandidat 0.131)
 
 - [x] **S1 Zeitung nach Big Gaz:** (PR 6, seit 0.131 im Code) Saint Pidge bekommt einen eigenen Abschluss, der zum Seniorenheim überleitet; der Bericht über den „bereinigten“ Platz kommt nach Big Gaz (siehe V2 unten).
-- [x] **S2 Entscheidung im Seniorenheim:** (PR 7, seit 0.131 im Code) Nach Chair Eileen will Mrs Birzer Unterlagen aus dem Büro, um das Heim in Wohnungen umzuwandeln. Wahl „Straße“ (Eileen warnen: Bewohner werden Verbündete, Rabatt im Walentino) oder „Birzer“ (viele Münzen, Wohnungs-Upgrade). Wahl endgültig für den Durchgang, gespeichert als Ruf-Wert für V4.
+- [x] **S2 Entscheidung im Seniorenheim:** (PR 7, seit 0.131 im Code) Nach Chair Eileen will Mrs Birzer Unterlagen aus dem Büro, um das Heim in Wohnungen umzuwandeln. Wahl „Straße“ (Eileen warnen: Bewohner werden Verbündete, Rabatt im Walentino) oder „Birzer“ (viele Münzen, Wohnungs-Upgrade). Wahl endgültig für den Durchgang. Seit 16.12.2026 (Lutz) kein Ruf mehr daraus: Die Wahl wirkt nur über ihre direkten Boni, nicht auf spätere Regionen oder Fraktionen.
 - [x] **K1 Schaden aus Verteidigung:** (PR 2, 4, 5; Squatter: Armour als Schaden `defDmg` am Start und auf Possession/Squatter’s Rights/Found Plywood; Forager: Max HP als Schaden `hpdmg` auf Foraged Lunch; Bulldozer: Armour als Dornen `thornsArm` auf Hard Hat; Lutz, 15.12.2026: die Dornen reichen als Schaden aus Verteidigung, kein direkter Umrechnungs-Notable nötig) Squatter, Forager und Bulldozer bekommen je ein Notable, das Armour, Max HP oder Heilung in Schaden umrechnet. Erfolgsmaß: Roadmap-Ziel B3. Stand 14.12.: PR 4 (HP/Armour-Bonus für Bulldozer, Squatter, Forager) ist gemergt, PR 5 (Squatter: +20 % Armour als Schaden) offen; darauf aufbauen, nicht doppelt bauen.
 - [x] **I2 Gadgets gegen Boss-Mechaniken:** (PR 9, seit 0.131 im Code) einmal pro Bosskampf nutzbare Gegenstände (z. B. Schirm gegen Big Gaz' Dose, Pfeife gegen Eileens Pflegekraft, Spikes gegen den Schwarm von Saint Pidge), bei Morna oder von Mietern. Bosswerte bleiben unverändert.
 - [x] **A2 Abschluss-Gazette:** (PR 8, seit 0.131 im Code) eigene Titelseite nach Big Gaz mit Foto von Mrs Birzer und Kleinanzeigen, die Folgen zeigen (Mieter, Mieten, S2-Wahl); baut auf der vorhandenen Gazette auf.
@@ -220,7 +220,7 @@ Ziele:
 - [ ] Jede Region deckt denselben Level-Bereich ab (ab Big Gaz 230 bis etwa 450 in V3), weil man nur eine spielt; keine Region ist Pflicht für eine andere.
 - [ ] Je Region drei Abschnitte mit je 2–3 Gebieten bis etwa Level 450, eigenes Gegner-Thema im Ton des Ortsteils, Items, ein Set (8 Teile), Tagebuch, zwei Fraktionen mit Einführungs-Zwischensequenz und je 2 Minibossen und 1 Endboss als Roadblocks (Lutz, 16.12.2026); Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
 - [ ] Regionen sind gleichwertig: Im Bot liegen die Profile in jeder Region bei denselben Roadblock-Zielen (B1), und die Level nach gleicher Spielzeit weichen höchstens 10 % voneinander ab.
-- [ ] Die Wahl wirkt nach: Der Ruf aus S2 (Straße/Birzer) und die Region beeinflussen spätere Texte, Mieter-Anzeigen und in V4 die Fraktionen.
+- [ ] Die Wahl wirkt nach: Die gewählte Region beeinflusst spätere Texte und Mieter-Anzeigen (kein Ruf aus S2, Lutz 16.12.2026).
 - [ ] Dritter Mieter-Laden öffnet (`TEN_SLOT[2]`); der Juwelier kommt nach Big Gaz dazu.
 - [ ] Fraktionswahl je Region wirkt: eigene Händler, Rezepte und Aufträge der gewählten Seite; die Gegenseite stellt die restlichen Bosse.
 - [ ] Bot kann V3 spielen (Region als Parameter, z. B. `BOT_REGION`).
@@ -244,7 +244,6 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 - [ ] Ruf-Leiste je Fraktion (die Wahl selbst kommt schon in V3); die Gegenseite bleibt Gegner (eigene Aufträge, Elite-Gegner).
 - [ ] Jede Seite schaltet eigene Rezepte bei den Mietern und einen eigenen Händler frei.
 - [ ] Jede Seite bringt eigene Affixe und Rezepte für das Beutesystem aus Paket 3.
-- [ ] Der Ruf aus S2 (Straße/Birzer) färbt die Startbeziehung: Wer zu Mrs Birzer hält, wird von Investoren-Seiten freundlicher empfangen, die Straße öffnet die Türen der anderen.
 - [ ] Je Fraktion eigene Aufträge, Händler, Set und Gebiete bis etwa Level 700.
 - [ ] Erster Lauf erreicht im Bot (strong, Day + Night shift) etwa Level 700 in 600–1.000 h.
 
@@ -272,6 +271,7 @@ Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
 - **Kleine Mieter (W1):** je abgeschlossener Karte eine Wohnung (nach Big Red, Saint Pidge, Chair Eileen, später je Region) mit 2–3 zufälligen Bewerbern; der gewählte gibt einen kleinen Bonus für diese Karte, der auch Prestige übersteht. Große Läden bleiben unverändert.
 - **Sichtbarer Wandel und Lokalzeitung (W2):** ja.
 - **Kein Viertel-Ruf** (Ordnung gegen Charme) und keine Bauplätze mit Gebäudewahl.
+- **Kein Ruf aus der Wahl im Seniorenheim:** Straße oder Birzer bleibt eine Entscheidung mit direkten Boni, färbt aber keine späteren Regionen oder Fraktionen. Das ungenutzte Feld `rep` in `CHOICE` (`14-story.ts`) darf bei Gelegenheit raus.
 - **Bosse bleiben** und lassen sich immer wieder bekämpfen; kein Verschonen oder Anwerben.
 
 Entschieden (Lutz, 16.12.2026):
