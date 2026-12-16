@@ -116,6 +116,8 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 - [ ] **E7 Echte Zweihandwaffen** (Lutz, 16.12.2026): siehe „Sockel, Gems und Juwelier“ unter V3; vor oder mit E6.
 - [ ] **E6 Sockel und Gems** (Lutz, 15. und 16.12.2026): Vorgaben siehe „Sockel, Gems und Juwelier“ unter V3. Als Datentabelle (`GEMS`), mit Bot-Unterstützung und Vorher/Nachher-Lauf.
 - [ ] **J1 Juwelier als neuer Mieter** (Lutz, 16.12.2026): wird nach Big Gaz freigeschaltet, craftet Gems; 10 Stufen mit Aufträgen wie die anderen Mieter.
+- [ ] **W1 Kleine Mieter in den Wohnungen** (Lutz, 16.12.2026; darf vor den Regionen gebaut werden, weil es V1/V2 betrifft): Pro abgeschlossener Karte wird eine Wohnung frei: nach Big Red (Block), nach Saint Pidge (Marktplatz), nach Chair Eileen (Straße und Seniorenheim); später eine je Region. Es bewerben sich 2–3 zufällig gezogene kleine Mieter (Datentabelle `LODGERS`, Humor-Namen, Portrait), jeder mit einem kleinen Bonus für die Gebiete dieser Karte (z. B. mehr Münzen, XP, Drops, Mastery oder Essen dort), gern mit kleinem Haken. Man wählt einen; die anderen ziehen weg. Der gewählte Mieter und sein Bonus bleiben auch nach Prestige. Die großen Läden (Crafting-Mieter) bleiben, wie sie sind. Bot wählt nach Nutzen; Spielstände laden weiter.
+- [ ] **W2 Sichtbarer Wandel und Lokalzeitung** (Lutz, 16.12.2026): Nach jedem Boss und jeder Entscheidung (Wohnung, Fraktion, Region) ändert sich die Karte bzw. Bühne sichtbar (Graffiti weg, Licht an, mehr Leute, der neue Mieter am Fenster), und die Gazette bringt einen Artikel, der die Entscheidung aufgreift. Soll sich anfühlen, als räume man die Gegend wirklich auf.
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
@@ -265,6 +267,12 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 ---
 
 ## 6. Entscheidungen und offene Widersprüche
+
+Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
+- **Kleine Mieter (W1):** je abgeschlossener Karte eine Wohnung (nach Big Red, Saint Pidge, Chair Eileen, später je Region) mit 2–3 zufälligen Bewerbern; der gewählte gibt einen kleinen Bonus für diese Karte, der auch Prestige übersteht. Große Läden bleiben unverändert.
+- **Sichtbarer Wandel und Lokalzeitung (W2):** ja.
+- **Kein Viertel-Ruf** (Ordnung gegen Charme) und keine Bauplätze mit Gebäudewahl.
+- **Bosse bleiben** und lassen sich immer wieder bekämpfen; kein Verschonen oder Anwerben.
 
 Entschieden (Lutz, 16.12.2026):
 - **Fraktionen schon in V3:** Die Regionen (Ortsteile nach Vorbild Regensburg, bis etwa Level 450, Ton und Alltagssatire des Ortsteils) haben je zwei Fraktionen mit je 2 Minibossen und 1 Endboss. Einführung per Zwischensequenz beim Betreten; Wahl über den ersten Miniboss (wer ihn besiegt, schließt sich der Konkurrenz an). Widerspruch zum Stand 15.12. (Fraktionen erst in V4) damit aufgelöst; V4 neu zugeschnitten (Vorschlag).
