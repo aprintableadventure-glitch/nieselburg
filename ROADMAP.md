@@ -60,6 +60,10 @@ Gemessen mit `node test/node/bot.mjs` (Profile strong/medium/weak, Day + Night s
   - Erlaubte Hebel: Klassentrees, Talentnetz, Items, Sets, Essen, Bot-Logik. **Offen für Lutz:** Soll Eileen absichtlich eine Schadensprüfung bleiben (dann brauchen Verteidigungsklassen einen eigenen Weg zu Schaden), oder soll sie über eine andere Mechanik auch mit Überleben schaffbar sein? Bis zur Entscheidung nur den ersten Weg verfolgen.
 - [x] **B4 Keine Ausreißer nach oben:** (0.131, PR 12: stärkste Klasse im Median −9,8 % unter Big Gaz, Grenze −15 %) Keine Klasse gewinnt Big Gaz im Median mehr als 15 % unter dem Boss-Level (strong).
 - [x] **B5 Tempo:** (0.131, PR 12: strong Level 100 im Median nach 17,5 h, Big Gaz nach 63,5 h) strong erreicht Level 100 nach höchstens 20 h und Big Gaz nach 60–120 h Spielzeit.
+- [ ] **B7 Weniger Münzen, mehr Münzfresser** (Lutz, 16.12.2026: man bekommt zu schnell zu viel Geld):
+  - Erst messen: Der Bot schreibt Einnahmen und Ausgaben je Quelle und Zweck mit (Kämpfe, Aufträge, Verkäufe; Morna, Mieter, Wohnung, Umskillen …) und den Kontostand bei jedem Boss.
+  - Dann senken: Münzertrag aus Kämpfen, Verkäufen und Aufträgen so weit herunterdrehen, dass strong bis Big Gaz mindestens 70 % seiner Einnahmen ausgibt und der Kontostand nie über etwa 3 Stunden Einnahmen liegt. Bosswerte bleiben unverändert.
+  - Münzfresser (Vorschläge, der Bearbeiter wählt und ergänzt): Umwürfeln mit Locks (E3, schon geplant); Gems aus dem Sockel lösen; Umskillen im Talentnetz und in den Berufs-Bäumen; Wohnungen der kleinen Mieter renovieren (mehr Bonus je Stufe); Eintritt bzw. Ausrüstung für die Berufs-Gebiete (Taucherausrüstung für die Tiefen, Kochmiete für die Großküche, Werkzeug für den Tresor); Kosmetik für Held und Pets (Outfits, Frisuren, Halsbänder); teure Mieter-Aufträge auf hohen Stufen.
 - [ ] **B6 Nackt-Lauf als Untergrenze:** Mit `BOT_NAKED=1` wird Big Red noch geschafft, die späten Bosse nicht (Ausrüstung muss zählen).
 
 ---
