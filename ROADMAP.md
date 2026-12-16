@@ -113,6 +113,7 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 - [ ] **F1 Fraktionen in Hafenost** (Lutz, 16.12.2026; Ablauf siehe „Fraktionen je Region“ unter V3): Zwischensequenz beim ersten Betreten, die beide Fraktionen und ihre Vorteile vorstellt; Wahl über den ersten Miniboss; je Fraktion 2 Minibosse und 1 Endboss (6 Bosse, je Durchgang kämpft man 3). Fraktionsdaten als Tabelle (`FACTIONS`: Name, Region, Vorteile, Bosse, Händler-Waren, Rezepte). Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
 - [ ] **R1 Region Hafenost** (Vorbild Osthafen und Gewerbegebiete im Osten): Gebiete von Level 230 bis etwa 450 in drei Abschnitten (je Abschnitt 2–3 Gebiete, jeder Abschnitt endet mit einem Boss der Gegenfraktion), Gegner über `FOE_CURVE`, Items, Tagebuch, Bühnen. Ton: Logistik-Alltag als Satire (siehe Tabelle unter V3). Der bisher geplante Boss „Shift Supervisor Unit 9“ wird Endboss einer der beiden Fraktionen.
 - [ ] **I4 Erstes V3-Set** (8 Teile, Thema Hafenost).
+- [ ] **E7 Echte Zweihandwaffen** (Lutz, 16.12.2026): siehe „Sockel, Gems und Juwelier“ unter V3; vor oder mit E6.
 - [ ] **E6 Sockel und Gems** (Lutz, 15. und 16.12.2026): Vorgaben siehe „Sockel, Gems und Juwelier“ unter V3. Als Datentabelle (`GEMS`), mit Bot-Unterstützung und Vorher/Nachher-Lauf.
 - [ ] **J1 Juwelier als neuer Mieter** (Lutz, 16.12.2026): wird nach Big Gaz freigeschaltet, craftet Gems; 10 Stufen mit Aufträgen wie die anderen Mieter.
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
@@ -123,7 +124,7 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 
 **Vorgaben (Lutz, 16.12.2026):** Farbpalette angelehnt an Earthbound (kräftige, leicht pastellige Flächen, freche Kontraste) und an das Sonnen-und-Meer-Gefühl der Pokémon-Teile Ultrasonne/Ultramond (warm, gesättigt, viel Türkis, Orange, Grün). Pixel-Stil angelehnt an Pokémon Schwarz/Weiß 2 (klare Umrisse, wenige Schattenstufen, leicht animierte Figuren). Nur Anlehnung: eigene Palette, eigene Figuren, nichts abgepaust oder ausgelesen. Jede wichtige Figur bekommt ein Portrait. Betritt man einen Laden, wechselt das Bild auf eine Ladenszene; ebenso beim Fischen und Kochen.
 
-**Größen (Vorschlag Claude, 16.12.2026; Lutz kann ändern):**
+**Größen (Vorschlag Claude, von Lutz bestätigt am 16.12.2026):**
 
 | Was | jetzt | neu | Anzeige |
 | --- | --- | --- | --- |
@@ -195,7 +196,8 @@ Namen: Weinburging steht fest (Lutz). Hafenost, Stadtalt, Hofamstadt und Berggal
 - Vorschlag Bosse für Hafenost (Namen frei änderbar): Night Shift Union: Shop Steward Brunhilde, The Pallet Jack Twins, Endboss Strike Captain Horst. Logistics Management: Synergy Coach Kevin, Route Optimiser 3000, Endboss Shift Supervisor Unit 9.
 
 **Sockel, Gems und Juwelier (Lutz, 16.12.2026):**
-- **Sockel:** Jedes Item hat 1 Sockel, Körper-Rüstung (Platz `body`) und Zweihandwaffen haben 2. Zweihand gibt es im Code nur als Keystone Two-Hander (`k_twoh`), nicht als Item-Art; Lesart bis Lutz anders entscheidet: Die Main-Hand-Waffe hat 2 Sockel, solange Two-Hander aktiv ist. Alte Items bekommen ihre Sockel beim Laden; nutzbar sind Sockel ab Big Gaz.
+- **Sockel:** Jedes Item hat 1 Sockel, Körper-Rüstung (Platz `body`) und Zweihandwaffen haben 2. Alte Items bekommen ihre Sockel beim Laden; nutzbar sind Sockel ab Big Gaz.
+- **Echte Zweihandwaffen (Lutz, 16.12.2026):** neue Item-Art für Waffen (Merkmal in `ITEMS`, z. B. `th:1`), belegt Main Hand und Off Hand, dafür höhere Grundwerte und 2 Sockel; mit Humor-Namen und eigenen Icons. Bisher gibt es Zweihand nur als Keystone Two-Hander (`k_twoh`: Main Hand ×2,1, Off Hand ungenutzt); den passt der Bearbeiter an die neuen Waffen an (z. B. stärkt er dann Zweihandwaffen). Spielstände laden weiter; Bot und Lootfilter kennen die neue Art.
 - **Gems** geben entweder Werte (aus der Werte-Liste E0, mit Wertestufen) oder einen Skill (zusätzlicher aktiver Skill für jede Klasse, läuft wie die Klassen-Skills über Nerve, Rage oder Mana). Humor-Namen, eigene Icons.
 - **Herkunft:** Gems droppen in den Regionen und lassen sich beim neuen Mieter, dem Juwelier, craften (aus Materialien, auch Aufwerten auf höhere Stufen). Herausnehmen aus dem Sockel kostet Münzen (weiterer Münzfresser).
 - **Juwelier:** neuer, sechster Mieter, freigeschaltet nach Big Gaz. Vorschlag: eigene Werkstatt außerhalb der drei Laden-Plätze, damit Gems nicht mit der Mieterwahl konkurrieren. Name und Figur entwirft der Bearbeiter (Humor-Name, Portrait).
@@ -266,7 +268,9 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 
 Entschieden (Lutz, 16.12.2026):
 - **Fraktionen schon in V3:** Die Regionen (Ortsteile nach Vorbild Regensburg, bis etwa Level 450, Ton und Alltagssatire des Ortsteils) haben je zwei Fraktionen mit je 2 Minibossen und 1 Endboss. Einführung per Zwischensequenz beim Betreten; Wahl über den ersten Miniboss (wer ihn besiegt, schließt sich der Konkurrenz an). Widerspruch zum Stand 15.12. (Fraktionen erst in V4) damit aufgelöst; V4 neu zugeschnitten (Vorschlag).
-- **Gems und Sockel:** Gems geben Werte oder Skills, droppen oder werden beim neuen Mieter Juwelier gecraftet (frei nach Big Gaz). Jedes Item 1 Sockel, Körper-Rüstung und Zweihandwaffen 2. Offen: Zweihand gibt es nur als Keystone (Lesart siehe V3).
+- **Gems und Sockel:** Gems geben Werte oder Skills, droppen oder werden beim neuen Mieter Juwelier gecraftet (frei nach Big Gaz). Jedes Item 1 Sockel, Körper-Rüstung und Zweihandwaffen 2. Echte Zweihandwaffen werden als neue Item-Art eingeführt (Lutz, 16.12.2026).
+- **Bosse je Durchgang:** 3 von 6 (erster Miniboss nach Wahl, dann zweiter Miniboss und Endboss der Gegenseite), bestätigt von Lutz.
+- **Sprite-Größen** aus Paket 5 bestätigt (Lutz, 16.12.2026).
 - **Klassen:** dürfen etwas auseinanderliegen; Ausgleich ganz am Ende (V5). B2-Abstand zurückgestellt.
 - **Grafik:** Palette angelehnt an Earthbound und Pokémon Ultrasonne/Ultramond, Pixel-Stil angelehnt an Schwarz/Weiß 2; Portraits für jede wichtige Figur; Szenenbild wechselt in Läden, beim Fischen und Kochen. Größen-Vorschlag in Paket 5.
 
