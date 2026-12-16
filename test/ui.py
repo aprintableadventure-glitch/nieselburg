@@ -1,9 +1,9 @@
-"""Click through the test build (dev/index.html, level 200): every tab, wiki pages, talent web and class view. Reports page errors."""
-import os
+"""Click through the test build (dev/index.html, level 200): every tab, wiki pages, talent web and class view. Reports page errors and exits 1 if there are any."""
+import os,sys
 from playwright.sync_api import sync_playwright
 here=os.path.dirname(os.path.abspath(__file__))
 with sync_playwright() as p:
-    b=p.chromium.launch();pg=b.new_page(viewport={'width':1280,'height':900});errs=[]
+    b=p.chromium.launch(executable_path=os.environ.get('PW_CHROMIUM') or None);pg=b.new_page(viewport={'width':1280,'height':900});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('file://'+os.path.abspath(os.path.join(here,'../dev/index.html')));pg.wait_for_timeout(600)
     pg.keyboard.press('Enter');pg.wait_for_timeout(400)
@@ -25,3 +25,4 @@ with sync_playwright() as p:
             except Exception:pass
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
+    if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
