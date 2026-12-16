@@ -170,6 +170,7 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
   - **Trophäenschrank:** jeder besiegte Boss stellt eine Trophäe hinein, jede gibt einen kleinen Dauerbonus.
   - **Fitnessecke:** kleiner Bonus auf Max HP.
   - **Satire:** Dale und Sharon reagieren auf jeden Ausbau (nehmen das Lob für sich, erhöhen das „Kostgeld“, Sharon postet die Wohnung im Internet, Dale stellt seinen Fernsehsessel in das neue Zimmer). Kosten steigen stark je Stufe, damit es ein dauerhafter Münzfresser bleibt; Der Ausbau geht beim Prestige verloren (Lutz, 16.12.2026).
+  - **Man muss sich entscheiden** (Lutz, 16.12.2026): Die Wohnung hat nur 4 Ausbau-Plätze (Abstellkammer, Wohnzimmerecke, Kellerabteil, Balkon), aber 7 Ausbauten zur Wahl; jeder Platz nimmt genau einen. Umbauen geht, dabei ist der bisherige Ausbau samt Stufen weg (Münzen verloren). So wählt man je Durchgang 4 von 7 passend zum Build und zur Berufs-Spezialisierung.
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Läden.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
@@ -324,7 +325,7 @@ Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
 - **Kleine Mieter (W1):** je abgeschlossener Karte eine Wohnung (nach Big Red, Saint Pidge, Chair Eileen, später je Region) mit 2–3 zufälligen Bewerbern; der gewählte gibt einen kleinen Bonus für diese Karte, der auch Prestige übersteht. Große Läden bleiben unverändert.
 - **Sichtbarer Wandel und Lokalzeitung (W2):** ja.
 - **Kein Ruf im Spiel, nirgends** (Lutz, 16.12.2026, abends): weder Viertel-Ruf noch Ruf aus Story-Wahlen noch Ruf-Leisten bei Fraktionen.
-- **Entscheidungen, die etwas verändern, kommen nur darüber, welchen Boss man besiegt** (Lutz, 16.12.2026, abends), so wie die Fraktionswahl über den ersten Miniboss. Erlaubte Ausnahmen: die Wahl der kleinen Mieter (W1) und die Spezialisierung auf einen Beruf (P8), beide Lutz 16.12.2026. Widersprüche dazu, Entscheidung bei Lutz offen: die Wahl im Seniorenheim (S2, im Code seit 0.131) und die Regionenwahl per Bus (A1).
+- **Entscheidungen, die etwas verändern, kommen nur darüber, welchen Boss man besiegt** (Lutz, 16.12.2026, abends), so wie die Fraktionswahl über den ersten Miniboss. Erlaubte Ausnahmen: die Wahl der kleinen Mieter (W1), die Spezialisierung auf einen Beruf (P8) und die Wahl der Wohnungsausbauten (H1), alle Lutz 16.12.2026. Widersprüche dazu, Entscheidung bei Lutz offen: die Wahl im Seniorenheim (S2, im Code seit 0.131) und die Regionenwahl per Bus (A1).
 - **Keine Bauplätze** mit Gebäudewahl.
 - **Kein Ruf aus der Wahl im Seniorenheim:** Straße oder Birzer bleibt eine Entscheidung mit direkten Boni, färbt aber keine späteren Regionen oder Fraktionen. Das ungenutzte Feld `rep` in `CHOICE` (`14-story.ts`) darf bei Gelegenheit raus.
 - **Bosse bleiben** und lassen sich immer wieder bekämpfen; kein Verschonen oder Anwerben.
