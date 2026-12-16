@@ -169,7 +169,7 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
   - **Kochnische:** Kochen-XP, Essen heilt etwas mehr.
   - **Trophäenschrank:** jeder besiegte Boss stellt eine Trophäe hinein, jede gibt einen kleinen Dauerbonus.
   - **Fitnessecke:** kleiner Bonus auf Max HP.
-  - **Satire:** Dale und Sharon reagieren auf jeden Ausbau (nehmen das Lob für sich, erhöhen das „Kostgeld“, Sharon postet die Wohnung im Internet, Dale stellt seinen Fernsehsessel in das neue Zimmer). Kosten steigen stark je Stufe, damit es ein dauerhafter Münzfresser bleibt; Bonus bleibt nach Prestige nicht (Wohnung wird neu bezogen), außer Lutz entscheidet anders.
+  - **Satire:** Dale und Sharon reagieren auf jeden Ausbau (nehmen das Lob für sich, erhöhen das „Kostgeld“, Sharon postet die Wohnung im Internet, Dale stellt seinen Fernsehsessel in das neue Zimmer). Kosten steigen stark je Stufe, damit es ein dauerhafter Münzfresser bleibt; Der Ausbau geht beim Prestige verloren (Lutz, 16.12.2026).
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Läden.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
