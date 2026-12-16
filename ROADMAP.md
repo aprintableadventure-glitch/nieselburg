@@ -161,6 +161,15 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
   - **Haustier über Level 50:** Jeder Beruf hat ein eigenes Pet, das man über Level 50 bekommt (eigener Bonus, passt zum Beruf; eigene Namen und Sprites).
   - **Berufs-Gebiete ab der Hälfte (Level 50):** Jeder Beruf schaltet eigene Kampfgebiete frei, in denen man kämpfen muss, mit eigenen Gegnern und eigener Beute. Beispiele: Fischen öffnet neue Tiefen (Brunnenschacht, Kanal, Hafenbecken), in die man sich hinunterkämpft; Kochen öffnet neue Räume (Kühlhaus, Vorratskeller, Großküche) mit lebendig gewordenen Zutaten; Gärtnern den Komposthaufen mit seinen Tieren (Lutz); Scavenging die Deponie; Juwelierkunst einen Tresorraum, in den man einbricht (Lutz). Gebiete über `FOE_CURVE` mit Mastery wie normale Gebiete; Level-Bereich passend zum Spielfortschritt, wenn man dort ankommt.
   - **Balance:** Jede der fünf Spezialisierungen bringt den Spieler gegen Bosse etwa gleich weit (Bot-Lauf mit jeder Spezialisierung, Abweichung höchstens 10 %).
+- [ ] **H1 Wohnung der Pruitts ausbauen** (Lutz, 16.12.2026; Münzfresser zu B7, darf früh gebaut werden): Die Wohnung der Pflegeeltern wird Raum für Raum ausbaubar, mit Münzen und Material, jeweils in mehreren Stufen. Baut auf den bisherigen zwei Upgrades auf (`HOME` in `14-story.ts`: Lunch Bag, Dale's Toolbox). Jeder Ausbau gibt einen dauerhaften Bonus und ist auf der Home-Seite und in einem eigenen Wohnungsbild sichtbar. Vorschläge (Bearbeiter darf ändern und ergänzen):
+  - **Eigenes Zimmer** (statt Matratze in der Abstellkammer): mehr Offline-Zeit bzw. höherer Offline-Anteil.
+  - **Werkbank im Kellerabteil:** Läden-Aufträge und Craften etwas billiger.
+  - **Aquarium:** Fischen-XP und eine kleine Chance auf seltene Fische.
+  - **Balkonkästen:** ein zusätzliches Beet und Gärtnern-XP.
+  - **Kochnische:** Kochen-XP, Essen heilt etwas mehr.
+  - **Trophäenschrank:** jeder besiegte Boss stellt eine Trophäe hinein, jede gibt einen kleinen Dauerbonus.
+  - **Fitnessecke:** kleiner Bonus auf Max HP.
+  - **Satire:** Dale und Sharon reagieren auf jeden Ausbau (nehmen das Lob für sich, erhöhen das „Kostgeld“, Sharon postet die Wohnung im Internet, Dale stellt seinen Fernsehsessel in das neue Zimmer). Kosten steigen stark je Stufe, damit es ein dauerhafter Münzfresser bleibt; Bonus bleibt nach Prestige nicht (Wohnung wird neu bezogen), außer Lutz entscheidet anders.
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Läden.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
