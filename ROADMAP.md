@@ -241,7 +241,7 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 | Berggalgen | Student Collective (WGs, Fachschaft) | Lab Administration (Institut, Drittmittel) | Collective: Kochen aus Resten, Gruppenboni; Lab: Experimente, Tränke, mutierte Items |
 | Weinburging | Residents’ Association (Eigentümerversammlung) | Show Home Developers (Bauträger) | Association: Garten, Verteidigung, Hecken-Rezepte; Developers: Bau, Mieter-Ausbau, Münzen |
 
-- [ ] Ruf-Leiste je Fraktion (die Wahl selbst kommt schon in V3); die Gegenseite bleibt Gegner (eigene Aufträge, Elite-Gegner).
+- [ ] Die Gegenseite bleibt Gegner (eigene Aufträge, Elite-Gegner). Keine Ruf-Leiste (Lutz, 16.12.2026: kein Ruf im Spiel).
 - [ ] Jede Seite schaltet eigene Rezepte bei den Mietern und einen eigenen Händler frei.
 - [ ] Jede Seite bringt eigene Affixe und Rezepte für das Beutesystem aus Paket 3.
 - [ ] Je Fraktion eigene Aufträge, Händler, Set und Gebiete bis etwa Level 700.
@@ -270,7 +270,9 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
 - **Kleine Mieter (W1):** je abgeschlossener Karte eine Wohnung (nach Big Red, Saint Pidge, Chair Eileen, später je Region) mit 2–3 zufälligen Bewerbern; der gewählte gibt einen kleinen Bonus für diese Karte, der auch Prestige übersteht. Große Läden bleiben unverändert.
 - **Sichtbarer Wandel und Lokalzeitung (W2):** ja.
-- **Kein Viertel-Ruf** (Ordnung gegen Charme) und keine Bauplätze mit Gebäudewahl.
+- **Kein Ruf im Spiel, nirgends** (Lutz, 16.12.2026, abends): weder Viertel-Ruf noch Ruf aus Story-Wahlen noch Ruf-Leisten bei Fraktionen.
+- **Entscheidungen, die etwas verändern, kommen nur darüber, welchen Boss man besiegt** (Lutz, 16.12.2026, abends), so wie die Fraktionswahl über den ersten Miniboss. Widersprüche dazu, Entscheidung bei Lutz offen: die Wahl im Seniorenheim (S2, im Code seit 0.131), die Regionenwahl per Bus (A1) und die Wahl der kleinen Mieter (W1).
+- **Keine Bauplätze** mit Gebäudewahl.
 - **Kein Ruf aus der Wahl im Seniorenheim:** Straße oder Birzer bleibt eine Entscheidung mit direkten Boni, färbt aber keine späteren Regionen oder Fraktionen. Das ungenutzte Feld `rep` in `CHOICE` (`14-story.ts`) darf bei Gelegenheit raus.
 - **Bosse bleiben** und lassen sich immer wieder bekämpfen; kein Verschonen oder Anwerben.
 
