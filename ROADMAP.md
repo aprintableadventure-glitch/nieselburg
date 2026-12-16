@@ -2,7 +2,7 @@
 
 Zielvorgaben für die Weiterentwicklung, auch für einen Agenten, der selbständig daran arbeitet. Hier stehen **Ziele und Grenzen**, nicht der Weg: Wie ein Ziel erreicht wird (Inhalte, Werte, Grafik, Texte), entscheidet der Bearbeiter selbst, solange er die Grenzen einhält.
 
-Stand: 16.12.2026, live und Testfassung 0.131 (Paket 1 abgeschlossen, PR 6–13). Lutz pflegt diese Datei; Ziele werden abgehakt, wenn der Nachweis in einem gemergten PR steht.
+Stand: 16.12.2026 (Vorgaben zu Regionen, Fraktionen, Gems und Grafik vom 16.12. eingetragen), live und Testfassung 0.131 (Paket 1 abgeschlossen, PR 6–13). Lutz pflegt diese Datei; Ziele werden abgehakt, wenn der Nachweis in einem gemergten PR steht.
 
 Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Projektdateien, Abschnitt „Aktueller Stand“ gilt vor älteren Abschnitten). Widersprüche zwischen Code und GDD im PR benennen, nicht stillschweigend auflösen.
 
@@ -14,9 +14,9 @@ Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 un
 
 **Als Nächstes (oben = zuerst):**
 1. ~~Abschnitt 3, Paket 1 abhaken~~ (erledigt 16.12.2026: S1, S2, K1, I2, A2, P4 und der Abschluss sind abgehakt; was davon noch offen ist, steht in Paket 1 unter „Rest aus Paket 1“).
-2. **B2 Klassenabstand bei Big Gaz** (vereinbart mit Lutz am 15.12.2026 als nächster Balance-Schritt): Im Release-Lauf 0.131 (`test/node/results-0131-release.jsonl`, PR 12) schaffen Bodyguard (1/3), Sentry (2/5), Juggernaut (2/3) und Bulldozer (3/5) Big Gaz im Profil strong zu selten; die Median-Siegstufen liegen zwischen 194 und 274 (Ziel höchstens 30 auseinander). Diese Klassen über Klassentrees stärken, nicht über Bosswerte; mit dem Bot prüfen, zuerst nur in der Testfassung.
+2. ~~B2 Klassenabstand bei Big Gaz~~ (Siegteil erfüllt mit PR 26). **Den Abstand der Siegstufen nicht weiter verfolgen** (Lutz, 16.12.2026): Klassen dürfen etwas auseinanderliegen; der Klassenausgleich kommt ganz am Ende, wenn Story, Bosse und Gebiete stehen (siehe V5).
 3. Paket 2 (T1–T3): Werkzeug für den Agenten.
-4. Danach Paket 3 (Ausrüstung mit komplexen Boni), dann Paket 4 (V3: Regionenwahl per Bus und erste Region Hafenost, siehe „V3 – Die Stadt“ in Abschnitt 4 und Entscheidungen in Abschnitt 6), dann Paket 5 (Grafik-Update).
+4. Danach Paket 3 (Ausrüstung mit komplexen Boni), dann Paket 4 (V3: Regionenwahl per Bus, erste Region Hafenost mit ihren zwei Fraktionen, Gems und Juwelier; siehe „V3 – Die Stadt“ in Abschnitt 4 und Entscheidungen in Abschnitt 6), dann Paket 5 (Grafik-Update).
 
 **Notizen für den Agenten** (Lutz trägt hier Wünsche, Verbote und Rückmeldungen ein):
 - **Eigene Aufgaben (Lutz, 15.12.2026):** Der Agent darf neben den Paketen selbst wählen, was sinnvoll ist, solange es in die Richtung der Roadmap passt. Beispiele: Wiki, Erklärungen beim ersten Mal und Stamps auf den neuen Stand bringen; Bugs suchen (Tests, Bot, durchklicken) und beheben; zwischendurch Sprites, UI und Grafiken ergänzen. Etwa jeder dritte Lauf darf so eine eigene Aufgabe sein. In der Zusammenfassung sagt der Agent kurz, was er selbst gewählt hat und warum.
@@ -37,7 +37,7 @@ Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 un
 7. **Sprache und Rechte:** Spieltexte, UI und Code-Kommentare auf Englisch, PR-Text auf Deutsch. Nur eigene Namen, Texte und Grafiken; nichts aus Earthbound, Hero Tale, Melvor Idle oder anderen Spielen übernehmen.
 8. **Ton:** Satire trifft Mrs Birzer, die Zeitung und die „Aufwertung“, nicht die Leute auf der Straße. Gegner sind liebevoll überzeichnet, keine Witze über Armut.
 9. **Daten getrennt von Logik:** Gegner, Gebiete, Items, Talente, Klassen und Mieter als Tabellen in den `src/game/0x-*.ts`-Dateien, keine verstreuten Zahlen in der Logik.
-10. **Grafik:** Pixel-Art über die Skripte in `art/` erzeugen (Stil der bestehenden Sprites, 16×16 Icons, 24×24 Figuren), keine fremden Assets.
+10. **Grafik:** Pixel-Art über die Skripte in `art/` erzeugen, keine fremden Assets. Bis Paket 5 gilt der Stil der bestehenden Sprites (16×16 Icons, 24×24 Figuren, 32×32 Portraits); neue Grafik ab Paket 5 nach den Vorgaben dort (Palette, Größen). Farben und Stil nur als Anlehnung, keine Sprites, Figuren oder Paletten-Dateien aus anderen Spielen.
 
 Freiheiten: Innerhalb dieser Grenzen darf der Bearbeiter neue Gegner, Items, Texte, Tagebucheinträge, Grafiken, Bot-Verbesserungen und kleine Komfortfunktionen ergänzen, wenn sie einem Ziel dienen oder offensichtlich fehlen. Größere neue Systeme (z. B. Prestige, Fraktionen) erst, wenn Lutz das Ziel freigegeben hat (markiert mit **Freigabe nötig**; die Arbeitspakete in Abschnitt 3 sind freigegeben).
 
@@ -53,7 +53,7 @@ Gemessen mit `node test/node/bot.mjs` (Profile strong/medium/weak, Day + Night s
   - Stand 0.131 (`test/node/results-0131-release.jsonl`): medium +0–6 %, weak +6–12 %. Die Profile liegen also viel zu nah an strong. Weg dahin: Bot-Profile in `test/sim2.js` realistischer (schwächer) machen, nicht die Bosswerte ändern.
   - Grenzen: weak ohne Farmen = zu leicht; strong über +15 % = zu schwer.
   - Stand 14.12. (Morna-Lauf): Big Gaz strong L203 (−6 %), medium 216 (+0 %), weak 222 (+3 %). Bei Big Red und Saint Pidge liegen alle Profile eng beieinander. Die Profile müssen also über bessere bzw. schlechtere Builds auseinanderrücken, nicht über Bosswerte.
-- [ ] **B2 Klassenabstand bei Big Gaz:** Jede der 21 Klassen schafft Big Gaz im Profil strong in mindestens 4 von 5 Läufen, medium in mindestens 3 von 5. Median-Level beim Sieg aller Klassen höchstens 30 Level auseinander (strong).
+- [ ] **B2 Klassenabstand bei Big Gaz** (**zurückgestellt bis V5**, Lutz, 16.12.2026: Klassen dürfen etwas auseinanderliegen; Ausgleich ganz am Ende, wenn alle Story, Bosse und Gebiete stehen. Bis dahin nur verhindern, dass eine Klasse einen Boss gar nicht schafft, und B4 einhalten.): Jede der 21 Klassen schafft Big Gaz im Profil strong in mindestens 4 von 5 Läufen, medium in mindestens 3 von 5. Median-Level beim Sieg aller Klassen höchstens 30 Level auseinander (strong).
   - Stand 16.12.2026 (PR „B2: Thick-Skin-Hybride gegen Big Gaz“, `test/results-0131-b2-thickskin.jsonl`): Bulldozer, Sentry, Bodyguard und Juggernaut schaffen Big Gaz jetzt in strong je 4/5 (vorher 3, 2, 2, 3) und in medium mindestens 3/5 (Bulldozer und Juggernaut mit 10 Läufen 7/10 und 8/10). Damit erfüllen alle 21 Klassen den Siegteil von B2 laut Release-Lauf 0.131. Offen bleibt der Abstand: Median-Siegstufen strong 194–258 (am höchsten Scrapper 258, Sentry 250, Slugger 245), Ziel höchstens 30.
 - [ ] **B3 Chair Eileen als Schadensprüfung (offene Frage):** Squatter, Forager und Bulldozer scheitern vor allem an Eileen (3-Minuten-Grenze, Max-Schaden bei Level 200 etwa 950–1.350 statt über 2.000 bei Slugger-Builds).
   - Ziel: diese drei schaffen Eileen in mindestens 4 von 5 strong-Läufen, ohne Eileens Werte zu ändern.
@@ -102,26 +102,45 @@ Ziel: Beute, die zum Basteln am Build einlädt, ähnlich wie Diablo oder Path of
 - [ ] **E4 Anzeige und Lootfilter:** Affixe mit Stufe im Tooltip, Vergleich mit getragenem Teil, Lootfilter kann nach Affixen filtern.
 - [ ] **E5 Bot spielt das System:** Der Bot bewertet Affixe, rüstet sinnvoll aus und nutzt das Umwürfeln, damit sich das System mit B1–B6 balancen lässt. Vorher/Nachher-Lauf im PR.
 - **Vorgaben (Lutz, 15.12.2026):** Die Drop-Rate bleibt wie jetzt (Beute ist selten). Es geht um die Werte auf den Items: viele Affixe mit Wertestufen wie in Path of Exile. Affixnamen mit Humor, passend zum Ton des Spiels (eigene Namen). Umwürfeln ist ein dauerhafter Münzfresser: Die Boni eines Items lassen sich jederzeit gegen Münzen neu würfeln; einzelne Affixe kann man sperren (Lock), jeder Lock macht den Wurf teurer. Umwürfeln wird erst nach Big Gaz freigeschaltet, in den Regionen (Lutz, 15.12.2026); vorher gibt es Affixe nur so, wie sie droppen.
-- Später: Die Fraktionen in V4 bringen eigene Affixe und Rezepte (siehe V4); Sockel und Gems kommen mit den Regionen (Paket 4, E6).
+- Später: Die Fraktionen (seit 16.12.2026 schon in V3) bringen eigene Affixe und Rezepte; Sockel und Gems kommen mit den Regionen und dem Juwelier (Paket 4, E6). Die Werte-Liste aus E0 ist auch die Grundlage für Gems.
 
-### Paket 4 – V3, erste Region (freigegeben: Region Hafenost; Prestige weiterhin erst V5)
+### Paket 4 – V3, erste Region (freigegeben: Region Hafenost mit Fraktionen; Prestige weiterhin erst V5)
 
-V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ unten. Paket 4 baut die Wahl und die erste Region; die übrigen Regionen sind gesperrt, bis sie gebaut sind („Bus not running yet“).
+V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ unten. Paket 4 baut die Wahl und die erste Region mit ihren beiden Fraktionen (Lutz, 16.12.2026: Fraktionen kommen schon mit den Regionen, nicht erst in V4); die übrigen Regionen sind gesperrt, bis sie gebaut sind („Bus not running yet“).
 
 - [ ] **A1 Stadtkarte und Busnetz:** Pixel-Karte von Nieselburg, angelehnt an Regensburg, mit Kumpfmühl (Block, Marktplatz, Straße) als Ausgangspunkt und Buslinien in die Regionen. Nach Big Gaz wählt man an der Bushaltestelle eine Linie; die Wahl gilt, bis die Region aufgeräumt ist (`st.region`, eigene Datentabelle `REGIONS`); bis dahin fallen die anderen Linien weg, danach fahren sie wieder, zu den Konkurrenten. Bestätigung wie bei Mietern und der Sunny-Days-Wahl.
 - [ ] **Story der Wahl:** Mrs Birzer „expandiert“: Sie kauft in der Region ein, die der Held aufräumt; Tagebuch und Gazette erzählen das. Die nicht gewählten Regionen bekommen einen kurzen Abschiedstext (z. B. ein Bus, der ohne einen abfährt).
-- [ ] **R1 Region Hafenost** (Vorbild Osthafen und Gewerbegebiete im Osten): Retail Park, Distribution Centre, Harbour Cranes, Night Depot (etwa Level 230–300 als erster Abschnitt) mit Gegnern über `FOE_CURVE`, Items, Tagebuch, Bühnen. Boss „Shift Supervisor Unit 9“: Werte schlägt der Bearbeiter vor, Lutz legt sie fest.
+- [ ] **F1 Fraktionen in Hafenost** (Lutz, 16.12.2026; Ablauf siehe „Fraktionen je Region“ unter V3): Zwischensequenz beim ersten Betreten, die beide Fraktionen und ihre Vorteile vorstellt; Wahl über den ersten Miniboss; je Fraktion 2 Minibosse und 1 Endboss (6 Bosse, je Durchgang kämpft man 3). Fraktionsdaten als Tabelle (`FACTIONS`: Name, Region, Vorteile, Bosse, Händler-Waren, Rezepte). Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
+- [ ] **R1 Region Hafenost** (Vorbild Osthafen und Gewerbegebiete im Osten): Gebiete von Level 230 bis etwa 450 in drei Abschnitten (je Abschnitt 2–3 Gebiete, jeder Abschnitt endet mit einem Boss der Gegenfraktion), Gegner über `FOE_CURVE`, Items, Tagebuch, Bühnen. Ton: Logistik-Alltag als Satire (siehe Tabelle unter V3). Der bisher geplante Boss „Shift Supervisor Unit 9“ wird Endboss einer der beiden Fraktionen.
 - [ ] **I4 Erstes V3-Set** (8 Teile, Thema Hafenost).
-- [ ] **E6 Sockel und Gems** (Lutz, 15.12.2026): Items aus den Regionen haben Sockel, in die Gems kommen. Das Gem-Design (Arten, Wirkung, Herkunft, Verbinden oder Aufwerten) entwirft der Bearbeiter selbst, mit Humor-Namen; als Datentabelle, mit Bot-Unterstützung und Vorher/Nachher-Lauf.
-- [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen den neuen Boss geprüft.
+- [ ] **E6 Sockel und Gems** (Lutz, 15. und 16.12.2026): Vorgaben siehe „Sockel, Gems und Juwelier“ unter V3. Als Datentabelle (`GEMS`), mit Bot-Unterstützung und Vorher/Nachher-Lauf.
+- [ ] **J1 Juwelier als neuer Mieter** (Lutz, 16.12.2026): wird nach Big Gaz freigeschaltet, craftet Gems; 10 Stufen mit Aufträgen wie die anderen Mieter.
+- [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
 - [ ] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
 
-### Paket 5 – Grafik-Update (nach der ersten Region Hafenost, Lutz, 15.12.2026)
+### Paket 5 – Grafik-Update (nach der ersten Region Hafenost, Lutz, 15.12.2026; Vorgaben 16.12.2026)
 
-- [ ] **G1 Sprites:** Gegner- und Item-Sprites überarbeiten und ergänzen, einheitlicher Stil (16×16 Icons, 24×24 Figuren), über die Skripte in `art/`.
-- [ ] **G2 Portraits:** Portraits für Story-Figuren und Mieter überarbeiten.
-- [ ] **G3 Pixelrahmen und UI:** Pixelrahmen, Karten und Bühnen im 16-Bit-Stil vereinheitlichen.
+**Vorgaben (Lutz, 16.12.2026):** Farbpalette angelehnt an Earthbound (kräftige, leicht pastellige Flächen, freche Kontraste) und an das Sonnen-und-Meer-Gefühl der Pokémon-Teile Ultrasonne/Ultramond (warm, gesättigt, viel Türkis, Orange, Grün). Pixel-Stil angelehnt an Pokémon Schwarz/Weiß 2 (klare Umrisse, wenige Schattenstufen, leicht animierte Figuren). Nur Anlehnung: eigene Palette, eigene Figuren, nichts abgepaust oder ausgelesen. Jede wichtige Figur bekommt ein Portrait. Betritt man einen Laden, wechselt das Bild auf eine Ladenszene; ebenso beim Fischen und Kochen.
+
+**Größen (Vorschlag Claude, 16.12.2026; Lutz kann ändern):**
+
+| Was | jetzt | neu | Anzeige |
+| --- | --- | --- | --- |
+| Item- und Gem-Icons | 16×16 | 16×16 (bleibt) | ×2 bzw. ×3 |
+| Held, normale Gegner, Pets auf der Bühne | 24×24 | 48×48, 2–4 Bilder Leerlauf-Animation | ×2 |
+| Bosse und Minibosse | 24×24 (größer skaliert) | 80×80, 4 Bilder | ×2 |
+| Portraits wichtiger Figuren | 32×32 | 64×64, je 3 Stimmungen (neutral, froh, sauer) | ×2 |
+| Bühne und Szenenbilder (Gebiet, Laden, Fischen, Kochen) | 200×72 | 256×144 (16:9) | ×2 bis ×4, ganzzahlig |
+| Figuren auf der Karte | klein | 16×24 auf 16er-Kacheln | ×2 bis ×3 |
+
+Immer ganzzahlig und ohne Glätten skalieren (`image-rendering: pixelated`), damit die Pixel scharf bleiben.
+
+- [ ] **G0 Palette:** eine feste Palette (etwa 48 Farben, Rampen zu je 4–5 Tönen) als Daten in `art/px.py`; alle Skripte zeichnen nur mit ihr. Bestehende Sprites auf die Palette umstellen.
+- [ ] **G1 Sprites:** Gegner, Held und Pets in den neuen Größen mit kleiner Leerlauf-Animation; Bosse größer; Items und Gems als Icons.
+- [ ] **G2 Portraits:** jede wichtige Figur (Story-Figuren, Mieter mit Juwelier, Morna, Walentino, Fraktionsanführer und Bosse der Regionen) mit Portrait in 64×64.
+- [ ] **G3 Pixelrahmen und UI:** Pixelrahmen, Karten und Bühnen im 16-Bit-Stil vereinheitlichen, Bühne auf 256×144.
+- [ ] **G4 Szenenbilder:** eigenes Bild für jeden Laden (Morna, Walentino, jeder Mieter), fürs Fischen und fürs Kochen; es ersetzt die Bühne, solange man dort ist.
 - Kleine UI-Verbesserungen sind jederzeit nebenbei erlaubt, wenn sie in einen PR zum jeweiligen Thema passen.
 
 Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): weitere Regionen R2–R5, G5, G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
@@ -148,6 +167,8 @@ Inhaltlich steht V2 im Code bis Big Gaz und dem Bus. Ziel ist, V2 rund und für 
 
 Regionen (Vorschläge; Namen und Auswahl entscheidet Lutz):
 
+Ton (Lutz, 16.12.2026): jede Region im Ton ihres Vorbild-Ortsteils, mit passender Alltagssatire (siehe Spalte „Ton und Alltagssatire“).
+
 | Nr | Region (Spielname) | Vorbild in Regensburg | Thema und Gegner | Was Mrs Birzer daraus macht |
 | --- | --- | --- | --- | --- |
 | R1 | Hafenost | Osthafen, Gewerbe im Osten | Lager, Paketroboter, Hafenkräne, Nachtschicht | Logistikpark „mit Wohnen am Wasser“ |
@@ -157,6 +178,27 @@ Regionen (Vorschläge; Namen und Auswahl entscheidet Lutz):
 | R5 | Weinburging | Burgweinting und Neubaugebiete im Süden | Musterhäuser, Vorgartenwettbewerbe, Lastenräder, Eigentümerversammlung | noch mehr Neubau |
 
 Namen: Weinburging steht fest (Lutz). Hafenost, Stadtalt, Hofamstadt und Berggalgen sind Vorschläge nach demselben Muster (Silben vertauscht); Lutz entscheidet.
+
+| Region | Ton und Alltagssatire |
+| --- | --- |
+| Hafenost | Logistik im Minutentakt: Pakete, die nie ankommen, Scanner, die piepen, Management-Sprech („Wir sind eine Familie“) und Nachtschicht-Romantik am Kran |
+| Stadtalt | Welterbe-Stolz: Denkmalschutz für jeden Pflasterstein, Reisegruppen mit Fähnchen, Schlüsselboxen an jeder Haustür, Einheimische, die keiner mehr kennt |
+| Hofamstadt | Biergarten-Gemütlichkeit gegen Luxussanierung: Stammtisch, Hochwasser-Erzählungen, Schwäne mit Revieranspruch, Lofts mit Flussblick und Klagen über den Lärm |
+| Berggalgen | Uni-Alltag: WG-Castings, Mensa-Schlangen, Drittmittel-Anträge, Pendlerstau am Berg, Prüfungspanik und der Kühlschrank, den niemand putzt |
+| Weinburging | Neubaugebiet: Vorgartenneid, Lastenrad-Kolonnen, Eigentümerversammlungen um Mülltonnenhäuschen, Musterhaus-Glück auf Kredit |
+
+**Fraktionen je Region (Lutz, 16.12.2026; vorgezogen aus V4):** Jede Region hat zwei konkurrierende Fraktionen (Vorschläge in der Tabelle unter V4). Ablauf beim ersten Besuch:
+1. **Zwischensequenz beim ersten Betreten** der Region: Beide Fraktionen stellen sich vor, mit ihren Anführern und ihren Vorteilen (Boni, Händler, Rezepte), damit die Wahl informiert fällt. Über das vorhandene Zwischensequenz-System (`18-cutscenes.ts`).
+2. **Wahl über den ersten Miniboss:** Am Ende des ersten Abschnitts stehen beide ersten Minibosse zur Wahl. Wen man besiegt, entscheidet die Seite: Man schließt sich der **konkurrierenden** Fraktion an (wer den Miniboss von A besiegt, ist bei B). Vorher Bestätigung mit Hinweis, dass die Wahl für diesen Durchgang gilt.
+3. **Danach** kämpft man gegen den zweiten Miniboss und den Endboss der Gegenseite. Die eigene Fraktion gibt Aufträge, Händler und Rezepte; ihre Bosse sind in diesem Durchgang Verbündete (mit Prestige in V5 lässt sich die andere Seite wählen).
+- Je Fraktion 2 Minibosse und 1 Endboss, also 6 Bosse je Region, davon 3 je Durchgang. Alle sind Roadblocks; Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest. Grobe Lage (Vorschlag): erster Miniboss um Level 290, zweiter um 360, Endboss um 440.
+- Vorschlag Bosse für Hafenost (Namen frei änderbar): Night Shift Union: Shop Steward Brunhilde, The Pallet Jack Twins, Endboss Strike Captain Horst. Logistics Management: Synergy Coach Kevin, Route Optimiser 3000, Endboss Shift Supervisor Unit 9.
+
+**Sockel, Gems und Juwelier (Lutz, 16.12.2026):**
+- **Sockel:** Jedes Item hat 1 Sockel, Körper-Rüstung (Platz `body`) und Zweihandwaffen haben 2. Zweihand gibt es im Code nur als Keystone Two-Hander (`k_twoh`), nicht als Item-Art; Lesart bis Lutz anders entscheidet: Die Main-Hand-Waffe hat 2 Sockel, solange Two-Hander aktiv ist. Alte Items bekommen ihre Sockel beim Laden; nutzbar sind Sockel ab Big Gaz.
+- **Gems** geben entweder Werte (aus der Werte-Liste E0, mit Wertestufen) oder einen Skill (zusätzlicher aktiver Skill für jede Klasse, läuft wie die Klassen-Skills über Nerve, Rage oder Mana). Humor-Namen, eigene Icons.
+- **Herkunft:** Gems droppen in den Regionen und lassen sich beim neuen Mieter, dem Juwelier, craften (aus Materialien, auch Aufwerten auf höhere Stufen). Herausnehmen aus dem Sockel kostet Münzen (weiterer Münzfresser).
+- **Juwelier:** neuer, sechster Mieter, freigeschaltet nach Big Gaz. Vorschlag: eigene Werkstatt außerhalb der drei Laden-Plätze, damit Gems nicht mit der Mieterwahl konkurrieren. Name und Figur entwirft der Bearbeiter (Humor-Name, Portrait).
 
 **Gegner-Stil (Lutz, 15.12.2026):** In den Regionen ausgefallenere, alberne Gegner wie die Automaten: Alltagsdinge, die lebendig oder größenwahnsinnig geworden sind, keine gewöhnlichen Schläger. Ideen je Region (Vorrat, keine Pflicht):
 
@@ -172,15 +214,18 @@ Namen: Weinburging steht fest (Lutz). Hafenost, Stadtalt, Hofamstadt und Berggal
 
 Ziele:
 - [ ] Jede Region deckt denselben Level-Bereich ab (ab Big Gaz 230 bis etwa 450 in V3), weil man nur eine spielt; keine Region ist Pflicht für eine andere.
-- [ ] Je Region 3–4 Gebiete, eigenes Gegner-Thema, Items, ein Set (8 Teile), Tagebuch und ein Boss als Roadblock; Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
+- [ ] Je Region drei Abschnitte mit je 2–3 Gebieten bis etwa Level 450, eigenes Gegner-Thema im Ton des Ortsteils, Items, ein Set (8 Teile), Tagebuch, zwei Fraktionen mit Einführungs-Zwischensequenz und je 2 Minibossen und 1 Endboss als Roadblocks (Lutz, 16.12.2026); Bosswerte schlägt der Bearbeiter vor, Lutz legt sie fest.
 - [ ] Regionen sind gleichwertig: Im Bot liegen die Profile in jeder Region bei denselben Roadblock-Zielen (B1), und die Level nach gleicher Spielzeit weichen höchstens 10 % voneinander ab.
 - [ ] Die Wahl wirkt nach: Der Ruf aus S2 (Straße/Birzer) und die Region beeinflussen spätere Texte, Mieter-Anzeigen und in V4 die Fraktionen.
-- [ ] Dritter Mieter-Laden öffnet (`TEN_SLOT[2]`).
+- [ ] Dritter Mieter-Laden öffnet (`TEN_SLOT[2]`); der Juwelier kommt nach Big Gaz dazu.
+- [ ] Fraktionswahl je Region wirkt: eigene Händler, Rezepte und Aufträge der gewählten Seite; die Gegenseite stellt die restlichen Bosse.
 - [ ] Bot kann V3 spielen (Region als Parameter, z. B. `BOT_REGION`).
 
-### V4 – Fraktionen (**Freigabe nötig**)
+### V4 – Die anderen Regionen und Fraktionen vertiefen (**Freigabe nötig**)
 
-**Fraktionen je Region (Lutz, 15.12.2026):** Jede Region hat ihre eigenen Fraktionen. Man muss sich dort für eine Seite entscheiden; die Seite bestimmt Boni und Möglichkeiten, etwa beim Craften (eigene Rezepte, Materialien, Mieter-Waren), und sperrt die Gegenseite (wie die Lager in Gothic, eigene Umsetzung). Die Konkurrenten aus V3 sind dabei ein natürlicher Gegenpol.
+**Umbau (16.12.2026):** Lutz hat die Fraktionen in die Regionen von V3 vorgezogen (je Region zwei Fraktionen, Wahl über den ersten Miniboss, siehe V3). Für V4 bleibt damit (Vorschlag, Lutz entscheidet): die übrigen Regionen nach dem Aufräumen der ersten, mit den Konkurrenten von Mrs Birzer, etwa Level 450 bis 700, dort ebenfalls mit Fraktionswahl; dazu Ruf, Fraktions-Sets und eigene Affixe.
+
+Ursprünglich (Lutz, 15.12.2026): Jede Region hat ihre eigenen Fraktionen. Man muss sich dort für eine Seite entscheiden; die Seite bestimmt Boni und Möglichkeiten, etwa beim Craften (eigene Rezepte, Materialien, Mieter-Waren), und sperrt die Gegenseite (wie die Lager in Gothic, eigene Umsetzung). Die Konkurrenten aus V3 sind dabei ein natürlicher Gegenpol.
 
 Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 
@@ -192,7 +237,7 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 | Berggalgen | Student Collective (WGs, Fachschaft) | Lab Administration (Institut, Drittmittel) | Collective: Kochen aus Resten, Gruppenboni; Lab: Experimente, Tränke, mutierte Items |
 | Weinburging | Residents’ Association (Eigentümerversammlung) | Show Home Developers (Bauträger) | Association: Garten, Verteidigung, Hecken-Rezepte; Developers: Bau, Mieter-Ausbau, Münzen |
 
-- [ ] Fraktionswahl je Region mit Ruf-Leiste; die Gegenseite wird nach der Wahl zum Gegner (eigene Aufträge, Elite-Gegner, Boss).
+- [ ] Ruf-Leiste je Fraktion (die Wahl selbst kommt schon in V3); die Gegenseite bleibt Gegner (eigene Aufträge, Elite-Gegner).
 - [ ] Jede Seite schaltet eigene Rezepte bei den Mietern und einen eigenen Händler frei.
 - [ ] Jede Seite bringt eigene Affixe und Rezepte für das Beutesystem aus Paket 3.
 - [ ] Der Ruf aus S2 (Straße/Birzer) färbt die Startbeziehung: Wer zu Mrs Birzer hält, wird von Investoren-Seiten freundlicher empfangen, die Straße öffnet die Türen der anderen.
@@ -203,6 +248,7 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 
 - [ ] Prestige „new journey“: was bleibt (Vorschlag GDD: Logbuch, Legenden, Wissen), was neu startet (Level, Mieterwahl), Fraktionen in jeder Region neu wählbar.
 - [ ] Höhere Schichten (Double, Graveyard) tragen den zweiten Lauf bis mehrere tausend Level.
+- [ ] **Klassenausgleich ganz am Ende** (Lutz, 16.12.2026): erst wenn Story, Bosse und Gebiete stehen; dann B2 (Abstand der Siegstufen) mit dem Bot über alle Bosse angehen. Bis dahin dürfen Klassen etwas auseinanderliegen.
 - [ ] Release-Vorbereitung: Schriften offline, Capacitor-App, Steam (Electron oder Tauri), Speicherstand-Export überall.
 
 ---
@@ -217,6 +263,12 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 ---
 
 ## 6. Entscheidungen und offene Widersprüche
+
+Entschieden (Lutz, 16.12.2026):
+- **Fraktionen schon in V3:** Die Regionen (Ortsteile nach Vorbild Regensburg, bis etwa Level 450, Ton und Alltagssatire des Ortsteils) haben je zwei Fraktionen mit je 2 Minibossen und 1 Endboss. Einführung per Zwischensequenz beim Betreten; Wahl über den ersten Miniboss (wer ihn besiegt, schließt sich der Konkurrenz an). Widerspruch zum Stand 15.12. (Fraktionen erst in V4) damit aufgelöst; V4 neu zugeschnitten (Vorschlag).
+- **Gems und Sockel:** Gems geben Werte oder Skills, droppen oder werden beim neuen Mieter Juwelier gecraftet (frei nach Big Gaz). Jedes Item 1 Sockel, Körper-Rüstung und Zweihandwaffen 2. Offen: Zweihand gibt es nur als Keystone (Lesart siehe V3).
+- **Klassen:** dürfen etwas auseinanderliegen; Ausgleich ganz am Ende (V5). B2-Abstand zurückgestellt.
+- **Grafik:** Palette angelehnt an Earthbound und Pokémon Ultrasonne/Ultramond, Pixel-Stil angelehnt an Schwarz/Weiß 2; Portraits für jede wichtige Figur; Szenenbild wechselt in Läden, beim Fischen und Kochen. Größen-Vorschlag in Paket 5.
 
 Entschieden (Lutz, 15.12.2026):
 - **V3 als Entscheidung:** eine Region pro Durchgang, per Bus aus Kumpfmühl; Mrs Birzer expandiert in die gewählte Region, die anderen fallen weg. Karte angelehnt an Regensburg.
