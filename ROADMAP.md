@@ -117,6 +117,28 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 - [ ] **E6 Sockel und Gems** (Lutz, 15. und 16.12.2026): Vorgaben siehe „Sockel, Gems und Juwelier“ unter V3. Als Datentabelle (`GEMS`), mit Bot-Unterstützung und Vorher/Nachher-Lauf.
 - [ ] **J1 Juwelier als neuer Mieter** (Lutz, 16.12.2026): wird nach Big Gaz freigeschaltet, craftet Gems; 10 Stufen mit Aufträgen wie die anderen Mieter.
 - [ ] **W1 Kleine Mieter in den Wohnungen** (Lutz, 16.12.2026; darf vor den Regionen gebaut werden, weil es V1/V2 betrifft): Pro abgeschlossener Karte wird eine Wohnung frei: nach Big Red (Block), nach Saint Pidge (Marktplatz), nach Chair Eileen (Straße und Seniorenheim); später eine je Region. Es bewerben sich 2–3 zufällig gezogene kleine Mieter (Datentabelle `LODGERS`, Humor-Namen, Portrait), jeder mit einem kleinen Bonus für die Gebiete dieser Karte (z. B. mehr Münzen, XP, Drops, Mastery oder Essen dort), gern mit kleinem Haken. Man wählt einen; die anderen ziehen weg. Der gewählte Mieter und sein Bonus bleiben auch nach Prestige. Die großen Läden (Crafting-Mieter) bleiben, wie sie sind. Bot wählt nach Nutzen; Spielstände laden weiter.
+  Vorschlag für die Pools (Lutz, 16.12.2026: lustige deutsche Namen, Mischung aus Kampf- und Wirtschaftsboni; je Karte werden 3 von 6 gezogen; Werte Richtwerte, mit dem Bot prüfen):
+
+  | Karte | Mieter | Beschreibung (Spieltext auf Englisch) | Bonus auf dieser Karte |
+  | --- | --- | --- | --- |
+  | The Block (nach Big Red) | Günther Untermiete | wohnt seit 1987 „vorübergehend“ im Abstellraum | +10 % Münzen |
+  | | Schwester Waltraud | Nachtschwester, schläft nie, hört alles | +15 % Lebensregeneration |
+  | | Kevin Krawallski | Schlagzeuger, übt um Mitternacht | Gegner greifen 5 % langsamer an (übermüdet) |
+  | | Brigitte Besenstiel | Hausmeisterin im Ruhestand, kennt jeden Winkel | +10 % Mastery-Fortschritt |
+  | | Uwe Umzugskarton | packt seit drei Jahren aus | +8 % Drop-Chance |
+  | | Frau Pölzl-Ruhe | hängt Zettel zur Hausordnung ins Treppenhaus | +5 % Armour |
+  | Market Square (nach Saint Pidge) | Lars Latte | Barista mit Start-up-Idee | +8 % Angriffstempo |
+  | | Feilsch-Fredi | Ex-Gebrauchtwagenhändler | Einkäufe bei Morna 8 % billiger |
+  | | Tante Hildegard Hörensagen | weiß alles zuerst | seltene Gegner 25 % häufiger |
+  | | Bodo Bizeps | Fitness-Influencer mit 41 Followern | +6 % Schaden |
+  | | Renate Rabattmarke | sammelt Treuepunkte für alles | +10 % Münzen |
+  | | Jürgen Wurmdose | Hobby-Angler am Brunnen | +10 % Fischen-XP |
+  | The Street (nach Chair Eileen) | Jasmin Frühsport | joggt jeden Morgen um fünf | +8 % Evasion |
+  | | Detlef Dashcam | filmt alles, auch das Wetter | +5 % Krit-Chance |
+  | | Marianne Vorratsdose | kocht für die ganze Straße vor | Essen heilt 15 % mehr |
+  | | Klaus-Dieter Kleingarten | Vereinsvorsitzender mit Hecken-Lineal | +10 % XP |
+  | | Gisela Gardine | sieht alles vom Fenster aus | +10 % Drop-Chance |
+  | | Gernot Gartenzwerg | sammelt Zwerge, zielt mit Schleuder auf Tauben | +8 % Accuracy |
 - [ ] **W2 Sichtbarer Wandel und Lokalzeitung** (Lutz, 16.12.2026): Nach jedem Boss und jeder Entscheidung (Wohnung, Fraktion, Region) ändert sich die Karte bzw. Bühne sichtbar (Graffiti weg, Licht an, mehr Leute, der neue Mieter am Fenster), und die Gazette bringt einen Artikel, der die Entscheidung aufgreift. Soll sich anfühlen, als räume man die Gegend wirklich auf.
 - [ ] **K3 Klassentrees bis Level 300** ausfüllen, mit dem Bot gegen die neuen Bosse geprüft (nur „jede Klasse schafft es“, kein enger Klassenabstand, siehe B2).
 - [ ] **P1 Nebenjob Scavenging** mit eigenem Level, liefert Materialien für die Mieter.
@@ -271,7 +293,7 @@ Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
 - **Kleine Mieter (W1):** je abgeschlossener Karte eine Wohnung (nach Big Red, Saint Pidge, Chair Eileen, später je Region) mit 2–3 zufälligen Bewerbern; der gewählte gibt einen kleinen Bonus für diese Karte, der auch Prestige übersteht. Große Läden bleiben unverändert.
 - **Sichtbarer Wandel und Lokalzeitung (W2):** ja.
 - **Kein Ruf im Spiel, nirgends** (Lutz, 16.12.2026, abends): weder Viertel-Ruf noch Ruf aus Story-Wahlen noch Ruf-Leisten bei Fraktionen.
-- **Entscheidungen, die etwas verändern, kommen nur darüber, welchen Boss man besiegt** (Lutz, 16.12.2026, abends), so wie die Fraktionswahl über den ersten Miniboss. Widersprüche dazu, Entscheidung bei Lutz offen: die Wahl im Seniorenheim (S2, im Code seit 0.131), die Regionenwahl per Bus (A1) und die Wahl der kleinen Mieter (W1).
+- **Entscheidungen, die etwas verändern, kommen nur darüber, welchen Boss man besiegt** (Lutz, 16.12.2026, abends), so wie die Fraktionswahl über den ersten Miniboss. Erlaubte Ausnahme: die Wahl der kleinen Mieter (W1, Lutz 16.12.2026). Widersprüche dazu, Entscheidung bei Lutz offen: die Wahl im Seniorenheim (S2, im Code seit 0.131) und die Regionenwahl per Bus (A1).
 - **Keine Bauplätze** mit Gebäudewahl.
 - **Kein Ruf aus der Wahl im Seniorenheim:** Straße oder Birzer bleibt eine Entscheidung mit direkten Boni, färbt aber keine späteren Regionen oder Fraktionen. Das ungenutzte Feld `rep` in `CHOICE` (`14-story.ts`) darf bei Gelegenheit raus.
 - **Bosse bleiben** und lassen sich immer wieder bekämpfen; kein Verschonen oder Anwerben.
