@@ -338,7 +338,7 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 Entschieden (Lutz, 16.12.2026, Item-Affixe):
 - **Affixe wie in PoE (E1):** bis zu 3 Präfixe und 3 Suffixe, Gewichtung je Basistyp (Schild rollt öfter Armour als ein Lederhelm), Item-Level aus dem Gebiet bestimmt die möglichen Wertestufen, der Zustand (Junk bis Urban Legend) bestimmt die Zahl der Affixe statt die Werte pauschal anzuheben. Umwürfeln beim Juwelier mit Locks (E3).
 - **Elementarschaden und Resistenzen (E8):** ab The Street eingestreut, manche Gegner machen Elementarschaden; Resistenzen hauptsächlich von der Ausrüstung, im Talentbaum nur an einigen Stellen. Bosse unverändert.
-- **Zu klären beim Bau:** Mit der Grenze der Day shift (`MAX_TIER` = Mint Condition) und Night shift (Limited Edition) hat ein Item im ersten Lauf höchstens 3–4 Affixe; volle 6 gibt es erst ab Collector's Item/Urban Legend in den höheren Schichten. Das ist so gewollt (Jagd nach Beute im Prestige), solange Lutz nichts anderes sagt.
+- **Affix-Zahl im ersten Lauf (bestätigt von Lutz, 16.12.2026):** Mit der Grenze der Day shift (`MAX_TIER` = Mint Condition) und Night shift (Limited Edition) hat ein Item im ersten Lauf höchstens 3–4 Affixe; volle 6 gibt es erst ab Collector's Item/Urban Legend in den höheren Schichten. So gewollt (Jagd nach Beute im Prestige).
 
 Entschieden (Lutz, 16.12.2026, Stadt-Expansion):
 - **Begriffe (Lutz, 16.12.2026):** Mieter, die craften (Zomaco, Phone Damage, Kerfuffle Laserworks, Batrick, Vend & Pray, Juwelier), heißen jetzt **Läden**. **Mieter** sind nur noch die kleinen Mieter mit Bonus in den Wohnungen (W1). Im Code heißen die Läden weiter `TEN`/`tenants`; Spieltexte bei Gelegenheit angleichen (z. B. „Shops“ statt „Tenants“).
