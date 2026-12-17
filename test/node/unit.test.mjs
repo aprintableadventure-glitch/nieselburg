@@ -1,0 +1,147 @@
+// Unit tests for core rules (ROADMAP T3): hit chance, Armour, XP curve and loading old saves.
+// Run: npm run build && npm test  (uses test/sim.js, the bot build that exposes the game's insides as __ew).
+// The exact numbers below are the documented rules (comments in src/game/05-foes.ts, 19-combat.ts, 15-state-logbook.ts).
+// If a rule changes on purpose, update the expected value here in the same PR and note it in the GDD.
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import fs from 'node:fs';import path from 'node:path';
+import {makeContext,load} from './env.mjs';
+const here=path.dirname(new URL(import.meta.url).pathname);
+const SIM=fs.readFileSync(path.join(here,'../sim.js'),'utf8');
+/* a fresh game in its own sandbox for every test, so tests cannot leak state into each other */
+const game=()=>{const C=makeContext();load(C,SIM,'sim.js');C.__ew.seedRng(1);return C.__ew};
+const near=(a,b,eps=1e-9,msg)=>assert.ok(Math.abs(a-b)<=eps,`${msg||''} expected ${b}, got ${a}`);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- hit chance ---------- */
+test('hit chance: floor, midpoint and cap', ()=>{
+  const G=game(),{hitCh,CB}=G;
+  near(hitCh(0,100),CB.hitBase,1e-12,'no Accuracy -> floor');
+  near(hitCh(100,100),CB.hitBase+(CB.hitMax-CB.hitBase)/2,1e-12,'Accuracy = Evasion -> halfway');
+  near(hitCh(50,0),CB.hitMax,1e-12,'no Evasion -> cap');
+  assert.ok(hitCh(1e9,1)<=CB.hitMax,'never above the cap');
+  near(hitCh(200,100),.3+.65*2**1.75/(2**1.75+1),1e-12,'2x Accuracy: ratio to the power hitExp');
+});
+test('hit chance: more Accuracy helps, more Evasion hurts', ()=>{
+  const {hitCh}=game();let prev=0;
+  for(const a of [0,10,50,100,200,400,1000]){const h=hitCh(a,100);assert.ok(h>=prev,`Accuracy ${a}`);prev=h}
+  prev=1;for(const e of [0,10,50,100,200,400,1000]){const h=hitCh(100,e);assert.ok(h<=prev,`Evasion ${e}`);prev=h}
+});
+test('player hit chance: sure hits and the halved floor', ()=>{
+  const {pHit,CB}=game();const m={eva:1e9};
+  assert.equal(pHit({sure:1,acc:0},m),1,'Steady Aim style sure hits always land');
+  near(pHit({acc:0},m),CB.hitBase,1e-6,'floor');
+  near(pHit({acc:0,lowF:1},m),CB.hitBase*.5,1e-6,'Haymaker halves the floor');
+});
+test('glancing hits: Evasion above the foe Accuracy takes up to 50% off', ()=>{
+  const {graze}=game();const m={acc:100};  // kind '' = normal speed type, Accuracy factor 1
+  near(graze({eva:100},m),0,1e-12,'equal');
+  near(graze({eva:200},m),.25,1e-12,'2x');
+  near(graze({eva:300},m),.5,1e-12,'3x');
+  near(graze({eva:1000},m),.5,1e-12,'capped');
+  near(graze({eva:50},m),0,1e-12,'never negative');
+});
+
+/* ---------- Armour ---------- */
+test('Armour reduction: documented points of the curve', ()=>{
+  const {armRed,ARM}=game();
+  near(armRed(100,100),.31875,1e-9,'Armour = hit: about -32%');
+  near(armRed(200,100),.51,1e-9,'2x the hit: -51%');
+  near(armRed(50,100),.1821428571,1e-9,'half the hit: about -18%');
+  near(armRed(600,100),ARM.cap,1e-9,'6x the hit reaches the cap');
+  near(armRed(6000,100),ARM.cap,1e-9,'never above the cap');
+  assert.equal(armRed(0,100),0);assert.equal(armRed(100,0),0);
+});
+test('Armour: big hits get through better than small ones', ()=>{
+  const {armRed}=game();let prev=1;
+  for(const h of [5,10,50,100,500,1000]){const r=armRed(100,h);assert.ok(r<=prev,`hit ${h}`);prev=r}
+});
+test('damage taken: share off, then 20% of Armour as fixed points, at least 1', ()=>{
+  const {dmgTaken}=game();
+  assert.equal(dmgTaken(0,50),0,'a miss stays 0');
+  assert.equal(dmgTaken(100,0),100,'no Armour');
+  assert.equal(dmgTaken(100,100),48,'100 * (1 - 0.31875) - 20 = 48.1');
+  assert.equal(dmgTaken(5,1000),1,'every hit does at least 1');
+});
+test('Armour penetration and pierce lower foe Armour, never below 0', ()=>{
+  const {effArm}=game();
+  assert.equal(effArm({apen:0,pierce:0},{arm:100}),100);
+  assert.equal(effArm({apen:.25,pierce:0},{arm:100}),75);
+  assert.equal(effArm({apen:.25,pierce:10},{arm:100}),65);
+  assert.equal(effArm({apen:0,pierce:500},{arm:100}),0);
+});
+
+/* ---------- XP curve ---------- */
+test('XP per level: formula and fixed points', ()=>{
+  const {need,XP_NEED}=game();
+  const f=L=>Math.round((1+.13*(L-1)**2.25)*XP_NEED*10)/10;
+  for(const L of [1,2,10,48,100,215,700])assert.equal(need(L),f(L),`level ${L}`);
+  assert.equal(need(1),.8);
+  assert.equal(need(100),3376.8);
+  assert.equal(need(215),19128.1);
+});
+test('XP per level always grows', ()=>{
+  const {need}=game();for(let L=2;L<=1000;L++)assert.ok(need(L)>need(L-1),`level ${L}`);
+});
+test('XP penalty: -3% per level above the area, at least 10% left', ()=>{
+  const G=game(),{xpPen,areaLv,XP_PEN}=G;
+  assert.equal(XP_PEN.per,.03);assert.equal(XP_PEN.min,.1);
+  const r=areaLv('hall',0,0);assert.ok(r&&r.length===2,'hall has a level range');
+  G.st.lvl=r[1];assert.equal(xpPen('hall'),1,'top of the range: full XP');
+  G.st.lvl=r[1]+10;near(xpPen('hall'),.7,1e-9,'10 levels over');
+  G.st.lvl=r[1]+100;near(xpPen('hall'),.1,1e-9,'floor');
+});
+
+/* ---------- saves ---------- */
+test('a fresh save survives a save/load round trip', ()=>{
+  const G=game();const first=JSON.parse(G.saveJson());G.loadSave(clone(first));
+  const before=JSON.parse(G.saveJson());G.loadSave(clone(before));const after=JSON.parse(G.saveJson());  /* loading only adds what a save is missing (e.g. found gear), so a second round changes nothing */
+  for(const k in first)assert.ok(k in before,`field ${k} is kept`);
+  delete before.t;delete after.t;assert.deepEqual(after,before);
+});
+test('saves from the fantasy prototype (v < 4) are refused with a message', ()=>{
+  const G=game();assert.throws(()=>G.loadSave({v:3,lvl:9}),/old fantasy prototype/);
+});
+test('a v4 save is migrated step by step to the current version', ()=>{
+  const G=game(),{ITEMS,SET_OF,COIN_SCALE}=G;
+  const neck=Object.keys(ITEMS).find(k=>ITEMS[k].sl==='neck'&&SET_OF[k]);assert.ok(neck,'a set item for the neck slot exists');
+  const old={v:4,lvl:12,xp:3,coins:200,kills:{},flags:{},
+    eq:{weapon:{uid:1,id:'stick',r:0,st:{dmg:1},n:'Broom Handle',val:2},armour:{uid:2,id:'benchjacket',r:2,st:{def:4,hp:20},n:'Bench Warmer Jacket',val:10},trinket:{uid:3,id:neck,r:1,st:{},n:ITEMS[neck].n,val:20}},
+    bag:[{uid:4,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:4}]};
+  G.loadSave(old);const st=G.st;
+  assert.equal(st.v,10,'save version');assert.equal(st.lvl,12);
+  near(st.coins,200*COIN_SCALE,1e-9,'v6: coins became small change');
+  assert.equal(st.eq.main.id,'stick','v5: weapon -> main');assert.equal(st.eq.main.r,1,'v4: tier 0 -> 1');
+  assert.equal(st.eq.body.id,'benchjacket','v5: armour -> body');assert.equal(st.eq.body.r,3,'v4: tier 2 -> 3');
+  assert.equal(st.eq.neck?.id,neck,'v7: neck items move from the trinket slot to the new neck slot');assert.equal(st.eq.trinket1,null);
+  assert.equal(st.eq.neck.set,SET_OF[neck].id,'v8: set tag');
+  assert.equal(st.pkM,'toast');assert.equal(st.pkX,'burger');
+  for(const k of ['head','off','legs','feet','trinket2'])assert.ok(k in st.eq,`slot ${k} exists`);
+  assert.ok(st.hints.fight,'old saves skip the first hints');
+});
+test('broken bits in a save are cleaned up, not fatal', ()=>{
+  const G=game();const o=JSON.parse(G.saveJson());
+  o.bag=[{uid:9,id:'no_such_item',r:1,st:{},val:1},{uid:10,id:'stick',r:1,st:{dmg:1},val:1}];
+  o.eq.head={uid:11,id:'gone_hat',r:1,st:{},val:1};o.area='no_such_area';o.tree={S:1,ZZZ:1};o.cls='no_such_class';
+  G.loadSave(o);const st=G.st;
+  assert.deepEqual(clone(st.bag.map(i=>i.id)),['stick'],'unknown items are dropped');
+  assert.equal(st.eq.head,null,'unknown gear is unequipped');
+  assert.equal(st.area,'hall','unknown area -> hall');
+  assert.deepEqual(clone(st.tree),{S:1},'unknown talents are removed');
+  assert.equal(st.cls,null,'unknown class is cleared');
+});
+test('saves from the previous round are recognised (new round starts fresh)', ()=>{
+  const G=game();assert.equal(G.oldRound({round:G.ROUND-1}),true);assert.equal(G.oldRound({round:G.ROUND}),false);
+});
+/* real saves written by the bot with 0.131 (seed 7, class 0-3, strong): every later version must still load them */
+for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json')).sort())test(`real save ${f} still loads and plays`, ()=>{
+  const G=game();const o=JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8'));G.loadSave(clone(o));const st=G.st;
+  assert.equal(st.lvl,o.lvl,'level');near(st.coins,o.coins,1e-9,'coins');
+  assert.equal(st.cls,o.cls,'class');
+  for(const k in o.eq)assert.equal(st.eq[k]?.id??null,o.eq[k]?.id??null,`gear in ${k}`);
+  assert.deepEqual(Object.keys(st.flags).sort(),Object.keys(o.flags).sort(),'story flags');
+  /* a tree rework may refund points, but then the player must be told */
+  if(Object.keys(st.tree).length!==Object.keys(o.tree).length||Object.keys(st.ctree).length!==Object.keys(o.ctree).length)assert.ok(st.treeMsg||st.treeCapMsg,'refunded talents come with a message');
+  const S=G.stats();for(const k of ['maxHp','dmax','acc','eva','def'])assert.ok(Number.isFinite(S[k]),`stat ${k} is a number (${S[k]})`);
+  for(let i=0;i<600;i++)G.tick(.5);  // five minutes of play
+  assert.ok(Number.isFinite(st.hp)&&Number.isFinite(st.xp)&&Number.isFinite(st.coins),'state stays numeric after playing');
+});

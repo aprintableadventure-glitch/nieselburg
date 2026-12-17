@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node --no-warnings tools/build.mjs",
     "build:live": "node --no-warnings tools/build.mjs --live",
-    "check": "tsc -p ."
+    "check": "tsc -p .",
+    "test": "node --test test/node/*.test.mjs"
   },
   "devDependencies": {
     "typescript": "^6.0.0"
