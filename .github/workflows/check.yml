@@ -11,6 +11,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run check
       - run: npm run build
+      - name: unit tests (hit chance, Armour, XP curve, old saves)
+        run: npm test
       - name: built files match the sources
         run: git diff --exit-code dev/index.html
 
