@@ -160,3 +160,15 @@ test('stat list: rows are unique, use known kinds and groups, and every row has 
     for(const p of s.split(',')){const key=p.split(':')[0];assert.ok(!seen.has(key),`${key} listed twice`);seen.add(key);assert.ok(EFF[key],`${key} has no EFF text`)}}
   const missing=Object.keys(EFF).filter(k=>!STAT[k]&&!STAT_REF.has(k));assert.deepEqual(missing,[],'EFF texts without a STAT row');
 });
+
+/* E0 part 2: tooltip texts say what kind of value it is ("increased" adds up, "more" multiplies) */
+test('stat texts: increased values say increased/reduced, more values say more/less', ()=>{
+  const {STAT,EFF}=game();const plain=s=>String(s).replace(/<[^>]+>/g,'');
+  /* fishing values are chances and speeds of the mini-game; they keep their own wording */
+  const own=new Set(['bleedSpd','psnSpd','fcast','frare','fslow','fbait','fdbl','fcoin','fline']);
+  for(const [k,s] of Object.entries(STAT)){if(own.has(k))continue;
+    if(s.k==='inc'){assert.match(plain(EFF[k](.1)),/10% increased /,k);assert.match(plain(EFF[k](-.1)),/10% reduced /,k)}
+    if(s.k==='more'){assert.match(plain(EFF[k](.1)),/10% more /,k);assert.match(plain(EFF[k](-.1)),/10% less /,k)}}
+  assert.equal(EFF.dmgP(.12),'12% increased Damage');
+  assert.equal(plain(EFF.ma(.25)),'25% more Accuracy');
+});
