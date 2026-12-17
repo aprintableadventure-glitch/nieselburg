@@ -172,3 +172,18 @@ test('stat texts: increased values say increased/reduced, more values say more/l
   assert.equal(EFF.dmgP(.12),'12% increased Damage');
   assert.equal(plain(EFF.ma(.25)),'25% more Accuracy');
 });
+
+/* E8: elemental damage skips Armour and is cut by the matching resistance (at most RES_CAP) */
+test('elemental damage: share skips Armour, resistance cuts it, capped', ()=>{
+  const {foeDmg,dmgTaken,resOf,RES_CAP,MON}=game();
+  const S={def:100,resF:0},plain={},fire={el:['fire',.5]};
+  assert.equal(foeDmg(S,plain,100),dmgTaken(100,100),'no element: like any hit');
+  assert.equal(foeDmg(S,fire,100),dmgTaken(50,100)+50,'half physical through Armour, half fire untouched');
+  assert.equal(foeDmg({def:100,resF:.5},fire,100),dmgTaken(50,100)+25,'50% fire resistance halves the fire part');
+  assert.equal(resOf({resF:.9},'fire'),RES_CAP,'resistance is capped');
+  assert.equal(resOf({resF:.9},null),0,'no element, no resistance');
+  assert.ok(foeDmg({def:500,resF:0},fire,100)>foeDmg({def:500,resF:0},plain,100),'against high Armour an elemental foe hits harder');
+  const el=Object.values(MON).filter(m=>m.el);
+  assert.equal(el.length,9,'nine elemental foes on The Street');
+  assert.ok(el.every(m=>!m.boss),'bosses have no element');
+});

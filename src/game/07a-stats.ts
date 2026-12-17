@@ -14,7 +14,7 @@
    A test (test/node/unit.test.mjs) fails if a key in the data has no row here or no text in EFF. */
 const STAT_KIND:Dict<[string,string]>={flat:['+','Flat: added to the base value'],lv:['per level','Flat, times your level'],inc:['increased','Adds up with the other increases of the same stat, then multiplies the flat total once'],
  more:['more','A separate multiplier on top of the increased total; “more” values of the same stat add up with each other, damage keystones too'],pct:['% of','A share of another value (e.g. % of Max HP per second, % of the damage you deal)'],chance:['chance','A chance for something to happen'],rule:['special','A special rule or conversion'],ks:['keystone','A big upside with a real drawback']};
-const STAT_GROUP:[string,string][]=[['attack','Attack'],['crit','Crits and hit chance'],['dot','Tetanus, poison and scratches'],['defence','Defence'],['life','Life and healing'],['res','Nerve, Rage, Mana and skills'],
+const STAT_GROUP:[string,string][]=[['attack','Attack'],['crit','Crits and hit chance'],['dot','Tetanus, poison and scratches'],['defence','Defence'],['eres','Resistances'],['life','Life and healing'],['res','Nerve, Rage, Mana and skills'],
  ['gain','Coins, loot and XP'],['food','Food and pockets'],['fish','Fishing'],['ks','Keystones'],['cks','Class keystones']];
 /* rows: group, kind, then key:Name pairs */
 const STAT_ROWS:[string,string,string][]=[
@@ -41,6 +41,7 @@ const STAT_ROWS:[string,string,string][]=[
  ['defence','more','mr:Armour,me:Evasion'],
  ['defence','chance','blk:Block'],
  ['defence','rule','defHp:Armour as Max HP'],
+ ['eres','flat','resF:Fire resistance,resC:Cold resistance,resL:Lightning resistance,resA:All elemental resistances'],
  ['life','flat','hp:Max HP,regen:HP per second,killheal:Heal per kill'],
  ['life','lv','hpL:Max HP per level'],
  ['life','inc','hpP:Max HP'],
