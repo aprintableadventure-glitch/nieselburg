@@ -20,7 +20,7 @@ const STAT_GROUP:[string,string][]=[['attack','Attack'],['crit','Crits and hit c
 const STAT_ROWS:[string,string,string][]=[
  ['attack','flat','dmg:Damage,pierce:Armour ignored,open:Opening shot,combo:Combo damage,adr:Adrenaline damage'],
  ['attack','lv','dmgL:Damage per level,accL:Accuracy per level'],
- ['attack','inc','dmgP:Damage,accP:Accuracy'],
+ ['attack','inc','dmgP:Damage,accP:Accuracy,aspd:Attack speed'],
  ['attack','more','openP:Opening shot,fin:Finisher damage,adrP:Adrenaline damage,charge:Dodge charge'],
  ['attack','pct','trueP:True damage,apen:Armour penetration,mom:Momentum,defDmg:Armour as hit damage,evaDmg:Evasion as hit damage,accDmg:Accuracy as hit damage,hpdmg:Max HP as hit damage'],
  ['attack','more','md:Damage,ma:Accuracy,mi:Attack time'],
@@ -44,7 +44,7 @@ const STAT_ROWS:[string,string,string][]=[
  ['eres','flat','resF:Fire resistance,resC:Cold resistance,resL:Lightning resistance,resA:All elemental resistances'],
  ['life','flat','hp:Max HP,regen:HP per second,killheal:Heal per kill'],
  ['life','lv','hpL:Max HP per level'],
- ['life','inc','hpP:Max HP'],
+ ['life','inc','hpP:Max HP,regenI:Life regeneration'],
  ['life','pct','regenP:Regeneration,dodgeheal:Heal on dodge,killhealP:Heal per kill,ls:Lifesteal'],
  ['life','more','mh:Max HP'],
  ['res','inc','rgain:Nerve/Rage/Mana gain,skp:Skill strength'],
