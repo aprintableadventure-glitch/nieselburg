@@ -145,3 +145,18 @@ for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.js
   for(let i=0;i<600;i++)G.tick(.5);  // five minutes of play
   assert.ok(Number.isFinite(st.hp)&&Number.isFinite(st.xp)&&Number.isFinite(st.coins),'state stays numeric after playing');
 });
+
+/* ---------- E0: one stat list for gear and talents ---------- */
+test('stat list: every value in the data has a row in STAT and a text in EFF', ()=>{
+  const {STAT,EFF,statSources}=game();const src=statSources();
+  const noRow=Object.keys(src).filter(k=>!STAT[k]),noText=Object.keys(src).filter(k=>!EFF[k]);
+  assert.deepEqual(noRow,[],'keys used in the data without a STAT row (add them to STAT_ROWS in 07a-stats.ts)');
+  assert.deepEqual(noText,[],'keys used in the data without an EFF text');
+  assert.ok(src.dmg.has('gear')&&src.dmg.has('talents'),'Damage comes from gear and talents');
+});
+test('stat list: rows are unique, use known kinds and groups, and every row has a text', ()=>{
+  const {STAT,EFF,STAT_KIND,STAT_GROUP,STAT_ROWS,STAT_REF}=game();const seen=new Set(),groups=new Set(STAT_GROUP.map(g=>g[0]));
+  for(const [g,k,s] of STAT_ROWS){assert.ok(groups.has(g),`group ${g}`);assert.ok(STAT_KIND[k],`kind ${k}`);
+    for(const p of s.split(',')){const key=p.split(':')[0];assert.ok(!seen.has(key),`${key} listed twice`);seen.add(key);assert.ok(EFF[key],`${key} has no EFF text`)}}
+  const missing=Object.keys(EFF).filter(k=>!STAT[k]&&!STAT_REF.has(k));assert.deepEqual(missing,[],'EFF texts without a STAT row');
+});
