@@ -71,7 +71,7 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S:Dict<Set<string>>={};
   for(const x of v)walk(x,src,d+1)};
  for(const it of Object.values(ITEMS))walk((it as any).st,'gear');for(const X of SETS)walk(X.b,'gear');for(const r of RAR)walk(r.sp,'gear');
  for(const n of Object.values(N))walk((n as any).e,'talents');
- for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
+ for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f as any).buff,'food');for(const f of Object.values(DISH))walk((f as any).b,'food');
  for(const r of LOG_REW)walk(r.o,'other');
  return STAT_SRC=S}
