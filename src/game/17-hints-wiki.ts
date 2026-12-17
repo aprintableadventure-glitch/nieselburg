@@ -163,10 +163,17 @@ function wikiCombat(){const rows=[
  ['Talent web and respec',`The web holds ${TREE_CAP} points. Resetting it costs your level × ${RESPEC_K} coins, unlearning one talent your level × ${UNLEARN_K}. The first time the web is full you get one free reset. From level ${TSET_LV} you keep two talent sets.`],
  ['Loot filter',`In the bag on the Adventure tab: sell new drops up to a condition, always sell some sets, ban up to ${LF_BAN} sets from new drops, and always keep items with certain effects.`]];
  return `<p class="mute">How fights work, in short.</p><div class="wgrid">${rows.map(([t,p])=>`<div class="card stackv"><b>${esc(t)}</b><span class="small">${esc(p)}</span></div>`).join('')}</div>`}
-const WTABS=[['sets','Sets'],['classes','Classes'],['combat','Combat'],['pets','Pets'],['finds','Finds'],['garden','Garden'],['people','People'],['news','What’s new']];
+/* E0 (17.12.2026): every value from the stat list (STAT, 07a-stats.ts), grouped, with its kind and where it comes from */
+function wikiStats(){const src=statSources(),SRC={gear:'gear',talents:'talents',food:'food',other:'logbook'};
+ const KO=['flat','lv','inc','more','pct','chance','rule','ks'],kinds=KO.map(k=>`<div><b>${esc(STAT_KIND[k][0])}</b>: ${esc(STAT_KIND[k][1])}</div>`).join('');
+ return `<p class="mute">Every value that talents, class trees, gear, sets and food can give. Gear and the talent web use the same values.</p>
+ <div class="card stackv small" style="gap:3px"><b>How values add up</b><div>Flat values add to your base, then all increases of a stat add up and multiply it once, then “more” values multiply that result again. So 20% increased and ×1.20 more Damage make ×1.44, not +40%.</div>${kinds}</div>
+ <div class="wgrid">${STAT_GROUP.map(([g,gn])=>{const ks=Object.keys(STAT).filter(k=>STAT[k].g===g&&src[k]).sort((x,y)=>KO.indexOf(STAT[x].k)-KO.indexOf(STAT[y].k));if(!ks.length)return '';
+  return `<div class="card stackv" style="gap:3px;justify-content:flex-start;align-self:start"><b>${esc(gn)}</b>${ks.map(k=>`<div class="small">${esc(STAT[k].n)} <span class="mute">· ${esc(STAT_KIND[STAT[k].k][0])} · ${[...src[k]].map(x=>SRC[x]||x).join(', ')}</span></div>`).join('')}</div>`}).join('')}</div>`}
+const WTABS=[['sets','Sets'],['classes','Classes'],['combat','Combat'],['stats','Values'],['pets','Pets'],['finds','Finds'],['garden','Garden'],['people','People'],['news','What’s new']];
 function tabWiki(){const w=WTABS.some(t=>t[0]===ui.wtab)?ui.wtab:'sets';
  return `<div class="stackv"><div class="row">${spr('wiki',32)}<h2>Wiki</h2><span class="mute">kept by the kid from the second floor</span></div>${subTabs('wtab',WTABS,w)}
- ${w==='sets'?wikiSets():w==='classes'?wikiClasses():w==='combat'?wikiCombat():w==='pets'?wikiPets():w==='finds'?wikiFinds():w==='garden'?wikiGarden():w==='people'?wikiPeople():NEWS_LOG.map(([v,L])=>`<div class="card stackv"><h3>Prototype ${v}</h3>${newsList(L)}</div>`).join('')}</div>`}
+ ${w==='sets'?wikiSets():w==='classes'?wikiClasses():w==='combat'?wikiCombat():w==='stats'?wikiStats():w==='pets'?wikiPets():w==='finds'?wikiFinds():w==='garden'?wikiGarden():w==='people'?wikiPeople():NEWS_LOG.map(([v,L])=>`<div class="card stackv"><h3>Prototype ${v}</h3>${newsList(L)}</div>`).join('')}</div>`}
 const wikiKey=()=>['w',ui.wtab,st.cls,JSON.stringify(st.gard.grown||{}),JSON.stringify(st.gard.seeds),Object.keys(st.found).length,JSON.stringify(st.pets),Object.keys(st.flags).length,st.ten.slots.join(),JSON.stringify(st.setBest||{}),Object.values(st.eq).map(i=>i&&i.uid).join()].join('|');
 /* speakers: a portrait in four moods (n neutral, h happy, a annoyed, s surprised); 'vance:h' = Mrs Birzer looking pleased */
 const WHO={sharon:'Sharon',dale:'Dale',vance:'Mrs Birzer',gloria:'Gloria at Morna',pulent:'Pülent',annen:'Mrs Annen',gaz:'Big Gaz',eileen:'Chair Eileen',tiffani:'Tiffani',mo:'Mo',jess:'Jess',batrick:'Batrick',ray:'Uncle Ray',gran:'A pensioner by the fountain'};
