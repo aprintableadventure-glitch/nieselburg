@@ -54,24 +54,24 @@ const MON={
  /* the street: MKD and the old people's home (one area per floor) */
  refill:{n:'Teen on Free Refills',lv:47,s:'refill',hp:410,dm:[16,37],arm:5,acc:73,eva:64,sp:2.4,xp:27,c:[16,30],d:[['tray',.03]]},
  customer:{n:'Hangry Customer',lv:46,s:'customer',hp:400,dm:[16,36],arm:5,acc:72,eva:62,sp:2.4,xp:26,c:[16,30],d:[['tray',.03],['mascothead',.02]]},
- kiosk:{n:'Self-Order Kiosk',el:['light',.5],tp:'armoured',act:'stun',lv:50,s:'kiosk',hp:520,dm:[18,40],arm:6,acc:76,eva:50,sp:2.8,xp:40,c:[22,40],d:[['tray',.04]]},
- mascot:{n:'Patty, the Mascot',el:['fire',.75],act:'pack',lv:58,s:'mascot',hp:2200,dm:[30,70],arm:10,acc:88,eva:50,sp:3,xp:180,c:[220,320],d:[['mascothead',.5],['tray',.5]]},
+ kiosk:{n:'Self-Order Kiosk',el:['light',.4],tp:'armoured',act:'stun',lv:50,s:'kiosk',hp:520,dm:[18,40],arm:6,acc:76,eva:50,sp:2.8,xp:40,c:[22,40],d:[['tray',.04]]},
+ mascot:{n:'Patty, the Mascot',el:['fire',.6],act:'pack',lv:58,s:'mascot',hp:2200,dm:[30,70],arm:10,acc:88,eva:50,sp:3,xp:180,c:[220,320],d:[['mascothead',.5],['tray',.5]]},
  toddler:{n:'Toddler Let Off the Reins',tp:'swift',lv:51,s:'toddler',hp:420,dm:[18,40],arm:4,acc:78,eva:70,sp:2.4,xp:31,c:[18,32],d:[['carnations',.03],['briefcase',.01]]},
  relative:{n:'Relative on a Duty Visit',lv:50,s:'relative',hp:440,dm:[18,40],arm:5,acc:76,eva:64,sp:2.4,xp:30,c:[18,32],d:[['carnations',.03]]},
  visitor:{n:'Visitor With Carnations',tp:'slippery',lv:53,s:'visitor',hp:480,dm:[18,42],arm:5,acc:80,eva:70,sp:2.4,xp:40,c:[22,40],d:[['carnations',.04],['briefcase',.02]]},
- inheritor:{n:'The Inheritance Hunter',el:['cold',.75],ap:0.15,tp:'swift armoured',act:'ticket',lv:60,s:'inheritor',hp:2400,dm:[30,72],arm:12,acc:92,eva:56,sp:2.8,xp:200,c:[240,340],d:[['briefcase',.5],['carnations',.5]]},
+ inheritor:{n:'The Inheritance Hunter',el:['cold',.6],ap:0.15,tp:'swift armoured',act:'ticket',lv:60,s:'inheritor',hp:2400,dm:[30,72],arm:12,acc:92,eva:56,sp:2.8,xp:200,c:[240,340],d:[['briefcase',.5],['carnations',.5]]},
  stan:{n:'Second-Helpings Stan',tp:'brute',lv:55,s:'stan',hp:520,dm:[21,46],arm:6,acc:80,eva:66,sp:2.4,xp:35,c:[20,36],d:[['hairnet',.03],['ladle',.02]]},
  trayman:{n:'Pensioner With a Tray',act:'steal',lv:54,s:'trayman',hp:480,dm:[20,44],arm:6,acc:82,eva:70,sp:2.4,xp:34,c:[20,36],d:[['ladle',.03],['hairnet',.03]]},
- dinnerlady:{n:'Dinner Lady With a Ladle',el:['fire',.5],ap:0.1,act:'stun',lv:57,s:'dinnerlady',hp:620,dm:[24,52],arm:8,acc:84,eva:52,sp:2.8,xp:48,c:[26,46],d:[['ladle',.04],['hairnet',.03]]},
- pudding:{n:'The Pudding Trolley',el:['fire',.75],tp:'brute armoured',act:'pack',lv:64,s:'pudding',hp:2600,dm:[32,76],arm:14,acc:96,eva:50,sp:3,xp:220,c:[260,360],d:[['ladle',.5],['hairnet',.5]]},
- cleaner:{n:'Cleaner With a Floor Buffer',el:['light',.5],lv:59,s:'cleaner',hp:560,dm:[22,49],arm:7,acc:86,eva:76,sp:2.4,xp:41,c:[24,40],d:[['scrubs',.03],['stafflanyard',.02]]},
+ dinnerlady:{n:'Dinner Lady With a Ladle',el:['fire',.4],ap:0.1,act:'stun',lv:57,s:'dinnerlady',hp:620,dm:[24,52],arm:8,acc:84,eva:52,sp:2.8,xp:48,c:[26,46],d:[['ladle',.04],['hairnet',.03]]},
+ pudding:{n:'The Pudding Trolley',el:['fire',.6],tp:'brute armoured',act:'pack',lv:64,s:'pudding',hp:2600,dm:[32,76],arm:14,acc:96,eva:50,sp:3,xp:220,c:[260,360],d:[['ladle',.5],['hairnet',.5]]},
+ cleaner:{n:'Cleaner With a Floor Buffer',el:['light',.4],lv:59,s:'cleaner',hp:560,dm:[22,49],arm:7,acc:86,eva:76,sp:2.4,xp:41,c:[24,40],d:[['scrubs',.03],['stafflanyard',.02]]},
  temp:{n:'Agency Temp on Hour Fourteen',tp:'slippery',lv:58,s:'temp',hp:540,dm:[22,48],arm:6,acc:86,eva:80,sp:2.4,xp:40,c:[24,40],d:[['scrubs',.03],['stafflanyard',.03]]},
  manager:{n:'Home Manager With a Clipboard',tp:'armoured',act:'ticket',lv:61,s:'manager',hp:680,dm:[24,54],arm:10,acc:88,eva:60,sp:2.6,xp:54,c:[30,50],d:[['stafflanyard',.04]]},
- matron:{n:'The Night Matron',el:['cold',.75],ap:0.15,act:'stun',lv:68,s:'matron',hp:2900,dm:[36,82],arm:14,acc:100,eva:60,sp:3,xp:240,c:[280,400],d:[['scrubs',.5],['stafflanyard',.5]]},
+ matron:{n:'The Night Matron',el:['cold',.6],ap:0.15,act:'stun',lv:68,s:'matron',hp:2900,dm:[36,82],arm:14,acc:100,eva:60,sp:3,xp:240,c:[280,400],d:[['scrubs',.5],['stafflanyard',.5]]},
  spotter:{n:'Pensioner With Binoculars',lv:63,s:'spotter',hp:620,dm:[26,56],arm:8,acc:96,eva:86,sp:2.4,xp:49,c:[28,46],d:[['cardigan',.02],['cane',.01]]},
  commando:{n:'Pensioner Commando',tp:'swift',lv:62,s:'commando',hp:600,dm:[26,56],arm:8,acc:94,eva:84,sp:2.4,xp:48,c:[28,46],d:[['cane',.02],['cardigan',.02]]},
- squadron:{n:'Mobility Scooter Squadron',el:['light',.5],act:'pack',lv:65,s:'squadron',hp:760,dm:[30,64],arm:10,acc:96,eva:64,sp:2.8,xp:62,c:[34,56],d:[['cane',.03]]},
- whisperer:{n:'The Pigeon Whisperer',el:['cold',.75],ap:0.125,tp:'swift slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
+ squadron:{n:'Mobility Scooter Squadron',el:['light',.4],act:'pack',lv:65,s:'squadron',hp:760,dm:[30,64],arm:10,acc:96,eva:64,sp:2.8,xp:62,c:[34,56],d:[['cane',.03]]},
+ whisperer:{n:'The Pigeon Whisperer',el:['cold',.6],ap:0.125,tp:'swift slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};
@@ -129,12 +129,12 @@ const armRed=(arm,hit)=>{if(arm<=0||hit<=0)return 0;const x=arm/hit;return Math.
 
 
 /* ---------- E8 (17.12.2026): elemental damage and resistances ----------
-   Some foes from The Street on turn a share of every hit into fire, cold or lightning (el:[element, share]; commons 50%, rares 75%).
+   Some foes from The Street on turn a share of every hit into fire, cold or lightning (el:[element, share]; commons 40%, rares 60%).
    That share skips your Armour; your resistance to the element cuts it instead (at most RES_CAP). Each element brings a small extra,
    which the resistance weakens too: fire burns on (BURN: a share of the fire damage again over a few seconds), cold slows your
    attacks for a moment (CHILL), lightning goes through Block and your Shield. Bosses have no element. */
 const ELEM:Dict<{n:string,res:string,c:string}>={fire:{n:'fire',res:'resF',c:'#e8643a'},cold:{n:'cold',res:'resC',c:'#6fb7ff'},light:{n:'lightning',res:'resL',c:'#f2c14e'}};
-const RES_CAP=.75,BURN={share:.4,t:4},CHILL={slow:.3,t:3};
+const RES_CAP=.75,BURN={share:.25,t:4},CHILL={slow:.2,t:3};
 const resOf=(S,el)=>ELEM[el]?Math.min(RES_CAP,S[ELEM[el].res]||0):0;
 /* a foe hit of h before Armour: the physical part goes through Armour, the elemental part through your resistance */
 const foeDmg=(S,m,h)=>{const e=m.el&&ELEM[m.el[0]]?Math.round(h*m.el[1]):0;return dmgTaken(h-e,foeArm(S,m))+Math.round(e*(1-resOf(S,m.el&&m.el[0])))};
