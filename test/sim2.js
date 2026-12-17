@@ -13,10 +13,10 @@ const PROF={
  medium:{engpass:1,caps:1,look:0,rnd:0,sets:0,craft:1,engrave:0,boss2:0,area:'top',bossAt:1,bossFarm:5,bossGap:300,home:1,shop:1,pet:'combat',energy:0},
  weak:{engpass:0,caps:0,look:0,rnd:1/3,anyDir:1,noSkill:1,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
 // base value of one point of a stat; % keys are scaled by the current stat
-const W={dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4,pierce:3,critdmg:.8,crit:25,spd:25,dodgeheal:1.5,thorns:2,killheal:1,coin:.1,loot:2,brd:.3,stk:1,ls:40,counter:30,blk:25,mom:15,open:.5,fin:20,adr:4,adrP:600,openP:20,critX:100,combo:3,stun:40,bleed:6,rip:15,twice:60,shield:1,xp:30,
+const W={resF:12,resC:12,resL:12,resA:36,dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4,pierce:3,critdmg:.8,crit:25,spd:25,dodgeheal:1.5,thorns:2,killheal:1,coin:.1,loot:2,brd:.3,stk:1,ls:40,counter:30,blk:25,mom:15,open:.5,fin:20,adr:4,adrP:600,openP:20,critX:100,combo:3,stun:40,bleed:6,rip:15,twice:60,shield:1,xp:30,
  apen:30,psn:40,psnMax:10,bleedC:40,bleedP:20,steal:5,thornsArm:30,thornBleed:20,bleedHp:3000,psnP:15,psnSpd:10,bleedSpd:10,rgain:20,skp:20,gearx:20,matx:2,feed:5,offh:1,resp:5,rare:5,meatC:1,brgH:.2,intr:1};
 // which weights count as defence and which as offence for the bottleneck rule (the rest is utility and stays as it is)
-const DEF_K=['def','eva','hp','regen','dodgeheal','killheal','ls','blk','shield','resp','brgH','intr'];
+const DEF_K=['resF','resC','resL','resA','def','eva','hp','regen','dodgeheal','killheal','ls','blk','shield','resp','brgH','intr'];
 const OFF_K=['dmg','acc','crit','critdmg','spd','pierce','apen','twice','counter','mom','open','openP','fin','adr','adrP','critX','combo','stun','bleed','rip','psn','psnMax','bleedC','bleedP','steal','thorns','thornsArm','thornBleed','bleedHp','psnP','psnSpd','bleedSpd','offh'];
 function sc(e,S,w=W){let v=0;for(const[k,x]of Object.entries(e||{})){if(typeof x!=='number')continue;
  if(k==='dmgP'||k==='md')v+=x*S.dmax*w.dmg;else if(k==='accP'||k==='ma')v+=x*S.acc*w.acc;else if(k==='evaP'||k==='me')v+=x*S.eva*w.eva;else if(k==='defP'||k==='mr')v+=x*S.def*w.def;else if(k==='hpP'||k==='mh')v+=x*S.maxHp*w.hp;
@@ -29,7 +29,7 @@ const L=m=>B.log.push(`${(B.t/3600).toFixed(1)}h L${E.st.lvl} ${m}`);
 
 /* ---------- fight estimate against one foe (for the bottleneck rule and the XP-per-hour guess) ---------- */
 function duel(S,m){const pH=E.pHit(S,m),arm=E.effArm(S,m),hit=E.dmgTaken(Math.round(S.dmax*S.dmul*.8),arm)*(1+(S.crit||0)*.5),dps=pH*hit/Math.max(.3,S.int),ttk=m.hp/Math.max(.01,dps);
- const raw=(m.dm[0]+m.dm[1])/2*(1-E.graze(S,m)),fh=E.dmgTaken(Math.round(raw),E.foeArm(S,m))+(m.trueP?raw*m.trueP:0),fdps=E.foeHit(m,S)*fh/Math.max(.3,m.sp||2.5)*(1-(S.blk||0)*.5),net=fdps-(S.regen||0);
+ const raw=(m.dm[0]+m.dm[1])/2*(1-E.graze(S,m)),fh=E.foeDmg(S,m,Math.round(raw))+(m.trueP?raw*m.trueP:0),fdps=E.foeHit(m,S)*fh/Math.max(.3,m.sp||2.5)*(1-(S.blk||0)*.5),net=fdps-(S.regen||0);
  return{ttk,ttd:net<=0?1e9:S.maxHp/net,pH,fdps,raw,accR:(S.eva||0)/Math.max(1,m.acc)}}
 // the typical foe where the hero fights now (the first, most common spawn of the area and shift)
 function refFoe(){const st=E.st,a=st.act&&st.act.k==='fight'?st.act.a:B.cur&&B.cur.a;const A=a&&E.AR[a];if(!A||!A.sp)return null;return E.mkFoe(A.sp[0][0],(st.adiff||{})[a]||0)}

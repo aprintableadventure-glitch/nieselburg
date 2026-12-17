@@ -8,7 +8,7 @@ const bossFight=()=>!!(st.act&&st.act.k==='fight'&&st.act.boss);
 function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.act.boss?[A.boss,0]:st.act.one?[st.act.one,(A.sp.find(e=>e[0]===st.act.one)||[0,50])[1]]:pick(A.sp,M.rare*(1+S.rare));let em=null;
  if(!st.act.boss&&R()<M.elite){hint('elite');const ak=areaKind(A),ks=Object.keys(ETRAIT).filter(t=>!ETRAIT[t].only||ETRAIT[t].only===ak),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkFoe(id,shiftOf(A.id),ts)}
  if(!em&&!st.act.boss&&(shiftOf(A.id)||lateOf(A.id)))em=mkFoe(id,shiftOf(A.id)); /* 0.130: late areas (AREA_LATE) build their foes too */
- sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,ps:0,pst:[],bacc:0,sh:fightShield(S),nx:null,stole:0});if(foe(c).curHp)hint('grinding');if(S.k_full&&S.resK){st.res=st.res||{};for(const r of S.resK)st.res[r]=RES_MAX}
+ sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,ps:0,pst:[],bacc:0,sh:fightShield(S),nx:null,stole:0,brn:0,brnT:0,chT:0,chS:0});if(foe(c).curHp)hint('grinding');if(foe(c).el)hint('elem');if(S.k_full&&S.resK){st.res=st.res||{};for(const r of S.resK)st.res[r]=RES_MAX}
  if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
 const capS=()=>POCKET+fl(stats().stk)+mornaUp('x');
 const bagCap=()=>BAG+mornaUp('bag'); /* extra pocket */
@@ -58,7 +58,9 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  if(c.scr&&c.scr.length){let sd=0;c.scr=c.scr.filter(x=>{const t2=Math.min(dt,x.t);sd+=x.d*t2;x.t-=t2;return x.t>0});c.bacc=(c.bacc||0)+sd;c.dotB=(c.dotB||0)+sd;const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}} /* 0.130 (Ari): scratches from dodging */
  if(c.pst&&c.pst.length){let pd=0;c.pst=c.pst.filter(x=>typeof x==='object'&&(()=>{const t2=Math.min(dt,x.t);pd+=x.d*t2;x.t-=t2;return x.t>0})());c.ps=c.pst.length;if(c.bsh>0&&pd>0){const ab=Math.min(c.bsh,pd);c.bsh=Math.max(0,Math.round((c.bsh-ab)*100)/100);pd-=ab;if(c.bsh<1){c.bsh=0;note('The poison gets to the carer. She steps back, exhausted.')}}/* 0.105 (Ari): poison eats Chair Eileen's carer shield first, also below 50% */if(pd>0&&!(m.boss&&c.ehp<=m.hp*POISON.bossFloor)){c.bacc=(c.bacc||0)+pd;c.dotP=(c.dotP||0)+pd}const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
  if(sim){c.dotB=c.dotP=0}else if((c.dotB||c.dotP)&&(c.dotT=(c.dotT||0)+dt)>=1){c.dotT=0;sfx('dot',{b:Math.round(c.dotB||0),p:Math.round(c.dotP||0)});c.dotB=c.dotP=0} /* 0.127: Tetanus and poison damage shows on the stage once a second */
- c.pt+=dt;while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
+ if(c.brn>0){const x=c.brnT>dt?c.brn*dt/c.brnT:c.brn;c.brn-=x;c.brnT-=dt;st.hp-=x;if(st.hp<=0){die(m);return}} /* E8: fire burns on */
+ c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
+ while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
  c.et+=dt;while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
@@ -147,8 +149,12 @@ const foeCrit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],ov=Math.max(0,m.a
    At 50% you rarely miss or land more than 3 in a row, never 5; over many swings you still hit exactly p on average */
 const HIT_SMOOTH=.8,HIT_D={me:0,foe:0};
 const smoothHit=(who,p)=>{if(p>=1)return true;if(p<=0)return false;const q=Math.min(1,Math.max(0,p+HIT_SMOOTH*HIT_D[who])),h=R()<q;HIT_D[who]=Math.max(-2,Math.min(2,HIT_D[who]+p-(h?1:0)));return h};
-function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const bl=S.blk&&R()<S.blk;if(bl)raw=fl(raw*BLOCK_CUT);let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(raw*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
-  const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;st.hp-=d;resGain(S,'rage',RES_GAIN.struck+RES_GAIN.hurt*d/S.maxHp+(bl?RES_GAIN.block:0));if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl,cr:fcr});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':fcr?'Crit ':'Hit ')+d:(bl||ab?'':'No damage'));
+function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const el=m.el&&ELEM[m.el[0]]?m.el[0]:null,tot=raw;let ep=el?Math.round(raw*m.el[1]):0;raw-=ep; /* E8: the elemental share skips Armour */
+  const bl=S.blk&&R()<S.blk;if(bl){raw=fl(raw*BLOCK_CUT);if(el!=='light')ep=fl(ep*BLOCK_CUT)} /* lightning goes through Block */
+  let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(tot*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
+  const rs=resOf(S,el),ed=Math.round(ep*(1-rs));if(el==='light')st.hp-=ed;else d+=ed; /* lightning goes through your Shield too */
+  if(el==='fire'&&ed>0){c.brn=(c.brn||0)+ed*BURN.share;c.brnT=BURN.t}else if(el==='cold'&&ed>0){c.chT=CHILL.t;c.chS=CHILL.slow*(1-rs)}
+  const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;st.hp-=d;if(el==='light')d+=ed;resGain(S,'rage',RES_GAIN.struck+RES_GAIN.hurt*d/S.maxHp+(bl?RES_GAIN.block:0));if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl,cr:fcr});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':fcr?'Crit ':'Hit ')+d:(bl||ab?'':'No damage'))+(ed?` (${ed} ${ELEM[el].n})`:'');
   if(S.retal&&c.ehp>0&&R()<S.retal)pAtk(S,m,c,'Payback'); /* 0.130 (Ari): Payback strikes back after a hit that landed */
   if(S.thornsTot){const td=dmgTaken(S.thornsTot,effArm(S,m)); /* 0.130 (Ari): thorns go through the foe's Armour like a hit */c.ehp=Math.max(0,c.ehp-td);c.pl='Thorns '+td;if(S.thornBleed&&c.ehp>0&&R()<S.thornBleed){bleedOn(S,c,S.thornsTot*THORN_BLEED/TET_HIT);c.pl+=' · Tetanus'}}foeAct(S,m,c);autoEat(S);
   if(st.hp<=0&&S.roach&&!st.roachUsed){st.hp=1;st.roachUsed=1;note('You should be out cold. You get up anyway, like a cockroach.','story',true);autoEat(S)}
