@@ -91,7 +91,7 @@ Pakete nacheinander abarbeiten, innerhalb eines Pakets in beliebiger Reihenfolge
 ### Paket 2 – Werkzeug für den Agenten
 
 - [x] **T1 Mehr Prüfung bei PRs:** `.github/workflows/check.yml` um `check.py`, `ui.py` und einen kurzen Bot-Lauf mit festen Seeds erweitern; Bot-Ergebnis als Kommentar oder Job-Zusammenfassung. Erledigt 16.12.2026: Jobs `browser` (check.py, ui.py; brechen bei Seitenfehlern ab) und `bot` (Klassen 0, 1-2, 3-4, 5 × strong/medium/weak, Seed 1, 250 h, Tabelle in der Job-Zusammenfassung, Rohdaten als Artefakt `bot-ci`).
-- [ ] **T2 Balance-Bericht:** Skript, das zwei Bot-Ergebnisdateien vergleicht und eine Vorher/Nachher-Tabelle gegen die Ziele B1–B6 ausgibt.
+- [x] **T2 Balance-Bericht:** Skript, das zwei Bot-Ergebnisdateien vergleicht und eine Vorher/Nachher-Tabelle gegen die Ziele B1–B6 ausgibt. Erledigt 17.12.2026: `node test/node/report.mjs vorher.jsonl nachher.jsonl [--common]` (Markdown für den PR; Zielwerte als Tabelle `TARGETS` oben im Skript; `datei.jsonl:before` wählt Zeilen nach dem Feld `run`). B7 kann es noch nicht prüfen, weil der Bot nur den Endkontostand schreibt.
 - [ ] **T3 Tests:** Node-Tests für Trefferchance, Armour, XP-Kurve und das Laden alter Spielstände.
 - Danach kann der regelmäßige Agent starten (Einrichtung durch Lutz bzw. den Projekt-Assistenten).
 
@@ -315,7 +315,7 @@ Vorschläge (je Region zwei Seiten; Namen und Auswahl entscheidet Lutz):
 
 - Schnelltest für jede Werteänderung: betroffene Klassen, 3 Läufe je Profil, 250 h, z. B. `node test/node/bot.mjs 0,0-4,1-3 3 250 out.jsonl 1 strong,medium,weak`. Klassen sind Richtungen `0`–`5` oder Hybride `a-b` (21 Klassen); andere Angaben lehnt der Bot seit 16.12.2026 ab (vorher liefen z. B. 7, 14 und 20 still als dieselbe falsche Klasse).
 - Großer Lauf vor einem Balance-PR, der mehrere Klassen betrifft: 21 Klassen × 3 Profile × 5 Läufe.
-- Immer Vorher/Nachher mit gleichen Seeds vergleichen und im PR als Tabelle zeigen (Boss, Profil, Median-Level, Versuche, Siege).
+- Immer Vorher/Nachher mit gleichen Seeds vergleichen und im PR als Tabelle zeigen (Boss, Profil, Median-Level, Versuche, Siege). Die Tabelle erzeugt `node test/node/report.mjs vorher.jsonl nachher.jsonl --common` (T2); `--common` nimmt nur Läufe, die in beiden Dateien mit gleicher Klasse, gleichem Profil und gleichem Seed vorkommen.
 - Ergebnis gegen die Ziele in Abschnitt 2 bewerten: Welche Ziele näher, welche weiter weg.
 
 ---
