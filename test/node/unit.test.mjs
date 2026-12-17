@@ -187,3 +187,10 @@ test('elemental damage: share skips Armour, resistance cuts it, capped', ()=>{
   assert.equal(el.length,9,'nine elemental foes on The Street');
   assert.ok(el.every(m=>!m.boss),'bosses have no element');
 });
+
+test('class trees: no "II" copies, every notable has its own name within its tree', ()=>{
+  const g=game();
+  for(const k of Object.keys(g.CLASSES)){const t=g.clsTree(k),names=Object.values(t.N).filter(n=>n.k==='notable').map(n=>n.n);
+    assert.equal(names.filter(n=>/ II$/.test(n)).length,0,`class ${k} still has II copies`);
+    assert.equal(new Set(names).size,names.length,`class ${k} repeats a notable name`)}
+});

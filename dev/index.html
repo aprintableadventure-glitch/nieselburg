@@ -1037,7 +1037,7 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S                  ={};
   for(const x of v)walk(x,src,d+1)};
  for(const it of Object.values(ITEMS))walk((it       ).st,'gear');for(const X of SETS)walk(X.b,'gear');for(const r of RAR)walk(r.sp,'gear');
  for(const n of Object.values(N))walk((n       ).e,'talents');
- for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
+ for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f       ).buff,'food');for(const f of Object.values(DISH))walk((f       ).b,'food');
  for(const r of LOG_REW)walk(r.o,'other');
  return STAT_SRC=S}
@@ -1640,6 +1640,41 @@ const CT_SPEC=[
  [{n:'Polish It Up',e:{gearx:.06}},{n:'Lucky Day',e:{loot:.08}},{n:'Penny Pincher',e:{coin:3}},{n:'Night Course',e:{xp:.1}},{n:'Scrapheap',e:{matx:.15}},{n:'Cheat Sheet',e:{skp:.1}},{n:'Big Brain',e:{rgain:.1}},{n:'Sticky Hands',e:{steal:.01}},{n:'Lucky Penny',e:{coin:2,loot:.03}},{n:'Free Samples',e:{rgain:.08,loot:.03}}],
  [{n:'Cactus',e:{thornsArm:.2,retal:.05}},{n:'Hard Head',e:{stun:.03,defP:.02,retal:.06}},{n:'Grudge',e:{rgain:.12}},{n:'Steel Toe',e:{trueP:.04}},{n:'Bulwark Stance',e:{blk:.02}},{n:'Sandbag Wall',e:{shieldP:.03}},{n:'Rusty Barbs',e:{thornBleed:.15}},{n:'Hard Graft',e:{skp:.1}},{n:'Razor Collar',e:{thornsArm:.15,thornBleed:.1}},{n:'Unbudging',e:{rgain:.1,defP:.02}}],
  [{n:'Warm Blanket',e:{regenP:.001,regen:1}},{n:'Hearty',e:{killhealP:.01}},{n:'Snack Break',e:{regenP:.00067,regen:.5}},{n:'Thick Blood',e:{bleedP:.2,bleedC:.05}},{n:'Deep Sleep',e:{regenP:.00067,regen:.5}},{n:'Sore Loser',e:{rgain:.12}},{n:'Blood Pressure',e:{bleedHp:.005,bleedC:.05}},{n:'Iron Gut',e:{skp:.1}},{n:'Plaster Cast',e:{regenP:.00033,regen:.5,hpP:.02}},{n:'Pulse in the Wound',e:{bleedHp:.004,bleedSpd:.15}}]];
+/* E0 part 5 (17.12.2026): own notables for the pure classes' second and third sector (they were "II" copies, ×1.3, of the first sector's).
+   Per direction: CT_NOT3 = 2 notables for sector 2, then 7 for sector 3; CT_SPEC3 = 2 specialty notables for sector 2, then 6 for sector 3.
+   About as strong as the old copies, some trade a part for the newer values (more, attack speed, regeneration, resistances). Scrounging gives fewer coins (B7). */
+const CT_NOT3                      =[
+ [{n:'Pry Bar',e:{dmgP:.04,apen:.04,md:.02}},{n:'Skip-Lid Slam',e:{dmgP:.04,mom:.1}},
+  {n:'Final Notice',e:{dmgP:.035,fin:.2}},{n:'Rusty Railing',e:{bleedC:.12,bleedP:.25}},{n:'One-Two',e:{twice:.06,aspd:.03}},{n:'Breeze-Block Curl',e:{dmgP:.03,md:.04}},
+  {n:'Forearm Veins',e:{dmgP:.04,hpP:.025}},{n:'Forehead First',e:{dmgP:.04,stun:.025}},{n:'Sneaky Jab',e:{dmgP:.04,crit:.025}}],
+ [{n:'Bifocals',e:{accP:.06,ma:.03,critX:.04}},{n:'Stress Fracture',e:{accP:.05,apen:.05}},
+  {n:'Measuring Tape',e:{crit:.04,accP:.05}},{n:'Told You Twice',e:{crit:.05,critdmg:15,critX:.05}},{n:'Bank Shot',e:{twice:.06,accP:.04}},{n:'Sightline',e:{accP:.06,counter:.05}},
+  {n:'Squint',e:{accP:.06,ma:.03,crit:.02}},{n:'Telephoto',e:{accP:.06,trueP:.025}},{n:'Dartboard Champion',e:{accP:.06,critdmg:25,critX:.07}}],
+ [{n:'Light Trainers',e:{evaP:.07,me:.03}},{n:'Bob Under',e:{evaP:.05,rip:.13}},
+  {n:'Snappy Hands',e:{aspd:.05,evaP:.04}},{n:'Weave Through Traffic',e:{evaP:.05,counter:.065}},{n:'Flick',e:{rip:.1,twice:.05}},{n:'Catch Your Wind',e:{dodgeheal:1,evaP:.04,regenI:.04}},
+  {n:'Tailwind',e:{evaP:.07,aspd:.02}},{n:'Afterimage',e:{evaP:.05,evaDmg:.013}},{n:'Vault the Railing',e:{evaP:.065,dodgeheal:1}}],
+ [{n:'Clearance Rack',e:{loot:.1,dmgP:.02}},{n:'Cash-in-Hand Shift',e:{xp:.06,coin:1}},
+  {n:'Price Gun',e:{gearx:.07}},{n:'Unpaid Overtime',e:{xp:.1}},{n:'Lost and Found',e:{steal:.013,loot:.05}},{n:'Copper Pipe Haul',e:{matx:.2,dmgP:.02}},
+  {n:'Flea Market Dawn',e:{loot:.065,gearx:.04}},{n:'Bus-Fare Jar',e:{coin:1,loot:.05,dmgP:.02}},{n:'Repair Café',e:{gearx:.06,dmgP:.03}}],
+ [{n:'Hard-Wearing',e:{defP:.07,mr:.03}},{n:'Barbed Wire Trim',e:{thornsArm:.26,defP:.04}},
+  {n:'Fire Door',e:{blk:.025,defP:.04,retal:.08}},{n:'Flood Barrier',e:{shieldP:.04,defP:.04}},{n:'Shoulder Check',e:{stun:.05,defP:.04}},{n:'Reinforced Concrete',e:{defP:.06,hpP:.025,resA:.03}},
+  {n:'Roughcast',e:{defP:.05,defHp:2.5}},{n:'Bin Lid Up',e:{defP:.05,blk:.02}},{n:'Pebbledash',e:{defP:.065,thornBleed:.065}}],
+ [{n:'Barrel Chest',e:{hpP:.07,mh:.03}},{n:'Seconds, Please',e:{killhealP:.013,hpP:.04}},
+  {n:'Lie-In',e:{regenP:.0008,regen:.6,regenI:.05,hpP:.03}},{n:'Electrolytes',e:{regenP:.0012,regen:1.2,hpP:.04}},{n:'Black Pudding Butty',e:{bleedC:.08,hpP:.04}},{n:'Bull Neck',e:{hpP:.065,defP:.025}},
+  {n:'Stair Climber',e:{hpP:.075,regenP:.0004,regen:.6}},{n:'Tough Old Boot',e:{hpP:.06,regenI:.06,resA:.03}},{n:'Comfort Food',e:{hpP:.075,defP:.025}}]];
+const CT_SPEC3                      =[
+ [{n:'Splintered Broom',e:{bleedP:.26}},{n:'Corroded Pipe',e:{bleedC:.1,bleedSpd:.2}},
+  {n:'Carry Through',e:{mom:.13}},{n:'Bone Bruise',e:{trueP:.065}},{n:'Ringing Ears',e:{stun:.035,dmgP:.025}},{n:'Split Knuckles',e:{ls:.006,dmgP:.025}},{n:'Leg Day',e:{xp:.06,hpP:.02}},{n:'Backhand',e:{twice:.06,aspd:.02}}],
+ [{n:'Clean Exit',e:{trueP:.075}},{n:'Hairline Fault',e:{apen:.065}},
+  {n:'Wasp Sting',e:{psn:.075,psnP:.25}},{n:'Second Bottle',e:{psnMax:1,psnP:.13}},{n:'Low Blow',e:{bleedC:.075,bleedP:.13}},{n:'Gut Feeling',e:{accDmg:.013}},{n:'Slow Exhale',e:{rgain:.13}},{n:'Muscle Memory',e:{skp:.13}}],
+ [{n:'Hit and Hide',e:{rip:.13}},{n:'Dirty Feint',e:{counter:.065}},
+  {n:'Drawing Pin',e:{psn:.065,psnSpd:.2}},{n:'Wrong-Foot',e:{evaP:.065}},{n:'Dizzy Spell',e:{stun:.05}},{n:'Pulse Racing',e:{rgain:.15}},{n:'Pocket Raisins',e:{dodgeheal:1,regenI:.03}},{n:'Spring-Loaded',e:{evaDmg:.026}}],
+ [{n:'Elbow Grease',e:{gearx:.08}},{n:'Four-Leaf Receipt',e:{loot:.1}},
+  {n:'Penny Jar',e:{coin:2,xp:.03}},{n:'Library Card',e:{xp:.13}},{n:'Shiny Things',e:{matx:.2}},{n:'Crib Notes',e:{skp:.13}},{n:'Crossword Habit',e:{rgain:.13}},{n:'Quiet Pockets',e:{steal:.013}}],
+ [{n:'Nettle Patch',e:{thornsArm:.26,retal:.065}},{n:'Thick Skull',e:{stun:.04,defP:.025,retal:.08}},
+  {n:'Simmering',e:{rgain:.15}},{n:'Toe-Cap Kick',e:{trueP:.05}},{n:'Brace for It',e:{blk:.026}},{n:'Damp-Proof Course',e:{shieldP:.04}},{n:'Thorn Hedge',e:{thornBleed:.2}},{n:'Night Porter',e:{skp:.13}}],
+ [{n:'Duvet Day',e:{regenP:.0013,regen:1.2}},{n:'Clean Plate',e:{killhealP:.013}},
+  {n:'Tea Break',e:{regenP:.0008,regen:.6,regenI:.03}},{n:'Iron Supplements',e:{bleedP:.26,bleedC:.065}},{n:'Power Snooze',e:{regen:.6,regenI:.1}},{n:'Sulk',e:{rgain:.15}},{n:'High Blood Pressure',e:{bleedHp:.0065,bleedC:.065}},{n:'Lead Lining',e:{skp:.13}}]];
 const CT_CROSS=[['Bench Press','Deadlift','Clean and Jerk'],['Spirit Level','Plumb Line','Vanishing Point'],['Shuttle Run','Hopscotch','Fire Drill'],['Car Boot Haul','Skip Find','Charity Shop Gem'],['Double Glazing','Cavity Wall','Steel Door'],['Sunday Roast','Full English','Hot Bath']];
 const CT_MAIN=['dmgP','accP','evaP','loot','defP','hpP'];
 const CT_PAIR={'0-1':[['Measured Punch'],['Clean Contact',{crit:.03}]],'0-2':[['Jab and Move'],['Scuffle',{twice:.04}]],'0-3':[['Rough Trade'],['Bin Fight',{coin:2}]],'0-4':[['Shoulder Charge',{spd:.05,mh:.15}],['Hard Hat',{thornsArm:.08,mr:.25}]],'0-5':[['Gym Membership'],['Protein Shake',{ls:.005}]],
@@ -1722,11 +1757,11 @@ const clsRes=k=>[...new Set(clsDirs(k).map(i=>DIR_RES[i]))];
 function clsRootE(k){const d=clsDirs(k),e={},f=d.length>1?CLASS_MIX:CLASS_PURE;for(const i of d)for(const[x,v]of Object.entries(CLASS_E[i]))e[x]=(e[x]||0)+v*f;for(const[x,v]of Object.entries(CT_ROOT[k]||{}))e[x]=(e[x]||0)+v;return e}
 function clsEndE(k,n){const d=clsDirs(k),e={};if(!n)return e;for(const i of d)e[CT_MAIN[i]]=(e[CT_MAIN[i]]||0)+n*CT_END.per*(d.length>1?1:1.5);return e}
 const clsSkillIds=k=>{const d=clsDirs(k);return d.length>1?[DIR_SK[d[0]][d[1]%3],DIR_SK[d[1]][d[0]%3],HY_SK[k]]:DIR_SK[d[0]]};
-/* builds one class tree (0.109): round, three sectors of 120° (pure: all in its direction, the third with stronger "II" notables;
+/* builds one class tree (0.109): round, three sectors of 120° (pure: all in its direction, the second and third with their own notables from CT_NOT3/CT_SPEC3;
    hybrid: one per direction and a mixed one). Each sector: first triangle, two small wheels with notables, a triangle of per-level talents,
    the skill wheel, wheels with notables and specialty notables, two flat wheels, the keystone wheel; between two sectors a bridge wheel with a
    special keystone and an outer crossroad wheel. At most CT_TRAVEL travel talents (flat values) between two clusters. */
-const CTC={},CU=56,CT_TRAVEL=3,II=e=>Object.fromEntries(Object.entries(e).map(([k,v])=>[k,k==='psnMax'||k==='coin'||k==='dodgeheal'?v:Math.round(v*1.3*1e4)/1e4]));
+const CTC={},CU=56,CT_TRAVEL=3;
 /* cluster plan per sector: id, shape, distance, angle offset, linked from, slots (index: R = notable from the sector's list, S = specialty, K = keystone, SK = skill, X = special keystone, C = crossroad) */
 const CT_PLAN=[
  {id:'c0',t:'tri',r:2.6,o:0,from:['R'],kind:'first'},
@@ -1749,13 +1784,13 @@ function clsTree(k){if(CTC[k])return CTC[k];const d=clsDirs(k),hy=d.length>1,N2=
  put('R',{x:0,y:0},'start',clsName(k),clsRootE(k),'#f2c14e');
  const secs=hy?[d[0],d[1],'mix']:[d[0],d[0],d[0]],sks=clsSkillIds(k),dirs=b=>b==='mix'?d:[b],col=b=>b==='mix'?'#b9c7be':BR[b].c,nm=b=>b==='mix'?`${BR[d[0]].n} and ${BR[d[1]].n}`:BR[b].n;
  /* notables of a sector: R0..R5 (+R0b), S0..S3 (+S0b, S3b) */
- const IIx=x=>({n:x.n+' II',e:II(x.e)}),NOT=(X,i)=>CT_NOT[X][i%12],SPC=(X,i)=>CT_SPEC[X][i%10];
+ const NOT=(X,i)                  =>CT_NOT[X][i%12],SPC=(X,i)                  =>CT_SPEC[X][i%10],N3=X=>CT_NOT3[X],S3=X=>CT_SPEC3[X];
  const pick=(j,b)=>{if(b==='mix'){const A=d[0],B=d[1],oa=B*2,ob=A*2,P2=CT_PAIR[k],m={[CT_MAIN[A]]:.04,[CT_MAIN[B]]:.04};
    return{R:[{n:P2[0][0],e:P2[0][1]?mix(m,P2[0][1]):m},{n:P2[1][0],e:mix({[CT_MAIN[A]]:.03,[CT_MAIN[B]]:.03},P2[1][1])},NOT(A,oa+7),NOT(B,ob+7),NOT(A,oa+8),NOT(B,ob+8),NOT(A,oa+9)],S:[SPC(A,B+6),SPC(B,A+6),SPC(A,B+7),SPC(B,A+7),SPC(A,B+8),SPC(B,A+8)]}}
   if(hy){const P=b===d[0]?d[1]:d[0];return{R:[0,1,2,3,4,5,6].map(i=>NOT(b,P*2+i)),S:[0,1,2,3,4,5].map(i=>SPC(b,P+i))}}
   if(j===0)return{R:[0,1,2,3,4,5,6].map(i=>NOT(b,i)),S:[0,1,2,3,4,5].map(i=>SPC(b,i))};
-  if(j===1)return{R:[7,8,9,10,11].map(i=>NOT(b,i)).concat([IIx(NOT(b,0)),IIx(NOT(b,1))]),S:[6,7,8,9].map(i=>SPC(b,i)).concat([IIx(SPC(b,0)),IIx(SPC(b,1))])};
-  return{R:[2,3,4,5,6,7,8].map(i=>IIx(NOT(b,i))),S:[2,3,4,5,6,7].map(i=>IIx(SPC(b,i)))}};
+  if(j===1)return{R:[7,8,9,10,11].map(i=>NOT(b,i)).concat(N3(b).slice(0,2)),S:[6,7,8,9].map(i=>SPC(b,i)).concat(S3(b).slice(0,2))};
+  return{R:N3(b).slice(2),S:S3(b).slice(2)}};
  const CC     ={},rings=[];
  secs.forEach((b,j)=>{const a=-90+j*120,nt=pick(j,b),slotOf=s=>s==='R0b'?nt.R[6]:s==='S0b'?nt.S[4]:s==='S3b'?nt.S[5]:s[0]==='R'?nt.R[+s[1]]:nt.S[+s[1]];
   for(const pl of CT_PLAN){const sh=SHAPE[pl.t],C={...at(pl.r,a+pl.o),pl,j,b,mem:[]},key=j+pl.id;CC[key]=C;
