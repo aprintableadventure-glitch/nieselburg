@@ -334,6 +334,7 @@ const FOOD:Dict<Dict>={toast:{n:'Toast',p:'m',ic:'bread',d:'Sharon packs it for 
  chips:{n:'Chips',p:'m',ic:'chips',shop:'morna',heal:.25,d:'Heal 25% of your Max HP. Hot, salty and gone in seconds.'},
  kebab:{n:'Kebab',p:'m',ic:'kebab',shop:'morna',heal:.4,d:'Heals 40% of your Max HP. Structurally unsound.'},
  mealdeal:{n:'Meal Deal',p:'m',ic:'meal',shop:'morna',heal:.55,d:'Heals 55% of your Max HP. Sandwich, crisps and a drink, which is the whole point.'},
+ biscuit:{n:'Committee Biscuits',p:'m',ic:'biscuit',shop:'bingo',heal:.45,d:'Heals 45% of your Max HP. Won at bingo in Sunny Days and wrapped in a napkin by Chair Eileen. Not sold anywhere.'},
  energy:{n:'Energy Drink',p:'x',ic:'can',shop:'morna',buff:{spd:.25},dur:60,d:'−0.25s attack time for 60 seconds of fighting; you drink the next one when it wears off. Sold at Morna.'}};
 /* food sold in a shop shows up once that shop is open (st.flags[shop]), or if you still have some */
 const foodOpen=id=>{const F=FOOD[id];if(F.dish)return (st.stock[id]||0)>0||st.pkM===id||st.pkX===id||!!st.cook.d[id];return !F.shop||st.flags[F.shop]||st.pkM===id||st.pkX===id||(st.stock[id]||0)>0};

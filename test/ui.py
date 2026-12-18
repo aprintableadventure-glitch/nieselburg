@@ -113,6 +113,14 @@ with sync_playwright() as p:
     if zb.count():zb.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
     mp=pg.locator('#main svg.map').first.inner_html() if pg.locator('#main svg.map').count() else ''
     if 'Günther' not in mp or 'SOLD' not in mp:errs.append('block map lacks the lodger window or the SOLD board')
+    # M3: bingo at Sunny Days (the save is past Chair Eileen): node on the street map, a game starts and the card fills in
+    try:
+        pg.locator('[data-a="zone"][data-v="street"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        pg.locator('svg.map [data-a="area"][data-v="bingo"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        pg.locator('#main [data-a="bingostart"]').first.click(timeout=2000);pg.wait_for_timeout(1800);clear()
+        if pg.locator('#main .bcard .bcell').count()!=9:errs.append('bingo: no 3x3 card after taking a seat')
+        if 'Call ' not in pg.locator('#main').inner_text():errs.append('bingo: no call shown')
+    except Exception as e:errs.append('bingo: '+str(e)[:120])
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
