@@ -130,6 +130,17 @@ const MON={
  cargobike:{n:'Cargo Bike on Probation',tp:'armoured',lv:340,s:'cargobike',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['telematics',.03],['trolleyhandle',.02]]},
  charger:{n:'Fast Charger at Full Power',el:['light',.4],act:'stun',lv:340,s:'charger',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['raincape',.04],['telematics',.02]]},
  fridgelorry:{n:'The Refrigerated Lorry That Rates You',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'fridgelorry',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['trolleyhandle',.5],['raincape',.5]]},
+ /* V3 Hafenost (R1 part 5, 18.12.2026): the third area on the beaten faction's ground (360-400), behind its second miniboss. Values from FOE_CURVE (AREA_LV).
+    The Dockers' Social Club, the union's heart: management sends you in to "repurpose the space", the members are mid-raffle */
+ skittles:{n:'Skittle Pins in Formation',tp:'armoured',lv:380,s:'skittles',hp:770,dm:[33,72],arm:11,acc:98,eva:74,sp:2.4,xp:58,c:[34,58],d:[['skittleclub',.03],['clubcardigan',.02]]},
+ bingo:{n:'Bingo Caller on a Roll',tp:'swift',act:'steal',lv:380,s:'bingo',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['bowlshoes',.03],['skittleclub',.02]]},
+ jukebox:{n:'Jukebox Stuck on a Protest Song',el:['light',.4],act:'stun',lv:380,s:'jukebox',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['clubcardigan',.04],['bowlshoes',.02]]},
+ tombola:{n:'The Meat Raffle Tombola',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:380,s:'tombola',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['skittleclub',.5],['clubcardigan',.5]]},
+ /* The Cloud, management's server room under the glass office: the union sends you down to find the plug the Route Optimiser was running on */
+ serverrack:{n:'Server Rack Running Hot',el:['fire',.4],act:'stun',lv:380,s:'serverrack',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['dcfleece',.04],['serverblade',.02]]},
+ chatbot:{n:'Help Desk Chatbot That Cannot Help',tp:'swift',act:'steal',lv:380,s:'chatbot',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['patchwhip',.03],['dcfleece',.02]]},
+ cableloom:{n:'Cable Loom With Ambitions',tp:'brute',lv:380,s:'cableloom',hp:770,dm:[33,72],arm:11,acc:96,eva:74,sp:2.4,xp:58,c:[34,58],d:[['serverblade',.03],['patchwhip',.02]]},
+ aiassist:{n:'The AI Productivity Assistant',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'aiassist',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['patchwhip',.5],['dcfleece',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

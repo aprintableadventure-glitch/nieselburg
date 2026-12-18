@@ -46,6 +46,8 @@ const MAT_DROP={leglad:[['can',.3],['plank',.08]],footy:[['bottle',.12],['rags',
  sorterarm:[['battery',.08],['cable',.06]],tapegun:[['board',.12]],shrinkwrap:[['can',.2],['battery',.1]],dashboard:[['board',.5,2],['battery',.5,2]],
  boxstack:[['plank',.08],['cable',.06]],gullsteward:[['rags',.12]],reefer:[['cable',.2],['battery',.1]],galley:[['can',.5,2],['plank',.5,2]],
  dvan:[['battery',.08],['board',.06]],cargobike:[['plank',.12]],charger:[['battery',.2],['cable',.1]],fridgelorry:[['board',.5,2],['cable',.5,2]],
+ skittles:[['plank',.08],['bottle',.06]],bingo:[['board',.12]],jukebox:[['cable',.2],['battery',.1]],tombola:[['can',.5,2],['rags',.5,2]],
+ cableloom:[['cable',.12]],chatbot:[['battery',.08],['board',.06]],serverrack:[['battery',.2],['cable',.1]],aiassist:[['board',.5,2],['battery',.5,2]],
  pidge:[['feather',1,6]],eileen:[['yarn',1,6],['chairleg',1,4]],gaz:[['can',1,6],['plank',1,4]]};
 for(const k in MAT_DROP)MON[k].mt=MAT_DROP[k];
 const matIc=(id,px=24)=>{const M=MATS[id];return spr('ic:'+M.ic,px,{a:M.c,b:dk(M.c),c:lt(M.c)})};

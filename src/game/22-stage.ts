@@ -107,6 +107,15 @@ Object.assign(BG,{
   r(0,10,200,30,'#5a5f6b');for(let i=0;i<200;i+=50){r(i+4,14,42,26,'#3a3f47');r(i+8,18,34,4,'#f2c14e')}
   r(0,40,200,32,'#3a3e44');for(let i=10;i<200;i+=40)r(i,44,2,20,'#f4efe6');for(const px of[16,56,96,136,176]){r(px,48,18,12,'#f4efe6');r(px+12,50,6,5,'#2b3440');r(px+2,60,4,3,'#1b1b22');r(px+12,60,4,3,'#1b1b22')}
   for(const px of[44,124])r(px,30,6,14,'#5fb86c'),r(px+1,32,4,3,'#9fd3ff')},
+ /* R1 part 5: the social club (wood panels, a bar, the skittle alley, a jukebox) and the server room (racks, cold blue light, a raised floor) */
+ h_club(r,x,rnd){['#5a3a2a','#644232','#6e4a38','#7a5440'].forEach((c,i)=>r(0,i*10,200,10,c));for(let i=0;i<200;i+=16)r(i,0,1,40,'#4a2e20');
+  r(8,6,40,14,'#c8323b');r(10,8,36,10,'#f2c14e');r(12,10,32,6,'#c8323b');r(60,8,30,22,'#2b2f35');r(62,10,26,8,'#f2c14e');r(64,20,22,8,'#e08a2a');
+  r(110,4,60,4,'#f4efe6');for(let i=114;i<170;i+=10)r(i,8,2,20,'#d9b45a');r(110,28,60,12,'#3a2418');for(const[c,px]of[['#c8323b',116],['#3b6fd1',130],['#2f8a4a',144],['#f2c14e',158]])r(px,22,6,6,c);
+  r(0,40,200,32,'#8a5a34');for(let y=42;y<72;y+=6)r(0,y,200,1,'#6e4626');r(130,44,70,24,'#c9a070');for(let i=150;i<200;i+=8)r(i,46,3,8,'#f4efe6'),r(i,46,3,2,'#c8323b')},
+ h_cloud(r,x,rnd){['#10151f','#141a26','#18202e','#1c2536'].forEach((c,i)=>r(0,i*10,200,10,c));
+  for(let i=4;i<200;i+=28){r(i,4,22,40,'#2b2f35');for(let y=7;y<42;y+=4){r(i+2,y,18,2,'#1b1b22');const l=rnd();r(i+3+fl(rnd()*14),y,1,1,l<.6?'#5fb86c':l<.85?'#9fd3ff':'#f2c14e')}}
+  r(0,44,200,28,'#9aa3ad');for(let i=0;i<200;i+=12)r(i,44,1,28,'#7d838d');for(let y=44;y<72;y+=12)r(0,y,200,1,'#7d838d');r(0,44,200,2,'#6fb7ff');
+  for(const px of[30,110,170])r(px,50,8,6,'#2b3440'),r(px+2,52,4,2,'#9fd3ff')},
  toilet(r,x,rnd,boss){if(boss){['#6f8fb0','#86a3c0','#a3b9cf','#c2d0dd'].forEach((c,i)=>r(0,i*9,200,9,c));for(let i=0;i<10;i++){const px=fl(rnd()*200),py=4+fl(rnd()*24);r(px,py,3,1,'#5a6478');r(px+1,py-1,1,1,'#5a6478')}
    r(20,22,14,20,'#7a4a3a');r(18,20,18,3,'#5b3d22');r(160,18,14,24,'#7a4a3a');r(158,16,18,3,'#5b3d22');r(0,42,200,30,'#6b4a3a');for(let y=44;y<72;y+=4)for(let i=(y/4%2)*6;i<200;i+=12)r(i,y,11,3,'#7a5646');return}
   r(0,0,200,50,'#d7e3e0');for(let i=0;i<200;i+=8)r(i,0,1,50,'#b8c8c4');for(let y=0;y<50;y+=8)r(0,y,200,1,'#b8c8c4');r(0,30,200,4,'#2f7a7a');
@@ -118,7 +127,7 @@ function bgUrl(aid,boss){const key=aid+(boss?':b':'');if(bgC[key])return bgC[key
  (BG[aid]||BG.hall)(r,x,rnd,boss);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain']},OUTDOOR=new Set(['garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust']},OUTDOOR=new Set(['garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */

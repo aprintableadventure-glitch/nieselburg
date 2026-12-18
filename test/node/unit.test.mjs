@@ -525,3 +525,22 @@ test('second minibosses: the twins speed up at half life, the optimiser sends a 
   st.hp=1e9;const c3={ehp:op.hp,et:0,mr:op.mech.route.every};g.bossMech({...S,resL:.75},op,c3,.1);const d2=1e9-st.hp;
   assert.ok(d2>0&&d2<d1,`resistance helps (${d2} < ${d1})`);
 });
+
+/* ---------- R1 part 5: the third areas on the beaten faction's ground (360-400), behind the second miniboss ---------- */
+test('factions: the third area on the beaten faction\'s ground opens once its second miniboss is beaten', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore','h_quay','h_sort','h_ship','h_depot'])st.ak[a]=g.AR[a].goal;
+  const pairs={h_club:['union','h_ship'],h_cloud:['mgmt','h_depot']};
+  for(const[id,[vs,from]]of Object.entries(pairs)){const A=g.AR[id];
+   assert.equal(A.vs,vs);assert.equal(A.from,from);assert.equal(A.zone,'hafenost');assert.deepEqual(Array.from(g.areaLv(id)),[360,400]);
+   for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,380,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Brunhilde -> management: the club needs the Pallet Jack Twins beaten, clearing the ship is not enough */
+  st.flags.boss_h_picket=1;g.factionJoin(g.AR.h_picket);assert.equal(st.fac,'mgmt');
+  assert.equal(g.isOpen('h_club'),false,'twins not beaten yet');assert.match(g.facVsMsg(g.AR.h_club),/Pallet Jack Twins/);
+  st.flags.boss_h_ship=1;assert.equal(g.isOpen('h_club'),true);st.flags.boss_h_depot=1;assert.equal(g.isOpen('h_cloud'),false,'not your fight');
+  /* the other way round */
+  delete st.flags.boss_h_picket;st.fac=null;st.flags.boss_h_coldstore=1;g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');
+  assert.equal(g.isOpen('h_cloud'),true);assert.equal(g.isOpen('h_club'),false);
+  assert.ok(g.MON.skittles.hp>g.MON.boxstack.hp,'harder than the second areas on that ground');
+});
