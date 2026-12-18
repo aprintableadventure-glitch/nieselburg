@@ -29,6 +29,7 @@ home1:'The dining hall goes quiet. On every table there is a bag of breadcrumbs,
 home2:'The staff room kettle finally clicks off. A carer on her fourteenth hour asks if you are the new hire. You say no. She looks disappointed, then relieved, then asleep.',
 roof:'On the roof garden the Residents’ Committee waits behind a barricade of deck chairs. In the middle, on a folding chair with a cushion, sits Chair Eileen with a gavel and a grudge.',
 eileen:'Chair Eileen lowers her walking stick. “You took my pigeons,” she says. “Now you can explain it to my grandson.” Down on the square, a bus pulls up at the shelter. Big Gaz gets off, followed by the whole Bench Council.',
+h_gate:'The last parcel gives up and lies down at your feet. Its label says RETURN TO SENDER. There is no sender. A man in the Gate 3 hut slides the window open and hands you a leaflet: ONE HARBOUR, TWO SIDES. Down the road, Mrs Birzer is photographing an empty warehouse from three angles.',
 gaz:'Big Gaz sits down hard on the bench, out of breath. “Gran says you fight like you mean it. She’s never wrong.” Next morning the local paper prints a photo of Mrs Birzer in front of the empty bench: MARKET SQUARE CLEANED UP AT LAST. You are not in the photo. At the shelter, for the first time, a bus waits for you. (Open “The city” on the map.)',
 walentino:'Pülent looks you up and down, hands you an apron and says the job pays in “experience and leftovers”. You have heard that before. The leftovers turn out to be excellent.',
 fish:'You cast a line into the fountain. A pensioner on the bench says nobody has caught anything in there since 1987. Then your line goes tight.',
@@ -153,6 +154,12 @@ DIARY.push(
   `I did not get on straight away. Next morning the photographer finally came. The photo was on the front page: Mrs Birzer in a new coat in front of the empty bench, MARKET SQUARE CLEANED UP AT LAST. Rents on the square went up the same week. Nobody asked where the lads went. Nobody asked me anything.`,
   `When the bus pulled away, all of them watched. Nobody waved. That is how I knew they meant it.`,
   `I don’t know where it goes. That is the point.`]},
+ {id:'h_gate',t:'Line 5',p:[
+  `The 5 takes forty minutes and stops at every warehouse on the way. Everyone on it was asleep in a hi-vis vest. I was the only one awake when the driver said “Terminus”, so I got off.`,
+  `Gate 3 is a barrier, a hut and a big sign that says WE ARE A FAMILY. The man in the hut has worked nights for eleven years. He says the family has never once come to visit.`,
+  `The parcels at the bus loop are the ones that never made it onto a van. Somebody scanned them in and nobody scanned them out. So they started delivering themselves. Nobody told them where to.`,
+  `Mrs Birzer rang twice. The first time to ask what a warehouse costs by the square metre. The second time to say “waterside living” and hang up.`,
+  `Behind the fence two lots of people were watching me: the ones in hi-vis vests outside the canteen, and the ones with tablets behind the glass office. I think they both want something from me. Everybody here does.`]},
  {id:'walentino',t:'The Walentino',p:[
   `Up the street, past the betting shop, there is an Italian restaurant with five tables and a menu in a plastic sleeve. It is called the Walentino, because the man who painted the sign spelled it how Pülent said it.`,
   `Pülent is the owner. He is about seventy, he shouts at the oven, and he needs kitchen help he doesn’t have to pay. So now I am the kitchen help. Everyone I meet wants something for nothing. At least Pülent is honest about it.`,
@@ -200,7 +207,7 @@ DIARY.push(...Object.entries({
  vilma:['Techno Vilma','The gang at the shelter had a dog who danced to their speaker. When they left on the bus, she stayed. With me.','Techno Vilma digs. Bottle tops, bolts, a whole bike chain. Big Gaz sent a message through one of the lads: “Look after her.” I will.'],
  phrodo:['Phrodo','A green parrot landed on my shoulder at the public toilet and has not left since. He says words I did not know existed.','Sharon wants him gone. Phrodo has learned to say “Sharon” in a way that makes Dale laugh. So he stays.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
-const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz'];
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz','h_gate'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
 const dKey=e=>e.pet?999:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));

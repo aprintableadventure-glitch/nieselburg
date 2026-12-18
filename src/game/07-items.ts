@@ -90,6 +90,10 @@ Object.assign(ITEMS,{
  ladle:{n:'Soup Ladle',sl:'main',st:{apen:0.08,dmg:24,acc:10},t:'#c9ced6'},hairnet:{n:'Hairnet',sl:'head',st:{eva:12,acc:6,resF:.1},t:'#d7ded9'},
  scrubs:{n:'Night-Shift Scrubs',sl:'body',st:{hp:40,eva:8,resL:.12},t:'#6fb7ff'},stafflanyard:{n:'Staff Lanyard',sl:'neck',st:{dmg:6,acc:6,resA:.04},t:'#3b6fd1'},
  cane:{n:'Walking Stick of Command',sl:'main',st:{apen:0.12,dmg:28,acc:12},t:'#5b3d22'},cardigan:{n:'Chairwoman’s Cardigan',sl:'body',st:{hp:50,def:8,resC:.15},t:'#c58cf2'},
+ /* V3 Hafenost (R1): loot from Gate 3 (items after Big Gaz get sockets with E6) */
+ hivis:{n:'Hi-Vis Vest',sl:'body',st:{hp:70,eva:12,resL:.12},t:'#e08a2a'},scangun:{n:'Barcode Scanner Gun',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#2b2f35'},
+ steelcaps:{n:'Steel-Toe Boots',sl:'feet',st:{def:10,hp:30,eva:6},t:'#5a5f6b'},palletboard:{n:'Pallet Board',sl:'off',st:{def:16,hp:30},t:'#b08a5a'},
+ reeferhat:{n:'Reefer Beanie',sl:'head',st:{hp:40,eva:14,resC:.15},t:'#3b6fd1'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -119,6 +123,9 @@ Object.assign(ITEMS,{
  rota:{n:'The Rota Nobody Can Read',sl:'trinket',uq:'mythic',st:{eva:18,acc:18,xp:.08},t:'#f4efe6'},
  matrontorch:{n:'The Night Matron’s Torch',sl:'off',uq:'legendary',st:{acc:26,def:14,psn:.1},t:'#f2c14e'},
  hourscrubs:{n:'Scrubs of the Fourteenth Hour',sl:'body',uq:'divine',st:{hp:140,eva:20,regenP:.006,ls:.05,resL:.2},t:'#6fb7ff'},
+ trackno:{n:'Tracking Number That Updates Itself',sl:'trinket',uq:'mythic',st:{eva:26,acc:20,coin:5,rare:.3},t:'#f4efe6'},
+ goldjack:{n:'The Golden Pallet Jack Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:92,acc:32,twice:.08},t:'#f2c14e'},
+ reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
  birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},
  sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},
  pigeoncloak:{n:'Cloak of a Thousand Pigeons',sl:'body',uq:'divine',st:{eva:36,hp:120,rip:.5,twice:.1,psn:.1,resC:.2},t:'#7d8aa0'},

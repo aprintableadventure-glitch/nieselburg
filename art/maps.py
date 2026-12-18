@@ -163,6 +163,46 @@ def city():
     # the railway along the south of the old town
     for x in range(0,W,2):c.px(x,66+(x>100)*(-2),'#6a5a4a')
     return c
+def hafenost():
+    """Hafenost (V3, R1): the harbour basin at the top, warehouses and container stacks, the parcel hub's fence with Gate 3,
+    and the loop at the bottom left where the 5 turns round. Later areas go up towards the quay."""
+    c=C(W,H);R(c,0,0,W,H,'#3e4248');noise(c,0,0,W,H,['#43474d','#393d43','#474b51'],2400)
+    # the harbour basin across the top, with a second basin cut into the quay
+    R(c,0,0,W,20,'#2f5a7a');R(c,96,0,124,46,'#2f5a7a')
+    for x in range(0,W,4):c.px(x,6+(x//4)%3*4,'#5f8fb0')
+    for y in range(22,44,5):c.px(104+(y//5)%3*5,y,'#5f8fb0')
+    c.line(0,20,95,20,'#8a8e94');c.line(124,20,W-1,20,'#8a8e94');c.line(95,20,95,46,'#8a8e94');c.line(124,20,124,46,'#8a8e94');c.line(95,46,124,46,'#8a8e94')
+    # bollards and cranes on the quay edge
+    for x in range(4,92,9):c.px(x,22,'#f2c14e')
+    for x0 in(20,58,134):
+        R(c,x0,10,x0+2,30,'#f2c14e');c.line(x0-6,10,x0+14,10,'#f2c14e');c.line(x0-6,9,x0+14,9,'#c99a2e');R(c,x0-1,30,x0+3,32,'#c99a2e');c.line(x0+12,11,x0+12,16,'#9aa3ad');R(c,x0+10,16,x0+14,18,'#3b6fd1')
+    # warehouses with corrugated roofs and loading doors
+    for x0,y0,x1,y1,col in((4,28,46,52,'#6a7a8a'),(128,26,158,58,'#7a6a5a'),(52,30,88,44,'#5a6a7a')):
+        R(c,x0,y0,x1,y1,col)
+        for x in range(x0,x1,2):c.line(x,y0,x,y1-1,dark(col,.88))
+        c.line(x0,y0,x1-1,y0,light(col,.3))
+        for dx in range(x0+3,x1-6,9):R(c,dx,y1-6,dx+6,y1,'#2b2f35');c.line(dx,y1-6,dx+5,y1-6,'#f2c14e')
+    # container stacks in the yard
+    for i in range(10):
+        for j in range(3):
+            if (i*7+j*3)%5==0:continue
+            x0=52+i*7;y0=50+j*4;col=rnd.choice(['#c8323b','#3b6fd1','#2f8a4a','#e08a2a','#9aa3ad','#8a5aa8'])
+            R(c,x0,y0,x0+6,y0+3,col);c.line(x0,y0,x0+5,y0,light(col,.3));c.px(x0+5,y0+2,dark(col,.6))
+    # the parcel hub's fence with Gate 3 and a barrier
+    for x in range(0,W,2):c.px(x,68,'#9aa3ad')
+    for x in range(0,W,6):c.line(x,66,x,68,'#7d838d')
+    R(c,64,66,76,69,'#3e4248');c.line(64,67,75,67,'#c8323b');c.px(66,67,'#f4efe6');c.px(70,67,'#f4efe6');c.px(74,67,'#f4efe6')
+    R(c,78,62,84,68,'#d7ded9');c.px(80,64,'#2b3440');c.px(82,64,'#2b3440')
+    # the road along the fence and the bus loop at the bottom left
+    asphalt(c,74,84,79)
+    c.ell(22,94,14,10,'#2b2f35');c.ell(22,94,7,4,'#4a6a3a');noise(c,16,91,28,97,['#3d5a32','#5a8a44'],10)
+    R(c,30,84,40,90,'#2b2f35')
+    R(c,36,98,48,100,'#7d838d');c.line(36,98,36,104,'#7d838d');c.line(47,98,47,104,'#7d838d');R(c,38,101,46,102,'#8a6a44')
+    c.line(52,96,52,106,'#9aa3ad');c.ell(52,95,2,2,'#e08a2a');c.px(52,95,'#f4efe6')
+    # pallets, parcels and a stray trolley on the yard side
+    for x0,y0 in((92,86),(100,90),(112,88),(124,92),(140,86),(146,96),(104,100)):R(c,x0,y0,x0+5,y0+3,'#b08a5a');c.line(x0,y0+1,x0+4,y0+1,'#8a6a44')
+    for x0,y0 in((94,84),(113,86),(141,84),(147,94)):R(c,x0+1,y0-1,x0+4,y0+1,'#c9a070');c.px(x0+2,y0-1,'#8a6a44')
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -171,10 +211,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(block())),'square':uri(img(square())),'street':uri(img(street())),
- 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city()))}
+ 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city())),'hafenost':uri(img(hafenost()))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street','city'):
+    for n in('block','square','street','city','hafenost'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})

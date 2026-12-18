@@ -34,3 +34,9 @@ const lineRuns=id=>{const r=REGIONS[id];if(!r||!r.built)return false;const mine=
 function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||regionOf())return false;st.region=id;dirty=true;
  note(`You get on the ${r.line} to ${r.n}. Mrs Birzer pays the monthly ticket, for this line only.`,'good',true);
  for(const k in REGIONS)if(k!==id)note(REGIONS[k].bye,'',false);return true}
+
+/* R1: a region's own map opens once you ride its line (or everything in the DEV_OPEN build) and it has areas */
+const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
+/* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
+const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376}};
+const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[110,104,'HALL A','#d7ded9',10],[290,112,'HALL B','#d7ded9',10],[572,96,'COLD STORE','#d7ded9',10],[440,40,'BASIN 2','#9fd3ff',10]]};
