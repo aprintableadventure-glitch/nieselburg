@@ -85,7 +85,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gharvestall':{st.gard.plots.forEach((p,i)=>{if(p&&p.s&&p.t0+gDur(p.s)*1000<=Date.now())gHarvest(i)});break}
  case'gbuy':{const[id,nn]=String(v).split(':'),S=SEEDS[id],n=+nn||1;if(!S||!gOpen())break;const c=r2(S.cost*n*(1-LOYAL[loyalLv()].disc)*(1-(GT().gcheap||0))),L0=loyalLv();if(st.coins<c)break;st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.gard.seeds[id]=(st.gard.seeds[id]||0)+n;note(`Bought ${S.n} ×${n}.`);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=(st.eq2||{}) as any;st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
- case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
+ case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl,it.id).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);
+  if(isTh(it)&&st.eq.off){st.bag.push(st.eq.off);st.eq.off=null}else if(sl==='off'&&thMain()){st.bag.push(st.eq.main);st.eq.main=null} /* E7: a two-hander takes both hands */
+  SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<bagCap()){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
  case'rrsel':ui.rr=ui.rr===+v?0:+v;break; /* E3: open or close the reroll panel of a bag item */
  case'aflock':{const[u,k]=v.split(':'),it=st.bag.find(x=>x.uid===+u);if(it&&rerollable(it)&&it.af.some(a=>a[0]===k)){const L=it.afl||[];it.afl=L.includes(k)?L.filter(x=>x!==k):[...L,k];if(!it.afl.length)delete it.afl}break}
@@ -99,6 +101,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lfup':lfOf().upto=Math.max(-1,Math.min(LF_MAX,+v));break;
  case'lfban':{const f=lfOf();if(SET_BY[v]&&!SET_BY[v].rare&&!SET_BY[v].fishing){if(f.ban[v])delete f.ban[v];else if(Object.keys(f.ban).length<LF_BAN)f.ban[v]=1}break}
  case'lfks':lfOf().keepSet=!lfOf().keepSet;break;
+ case'lfth':{const f=lfOf();if(f.th)delete f.th;else f.th=1;break} /* E7 */
  case'lfaf':{const n=+v;lfOf().minAf=LF_AFN.includes(n)?n:0;break}
  case'lftop':lfOf().topT=!lfOf().topT;break;
  case'lfset':{const f=lfOf();if(SET_BY[v]){if(f.sets[v])delete f.sets[v];else f.sets[v]=1}break}

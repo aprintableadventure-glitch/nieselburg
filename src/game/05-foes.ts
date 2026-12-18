@@ -75,19 +75,19 @@ const MON={
  /* V3 Hafenost (R1, 18.12.2026): the arrival area at Gate 3 of the parcel hub. Values come from FOE_CURVE (AREA_LV), lv/hp/dm here are only the shape */
  parcel:{n:'Parcel That Delivers Itself',tp:'swift',lv:240,s:'parcel',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['hivis',.03],['steelcaps',.02]]},
  palletmimic:{n:'Pallet Mimic',tp:'armoured',lv:240,s:'palletmimic',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['palletboard',.03],['steelcaps',.02]]},
- forklift:{n:'Forklift With Feelings',el:['light',.4],tp:'brute',act:'stun',lv:240,s:'forklift',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['scangun',.04],['hivis',.02]]},
- hermit:{n:'The Lost Container Hermit',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'hermit',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['reeferhat',.5],['scangun',.5]]},
+ forklift:{n:'Forklift With Feelings',el:['light',.4],tp:'brute',act:'stun',lv:240,s:'forklift',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['scangun',.04],['hivis',.02],['crowbar2h',.015]]},
+ hermit:{n:'The Lost Container Hermit',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'hermit',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['reeferhat',.5],['scangun',.5],['crowbar2h',.3]]},
  /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
     Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
  clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},
  locker:{n:'Locker With Seniority',tp:'armoured',lv:260,s:'locker',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['canteentray',.03],['lockerkey',.02]]},
- urn:{n:'Canteen Tea Urn',el:['fire',.4],tp:'brute',lv:260,s:'urn',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['unionfleece',.04],['canteentray',.02]]},
- pie:{n:'The Canteen Pie Nobody Ordered',el:['fire',.6],ap:0.15,tp:'armoured',act:'pack',lv:260,s:'pie',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['unionfleece',.5],['lockerkey',.5]]},
+ urn:{n:'Canteen Tea Urn',el:['fire',.4],tp:'brute',lv:260,s:'urn',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['unionfleece',.04],['canteentray',.02],['soupaddle',.015]]},
+ pie:{n:'The Canteen Pie Nobody Ordered',el:['fire',.6],ap:0.15,tp:'armoured',act:'pack',lv:260,s:'pie',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['unionfleece',.5],['lockerkey',.5],['soupaddle',.3]]},
  /* Logistics Management, the car park in front of the glass office: the office equipment works harder than anyone */
  poster:{n:'Motivational Poster',tp:'slippery',lv:260,s:'poster',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['callheadset',.03],['loafers',.02]]},
  drone:{n:'Delivery Drone Looking for a Signature',tp:'swift',lv:260,s:'drone',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['loafers',.03],['laserptr',.02]]},
- checkout:{n:'Self-Checkout Uprising',el:['light',.4],act:'stun',lv:260,s:'checkout',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['laserptr',.04],['callheadset',.02]]},
- report:{n:'The Quarterly Report',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'report',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['callheadset',.5],['laserptr',.5]]},
+ checkout:{n:'Self-Checkout Uprising',el:['light',.4],act:'stun',lv:260,s:'checkout',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['laserptr',.04],['callheadset',.02],['flipchart',.015]]},
+ report:{n:'The Quarterly Report',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'report',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['callheadset',.5],['laserptr',.5],['flipchart',.3]]},
  /* V3 Hafenost (R1 part 2b, 18.12.2026): each faction's second area (270-290), the last ones before the first minibosses. Values from FOE_CURVE (AREA_LV).
     Night Shift Union, the picket line at the Hall A loading bays: even the flasks are on a go-slow */
  flask:{n:'Thermos Flask on a Go-Slow',tp:'armoured',lv:280,s:'flask',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['strikebeanie',.03],['unionworkwear',.02]]},
@@ -117,13 +117,13 @@ const MON={
     Berth 4 Night Quay, the union's quay: management sent you to make it "lights-out", the quay has other ideas */
  cranehook:{n:'Crane Hook With Opinions',tp:'brute',lv:305,s:'cranehook',hp:640,dm:[28,62],arm:10,acc:96,eva:72,sp:2.4,xp:50,c:[30,50],d:[['boathook',.03],['quayparka',.02]]},
  lashing:{n:'Lashing Strap on Overtime',tp:'swift',lv:305,s:'lashing',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['quaywellies',.03],['boathook',.02]]},
- foghorn:{n:'Foghorn That Calls a Meeting',el:['light',.4],act:'stun',lv:305,s:'foghorn',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['quayparka',.04],['quaywellies',.02]]},
- minutes:{n:'The Minutes of the Last Meeting',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:305,s:'minutes',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['boathook',.5],['quayparka',.5]]},
+ foghorn:{n:'Foghorn That Calls a Meeting',el:['light',.4],act:'stun',lv:305,s:'foghorn',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['quayparka',.04],['quaywellies',.02],['sweepoar',.015]]},
+ minutes:{n:'The Minutes of the Last Meeting',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:305,s:'minutes',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['boathook',.5],['quayparka',.5],['sweepoar',.3]]},
  /* Hall B Sorting Centre, management's pride: the union sent you in, the machines are measuring how long it takes you */
  sorterarm:{n:'Sorting Arm That Never Blinks',tp:'swift armoured',lv:305,s:'sorterarm',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['ringscanner',.03],['tapegunw',.02]]},
  tapegun:{n:'Tape Gun on Commission',tp:'swift',lv:305,s:'tapegun',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['tapegunw',.03],['sorttabard',.02]]},
- shrinkwrap:{n:'Shrink-Wrap Tunnel Running Hot',el:['fire',.4],act:'stun',lv:305,s:'shrinkwrap',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['sorttabard',.04],['ringscanner',.02]]},
- dashboard:{n:'The Live Performance Dashboard',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'dashboard',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['tapegunw',.5],['sorttabard',.5]]},
+ shrinkwrap:{n:'Shrink-Wrap Tunnel Running Hot',el:['fire',.4],act:'stun',lv:305,s:'shrinkwrap',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['sorttabard',.04],['ringscanner',.02],['wrappole',.015]]},
+ dashboard:{n:'The Live Performance Dashboard',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'dashboard',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['tapegunw',.5],['sorttabard',.5],['wrappole',.3]]},
  /* V3 Hafenost (R1 part 4, 18.12.2026): the second area on the beaten faction's ground (320-360), on the way to its second miniboss. Values from FOE_CURVE (AREA_LV).
     MV Next Day Delivery, the union's ship: the dockers will not unload it until the dispute is settled, management sends you aboard */
  boxstack:{n:'Container Stack With a Grudge',tp:'brute',lv:340,s:'boxstack',hp:700,dm:[30,66],arm:10,acc:96,eva:72,sp:2.4,xp:54,c:[32,54],d:[['mooringline',.03],['ribjumper',.02]]},
@@ -139,13 +139,13 @@ const MON={
     The Dockers' Social Club, the union's heart: management sends you in to "repurpose the space", the members are mid-raffle */
  skittles:{n:'Skittle Pins in Formation',tp:'armoured',lv:380,s:'skittles',hp:770,dm:[33,72],arm:11,acc:98,eva:74,sp:2.4,xp:58,c:[34,58],d:[['skittleclub',.03],['clubcardigan',.02]]},
  bingo:{n:'Bingo Caller on a Roll',tp:'swift',act:'steal',lv:380,s:'bingo',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['bowlshoes',.03],['skittleclub',.02]]},
- jukebox:{n:'Jukebox Stuck on a Protest Song',el:['light',.4],act:'stun',lv:380,s:'jukebox',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['clubcardigan',.04],['bowlshoes',.02]]},
- tombola:{n:'The Meat Raffle Tombola',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:380,s:'tombola',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['skittleclub',.5],['clubcardigan',.5]]},
+ jukebox:{n:'Jukebox Stuck on a Protest Song',el:['light',.4],act:'stun',lv:380,s:'jukebox',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['clubcardigan',.04],['bowlshoes',.02],['bumperrail',.015]]},
+ tombola:{n:'The Meat Raffle Tombola',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:380,s:'tombola',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['skittleclub',.5],['clubcardigan',.5],['bumperrail',.3]]},
  /* The Cloud, management's server room under the glass office: the union sends you down to find the plug the Route Optimiser was running on */
- serverrack:{n:'Server Rack Running Hot',el:['fire',.4],act:'stun',lv:380,s:'serverrack',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['dcfleece',.04],['serverblade',.02]]},
+ serverrack:{n:'Server Rack Running Hot',el:['fire',.4],act:'stun',lv:380,s:'serverrack',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['dcfleece',.04],['serverblade',.02],['serverrail',.015]]},
  chatbot:{n:'Help Desk Chatbot That Cannot Help',tp:'swift',act:'steal',lv:380,s:'chatbot',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['patchwhip',.03],['dcfleece',.02]]},
  cableloom:{n:'Cable Loom With Ambitions',tp:'brute',lv:380,s:'cableloom',hp:770,dm:[33,72],arm:11,acc:96,eva:74,sp:2.4,xp:58,c:[34,58],d:[['serverblade',.03],['patchwhip',.02]]},
- aiassist:{n:'The AI Productivity Assistant',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'aiassist',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['patchwhip',.5],['dcfleece',.5]]},
+ aiassist:{n:'The AI Productivity Assistant',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'aiassist',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['patchwhip',.5],['dcfleece',.5],['serverrail',.3]]},
  /* V3 Hafenost (R1 part 6, 18.12.2026): the fourth area on the beaten faction's ground (400-440), the last one before its end boss (~440).
     Values from FOE_CURVE (AREA_LV). Union Hall, Branch 7: the union's meeting hall, where Strike Captain Horst keeps his chair warm */
  chairstack:{n:'Stack of Folding Chairs',tp:'armoured',lv:420,s:'chairstack',hp:850,dm:[36,79],arm:12,acc:102,eva:76,sp:2.4,xp:62,c:[36,62],d:[['meetinggavel',.03],['strikejacket',.02]]},
