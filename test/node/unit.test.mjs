@@ -336,3 +336,28 @@ test('lodgers: the combat bonus only counts on the lodger’s map', ()=>{
   assert.ok(on.dmax>off.dmax,'Bodo Bizeps: more damage on the market square');
   st.lodg.pick={square:'fredi'};assert.ok(Math.abs(g.lodgeG('morna')-.08)<1e-9,'Haggling Fredi: cheaper at Morna everywhere');
 });
+
+/* ---------- A1 city map and bus lines ---------- */
+test('city: regions table, only built lines can be picked, after Big Gaz only', ()=>{
+  const g=game(),st=g.st;
+  const ids=Object.keys(g.REGIONS);assert.equal(ids.length,5,'five regions');
+  for(const id of ids){const r=g.REGIONS[id];assert.ok(r.n&&r.d&&r.plan&&r.bye&&r.line>0&&r.lv.length===2,`${id} complete`)}
+  assert.equal(new Set(ids.map(id=>g.REGIONS[id].line)).size,5,'every line has its own number');
+  assert.equal(g.cityOpen(),false,'closed before Big Gaz');
+  assert.equal(g.regionPick('hafenost'),false,'no pick before Big Gaz');assert.equal(st.region,undefined);
+  st.flags.boss_busstop=1;assert.equal(g.cityOpen(),true);
+  const unbuilt=ids.find(id=>!g.REGIONS[id].built);
+  if(unbuilt){assert.equal(g.lineRuns(unbuilt),false,'unbuilt lines do not run');g.act('region',unbuilt);assert.equal(st.region,undefined,'unbuilt region cannot be picked')}
+  g.act('region','hafenost');assert.equal(st.region,'hafenost');assert.equal(g.regionOf(),'hafenost');
+  assert.equal(g.rerollOpen(),true,'rerolling opens with the region');
+  const other=ids.find(id=>id!=='hafenost');g.REGIONS[other].built=1;
+  assert.equal(g.lineRuns(other),false,'other lines stop until the region is cleaned up');
+  g.act('region',other);assert.equal(st.region,'hafenost','the pick is final');
+  g.REGIONS.hafenost.boss='busstop';assert.equal(g.regionCleared(),true);assert.equal(g.lineRuns(other),true,'they run again once it is cleaned up');
+});
+test('city: old 0.131 save past Big Gaz loads without a region', ()=>{
+  const g=game(),o=JSON.parse(fs.readFileSync(path.join(here,'saves/0131-l215.json'),'utf8'));g.loadSave(o);
+  assert.equal(g.regionOf(),'');
+  const j=JSON.parse(g.saveJson());assert.equal(j.region,undefined);
+  g.act('region','hafenost');const g2=game();g2.loadSave(JSON.parse(g.saveJson()));assert.equal(g2.regionOf(),'hafenost','the pick survives save and load');
+});

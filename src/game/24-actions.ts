@@ -20,6 +20,10 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
  case'lsel':ui.lconf=v;break;
+ case'rsel':ui.reg=v||null;ui.rconf=null;break;
+ case'rconf':ui.rconf=v;break;
+ case'rnope':ui.rconf=null;break;
+ case'region':if(regionPick(v))ui.rconf=null;break;
  case'lnope':ui.lconf=null;break;
  case'lodge':{const[z,id]=String(v).split(':');if(lodgePick(z,id))ui.lconf=null;break}
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
@@ -38,7 +42,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb=ui.tview==='class'?{x:-1450,y:-1450,w:2900}:{x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb=ui.tview==='class'?{...CVB0}:{...VB0};applyVB();return;
   case'zlast':{const L=Object.keys(st.tree).filter(id=>N[id]&&id!=='S');if(!L.length)return;const last=N[L[L.length-1]];ui.vb={...ui.vb,x:last.x-ui.vb.w/2,y:last.y-ui.vb.w/2};applyVB();return}
  case'area':{const a0=AR[st.area],a1=AR[v];if(a0&&a1&&a0!==a1&&a0.x!=null&&a1.x!=null&&(a0.zone||'block')===(a1.zone||'block'))ui.walk={x0:a0.x,y0:a0.y,x1:a1.x,y1:a1.y,t:Date.now()}}st.area=v;if(/^unit[012]$/.test(v))st.zone='block';else if(v==='walentino'){st.zone='street';hint('cooking');hint('cookhand');if(!st.flags.walentino)story('walentino')}else if(v==='morna'){st.zone='square';hint('morna');if(!st.flags.morna)story('morna')}else if(AR[v]&&AR[v].fishing)hint('fishing');else if(AR[v])st.zone=zoneOf(v);break;
- case'zone':if(v==='block'||((v==='square'||v==='street')&&(st.flags.bigred||DEV_OPEN))){if(v==='square'&&st.flags.bigred)cutQueue('gate');st.zone=v;if(v==='street')hint('street')}break;
+ case'zone':if(v==='city'){if(cityOpen()){st.zone='city';hint('city')}break}if(v==='block'||((v==='square'||v==='street')&&(st.flags.bigred||DEV_OPEN))){if(v==='square'&&st.flags.bigred)cutQueue('gate');st.zone=v;if(v==='street')hint('street')}break;
  case'enter':if(isOpen(v)&&!AR[v].fishing&&!(st.act&&st.act.k==='fight'&&st.act.a===v)){st.area=v;st.zone=zoneOf(v);startFight(v);if(areaKind(AR[v]))hint('types');if(xpPen(v)<1)hint('xppen')}break;
  case'boss':if(AR[v]&&AR[v].boss&&bossReady(AR[v])&&!(st.bossCD>0)){if(st.act&&st.act.k==='fight'&&!st.act.boss)st.autoBack=st.act.a;st.area=v;startFight(v,1);bossIntro(AR[v].boss);snd('boss')}break;
  case'stop':st.act=null;st.c=null;break;
