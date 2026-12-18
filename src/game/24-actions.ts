@@ -20,6 +20,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
  case'lsel':ui.lconf=v;break;
+ case'psel':ui.pconf=v;break;
+ case'pnope':ui.pconf=null;break;
+ case'prof':profPick(v);break;
  case'rsel':ui.reg=v||null;ui.rconf=null;break;
  case'rconf':ui.rconf=v;break;
  case'rnope':ui.rconf=null;break;

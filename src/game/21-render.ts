@@ -45,7 +45,7 @@ function facCard(){const k=facOf();if(!k)return '';const F=FACTIONS[k];return `<
 function fridgeCard(){const L=paperCuts();if(!L.length)return '';return `<div class="card stackv"><h3>On the fridge</h3><p class="mute small">Sharon cuts out every article about the block. Not because she is proud. Because it might be worth something.</p>${L.map(P=>`<div class="slot"><div style="flex:1"><b>${esc(P.head())}</b><div class="mute small">${esc(P.sub())}</div></div></div>`).join('')}</div>`}
 function lodgeList(){const L=lodgers();if(!L.length)return '';return `<div class="card stackv"><h3>Lodgers</h3>${L.map(id=>`<div class="slot"><div style="flex:1"><b>${esc(LODGERS[id].n)}</b><div class="nums small">${lodgeFx(id).join(', ')}</div></div></div>`).join('')}</div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
- return `<div class="stackv">${lodgeCards()}<div class="card stackv">${homeScene()}
+ return `<div class="stackv">${lodgeCards()}${profCard()}<div class="card stackv">${homeScene()}
  <div><h2>Kumpfmühler Base</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mrs Birzer that makes you, technically, the caretaker.</p></div>
  ${lunchBag()}
  <div class="row">${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens · ${st.pantry} burgers in the freezer</span></div>
@@ -54,7 +54,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
  <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
  ${flatCard()}
- ${lodgeList()}${facCard()}${fridgeCard()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${diaryTotal()} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
+ ${profList()}${lodgeList()}${facCard()}${fridgeCard()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${diaryTotal()} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
  <p class="mute">${st.flags.bigred?'The front gate is open. Across the road: the market square, and Morna.':'Behind the front gate lies the market square. Mrs Birzer has not given you the key yet.'}</p></div>`}
 
 const mapZone=()=>st.zone==='city'&&cityOpen()?'city':regionZoneOpen(st.zone)?st.zone:(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';

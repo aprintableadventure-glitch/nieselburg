@@ -200,5 +200,5 @@ function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=hand?2:1;f
  else if(c.k==='gear'){const X=SET_BY.fisher,id=X.items[fl(R()*X.items.length)],it=mkItem(id,{r:Math.min(MAX_TIER,rollTier({loot:1+.05*st.fish.lv,tier:.03*st.fish.lv,maxT:MAX_TIER}))});it.set='fisher';giveItem(it,'Out of the fountain')}
  else if(c.k==='ing'){const q=m*(1+(F.ffish||0));st.stock[c.id]=(st.stock[c.id]||0)+q;note(`You catch ${m>1?'two fish':'a fish'}. It looks surprised too.`)}
  else{xp*=3;note(`Something bites hard: ${MON[c.id].n}!`,'story',true);st.act={k:'fight',a:'fountain',one:c.id};st.c={};spawn()}
- st.fish.xp+=Math.round(xp*(1+(F.fxp||0))*10)/10;while(st.fish.xp>=fishNeed(st.fish.lv)){st.fish.xp-=fishNeed(st.fish.lv);st.fish.lv++;hint('notebook');note(`Fishing level ${st.fish.lv}!`,'good',true)}dirty=true}
+ profXp('fish',Math.round(xp*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)}); /* P8: cap 50 unless it is your trade */dirty=true}
 function fishCast(S){if(!(st.stock.bait>0)){st.act=null;note('Out of bait. Morna sells more.','bad',true);dirty=true;return}const F=FT();if(!(R()<(F.fbait||0)))st.stock.bait--;if(!st.flags.fish)story('fish');const c=fishRoll(F.flegend?2:1);fishGet(c,false);if(c.k!=='foe'&&R()<(F.fdbl||0)){const c2=fishRoll(F.flegend?2:1);if(c2.k!=='foe')fishGet(c2,false)}}
