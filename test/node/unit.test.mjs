@@ -829,3 +829,24 @@ test('bingo (M3): once a day after Chair Eileen, biscuits per line, gossip write
   /* saves without bingo load with the defaults; a running game survives a save */
   const s=JSON.parse(g.saveJson());delete s.bingo;g.loadSave(s);assert.equal(g.st.bingo.n,0);assert.equal(g.st.bingo.g,null);
 });
+
+/* P8: one trade goes to 100, the others stop at 50; the choice comes at the first 50 and is final for the journey */
+test('trades: cap 50, overflow up to one level, one main trade up to 100, old saves keep a trade above 50', ()=>{
+  const G=game();const st=G.st;
+  assert.equal(G.profMain(),null);assert.ok(!G.profAsk(),'no choice before any trade reaches 50');assert.equal(G.profCard(),'');
+  for(const k of Object.keys(G.PROF))assert.equal(G.profNeed(k,49),G.PROF[k].need(49),'own curve below the half: '+k);
+  assert.equal(G.profNeed('fish',50),Math.round(G.PROF.fish.need(50)*G.PROF_STEEP),'steeper above the half');
+  assert.ok(G.profNeed('cook',80)>G.profNeed('cook',79));
+  st.fish.lv=49;st.fish.xp=0;const ups=[];G.profXp('fish',1e9,L=>ups.push(L));
+  assert.deepEqual(ups,[50]);assert.equal(st.fish.lv,50,'stops at the half');assert.equal(st.fish.xp,G.profNeed('fish',50),'keeps one level of XP');
+  assert.ok(G.profAsk(),'choice opens');assert.ok(/Master one trade/.test(G.profCard()));assert.equal(G.profSt().told,1);
+  G.gXp(1e9);assert.equal(st.gard.lv,50,'gardening also stops at 50 before the choice');
+  assert.ok(!G.profPick('nope'));assert.ok(G.profPick('fish'),'choose fishing');
+  assert.equal(G.profMain(),'fish');assert.equal(st.fish.lv,51,'the kept XP turns into a level');assert.ok(!G.profAsk());assert.ok(!G.profPick('gard'),'final');
+  G.profXp('fish',1e12,()=>{});assert.equal(st.fish.lv,G.PROF_MAX,'main trade goes to 100');assert.equal(G.profCap('gard'),G.PROF_HALF);
+  G.gXp(1e9);assert.equal(st.gard.lv,50,'others stay at 50');
+  const sv=JSON.parse(G.saveJson());assert.equal(sv.prof.main,'fish','saved');
+  const G2=game();const o=clone(sv);delete o.prof;o.fish.lv=12;o.cook.lv=63;o.gard.lv=55;G2.loadSave(o);assert.equal(G2.profMain(),'cook','old save: the highest trade above 50 becomes the main trade');
+  assert.equal(G2.st.gard.lv,55,'levels are never taken away');
+  for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.profMain(),null,f);assert.ok(G3.profList()==='' || /Trades/.test(G3.profList()))}
+});

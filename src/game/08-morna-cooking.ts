@@ -78,7 +78,7 @@ function cookOne(id){const D=DISH[id];for(const[k,n]of Object.entries(D.ing))if(
 /* portions n, dish and cooking XP ×xm (cooking by hand gives more of both) */
 function cookGive(id,n,xm){const D=DISH[id];
  st.stock[id]=(st.stock[id]||0)+n;st.cnt.cook+=n;const dd=st.cook.d[id]=st.cook.d[id]||{l:1,x:0};dd.x+=n*xm;while(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x-=dishNeed(dd.l);dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}if(dd.l>=DISH_MAX)dd.x=0;if(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x=0;dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}
- st.cook.xp+=(2+D.lv/5)*n*xm*(1+flatV('cxp')); /* H1: kitchenette */while(st.cook.xp>=cookNeed(st.cook.lv)){st.cook.xp-=cookNeed(st.cook.lv);st.cook.lv++;note(`Cooking level ${st.cook.lv}!${Object.values(DISH).filter(x=>x.lv===st.cook.lv).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true)}
+ profXp('cook', /* H1: kitchenette */(2+D.lv/5)*n*xm*(1+flatV('cxp')),L=>note(`Cooking level ${L}!${Object.values(DISH).filter(x=>x.lv===L).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true)) /* P8: cap 50 unless it is your trade */
  if(!(st.act&&st.act.k==='fight')){packMeal();packSteaks()}dirty=true}
 /* ---------- 0.83: cooking by hand. Ingredients drop from the shelf; slide the pan under them. Stray wellies and cans spoil the pan.
    It uses one portion's ingredients: a good round gives ×3 portions, a great one ×4, and the dish and cooking XP double ---------- */
@@ -112,7 +112,7 @@ document.addEventListener('keydown',(e:any)=>{if(!CG)return;if(e.key==='ArrowLef
 document.addEventListener('keyup',(e:any)=>{if(!CG)return;if(e.key==='ArrowLeft')CG.keys.l=0;if(e.key==='ArrowRight')CG.keys.r=0});
 function cookInfo(){const L=st.cook.lv;
  return `<div class="card stackv"><div class="row">${spr('plate',40,{y:'#c8323b'})}<div style="flex:1"><h3>Ristorante Walentino</h3><p class="mute">Up the street, five tables and a laminated menu. Pülent, the owner, needs kitchen help and does not want to pay for it. You know the type. At least here you learn something.</p></div></div>
- <div><div class="row"><b style="flex:1">Cooking level ${L}</b><span class="nums">${fx(st.cook.xp)} / ${cookNeed(L)} XP</span></div><div class="bar ex"><i style="width:${Math.min(1,st.cook.xp/cookNeed(L))*100}%"></i></div></div>
+ ${profBar('cook')}
  ${Object.entries(DISH).map(([id,D])=>{const open=L>=D.lv,dl=dishLv(id),dd=st.cook.d[id]||{x:0},can=open&&Object.entries(D.ing).every(([k,n])=>ingHave(k)>=n),cur=st.act&&st.act.k==='cookw'&&st.act.d===id;
   return `<div class="slot">${spr('plate',28,open?{y:D.c}:SIL)}<div style="flex:1"><b>${open?esc(D.n):'???'}</b> <span class="mute small">${open?`level ${dl}${dl<DISH_MAX?` · ${dd.x} / ${dishNeed(dl)}`:' · signature dish'}`:`from cooking level ${D.lv}`}</span>
   ${open?`<div class="nums">${Object.entries(D.ing).map(([k,n])=>`<span class="${ingHave(k)>=n?'':'down'}">${n} ${esc(ingName(k))} (${ingHave(k)})</span>`).join(' + ')} · ${(cookT(id)).toFixed(1)}s each · ${st.stock[id]||0} at home</div><div class="nums">${D.drink?'Drink: ':'Meal: heals '+pct(DISH_HEAL+.01*(dl-1))+' of Max HP, bonus while in your pocket: '}${effL(dishBonus(id)).join(', ')}</div>`:''}</div>

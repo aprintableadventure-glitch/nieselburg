@@ -158,6 +158,10 @@ function engrave(){const st=E.st,t=st.ten&&st.ten.t&&st.ten.t.laser;if(!t)return
 /* ---------- tenants, shop, home, pets ---------- */
 const TEN_PICK={strong:['batrick','laser'],medium:['batrick','zomaco']};
 const LODGE_PRIO=['dmgP','aspd','accP','crit','eslow','defP','evaP','regenI','feed','xp','rare','loot','mc','matx','morna','fxp'];
+/* P8: choose a main trade once one reaches 50 (the bot does not play trades yet, so this only runs once it does).
+   BOT_PROF=<fish|cook|gard> forces it; strong/medium take the highest trade, weak a random one */
+function trades(){if(!E.profAsk())return;const K=Object.keys(E.PROF),f=B.profForce;const k=f&&E.PROF[f]?f:prof==='weak'?K[Math.floor(E.rnd()*K.length)]:K.slice().sort((a,b)=>E.PROF[b].s().lv-E.PROF[a].s().lv)[0];
+ if(E.profPick(k))(B.chose=B.chose||{}).prof={id:k,h:+(B.t/3600).toFixed(1),lvl:E.st.lvl}}
 function tenants(){const st=E.st;for(const M of E.lodgePending()){const o=E.lodgeOffer(M.z),val=id=>{const P=E.LODGERS[id],k=Object.keys(P.e||P.g)[0],i=LODGE_PRIO.indexOf(k);return i<0?99:i};
   const id=prof==='weak'?o[Math.floor(E.rnd()*o.length)]:o.slice().sort((x,y)=>val(x)-val(y))[0];E.act('lodge',M.z+':'+id);(B.chose=B.chose||{})[M.z]={id,h:+(B.t/3600).toFixed(1),lvl:st.lvl}} /* W1: lodgers; strong/medium take the best combat bonus, weak picks at random */
  if(!P.craft||!st.ten)return;const want=TEN_PICK[prof]||[];
@@ -226,7 +230,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
   if(a&&a.k==='fight')B.inKo=0;
   if(B.region&&a&&a.k==='fight'){const A=E.AR[a.a];if(A&&A.zone===B.region){const R=(B.regA[A.id]=B.regA[A.id]||{in:{h:+(B.t/3600).toFixed(1),lvl:st.lvl},t:0,ko:0});R.t+=dt;if(!R.clear&&E.done(A.id))R.clear={h:+(B.t/3600).toFixed(1),lvl:st.lvl}}} /* R1: when the bot first fights in each region area, how long it stays, when it clears it */
   if(B.t%60<dt){const J=st.jobs;for(let j=J.length-1;j>=0;j--)if(J[j].p>=J[j].n)E.act('claim',j);for(const r of E.LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]==null)E.act('lpick',r.at+':0');
-   learn();tenants();gear();shop();pets();st.autocook=true;
+   learn();tenants();trades();gear();shop();pets();st.autocook=true;
    B.koRecent=B.koRecent.filter(x=>x>B.t-1800);if(B.koRecent.length>=2){B.margin=Math.min(80,B.margin+8);B.koRecent=[]}else if(B.t%1800<dt)B.margin=Math.max(-10,B.margin-2);
    if(B.t-B.lastBoss>P.bossGap&&!(st.act&&st.act.k==='rest')){B.lastBoss=B.t;if(bossTry())continue}
    {const S=E.stats(),snap=()=>({h:+(B.t/3600).toFixed(1),l:st.lvl,a:st.act&&st.act.a,d:st.act&&st.act.a?(st.adiff||{})[st.act.a]||0:0,hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2),ko:B.ko});

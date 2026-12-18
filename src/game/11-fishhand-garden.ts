@@ -33,7 +33,7 @@ function fishInfo(S){const A=AR.fountain,rod=mornaUp('rod')>0,bait=st.stock.bait
  const chip=(t,ok=true)=>`<span class="tag" style="color:${ok?'#d7ded9':'#f08a4b'};border:1px solid #2b3f36;padding:2px 6px;border-radius:3px">${t}</span>`;
  return `<div class="card stackv"><div class="row">${spr('rod',40)}<div style="flex:1"><h3>The fountain</h3><p class="mute">${esc(A.d)}</p></div>
  <div class="stackv" style="gap:6px;min-width:150px"><button class="${on?'on':'go'}" data-a="fish" ${rod&&bait&&!on?'':'disabled'} style="min-height:44px">${on?'Fishing…':'Fish idly'}</button><button class="go" data-a="fghand" ${rod&&bait?'':'disabled'} title="A reeling minigame: double rare bites, double catch, double XP" style="min-height:44px">Fish by hand</button></div></div>
- <div><div class="row"><b style="flex:1">Fishing level ${L}</b><span class="nums">${fx(st.fish.xp)} / ${fishNeed(L)} XP</span></div><div class="bar ex"><i style="width:${Math.min(1,st.fish.xp/fishNeed(L))*100}%"></i></div></div>
+ ${profBar('fish')}
  <div class="row" style="gap:6px;flex-wrap:wrap">${chip(rod?'Rod ✓':'No rod: Morna sells one',rod)}${chip(`Bait ${bait}`,bait>0)}${chip(`Floats ${mornaUp('float')}`)}${chip(`A cast every ${castT().toFixed(1)}s`)}${F.frare?chip(`Rare bites +${pct(F.frare)}`):''}${F.fbait?chip(`${pct(F.fbait)} bait saved`):''}${fw?chip(`Fountain Regular ${fw}/8`):''}</div>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
   <div class="stackv" style="gap:4px"><b>What bites here</b>${CATCH.map(x=>{const ok=!x.lv||L>=x.lv;return `<div class="row" style="gap:8px;flex-wrap:nowrap;${ok?'':'opacity:.45'}">${ic(x)}<span style="flex:1" class="small">${esc(nm(x))}</span><span class="nums">${ok?(W(x)/tot*100).toFixed(W(x)/tot<.01?1:0)+'%':`from Lv ${x.lv}`}</span></div>`}).join('')}<span class="mute small">Idle casts. By hand: rare bites ×2, catch ×2, XP ×2.</span></div>
@@ -70,7 +70,7 @@ const gtCan=k=>{const N=GNODES[k],T=gtOwn();if(!N||T[k]||gtPts()<1)return false;
 const GT=():Dict=>{const o={};for(const k in gtOwn())if(gtOwn()[k]&&GNODES[k])for(const[x,v]of Object.entries(GNODES[k].e))o[x]=(o[x]||0)+v;for(const k of ['gxp','gplot']){const x=flatV(k);if(x)o[k]=(o[k]||0)+x} /* H1: balcony boxes */return o};
 const gNeed=L=>Math.round(12*L**1.35),gPlots=()=>GPLOTS+(GT().gplot||0),gDur=id=>SEEDS[id].t*(1-Math.min(.6,GT().gfast||0));
 const fmtT=s=>s>=3600?`${fl(s/3600)}h ${String(fl(s%3600/60)).padStart(2,'0')}m`:mmss(s);
-function gXp(x){const G=st.gard;G.xp+=x;while(G.xp>=gNeed(G.lv)){G.xp-=gNeed(G.lv);G.lv++;note(`Gardening level ${G.lv}! A new page in the gardening journal.`,'good',true)}}
+function gXp(x){profXp('gard',x,L=>note(`Gardening level ${L}! A new page in the gardening journal.`,'good',true)) /* P8: cap 50 unless it is your trade */}
 function rollSeed(){const T=GT(),L=Object.entries(SEEDS),w=([,S])=>S.w*(T.grare&&S.lv>=6?2:1),tot=L.reduce((a,e)=>a+w(e),0);let r=R()*tot;for(const e of L){r-=w(e);if(r<0)return e[0]}return 'tomato'}
 function gHarvest(i,quiet?){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;const S=SEEDS[p.s],T=GT(),dbl=R()<(T.gdbl||0)?2:1,got=[];
  for(const[k,[a,b]]of Object.entries(S.out||{})){const n=(a+fl(R()*(b-a+1))+(T.gyield||0))*dbl;putStock(k,n);got.push(`${ING[k].n} ×${n}`)}
@@ -94,7 +94,7 @@ function gardBox(){const G=st.gard,now=Date.now(),own=Object.entries(SEEDS).filt
   return `<div class="slot" style="flex-direction:column;align-items:stretch;gap:6px;border-left:4px solid ${S.c}"><div class="row"><span style="opacity:${(.35+.65*Math.min(1,f)).toFixed(2)}">${spr('crop_'+p.s,32)}</span><b style="flex:1">Bed ${i+1}: ${esc(S.crop)}</b>${left<=0?`<button class="go" data-a="gharvest" data-v="${i}">Harvest</button>`:`<span class="nums">${fmtT(left)} left</span>`}</div><div class="bar sw thin"><i style="width:${Math.min(1,f)*100}%;background:${S.c}"></i></div></div>`};
  const ready=G.plots.some(p=>p&&p.s&&p.t0+gDur(p.s)*1000<=now);
  return `<div class="stackv" style="gap:8px"><p class="mute small">Mrs Annen lets you have a few beds at the back, “as long as nothing grows taller than my roses”. Crops grow in real time, also while the game is closed.</p>
- <div><div class="row"><b style="flex:1">Gardening level ${G.lv}</b><span class="nums">${fx(G.xp)} / ${fx(gNeed(G.lv))} XP</span></div><div class="bar sw thin"><i style="width:${Math.min(1,G.xp/gNeed(G.lv))*100}%"></i></div></div>
+ ${profBar('gard','sw thin')}
  <div class="row" style="gap:6px;flex-wrap:wrap"><span class="mute small">Seeds:</span>${Object.entries(SEEDS).filter(([id])=>G.seeds[id]>0).map(([id,S])=>`<span class="pill on" style="border-color:${S.c}" title="Lv ${S.lv} · grows in ${fmtT(gDur(id))}">${esc(S.n)} ×${G.seeds[id]}</span>`).join('')||'<span class="mute small">none yet. Foes in this garden drop them now and then; Morna sells them too.</span>'}</div>
  ${ready?'<button class="go" data-a="gharvestall">Harvest everything ripe</button>':''}
  <div class="grid">${Array.from({length:gPlots()},(_,i)=>bed(G.plots[i],i)).join('')}</div>
