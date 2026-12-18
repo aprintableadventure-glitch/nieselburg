@@ -114,6 +114,55 @@ def street():
     R(c,62,58,103,64,'#f4efe6');R(c,76,100,90,108,'#5b3d22')
     for x,y in((8,20),(80,20),(152,20),(152,80),(8,90)):tree(c,x,y)
     return c
+# ---------------- the city (V3): Kumpfmuehl in the south-west, the river along the top, five regions ----------------
+def roofs(c,x0,y0,x1,y1,cols,n,w=(3,5),h=(2,4)):
+    for _ in range(n):
+        x=rnd.randrange(int(x0),int(x1));y=rnd.randrange(int(y0),int(y1));ww=rnd.randint(*w);hh=rnd.randint(*h);col=rnd.choice(cols)
+        R(c,x,y,min(x+ww,x1),min(y+hh,y1),col);c.line(x,y,min(x+ww,x1)-1,y,light(col,.25))
+def city():
+    c=C(W,H);R(c,0,0,W,H,'#2c3a2a');noise(c,0,0,W,H,['#304030','#283626','#34472f'],2600)
+    # fields in the south and east
+    for x0,y0,x1,y1,col in((96,100,128,110,'#4a4a2a'),(0,100,10,110,'#3e4a2a'),(140,64,160,76,'#4a4a2a'),(60,96,92,110,'#3e4a2a')):
+        R(c,x0,y0,x1,y1,col)
+        for y in range(y0,y1,2):c.line(x0,y,x1-1,y,dark(col,.86))
+    # the river, west to east, with the side river coming in from the north and two islands
+    for x in range(W):
+        yc=30+round(3*__import__('math').sin(x/22))
+        R(c,x,yc-5,x+1,yc+6,'#2f5a7a');c.px(x,yc-6,'#4a6a5a');c.px(x,yc+6,'#4a6a5a')
+        if x%5==0:c.px(x,yc-1+(x//5)%3,'#5f8fb0')
+    R(c,82,0,88,26,'#2f5a7a');c.line(81,0,81,25,'#4a6a5a');c.line(88,0,88,25,'#4a6a5a')
+    for cx,cy,rx in((62,29,9),(96,31,7)):c.ell(cx,cy,rx,2,'#3d5a32');noise(c,cx-rx,cy-2,cx+rx,cy+3,['#4a6b3a','#2e4a2b'],12)
+    # Hofamstadt: north bank, small old houses, beer garden trees
+    roofs(c,50,8,80,22,['#8a4a3a','#9a5a3a','#7a3a30','#a0704a'],46)
+    for x,y in((54,6),(60,5),(73,7),(92,10),(98,14)):tree(c,x,y,2)
+    # the stone bridge to the old town
+    R(c,69,22,72,40,'#8a8070');c.line(69,22,69,39,'#a09888');c.line(71,22,71,39,'#6a6050')
+    # Stadtalt: south bank, dense red roofs, the cathedral with two spires
+    roofs(c,48,40,104,62,['#9a4a32','#a85a3a','#8a3a2a','#b06a44','#7a3a2a'],150)
+    R(c,74,44,84,56,'#8a8a92');R(c,74,44,84,46,'#a0a0aa');R(c,75,38,78,44,'#9a9aa2');R(c,80,38,83,44,'#9a9aa2');c.px(76,37,'#c0c0c8');c.px(81,37,'#c0c0c8');c.line(76,36,76,36,'#d0d0d8');c.line(81,36,81,36,'#d0d0d8')
+    # Hafenost: east, harbour basins cut into the bank, warehouses, cranes, containers
+    R(c,112,36,160,62,'#4a4e54');noise(c,112,36,160,62,['#44484e','#50545a'],200)
+    for x0,x1 in((118,124),(132,138),(146,152)):R(c,x0,36,x1,52,'#2f5a7a');c.line(x0,52,x1-1,52,'#24485f')
+    for x0 in(112,126,140,154):R(c,x0,40,x0+5,50,'#6a6e74');c.line(x0,40,x0+4,40,'#8a8e94')
+    for x0 in(114,128,142):c.line(x0+6,33,x0+6,42,'#f2c14e');c.line(x0+3,33,x0+11,33,'#f2c14e');c.px(x0+10,34,'#f2c14e')
+    for i in range(14):R(c,112+i*3,55,114+i*3,58,rnd.choice(['#c8323b','#3b6fd1','#2f8a4a','#e08a2a','#9aa3ad']))
+    R(c,112,58,160,62,'#5a5e64')
+    # Berggalgen: south-east hill with the university blocks and the canteen
+    c.ell(122,82,22,11,'#3d5a32');c.ell(122,82,18,9,'#45663a');c.ell(122,82,12,6,'#4e7040')
+    for x0,y0 in((108,76),(116,74),(126,76),(134,80),(118,84)):R(c,x0,y0,x0+7,y0+4,'#9aa0a6');c.line(x0,y0,x0+6,y0,'#c0c6cc');c.line(x0+1,y0+2,x0+5,y0+2,'#5a6a7a')
+    # Weinburging: far south-east, rows of the same little house with the same red roof, a crane for the next ones
+    for y0 in(90,96,102):
+        for x0 in range(132,158,5):R(c,x0,y0,x0+3,y0+3,'#d7d0c0');R(c,x0,y0,x0+3,y0+1,'#c8323b');c.px(x0+3,y0+2,'#6aa04a')
+    c.line(156,84,156,92,'#f2c14e');c.line(150,84,158,84,'#f2c14e')
+    # Kumpfmuehl: south-west, the block, the market square, the street
+    for x0,y0 in((10,72),(18,70),(28,74),(12,82),(36,80),(22,88),(40,90)):R(c,x0,y0,x0+6,y0+7,'#5a5048');windows(c,x0+1,y0+1,x0+6,y0+7,w=1,h=1,gx=2,gy=2,lit=.35)
+    R(c,26,80,34,86,'#6a6a6a');c.ell(30,83,1,1,'#3b6fa1')
+    # main roads: Kumpfmuehl to each region (the bus lines are drawn on top in the game)
+    for pts in(((30,84),(50,70),(70,60)),((70,60),(70,40)),((30,84),(70,78),(110,62),(130,50)),((70,78),(104,82)),((104,82),(140,96))):
+        for a,b in zip(pts,pts[1:]):c.line(a[0],a[1],b[0],b[1],'#7a7a72')
+    # the railway along the south of the old town
+    for x in range(0,W,2):c.px(x,66+(x>100)*(-2),'#6a5a4a')
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -122,9 +171,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(block())),'square':uri(img(square())),'street':uri(img(street())),
- 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1)))}
-json.dump(out,open('/home/claude/art/maps.json','w'))
+ 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city()))}
+import os
+json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street'):
+    for n in('block','square','street','city'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})
