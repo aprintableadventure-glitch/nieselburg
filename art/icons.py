@@ -284,6 +284,8 @@ def rail(c):thick(c,1,13,13,1,I,3);[c.px(x,y,MD) for x,y in((4,10),(7,7),(10,4))
 def gem(c):c.poly([(2,5),(5,2),(10,2),(13,5),(7.5,13)],I);c.poly([(2,6),(13,6),(7.5,13)],dark(I));c.line(5,2,4,5,light(I,.22));c.line(10,2,11,5,light(I,.22));c.px(6,3,WH);c.px(7,3,WH)
 @ic
 def gemround(c):c.ell(8,8,6,6,I);c.ell(9,10,4,4,dark(I));c.ell(8,8,4,4,I);c.px(6,5,WH);c.px(5,6,WH);c.px(7,5,light(I,.22))
+@ic
+def gemsk(c):c.poly([(4,2),(11,2),(14,7),(11,13),(4,13),(1,7)],I);c.poly([(1,8),(14,8),(11,13),(4,13)],dark(I));c.line(4,2,2,7,light(I,.22));c.line(8,4,6,8,WH);c.line(6,8,9,8,WH);c.line(9,8,7,11,WH)
 IFIX.update({'d':'#d7ded9','D':dark('#d7ded9'),'B':'#6fb7ff','o':dark('#6fb7ff'),'s':'#3b6fd1','S':dark('#3b6fd1'),'t':'#3a3f47','T':light('#d7ded9',.22),'O':light('#6fb7ff',.22),'Q':light(BOARD,.22),'Z':dark(BOARD),'R':dark(RD),'y':dark(YL),'F':light('#3b6fd1',.22),'k':K})
 def make(name):
     c=C(16,16);D[name](c);c.shade(cols=SH|{'#d7ded9','#6fb7ff','#3b6fd1'});c.outline();r,P=c.export(IFIX)
