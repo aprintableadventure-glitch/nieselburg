@@ -27,7 +27,7 @@ const LADDER={m:{n:'Lunch bag',d:'meal pocket',ic:'bread',per:1,cost:[80,150,300
  bag:{n:'Backpack',d:'bag',ic:'armour',per:5,cost:[500,1500,4000,10000],lv:[0,1,2,3],names:['School Backpack','Hiking Backpack','Big Blue Bag','Tartan Shopping Trolley']},
  mat:{n:'Storage',d:'materials (per kind)',ic:'clip',per:30,cost:[200,600,1500,4000],lv:[0,1,2,3],names:['Shoe Box','Plastic Crates','Storage Shelving','Lock-Up Garage']}};
 const mornaUp=k=>LADDER[k]?((st.morna&&st.morna.lad&&st.morna.lad[k])||0)*LADDER[k].per:SHOP.filter(I=>I.up&&st.morna&&st.morna.up[I.id]).reduce((a,I)=>a+(I.up[k]||0),0);
-const price=I=>r2(I.cost*(1-LOYAL[loyalLv()].disc));
+const price=I=>r2(I.cost*(1-LOYAL[loyalLv()].disc)*(1-lodgeG('morna'))); /* W1: Haggling Fredi */
 const UP_TXT={m:'meal pocket space',x:'extra pocket space',bag:'bag space',rod:'lets you fish at the fountain',float:'float: faster casts, more rare bites'};
 function shopInfo(){const L=loyalLv(),sp=st.morna.spent,N=LOYAL[L+1],MT=['food','ing','fish','bags','gad'].includes(ui.mtab)?ui.mtab:'food';
  const row=I=>{const G=ING[I.id],F=FOOD[I.id]||(G&&{n:G.n,ic:'jar',c:G.c,d:I.id==='bait'?'One per cast at the fountain.':'An ingredient for the Walentino.',ing:1}),lock=I.lv>L,owned=I.up&&st.morna.up[I.id],p=price(I),can=st.coins>=p&&!lock&&!owned;

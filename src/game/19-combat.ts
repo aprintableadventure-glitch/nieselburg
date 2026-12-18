@@ -26,7 +26,7 @@ function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.crea
 function autoBossTry(){const id=st.autoBoss,A=id&&AR[id];if(!A)return;if(st.flags['boss_'+id]){st.autoBoss=null;return}if(st.bossCD>0||!st.act||st.act.k!=='fight'||st.act.boss||!bossReady(A))return;if(st.hp<stats().maxHp*.9)return;
  st.autoBack=st.act.a;note(`Cooldown over: you go back for ${MON[A.boss].n}.`,'story');st.area=id;startFight(id,1);snd('boss')}
 const bossBack=()=>st.autoBoss&&st.autoBack&&AR[st.autoBack]?st.autoBack:null;
-function startFight(aid,boss?){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss)gadgetUse(AR[aid].boss)}
+function startFight(aid,boss?){SC=null; /* W1: lodger bonuses depend on the map */st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss)gadgetUse(AR[aid].boss)}
 /* a boss challenge takes its gadget along (GADGET): st.c.gad = {k: ability, n: blocks left} */
 function gadgetUse(bid){st.gad=st.gad||{};for(const[id,G]of Object.entries(GADGET))if(G.boss===bid&&st.gad[id]>0){st.gad[id]--;st.c.gad={k:G.k,n:G.n2,nm:G.n};note(`You brought the ${G.n}.`,'good');return}}
 const gadBlock=(c,k)=>{const g=c&&c.gad;if(!g||g.k!==k||!(g.n>0))return false;g.n--;return true};
@@ -62,7 +62,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
- c.et+=dt;while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
+ c.et+=dt/(1+(S.eslow||0));while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
  if(c.ehp<=0){kill(S,m,a);return}
  autoEat(S)}
@@ -180,7 +180,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');
  if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
- if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);st.act={k:'fight',a:A.id}}
+ if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);if(LODGE_MAP.some(M=>M.boss===A.id&&!(lodgSt().pick||{})[M.z]))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
  if(st.ak[A.id]===SHIFTS[1].k)hint('shifts');
  const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
  checkLog();sfx('ko',{c:coins?money(coins):''});c.resp=respT(S,A.id);c.ehp=0;dirty=true;if(a.one){st.act={k:'fish',t:0};st.c=null}}

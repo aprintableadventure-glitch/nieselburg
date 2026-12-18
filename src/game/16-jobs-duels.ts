@@ -28,7 +28,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].dish?dishBonus(st.buffId):FOOD[st.buffId].buff);
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(logE(r.o[st.logPick[r.at]]));
- const CF=choiceFx();for(const e of CF.e)add(e); /* story choices (CHOICE) */
+ {const le=lodgeE();if(le)add(le)} /* W1: the lodger of the map you fight on */
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;if(!t.duct)for(const[k,e]of Object.entries(X.b))if(n>=+k)addG(e)}{const pb=petB();if(pb)add(pb)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round((5+g('acc')+G.acc*up+g('accL')*L)*(1+g('accP'))),dmax=Math.max(1,Math.round((3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)*(1+g('dmgP')))),precFix=K('wreck')?KS.wreck.prec:null;
@@ -57,7 +57,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  if(g('defHp'))S.maxHp+=Math.round(S.def*g('defHp')); /* 0.117: Armour as Max HP */
  /* class keystones: whole-stat multipliers (MULT_EFF) */
  S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('aspd'))S.int/=Math.max(.5,1+g('aspd')); /* E0 (17.12.2026): increased attack speed divides the attack time */if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
- S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1)*CF.food;S.coinMul*=CF.coin;Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
+ S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
  /* E2 (18.12.2026): unique-only rules (UQ_FX, UQ_K in 07-items.ts), after every other bonus and before the conversions below */
  if(K('u_bump')){S.blk=Math.min(CAP.blk,S.blk*UQ_K.bump.blk);S.int*=UQ_K.bump.spd}
  if(K('u_oneeye')){S.crit=Math.min(1,S.crit*UQ_K.oneeye.crit);S.acc=Math.round(S.acc*UQ_K.oneeye.acc)}
@@ -70,7 +70,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  S.hpdmg=g('hpdmg');if(S.hpdmg){S.hpAdd=Math.round(S.maxHp*S.hpdmg);S.dmax+=S.hpAdd}
  {const e=g('evaDmg'),a=g('accDmg'),dd=g('defDmg');S.convAdd=Math.round(S.eva*e+S.acc*a+S.def*dd);if(S.convAdd)S.dmax+=S.convAdd} /* 0.117 (Ari): a share of Evasion / Accuracy added to your highest hit */ /* Heavyweight: a share of Max HP added to your highest hit (your lowest hit follows from precision) */
  Object.assign(S,{bleedFlat:S.bleed,bleedP:g('bleedP'),bleedSpd:g('bleedSpd'),bleedHp:g('bleedHp'),psnP:g('psnP'),psnSpd:g('psnSpd')});S.bleed=S.bleedC?Math.round((S.bleedFlat+S.dmax*S.dmul*.65*TET_HIT+S.maxHp*S.bleedHp)*(1+S.bleedP)*(1+S.bleedSpd)*10)/10:0; /* bleed per second from an average hit (duels, Hero tab) */ /* Rusty Nail: bleed for a share of your max damage per second */
- S.food*=1+g('feed');S.matx=g('matx');S.gearx=t.gearx||0;
+ S.food*=1+g('feed');S.matx=g('matx');S.eslow=g('eslow');S.gearx=t.gearx||0;
  S.thornsTot=S.thorns+Math.floor(S.def*S.thornsArm);Object.assign(S,{trueP:g('trueP'),psnMax:g('psnMax'),rgain:g('rgain'),skp:g('skp')});for(const X of Object.values(CKS))for(const k in X.e)if(k.startsWith('k_'))S[k]=g(k)>0;S.skills=clsSkills();S.resK=clsActive()?clsRes(st.cls):[];if(S.k_spikes)S.thornsTot*=2;S.thornBleed=Math.min(1,g('thornBleed')); /* thorn Tetanus bleeds at least THORN_BLEED of your thorns per second */S.spent=Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;S.pts=Math.min(st.lvl-1,TREE_CAP)-S.spent;S.cpts=st.cls?cPts():0;return SC=S}
 
 /* ---------- duels without a server: a duel code is a snapshot of a hero's fighting stats; paste a friend's code to fight that hero.

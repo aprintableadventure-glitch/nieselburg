@@ -19,9 +19,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'logtog':ui.logOpen=!ui.logOpen;break;
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
- case'cpick':ui.cconf=v;break;
- case'cnope':ui.cconf=null;break;
- case'choose':{const[k,o]=String(v).split(':'),C=CHOICE[k];if(!C||!C.open()||(st.choice=st.choice||{})[k]||!C.o[o])break;const O=C.o[o];st.choice[k]=o;if(O.coins)st.coins=r2(st.coins+O.coins);SC=null;ui.cconf=null;st.story.push(O.after);note(O.after,'story',true);break}
+ case'lsel':ui.lconf=v;break;
+ case'lnope':ui.lconf=null;break;
+ case'lodge':{const[z,id]=String(v).split(':');if(lodgePick(z,id))ui.lconf=null;break}
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
   const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
  case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${TEN[v].who} ${n} materials.`);break}

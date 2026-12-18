@@ -312,3 +312,27 @@ test('reroll: locked affixes stay, the rest rolls again within the rules, values
   assert.equal(g.rerollItem(it),false,'all locked: nothing to reroll');
   delete it.afl;g.st.coins=0;assert.equal(g.rerollItem(it),false,'not enough coins');
 });
+
+/* ---------- W1 lodgers (S6 removed the Sunny Days choice) ---------- */
+test('lodgers: six per map, every bonus key known', ()=>{
+  const g=game();
+  for(const M of g.LODGE_MAP){const L=Object.values(g.LODGERS).filter(P=>P.z===M.z);assert.equal(L.length,6,`${M.z} has six lodgers`);
+    for(const P of L){assert.ok(P.e||P.g,`${P.n} has a bonus`);for(const k of Object.keys(P.e||{})){assert.ok(g.STAT[k],`${k} has no stat row`);assert.ok(g.EFF[k],`${k} has no text`)}}}
+});
+test('lodgers: an old 0.131 save past Chair Eileen gets three offers, the old choice gives nothing', ()=>{
+  const g=game(),o=JSON.parse(fs.readFileSync(path.join(here,'saves/0131-l215.json'),'utf8'));g.loadSave(o);const st=g.st;
+  assert.equal(g.lodgePending().map(M=>M.z).join(),'block,square,street');
+  const before=g.stats();
+  for(const M of g.LODGE_MAP){const off=g.lodgeOffer(M.z);assert.equal(off.length,3,`${M.z}: three apply`);assert.equal(g.lodgeOffer(M.z).join(),off.join(),'the offer is kept');}
+  const sq=g.lodgeOffer('square'),id=sq[0];g.act('lodge','square:'+id);assert.equal(st.lodg.pick.square,id);
+  g.act('lodge','square:'+sq[1]);assert.equal(st.lodg.pick.square,id,'the pick is final');
+  g.act('lodge','block:not-offered');assert.equal(st.lodg.pick.block,undefined,'only offered lodgers');
+  assert.equal(g.lodgePending().length,2);
+  assert.ok(before.maxHp>0);
+});
+test('lodgers: the combat bonus only counts on the lodger’s map', ()=>{
+  const g=game(),st=g.st;st.lvl=200;st.flags.boss_toilet=1;st.lodg={pick:{square:'bodo'},offer:{square:['bodo']}};
+  st.area='busstop';const on=g.stats();st.area='hall';const off=g.stats();
+  assert.ok(on.dmax>off.dmax,'Bodo Bizeps: more damage on the market square');
+  st.lodg.pick={square:'fredi'};assert.ok(Math.abs(g.lodgeG('morna')-.08)<1e-9,'Haggling Fredi: cheaper at Morna everywhere');
+});

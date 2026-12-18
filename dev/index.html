@@ -345,9 +345,9 @@ body.lite .mapsnow,body.lite .mapflash{display:none}
 /* Shared types for the game. The files in src/game share one scope, so these are visible everywhere. */
                                 
 /* the save state is what fresh() builds, plus fields that older code adds later on */
-                                                                                                                                                                                                                                                                                   
+                                                                                                                                                                                                                                                                                                                                    
                                                                                                                                                                                                                                                                              
-                                                                                                                                                                                                                                                                                                                                                                                 
+                                                                                                                                                                                                                                                                                                                                                                                               
                                                     
 /* adds the type of fields that are set later to an object literal, without changing the object */
 const withX=    ()=>    (o  )=>o       ;
@@ -925,7 +925,7 @@ const SCRATCH={th:.33,ev:.1,t:5,max:3};
 const RETAL_MAX=.6; /* 0.130 (Ari): chance to strike back right after a foe's hit lands (Payback) */
 /* E0 part 2 (17.12.2026): texts follow the kind of value (STAT): "increased"/"reduced" add up, "more"/"less" multiply */
 const incT=(v       ,n       )=>`${pct(Math.abs(v))} ${v<0?'reduced':'increased'} ${n}`,moreT=(v       ,n       )=>`${pct(Math.abs(v))} ${v<0?'less':'more'} ${n}`;
-const EFF={aspd:v=>incT(v,'attack speed'),regenI:v=>incT(v,'life regeneration'),resF:v=>`+${Math.round(v*100)}% fire resistance`,resC:v=>`+${Math.round(v*100)}% cold resistance`,resL:v=>`+${Math.round(v*100)}% lightning resistance`,resA:v=>`+${Math.round(v*100)}% to all elemental resistances`,scrP:v=>incT(v,'scratch damage'),scratch:v=>`${pct(v)} chance on a dodge to scratch the foe: 33% of your thorns + 10% of your Evasion as damage over 5 s (stacks 3×)`,retal:v=>`${pct(v)} chance to strike back after you are hit (Payback)`,lowf:v=>'Wild swings: your lowest hit chance is halved (30% → 15%)',psn:v=>`${pct(v)} chance that a hit poisons: each stack deals ${pct(POISON.hit)} of that hit plus ${pct(POISON.pct)} of the foe’s Max HP per second for ${POISON.t}s (bosses ${pct(POISON.boss)}, only down to ${pct(POISON.bossFloor)} of their HP); stacks ${POISON.max} times (ignores Armour)`,bleedC:v=>`Tetanus: ${pct(v)} chance that a hit makes the foe bleed ${pct(TET_HIT)} of that hit per second for ${BLEED_T}s (crits count; ignores Armour, stops its regeneration)`,steal:v=>`${pct(v)} chance that a hit steals an item from the foe`,gearx:v=>incT(v,'values from gear and set bonuses'),feed:v=>incT(v,'food healing'),matx:v=>incT(v,'materials from foes'),hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${+v.toFixed(2)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${Math.round(v*100)}% critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,regenP:v=>`Regenerate ${+(v*100).toFixed(2)}% of Max HP per second`,hpP:v=>incT(v,'Max HP'),dmgP:v=>incT(v,'Damage'),accP:v=>incT(v,'Accuracy'),evaP:v=>incT(v,'Evasion'),defP:v=>incT(v,'Armour'),coin:v=>`+${money(v*COIN_SCALE)} coins per kill`,loot:v=>incT(v,'item drop chance'),
+const EFF={aspd:v=>incT(v,'attack speed'),eslow:v=>`Foes attack ${pct(v)} slower`,regenI:v=>incT(v,'life regeneration'),resF:v=>`+${Math.round(v*100)}% fire resistance`,resC:v=>`+${Math.round(v*100)}% cold resistance`,resL:v=>`+${Math.round(v*100)}% lightning resistance`,resA:v=>`+${Math.round(v*100)}% to all elemental resistances`,scrP:v=>incT(v,'scratch damage'),scratch:v=>`${pct(v)} chance on a dodge to scratch the foe: 33% of your thorns + 10% of your Evasion as damage over 5 s (stacks 3×)`,retal:v=>`${pct(v)} chance to strike back after you are hit (Payback)`,lowf:v=>'Wild swings: your lowest hit chance is halved (30% → 15%)',psn:v=>`${pct(v)} chance that a hit poisons: each stack deals ${pct(POISON.hit)} of that hit plus ${pct(POISON.pct)} of the foe’s Max HP per second for ${POISON.t}s (bosses ${pct(POISON.boss)}, only down to ${pct(POISON.bossFloor)} of their HP); stacks ${POISON.max} times (ignores Armour)`,bleedC:v=>`Tetanus: ${pct(v)} chance that a hit makes the foe bleed ${pct(TET_HIT)} of that hit per second for ${BLEED_T}s (crits count; ignores Armour, stops its regeneration)`,steal:v=>`${pct(v)} chance that a hit steals an item from the foe`,gearx:v=>incT(v,'values from gear and set bonuses'),feed:v=>incT(v,'food healing'),matx:v=>incT(v,'materials from foes'),hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${+v.toFixed(2)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${Math.round(v*100)}% critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,regenP:v=>`Regenerate ${+(v*100).toFixed(2)}% of Max HP per second`,hpP:v=>incT(v,'Max HP'),dmgP:v=>incT(v,'Damage'),accP:v=>incT(v,'Accuracy'),evaP:v=>incT(v,'Evasion'),defP:v=>incT(v,'Armour'),coin:v=>`+${money(v*COIN_SCALE)} coins per kill`,loot:v=>incT(v,'item drop chance'),
 pierce:v=>`Your hits ignore ${fl(v)} enemy Armour`,apen:v=>`Your hits ignore ${pct(v)} of enemy Armour (armour penetration)`,critdmg:v=>`Critical hits deal +${fl(v)} damage`,dodgeheal:v=>`Heal ${+(+v).toFixed(2)}% of your Max HP whenever you dodge`,fcast:v=>`Fishing: casts ${pct(v)} faster`,fxp:v=>`Fishing: ${incT(v,'XP')}`,frare:v=>`Fishing: rare bites ${pct(v)} more often`,fslow:v=>`Fishing by hand: bites move ${pct(v)} slower`,ffloat:v=>`Fishing by hand: bigger float`,fbait:v=>`Fishing: ${pct(v)} chance a cast keeps its bait`,fdbl:v=>`Fishing: ${pct(v)} chance to catch twice`,ffish:v=>`Fishing: ${moreT(v,'fish')}`,fcoin:v=>`Fishing: wishing coins +${pct(v)}`,fline:v=>`Fishing by hand: catch bar fills ${pct(v)} faster`,charge:v=>`Every dodge charges your next hit: ${moreT(v,'damage')}, stacks up to ${CHARGE_MAX} times`,armdmg:v=>`+1 Damage for every ${+(1/v).toFixed(1)} Armour`,thorns:v=>`Foes take ${fl(v)} damage when they hit you`,ls:v=>`Heal ${Math.round(v*100)}% of the damage you deal`,counter:v=>`${Math.round(v*100)}% chance to strike back when a foe attacks`,blk:v=>`${Math.round(v*100)}% chance to block a hit (blocked hits deal half damage)`,
 thornsArm:v=>`Foes take ${Math.round(v*100)}% of your Armour as damage when they hit you`,killheal:v=>`Heal ${fl(v)} HP per kill`,killhealP:v=>`Heal ${pct(v)} of your Max HP per kill`,stk:v=>`+${+v.toFixed(1)} extra pocket space (burgers or drinks; whole spaces count)`,
 hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL:v=>perL(v,'Evasion'),defL:v=>perL(v,'Armour'),
@@ -1034,7 +1034,7 @@ const STAT_ROWS                         =[
  ['defence','pct','shieldP:Shield,thornsArm:Armour as thorns'],
  ['defence','more','mr:Armour,me:Evasion'],
  ['defence','chance','blk:Block'],
- ['defence','rule','defHp:Armour as Max HP'],
+ ['defence','rule','defHp:Armour as Max HP,eslow:Slower foes'],
  ['eres','flat','resF:Fire resistance,resC:Cold resistance,resL:Lightning resistance,resA:All elemental resistances'],
  ['life','flat','hp:Max HP,regen:HP per second,killheal:Heal per kill'],
  ['life','lv','hpL:Max HP per level'],
@@ -1199,7 +1199,7 @@ const LADDER={m:{n:'Lunch bag',d:'meal pocket',ic:'bread',per:1,cost:[80,150,300
  bag:{n:'Backpack',d:'bag',ic:'armour',per:5,cost:[500,1500,4000,10000],lv:[0,1,2,3],names:['School Backpack','Hiking Backpack','Big Blue Bag','Tartan Shopping Trolley']},
  mat:{n:'Storage',d:'materials (per kind)',ic:'clip',per:30,cost:[200,600,1500,4000],lv:[0,1,2,3],names:['Shoe Box','Plastic Crates','Storage Shelving','Lock-Up Garage']}};
 const mornaUp=k=>LADDER[k]?((st.morna&&st.morna.lad&&st.morna.lad[k])||0)*LADDER[k].per:SHOP.filter(I=>I.up&&st.morna&&st.morna.up[I.id]).reduce((a,I)=>a+(I.up[k]||0),0);
-const price=I=>r2(I.cost*(1-LOYAL[loyalLv()].disc));
+const price=I=>r2(I.cost*(1-LOYAL[loyalLv()].disc)*(1-lodgeG('morna'))); /* W1: Haggling Fredi */
 const UP_TXT={m:'meal pocket space',x:'extra pocket space',bag:'bag space',rod:'lets you fish at the fountain',float:'float: faster casts, more rare bites'};
 function shopInfo(){const L=loyalLv(),sp=st.morna.spent,N=LOYAL[L+1],MT=['food','ing','fish','bags','gad'].includes(ui.mtab)?ui.mtab:'food';
  const row=I=>{const G=ING[I.id],F=FOOD[I.id]||(G&&{n:G.n,ic:'jar',c:G.c,d:I.id==='bait'?'One per cast at the fountain.':'An ingredient for the Walentino.',ing:1}),lock=I.lv>L,owned=I.up&&st.morna.up[I.id],p=price(I),can=st.coins>=p&&!lock&&!owned;
@@ -1308,7 +1308,7 @@ const ftOwn=()=>st.fish.tree||(st.fish.tree={});
 const ftPts=()=>Math.max(0,st.fish.lv-1)-Object.keys(ftOwn()).filter(k=>ftOwn()[k]&&FNODES[k]).length;
 const ftCan=k=>{const N=FNODES[k],T=ftOwn();if(!N||T[k]||ftPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
 /* fishing bonuses: the notebook plus the Fisher set (FT keys start with f) */
-const FT=()     =>{const o={},add=e=>{for(const[k,v]of Object.entries(e))if(k[0]==='f'&&k!=='fin')o[k]=(o[k]||0)+v};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])add(FNODES[k].e);const X=SET_BY.fisher;if(X){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}return o};
+const FT=()     =>{const o={},add=e=>{for(const[k,v]of Object.entries(e))if(k[0]==='f'&&k!=='fin')o[k]=(o[k]||0)+v};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])add(FNODES[k].e);const X=SET_BY.fisher;if(X){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}{const x=lodgeG('fxp');if(x)o['fxp']=(o['fxp']||0)+x} /* W1: Jürgen's worms */return o};
 const fishNeed=L=>Math.round(8*L**1.6),castT=()=>FISH_T*Math.max(.5,1-.02*(st.fish.lv-1))*(1-.1*mornaUp('float'))*(1-(FT().fcast||0));
 function fishRoll(boost=1){const L=st.fish.lv,F=FT(),B=(1+.25*mornaUp('float'))*boost*(1+(F.frare||0)),pool=CATCH.filter(x=>!x.lv||L>=x.lv),W=x=>x.w*(x.r?B:1)*(x.id==='mergran'?1+(F.fmer||0):1)*(x.k==='gear'?1+(F.fgear||0):1);let t=0;for(const x of pool)t+=W(x);let r=R()*t;for(const x of pool){r-=W(x);if(r<0)return x}return pool[0]}
 /* ---------- materials from foes (MAT_DROP: [material, chance per kill, amount]); elites and harder shifts bring more ---------- */
@@ -1978,17 +1978,6 @@ const PORTALS=Object.values(N).filter(n=>n.k==='portal').map(n=>n.id);for(const 
 /* ---------- home upgrades ---------- */
 const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+1 space in your meal pocket',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
 
-/* story choices (roadmap S2, 14.12.2026): one pick per run, kept in st.choice[id]; rep = which side it helps ('street' or 'birzer', read by the factions later).
-   e = stats added for good, food / coin = multipliers on food healing and coins from fights, coins = paid once */
-const CHOICE={sunny:{open:()=>!!st.flags.eileen,who:'vance',t:'The Sunny Days file',
-  d:'Mrs Birzer has her eye on the old people’s home. “Sunny Days sits on the best plot on the street. With the right paperwork it is twelve flats with balconies.” She wants the residents’ file from the office on the ground floor. “You know your way around in there now.”',
-  o:{street:{n:'Warn Chair Eileen',rep:'street',who:'eileen',d:'The residents keep you fed and look out for you.',fx:'Food heals 15% more, +5% XP',e:{xp:.05},food:1.15,
-     after:'You take the file to the roof garden instead. Chair Eileen reads it twice, then bangs her gavel on the deck chair. “Committee. We have a landlord.” From now on there is always a biscuit tin with your name on it, and nobody at Sunny Days lets you leave hungry.'},
-   birzer:{n:'Bring Mrs Birzer the file',rep:'birzer',who:'vance',d:'Mrs Birzer pays well and keeps paying.',fx:'2,500 coins now, +10% coins from fights',coins:2500,coin:1.1,
-     after:'Mrs Birzer flicks through the file with one finger and counts out more coins than you have ever held. “A finder’s fee. And a little extra every week, for discretion.” On your way out of Sunny Days, the curtains on the ground floor close one after another.'}}}};
-const choiceFx=()=>{let food=1,coin=1;const e=[];for(const[k,o]of Object.entries(st.choice||{})){const O=CHOICE[k]&&CHOICE[k].o[o];if(!O)continue;food*=O.food||1;coin*=O.coin||1;if(O.e)e.push(O.e)}return {food,coin,e}};
-const choicePending=()=>Object.keys(CHOICE).filter(k=>CHOICE[k].open()&&!(st.choice||{})[k]);
-
 /* ---------- story ---------- */
 const INTRO=`<p>The form said “suitable home”. Nobody came to check.</p><p>Dale and Sharon Pruitt took you in the same month the city raised the foster allowance. You got the box room, a mattress and a key on a shoelace. They got a monthly payment and something to tell the neighbours.</p><p>There are no rules in the Pruitt flat. Not because Dale and Sharon believe in freedom, but because rules would mean paying attention. Dale watches property shows on a television bigger than your room. Sharon scratches lottery tickets at the kitchen table and calls it “investing”.</p><p>The rest of the block calls you “the Pruitts’ kid”, which is the polite version. Kids like you, they say, end up in trouble.</p><p>Mrs Birzer, who owns the block, sees it differently. A real caretaker costs money. You cost nothing. She pays per problem solved, in cash, and she has a lot of problems.</p><p>Sharon hands you a broom handle without looking up. “Mrs Birzer says there’s mice in the old fight club out back. Don’t tell the social.”</p>`;
 const BEAT={cls:'Dale turns the telly down, which has never happened. “Lads at the bus stop have got a name for you now,” he says. “Could be worse. They call me ‘the sofa’.” He turns it back up.',first:'Your first mouse. Mrs Birzer pays per problem solved. She counts a single coin into your hand as if it were a kidney.',
@@ -2199,6 +2188,47 @@ function tabDiary(){const open=diaryOpen(),next=DIARY.find(e=>!e.ten&&!e.pet&&!(
  ${hint?`<div class="card mute">${hint}</div>`:''}
  <div class="card stackv"><h3>Small moments</h3><div class="log">${[...st.story].reverse().map(x=>{const k=Object.keys(BEAT).find(b=>BEAT[b]===x),w=k&&BEAT_WHO[k];return `<div class="story">${w?`<div class="say">${portrait(w,32)}<div><div class="who">${esc(whoName(w))}</div>${esc(x)}</div></div>`:esc(x)}</div>`}).join('')||'<div class="mute">Nothing yet.</div>'}</div></div></div>`}
 
+/* ---------- W1 (18.12.2026): small lodgers. Every finished map frees one flat: after Big Red (the block), Saint Pidge (the market square)
+   and Chair Eileen (the street). LODGE_DRAW of the six lodgers of that map apply, you pick one, the others move away.
+   e = bonus while you fight on that map's areas (zone), g = bonus that holds everywhere (morna: cheaper at Morna, fxp: fishing XP).
+   The pick lives in st.lodg.pick[zone] and is meant to survive the prestige "new journey" (V5) ---------- */
+const LODGE_DRAW=3;
+const LODGE_MAP                                              =[
+ {z:'block',boss:'bunker',n:'The block',flat:'The flat next to the bins on the ground floor is free again. Mrs Birzer has put a card in the window: “Room to let. Quiet tenants only. No questions.”'},
+ {z:'square',boss:'toilet',n:'Market square',flat:'The flat above the kebab shop on the square stands empty. Mrs Birzer bought it last week “as an investment” and wants it let by Friday.'},
+ {z:'street',boss:'roof',n:'The street',flat:'A bedsit on the street opposite Sunny Days is free. Mrs Birzer calls it a “compact city apartment”. It has a window, mostly.'}];
+const LODGERS                                                   ={
+ guenther:{z:'block',n:'Günther Untermiete',d:'Has lived in the storage room “temporarily” since 1987. Knows which tenants still owe Mrs Birzer.',e:{mc:.1}},
+ waltraud:{z:'block',n:'Sister Waltraud',d:'A night nurse who never sleeps and hears everything. Leaves plasters on your doormat.',e:{regenI:.15}},
+ kevin:{z:'block',n:'Kevin Krawallski',d:'A drummer who practises at midnight. The whole block is tired, the vermin most of all.',e:{eslow:.05}},
+ brigitte:{z:'block',n:'Brigitte Besenstiel',d:'A retired caretaker who knows every corner of the block, and what is hidden in it.',e:{matx:.15}},
+ uwe:{z:'block',n:'Uwe Umzugskarton',d:'Has been unpacking for three years. Things keep falling out of his boxes, some of them useful.',e:{loot:.08}},
+ poelzl:{z:'block',n:'Mrs Pölzl-Ruhe',d:'Pins notes about the house rules in the stairwell. Even the rats wipe their feet now.',e:{defP:.05}},
+ lars:{z:'square',n:'Lars Latte',d:'A barista with a start-up idea. Pays his rent in flat whites, which is fine by you.',e:{aspd:.08}},
+ fredi:{z:'square',n:'Haggling Fredi',d:'Used to sell used cars. Now he sells nothing, but he still gets a discount everywhere.',g:{morna:.08}},
+ hildegard:{z:'square',n:'Aunt Hildegard Hörensagen',d:'Always hears everything first. Tells you where the rare ones hang out.',e:{rare:.25}},
+ bodo:{z:'square',n:'Bodo Bizeps',d:'A fitness influencer with 41 followers. Spots you on every swing.',e:{dmgP:.06}},
+ renate:{z:'square',n:'Renate Rabattmarke',d:'Collects loyalty points for everything, including your coins.',e:{mc:.1}},
+ juergen:{z:'square',n:'Jürgen Wurmdose',d:'A hobby angler who swears the fountain is full of carp. Shares his worms.',g:{fxp:.1}},
+ jasmin:{z:'street',n:'Jasmin Frühsport',d:'Goes jogging every morning at five and takes you along whether you like it or not.',e:{evaP:.08}},
+ detlef:{z:'street',n:'Detlef Dashcam',d:'Films everything, including the weather. Points out every weak spot on replay.',e:{crit:.05}},
+ marianne:{z:'street',n:'Marianne Vorratsdose',d:'Cooks for the whole street and freezes the rest. Your lunch bag is never empty.',e:{feed:.15}},
+ klausdieter:{z:'street',n:'Klaus-Dieter Kleingarten',d:'Chairman of the allotment club, trims hedges with a ruler. Teaches you discipline.',e:{xp:.1}},
+ gisela:{z:'street',n:'Gisela Gardine',d:'Sees everything from behind her net curtain, including where things get dropped.',e:{loot:.1}},
+ gernot:{z:'street',n:'Gernot Gartenzwerg',d:'Collects garden gnomes and aims his slingshot at pigeons. Gives you tips on aiming.',e:{accP:.08}}};
+const lodgSt=()=>st.lodg||(st.lodg={pick:{},offer:{}});
+const lodgeOpen=M=>!!st.flags['boss_'+M.boss];
+/* the offer is drawn once, the first time it is needed, and then kept, so reloading does not redraw it */
+function lodgeOffer(z){const L=lodgSt();L.offer=L.offer||{};if(!L.offer[z]){const pool=Object.keys(LODGERS).filter(id=>LODGERS[id].z===z),o=[];while(o.length<LODGE_DRAW&&pool.length)o.push(pool.splice(fl(R()*pool.length),1)[0]);L.offer[z]=o}return L.offer[z]}
+const lodgePending=()=>LODGE_MAP.filter(M=>lodgeOpen(M)&&!(lodgSt().pick||{})[M.z]);
+const lodgers=()=>Object.values(lodgSt().pick||{}).filter(id=>LODGERS[id          ])            ;
+/* combat bonus of the lodger whose map you are fighting on (stats() adds it; SC resets when a fight starts) */
+function lodgeE(){const z=zoneOf(st.area);for(const id of lodgers())if(LODGERS[id].z===z&&LODGERS[id].e)return LODGERS[id].e;return null}
+const lodgeG=k=>lodgers().reduce((s,id)=>s+((LODGERS[id].g||{})[k]||0),0);
+const lodgeFx=id=>{const P=LODGERS[id],M=LODGE_MAP.find(m=>m.z===P.z),L=P.e?effL(P.e).map(s=>`${s} in ${M?M.n.replace(/^The /,'the ').replace(/^Market/,'the market'):''}`):[];
+ if(P.g&&P.g.morna)L.push(`Everything at Morna ${pct(P.g.morna)} cheaper`);if(P.g&&P.g.fxp)L.push(EFF.fxp(P.g.fxp));return L};
+function lodgePick(z,id){const L=lodgSt();if(!LODGE_MAP.some(M=>M.z===z&&lodgeOpen(M))||(L.pick=L.pick||{})[z]||!lodgeOffer(z).includes(id))return false;L.pick[z]=id;SC=null;dirty=true;
+ note(`${LODGERS[id].n} moves in. The others take their boxes somewhere else.`,'good');return true}
 /* ---------- state ---------- */
 const KEY='nieselburg-dev2'; /* DEV build: own save slot, never touches the live save (dev2: fresh start from level 1, 05.12.2026) */
 /* 0.85: test rounds. A save from an earlier round is not loaded: it is archived (KEY-round<n>), can be downloaded, and the game starts fresh. Save codes and files from earlier rounds are refused */
@@ -2332,7 +2362,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].dish?dishBonus(st.buffId):FOOD[st.buffId].buff);
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(logE(r.o[st.logPick[r.at]]));
- const CF=choiceFx();for(const e of CF.e)add(e); /* story choices (CHOICE) */
+ {const le=lodgeE();if(le)add(le)} /* W1: the lodger of the map you fight on */
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;if(!t.duct)for(const[k,e]of Object.entries(X.b))if(n>=+k)addG(e)}{const pb=petB();if(pb)add(pb)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round((5+g('acc')+G.acc*up+g('accL')*L)*(1+g('accP'))),dmax=Math.max(1,Math.round((3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)*(1+g('dmgP')))),precFix=K('wreck')?KS.wreck.prec:null;
@@ -2361,7 +2391,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  if(g('defHp'))S.maxHp+=Math.round(S.def*g('defHp')); /* 0.117: Armour as Max HP */
  /* class keystones: whole-stat multipliers (MULT_EFF) */
  S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('aspd'))S.int/=Math.max(.5,1+g('aspd')); /* E0 (17.12.2026): increased attack speed divides the attack time */if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
- S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1)*CF.food;S.coinMul*=CF.coin;Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
+ S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
  /* E2 (18.12.2026): unique-only rules (UQ_FX, UQ_K in 07-items.ts), after every other bonus and before the conversions below */
  if(K('u_bump')){S.blk=Math.min(CAP.blk,S.blk*UQ_K.bump.blk);S.int*=UQ_K.bump.spd}
  if(K('u_oneeye')){S.crit=Math.min(1,S.crit*UQ_K.oneeye.crit);S.acc=Math.round(S.acc*UQ_K.oneeye.acc)}
@@ -2374,7 +2404,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  S.hpdmg=g('hpdmg');if(S.hpdmg){S.hpAdd=Math.round(S.maxHp*S.hpdmg);S.dmax+=S.hpAdd}
  {const e=g('evaDmg'),a=g('accDmg'),dd=g('defDmg');S.convAdd=Math.round(S.eva*e+S.acc*a+S.def*dd);if(S.convAdd)S.dmax+=S.convAdd} /* 0.117 (Ari): a share of Evasion / Accuracy added to your highest hit */ /* Heavyweight: a share of Max HP added to your highest hit (your lowest hit follows from precision) */
  Object.assign(S,{bleedFlat:S.bleed,bleedP:g('bleedP'),bleedSpd:g('bleedSpd'),bleedHp:g('bleedHp'),psnP:g('psnP'),psnSpd:g('psnSpd')});S.bleed=S.bleedC?Math.round((S.bleedFlat+S.dmax*S.dmul*.65*TET_HIT+S.maxHp*S.bleedHp)*(1+S.bleedP)*(1+S.bleedSpd)*10)/10:0; /* bleed per second from an average hit (duels, Hero tab) */ /* Rusty Nail: bleed for a share of your max damage per second */
- S.food*=1+g('feed');S.matx=g('matx');S.gearx=t.gearx||0;
+ S.food*=1+g('feed');S.matx=g('matx');S.eslow=g('eslow');S.gearx=t.gearx||0;
  S.thornsTot=S.thorns+Math.floor(S.def*S.thornsArm);Object.assign(S,{trueP:g('trueP'),psnMax:g('psnMax'),rgain:g('rgain'),skp:g('skp')});for(const X of Object.values(CKS))for(const k in X.e)if(k.startsWith('k_'))S[k]=g(k)>0;S.skills=clsSkills();S.resK=clsActive()?clsRes(st.cls):[];if(S.k_spikes)S.thornsTot*=2;S.thornBleed=Math.min(1,g('thornBleed')); /* thorn Tetanus bleeds at least THORN_BLEED of your thorns per second */S.spent=Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;S.pts=Math.min(st.lvl-1,TREE_CAP)-S.spent;S.cpts=st.cls?cPts():0;return SC=S}
 
 /* ---------- duels without a server: a duel code is a snapshot of a hero's fighting stats; paste a friend's code to fight that hero.
@@ -2648,14 +2678,14 @@ const CUTS={
  eileen:[{bg:'square',a:[{s:'bus',x:-20,y:24,anim:'busin'}],t:'Down on the square, a bus pulls up at the shelter. It has never stopped here before.'},
   {bg:'square',a:[{s:'bus',x:34,y:24},{s:'gaz',x:48,y:30,anim:'walkl'},{s:'lad',x:56,y:30,anim:'walkl'},{s:'leglad',x:62,y:30,anim:'walkl'}],who:'gaz:a',t:'Big Gaz gets off, followed by the whole Bench Council. “Somebody upset my gran,” he says, to nobody in particular.'}],
  gaz:[{bg:'square',a:[{s:'gaz',x:48,y:30}],who:'gaz:h',t:'Big Gaz sits down hard on the bench. “Gran says you fight like you mean it. She’s never wrong.”'},
-  {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:()=>(st.choice||{}).sunny==='birzer'?'Local landlady: “Sunny Days is next”':'Local landlady: “We all did our bit”',photo:'busstop',ads:()=>endAds(),who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
+  {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:()=>'Local landlady: “We all did our bit”',photo:'busstop',ads:()=>endAds(),who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
   {bg:'square',a:[{s:'@hero',x:44,y:30,anim:'walkl'},{s:'bus',x:30,y:24}],who:'gaz:h',t:'“Go on then. Get on it. Somebody should.” Big Gaz nods at the bus.'},
   {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:'The doors hiss shut. For the first time, the bus leaves with someone on it. (To be continued.)'}]};
-/* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let, and your Sunny Days choice */
+/* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let and your lodger on the street (W1) */
 const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards. Enquiries to Mrs Birzer, in writing, never.',
  bench:'FOR SALE: one bus shelter bench, slightly sat on. Collection only. Ask for Gaz.',
- sunny:{street:'SUNNY DAYS RESIDENTS’ COMMITTEE: bingo on Thursdays. Landlords not welcome. The caretaker is.',birzer:'COMING SOON: SUNNY DAYS LOFTS. Twelve flats with balconies, near the bus. Viewings with Mrs Birzer.'}};
-function endAds(){const c=(st.choice||{}).sunny,L=c&&END_ADS.sunny[c]?[END_ADS.sunny[c]]:[];L.push(END_ADS.rent); /* your choice first: small screens show only the first ad */for(const id of st.ten.slots)if(id&&GAZ_ADS[id]&&L.length<3)L.push(GAZ_ADS[id]);if(L.length<3)L.push(END_ADS.bench);return L}
+ lodger:n=>`LET AGREED: compact city apartment opposite Sunny Days. New tenant ${n} says the window is “basically a balcony”.`};
+function endAds(){const lo=(lodgSt().pick||{}).street,L=lo&&LODGERS[lo]?[END_ADS.lodger(LODGERS[lo].n)]:[];L.push(END_ADS.rent); /* your lodger first: small screens show only the first ad */for(const id of st.ten.slots)if(id&&GAZ_ADS[id]&&L.length<3)L.push(GAZ_ADS[id]);if(L.length<3)L.push(END_ADS.bench);return L}
 function cutQueue(k){if(!CUTS[k]||st.flags['cs_'+k])return;st.flags['cs_'+k]=1;(st.csq=st.csq||[]).push(k)}
 let CUT=null;
 function cutShow(){if(ROUND_OLD)return;if(st.intro&&!st.flags.cs_intro)cutQueue('intro');if(CUT||sim||!st.csq||!st.csq.length||(typeof away!=='undefined'&&away)||document.querySelector('#title')||(st.csq[0]!=='intro'&&$('#modal').innerHTML.trim()))return;CUT={k:st.csq.shift(),i:0};cutDraw()}
@@ -2703,7 +2733,7 @@ function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.crea
 function autoBossTry(){const id=st.autoBoss,A=id&&AR[id];if(!A)return;if(st.flags['boss_'+id]){st.autoBoss=null;return}if(st.bossCD>0||!st.act||st.act.k!=='fight'||st.act.boss||!bossReady(A))return;if(st.hp<stats().maxHp*.9)return;
  st.autoBack=st.act.a;note(`Cooldown over: you go back for ${MON[A.boss].n}.`,'story');st.area=id;startFight(id,1);snd('boss')}
 const bossBack=()=>st.autoBoss&&st.autoBack&&AR[st.autoBack]?st.autoBack:null;
-function startFight(aid,boss ){st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss)gadgetUse(AR[aid].boss)}
+function startFight(aid,boss ){SC=null; /* W1: lodger bonuses depend on the map */st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss)gadgetUse(AR[aid].boss)}
 /* a boss challenge takes its gadget along (GADGET): st.c.gad = {k: ability, n: blocks left} */
 function gadgetUse(bid){st.gad=st.gad||{};for(const[id,G]of Object.entries(GADGET))if(G.boss===bid&&st.gad[id]>0){st.gad[id]--;st.c.gad={k:G.k,n:G.n2,nm:G.n};note(`You brought the ${G.n}.`,'good');return}}
 const gadBlock=(c,k)=>{const g=c&&c.gad;if(!g||g.k!==k||!(g.n>0))return false;g.n--;return true};
@@ -2739,7 +2769,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
- c.et+=dt;while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
+ c.et+=dt/(1+(S.eslow||0));while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
  if(c.ehp<=0){kill(S,m,a);return}
  autoEat(S)}
@@ -2857,7 +2887,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');
  if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
- if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);st.act={k:'fight',a:A.id}}
+ if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);if(A.bossBeat)story(A.bossBeat);if(LODGE_MAP.some(M=>M.boss===A.id&&!(lodgSt().pick||{})[M.z]))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
  if(st.ak[A.id]===SHIFTS[1].k)hint('shifts');
  const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
  checkLog();sfx('ko',{c:coins?money(coins):''});c.resp=respT(S,A.id);c.ehp=0;dirty=true;if(a.one){st.act={k:'fish',t:0};st.c=null}}
@@ -2981,13 +3011,14 @@ function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F]
  <div class="slot" style="flex-wrap:wrap">${spr(M.ic,28,M.c?{y:M.c}:null)}<div style="flex:1;min-width:200px"><b>Meal pocket: ${M.n} ${st.bread} / ${cap()}</b><div class="nums">${st.pkM==='toast'?`Heals ${healB(S)} HP each. `:''}${M.d}</div></div><div class="row" style="gap:6px">${opt('m')}<span class="mute small">More meals come from the Walentino and from Morna, across the road.</span></div></div>
  <div class="slot" style="flex-wrap:wrap">${spr(X.ic,28,X.c?{y:X.c}:null)}<div style="flex:1;min-width:200px"><b>Extra pocket: ${X.n} ${st.steak} / ${capS()}</b><div class="nums">${st.pkX==='burger'?`Heals ${healS(S)} HP each. `:''}${X.d}</div></div><div class="row" style="gap:6px">${opt('x')}</div></div>
 </div>`}
-/* story choices waiting on the Home tab (CHOICE); a second click confirms, the pick is final for this run */
-function choiceCards(){return choicePending().map(k=>{const C=CHOICE[k];return `<div class="card gold stackv"><div class="row">${portrait(C.who,48)}<div style="flex:1"><h3>${esc(C.t)}</h3><p class="mute">${esc(C.d)}</p></div></div>
- ${Object.entries(C.o).map(([o,O])=>{const id=k+':'+o;return `<div class="slot" style="align-items:flex-start">${portrait(O.who,40)}<div style="flex:1"><b>${esc(O.n)}</b><p class="small">${esc(O.d)}</p><div class="nums">${esc(O.fx)}</div>
-  ${ui.cconf===id?`<div class="row" style="margin-top:6px"><span class="small">Final for this run. Sure?</span><button class="go" data-a="choose" data-v="${id}">Yes</button><button data-a="cnope">No</button></div>`:''}</div>${ui.cconf===id?'':`<button class="go" data-a="cpick" data-v="${id}">Choose</button>`}</div>`}).join('')}
- <p class="mute small">You can only choose once in this run.</p></div>`}).join('')}
+/* W1: a free flat waits on the Home tab (one card per finished map); a second click confirms, the pick is final */
+function lodgeCards(){return lodgePending().map(M=>`<div class="card gold stackv"><div class="row">${portrait('vance',48)}<div style="flex:1"><h3>A flat is free: ${esc(M.n)}</h3><p class="mute">${esc(M.flat)}</p></div></div>
+ ${lodgeOffer(M.z).map(id=>{const P=LODGERS[id],k=M.z+':'+id;return `<div class="slot" style="align-items:flex-start"><div style="flex:1"><b>${esc(P.n)}</b><p class="small">${esc(P.d)}</p><div class="nums">${lodgeFx(id).join(', ')}</div>
+  ${ui.lconf===k?`<div class="row" style="margin-top:6px"><span class="small">The others move away. Sure?</span><button class="go" data-a="lodge" data-v="${k}">Yes</button><button data-a="lnope">No</button></div>`:''}</div>${ui.lconf===k?'':`<button class="go" data-a="lsel" data-v="${k}" aria-label="Let the flat to ${esc(P.n)}">Choose</button>`}</div>`}).join('')}
+ <p class="mute small">One lodger per map. Their bonus counts while you fight on that map, and they stay with you.</p></div>`).join('')}
+function lodgeList(){const L=lodgers();if(!L.length)return '';return `<div class="card stackv"><h3>Lodgers</h3>${L.map(id=>`<div class="slot"><div style="flex:1"><b>${esc(LODGERS[id].n)}</b><div class="nums small">${lodgeFx(id).join(', ')}</div></div></div>`).join('')}</div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
- return `<div class="stackv">${choiceCards()}<div class="card stackv">${homeScene()}
+ return `<div class="stackv">${lodgeCards()}<div class="card stackv">${homeScene()}
  <div><h2>Kumpfmühler Base</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mrs Birzer that makes you, technically, the caretaker.</p></div>
  ${lunchBag()}
  <div class="row">${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens · ${st.pantry} burgers in the freezer</span></div>
@@ -2995,7 +3026,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <div class="row"><button class="go" data-a="rest" ${resting?'disabled':''}>${resting?'Resting…':'Rest at home'}</button><span class="mute">Heals you fully. Sharon refills your lunch bag and packs burgers from the freezer when you're rested.</span></div>
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
  <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
- <div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
+ ${lodgeList()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
  <p class="mute">${st.flags.bigred?'The front gate is open. Across the road: the market square, and Morna.':'Behind the front gate lies the market square. Mrs Birzer has not given you the key yet.'}</p></div>`}
 
 const mapZone=()=>(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';
@@ -3607,9 +3638,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'logtog':ui.logOpen=!ui.logOpen;break;
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
- case'cpick':ui.cconf=v;break;
- case'cnope':ui.cconf=null;break;
- case'choose':{const[k,o]=String(v).split(':'),C=CHOICE[k];if(!C||!C.open()||(st.choice=st.choice||{})[k]||!C.o[o])break;const O=C.o[o];st.choice[k]=o;if(O.coins)st.coins=r2(st.coins+O.coins);SC=null;ui.cconf=null;st.story.push(O.after);note(O.after,'story',true);break}
+ case'lsel':ui.lconf=v;break;
+ case'lnope':ui.lconf=null;break;
+ case'lodge':{const[z,id]=String(v).split(':');if(lodgePick(z,id))ui.lconf=null;break}
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
   const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
  case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${TEN[v].who} ${n} materials.`);break}
