@@ -8,7 +8,7 @@ if(process.argv[2]==='--one'){ // child: one run
   const [cls,seed,maxH,prof]=[process.argv[3],+process.argv[4],+process.argv[5],process.argv[6]];
   const C=makeContext();load(C,fs.readFileSync(path.join(here,'../sim.js'),'utf8'),'sim.js');C.__ew.seedRng(seed);
   load(C,fs.readFileSync(path.join(here,'../sim2.js'),'utf8'),'sim2.js');
-  const t0=Date.now();C.BOT2.reset(cls,prof);if(process.env.BOT_NOEND)C.BOT2.B.noEnd=true;if(process.env.BOT_NOGADGET)C.BOT2.B.noGadget=true;if(process.env.BOT_REGION){C.BOT2.B.region=process.env.BOT_REGION;C.BOT2.B.regA={};C.BOT2.B.noEnd=true} /* R1: after Big Gaz take this bus line and keep playing until maxH (V3) */ /* story choices: street (default) or birzer */ /* keep playing after Big Gaz until the time limit (pace curves) */
+  const t0=Date.now();C.BOT2.reset(cls,prof);if(process.env.BOT_NOEND)C.BOT2.B.noEnd=true;if(process.env.BOT_NOGADGET)C.BOT2.B.noGadget=true;if(process.env.BOT_REGION){C.BOT2.B.region=process.env.BOT_REGION;C.BOT2.B.regA={};C.BOT2.B.noEnd=true;C.BOT2.B.fac=process.env.BOT_FAC||''} /* R1: after Big Gaz take this bus line and keep playing until maxH (V3) */ /* story choices: street (default) or birzer */ /* keep playing after Big Gaz until the time limit (pace curves) */
   if(process.env.BOT_SOFTPEN){C.__ew.XP_PEN.per=.01;C.__ew.XP_PEN.min=.4} /* old bot only: softer XP penalty; since 13.12.2026 the profiles use the real one */
   if(process.env.BOT_MAXSHIFT)C.BOT2.B.maxShift=+process.env.BOT_MAXSHIFT; /* default 1 = Day and Night shift (first run) */
   if(process.env.BOT_NAKED){C.BOT2.B.naked=true;const st=C.__ew.st;for(const k in st.eq)st.eq[k]=null;C.__ew.resetSC()} /* naked run (no gear at all) */
