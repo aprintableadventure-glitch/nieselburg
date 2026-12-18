@@ -354,7 +354,7 @@ test('city: regions table, only built lines can be picked, after Big Gaz only', 
   const other=ids.find(id=>id!=='hafenost');g.REGIONS[other].built=1;
   assert.equal(g.lineRuns(other),false,'other lines stop until the region is cleaned up');
   g.act('region',other);assert.equal(st.region,'hafenost','the pick is final');
-  g.REGIONS.hafenost.boss='busstop';assert.equal(g.regionCleared(),true);assert.equal(g.lineRuns(other),true,'they run again once it is cleaned up');
+  g.REGIONS.hafenost.boss=['busstop'];assert.equal(g.regionCleared(),true);assert.equal(g.lineRuns(other),true,'they run again once it is cleaned up');
 });
 test('city: old 0.131 save past Big Gaz loads without a region', ()=>{
   const g=game(),o=JSON.parse(fs.readFileSync(path.join(here,'saves/0131-l215.json'),'utf8'));g.loadSave(o);
@@ -563,4 +563,31 @@ test('factions: the fourth area on the beaten faction\'s ground opens once the t
   delete st.flags.boss_h_picket;st.fac=null;st.flags.boss_h_coldstore=1;g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');
   assert.equal(g.isOpen('h_darkstore'),true);assert.equal(g.isOpen('h_unionhall'),false);
   assert.ok(g.MON.chairstack.hp>g.MON.skittles.hp,'harder than the third areas on that ground');
+});
+
+/* ---------- F1 part 5: the end bosses (~440) at the end of the beaten faction's ground; beating yours cleans up the region ---------- */
+test('end bosses: Horst in the union hall, Unit 9 in the dark store, both at 440, harder than the second minibosses', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.h_unionhall.boss,'horst');assert.equal(g.AR.h_darkstore.boss,'unit9');
+  for(const k of ['horst','unit9']){const m=M[k];assert.equal(m.boss,1);assert.equal(m.lv,440,`${k} shows level 440`);
+   assert.ok(m.hp>M.twins.hp&&m.dm[1]>M.twins.dm[1],`${k} is stronger than the twins`);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`)}
+  assert.deepEqual(Array.from(g.areaLv('h_unionhall',0,1)),[440,450]);assert.deepEqual(Array.from(g.areaLv('h_darkstore',0,1)),[440,450]);
+  assert.deepEqual(Array.from(g.REGIONS.hafenost.boss),['h_unionhall','h_darkstore']);
+});
+test('end bosses: beating your side\'s end boss cleans up Hafenost and the other lines run again', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore','h_sort','h_depot','h_cloud'])st.ak[a]=g.AR[a].goal;
+  st.flags.boss_h_coldstore=1;g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');st.flags.boss_h_depot=1;
+  assert.equal(g.isOpen('h_darkstore'),true,'the dark store is open for union heroes');assert.equal(g.isOpen('h_unionhall'),false,'not the union hall');
+  assert.equal(g.bossReady(g.AR.h_darkstore),false,'not cleared yet');st.ak.h_darkstore=g.AR.h_darkstore.goal;
+  assert.equal(g.bossReady(g.AR.h_darkstore),true,'Unit 9 is ready');assert.equal(g.regionCleared(),false);
+  st.flags.boss_h_darkstore=1;assert.equal(g.regionCleared(),true,'beating Unit 9 cleans up the region');
+});
+test('end bosses: Horst rallies the branch (harder hits), Unit 9 switches the lights off (less Accuracy, faster attacks)', ()=>{
+  const g=game(),st=g.st,S=g.stats(),h=g.MON.horst,u=g.MON.unit9;
+  const c={ehp:h.hp,et:0,ra:h.mech.rally.every-.05};g.bossMech(S,h,c,.1);assert.equal(c.ry,1,'one member joined');
+  for(let i=0;i<20;i++){c.ra=h.mech.rally.every;g.bossMech(S,h,c,.1)}assert.equal(c.ry,h.mech.rally.max,'up to a full branch');
+  const c2={ehp:u.hp,et:0,mdk:u.mech.dark.every-.05};g.bossMech(S,u,c2,.1);assert.equal(c2.dk,u.mech.dark.dur,'lights out');assert.match(c2.el,/Lights out/);
+  for(let t=0;t<u.mech.dark.dur+.2;t+=.1)g.bossMech(S,u,c2,.1);assert.equal(c2.dk,0,'lights back on');
 });

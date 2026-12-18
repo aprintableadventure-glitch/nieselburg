@@ -108,6 +108,11 @@ const MON={
     (for heroes who joined the union). Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders */
  twins:{n:'The Pallet Jack Twins',s:'twins',boss:1,mech:{twins:{at:.5,sp:.8}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['mooringline',1],['deckboots',1]]},
  optimiser:{n:'Route Optimiser 3000',s:'optimiser',boss:1,mech:{route:{every:15,mul:1.2,el:'light',share:.6}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['trolleyhandle',1],['telematics',1]]},
+ /* F1 part 5 (18.12.2026): the end bosses of Hafenost (~440), at the end of the fourth area on the beaten faction's ground. Beating yours cleans up
+    the region (REGIONS.hafenost.boss). Strike Captain Horst holds the union hall (for heroes who joined management), Shift Supervisor Unit 9 runs
+    management's dark store (for heroes who joined the union). Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders */
+ horst:{n:'Strike Captain Horst',s:'horst',boss:1,mech:{rally:{every:20,inc:.1,max:8}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['placardpole',1],['strikecap',1]]},
+ unit9:{n:'Shift Supervisor Unit 9',s:'unit9',boss:1,mech:{dark:{every:20,dur:8,acc:.5,sp:.75}},ap:0.12,lv:1,hp:9000,regen:.001,dm:[38,72],arm:16,acc:180,eva:160,sp:2.4,xp:8000,c:[1200,1600],d:[['laserpointer',1],['statuslight',1]]},
  /* V3 Hafenost (R1 part 3, 18.12.2026): after the first miniboss only the beaten faction's ground is left (290-320). Values from FOE_CURVE (AREA_LV).
     Berth 4 Night Quay, the union's quay: management sent you to make it "lights-out", the quay has other ideas */
  cranehook:{n:'Crane Hook With Opinions',tp:'brute',lv:305,s:'cranehook',hp:640,dm:[28,62],arm:10,acc:96,eva:72,sp:2.4,xp:50,c:[30,50],d:[['boathook',.03],['quayparka',.02]]},

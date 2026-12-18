@@ -53,8 +53,10 @@ function elemShare(){const o={fire:0,cold:0,light:0},mix=foeMix();if(mix)for(con
 function facBoss(){const st=E.st;if(!B.region||!st.region||st.fac)return null;let c=E.AREAS.filter(A=>A.reg===st.region&&A.fac&&A.boss);if(B.fac)c=c.filter(A=>A.fac!==B.fac);if(!c.length)return null;
  const ready=c.filter(A=>E.bossReady(A));if(!ready.length)return c[0].id;if(ready.length>1&&P.look){const S=E.stats(),q=A=>{const d=duel(S,E.MON[A.boss]);return Math.min(d.ttd,180)/Math.max(.1,d.ttk)};ready.sort((a,b)=>q(b)-q(a))}return ready[0].id}
 /* F1 part 4: once the bot has joined a side, the second miniboss on the beaten faction's ground ('Miniboss 2', ~360) is the next roadblock */
-function facBoss2(){const st=E.st;if(!B.region||!st.region||!st.fac)return null;const A=E.AREAS.find(A=>A.reg===st.region&&A.vs&&A.boss&&E.facVsOpen(A));return A?A.id:null}
-function bossList(){const L=BOSSES.slice();if(B.region&&E.st.flags.boss_busstop){const f=facBoss();if(f)L.push([f,'Miniboss 1']);else if(E.st.fac){const g=facBoss2();if(g)L.push([g,'Miniboss 2'])}}return L}
+/* F1 part 5: behind it the end boss on the same ground ('End boss', ~440: an area listed in REGIONS[region].boss) */
+function facBoss2(){const st=E.st;if(!B.region||!st.region||!st.fac)return [];const R=E.REGIONS[st.region]||{};
+ return E.AREAS.filter(A=>A.reg===st.region&&A.vs&&A.boss&&E.facVsOpen(A)).map(A=>[A.id,(R.boss||[]).includes(A.id)?'End boss':'Miniboss 2'])}
+function bossList(){const L=BOSSES.slice();if(B.region&&E.st.flags.boss_busstop){const f=facBoss();if(f)L.push([f,'Miniboss 1']);else if(E.st.fac)L.push(...facBoss2())}return L}
 function bossFoe(){for(const[aid]of bossList()){if(E.st.flags['boss_'+aid])continue;const A=E.AR[aid];return A.boss&&E.MON[A.boss]||null}return null} /* boss values are built into MON already */
 // weights for the current hero: bottleneck (dies too fast: defence ×2, kills slowly with plenty of life: offence ×1.5) and caps
 function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.ttd/Math.max(.1,d.ttk);
