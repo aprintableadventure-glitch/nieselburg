@@ -7,8 +7,8 @@
    up to GEM_CAP; a full pouch sells the weakest). Socketed gems sit in it.gm (one entry per socket, null = empty) and count while the item is worn
    (not in a blocked off hand). Putting a gem in is free; taking one out of an item you keep costs coins (GEM_OUT, a money sink for B7).
    Selling an item gives its gems back to the pouch for free; the buttons that sell many items at once skip items with gems.
-   Skill gems (an extra active skill) come later (E6 part 2); cracking, cutting and upgrading are at the Jeweller (J1 part 2, below). */
-type GemDef={n:string,k:string,v:number,c:string,ic:string,d:string};
+   Skill gems (E6 part 2, below) give an extra active skill instead of a value; cracking, cutting and upgrading are at the Jeweller (J1 part 2, below). */
+type GemDef={n:string,k:string,v:number,c:string,ic:string,d:string,sk?:string};
 const GEMS:Dict<GemDef>={
  ringpull:{n:'Ring-Pull Ruby',k:'dmgP',v:.03,c:'#d2394a',ic:'gem',d:'A can ring-pull, polished until it believed it was precious.'},
  seaglass:{n:'Sea Glass Sapphire',k:'accP',v:.04,c:'#3f7fd8',ic:'gemround',d:'A bottle bottom the harbour spent thirty years rounding off.'},
@@ -21,9 +21,32 @@ const GEMS:Dict<GemDef>={
  fridgegarnet:{n:'Fridge-Magnet Garnet',k:'resF',v:.04,c:'#b8323a',ic:'gemround',d:'A souvenir magnet that survived three house fires.'},
  icecube:{n:'Ice-Cube Quartz',k:'resC',v:.04,c:'#9fd6ef',ic:'gem',d:'An ice cube from the cold store that refuses to melt.'},
  fusetopaz:{n:'Fuse-Box Topaz',k:'resL',v:.04,c:'#e6cf3a',ic:'gem',d:'A ceramic fuse that blew so often it grew a thick skin.'},
- libcard:{n:'Library-Card Lapis',k:'xp',v:.02,c:'#2f4fa8',ic:'gemround',d:'An overdue library card. The fines are educational.'}};
+ libcard:{n:'Library-Card Lapis',k:'xp',v:.02,c:'#2f4fa8',ic:'gemround',d:'An overdue library card. The fines are educational.'},
+ /* E6 part 2: skill gems (sk = an id in SKILLS, defined with the class skills in 13-classes.ts) */
+ hookonyx:{n:'Crane-Hook Onyx',k:'',v:0,sk:'cargohook',c:'#4a4a5e',ic:'gemsk',d:'A black bead off a crane hook’s safety catch. It swings when nobody touches it.'},
+ gullagate:{n:'Seagull-Eye Agate',k:'',v:0,sk:'gullraid',c:'#c9b48a',ic:'gemsk',d:'Stolen from a gull that stole it from a tourist that stole it from a beach.'},
+ hornopal:{n:'Air-Horn Opal',k:'',v:0,sk:'airhorn',c:'#b9c7d6',ic:'gemsk',d:'Hums at low tide. Ships still turn around.'},
+ ballasthaem:{n:'Ballast Haematite',k:'',v:0,sk:'ballast',c:'#7a4a4a',ic:'gemsk',d:'Heavy enough to sink a mood. Brunhilde uses one as a doorstop.'},
+ thermtourm:{n:'Thermos Tourmaline',k:'',v:0,sk:'thermos',c:'#9a6a3a',ic:'gemsk',d:'Brewed so often it turned to stone. Still good for one more cup.'},
+ clockobsid:{n:'Clocking-In Obsidian',k:'',v:0,sk:'lasthour',c:'#5a3a6e',ic:'gemsk',d:'Cut from a broken time clock. It counts your hours while you sleep.'}};
 const GEM_TX=[1,1.35,1.7,2.1,2.5],GEM_TN=['Chipped','Scuffed','Polished','Flawless','Show-Home'],GEM_IL=[0,290,360,440,560],GEM_TMAX=5;
 const GEM_CH=1/400,GEM_RARE=20,GEM_BOSS=.25,GEM_CAP=30,GEM_OUT=[500,1000,2000,4000,8000],GEM_SELL=[50,100,200,400,800];
+/* E6 part 2 (18.12.2026): skill gems. A skill gem in a socket of worn gear adds its skill to your class skills: it fires on its own like them
+   and runs on its own resource (Nerve, Rage or Mana). If your class does not use that resource, you start filling it too (Mana over time,
+   Nerve from hits and dodges, Rage from taking hits). Higher tiers make that one skill stronger (GEM_SKP, on top of skill strength).
+   At most GEM_SK_MAX skill gems count (in slot order); a second gem with the same skill only counts with its better tier.
+   GEM_SK_CH of all gem drops are skill gems. The Jeweller cannot cut them, but cracks and fuses them like the others. */
+const GEM_SKP=[0,.15,.3,.45,.6],GEM_SK_MAX=2,GEM_SK_CH=.15;
+const isSkGem=(g:Dict)=>!!(g&&GEMS[g.g]&&GEMS[g.g].sk);
+/* the skill gems that count in worn gear: sk = skill id -> extra strength, on = uids of the gems that count */
+function gemSkills():{sk:Dict<number>,on:Set<number>}{const sk:Dict<number>={},by:Dict<number>={},on=new Set<number>();
+ for(const[,it]of gemWorn())for(const g of it.gm||[]){if(!isSkGem(g))continue;const id=GEMS[g.g].sk,p=GEM_SKP[Math.min(GEM_TMAX,g.t)-1];
+  if(id in sk){if(p>sk[id]){on.delete(by[id]);sk[id]=p;by[id]=g.uid;on.add(g.uid)}continue}
+  if(Object.keys(sk).length>=GEM_SK_MAX)continue;sk[id]=p;by[id]=g.uid;on.add(g.uid)}
+ return{sk,on}}
+/* one line for a gem: its value, or its skill */
+const gemLine=(g:Dict)=>{const G=GEMS[g.g];if(!G)return '';if(!G.sk)return effL(gemE(g)).join(', ');const p=GEM_SKP[Math.min(GEM_TMAX,g.t)-1];return `Skill · ${skillDesc(G.sk)}${p?` · +${pct(p)} strength`:''}`};
+const gemShortTxt=(g:Dict)=>{const G=GEMS[g.g];if(!G)return '';if(!G.sk)return effShort(G.k,gemVal(g));const p=GEM_SKP[Math.min(GEM_TMAX,g.t)-1];return `skill: ${SKILLS[G.sk].n}${p?' +'+pct(p):''}`};
 /* item ids that come with sockets: everything that drops in the regions */
 const GEM_SOCK_ITEM:Dict<number>={};
 for(const A of AREAS){if(!A.reg)continue;for(const[m]of A.sp||[])for(const[id]of(MON[m]&&MON[m].d)||[])GEM_SOCK_ITEM[id]=1;
@@ -41,7 +64,7 @@ const hasGems=(it:Dict)=>!!(it&&it.gm&&it.gm.some(Boolean));
 /* add a gem to the pouch; a full pouch sells the weakest gem (the new one included) */
 function gemAdd(g:Dict):string{const P=gemBag();P.push(g);if(P.length<=GEM_CAP)return '';let w=0;P.forEach((x,i)=>{if(x.t<P[w].t)w=i});const x=P.splice(w,1)[0],c=GEM_SELL[x.t-1];st.coins=r2(st.coins+c);return ` (pouch full, sold ${gemName(x)} for ${fmt(c)} coins)`}
 /* a gem drops: random kind, tier from the drop's item level */
-function dropGem(il:number):string{const ks=Object.keys(GEMS),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};st.cnt.gem=(st.cnt.gem||0)+1;(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');return gemName(g)+x}
+function dropGem(il:number):string{const sk=R()<GEM_SK_CH,ks=Object.keys(GEMS).filter(k=>!!GEMS[k].sk===sk),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};st.cnt.gem=(st.cnt.gem||0)+1;(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');if(sk)hint('gemsk');return gemName(g)+x}
 /* worn items with sockets, in slot order */
 const gemWorn=()=>Object.entries(st.eq).filter(([sl,it])=>it&&sockN(it)&&!(sl==='off'&&thMain()));
 /* put pouch gem uid into socket i of the worn item in slot sl (only into an empty socket) */

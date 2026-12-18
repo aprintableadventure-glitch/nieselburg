@@ -146,7 +146,11 @@ const SKILLS={
  parry:{n:'Parry',r:'rage',cost:45,fx:[{t:'hit',mul:1.5,crit:1},{t:'buff',k:'eva',v:.3,s:6},{t:'buff',k:'def',v:.3,s:6}]},marathon:{n:'Marathon',r:'nerve',cost:50,fx:[{t:'heal',p:.1},{t:'buff',k:'spd',v:.25,s:8}]},
  barricade:{n:'Eviction Notice',r:'rage',cost:50,fx:[{t:'hit',mul:2.5,tru:1},{t:'shield',p:.15}]},forage:{n:'Forage',r:'mana',cost:50,fx:[{t:'heal',p:.15},{t:'next',k:'xp',x:1.5}]},
  avalanche:{n:'Avalanche',r:'rage',cost:60,fx:[{t:'hit',mul:2.25,tru:1}]},
- venom:{n:'Venom Spit',r:'mana',cost:45,fx:[{t:'dot',psn:2}]},gash:{n:'Gash',r:'nerve',cost:40,fx:[{t:'hit',mul:1.5},{t:'dot',bleed:1}]}};
+ venom:{n:'Venom Spit',r:'mana',cost:45,fx:[{t:'dot',psn:2}]},gash:{n:'Gash',r:'nerve',cost:40,fx:[{t:'hit',mul:1.5},{t:'dot',bleed:1}]},
+ /* E6 part 2: skills that come from skill gems (GEMS[..].sk in 07c-gems.ts); a little dearer than class skills, since any class can use them */
+ cargohook:{n:'Cargo Hook',r:'nerve',cost:60,fx:[{t:'hit',mul:1.5},{t:'stun',n:1}]},gullraid:{n:'Seagull Raid',r:'nerve',cost:65,fx:[{t:'hit',mul:.6,n:3,crit:1}]},
+ airhorn:{n:'Air Horn',r:'rage',cost:55,fx:[{t:'stun',n:2},{t:'buff',k:'def',v:.25,s:6}]},ballast:{n:'Dump the Ballast',r:'rage',cost:60,fx:[{t:'hit',mul:1.8,tru:1},{t:'heal',p:.06}]},
+ thermos:{n:'Thermos Top-Up',r:'mana',cost:65,fx:[{t:'heal',p:.15},{t:'shield',p:.08}]},lasthour:{n:'Last-Hour Rush',r:'mana',cost:60,fx:[{t:'buff',k:'spd',v:.2,s:8}]}};
 const DIR_SK=[['haymaker','flurry','pump'],['aimed','pin','focus'],['sidestep','jabs','wind'],['appraise','haggle','nightclass'],['brace','shove','harden'],['helping','bloodlust','bellow']];
 const HY_SK={'0-1':'knockout','0-2':'vanish','0-3':'mugging','0-4':'ram','0-5':'ragefist','1-2':'trickshot','1-3':'bounty','1-4':'cover','1-5':'watch','2-3':'pocket','2-4':'parry','2-5':'marathon','3-4':'barricade','3-5':'forage','4-5':'avalanche'};
 const BUFF_N={dmg:'damage',acc:'Accuracy',eva:'Evasion',def:'Armour',spd:'attack speed',ls:'lifesteal',regen:'of your Max HP per second'};

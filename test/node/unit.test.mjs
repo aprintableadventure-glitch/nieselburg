@@ -725,3 +725,24 @@ test('jeweller: crack gems into grit, cut a chosen kind, fuse three equal gems i
   st.ten.t.jeweller.lv=10;assert.equal(g.gemUpNeed(),2);assert.equal(g.gemCutTier(),2);assert.equal(g.gemUpCost(1),Math.round(g.GEM_UP[1]*.75));
   st.area='jeweller';g.act('subtab','jtab:bench');assert.ok(g.jewelInfo().includes('Gem bench')&&g.jewelInfo().includes('Cut a new gem'));
 });
+/* ---------- E6 part 2: skill gems ---------- */
+test('skill gems: add a skill and its resource, tier adds strength, at most two count', ()=>{
+  const G=game(),{mkItem,gemBag,gemPut,gemSkills,GEMS,SKILLS,GEM_SKP,GEM_SK_MAX}=G;const st=G.st;
+  for(const k in GEMS)if(GEMS[k].sk)assert.ok(SKILLS[GEMS[k].sk],'skill exists: '+GEMS[k].sk);
+  const S0=G.stats();assert.ok(!S0.skills.includes('thermos'));const r0=S0.resK.length;
+  st.eq.main=mkItem('scangun',{r:2,il:240});st.eq.body=mkItem('hivis',{r:2,il:240});
+  gemBag().push({uid:9101,g:'thermtourm',t:3},{uid:9102,g:'hookonyx',t:1},{uid:9103,g:'hornopal',t:1});
+  const d0=G.stats().dmax;assert.ok(gemPut(9101,'main',0));let S=G.stats();
+  assert.ok(S.skills.includes('thermos'),'skill gem adds its skill');assert.ok(S.resK.includes('mana'),'and its resource');
+  assert.ok(S.resK.length>=r0);assert.equal(S.gsk.thermos,GEM_SKP[2],'tier 3 adds strength');
+  assert.equal(S.dmax,d0,'no stat value');
+  gemPut(9102,'body',0);gemPut(9103,'body',1);S=G.stats();
+  assert.equal(Object.keys(S.gsk).length,GEM_SK_MAX,'only two skill gems count');assert.ok(!S.skills.includes('airhorn'),'the third does not');
+  assert.equal(gemSkills().on.size,2);
+});
+test('skill gems: a share of drops, the jeweller does not cut them', ()=>{
+  const G=game(),{dropGem,gemBag,GEMS,gemCutKinds,GEM_SK_CH}=G;const st=G.st;st.gems=[];
+  let sk=0;for(let i=0;i<400;i++){dropGem(300);const g=gemBag().pop();if(GEMS[g.g].sk)sk++}
+  assert.ok(sk>400*GEM_SK_CH*.5&&sk<400*GEM_SK_CH*1.6,`skill gem share ${sk}/400`);
+  for(const k of gemCutKinds(10))assert.ok(!GEMS[k].sk,'not cuttable: '+k);
+});

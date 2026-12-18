@@ -77,7 +77,7 @@ function skillTick(S,m,c,dt){st.res=st.res||{};if(S.resK.includes('mana'))resGai
  if(!best)return;st.res[SKILLS[best].r]-=skillCost(S,best);c.gcd=SKILL_GCD;st.skN=(st.skN||0)+1;st.skLast[best]=st.skN;castSkill(S,m,c,best)}
 /* skills wait until they help: no second "next kill" bonus on the same foe, no buff on top of itself, heals below 70% HP, shields when the old one is gone */
 function skillUseful(S,c,k){const pw=1+(S.skp||0);return k.fx.some(f=>f.t==='next'?(c.nx&&c.nx[f.k]||1)<1+(f.x-1)*pw:f.t==='buff'?!(c.bfs&&c.bfs[f.k]&&c.bfs[f.k].t>1):f.t==='heal'?st.hp<S.maxHp*.7:f.t==='shield'?!(c.sh>0):f.t==='steal'?!c.stole:true)}
-function castSkill(S,m,c,id){const k=SKILLS[id],pw=1+(S.skp||0),out=[],ev=[]; /* ev: what the stage animates */
+function castSkill(S,m,c,id){const k=SKILLS[id],pw=1+(S.skp||0)+((S.gsk&&S.gsk[id])||0), /* E6 part 2: a skill gem's tier adds strength to its skill */out=[],ev=[]; /* ev: what the stage animates */
  for(const f of k.fx){
   if(f.t==='hit'){let tot=0;for(let i=0;i<(f.n||1);i++){if(c.ehp<=0)break;let dmg=Math.round(S.dmax*S.dmul*f.mul*pw*(f.crit?critMulVs(S,m.eva):1));if(!f.tru)dmg=dmgTaken(dmg,effArm(S,m));if(m.hitcap)dmg=Math.min(dmg,Math.ceil(m.hp*m.hitcap));if(c.bsh>0){const ab=Math.min(c.bsh,dmg);c.bsh-=ab;dmg-=ab}const d=Math.min(dmg,c.ehp);c.ehp-=d;tot+=d;if(S.ls&&d)st.hp=Math.min(S.maxHp,st.hp+d*S.ls)}out.push(`${tot} damage`);ev.push({t:'hit',d:tot,cr:f.crit,n:f.n||1})}
   else if(f.t==='heal'){const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+S.maxHp*f.p*pw);out.push(`+${Math.round(st.hp-h0)} HP`);ev.push({t:'heal',d:Math.round(st.hp-h0)})}
