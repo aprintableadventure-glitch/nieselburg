@@ -26,6 +26,7 @@ with sync_playwright() as p:
     # R1: a real 0.131 save after Big Gaz on line 5: the Hafenost map, the bus back to the city and the Gate 3 area must render without errors
     import json
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='hafenost';sv['zone']='hafenost';sv['intro']=False;sv.setdefault('ak',{})['h_gate']=120  # F1: Gate 3 cleared, both faction areas open
+    sv['fac']='union';sv['coins']=max(sv.get('coins',0),50000)  # F1 part 6: joined the union, coins for the trader
     url=pg.url;pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(1000);clear()
@@ -46,6 +47,15 @@ with sync_playwright() as p:
             n=pg.locator(f'svg.map [data-a="area"][data-v="{fa}"]')
             if not n.count():errs.append(f'faction area {fa} missing on the Hafenost map')
             else:n.first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+        t=pg.locator('svg.map [data-a="area"][data-v="ftrade"]')  # F1 part 6: the union workshop: buy one kit step and one gadget
+        if not t.count():errs.append('faction trader missing on the Hafenost map')
+        else:
+            t.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            pg.locator('#main [data-a="fkit"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            pg.locator('#main [data-a="xbuy"][data-v="cones"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            txt=pg.locator('#main').inner_text()
+            if 'Workshop tools 1 / 5' not in txt:errs.append('kit step not bought at the union workshop')
+            if '1 / 5 at home' not in txt:errs.append('traffic cones not bought at the union workshop')
         if os.environ.get('UI_SHOT'):pg.screenshot(path=os.environ['UI_SHOT'])
         pg.locator('svg.map [data-a="zone"][data-v="city"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
     pg.wait_for_timeout(2000)

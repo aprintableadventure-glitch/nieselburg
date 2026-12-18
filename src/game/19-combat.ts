@@ -62,7 +62,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
- const msp=m.sp*(c.tw&&m.mech&&m.mech.twins?m.mech.twins.sp:1)*(c.dk>0&&m.mech&&m.mech.dark?m.mech.dark.sp:1); /* F1 part 4: the second twin attacks faster; F1 part 5: Unit 9 attacks faster in the dark */
+ const msp=m.sp*(c.tw&&!(c.twd>0)&&m.mech&&m.mech.twins?m.mech.twins.sp:1)*(c.dk>0&&m.mech&&m.mech.dark?m.mech.dark.sp:1); /* F1 part 4: the second twin attacks faster; F1 part 5: Unit 9 attacks faster in the dark */
  c.et+=dt/(1+(S.eslow||0));while(c.et>=msp&&c.ehp>0){c.et-=msp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
  if(c.ehp<=0){kill(S,m,a);return}
@@ -137,12 +137,13 @@ function bossMech(S,m,c,dt){const X=m.mech;if(!X)return;
  if(X.kpi&&(c.mk=(c.mk||0)+dt)>=X.kpi.every){c.mk=0;let tot=0;for(let i=0;i<X.kpi.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.kpi.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`Performance review: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}
  /* F1 part 4: the Pallet Jack Twins swap at half life (attack time ×sp for the rest of the fight); the Route Optimiser dispatches a van every few seconds:
     no hit roll, share of it is elemental (skips Armour and Block, resistance cuts it), the rest goes through Armour */
- if(X.twins&&!c.tw&&c.ehp<=m.hp*X.twins.at){c.tw=1;c.el='The second twin takes over the handle!';note('The first twin runs out of puff. The second one grabs the pallet jack and speeds up.','story');sfx('steal',{n:'twin swap'})}
- if(X.route&&(c.mr=(c.mr||0)+dt)>=X.route.every){c.mr=0;const h=Math.round(m.dm[1]*X.route.mul),e=Math.round(h*X.route.share),d=dmgTaken(h-e,foeArm(S,m))+Math.round(e*(1-resOf(S,X.route.el)));st.hp-=d;c.el=`Route recalculated: a van drives through you for ${d}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0){die(m);return}}
+ if(X.twins&&!c.tw&&c.ehp<=m.hp*X.twins.at){c.tw=1;if(gadBlock(c,'twins')){c.twd=GADGET_CHOCK;c.el=`The second twin takes over, but the ${c.gad.nm} jams the jack`;note(`The second twin grabs the pallet jack, but the ${c.gad.nm} holds it back for a while.`,'story')}else{c.el='The second twin takes over the handle!';note('The first twin runs out of puff. The second one grabs the pallet jack and speeds up.','story')}sfx('steal',{n:'twin swap'})}
+ if(c.twd>0){c.twd-=dt;if(c.twd<=0){c.twd=0;c.el='The chock gives way: the second twin speeds up'}}
+ if(X.route&&(c.mr=(c.mr||0)+dt)>=X.route.every){c.mr=0;if(gadBlock(c,'route')){c.el=`A van swerves round the ${c.gad.nm} and misses you`;sfx('bfx',{k:'can'});return}const h=Math.round(m.dm[1]*X.route.mul),e=Math.round(h*X.route.share),d=dmgTaken(h-e,foeArm(S,m))+Math.round(e*(1-resOf(S,X.route.el)));st.hp-=d;c.el=`Route recalculated: a van drives through you for ${d}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0){die(m);return}}
  /* F1 part 5: Strike Captain Horst rallies the branch (every rally.every s one more member, his hits +rally.inc each, up to rally.max);
     Shift Supervisor Unit 9 switches the lights off (every dark.every s for dark.dur s: your Accuracy ×dark.acc, its attack time ×dark.sp) */
- if(X.rally&&(c.ra=(c.ra||0)+dt)>=X.rally.every){c.ra=0;if((c.ry||0)<X.rally.max){c.ry=(c.ry||0)+1;c.el=`Another member joins the picket: ${c.ry} behind Horst, his hits +${pct(c.ry*X.rally.inc)}`;sfx('steal',{n:'rally'})}}
- if(X.dark){if(c.dk>0){c.dk-=dt;if(c.dk<=0){c.dk=0;c.el='The lights flicker back on'}}else if((c.mdk=(c.mdk||0)+dt)>=X.dark.every){c.mdk=0;c.dk=X.dark.dur;c.el='Lights out! You can barely see Unit 9';sfx('steal',{n:'lights out'})}}
+ if(X.rally&&(c.ra=(c.ra||0)+dt)>=X.rally.every){c.ra=0;if((c.ry||0)<X.rally.max&&gadBlock(c,'rally')){c.el=`A member comes to join the picket, reads the ${c.gad.nm} and leaves`}else if((c.ry||0)<X.rally.max){c.ry=(c.ry||0)+1;c.el=`Another member joins the picket: ${c.ry} behind Horst, his hits +${pct(c.ry*X.rally.inc)}`;sfx('steal',{n:'rally'})}}
+ if(X.dark){if(c.dk>0){c.dk-=dt;if(c.dk<=0){c.dk=0;c.el='The lights flicker back on'}}else if((c.mdk=(c.mdk||0)+dt)>=X.dark.every){c.mdk=0;if(gadBlock(c,'dark')){c.el=`Lights out, but your ${c.gad.nm} keeps Unit 9 in sight`}else{c.dk=X.dark.dur;c.el='Lights out! You can barely see Unit 9';sfx('steal',{n:'lights out'})}}}
  if(X.cans&&(c.mn=(c.mn||0)+dt)>=X.cans.every){c.mn=0;if(gadBlock(c,'cans')){c.el=`A can from the gang bounces off the ${c.gad.nm}`;sfx('bfx',{k:'can'});return}const d=Math.round(m.dm[1]*X.cans.mul);st.hp-=d;if(!S.k_iron)c.pt-=S.int*.5;c.el=`A can from the gang: ${d}${S.k_iron?'':', stunned'}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0)die(m)}}
 function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mech.bleed.t;c.hbs=m.mech.bleed.dps;c.el+=' · bleeding';sfx('bfx',{k:'claw'})}
  if(!m.act||R()>=ACT_CH)return;
