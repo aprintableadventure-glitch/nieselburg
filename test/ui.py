@@ -28,8 +28,13 @@ with sync_playwright() as p:
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='hafenost';sv['zone']='hafenost';sv['intro']=False;sv.setdefault('ak',{})['h_gate']=120  # F1: Gate 3 cleared, both faction areas open
     url=pg.url;pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
-    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(400);clear()
-    pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=3000);pg.wait_for_timeout(300);clear()
+    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(1000);clear()
+    for k in range(4):  # windows (away report, story, hints) can still pop up a moment after loading: clear them and try again
+        try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+        except Exception:
+            if k==3:raise
+            pg.wait_for_timeout(400);clear()
+    pg.wait_for_timeout(300);clear()
     z=pg.locator('[data-a="zone"][data-v="hafenost"]')
     if not z.count():errs.append('no Hafenost map button after picking line 5')
     else:
