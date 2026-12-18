@@ -129,18 +129,20 @@ const V2_ITEM_X=1.4;{const v2=new Set<string>();for(const A of AREAS)if(A.zone){
 const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
 const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:sl==='main'&&dualOn()?['main','off']:[sl];
 const dualOn=()=>{const e=classEffects();return!!(e&&e.k_dual)}; /* class keystone Dual Wield: a weapon may go in the off hand */
-/* item tiers: w = drop weight in %, f = flat bonus per stat (Max HP ×5), x = extra random stats, sp = one special effect.
-   Every tier also raises the item's base values by RAR_GROW (20%). V1 only drops up to MAX_TIER (Mint Condition); higher tiers come with V2. */
+/* item tiers (conditions): w = drop weight in %, af = [fewest, most] random affixes (E1, 07b-affixes.ts; up to 3 prefixes and 3 suffixes).
+   Every tier also raises the item's base values by RAR_GROW. f = flat bonus per stat, only for the one-of-a-kind legends (dropU).
+   Before E1 the tiers gave flat bonuses (f), extra random stats (x) and one special (sp) instead of affixes; old items keep those values.
+   V1 only drops up to MAX_TIER (Mint Condition); higher tiers come with V2. */
 const RAR=[
- {n:'Junk',c:'#7d858f',w:35},
- {n:'Used',c:'#d7ded9',w:30},
- {n:'Decent',c:'#5fb86c',w:20,f:1},
- {n:'Refurbished',c:'#6fb7ff',w:10,f:2,x:1},
- {n:'Mint Condition',c:'#b07cff',w:4,f:3,x:2,sp:[{thornsArm:.05},{ls:.01},{rip:.05},{blk:.05},{psn:.05},{bleedC:.05},{scratch:.05},{stun:.05},{steal:.01},{counter:.05}]}, /* 0.85: Mint Condition gets one small special too */
- {n:'Limited Edition',c:'#f08a4b',w:.8,f:4,x:2,sp:[{thorns:1},{crit:.02},{coin:1},{ls:.02},{counter:.04},{blk:.04},{open:3},{stun:.05},{twice:.05},{bleedC:.1},{shield:4},{bleedP:.15},{psnP:.15},{scratch:.1},{scrP:.15}]},
- {n:"Collector's Item",c:'#e5484d',w:.19,f:5,x:3,sp:[{pierce:1},{killheal:2},{mom:.075},{rip:.15},{fin:.25},{bleedP:.25},{psnP:.25},{scratch:.15},{scrP:.25}]},
- {n:'Urban Legend',c:'#f2c14e',w:.01,f:6,x:3,spn:2,sp:[{killhealP:.02},{mom:.1},{rip:.2},{fin:.3},{twice:.1},{apen:.1},{bleedC:.15},{psn:.1},{ls:.03},{bleedP:.35},{psnP:.35},{scratch:.2},{scrP:.35}]}]; /* 0.98 (Ari): two different specials */
-const RAR_GROW=.2,MAX_TIER=4;
+ {n:'Junk',c:'#7d858f',w:35,af:[0,0]},
+ {n:'Used',c:'#d7ded9',w:30,af:[1,1]},
+ {n:'Decent',c:'#5fb86c',w:20,f:1,af:[1,2]},
+ {n:'Refurbished',c:'#6fb7ff',w:10,f:2,af:[2,2]},
+ {n:'Mint Condition',c:'#b07cff',w:4,f:3,af:[2,3]},
+ {n:'Limited Edition',c:'#f08a4b',w:.8,f:4,af:[3,4]},
+ {n:"Collector's Item",c:'#e5484d',w:.19,f:5,af:[4,5]},
+ {n:'Urban Legend',c:'#f2c14e',w:.01,f:6,af:[5,6]}];
+const RAR_GROW=.1,LEG_RAR_GROW=.2,MAX_TIER=4; /* E1: base growth per tier .2 → .1, the affixes carry the rest; legends keep .2 */
 /* 0.85: chance effects from items: poison (a share of the foe's Max HP per second) and a bleed for a share of your max damage per second; both ignore Armour */
 const POISON={t:5,pct:.005,boss:.0025,max:5,bossFloor:.5,hit:.1} /* 0.100: stacks up to max, each stack has its own timer; a new stack at max refreshes the oldest */,TET_BASE=.15,TET_HIT=.35; /* 0.116 (Ari): every stack bleeds TET_HIT of the hit that caused it per second (crits count), poison stacks deal POISON.hit of their hit plus POISON.pct of the foe's Max HP per second; both before their % modifiers */ /* Tetanus: one effect. A chance per hit (bleedC, up to 100%) to make the foe bleed for BLEED_T s; the bleed deals TET_BASE of your max damage per second, plus flat (bleed) and percent (bleedP) bonuses */
 /* 0.130 (Ari): a dodge can leave a scratch: 33% of your thorns + 10% of your Evasion as damage over 5 s, ignores Armour, up to 3 at once */
