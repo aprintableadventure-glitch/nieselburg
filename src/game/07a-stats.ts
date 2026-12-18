@@ -57,7 +57,7 @@ const STAT_ROWS:[string,string,string][]=[
  ['fish','inc','fcast:Cast speed,fxp:Fishing XP,frare:Rare bites,fslow:Slower bites,fbait:Keep bait,fdbl:Double catch,fcoin:Wishing coins,fline:Catch bar speed'],
  ['fish','more','ffish:Fish'],
  ['fish','rule','ffloat:Bigger float'],
- ['ks','ks','wreck:Wrecking Ball,hs:Headshot,sugar:Sugar Rush,wts:Working the System,razor:Razor Wire,roach:Cockroach (unused),haymaker:Haymaker,steady:Steady Aim,ghost:Ghost,hoard:Hoarder,brick:Brick House,stomach:Iron Stomach,called:Called Shot,feint:Feint,pick:Pickpocket,tincan:Tin-Can Armour,unbreak:Unbreakable,blood:Bloodthirst,glass:Glass Cannon,flow:Flow State,fivef:Five-Finger Discount,duct:Duct Tape Everything,fridge:Built Like a Fridge,last:Last Stand,untouch:Not Even There,heavy:Heavyweight'],
+ ['ks','ks','wreck:Wrecking Ball,hs:Headshot,sugar:Sugar Rush,wts:Working the System,razor:Razor Wire,roach:Pest-Control Survivor,haymaker:Haymaker,steady:Steady Aim,ghost:Ghost,hoard:Hoarder,brick:Brick House,stomach:Iron Stomach,called:Called Shot,feint:Feint,pick:Pickpocket,tincan:Tin-Can Armour,unbreak:Unbreakable,blood:Bloodthirst,glass:Glass Cannon,flow:Flow State,fivef:Five-Finger Discount,duct:Duct Tape Everything,fridge:Built Like a Fridge,last:Last Stand,untouch:Not Even There,heavy:Heavyweight'],
  ['cks','ks','k_dual:Dual Wield,k_twoh:Two-Hander,k_shieldw:Shield Wall,k_plague:Plague Rat,k_wound:Open Wound,k_iron:Iron Will,k_exec:Executioner,k_quick:Quick Thinker,k_spikes:Porcupine,k_full:Full Tank']];
 const STAT:Dict<{n:string,k:string,g:string}>={};
 for(const[g,k,s]of STAT_ROWS)for(const p of s.split(',')){const i=p.indexOf(':');STAT[p.slice(0,i)]={n:p.slice(i+1),k,g}}

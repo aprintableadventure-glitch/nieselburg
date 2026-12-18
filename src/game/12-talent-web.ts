@@ -25,7 +25,7 @@ const BR=[
  {n:'Stamina',nn:{o3:[{n:'Second Breakfast',e:{hpP:.15,regenP:.001,regen:1,resF:.12}},{n:'Iron Lungs',e:{hp:20,hpP:.06,killheal:2,resA:.05}}],o4:[{n:'Tough Love',e:{hp:25,hpP:.06,regenP:.00067,regen:.5}},{n:'Power Nap',e:{regenP:.00133,regen:1.5,hpP:.08,regenI:.1}}]},c:'#e5484d',s:{hp:5},so:{hp:5,hpP:.02},soAlt:{regenP:.00033,regen:.5,hpP:.01},f0:{hp:5,hpdmg:.005},lv:{hpL:.25},alt:{regenP:.00033,regen:.5},no:[
   {n:'Microwave Dinners',e:{hp:20,regenP:.00067,regen:.5,hpdmg:.015}},{n:'Free Samples',e:{hp:10,regenP:.001,regen:1}},{n:'Hearty Appetite',e:{killheal:3,hp:5,bleedC:.05}},{n:'Plasters',e:{regenP:.00167,regen:1.5,regenI:.08}},{n:'Second Helping',e:{killheal:2,stk:1}},
   {n:'Ox Strength',e:{hpP:.12}},{n:'Radiator Nap',e:{regenP:.00133,regen:1.5,hp:10}},{n:'All You Can Eat',e:{killheal:4,hp:10,stk:2}},{n:'Heavyweight',e:{hp:30,hpdmg:.07,heavy:1}}],
-  ou:{0:{n:'Batch Cooking',e:{hp:15,feed:.15,hpdmg:.03,regenP:.0007}},1:{n:'Tea Urn',e:{hp:6,regenI:.12,regenP:.001}},2:{n:'Butcher’s Eye',e:{meatC:.5,brgH:10,hp:10}},3:{n:'First-Aid Kit',e:{regenP:.002,regenI:.12,mh:.04}},6:{n:'Throwing Your Weight Around',e:{hp:20,hpP:.06,hpdmg:.02,bleedHp:.003}},7:{n:'Buffet Strategy',e:{hp:8,mh:.05,killheal:5,stk:1}},8:{n:'Iron Stomach',e:{hp:30,stk:2,stomach:1}}}}];
+  ou:{0:{n:'Batch Cooking',e:{hp:15,feed:.15,hpdmg:.03,regenP:.0007}},1:{n:'Tea Urn',e:{hp:6,regenI:.12,regenP:.001}},2:{n:'Pest-Control Survivor',key:1,e:{hp:15,roach:1}} /* E0 part 6 (18.12.2026): rule keystone, replaces Butcher’s Eye (its meat and burger bonus moved to Buffet Strategy) */,3:{n:'First-Aid Kit',e:{regenP:.002,regenI:.12,mh:.04}},6:{n:'Throwing Your Weight Around',e:{hp:20,hpP:.06,hpdmg:.02,bleedHp:.003}},7:{n:'Buffet Strategy',e:{hp:8,mh:.05,killheal:5,stk:1,meatC:.3,brgH:6}},8:{n:'Iron Stomach',e:{hp:30,stk:2,stomach:1}}}}];
 /* Cluster shapes: ring size, ring radius (units), ring positions that hold notables (0 = entry side) */
 const SHAPE={tri:{n:3,r:.5,nk:[]},w6:{n:6,r:.75,nk:[3]},w8:{n:8,r:1,nk:[3,5]},w10:{n:10,r:1.35,nk:[3,5,7]}};
 /* Cluster layout per direction: r = distance from centre (units), o = angle offset (deg), from = linked clusters ('+x' = cluster x of the next direction),
@@ -89,5 +89,7 @@ for(const[key,C]of Object.entries(CC)){const{cl,i}=C,b=BR[i],B=BR[(i+1)%6];
  cl.from.forEach(r=>{const S2=ref(i,r),A=S2?N[near(S2,C)]:N.S,Z=N[near(C,S2||{x:0,y:0})],d=Math.hypot(Z.x-A.x,Z.y-A.y),n=Math.min(MAX_TRAVEL,Math.max(0,Math.round(d/(PATHSTEP*U))-1)),hy=cl.hy||r[0]==='+';let prev=A.id;
   for(let j=1;j<=n;j++){const t=j/(n+1),id=`${key}-${r}.${j}`;addN(id,A.x+(Z.x-A.x)*t,A.y+(Z.y-A.y)*t,'small',hy?`${b.n} and ${B.n}`:b.n,tierE(hy?mix(b.s,B.s):cl.r>=13&&b.so?(j%2===0?b.soAlt:b.so):(j%2===0&&b.alt?b.alt:b.s),TIER(cl.r)),hy?'#b9c7be':b.c).dr=hy?[i,(i+1)%6]:[i];E.push([prev,id,0]);prev=id}
   E.push([prev,Z.id,0])})}
+/* nodes whose effect changed in a later web revision: saves from before that revision get them refunded (with anything only linked through them) */
+const TREE_REV=1,TREE_CHANGED=[[1,Object.keys(N).find(k=>N[k].n==='Pest-Control Survivor')]];
 const ADJ={};for(const[a,b]of E){(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)}
 /* portals: each one counts as next to every other portal, so learning one lets you continue in another direction (the link is not drawn as a line) */
