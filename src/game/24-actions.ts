@@ -27,6 +27,12 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'fnope':ui.fconf=null;break;
  case'region':if(regionPick(v))ui.rconf=null;break;
  case'lnope':ui.lconf=null;break;
+ case'flsel':ui.fsel=ui.fsel===v?null:v;break;
+ case'flbuild':{const[sl,k]=String(v).split(':');if(flatBuild(sl,k))ui.fsel=null;break}
+ case'flup':flatUp(v);break;
+ case'flask':ui.ftear=v;break;
+ case'flno':ui.ftear=null;break;
+ case'fltear':if(flatTear(v))ui.ftear=null;break;
  case'lodge':{const[z,id]=String(v).split(':');if(lodgePick(z,id))ui.lconf=null;break}
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
   const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}

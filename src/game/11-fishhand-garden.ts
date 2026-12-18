@@ -67,7 +67,7 @@ const gOpen=()=>mast('garden').lvl>=GARD_MAST;
 const gtOwn=()=>st.gard.tree||(st.gard.tree={});
 const gtPts=()=>Math.max(0,st.gard.lv-1)-Object.keys(gtOwn()).filter(k=>gtOwn()[k]&&GNODES[k]).length;
 const gtCan=k=>{const N=GNODES[k],T=gtOwn();if(!N||T[k]||gtPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
-const GT=():Dict=>{const o={};for(const k in gtOwn())if(gtOwn()[k]&&GNODES[k])for(const[x,v]of Object.entries(GNODES[k].e))o[x]=(o[x]||0)+v;return o};
+const GT=():Dict=>{const o={};for(const k in gtOwn())if(gtOwn()[k]&&GNODES[k])for(const[x,v]of Object.entries(GNODES[k].e))o[x]=(o[x]||0)+v;for(const k of ['gxp','gplot']){const x=flatV(k);if(x)o[k]=(o[k]||0)+x} /* H1: balcony boxes */return o};
 const gNeed=L=>Math.round(12*L**1.35),gPlots=()=>GPLOTS+(GT().gplot||0),gDur=id=>SEEDS[id].t*(1-Math.min(.6,GT().gfast||0));
 const fmtT=s=>s>=3600?`${fl(s/3600)}h ${String(fl(s%3600/60)).padStart(2,'0')}m`:mmss(s);
 function gXp(x){const G=st.gard;G.xp+=x;while(G.xp>=gNeed(G.lv)){G.xp-=gNeed(G.lv);G.lv++;note(`Gardening level ${G.lv}! A new page in the gardening journal.`,'good',true)}}

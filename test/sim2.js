@@ -147,8 +147,15 @@ function tenants(){const st=E.st;for(const M of E.lodgePending()){const o=E.lodg
   const T=E.TEN[id],lv=st.ten.t[id].lv;if(!T.rec)continue;const S=E.stats(),w=weights(S,refFoe());
   for(const rc of [...T.rec].reverse()){if(rc[1]>lv||st.coins<rc[3]*2)continue;const I=E.ITEMS[rc[0]];if(!I)continue;const ks=I.sl==='trinket'?['trinket1','trinket2']:[I.sl];
    const cur=Math.min(...ks.map(k=>st.eq[k]?sc(st.eq[k].st,S,w):-1));if(sc(I.st,S,w)*1.2>cur){E.act('tcraft',id+':'+rc[0]);break}}}} /* craft when the recipe (it rolls a condition) is likely better */
+const FLAT_PICK=['gym','trophy','kitchen','bench']; /* H1: strong/medium take the combat builds first; weak builds in a random order */
+function flat(){const st=E.st,T=E.flatSt();
+ for(const S of E.FLAT_SLOTS){if(!E.flatOpen(S.k)||T[S.k])continue;const free=Object.keys(E.FLAT).filter(k=>!E.flatIn(k));
+  const k=prof==='weak'?free[Math.floor(E.rnd()*free.length)]:FLAT_PICK.find(x=>free.includes(x))||free[0];if(!k||st.coins<E.FLAT_COST[0]*P.home)break;
+  E.act('flbuild',S.k+':'+k);if(T[S.k])L(`FLAT ${k}`)}
+ for(let i=0;i<4;i++){const c=Object.entries(T).filter(([,x])=>x&&x.lv<E.FLAT_MAX).sort((a,b)=>a[1].lv-b[1].lv)[0];if(!c||st.coins<E.FLAT_COST[c[1].lv]*P.home)break;E.act('flup',c[0])}} /* cheapest step first */
 function shop(){const st=E.st;
  for(const k in E.HOME){const h=E.HOME[k],c=h.c[st.home[k]];if(c&&st.coins>=c*P.home)E.act('buy',k)} /* weak buys late */
+ if(!B.noFlat)flat();
  if(!st.flags.morna&&st.flags.bigred){const ar=st.area;E.act('area','morna');st.area=ar} /* the shop counts as open once the hero has walked in (story) */
  if(!st.flags.morna)return;
  if(P.shop&&st.fac&&!B.noKit)for(let i=0;i<5;i++){const c0=st.coins;E.act('fkit');if(st.coins===c0)break;L(`KIT ${(st.fkit||{})[st.fac]}`)} /* F1 part 6: the faction trader's kit, whenever the coins are there (BOT_NOKIT=1 leaves it out) */
@@ -218,5 +225,5 @@ function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),
   dirs:E.classPts().map(x=>Math.round(x)),big:Object.keys(st.tree).filter(id=>st.tree[id]&&E.N[id]&&(E.N[id].k==='notable'||E.N[id].k==='key')).map(id=>(E.N[id].k==='key'?'K:':'')+E.N[id].n),
   ctree:T?Object.keys(st.ctree||{}).filter(id=>st.ctree[id]&&T.N[id]&&T.N[id].k!=='small'&&T.N[id].k).map(id=>T.N[id].k+':'+T.N[id].n):[],
-  pet:st.pets&&st.pets.act,crafts:st.cnt&&st.cnt.craft||{},lad:st.morna&&st.morna.lad||{},home:st.home,food:[st.pkM,st.pkX]}}
+  pet:st.pets&&st.pets.act,crafts:st.cnt&&st.cnt.craft||{},lad:st.morna&&st.morna.lad||{},home:st.home,flat:E.flatSt(),food:[st.pkM,st.pkX]}}
 return{run,reset,B,summary,learn,PROF}})();

@@ -78,7 +78,7 @@ function cookOne(id){const D=DISH[id];for(const[k,n]of Object.entries(D.ing))if(
 /* portions n, dish and cooking XP ×xm (cooking by hand gives more of both) */
 function cookGive(id,n,xm){const D=DISH[id];
  st.stock[id]=(st.stock[id]||0)+n;st.cnt.cook+=n;const dd=st.cook.d[id]=st.cook.d[id]||{l:1,x:0};dd.x+=n*xm;while(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x-=dishNeed(dd.l);dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}if(dd.l>=DISH_MAX)dd.x=0;if(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x=0;dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}
- st.cook.xp+=(2+D.lv/5)*n*xm;while(st.cook.xp>=cookNeed(st.cook.lv)){st.cook.xp-=cookNeed(st.cook.lv);st.cook.lv++;note(`Cooking level ${st.cook.lv}!${Object.values(DISH).filter(x=>x.lv===st.cook.lv).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true)}
+ st.cook.xp+=(2+D.lv/5)*n*xm*(1+flatV('cxp')); /* H1: kitchenette */while(st.cook.xp>=cookNeed(st.cook.lv)){st.cook.xp-=cookNeed(st.cook.lv);st.cook.lv++;note(`Cooking level ${st.cook.lv}!${Object.values(DISH).filter(x=>x.lv===st.cook.lv).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true)}
  if(!(st.act&&st.act.k==='fight')){packMeal();packSteaks()}dirty=true}
 /* ---------- 0.83: cooking by hand. Ingredients drop from the shelf; slide the pan under them. Stray wellies and cans spoil the pan.
    It uses one portion's ingredients: a good round gives ×3 portions, a great one ×4, and the dish and cooking XP double ---------- */
