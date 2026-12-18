@@ -7,7 +7,7 @@
    up to GEM_CAP; a full pouch sells the weakest). Socketed gems sit in it.gm (one entry per socket, null = empty) and count while the item is worn
    (not in a blocked off hand). Putting a gem in is free; taking one out of an item you keep costs coins (GEM_OUT, a money sink for B7).
    Selling an item gives its gems back to the pouch for free; the buttons that sell many items at once skip items with gems.
-   Skill gems (an extra active skill) and crafting/upgrading at the jeweller come later (E6 part 2, J1). */
+   Skill gems (an extra active skill) come later (E6 part 2); cracking, cutting and upgrading are at the Jeweller (J1 part 2, below). */
 type GemDef={n:string,k:string,v:number,c:string,ic:string,d:string};
 const GEMS:Dict<GemDef>={
  ringpull:{n:'Ring-Pull Ruby',k:'dmgP',v:.03,c:'#d2394a',ic:'gem',d:'A can ring-pull, polished until it believed it was precious.'},
@@ -41,7 +41,7 @@ const hasGems=(it:Dict)=>!!(it&&it.gm&&it.gm.some(Boolean));
 /* add a gem to the pouch; a full pouch sells the weakest gem (the new one included) */
 function gemAdd(g:Dict):string{const P=gemBag();P.push(g);if(P.length<=GEM_CAP)return '';let w=0;P.forEach((x,i)=>{if(x.t<P[w].t)w=i});const x=P.splice(w,1)[0],c=GEM_SELL[x.t-1];st.coins=r2(st.coins+c);return ` (pouch full, sold ${gemName(x)} for ${fmt(c)} coins)`}
 /* a gem drops: random kind, tier from the drop's item level */
-function dropGem(il:number):string{const ks=Object.keys(GEMS),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');return gemName(g)+x}
+function dropGem(il:number):string{const ks=Object.keys(GEMS),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};st.cnt.gem=(st.cnt.gem||0)+1;(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');return gemName(g)+x}
 /* worn items with sockets, in slot order */
 const gemWorn=()=>Object.entries(st.eq).filter(([sl,it])=>it&&sockN(it)&&!(sl==='off'&&thMain()));
 /* put pouch gem uid into socket i of the worn item in slot sl (only into an empty socket) */
@@ -57,8 +57,52 @@ function gemSell(uid:number):boolean{const P=gemBag(),j=P.findIndex(g=>g.uid===u
 function gemStats(it:Dict):Dict|null{if(!hasGems(it))return null;const t:Dict={};for(const g of it.gm)if(g)for(const[k,v]of Object.entries(gemE(g)))t[k]=(t[k]||0)+(v as number);return t}
 /* J1 (18.12.2026): the Jeweller. The empty shop between the Walentino and MKD on the street map stays boarded up until Big Gaz is beaten;
    then Krystal moves in (scene 'jeweller', Gazette). Her shop is a pseudo-area like Morna ('jeweller'). Part 1: rerolling (E3) and taking gems
-   out of sockets moved here from the bag and the Hero tab; putting gems in stays free under Equipment. Gem crafting and her 10 shop steps come in part 2. */
-const JEWEL={n:'Krystal Clear Jewellers',who:'krystal',x:320,y:96,c:'#7ad1d9',
+   out of sockets moved here from the bag and the Hero tab; putting gems in stays free under Equipment. Part 2: her gem bench and 10 shop levels (below). */
+const JEWEL:Dict={n:'Krystal Clear Jewellers',full:'Krystal Clear Jewellers',who:'Krystal',pid:'krystal',x:320,y:96,c:'#7ad1d9',
  d:'Gems cut, set and unset. Rerolls while you wait. Cash only, receipts on request, requests discouraged.',
- shut:'An empty shop with boarded-up windows and a blank sign. Mrs Birzer calls it “a creative retail opportunity”.'};
+ shut:'An empty shop with boarded-up windows and a blank sign. Mrs Birzer calls it “a creative retail opportunity”.',
+ top:'Krystal has hung her loupe on a hook by the till. “Nothing left to teach you. Everything left to sell you.”',
+ /* J1 part 2: her 10 shop levels. q[i] = the order for moving up to level i+2 (same kinds as the tenants' jobs, plus 'gem' = gems found
+    anywhere since the order began); cost[i] = coins to move up to level i (dearer than the tenants: this is the city's money sink, B7) */
+ cost:[0,0,2000,4000,7000,11000,16000,23000,32000,45000,60000],
+ q:[{k:'gem',n:4,m:{board:20,battery:15},t:'Bring me four gems from the docks. I need to see what the river does to quartz.'},
+  {k:'craft',n:3,m:{cable:30,board:25},t:'Use the bench. Crack something, cut something. A shop where nothing happens is a museum.'},
+  {k:'kill',n:2500,m:{battery:40,cable:35,rags:30},t:'The polishing wheel runs on car batteries. Swollen ones are fine. Swollen ones are better, actually.'},
+  {k:'boss',n:12,m:{board:50,plank:40},t:'I want a display case nobody can lift. Boss fights shake loose the right sort of scrap.'},
+  {k:'gem',n:12,m:{battery:60,cable:50,can:40},t:'Twelve more stones. The customers are asking what else is coming in off the boats.'},
+  {k:'shift',s:1,n:2000,m:{board:70,rags:60,plank:50},t:'The night shift finds the good stuff. Go and be the night shift.'},
+  {k:'craft',n:20,m:{cable:80,battery:80,board:60},t:'Twenty jobs on the bench. My hands remember what my head forgets.'},
+  {k:'elite',n:120,m:{board:90,can:80,plank:70},t:'Elites carry their valuables on them. Nobody tells them it shows.'},
+  {k:'gem',n:30,m:{board:100,battery:100,cable:100,rags:80},t:'Thirty gems and I can open a second counter. Mrs Birzer says that counts as expansion. She wants a cut.'}]};
+/* J1 part 2: the gem bench. Cracking turns a pouch gem into Glitter Grit (st.grit, not a material: it never drops and the vending machines never see it);
+   cutting turns grit, region scrap and coins into a new gem of a kind you pick; upgrading fuses three equal gems (kind and tier) from the pouch into one
+   of the next tier. What she can do grows with her level (JEWEL_LV). Gems in sockets are never touched. */
+const GEM_GRIT=[3,8,20,50,120]; /* grit from cracking a gem of tier 1-5 */
+const GEM_CUT={grit:12,m:{board:6,battery:4},c:1500}; /* a cut costs this */
+const GEM_UP=[0,1500,4000,10000,25000]; /* coins to fuse up to tier i+1 */
+const GEM_CUT_KINDS=[['ringpull','seaglass','bubblepearl','gritbin'],['catseye','kettlejade','libcard','dashamber'],['fridgegarnet','icecube','fusetopaz','scratchdia']];
+/* what each level adds (shown on the bench) */
+const JEWEL_LV=['Cracking gems into grit; cutting Ring-Pull Ruby, Sea Glass Sapphire, Bubble-Wrap Pearl and Grit-Bin Granite','Upgrading to Scuffed',
+ 'Cutting Cat’s-Eye Reflector, Kettle-Scale Jade, Library-Card Lapis and Dashboard Amber','Upgrading to Polished',
+ 'Cutting the three resistance gems and Scratch-Card Diamond','Upgrades cost 25% fewer coins','Upgrading to Flawless','Cut gems come out Scuffed','Upgrading to Show-Home',
+ 'Upgrades need only two gems'];
+const jewelLv=()=>(st.ten&&st.ten.t&&st.ten.t.jeweller&&st.ten.t.jeweller.lv)||1;
+/* her state lives with the tenants' (st.ten.t.jeweller, never in st.ten.slots), so the tenant jobs code runs it; created when she opens */
+function jewelInit(){if(!jewelOpen()||!st.ten||!st.ten.t||st.ten.t.jeweller)return;st.ten.t.jeweller={lv:1};tenStart('jeweller')}
+const gemCutKinds=(lv=jewelLv())=>GEM_CUT_KINDS.filter((_,i)=>lv>=[1,3,5][i]).flat();
+const gemUpMax=(lv=jewelLv())=>lv>=9?5:lv>=7?4:lv>=4?3:lv>=2?2:1; /* highest tier an upgrade can make */
+const gemUpNeed=(lv=jewelLv())=>lv>=10?2:3;
+const gemUpCost=(t:number,lv=jewelLv())=>Math.round(GEM_UP[t]*(lv>=6?.75:1)); /* fusing tier t into t+1 */
+const gemCutTier=(lv=jewelLv())=>lv>=8?2:1;
+const jewelCnt=()=>{st.cnt.craft.jeweller=(st.cnt.craft.jeweller||0)+1};
+function gemCrack(uid:number):number{const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return 0;const n=GEM_GRIT[P[j].t-1]||0;P.splice(j,1);st.grit=(st.grit||0)+n;jewelCnt();return n}
+const gemCutOk=(k:string)=>!!GEMS[k]&&gemCutKinds().includes(k)&&(st.grit||0)>=GEM_CUT.grit&&hasMats(GEM_CUT.m)&&st.coins>=GEM_CUT.c&&gemBag().length<GEM_CAP;
+function gemCut(k:string):Dict|null{if(!gemCutOk(k))return null;st.grit-=GEM_CUT.grit;payMats(GEM_CUT.m);st.coins=r2(st.coins-GEM_CUT.c);st.gemSpent=r2((st.gemSpent||0)+GEM_CUT.c);
+ const g={uid:st.nid++,g:k,t:gemCutTier()};(st.gemSeen||(st.gemSeen={}))[k]=1;gemBag().push(g);jewelCnt();return g}
+/* pouch gems that can be fused: groups of the same kind and tier below the cap, with enough copies */
+function gemUpGroups():{g:string,t:number,n:number}[]{const m:Dict<number>={};for(const x of gemBag())if(x.t<gemUpMax())m[x.g+':'+x.t]=(m[x.g+':'+x.t]||0)+1;
+ return Object.entries(m).filter(([,n])=>n>=gemUpNeed()).map(([k,n])=>{const[g,t]=k.split(':');return{g,t:+t,n}}).sort((a,b)=>b.t-a.t||a.g.localeCompare(b.g))}
+function gemUpgrade(k:string,t:number):Dict|null{const need=gemUpNeed(),c=gemUpCost(t),P=gemBag(),L=P.filter(x=>x.g===k&&x.t===t);if(!GEMS[k]||t>=gemUpMax()||L.length<need||st.coins<c)return null;
+ const used=new Set(L.slice(0,need).map(x=>x.uid));st.gems=P.filter(x=>!used.has(x.uid));st.coins=r2(st.coins-c);st.gemSpent=r2((st.gemSpent||0)+c);
+ const g={uid:st.nid++,g:k,t:t+1};st.gems.push(g);jewelCnt();if(ui.gsel&&used.has(ui.gsel))ui.gsel=0;return g}
 const jewelOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);

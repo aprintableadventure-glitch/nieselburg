@@ -102,12 +102,15 @@ const TEN:Dict<Dict>={
    {k:'shift',s:2,n:500,m:{can:130,bottle:120,battery:50,board:50},t:'Last machine. After that I go back to restocking at three in the morning, where I belong.'}],
   top:'A note on the door, in pencil: “Nice one. – R.” Nobody saw him write it.'}};
 const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T.n} foes anywhere`,elite:T=>`Defeat ${T.n} elite foes, anywhere`,fish:T=>`Cast ${T.n} times at the fountain`,cook:T=>`Cook ${T.n} portions at the Walentino`,
- boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:`Make ${T.n} things here`};
+ boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:id==='jeweller'?`Do ${T.n} jobs at the gem bench (crack, cut or upgrade)`:`Make ${T.n} things here`,
+ gem:T=>`Find ${T.n} gems in the city`};
 const tenCnt=(T,id)=>T.k==='area'?st.ak[T.a]||0:T.k==='mast'?mast(T.a).lvl:T.k==='craft'?st.cnt.craft[id]||0:T.k==='shift'?st.cnt['s'+T.s]||0:st.cnt[T.k]||0;
-const tenQ=id=>{const t=st.ten.t[id];return t&&t.lv<TEN_MAX?TEN[id].q[t.lv-1]:null};
+/* J1 part 2: the Jeweller runs on the same job code (st.ten.t.jeweller), with her own orders and prices in JEWEL */
+const tenDef=(id:string):Dict=>id==='jeweller'?JEWEL:TEN[id],tenCost=(id:string,lv:number)=>(tenDef(id).cost||TEN_COST)[lv];
+const tenQ=id=>{const t=st.ten.t[id];return t&&t.lv<TEN_MAX?tenDef(id).q[t.lv-1]:null};
 const tenProg=id=>{const Q=tenQ(id),t=st.ten.t[id];if(!Q)return 0;return Math.min(Q.n,Q.k==='mast'?tenCnt(Q,id):tenCnt(Q,id)-(t.q0||0))};
 function tenStart(id){const t=st.ten.t[id],Q=tenQ(id);t.dl={};t.q0=Q?tenCnt(Q,id):0}
-const tenReady=id=>{const Q=tenQ(id),t=st.ten.t[id];return!!Q&&tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n)&&st.coins>=TEN_COST[t.lv+1]};
+const tenReady=id=>{const Q=tenQ(id),t=st.ten.t[id];return!!Q&&tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n)&&st.coins>=tenCost(id,t.lv+1)};
 /* quality of crafted things grows with the tenant's level, never above Mint Condition (tiers 6-8 only come from the harder shifts) */
 const tenTier=lv=>Math.max(lv>=8?3:lv>=5?2:1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:MAX_TIER}));
 const tenFloor=lv=>RAR[lv>=8?3:lv>=5?2:1].n;
@@ -149,6 +152,16 @@ function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
  else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!MATS[x].fish),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
  else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
  else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
+/* the card with a shop's next level-up job (tenants and the Jeweller) */
+function tenJob(id){const T=tenDef(id),t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
+ let quest='';if(Q){const p=tenProg(id),cost=tenCost(id,lv+1),matsOk=Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n),canGive=Object.entries(Q.m).some(([k,n])=>(t.dl[k]||0)<n&&(st.mats[k]||0)>0);
+  quest=`<div class="card stackv" style="border-left:4px solid ${T.c}"><h3>Level ${lv+1}: what ${esc(T.who)} needs</h3><div class="say">${portrait(T.pid+(tenReady(id)?':h':''),32)}<div class="quote">${esc(Q.t)}</div></div>
+  <div><div class="row"><span style="flex:1">${p>=Q.n?'✓ ':''}${esc(TEN_TASK[Q.k](Q,id))}</span><span class="nums">${p} / ${Q.n}</span></div><div class="bar sw thin"><i style="width:${p/Q.n*100}%"></i></div></div>
+  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${MATS[k].fish?', fountain only':''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
+  <div class="row"><button data-a="tgive" data-v="${id}" ${canGive?'':'disabled'}>Hand over materials</button><button class="go" data-a="tlvl" data-v="${id}" ${tenReady(id)?'':'disabled'}>Move up to level ${lv+1} · <span class="cost ${st.coins>=cost?'':'no'}">${money(cost)} c</span></button></div>
+  <p class="mute small">You can hand over materials bit by bit. ${matsOk?'All materials are in.':''}</p></div>`}
+ else quest=`<div class="card"><p class="quote">${esc(T.top)}</p></div>`;
+ return quest}
 function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  if(!id){if(!S.open())return `<div class="card stackv"><h3>Empty shop · unit ${i+1}</h3><p class="mute">A shop on the ground floor of the block with a FOR RENT sign in the window. ${esc(S.need)} and Mrs Birzer will let you choose a tenant.</p></div>`;
   const taken=new Set(st.ten.slots.filter(Boolean));
@@ -157,13 +170,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
    ${ui.tconf===k?`<div class="row" style="margin-top:6px"><span class="small">Let unit ${i+1} to ${esc(T.n)} for good?</span><button class="go" data-a="tpick2" data-v="${i}:${k}">Yes, sign</button><button data-a="tnope">No</button></div>`:''}</div>${ui.tconf===k?'':`<button class="go" data-a="tpick" data-v="${k}">Choose</button>`}</div>`).join('')}
   <p class="mute small">Three shops, five applicants: two of them will not get a unit this time.</p></div>`}
  const T=TEN[id],t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
- let quest='';if(Q){const p=tenProg(id),cost=TEN_COST[lv+1],matsOk=Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n),canGive=Object.entries(Q.m).some(([k,n])=>(t.dl[k]||0)<n&&(st.mats[k]||0)>0);
-  quest=`<div class="card stackv" style="border-left:4px solid ${T.c}"><h3>Level ${lv+1}: what ${esc(T.who)} needs</h3><div class="say">${portrait(T.pid+(tenReady(id)?':h':''),32)}<div class="quote">${esc(Q.t)}</div></div>
-  <div><div class="row"><span style="flex:1">${p>=Q.n?'✓ ':''}${esc(TEN_TASK[Q.k](Q,id))}</span><span class="nums">${p} / ${Q.n}</span></div><div class="bar sw thin"><i style="width:${p/Q.n*100}%"></i></div></div>
-  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${MATS[k].fish?', fountain only':''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
-  <div class="row"><button data-a="tgive" data-v="${id}" ${canGive?'':'disabled'}>Hand over materials</button><button class="go" data-a="tlvl" data-v="${id}" ${tenReady(id)?'':'disabled'}>Move up to level ${lv+1} · <span class="cost ${st.coins>=cost?'':'no'}">${money(cost)} c</span></button></div>
-  <p class="mute small">You can hand over materials bit by bit. ${matsOk?'All materials are in.':''}</p></div>`}
- else quest=`<div class="card"><p class="quote">${esc(T.top)}</p></div>`;
+ const quest=tenJob(id);
  const head=`<div class="card stackv"><div class="row">${portrait(T.pid+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${T.c}">${esc(T.full)}</h3><span class="mute small">${esc(T.kind)} · ${esc(T.who)} · unit ${i+1}</span><p class="mute">${esc(T.d)}</p></div></div>
   <div class="row"><b style="flex:1">Level ${lv} / ${TEN_MAX}</b><span class="nums">${esc(T.does)}</span></div><div class="bar ex"><i style="width:${lv/TEN_MAX*100}%"></i></div></div>`;
  let goods='';

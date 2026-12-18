@@ -119,11 +119,19 @@ function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq
  if(P.boss2){const bm=bossFoe();if(bm){E.act('loadout',1);wear(bm);E.act('loadout',0)}} /* strong: the other loadout is kept for the next boss */
  if(P.engrave)engrave();
  gems();
+ if(!B.noJewel)jeweller();
  for(const it of [...st.bag])if(!it.lock)E.act('sell',it.uid)}
 /* E6: fill empty sockets of worn gear with the best gem from the pouch (strong: measured gain, others: stat weights, weak: first gem) */
 function gems(){const st=E.st,Q=E.gemBag();if(!Q.length)return;for(const[sl,it]of E.gemWorn()){const S=E.gemSocks(it);for(let i=0;i<S.length;i++){if(S[i]||!Q.length)continue;
   let best=null,bv=-1e18;const S0=E.stats(),o0=P.real?obj(S0):0;for(const g of Q){let v;if(!P.engpass)v=-Q.indexOf(g);else if(P.real){S[i]=g;E.resetSC();v=real(obj(E.stats())-o0,S0)+exotic(E.gemE(g),S0);S[i]=null;E.resetSC()}else v=sc(E.gemE(g),S0);if(v>bv){bv=v;best=g}}
   if(best)E.gemPut(best.uid,sl,i)}}}
+/* J1 part 2: the Jeweller (strong and medium, BOT_NOJEWEL=1 leaves her out): hand over materials and level her up when the coins are there twice over,
+   fuse equal pouch gems, and swap a socketed gem for a better one of the same kind from the pouch (that one is always better). No cutting or cracking. */
+function jeweller(){const st=E.st;if(!P.craft||!E.jewelOpen())return;E.jewelInit();const t=st.ten.t.jeweller;if(!t)return;
+ E.act('tgive','jeweller');if(E.tenReady('jeweller')&&st.coins>=2*E.JEWEL.cost[t.lv+1]){E.act('tlvl','jeweller');L(`JEWELLER ${t.lv}`)}
+ for(let n=0;n<10;n++){const U=E.gemUpGroups()[0];if(!U||st.coins<2*E.gemUpCost(U.t))break;if(!E.gemUpgrade(U.g,U.t))break;(B.gemUp=B.gemUp||{})[U.t+1]=(B.gemUp[U.t+1]||0)+1}
+ for(const[sl,it]of E.gemWorn()){const S=E.gemSocks(it);for(let i=0;i<S.length;i++){const g=S[i];if(!g)continue;const Q=E.gemBag(),b=Q.filter(x=>x.g===g.g&&x.t>g.t).sort((x,y)=>y.t-x.t)[0];
+  if(!b||st.coins<3*E.gemOutCost(g)||!E.gemTake(sl,i))continue;E.gemPut(b.uid,sl,i);B.gemSwap=(B.gemSwap||0)+1}}}
 function engrave(){const st=E.st,t=st.ten&&st.ten.t&&st.ten.t.laser;if(!t)return;const ok=E.ENG.filter(e=>!e.set&&e.lv<=t.lv);if(!ok.length)return;const best=ok[ok.length-1];
  const S=E.stats(),it=Object.values(st.eq).filter(x=>x).sort((a,b)=>sc(b.st,S)-sc(a.st,S)).find(x=>!x.eng||x.eng.k!==best.k);if(!it)return;E.act('teng',best.k);E.act('tengit',String(it.uid))}
 
@@ -203,7 +211,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
 function reset(k,p){for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
   cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length}}:{})}}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t))}}:{})}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),
