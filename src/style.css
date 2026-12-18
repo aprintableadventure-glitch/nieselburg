@@ -78,6 +78,7 @@ body.lite .maprain{display:none}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.zoom button{width:44px;padding:0;font-size:20px;background:rgba(22,33,28,.92)}
 .tree .node{cursor:pointer}
 @keyframes glow{50%{opacity:.15}}.pulse{animation:glow 1.6s ease-in-out infinite}
+.clight{animation:glow 1.6s steps(2) infinite} /* W2 part 2: crane lights blink on the Hafenost map once the region is cleaned up */
 .toasts{position:fixed;top:76px;right:12px;display:grid;gap:8px;z-index:20;max-width:min(320px,90vw)}
 .toast{background:#22352c;border:2px solid var(--xp);padding:10px 12px;border-radius:6px;font-weight:700;animation:pop .25s ease-out}.toast.bad{border-color:var(--hp)}.toast.story{border-color:var(--gold)}
 @keyframes pop{from{transform:translateY(-8px);opacity:0}}

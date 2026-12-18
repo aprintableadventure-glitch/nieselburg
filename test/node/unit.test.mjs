@@ -760,3 +760,20 @@ test('local paper: old saves get no old news, a new step prints once', ()=>{
   st.flags.boss_bunker=0;assert.ok(G.cleanDecor('block').includes('RED GANG'),'graffiti before Big Red');
   assert.ok(G.folkHere('lad')===!st.flags.boss_busstop,'Bench Council leaves the shelter after Big Gaz');
 });
+/* W2 part 2: stages and the Hafenost map change with progress; the stage cache key changes with them so the picture is redrawn */
+test('visible change: stage entries and Hafenost flags follow progress', ()=>{
+  const G=game();const o=JSON.parse(fs.readFileSync(path.join(here,'saves','0131-l215.json'),'utf8'));G.loadSave(clone(o));const st=G.st;
+  const known=new Set(['tag','bag','plate','tub','drop','box','poster','flag','bunting','lamp']);
+  for(const c of G.STAGE_CLEAN){for(const a of c.a)assert.ok(a.startsWith('zone:')||G.AR[a],'stage entry area '+a);for(const s of c.d)assert.ok(known.has(s[0]),'stage shape '+s[0])}
+  st.flags.boss_bunker=1;const kAfter=G.stageCleanKey('hall');st.flags.boss_bunker=0;const kBefore=G.stageCleanKey('hall');
+  assert.notEqual(kAfter,kBefore,'hall stage key changes with Big Red');
+  assert.ok(G.stageCleanFor('hall').some(c=>c.d.some(s=>s[0]==='tag')),'graffiti on the hall stage before Big Red');
+  st.region='hafenost';st.fac='';assert.equal(G.stageCleanFor('h_gate').length,0,'no flag before joining a side');
+  assert.ok(G.cleanDecor('hafenost').includes('12-HOUR'),'dispute sprayed on the containers before the region is cleaned up');
+  st.fac='union';assert.ok(G.stageCleanFor('h_gate').some(c=>c.d.some(s=>s[0]==='flag')),'union flag on Hafenost stages');
+  assert.ok(G.cleanDecor('hafenost').includes('UNION')&&!G.cleanDecor('hafenost').includes('SYNERGY'),'union flags on the map');
+  assert.ok(G.stageCleanFor('h_sort').some(c=>c.d.some(s=>s[0]==='lamp'))&&!G.stageCleanFor('h_quay').some(c=>c.d.some(s=>s[0]==='lamp')),'lights on in the rival ground only');
+  st.flags.boss_h_darkstore=1;assert.ok(G.paperAt('clear'),'region cleared');
+  const svg=G.cleanDecor('hafenost');assert.ok(svg.includes('HARBOUR HOLDINGS')&&!svg.includes('12-HOUR'),'Birzer sign after the end boss, graffiti gone');
+  assert.ok(G.stageCleanFor('h_gate').some(c=>c.d.some(s=>s[0]==='bunting')),'bunting on the stages after the end boss');
+});
