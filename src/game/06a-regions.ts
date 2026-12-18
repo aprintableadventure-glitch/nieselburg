@@ -3,10 +3,11 @@
    (its end boss beaten); then they run again, to Mrs Birzer's rivals (V3, later). The pick lives in st.region and is final for this journey;
    the prestige "new journey" (V5) picks again. Only regions with areas can be picked (built:1); the rest show "Bus not running yet".
    x/y: the stop on the city map (640×440), path: the bus line's way from Kumpfmühl, line: the bus number, c: the line's colour,
-   lv: the levels the region is made for, boss: the area whose end boss clears the region (comes with R1/F1) ---------- */
+   lv: the levels the region is made for, boss: the areas whose end boss clears the region (one per faction; you fight the one
+   on the beaten faction's ground, F1 part 5) ---------- */
 const CITY_HOME={x:120,y:332}; /* Kumpfmühl: the Bus Shelter on the market square */
-const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[][],lv:number[],built:number,boss?:string,d:string,plan:string,bye:string}>={
- hafenost:{n:'Hafenost',line:5,c:'#e08a2a',x:540,y:196,path:[[280,312],[440,248]],lv:[230,450],built:1,
+const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[][],lv:number[],built:number,boss?:string[],d:string,plan:string,bye:string}>={
+ hafenost:{n:'Hafenost',line:5,c:'#e08a2a',x:540,y:196,path:[[280,312],[440,248]],lv:[230,450],built:1,boss:['h_unionhall','h_darkstore'],
   d:'The harbour in the east: warehouses, cranes, parcel robots and a night shift that never ends. Parcels that never arrive, scanners that never stop beeping and a management that keeps saying “we are a family”.',
   plan:'A logistics park “with waterside living”. The waterside is the loading dock.',
   bye:'The 5 leaves without you, full of people in hi-vis vests asleep against the windows.'},
@@ -29,7 +30,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
 const cityOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);
 const regionOf=()=>REGIONS[st.region]?st.region as string:'';
 /* the chosen region is cleaned up once its end boss is beaten; until then the other lines stop for you */
-const regionCleared=()=>{const r=REGIONS[regionOf()];return !!(r&&r.boss&&st.flags['boss_'+r.boss])};
+const regionCleared=()=>{const r=REGIONS[regionOf()];return !!(r&&r.boss&&r.boss.some(b=>st.flags['boss_'+b]))};
 const lineRuns=id=>{const r=REGIONS[id];if(!r||!r.built)return false;const mine=regionOf();return !mine||mine===id||regionCleared()};
 function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||regionOf())return false;st.region=id;dirty=true;
  note(`You get on the ${r.line} to ${r.n}. Mrs Birzer pays the monthly ticket, for this line only.`,'good',true);

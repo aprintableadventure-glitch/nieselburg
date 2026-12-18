@@ -20,7 +20,7 @@ function packSteaks(){if(st.pkX!=='burger'&&st.steak<1&&stockOf(st.pkX)<1){note(
  const c=capS(),id=st.pkX;if(st.steak>c){putStock(id,st.steak-c);st.steak=c}const n=Math.min(stockOf(id),c-st.steak);if(n>0){putStock(id,-n);st.steak+=n}} /* fill the extra pocket from home */
 function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
 /* boss intro: a VS screen with both fighters for two seconds (tap to skip) */
-const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.',brunhilde:'Motion carried. You are out of order.',kevin:'Let’s take this offline. Permanently.',twins:'One lifts, one pushes. Nobody unloads this ship.',optimiser:'Recalculating. You are not on the route.'};
+const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.',brunhilde:'Motion carried. You are out of order.',kevin:'Let’s take this offline. Permanently.',twins:'One lifts, one pushes. Nobody unloads this ship.',optimiser:'Recalculating. You are not on the route.',horst:'All out! Nobody crosses this line.',unit9:'Shift starts now. Your shift.'};
 function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.createElement('div');d.className='vsov';d.innerHTML=`<div class="vsbox"><div class="vsf">${`<img src="${sprUrl(h.name,h.ov)}" alt="You">`}<b>You</b><span>Level ${st.lvl}</span></div><div class="vsx">VS</div><div class="vsf foe"><img src="${sprUrl(m.s)}" alt="${esc(m.n)}"><b>${esc(m.n)}</b><span>“${esc(BOSS_LINE[id]||'…')}”</span></div></div>`;d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),2400)}
 /* roadmap P4: challenge a boss again by itself once the cooldown is over (st.autoBoss = its area); a lost fight rests and goes back to where you farmed (st.autoBack) */
 function autoBossTry(){const id=st.autoBoss,A=id&&AR[id];if(!A)return;if(st.flags['boss_'+id]){st.autoBoss=null;return}if(st.bossCD>0||!st.act||st.act.k!=='fight'||st.act.boss||!bossReady(A))return;if(st.hp<stats().maxHp*.9)return;
@@ -62,7 +62,7 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
- const msp=m.sp*(c.tw&&m.mech&&m.mech.twins?m.mech.twins.sp:1); /* F1 part 4: the second twin attacks faster */
+ const msp=m.sp*(c.tw&&m.mech&&m.mech.twins?m.mech.twins.sp:1)*(c.dk>0&&m.mech&&m.mech.dark?m.mech.dark.sp:1); /* F1 part 4: the second twin attacks faster; F1 part 5: Unit 9 attacks faster in the dark */
  c.et+=dt/(1+(S.eslow||0));while(c.et>=msp&&c.ehp>0){c.et-=msp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
  if(c.ehp<=0){kill(S,m,a);return}
@@ -108,7 +108,7 @@ const BLOCK_CUT=.5,CAP={blk:.75,counter:.75,ls:.5};
 /* mode: undefined = normal attack, 'Counter' or 'Double' = extra attacks (they never chain into further double taps) */
 function pAtk(S,m,c,mode?){const pre=mode?mode+' ':'';
  const call=S.called&&!mode&&(st.calls=(st.calls||0)+1)%KS.called.every===0;
- if(call||smoothHit('me',pHit(S,m))){const cr=call||c.rip||R()<S.crit+accCrit(S,m.eva);c.rip=0;
+ if(call||smoothHit('me',c.dk>0&&m.mech&&m.mech.dark?pHit({...S,acc:S.acc*m.mech.dark.acc},m):pHit(S,m))){ /* F1 part 5: lights out in the dark store cut your Accuracy */const cr=call||c.rip||R()<S.crit+accCrit(S,m.eva);c.rip=0;
   const dmin=dminVs(S,m);let base=dmin+fl(R()*(S.dmax-dmin+1));
   if(!c.fh){if(S.open)base+=S.open;if(S.openP)base=Math.round(base*(1+S.openP))}c.fh=1;
   if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,st.combo||0));
@@ -128,7 +128,7 @@ function pAtk(S,m,c,mode?){const pre=mode?mode+' ':'';
  if(!mode&&S.twice&&c.ehp>0&&R()<S.twice)pAtk(S,m,c,'Double')}
 /* boss specials: Big Red's scratches bleed (ignores Armour), Saint Pidge's flock swoops, Chair Eileen calls a carer who shields and tends her,
    Big Gaz's gang throws cans (ignore Armour, stun) */
-const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour); while you bleed you do not regenerate',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you',tea:'Every few seconds she takes her statutory tea break and recovers some of her life, whatever you are doing',kpi:'Every few seconds a performance review: a quick volley of targets, each one rolled against your Evasion',twins:'When the first twin is worn down to half, the second one takes over the handle: from then on they attack a quarter faster',route:'Every few seconds it dispatches a van at you: it cannot be dodged and most of it is lightning (skips Armour and Block, your lightning resistance cuts it)'};
+const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour); while you bleed you do not regenerate',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you',tea:'Every few seconds she takes her statutory tea break and recovers some of her life, whatever you are doing',kpi:'Every few seconds a performance review: a quick volley of targets, each one rolled against your Evasion',twins:'When the first twin is worn down to half, the second one takes over the handle: from then on they attack a quarter faster',route:'Every few seconds it dispatches a van at you: it cannot be dodged and most of it is lightning (skips Armour and Block, your lightning resistance cuts it)',rally:'Every few seconds another member joins the picket line behind him: each one makes his hits harder, up to a full branch. The longer the fight, the harder it gets',dark:'Every few seconds Unit 9 switches the lights off for a while: in the dark your Accuracy is halved and it attacks faster'};
 function bossMech(S,m,c,dt){const X=m.mech;if(!X)return;
  if(c.hbl>0){c.hbl-=dt;st.hp-=c.hbs*dt;if(st.hp<=0){die(m);return}}
  if(X.swarm&&(c.mw=(c.mw||0)+dt)>=X.swarm.every){c.mw=0;if(gadBlock(c,'swarm')){c.el=`The flock swoops, but the ${c.gad.nm} keeps it off`;sfx('bfx',{k:'swarm'})}else{let tot=0;for(let i=0;i<X.swarm.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.swarm.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`The flock swoops: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}}
@@ -139,6 +139,10 @@ function bossMech(S,m,c,dt){const X=m.mech;if(!X)return;
     no hit roll, share of it is elemental (skips Armour and Block, resistance cuts it), the rest goes through Armour */
  if(X.twins&&!c.tw&&c.ehp<=m.hp*X.twins.at){c.tw=1;c.el='The second twin takes over the handle!';note('The first twin runs out of puff. The second one grabs the pallet jack and speeds up.','story');sfx('steal',{n:'twin swap'})}
  if(X.route&&(c.mr=(c.mr||0)+dt)>=X.route.every){c.mr=0;const h=Math.round(m.dm[1]*X.route.mul),e=Math.round(h*X.route.share),d=dmgTaken(h-e,foeArm(S,m))+Math.round(e*(1-resOf(S,X.route.el)));st.hp-=d;c.el=`Route recalculated: a van drives through you for ${d}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0){die(m);return}}
+ /* F1 part 5: Strike Captain Horst rallies the branch (every rally.every s one more member, his hits +rally.inc each, up to rally.max);
+    Shift Supervisor Unit 9 switches the lights off (every dark.every s for dark.dur s: your Accuracy ×dark.acc, its attack time ×dark.sp) */
+ if(X.rally&&(c.ra=(c.ra||0)+dt)>=X.rally.every){c.ra=0;if((c.ry||0)<X.rally.max){c.ry=(c.ry||0)+1;c.el=`Another member joins the picket: ${c.ry} behind Horst, his hits +${pct(c.ry*X.rally.inc)}`;sfx('steal',{n:'rally'})}}
+ if(X.dark){if(c.dk>0){c.dk-=dt;if(c.dk<=0){c.dk=0;c.el='The lights flicker back on'}}else if((c.mdk=(c.mdk||0)+dt)>=X.dark.every){c.mdk=0;c.dk=X.dark.dur;c.el='Lights out! You can barely see Unit 9';sfx('steal',{n:'lights out'})}}
  if(X.cans&&(c.mn=(c.mn||0)+dt)>=X.cans.every){c.mn=0;if(gadBlock(c,'cans')){c.el=`A can from the gang bounces off the ${c.gad.nm}`;sfx('bfx',{k:'can'});return}const d=Math.round(m.dm[1]*X.cans.mul);st.hp-=d;if(!S.k_iron)c.pt-=S.int*.5;c.el=`A can from the gang: ${d}${S.k_iron?'':', stunned'}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0)die(m)}}
 function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mech.bleed.t;c.hbs=m.mech.bleed.dps;c.el+=' · bleeding';sfx('bfx',{k:'claw'})}
  if(!m.act||R()>=ACT_CH)return;
@@ -156,7 +160,7 @@ const foeCrit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],ov=Math.max(0,m.a
    At 50% you rarely miss or land more than 3 in a row, never 5; over many swings you still hit exactly p on average */
 const HIT_SMOOTH=.8,HIT_D={me:0,foe:0};
 const smoothHit=(who,p)=>{if(p>=1)return true;if(p<=0)return false;const q=Math.min(1,Math.max(0,p+HIT_SMOOTH*HIT_D[who])),h=R()<q;HIT_D[who]=Math.max(-2,Math.min(2,HIT_D[who]+p-(h?1:0)));return h};
-function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const el=m.el&&ELEM[m.el[0]]?m.el[0]:null,tot=raw;let ep=el?Math.round(raw*m.el[1]):0;raw-=ep; /* E8: the elemental share skips Armour */
+function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(c.ry&&m.mech&&m.mech.rally)raw=Math.round(raw*(1+c.ry*m.mech.rally.inc)); /* F1 part 5: Horst's picket */if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const el=m.el&&ELEM[m.el[0]]?m.el[0]:null,tot=raw;let ep=el?Math.round(raw*m.el[1]):0;raw-=ep; /* E8: the elemental share skips Armour */
   const bl=S.blk&&R()<S.blk;if(bl){raw=fl(raw*BLOCK_CUT);if(el!=='light')ep=fl(ep*BLOCK_CUT)} /* lightning goes through Block */
   let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(tot*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
   const rs=resOf(S,el),ed=Math.round(ep*(1-rs));if(el==='light')st.hp-=ed;else d+=ed; /* lightning goes through your Shield too */

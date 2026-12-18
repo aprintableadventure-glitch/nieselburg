@@ -119,6 +119,9 @@ Object.assign(ITEMS,{
  bowlshoes:{n:'Two-Tone Bowling Shoes',sl:'feet',st:{hp:50,eva:12,def:10,resC:.1},t:'#c8323b'},
  dcfleece:{n:'Data Centre Fleece',sl:'body',st:{hp:92,eva:24,resF:.12},t:'#2b3440'},patchwhip:{n:'Patch-Cable Whip',sl:'main',st:{apen:0.12,dmg:60,acc:28},t:'#3b6fd1'},
  serverblade:{n:'Retired Server Blade',sl:'off',st:{def:20,hp:38,acc:16},t:'#9aa3ad'},
+ /* F1 part 5: the end bosses' loot (Strike Captain Horst, Shift Supervisor Unit 9) */
+ placardpole:{n:'Strike Captain’s Placard Pole',sl:'main',st:{apen:0.12,dmg:74,acc:26},t:'#c8323b'},strikecap:{n:'Strike Captain’s Peaked Cap',sl:'head',st:{hp:70,def:14,resF:.14},t:'#2b3440'},
+ laserpointer:{n:'Supervisor’s Laser Pointer',sl:'main',st:{apen:0.12,dmg:72,acc:34},t:'#c8323b'},statuslight:{n:'Unit 9’s Spare Status Light',sl:'off',st:{def:24,hp:48,acc:20},t:'#e08a2a'},
  /* R1 part 6: loot from the fourth areas on the beaten faction's ground (Union Hall, Branch 7: union, The Dark Store: management) */
  strikejacket:{n:'Strike Committee Donkey Jacket',sl:'body',st:{hp:108,def:20,resL:.12},t:'#2b2f35'},meetinggavel:{n:'Gavel of the Branch Meeting',sl:'main',st:{apen:0.12,dmg:68,acc:24},t:'#8a5a34'},
  bandshoes:{n:'Brass Band Marching Shoes',sl:'feet',st:{hp:55,eva:13,def:11,resF:.1},t:'#1b1b22'},
