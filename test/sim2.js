@@ -152,7 +152,7 @@ function flat(){const st=E.st,T=E.flatSt();
  for(const S of E.FLAT_SLOTS){if(!E.flatOpen(S.k)||T[S.k])continue;const free=Object.keys(E.FLAT).filter(k=>!E.flatIn(k));
   const k=prof==='weak'?free[Math.floor(E.rnd()*free.length)]:FLAT_PICK.find(x=>free.includes(x))||free[0];if(!k||st.coins<E.FLAT_COST[0]*P.home)break;
   E.act('flbuild',S.k+':'+k);if(T[S.k])L(`FLAT ${k}`)}
- for(let i=0;i<4;i++){const c=Object.entries(T).filter(([,x])=>x&&x.lv<E.FLAT_MAX).sort((a,b)=>a[1].lv-b[1].lv)[0];if(!c||st.coins<E.FLAT_COST[c[1].lv]*P.home)break;E.act('flup',c[0])}} /* cheapest step first */
+ for(let i=0;i<4;i++){const c=Object.entries(T).filter(([,x])=>x&&x.lv<E.FLAT_MAX&&E.hasMats(E.flatMats(x.k,x.lv+1))).sort((a,b)=>a[1].lv-b[1].lv)[0];if(!c||st.coins<E.FLAT_COST[c[1].lv]*P.home)break;E.act('flup',c[0])}} /* cheapest step first; part 2: only steps whose materials are at home */
 function shop(){const st=E.st;
  for(const k in E.HOME){const h=E.HOME[k],c=h.c[st.home[k]];if(c&&st.coins>=c*P.home)E.act('buy',k)} /* weak buys late */
  if(!B.noFlat)flat();
