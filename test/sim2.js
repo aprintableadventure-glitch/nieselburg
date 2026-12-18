@@ -83,7 +83,8 @@ const exotic=(e,S)=>sc(Object.fromEntries(Object.entries(e||{}).filter(([k])=>!C
 const real=(d,S)=>d*S.dmax*W.dmg;
 function trialNodes(ids){const st=E.st,S0=E.stats(),o0=obj(S0);for(const id of ids)st.tree[id]=1;const S1=E.stats(),o1=obj(S1);for(const id of ids)delete st.tree[id];E.resetSC();
  let ex=0;for(const id of ids)ex+=exotic(E.N[id].e,S0);if(ids.some(id=>E.N[id].e&&E.N[id].e.ghost)&&dirs.includes(4))ex-=1e6;return real(o1-o0,S0)+ex}
-function trialItem(it,slot){const st=E.st,S0=E.stats(),o0=obj(S0),old=st.eq[slot];st.eq[slot]=it;const S1=E.stats(),o1=obj(S1);st.eq[slot]=old;E.resetSC();return real(o1-o0,S0)+exotic(it.st,S0)-(old?exotic(old.st,S0):0)}
+function trialItem(it,slot){const st=E.st,old=st.eq[slot],og=old&&old.gm;if(og){old.gm=null;E.resetSC()} /* E6: compare without the old item's gems (they move over when it is sold) */
+ const S0=E.stats(),o0=obj(S0);st.eq[slot]=it;const S1=E.stats(),o1=obj(S1);st.eq[slot]=old;if(og)old.gm=og;E.resetSC();return real(o1-o0,S0)+exotic(it.st,S0)-(old?exotic(old.st,S0):0)}
 
 /* ---------- talents ---------- */
 function dirF(id){const n=E.N[id];if(!n||!n.dr)return .3;const d=n.dr;if(B.strict&&!d.some(x=>dirs.includes(x)))return 0; /* arena: only the class's own directions */if(dirs.length===1)return d.includes(dirs[0])?1:.05;
@@ -117,7 +118,12 @@ function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq
  wear(refFoe());
  if(P.boss2){const bm=bossFoe();if(bm){E.act('loadout',1);wear(bm);E.act('loadout',0)}} /* strong: the other loadout is kept for the next boss */
  if(P.engrave)engrave();
+ gems();
  for(const it of [...st.bag])if(!it.lock)E.act('sell',it.uid)}
+/* E6: fill empty sockets of worn gear with the best gem from the pouch (strong: measured gain, others: stat weights, weak: first gem) */
+function gems(){const st=E.st,Q=E.gemBag();if(!Q.length)return;for(const[sl,it]of E.gemWorn()){const S=E.gemSocks(it);for(let i=0;i<S.length;i++){if(S[i]||!Q.length)continue;
+  let best=null,bv=-1e18;const S0=E.stats(),o0=P.real?obj(S0):0;for(const g of Q){let v;if(!P.engpass)v=-Q.indexOf(g);else if(P.real){S[i]=g;E.resetSC();v=real(obj(E.stats())-o0,S0)+exotic(E.gemE(g),S0);S[i]=null;E.resetSC()}else v=sc(E.gemE(g),S0);if(v>bv){bv=v;best=g}}
+  if(best)E.gemPut(best.uid,sl,i)}}}
 function engrave(){const st=E.st,t=st.ten&&st.ten.t&&st.ten.t.laser;if(!t)return;const ok=E.ENG.filter(e=>!e.set&&e.lv<=t.lv);if(!ok.length)return;const best=ok[ok.length-1];
  const S=E.stats(),it=Object.values(st.eq).filter(x=>x).sort((a,b)=>sc(b.st,S)-sc(a.st,S)).find(x=>!x.eng||x.eng.k!==best.k);if(!it)return;E.act('teng',best.k);E.act('tengit',String(it.uid))}
 

@@ -182,6 +182,7 @@ function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E0=m.eli
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
  for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*L.loot*E.drop)got.push(drop(id,L,sb));
  if(SP.length&&R()<SET_CH*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L,sb));
+ if(A.reg&&R()<(a.boss?GEM_BOSS:GEM_CH*(rareF?GEM_RARE:1))*L.loot*E.drop)got.push(dropGem(L.il)); /* E6: gems drop only in the regions */
 if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH)got.push(dropU(A.uq[i],m.shift,A.id));
  for(const[id,ch,q=1]of MON[m.id].mt||[]){const ex=ch*E.drop*(D.loot||1)*q*(1+(S.matx||0));let n=fl(ex);if(R()<ex-n)n++;if(n){const g=addMat(id,n);if(g)got.push(MATS[id].n+(g>1?' ×'+g:''))}}
  st.cnt.kill++;{const p=petOwn();if(p&&p.lv<PET_MAX&&++p.xp>=petNeed(p.lv)){p.xp=0;p.lv++;SC=null;note(`${PETS[st.pets.act].n} is now level ${p.lv}!`,'good',true)}}

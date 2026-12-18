@@ -93,9 +93,13 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'aflock':{const[u,k]=v.split(':'),it=st.bag.find(x=>x.uid===+u);if(it&&rerollable(it)&&it.af.some(a=>a[0]===k)){const L=it.afl||[];it.afl=L.includes(k)?L.filter(x=>x!==k):[...L,k];if(!it.afl.length)delete it.afl}break}
  case'reroll':{const it=st.bag.find(x=>x.uid===+v);if(it){const c=rerollCost(it);if(rerollItem(it)){note(`Rerolled ${it.n} for ${money(c)} coins: ${it.af.map(a=>AFFIXES[a[0]].n+' T'+(a[1]+1)).join(', ')}.`,'good');hint('reroll')}}break}
  case'lock':{const it=st.bag.find(x=>x.uid===+v);if(it){if(it.lock)delete it.lock;else it.lock=1}break} /* 0.127 (Ari): a locked item is never sold by the bag buttons, the loot filter or a full bag */
-  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0&&!st.bag[i].lock){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
+  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0&&!st.bag[i].lock){SC=null;st.coins=r2(st.coins+st.bag[i].val);const n=gemsBack(st.bag[i]);if(n)note(`${n} gem${n===1?'':'s'} from ${st.bag[i].n} went back into your pouch.`);st.bag.splice(i,1)}break}
+ case'gemsel':ui.gsel=ui.gsel===+v?0:+v;break; /* E6: pick a pouch gem, then a socket */
+ case'gemput':{const[sl,i]=v.split(':'),g=gemBag().find(x=>x.uid===ui.gsel);if(g&&gemPut(g.uid,sl,+i)){note(`${gemName(g)} is now in your ${st.eq[sl].n}.`,'good');ui.gsel=0}break}
+ case'gemout':{const[sl,i]=v.split(':'),it=st.eq[sl],g=it&&gemSocks(it)[+i],c=g?gemOutCost(g):0;if(g&&gemTake(sl,+i))note(`Took ${gemName(g)} out of your ${it.n} for ${fmt(c)} coins.`);break}
+ case'gemsell':{const g=gemBag().find(x=>x.uid===+v);if(g&&gemSell(g.uid)){note(`Sold ${gemName(g)} for ${fmt(GEM_SELL[g.t-1])} coins.`);if(ui.gsel===g.uid)ui.gsel=0}break}
  case'sella':ui.sellAll=true;break;case'sellano':ui.sellAll=false;break;
- case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}
+ case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&!hasGems(it)&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}
  case'sktog':{if(!SKILLS[v])break;st.skOff=st.skOff||{};if(st.skOff[v])delete st.skOff[v];else st.skOff[v]=1;break}
  case'lfopen':ui.lfOpen=!ui.lfOpen;break;
  case'lfup':lfOf().upto=Math.max(-1,Math.min(LF_MAX,+v));break;
@@ -106,8 +110,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lftop':lfOf().topT=!lfOf().topT;break;
  case'lfset':{const f=lfOf();if(SET_BY[v]){if(f.sets[v])delete f.sets[v];else f.sets[v]=1}break}
  case'lfkeep':{const f=lfOf();if(LF_KEYS.some(([ks])=>ks[0]===v)){if(f.keep[v])delete f.keep[v];else f.keep[v]=1}break}
- case'lfapply':{let g=0,n=0;st.bag=st.bag.filter(it=>{if(!it.lock&&lfSell(it)){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);SC=null;note(`Loot filter: sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
- case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r&&!it.set&&!it.lock){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
+ case'lfapply':{let g=0,n=0;st.bag=st.bag.filter(it=>{if(!it.lock&&!hasGems(it)&&lfSell(it)){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);SC=null;note(`Loot filter: sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
+ case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r&&!it.set&&!it.lock&&!hasGems(it)){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
  case'sel':ui.sel=v||null;break;
  case'shift':{const[aid,d]=String(v).split(':');if(AR[aid]&&+d>=0&&+d<=shiftsOpen(aid)){st.adiff=st.adiff||{};st.adiff[aid]=+d;note(`${AR[aid].n}: ${SHIFTS[+d].n}. The next foe already knows.`)}break}
  case'lpick':{const[at,i]=String(v).split(':').map(Number),r=LOG_REW.find(r=>r.at===at);if(r&&r.at<=(st.logN||0)&&st.logPick[at]==null&&(i===0||i===1)){st.logPick[at]=i;SC=null;note(`Logbook reward: ${effL(logE(r.o[i])).join(', ')}`,'good',true)}break}
