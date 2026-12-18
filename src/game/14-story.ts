@@ -257,12 +257,12 @@ DIARY.push(...Object.entries({
  vilma:['Techno Vilma','The gang at the shelter had a dog who danced to their speaker. When they left on the bus, she stayed. With me.','Techno Vilma digs. Bottle tops, bolts, a whole bike chain. Big Gaz sent a message through one of the lads: “Look after her.” I will.'],
  phrodo:['Phrodo','A green parrot landed on my shoulder at the public toilet and has not left since. He says words I did not know existed.','Sharon wants him gone. Phrodo has learned to say “Sharon” in a way that makes Dale laugh. So he stays.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
-const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9'];
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
-const dKey=e=>e.pet?999:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
+const dKey=e=>e.pet?999:e.bingo?(st.bingo&&st.bingo.at&&st.bingo.at[e.id]!=null?st.bingo.at[e.id]:DIARY_ORDER.indexOf('eileen'))+.6+DIARY_ORDER.indexOf(e.id)/1000:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));
 /* entries that can still be written: not the other side's entry once one of a pair is written */
-const diaryLeft=e=>!e.ten&&!e.pet&&!(e.id==='start'||st.flags[e.id])&&!(e.alt&&st.flags[e.alt]);
+const diaryLeft=e=>!e.ten&&!e.pet&&!e.bingo&&!(e.id==='start'||st.flags[e.id])&&!(e.alt&&st.flags[e.alt]);
 /* all entries one journey can write (a pair counts once) plus the two shops and the pets */
 const diaryTotal=()=>DIARY.filter(e=>!e.ten&&!e.pet&&!(e.alt&&DIARY_ORDER.indexOf(e.alt)<DIARY_ORDER.indexOf(e.id))).length+2+Object.keys(PET_AREA).length;
 const bossOfBeat=id=>{const A=AREAS.find(A=>A.bossBeat===id);return A?MON[A.boss].n:''};

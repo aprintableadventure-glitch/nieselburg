@@ -286,6 +286,10 @@ def gem(c):c.poly([(2,5),(5,2),(10,2),(13,5),(7.5,13)],I);c.poly([(2,6),(13,6),(
 def gemround(c):c.ell(8,8,6,6,I);c.ell(9,10,4,4,dark(I));c.ell(8,8,4,4,I);c.px(6,5,WH);c.px(5,6,WH);c.px(7,5,light(I,.22))
 @ic
 def gemsk(c):c.poly([(4,2),(11,2),(14,7),(11,13),(4,13),(1,7)],I);c.poly([(1,8),(14,8),(11,13),(4,13)],dark(I));c.line(4,2,2,7,light(I,.22));c.line(8,4,6,8,WH);c.line(6,8,9,8,WH);c.line(9,8,7,11,WH)
+@ic
+def biscuit(c):c.ell(8,8,6,6,I);c.ell(8,8,4,4,light(I,.22));[c.px(x,y,dark(I)) for x,y in((6,6),(10,6),(8,8),(6,10),(10,10))]
+@ic
+def bingocard(c):c.rect(1,1,14,14,WH);c.rect(1,1,14,3,I);[c.rect(2+4*i,5+3*j,4+4*i,6+3*j,MD) for i in range(3) for j in range(3)];c.ell(7,9,2,2,RD);c.ell(11,12,2,2,RD)
 IFIX.update({'d':'#d7ded9','D':dark('#d7ded9'),'B':'#6fb7ff','o':dark('#6fb7ff'),'s':'#3b6fd1','S':dark('#3b6fd1'),'t':'#3a3f47','T':light('#d7ded9',.22),'O':light('#6fb7ff',.22),'Q':light(BOARD,.22),'Z':dark(BOARD),'R':dark(RD),'y':dark(YL),'F':light('#3b6fd1',.22),'k':K})
 def make(name):
     c=C(16,16);D[name](c);c.shade(cols=SH|{'#d7ded9','#6fb7ff','#3b6fd1'});c.outline();r,P=c.export(IFIX)

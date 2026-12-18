@@ -803,3 +803,29 @@ test('flat: spots open with bosses, builds cost coins, effects reach stats, trad
   assert.ok(G.flatBuild('box','kitchen'),'the spot is free again');
   const back=JSON.parse(G.saveJson());assert.equal(back.flat.box.k,'kitchen','saved with the game');
 });
+test('bingo (M3): once a day after Chair Eileen, biscuits per line, gossip writes diary pages', ()=>{
+  const g=game(),st=g.st;
+  assert.equal(g.bingoOpen(),false,'closed before Chair Eileen');assert.equal(g.bingoStart(),false);
+  st.flags.eileen=1;assert.ok(!g.foodOpen('biscuit'),'biscuits only show up once you have played');
+  assert.equal(g.bingoStart(),true);assert.equal(g.bingoStart(),false,'one game at a time');
+  const G0=st.bingo.g;assert.equal(G0.card.length,9);assert.equal(new Set(G0.card).size,9);assert.equal(G0.calls.length,g.BINGO.calls);
+  assert.ok(G0.card.every(x=>x>=1&&x<=g.BINGO.max));assert.equal(g.bingoShown(G0),1,'the first number is called at once');
+  /* a rigged card: the first row and the middle column are called */
+  G0.card=[1,2,3,40,5,41,42,8,43];G0.calls=[1,2,3,5,8,...Array.from({length:15},(_,i)=>10+i)];
+  assert.equal(g.bingoLines(G0,3),1,'top row after three calls');assert.equal(g.bingoLines(G0,5),2,'plus the middle column');
+  G0.t0=Date.now()-4*g.BINGO.step*1000;assert.equal(g.bingoShout(),true,'a new line can be shouted');assert.equal(g.bingoShout(),false,'not twice');
+  G0.t0=Date.now()-(G0.calls.length*g.BINGO.step+3)*1000;const n0=st.stock.biscuit||0;g.bingoTick();
+  assert.equal(st.bingo.g,null,'the game ends after the last call');assert.equal(st.bingo.n,1);
+  assert.equal((st.stock.biscuit||0)-n0+(st.bread||0)*(st.pkM==="biscuit"?1:0),g.bingoBiscuits(2,2,false),"both lines shouted for");
+  assert.equal(g.bingoBiscuits(2,1,false),3+2*2+1);assert.equal(g.bingoBiscuits(8,8,true),3+16+8+8);
+  assert.equal(st.bingo.last.L,2);assert.equal(st.bingo.last.gos,0);assert.ok(g.foodOpen('biscuit'));
+  assert.equal(g.bingoStart(),false,'only once a day');
+  /* every third game writes a diary page; pages are never the "next entry" the diary asks you to clear an area for */
+  for(let i=1;i<g.GOSSIP.length;i++){st.bingo.day='';g.bingoStart();st.bingo.g.t0=0;g.bingoTick()}
+  assert.equal(st.bingo.gos,g.GOSSIP.length);for(const id of g.BINGO_PAGES)assert.equal(st.flags[id],1,id);
+  assert.equal(g.GOSSIP.length/g.BINGO.page,g.BINGO_PAGES.length,'the gossip writes every page');
+  assert.ok(g.diaryOpen().some(e=>e.id==='bingo4'));for(const e of g.DIARY.filter(e=>e.bingo))assert.equal(g.diaryLeft(e),false);
+  st.bingo.day='';g.bingoStart();st.bingo.g.t0=0;g.bingoTick();assert.equal(st.bingo.gos,g.GOSSIP.length,'no gossip past the end');assert.equal(st.bingo.last.gos,null);
+  /* saves without bingo load with the defaults; a running game survives a save */
+  const s=JSON.parse(g.saveJson());delete s.bingo;g.loadSave(s);assert.equal(g.st.bingo.n,0);assert.equal(g.st.bingo.g,null);
+});
