@@ -39,7 +39,7 @@ function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||region
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376}};
-const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[290,112,'HALL B','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,40,'BASIN 2','#9fd3ff',10]]};
+const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -70,6 +70,10 @@ const facRival=(k:string)=>{const F=FACTIONS[k];return F?factionsOf(F.reg).find(
 const facAlly=A=>!!(A&&A.fac&&A.boss&&facOf()&&facOf()===A.fac);
 function factionJoin(A){if(!A||!A.fac||facOf())return;const k=facRival(A.fac),F=FACTIONS[k];if(!F)return;st.fac=k;SC=null;dirty=true;
  note(`You beat ${MON[A.boss].n}. ${F.lead} offers you a place with the ${F.n}. You are on their side for this journey.`,'good',true)}
+/* R1 part 3 (18.12.2026): areas on the beaten faction's ground (field vs) open from the area of that faction's first miniboss, once you beat
+   that boss and joined the other side. If you joined by beating the other boss, these stay shut for this journey */
+const facVsOpen=A=>!!(A&&A.vs&&st.flags['boss_'+A.from]&&facOf()&&facOf()===facRival(A.vs));
+const facVsMsg=A=>{const F=AR[A.from],B=MON[F.boss];return facOf()&&facOf()!==facRival(A.vs)?`You are with the ${FACTIONS[facOf()].n}. This is not your fight on this journey.`:`Beat ${B.n} in ${F.n} to fight on the ${FACTIONS[A.vs].n}’s ground. Only for heroes who join the ${FACTIONS[facRival(A.vs)].n} that way.`};
 /* the perks of your faction while you fight in its region (stats() adds them; SC resets when a fight starts) */
 function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.reg)return null;const o:Dict={...(F.e||{})};
  if(F.night&&shiftOf(st.area)>0)for(const[k,v]of Object.entries(F.night))o[k]=(o[k]||0)+v;return o}

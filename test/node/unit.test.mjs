@@ -459,3 +459,22 @@ test('minibosses: a real fight against Kevin runs his review volleys and a win s
   assert.ok(st.flags.boss_h_coldstore,'won once Kevin was down to 1 HP');assert.equal(st.fac,'union','beat Kevin: the union takes you on');
   assert.equal(g.bossReady(g.AR.h_picket),false,'Brunhilde is on your side now');
 });
+
+/* ---------- R1 part 3: areas on the beaten faction's ground (290-320) ---------- */
+test('factions: the beaten faction\'s area opens only for the side that beat its miniboss', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore'])st.ak[a]=g.AR[a].goal;
+  const pairs={h_quay:['union','h_picket'],h_sort:['mgmt','h_coldstore']};
+  for(const[id,[vs,from]]of Object.entries(pairs)){const A=g.AR[id];
+   assert.equal(A.vs,vs);assert.equal(A.from,from);assert.equal(A.zone,'hafenost');assert.deepEqual(Array.from(g.areaLv(id)),[290,320]);
+   for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,305,m);assert.ok(M.mt,`${m} drops materials`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  assert.equal(g.isOpen('h_quay'),false,'closed before any miniboss');assert.equal(g.isOpen('h_sort'),false);
+  /* beat Brunhilde (union) -> management -> the union's quay opens, management's hall stays shut */
+  st.flags.boss_h_picket=1;g.factionJoin(g.AR.h_picket);assert.equal(st.fac,'mgmt');
+  assert.equal(g.isOpen('h_quay'),true);assert.equal(g.isOpen('h_sort'),false);
+  /* the other way round */
+  delete st.flags.boss_h_picket;st.fac=null;st.flags.boss_h_coldstore=1;g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');
+  assert.equal(g.isOpen('h_sort'),true);assert.equal(g.isOpen('h_quay'),false);
+  assert.ok(g.MON.cranehook.hp>g.MON.flask.hp,'harder than the second faction areas');
+});
