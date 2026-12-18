@@ -33,13 +33,14 @@ function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F]
  <div class="slot" style="flex-wrap:wrap">${spr(M.ic,28,M.c?{y:M.c}:null)}<div style="flex:1;min-width:200px"><b>Meal pocket: ${M.n} ${st.bread} / ${cap()}</b><div class="nums">${st.pkM==='toast'?`Heals ${healB(S)} HP each. `:''}${M.d}</div></div><div class="row" style="gap:6px">${opt('m')}<span class="mute small">More meals come from the Walentino and from Morna, across the road.</span></div></div>
  <div class="slot" style="flex-wrap:wrap">${spr(X.ic,28,X.c?{y:X.c}:null)}<div style="flex:1;min-width:200px"><b>Extra pocket: ${X.n} ${st.steak} / ${capS()}</b><div class="nums">${st.pkX==='burger'?`Heals ${healS(S)} HP each. `:''}${X.d}</div></div><div class="row" style="gap:6px">${opt('x')}</div></div>
 </div>`}
-/* story choices waiting on the Home tab (CHOICE); a second click confirms, the pick is final for this run */
-function choiceCards(){return choicePending().map(k=>{const C=CHOICE[k];return `<div class="card gold stackv"><div class="row">${portrait(C.who,48)}<div style="flex:1"><h3>${esc(C.t)}</h3><p class="mute">${esc(C.d)}</p></div></div>
- ${Object.entries(C.o).map(([o,O])=>{const id=k+':'+o;return `<div class="slot" style="align-items:flex-start">${portrait(O.who,40)}<div style="flex:1"><b>${esc(O.n)}</b><p class="small">${esc(O.d)}</p><div class="nums">${esc(O.fx)}</div>
-  ${ui.cconf===id?`<div class="row" style="margin-top:6px"><span class="small">Final for this run. Sure?</span><button class="go" data-a="choose" data-v="${id}">Yes</button><button data-a="cnope">No</button></div>`:''}</div>${ui.cconf===id?'':`<button class="go" data-a="cpick" data-v="${id}">Choose</button>`}</div>`}).join('')}
- <p class="mute small">You can only choose once in this run.</p></div>`}).join('')}
+/* W1: a free flat waits on the Home tab (one card per finished map); a second click confirms, the pick is final */
+function lodgeCards(){return lodgePending().map(M=>`<div class="card gold stackv"><div class="row">${portrait('vance',48)}<div style="flex:1"><h3>A flat is free: ${esc(M.n)}</h3><p class="mute">${esc(M.flat)}</p></div></div>
+ ${lodgeOffer(M.z).map(id=>{const P=LODGERS[id],k=M.z+':'+id;return `<div class="slot" style="align-items:flex-start"><div style="flex:1"><b>${esc(P.n)}</b><p class="small">${esc(P.d)}</p><div class="nums">${lodgeFx(id).join(', ')}</div>
+  ${ui.lconf===k?`<div class="row" style="margin-top:6px"><span class="small">The others move away. Sure?</span><button class="go" data-a="lodge" data-v="${k}">Yes</button><button data-a="lnope">No</button></div>`:''}</div>${ui.lconf===k?'':`<button class="go" data-a="lsel" data-v="${k}" aria-label="Let the flat to ${esc(P.n)}">Choose</button>`}</div>`}).join('')}
+ <p class="mute small">One lodger per map. Their bonus counts while you fight on that map, and they stay with you.</p></div>`).join('')}
+function lodgeList(){const L=lodgers();if(!L.length)return '';return `<div class="card stackv"><h3>Lodgers</h3>${L.map(id=>`<div class="slot"><div style="flex:1"><b>${esc(LODGERS[id].n)}</b><div class="nums small">${lodgeFx(id).join(', ')}</div></div></div>`).join('')}</div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
- return `<div class="stackv">${choiceCards()}<div class="card stackv">${homeScene()}
+ return `<div class="stackv">${lodgeCards()}<div class="card stackv">${homeScene()}
  <div><h2>Kumpfmühler Base</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mrs Birzer that makes you, technically, the caretaker.</p></div>
  ${lunchBag()}
  <div class="row">${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens · ${st.pantry} burgers in the freezer</span></div>
@@ -47,7 +48,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <div class="row"><button class="go" data-a="rest" ${resting?'disabled':''}>${resting?'Resting…':'Rest at home'}</button><span class="mute">Heals you fully. Sharon refills your lunch bag and packs burgers from the freezer when you're rested.</span></div>
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
  <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
- <div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
+ ${lodgeList()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
  <p class="mute">${st.flags.bigred?'The front gate is open. Across the road: the market square, and Morna.':'Behind the front gate lies the market square. Mrs Birzer has not given you the key yet.'}</p></div>`}
 
 const mapZone=()=>(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';

@@ -14,14 +14,14 @@ const CUTS={
  eileen:[{bg:'square',a:[{s:'bus',x:-20,y:24,anim:'busin'}],t:'Down on the square, a bus pulls up at the shelter. It has never stopped here before.'},
   {bg:'square',a:[{s:'bus',x:34,y:24},{s:'gaz',x:48,y:30,anim:'walkl'},{s:'lad',x:56,y:30,anim:'walkl'},{s:'leglad',x:62,y:30,anim:'walkl'}],who:'gaz:a',t:'Big Gaz gets off, followed by the whole Bench Council. “Somebody upset my gran,” he says, to nobody in particular.'}],
  gaz:[{bg:'square',a:[{s:'gaz',x:48,y:30}],who:'gaz:h',t:'Big Gaz sits down hard on the bench. “Gran says you fight like you mean it. She’s never wrong.”'},
-  {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:()=>(st.choice||{}).sunny==='birzer'?'Local landlady: “Sunny Days is next”':'Local landlady: “We all did our bit”',photo:'busstop',ads:()=>endAds(),who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
+  {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:()=>'Local landlady: “We all did our bit”',photo:'busstop',ads:()=>endAds(),who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
   {bg:'square',a:[{s:'@hero',x:44,y:30,anim:'walkl'},{s:'bus',x:30,y:24}],who:'gaz:h',t:'“Go on then. Get on it. Somebody should.” Big Gaz nods at the bus.'},
   {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:'The doors hiss shut. For the first time, the bus leaves with someone on it. (To be continued.)'}]};
-/* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let, and your Sunny Days choice */
+/* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let and your lodger on the street (W1) */
 const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards. Enquiries to Mrs Birzer, in writing, never.',
  bench:'FOR SALE: one bus shelter bench, slightly sat on. Collection only. Ask for Gaz.',
- sunny:{street:'SUNNY DAYS RESIDENTS’ COMMITTEE: bingo on Thursdays. Landlords not welcome. The caretaker is.',birzer:'COMING SOON: SUNNY DAYS LOFTS. Twelve flats with balconies, near the bus. Viewings with Mrs Birzer.'}};
-function endAds(){const c=(st.choice||{}).sunny,L=c&&END_ADS.sunny[c]?[END_ADS.sunny[c]]:[];L.push(END_ADS.rent); /* your choice first: small screens show only the first ad */for(const id of st.ten.slots)if(id&&GAZ_ADS[id]&&L.length<3)L.push(GAZ_ADS[id]);if(L.length<3)L.push(END_ADS.bench);return L}
+ lodger:n=>`LET AGREED: compact city apartment opposite Sunny Days. New tenant ${n} says the window is “basically a balcony”.`};
+function endAds(){const lo=(lodgSt().pick||{}).street,L=lo&&LODGERS[lo]?[END_ADS.lodger(LODGERS[lo].n)]:[];L.push(END_ADS.rent); /* your lodger first: small screens show only the first ad */for(const id of st.ten.slots)if(id&&GAZ_ADS[id]&&L.length<3)L.push(GAZ_ADS[id]);if(L.length<3)L.push(END_ADS.bench);return L}
 function cutQueue(k){if(!CUTS[k]||st.flags['cs_'+k])return;st.flags['cs_'+k]=1;(st.csq=st.csq||[]).push(k)}
 let CUT=null;
 function cutShow(){if(ROUND_OLD)return;if(st.intro&&!st.flags.cs_intro)cutQueue('intro');if(CUT||sim||!st.csq||!st.csq.length||(typeof away!=='undefined'&&away)||document.querySelector('#title')||(st.csq[0]!=='intro'&&$('#modal').innerHTML.trim()))return;CUT={k:st.csq.shift(),i:0};cutDraw()}

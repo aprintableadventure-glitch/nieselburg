@@ -112,7 +112,9 @@ function engrave(){const st=E.st,t=st.ten&&st.ten.t&&st.ten.t.laser;if(!t)return
 
 /* ---------- tenants, shop, home, pets ---------- */
 const TEN_PICK={strong:['batrick','laser'],medium:['batrick','zomaco']};
-function tenants(){const st=E.st;if(st.flags.eileen&&!(st.choice||{}).sunny){B.chose={o:B.choice||'street',h:+(B.t/3600).toFixed(1),lvl:st.lvl,coins:Math.round(st.coins)};E.act('choose','sunny:'+B.chose.o)} /* story choice S2 (BOT_CHOICE=birzer to test the other side) */
+const LODGE_PRIO=['dmgP','aspd','accP','crit','eslow','defP','evaP','regenI','feed','xp','rare','loot','mc','matx','morna','fxp'];
+function tenants(){const st=E.st;for(const M of E.lodgePending()){const o=E.lodgeOffer(M.z),val=id=>{const P=E.LODGERS[id],k=Object.keys(P.e||P.g)[0],i=LODGE_PRIO.indexOf(k);return i<0?99:i};
+  const id=prof==='weak'?o[Math.floor(E.rnd()*o.length)]:o.slice().sort((x,y)=>val(x)-val(y))[0];E.act('lodge',M.z+':'+id);(B.chose=B.chose||{})[M.z]={id,h:+(B.t/3600).toFixed(1),lvl:st.lvl}} /* W1: lodgers; strong/medium take the best combat bonus, weak picks at random */
  if(!P.craft||!st.ten)return;const want=TEN_PICK[prof]||[];
  for(let i=0;i<2;i++)if(!st.ten.slots[i]){const id=want.find(x=>!st.ten.slots.includes(x));if(id)E.act('tpick2',i+':'+id)}
  for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;E.act('tgive',id);if(E.tenReady(id))E.act('tlvl',id);

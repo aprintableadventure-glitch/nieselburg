@@ -1,17 +1,6 @@
 /* ---------- home upgrades ---------- */
 const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+1 space in your meal pocket',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
 
-/* story choices (roadmap S2, 14.12.2026): one pick per run, kept in st.choice[id]; rep = which side it helps ('street' or 'birzer', read by the factions later).
-   e = stats added for good, food / coin = multipliers on food healing and coins from fights, coins = paid once */
-const CHOICE={sunny:{open:()=>!!st.flags.eileen,who:'vance',t:'The Sunny Days file',
-  d:'Mrs Birzer has her eye on the old people’s home. “Sunny Days sits on the best plot on the street. With the right paperwork it is twelve flats with balconies.” She wants the residents’ file from the office on the ground floor. “You know your way around in there now.”',
-  o:{street:{n:'Warn Chair Eileen',rep:'street',who:'eileen',d:'The residents keep you fed and look out for you.',fx:'Food heals 15% more, +5% XP',e:{xp:.05},food:1.15,
-     after:'You take the file to the roof garden instead. Chair Eileen reads it twice, then bangs her gavel on the deck chair. “Committee. We have a landlord.” From now on there is always a biscuit tin with your name on it, and nobody at Sunny Days lets you leave hungry.'},
-   birzer:{n:'Bring Mrs Birzer the file',rep:'birzer',who:'vance',d:'Mrs Birzer pays well and keeps paying.',fx:'2,500 coins now, +10% coins from fights',coins:2500,coin:1.1,
-     after:'Mrs Birzer flicks through the file with one finger and counts out more coins than you have ever held. “A finder’s fee. And a little extra every week, for discretion.” On your way out of Sunny Days, the curtains on the ground floor close one after another.'}}}};
-const choiceFx=()=>{let food=1,coin=1;const e=[];for(const[k,o]of Object.entries(st.choice||{})){const O=CHOICE[k]&&CHOICE[k].o[o];if(!O)continue;food*=O.food||1;coin*=O.coin||1;if(O.e)e.push(O.e)}return {food,coin,e}};
-const choicePending=()=>Object.keys(CHOICE).filter(k=>CHOICE[k].open()&&!(st.choice||{})[k]);
-
 /* ---------- story ---------- */
 const INTRO=`<p>The form said “suitable home”. Nobody came to check.</p><p>Dale and Sharon Pruitt took you in the same month the city raised the foster allowance. You got the box room, a mattress and a key on a shoelace. They got a monthly payment and something to tell the neighbours.</p><p>There are no rules in the Pruitt flat. Not because Dale and Sharon believe in freedom, but because rules would mean paying attention. Dale watches property shows on a television bigger than your room. Sharon scratches lottery tickets at the kitchen table and calls it “investing”.</p><p>The rest of the block calls you “the Pruitts’ kid”, which is the polite version. Kids like you, they say, end up in trouble.</p><p>Mrs Birzer, who owns the block, sees it differently. A real caretaker costs money. You cost nothing. She pays per problem solved, in cash, and she has a lot of problems.</p><p>Sharon hands you a broom handle without looking up. “Mrs Birzer says there’s mice in the old fight club out back. Don’t tell the social.”</p>`;
 const BEAT={cls:'Dale turns the telly down, which has never happened. “Lads at the bus stop have got a name for you now,” he says. “Could be worse. They call me ‘the sofa’.” He turns it back up.',first:'Your first mouse. Mrs Birzer pays per problem solved. She counts a single coin into your hand as if it were a kidney.',

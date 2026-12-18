@@ -40,7 +40,7 @@ const STAT_ROWS:[string,string,string][]=[
  ['defence','pct','shieldP:Shield,thornsArm:Armour as thorns'],
  ['defence','more','mr:Armour,me:Evasion'],
  ['defence','chance','blk:Block'],
- ['defence','rule','defHp:Armour as Max HP'],
+ ['defence','rule','defHp:Armour as Max HP,eslow:Slower foes'],
  ['eres','flat','resF:Fire resistance,resC:Cold resistance,resL:Lightning resistance,resA:All elemental resistances'],
  ['life','flat','hp:Max HP,regen:HP per second,killheal:Heal per kill'],
  ['life','lv','hpL:Max HP per level'],
