@@ -2,7 +2,7 @@
    changes where you can see it, and the next morning Gazette runs an article about it, so cleaning up feels like it really happens.
    CLEANUP: drawn on the V1/V2 maps (640×440 map units). at = condition (paperAt), pre:1 = drawn only BEFORE it is true (the mess),
    otherwise only after (paint, flowers, lights, the new lodger at the window). Shapes: tag (graffiti), bag (rubbish bag), paint (fresh
-   paint patch), sign (small board with text), tub (flower tub), drop (pigeon droppings), win (the zone's lodger at a lit window), box (window box).
+   paint patch), sign (small board with text), tub (flower tub), drop (pigeon droppings), win (the zone's lodger at a lit window), box (window box), flag (faction flag with a word on it), lights (red crane light).
    FOLK: extra people on the map layer (mapLife), same at/pre rule; FOLK_GONE: people who leave once at is true.
    PAPER: one article per step. The next morning Gazette prints the first one that is due and not printed yet as its headline (st.paper.done);
    saves from before W2 count everything that already happened as printed, so they do not get a pile of old news ---------- */
@@ -21,7 +21,13 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  /* the street: the residents' committee locks Sunny Days; after Chair Eileen the door is open and the windows get flower boxes */
  {z:'street',at:'boss:roof',pre:1,d:[['sign',300,392,64,12,'NO VISITORS','#f4efe6','#c8323b'],['tag',536,372,'KEEP OUT','#c8323b',-4]]},
  {z:'street',at:'boss:roof',d:[['box',100,270],['box',260,270],['box',420,270],['box',180,350],['box',500,350],['sign',290,392,84,12,'VISITORS WELCOME','#5fb86c','#0b110e']]},
- {z:'street',at:'lodge:street',d:[['win',14,22]]}];
+ {z:'street',at:'lodge:street',d:[['win',14,22]]},
+ /* W2 part 2, Hafenost: the dispute is sprayed on the containers until the region is cleaned up; your side's flags go up on its buildings
+    once you join; after the end boss the cranes get their lights back and Mrs Birzer's harbour sign goes up on the quay wall */
+ {z:'hafenost',at:'clear',pre:1,d:[['tag',250,226,'NO 12-HOUR SHIFTS','#f4efe6',-3]]},
+ {z:'hafenost',at:'fac:union',d:[['flag',226,140,'#c8323b','#f4efe6','UNION'],['flag',96,42,'#c8323b','#f4efe6','UNION']]},
+ {z:'hafenost',at:'fac:mgmt',d:[['flag',600,70,'#3b6fd1','#9fd3ff','SYNERGY'],['flag',548,42,'#3b6fd1','#9fd3ff','SYNERGY']]},
+ {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]}];
 /* people who turn up once a place is cleaned up (sprite, x, y, size, animation class), and the Bench Council, which leaves the shelter after Big Gaz */
 const FOLK:{z:string,at:string,f:(string|number)[]}[]=[
  {z:'block',at:'boss:bunker',f:['cat',312,180,24,'sway']},
@@ -29,9 +35,9 @@ const FOLK:{z:string,at:string,f:(string|number)[]}[]=[
  {z:'square',at:'boss:busstop',f:['customer',200,82,28,'']},
  {z:'street',at:'boss:roof',f:['visitor',360,392,26,'sway']}];
 const FOLK_GONE:Dict<string>={lad:'boss:busstop',smoker:'boss:busstop'};
-/* is a step done? boss:<area> = its boss beaten, lodge:<zone> = a lodger moved in, region = you rode a line, fac:<side> = you joined that side */
+/* is a step done? boss:<area> = its boss beaten, lodge:<zone> = a lodger moved in, region = you rode a line, fac:<side> = you joined that side, clear = your region's end boss is beaten */
 function paperAt(k:string){const [t,v]=k.split(':');
- if(t==='boss')return !!st.flags['boss_'+v];if(t==='lodge')return !!(lodgSt().pick||{})[v];if(t==='region')return !!regionOf();if(t==='fac')return facOf()===v;return false}
+ if(t==='boss')return !!st.flags['boss_'+v];if(t==='lodge')return !!(lodgSt().pick||{})[v];if(t==='region')return !!regionOf();if(t==='fac')return facOf()===v;if(t==='clear')return regionCleared();return false}
 const cleanOn=(c:{at:string,pre?:number})=>c.pre?!paperAt(c.at):paperAt(c.at);
 /* the lodger of a zone, for the window and the articles */
 const lodgerIn=z=>{const id=(lodgSt().pick||{})[z];return id&&LODGERS[id]?LODGERS[id]:null};
@@ -44,6 +50,8 @@ function cleanShape(z:string,s:CleanShape){const [k,x,y]=s as [string,number,num
   case'tub':return `<rect x="${x-8}" y="${y}" width="16" height="7" fill="#7a5230" stroke="#0b110e" stroke-width="1"/><rect x="${x-7}" y="${y-5}" width="14" height="5" fill="#3f7d3a"/><rect x="${x-5}" y="${y-7}" width="3" height="3" fill="#e5484d"/><rect x="${x+1}" y="${y-8}" width="3" height="3" fill="#f2c14e"/><rect x="${x+4}" y="${y-5}" width="2" height="2" fill="#e9e3f8"/>`;
   case'drop':return `<rect x="${x}" y="${y}" width="3" height="3" fill="#e9ecef" opacity=".8"/><rect x="${x+6}" y="${y+4}" width="2" height="2" fill="#e9ecef" opacity=".7"/><rect x="${x-5}" y="${y+6}" width="2" height="2" fill="#e9ecef" opacity=".6"/>`;
   case'box':return `<rect x="${x}" y="${y}" width="16" height="4" fill="#7a5230"/><rect x="${x+1}" y="${y-3}" width="14" height="3" fill="#3f7d3a"/><rect x="${x+3}" y="${y-5}" width="2" height="2" fill="#e5484d"/><rect x="${x+10}" y="${y-5}" width="2" height="2" fill="#f2c14e"/>`;
+  case'flag':return `<rect x="${x}" y="${y}" width="2" height="34" fill="#9aa3ad" stroke="#0b110e" stroke-width=".5"/><rect x="${x+2}" y="${y}" width="34" height="14" fill="${s[3]}" stroke="#0b110e" stroke-width="1.5"/><text x="${x+19}" y="${y+10}" text-anchor="middle" fill="${s[4]}" font-size="${(s[5] as string).length>5?6:8}" font-family="Rubik,sans-serif" font-weight="700">${esc(s[5] as string)}</text>`;
+  case'lights':return `<rect class="clight" x="${x-3}" y="${y-3}" width="6" height="6" fill="#e5484d" stroke="#0b110e" stroke-width="1"/><circle cx="${x}" cy="${y}" r="7" fill="#e5484d" opacity=".25"/>`;
   case'win':{const P=lodgerIn(z);if(!P)return '';const nm=P.n.split(' ')[0]==='Mrs'||P.n.split(' ')[0]==='Aunt'||P.n.split(' ')[0]==='Sister'||P.n.split(' ')[0]==='Haggling'?P.n.split(' ').slice(0,2).join(' '):P.n.split(' ')[0];
    return `<rect x="${x}" y="${y}" width="16" height="20" fill="#f2c14e" stroke="#0b110e" stroke-width="2"/><rect x="${x+5}" y="${y+6}" width="6" height="5" fill="#3a2a1a"/><rect x="${x+4}" y="${y+11}" width="8" height="9" fill="#3a2a1a"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#fff1b0"/><text x="${x+8}" y="${y+31}" text-anchor="middle" fill="#f2c14e" font-size="9" font-family="Rubik,sans-serif" font-weight="600" stroke="#0b110e" stroke-width="3" paint-order="stroke">${esc(nm)}</text>`}}
  return ''}
@@ -81,3 +89,50 @@ const paperDue=()=>PAPER.filter(P=>paperAt(P.at)&&!paperSt().done.includes(P.id)
 function paperNext(){const P=paperDue()[0];if(!P)return null;paperSt().done.push(P.id);return {head:P.head(),sub:P.sub(),t:P.t()}}
 /* the last cuttings Sharon stuck on the fridge (Home tab), newest first */
 const paperCuts=(n=3)=>paperSt().done.slice(-n).reverse().map(id=>PAPER.find(P=>P.id===id)).filter(P=>P&&paperAt(P.at));
+/* ---------- W2 part 2 (18.12.2026): the fight stages change too, and Hafenost shows whose side you are on.
+   STAGE_CLEAN: drawn over an area's stage background (200×72 pixels) by bgUrl, same at/pre rule as CLEANUP. a = area ids, or 'zone:<id>' for
+   every area of a zone. Shapes in stage pixels: tag (spray scribble), bag (rubbish bag), plate (small board, two colours), tub (flower tub),
+   drop (pigeon droppings), box (window box), poster (advert), flag (faction flag on a pole), bunting (a line of little flags), lamp (lit window) ---------- */
+const BIRZER_C=['#f2c14e','#1f3a7a'],UNION_C=['#c8323b','#f4efe6'],MGMT_C=['#3b6fd1','#9fd3ff'];
+const STAGE_CLEAN:{a:string[],at:string,pre?:number,d:(string|number)[][]}[]=[
+ /* the block: Big Red's gang tags every wall and leaves bags lying about; after the bunker her company plate goes up and a flower tub appears */
+ {a:['hall'],at:'boss:bunker',pre:1,d:[['tag',154,22,'#d0473f'],['bag',180,44],['bag',187,46]]},
+ {a:['garden'],at:'boss:bunker',pre:1,d:[['tag',40,28,'#d0473f'],['bag',134,44]]},
+ {a:['yard'],at:'boss:bunker',pre:1,d:[['tag',78,30,'#d0473f'],['tag',100,38,'#f2c14e'],['bag',158,46],['bag',152,48]]},
+ {a:['cellar'],at:'boss:bunker',pre:1,d:[['tag',84,30,'#d0473f'],['bag',150,48],['bag',158,47]]},
+ {a:['hall','yard','bunker'],at:'boss:bunker',d:[['plate',62,6,22,7,...BIRZER_C]]},
+ {a:['cellar'],at:'boss:bunker',d:[['plate',78,6,22,7,...BIRZER_C]]},
+ {a:['yard'],at:'boss:bunker',d:[['tub',112,44]]},
+ {a:['garden'],at:'boss:bunker',d:[['tub',20,56],['tub',180,56]]},
+ /* the market square: droppings everywhere until Saint Pidge is gone, then flower tubs; after Big Gaz the shelter gets its LUXURY LIVING advert */
+ {a:['fountain','busstop','bottlebank','carpark','toilet'],at:'boss:toilet',pre:1,d:[['drop',30,54],['drop',70,62],['drop',122,52],['drop',168,60],['drop',96,66]]},
+ {a:['fountain','busstop','bottlebank','carpark'],at:'boss:toilet',d:[['tub',12,44],['tub',188,44]]},
+ {a:['busstop'],at:'boss:busstop',d:[['poster',52,16,16,12,'#f2c14e','#c8323b']]},
+ /* the street: the home's residents' committee keeps visitors out; after Chair Eileen flower boxes on the windows and the door sign comes down */
+ {a:['home0','home1','home2'],at:'boss:roof',pre:1,d:[['plate',58,3,26,7,'#f4efe6','#c8323b'],['tag',140,40,'#c8323b']]},
+ {a:['home1'],at:'boss:roof',d:[['box',24,26],['box',94,26],['box',164,26]]},
+ {a:['home0','home2'],at:'boss:roof',d:[['tub',186,44]]},
+ {a:['roof'],at:'boss:roof',d:[['tub',30,40],['tub',170,40]]},
+ /* Hafenost: your side's flag flies over the whole harbour once you have joined; after the region is cleaned up, bunting and her plate */
+ {a:['zone:hafenost'],at:'fac:union',d:[['flag',4,2,...UNION_C]]},
+ {a:['zone:hafenost'],at:'fac:mgmt',d:[['flag',4,2,...MGMT_C]]},
+ {a:['zone:hafenost'],at:'clear',d:[['bunting',0,1,200],['plate',172,6,22,7,...BIRZER_C]]},
+ /* the rival's ground: dark until you beat its boss, then the lights come back on (people are allowed in again) */
+ {a:['h_coldstore','h_sort','h_depot','h_cloud','h_darkstore'],at:'fac:union',d:[['lamp',150,10],['lamp',160,10]]},
+ {a:['h_picket','h_quay','h_ship','h_club','h_unionhall'],at:'fac:mgmt',d:[['lamp',150,10],['lamp',160,10]]}];
+const stageCleanFor=(aid:string)=>{const z='zone:'+zoneOf(aid);return STAGE_CLEAN.filter(c=>(c.a.includes(aid)||c.a.includes(z))&&cleanOn(c))};
+/* key part for the stage cache: which of the area's entries are drawn now */
+const stageCleanKey=(aid:string)=>STAGE_CLEAN.map((c,i)=>(c.a.includes(aid)||c.a.includes('zone:'+zoneOf(aid)))&&cleanOn(c)?i:'').filter(x=>x!=='').join('.');
+function stageClean(aid:string,r:(x:number,y:number,w:number,h:number,c:string)=>void){
+ for(const c of stageCleanFor(aid))for(const s of c.d){const [k,x,y]=s as [string,number,number];
+  switch(k){
+   case'tag':{const col=s[3] as string;for(let i=0;i<16;i++)r(x+i,y+Math.round(Math.sin(i*.9)*2),1,2,col);r(x+3,y-3,1,6,col);r(x+10,y-2,1,5,col);break}
+   case'bag':r(x-3,y-3,7,5,'#1b1f24');r(x-1,y-5,3,2,'#2a3038');r(x-2,y-2,2,1,'#3a434d');break;
+   case'plate':{const w=s[3] as number,h=s[4] as number;r(x-1,y-1,w+2,h+2,'#0b110e');r(x,y,w,h,s[5] as string);for(let i=2;i<w-2;i+=3)r(x+i,y+Math.floor(h/2)-1,2,2,s[6] as string);break}
+   case'tub':r(x-4,y+3,9,4,'#7a5230');r(x-3,y,7,3,'#3f7d3a');r(x-2,y-1,1,1,'#e5484d');r(x+1,y-2,1,1,'#f2c14e');r(x+3,y-1,1,1,'#e9e3f8');break;
+   case'drop':r(x,y,2,1,'#e9ecef');r(x+4,y+2,1,1,'#e9ecef');r(x-3,y+3,1,1,'#d7ded9');break;
+   case'box':r(x,y,24,2,'#7a5230');r(x+1,y-2,22,2,'#3f7d3a');for(let i=3;i<22;i+=5)r(x+i,y-3,1,1,i%2?'#e5484d':'#f2c14e');break;
+   case'poster':{const w=s[3] as number,h=s[4] as number;r(x,y,w,h,s[5] as string);r(x+1,y+2,w-2,2,s[6] as string);r(x+2,y+6,w-4,1,'#1f3a7a');r(x+2,y+8,w-6,1,'#1f3a7a');break}
+   case'flag':r(x,y,1,22,'#9aa3ad');r(x+1,y,11,7,s[3] as string);r(x+4,y+2,5,3,s[4] as string);r(x+1,y+7,11,1,'#0b110e');break;
+   case'bunting':{const w=s[3] as number,cs=['#c8323b','#f2c14e','#3b6fd1','#5fb86c'];r(x,y,w,1,'#d7ded9');for(let i=2;i<w;i+=6){r(x+i,y+1,3,2,cs[(i/6|0)%4]);r(x+i+1,y+3,1,1,cs[(i/6|0)%4])}break}
+   case'lamp':r(x-1,y-1,8,8,'#0b110e');r(x,y,6,6,'#f2c14e');r(x+1,y+1,2,2,'#fff1b0');break}}}
