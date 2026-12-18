@@ -897,7 +897,7 @@ const regionCleared=()=>{const r=REGIONS[regionOf()];return !!(r&&r.boss&&r.boss
 const lineRuns=id=>{const r=REGIONS[id];if(!r||!r.built)return false;const mine=regionOf();return !mine||mine===id||regionCleared()};
 function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||regionOf())return false;st.region=id;dirty=true;
  note(`You get on the ${r.line} to ${r.n}. Mrs Birzer pays the monthly ticket, for this line only.`,'good',true);
- for(const k in REGIONS)if(k!==id)note(REGIONS[k].bye,'',false);return true}
+ for(const k in REGIONS)if(k!==id)note(REGIONS[k].bye,'',false);cutQueue('ride_'+id);return true}
 
 /* R1: a region's own map opens once you ride its line (or everything in the DEV_OPEN build) and it has areas */
 const regionZoneOpen=(z       )=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
@@ -962,6 +962,41 @@ function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.r
 /* readable perk lines for the wiki and the Hero tab */
 const facFx=(k       )=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the region';
  return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`),...(FTRADE[k]?[`${FTRADE[k].kit.n} from the ${FTRADE[k].n}${fkitLv(k)?` (${fkitLv(k)} / ${FTRADE[k].kit.cost.length}: ${effL(fkitE(k)).join(', ')} in ${r})`:''}`]:[])]};
+
+/* ---------- Story of the choice (18.12.2026, roadmap "Story der Wahl"): Mrs Birzer "expands" into the region you clean up.
+   Every story step there (a story flag: area cleared or boss beaten) adds one property to her portfolio. The region card on the city map,
+   the wiki, the diary, the Gazette's small ads and the front page after the end boss tell it. Pairs of flags belong to the two sides
+   (steward/synergy, twins/optimiser, horst/unit9): only one of each happens on a journey.
+   BIRZER_BUYS: at = story flag, t = what she buys. REGION_ADS: small ads in the morning Gazette (at 'region' = you rode the line).
+   REGION_END: the front page after the region's end boss (head, sub, photo = area stage, ads, the other lines running again) ---------- */
+const BIRZER_BUYS                             ={hafenost:[
+ {at:'h_gate',t:'An empty warehouse at Gate 3, “a character property”'},
+ {at:'steward',t:'The canteen yard, from a management that took it off the union the same morning'},
+ {at:'synergy',t:'The glass office car park, “only temporarily”, from a management that suddenly needs cash'},
+ {at:'twins',t:'Forty unloaded containers, to be let as “micro-studios with a sea view”'},
+ {at:'optimiser',t:'The van depot, now parking for the “waterside living” show flat'},
+ {at:'horst',t:'Union Hall, Branch 7, signed on the bonnet of Kevin’s car (now HUB 7)'},
+ {at:'unit9',t:'The empty quay next to the dark store, measured with her own tape'}]};
+const REGION_ADS                             ={hafenost:[
+ {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
+ {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
+ {at:'steward',t:'LOGISTICS MANAGEMENT: we are hiring. We are always hiring. Ask anyone who used to work here.'},
+ {at:'synergy',t:'NIGHT SHIFT UNION: new members welcome. Tea at the canteen, Thursdays. Bring your own mug. Not that one.'},
+ {at:'twins',t:'MICRO-STUDIOS WITH SEA VIEW: one container, one window (cut by hand). Viewings at low tide. Ask Mrs Birzer.'},
+ {at:'optimiser',t:'SHOW FLAT OPEN: “waterside living” in Hafenost. Parking in the former van depot. Vans not included.'},
+ {at:'horst',t:'HUB 7: hot desks in a former union hall. Forty years of strike history included free of charge.'},
+ {at:'unit9',t:'COMING SOON: a quay with character, previously supervised. Lights now working. Enquiries to Mrs Birzer.'}]};
+const REGION_END                                                        ={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
+ sub:'Local landlady: “I simply saw the potential”',
+ ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
+ back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their regions come in later updates.)'}};
+const birzerBuys=(reg       )=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
+const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};
+/* front-page small ads after the end boss: what she bought last first (small screens show only the first ad) */
+const regionEndAds=(reg       )=>{const E=REGION_END[reg],b=(REGION_ADS[reg]||[]).filter(a=>a.at!=='region'&&st.flags[a.at]).slice(-1).map(a=>a.t);return E?[...b,...E.ads].slice(0,3):b};
+/* the end boss of your region is beaten for the first time: say once that the other lines run again (the boss stays repeatable) */
+function regionWin(A){const r=regionOf(),R0=REGIONS[r];if(!R0||!R0.boss||!R0.boss.includes(A.id)||st.flags['rclear_'+r])return;st.flags['rclear_'+r]=1;dirty=true;
+ note(`${R0.n} is cleaned up. Mrs Birzer owns ${birzerBuys(r).length} properties there now. The other bus lines run for you again.`,'good',true)}
 /* ---------- items: absolute values only ---------- */
 /* sl = item type; trinkets fit either trinket slot. Every item drops in one area only (see the d lists in MON and the sets' areas) */
 const ITEMS={stick:{n:'Broom Handle',sl:'main',st:{dmg:1},t:'#8c5a34'},knife:{n:'Butter Knife',sl:'main',st:{dmg:2,acc:1},t:'#c9ced6'},fork:{n:'Garden Rake',sl:'main',st:{dmg:3,acc:2},t:'#9aa3ad'},
@@ -2461,6 +2496,38 @@ DIARY.push(
   `The parcels at the bus loop are the ones that never made it onto a van. Somebody scanned them in and nobody scanned them out. So they started delivering themselves. Nobody told them where to.`,
   `Mrs Birzer rang twice. The first time to ask what a warehouse costs by the square metre. The second time to say “waterside living” and hang up.`,
   `Behind the fence two lots of people were watching me: the ones in hi-vis vests outside the canteen, and the ones with tablets behind the glass office. I think they both want something from me. Everybody here does.`]},
+ /* Story of the choice (18.12.2026): Mrs Birzer "expands" into Hafenost. One entry per side's boss; alt = the other side's entry on the same step
+    (only one of the two can happen on a journey) */
+ {id:'steward',alt:'synergy',t:'Management',p:[
+  `I beat Brunhilde. She shook my hand afterwards, which was worse than losing would have been. Then she wrote something in the minutes and did not show me.`,
+  `Kevin gave me a lanyard with my photo on it. It is a photo from the Gate 3 camera. I look like I am being arrested.`,
+  `By lunchtime management had moved into the canteen yard “for operational reasons”. By teatime they had sold it. To Mrs Birzer. For one euro and a handshake, because Kevin “believes in partnerships”.`,
+  `She rang me from the yard. “Hafenost,” she said, “is going to be my Kumpfmühl.” I did not tell her that is not a compliment.`]},
+ {id:'synergy',alt:'steward',t:'The union',p:[
+  `I beat Kevin. His smartwatch congratulated him on a high-intensity workout. He did not look like he felt congratulated.`,
+  `Brunhilde hung a mug on the canteen wall with my name on it. Two letters are wrong. Nobody here has ever spelled anything for management, so I take it as a welcome.`,
+  `Management needs money now, quickly and quietly. So the glass office car park was sold before the afternoon shift, “only temporarily”. To Mrs Birzer. She paid in cash, from a carrier bag.`,
+  `She rang me from the car park. “Hafenost,” she said, “is going to be my Kumpfmühl.” Brunhilde heard it and went very quiet. Then she put the kettle on, which here means something.`]},
+ {id:'twins',alt:'optimiser',t:'The ship',p:[
+  `The twins did not say a word, before or after. They shared a flask and pointed at the containers. Then the ship was empty, and the quay was full.`,
+  `Kevin posted a photo: the empty deck, the caption “When the team just gets it done”. The team was me. The dockers stood at the rail and watched.`,
+  `Mrs Birzer bought forty of the containers the same afternoon. She is going to let them as “micro-studios with a sea view”. The sea view is a hole you cut yourself.`,
+  `I asked her who would live in a container. She said, “People who cannot afford a flat. That is the beauty of it.” I do not think she heard herself.`]},
+ {id:'optimiser',alt:'twins',t:'The depot',p:[
+  `The Route Optimiser drew one last route, a straight line to nowhere, and switched off. The drivers started their vans by hand. It took them a minute to remember how.`,
+  `For one morning the parcels arrived when they arrived. Nobody died. A woman on the 5 said it was the best day at work she had had in nine years.`,
+  `Management sold the depot by the evening. Mrs Birzer turned it into parking for her “waterside living” show flat. There is one show flat. There are two hundred parking spaces.`,
+  `Brunhilde says the depot will be back to vans within a year, one way or another. Mrs Birzer says the same about her rents.`]},
+ {id:'horst',alt:'unit9',t:'Hafenost, cleaned up',p:[
+  `Horst rolled up his armband and said “forty years” to nobody. I did not know what to say, so I helped him stack the chairs. He let me.`,
+  `Kevin had a buyer on the phone before Horst was out of the door. Mrs Birzer signed for the union hall on the bonnet of his car. It is called HUB 7 now. There is a beanbag where the tea hatch was.`,
+  `Next morning the Gazette put her on the front page: HAFENOST HARBOUR “CLEANED UP”. Hard hat, new coat, the sign behind her. I am not in the photo. I never am, and I am starting to think that is a policy.`,
+  `At the shelter the other buses stop for me again. Wherever they go, somebody like Mrs Birzer got there first. Somebody always does.`]},
+ {id:'unit9',alt:'horst',t:'Hafenost, cleaned up',p:[
+  `Unit 9 said SHIFT ENDED and went dark. Brunhilde came in with a torch and started a rota on a clipboard, by hand, one name at a time. She put mine on it. I am down for Thursdays.`,
+  `Mrs Birzer came the next morning with a tape measure. The dark store went back to the workers; the empty quay next to it did not. She measured it twice and bought it once.`,
+  `The Gazette put her on the front page: HAFENOST HARBOUR “CLEANED UP”. Hard hat, new coat, the quay behind her. I am not in the photo. I never am, and I am starting to think that is a policy.`,
+  `At the shelter the other buses stop for me again. Wherever they go, somebody like Mrs Birzer got there first. Somebody always does.`]},
  {id:'walentino',t:'The Walentino',p:[
   `Up the street, past the betting shop, there is an Italian restaurant with five tables and a menu in a plastic sleeve. It is called the Walentino, because the man who painted the sign spelled it how Pülent said it.`,
   `Pülent is the owner. He is about seventy, he shouts at the oven, and he needs kitchen help he doesn’t have to pay. So now I am the kitchen help. Everyone I meet wants something for nothing. At least Pülent is honest about it.`,
@@ -2508,13 +2575,20 @@ DIARY.push(...Object.entries({
  vilma:['Techno Vilma','The gang at the shelter had a dog who danced to their speaker. When they left on the bus, she stayed. With me.','Techno Vilma digs. Bottle tops, bolts, a whole bike chain. Big Gaz sent a message through one of the lads: “Look after her.” I will.'],
  phrodo:['Phrodo','A green parrot landed on my shoulder at the public toilet and has not left since. He says words I did not know existed.','Sharon wants him gone. Phrodo has learned to say “Sharon” in a way that makes Dale laugh. So he stays.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
-const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz','h_gate'];
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
 const dKey=e=>e.pet?999:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));
-function tabDiary(){const open=diaryOpen(),next=DIARY.find(e=>!e.ten&&!e.pet&&!(e.id==='start'||st.flags[e.id]));
- const BA=next&&AREAS.find(A=>A.bossBeat===next.id),hint=next?(AR[next.id]?`Clear ${esc(AR[next.id].n)} to write the next entry.`:BA?`Defeat ${esc(MON[BA.boss].n)} to write the next entry.`:''):'';
- return `<div class="stackv"><div class="row">${spr('book',32)}<h2>Diary</h2><span class="mute">${open.length} of ${DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(PET_AREA).length} entries</span></div>
+/* entries that can still be written: not the other side's entry once one of a pair is written */
+const diaryLeft=e=>!e.ten&&!e.pet&&!(e.id==='start'||st.flags[e.id])&&!(e.alt&&st.flags[e.alt]);
+/* all entries one journey can write (a pair counts once) plus the two shops and the pets */
+const diaryTotal=()=>DIARY.filter(e=>!e.ten&&!e.pet&&!(e.alt&&DIARY_ORDER.indexOf(e.alt)<DIARY_ORDER.indexOf(e.id))).length+2+Object.keys(PET_AREA).length;
+const bossOfBeat=id=>{const A=AREAS.find(A=>A.bossBeat===id);return A?MON[A.boss].n:''};
+/* once you have a side, of a pair only the boss on the beaten faction's ground can still be fought */
+const diarySide=e=>{if(!e||!e.alt||!facOf())return e;const A=AREAS.find(A=>A.bossBeat===e.id);return A&&A.vs&&A.vs!==facRival(facOf())?DIARY.find(x=>x.id===e.alt)||e:e};
+function tabDiary(){const open=diaryOpen(),next=diarySide(DIARY.find(diaryLeft));
+ const BA=next&&bossOfBeat(next.id),BB=next&&next.alt&&!facOf()&&bossOfBeat(next.alt),hint=next?(AR[next.id]?`Clear ${esc(AR[next.id].n)} to write the next entry.`:BA?`Defeat ${esc(BA)}${BB?` or ${esc(BB)}`:''} to write the next entry.`:''):'';
+ return `<div class="stackv"><div class="row">${spr('book',32)}<h2>Diary</h2><span class="mute">${open.length} of ${diaryTotal()} entries</span></div>
  ${open.map((e,i)=>`<details class="card diary" data-id="${e.id}" ${(ui.dOpen[e.id]??i===open.length-1)?'open':''}><summary><span class="mute small">Entry ${i+1}</span> <b class="pix">${esc(e.t)}</b></summary><div class="prose">${e.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div></details>`).join('')}
  ${hint?`<div class="card mute">${hint}</div>`:''}
  <div class="card stackv"><h3>Small moments</h3><div class="log">${[...st.story].reverse().map(x=>{const k=Object.keys(BEAT).find(b=>BEAT[b]===x),w=k&&BEAT_WHO[k];return `<div class="story">${w?`<div class="say">${portrait(w,32)}<div><div class="who">${esc(whoName(w))}</div>${esc(x)}</div></div>`:esc(x)}</div>`}).join('')||'<div class="mute">Nothing yet.</div>'}</div></div></div>`}
@@ -2971,6 +3045,7 @@ function wikiCombat(){const rows=[
  ['Talent web and respec',`The web holds ${TREE_CAP} points. Resetting it costs your level × ${RESPEC_K} coins, unlearning one talent your level × ${UNLEARN_K}. The first time the web is full you get one free reset. From level ${TSET_LV} you keep two talent sets.`],
  ['Affixes',`Dropped and crafted gear rolls random affixes on top of its base values: up to ${AF_MAX} prefixes (mostly damage, life and defence) and ${AF_MAX} suffixes (accuracy, crits, speed, resistances and the like), never the same one twice. The condition decides how many (Junk none, Used one, up to six on an Urban Legend). The item level, the level of the area it dropped in (harder shifts count higher), decides which tiers can roll; the tier shows next to the affix (T1, T2 …, higher is bigger). What kind of item it is matters too: shields and hi-vis gear roll Armour more often, tracksuits Evasion, weapons Damage. Hover or tap an affix to see its value and the range its tier rolls in; a green tier tag means it rolled the best tier its item level (iLvl) allows. The loot filter can keep items with many affixes or a top-tier affix. After Big Gaz, with the Jeweller in the city regions, you can reroll the affixes of an item for coins: unlocked affixes are thrown away and rolled again (count from the condition, kind from the item, tiers from its item level). The price grows with the item level and the condition, and every affix you lock makes it ${REROLL_LOCK} times dearer. Legends and gear found before affixes existed cannot be rerolled.`],
  ['Factions',`Every region has two rival factions. In Hafenost: the ${FACTIONS.union.n} (canteen yard) and ${FACTIONS.mgmt.n} (glass office). Both introduce themselves after the arrival area and each has its own first areas. Around level 290 both first bosses wait at the end of each side’s second area: Shop Steward Brunhilde at the Picket Line, Synergy Coach Kevin in the Automated Cold Store. The first one you beat decides your side: beat Brunhilde and you join management, beat Kevin and you join the union, for this journey. Losing decides nothing, and you are asked before the fight. Your new side’s boss then stands down; the beaten one can be fought again. There is no reputation: only the boss you beat counts. After that, two areas on the beaten faction’s ground lead to its second boss around level 360: the Pallet Jack Twins on the MV Next Day Delivery (union ground, for those who joined management) and the Route Optimiser 3000 in the Last-Mile Van Depot (management ground, for those who joined the union). Two more areas lead to the end boss around level 440: Strike Captain Horst in the Union Hall, Branch 7, or Shift Supervisor Unit 9 in the Dark Store. Beating yours cleans up Hafenost, and the other bus lines run for you again. Once you have joined, your side’s perks work while you fight in the region: ${['union','mgmt'].map(k=>`${FACTIONS[k].n}: ${facFx(k).join(', ')}`).join('. ')}.${facOf()?` You are with the ${FACTIONS[facOf()].n}.`:''} Your side’s trader opens on the region map when you join (${FTRADE.union.n} next to the canteen, ${FTRADE.mgmt.n} by the glass office): five steps of its own kit for coins (${FTRADE.union.kit.n}: ${effL(FTRADE.union.kit.e).join(', ')} per step; ${FTRADE.mgmt.kit.n}: ${effL(FTRADE.mgmt.kit.e).join(', ')} per step, only in the region) and gadgets against the other side’s second miniboss and end boss.`],
+ ['Mrs Birzer expands',`Wherever you clean up in your region, Mrs Birzer buys in: every cleared step of the story there adds a property to her portfolio (shown on your line in “The city”). The morning Gazette carries her small ads, and when your side’s end boss falls the Gazette prints her front page and the other bus lines run for you again.`],
  ['City and bus',`After Big Gaz the bus runs into the city. You pick one of ${Object.keys(REGIONS).length} lines; Mrs Birzer pays the ticket and wants to buy into that region once you have cleaned it up. The choice holds for this journey: the other lines stop for you until your region is cleaned up, then they run again. Regions that are not finished yet show “Bus not running yet”.`],
  ['Loot filter',`In the bag on the Adventure tab: sell new drops up to a condition, always sell some sets, ban up to ${LF_BAN} sets from new drops, and always keep items with certain effects.`]];
  return `<p class="mute">How fights work, in short.</p><div class="wgrid">${rows.map(([t,p])=>`<div class="card stackv"><b>${esc(t)}</b><span class="small">${esc(p)}</span></div>`).join('')}</div>`}
@@ -3024,6 +3099,19 @@ const CUTS={
    t:`${F.lead} of the ${F.n}: “${L?'We keep this harbour running while they sleep. Help us and you get':'We are a family here. A lean one. Help us and you get'}: ${F.perks.map(p=>p[0].toLowerCase()+p.slice(1)).join(', ')}.”`}}),
   {bg:'hafenost',a:[{s:'brunhilde',x:24,y:56},{s:'@hero',x:44,y:70},{s:'kevin',x:64,y:56,flip:1}],t:'Both sides want you. Their first areas are open now. Around level 290 their first bosses come for you: whoever you beat decides it. Beat Brunhilde and management takes you on; beat Kevin and the union does. That holds for this journey.'},
   {bg:'hafenost',a:[{s:'@hero',x:44,y:72}],who:'vance:h',t:'Mrs Birzer rings. “Whichever side wins, they will need someone to sell the quay to. Make sure it is me.”'}]};
+/* Story of the choice (18.12.2026): riding your line for the first time. Mrs Birzer hands over the ticket, the other lines leave without you
+   (their bye texts), and the bus drops you at the region. One scene list per built region, queued by regionPick */
+for(const k in REGIONS){const r=REGIONS[k];if(!r.built)continue;const o=Object.keys(REGIONS).filter(x=>x!==k).map(x=>REGIONS[x].bye),h=Math.ceil(o.length/2);
+ CUTS['ride_'+k]=[{bg:'square',a:[{s:'@hero',x:44,y:30},{s:'bus',x:30,y:24}],who:'vance:h',t:`Mrs Birzer presses a monthly ticket into your hand: Line ${r.line}, ${r.n}, nowhere else. “An investment,” she says. “You clean up, I buy in. ${r.plan}”`},
+  {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:o.slice(0,h).join(' ')},
+  {bg:'square',tint:'dusk',a:[{s:'@hero',x:44,y:30}],t:`${o.slice(h).join(' ')} Then the ${r.line} pulls in. The driver looks at your ticket for a long time.`},
+  {bg:k,a:[{s:'@hero',x:44,y:72}],t:`Terminus: ${r.n}. ${r.d.split('. ')[0]}. Somewhere behind you, a phone starts ringing. It is Mrs Birzer, asking what the land costs here.`}]}
+/* Story of the choice: the end boss of your side cleans up the region; the Gazette prints Mrs Birzer's front page, the other lines run again */
+const regionEndCut=(reg       ,boss       ,photo       ,t       )=>{const E=REGION_END[reg];return [{bg:reg,a:[{s:boss,x:48,y:52}],t},
+ {bg:'paper',head:E.head,sub:E.sub,photo,ads:()=>regionEndAds(reg),who:'vance:h',t:`Next morning the Gazette sends its photographer to ${REGIONS[reg].n}: Mrs Birzer, a hard hat over the new coat, in front of her latest property. You are not in the photo. Again.`},
+ {bg:'city',a:[],t:E.back}]};
+(CUTS        ).horst=regionEndCut('hafenost','horst','h_unionhall','Horst folds his strike armband like a flag after a parade. By the evening the hall has a new sign, HUB 7, and the harbour is quiet in a way that it has never been at night.');
+(CUTS        ).unit9=regionEndCut('hafenost','unit9','h_darkstore','Unit 9’s green eye goes out. In the dark store somebody switches the lights on by hand, and the harbour is quiet in a way that it has never been at night.');
 /* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let and your lodger on the street (W1) */
 const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards. Enquiries to Mrs Birzer, in writing, never.',
  bench:'FOR SALE: one bus shelter bench, slightly sat on. Collection only. Ask for Gaz.',
@@ -3242,7 +3330,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');
  if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
- if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);factionJoin(A);if(A.bossBeat)story(A.bossBeat);if(LODGE_MAP.some(M=>M.boss===A.id&&!(lodgSt().pick||{})[M.z]))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
+ if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);factionJoin(A);if(A.bossBeat)story(A.bossBeat);regionWin(A);if(LODGE_MAP.some(M=>M.boss===A.id&&!(lodgSt().pick||{})[M.z]))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
  if(st.ak[A.id]===SHIFTS[1].k)hint('shifts');
  const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
  checkLog();sfx('ko',{c:coins?money(coins):''});c.resp=respT(S,A.id);c.ehp=0;dirty=true;if(a.one){st.act={k:'fish',t:0};st.c=null}}
@@ -3310,7 +3398,7 @@ function gazPic(){const aid=st.act&&st.act.a&&AR[st.act.a]&&BG[st.act.a]?st.act.
  return `<figure class="gpic"><div class="gphoto" style="background-image:url(${bgUrl(aid,false)})"><div class="ghero">${heroSpr(72)}</div></div><figcaption>Our photographer, in ${esc(AR[aid]?AR[aid].n:'the block')}. The caretaker declined to smile.</figcaption></figure>`}
 const GAZ_ADS={zomaco:'ZOMACO: new drop in store. The old drop is also in store. It is the same drop.',phone:'PHONE DAMAGE: screens fixed while you wait. Waiting not included.',
  laser:'KERFUFFLE LASERWORKS: your name on anything. Spelling extra.',batrick:'BATRICK’S JOINERY: measure twice, invoice once. Not Patrick.',vend:'VEND & PRAY: a new machine on the ground floor. Uncle Ray says hello (in writing).'};
-function gazAds(){const L=[...st.ten.slots.filter(id=>id&&GAZ_ADS[id]).map(id=>GAZ_ADS[id]),...(st.flags.bigred?['MORNA: the meal deal is back. Gloria at the till, as ever.']:[]),...(st.flags.walentino||st.cook&&st.cook.lv>1?['RISTORANTE WALENTINO: kitchen help wanted. Wages to be discussed, never.']:[]),
+function gazAds(){const L=[...regionAds(),...st.ten.slots.filter(id=>id&&GAZ_ADS[id]).map(id=>GAZ_ADS[id]),...(st.flags.bigred?['MORNA: the meal deal is back. Gloria at the till, as ever.']:[]),...(st.flags.walentino||st.cook&&st.cook.lv>1?['RISTORANTE WALENTINO: kitchen help wanted. Wages to be discussed, never.']:[]),
   'FOR RENT: unit on the ground floor. Ask Mrs Birzer. Bring references, and references for the references.','LOST: one sense of purpose, last seen near the bus shelter. No reward.'];
  const pick         =[];while(pick.length<3&&L.length){pick.push(L.splice(fl(R()*L.length),1)[0])}
  return `<div class="gads"><b>Classifieds</b>${pick.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`}
@@ -3383,7 +3471,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <div class="row"><button class="go" data-a="rest" ${resting?'disabled':''}>${resting?'Resting…':'Rest at home'}</button><span class="mute">Heals you fully. Sharon refills your lunch bag and packs burgers from the freezer when you're rested.</span></div>
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
  <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
- ${lodgeList()}${facCard()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
+ ${lodgeList()}${facCard()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${diaryTotal()} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
  <p class="mute">${st.flags.bigred?'The front gate is open. Across the road: the market square, and Morna.':'Behind the front gate lies the market square. Mrs Birzer has not given you the key yet.'}</p></div>`}
 
 const mapZone=()=>st.zone==='city'&&cityOpen()?'city':regionZoneOpen(st.zone)?st.zone:(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';
@@ -3530,12 +3618,14 @@ function citySvg(){const mine=regionOf(),sel=ui.reg;
   ${lab(r.x,r.y-28,esc(r.n),on?'#f4efe6':'#8a929c',16)}${lab(r.x,r.y+38,st0,mine===id?'#f2c14e':on?'#9db0a5':'#6b7280',12)}</g>`}).join('');
  const home=`<g class="node" data-a="zone" data-v="square"><circle cx="${CITY_HOME.x}" cy="${CITY_HOME.y}" r="34" fill="transparent"/><circle cx="${CITY_HOME.x}" cy="${CITY_HOME.y}" r="22" fill="#16211c" stroke="#c9b27a" stroke-width="4"/><image href="${sprUrl('bus')}" x="${CITY_HOME.x-17}" y="${CITY_HOME.y-17}" width="34" height="34" style="image-rendering:pixelated"/>${lab(CITY_HOME.x,CITY_HOME.y+40,'Kumpfmühl','#f2c14e',16)}${lab(CITY_HOME.x,CITY_HOME.y+55,'Bus Shelter','#9db0a5',12)}</g>`;
  return `<svg class="map" viewBox="0 0 640 440" role="img" aria-label="City map of Nieselburg with the bus lines from Kumpfmühl"><image href="${MAPIMG.city}" width="640" height="440" style="image-rendering:pixelated"/>${lab(560,20,'NIESELBURG','#c9b27a',13)}${lines}${home}${nodes}</svg>`}
+/* Story of the choice: what Mrs Birzer has bought in your region so far */
+function birzerCard(id){const B=birzerBuys(id);return `<div class="stackv"><b class="small">Mrs Birzer’s portfolio in ${esc(REGIONS[id].n)}${B.length?` (${B.length})`:''}</b>${B.length?`<ul class="small">${B.map(b=>`<li>${esc(b.t)}</li>`).join('')}</ul>`:'<p class="mute small">Nothing yet. She is waiting for you to clean something up.</p>'}</div>`}
 function cityInfo(){const mine=regionOf(),id=ui.reg&&REGIONS[ui.reg]?ui.reg:mine,r=REGIONS[id];
  if(!r)return `<div class="card stackv"><h3>The bus</h3><p class="mute">Big Gaz was right: the bus at the shelter runs into the city again. Mrs Birzer will pay for one monthly ticket, “as an investment”. Wherever you clean up, she wants to buy in next.</p><p class="mute">Pick a line on the map to read where it goes. The choice holds until that region is cleaned up; the other lines stop for you until then.</p>${Object.entries(REGIONS).map(([k,R])=>`<button data-a="rsel" data-v="${k}" style="text-align:left"><b style="color:${R.c}">${R.line}</b> ${esc(R.n)}${R.built?'':' · not running yet'}</button>`).join('')}</div>`;
  const on=lineRuns(id),k=ui.rconf===id;
  return `<div class="card stackv"><div class="row"><h3 style="flex:1"><span style="color:${r.c}">Line ${r.line}</span> · ${esc(r.n)}</h3>${r.built?`<span class="nums">${lvTxt(r.lv)}</span>`:''}</div>
  <p>${esc(r.d)}</p><p class="mute"><b>What Mrs Birzer has in mind:</b> ${esc(r.plan)}</p>
- ${mine===id?`<p style="color:var(--gold)">Your line. ${regionCleared()?'The region is cleaned up; the other lines run again.':''}</p>${AREAS.some(A=>A.zone===id)?`<button class="go" data-a="zone" data-v="${id}">Ride the ${r.line} to ${esc(r.n)}</button>`:`<p class="mute">The first areas of ${esc(r.n)} open with the next update. Until then the bus turns round at the depot.</p>`}`
+ ${mine===id?`<p style="color:var(--gold)">Your line. ${regionCleared()?'The region is cleaned up; the other lines run again.':''}</p>${birzerCard(id)}${AREAS.some(A=>A.zone===id)?`<button class="go" data-a="zone" data-v="${id}">Ride the ${r.line} to ${esc(r.n)}</button>`:`<p class="mute">The first areas of ${esc(r.n)} open with the next update. Until then the bus turns round at the depot.</p>`}`
  :!r.built?'<p class="mute">Bus not running yet. This region comes in a later update.</p>'
  :!on?`<p class="mute">Line suspended for you: Mrs Birzer only pays for the ${REGIONS[mine].line} until ${esc(REGIONS[mine].n)} is cleaned up.</p>`
  :mine?'<p class="mute">The line runs again.</p>'

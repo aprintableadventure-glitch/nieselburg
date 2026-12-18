@@ -602,3 +602,34 @@ test('end bosses: Horst rallies the branch (harder hits), Unit 9 switches the li
   const c2={ehp:u.hp,et:0,mdk:u.mech.dark.every-.05};g.bossMech(S,u,c2,.1);assert.equal(c2.dk,u.mech.dark.dur,'lights out');assert.match(c2.el,/Lights out/);
   for(let t=0;t<u.mech.dark.dur+.2;t+=.1)g.bossMech(S,u,c2,.1);assert.equal(c2.dk,0,'lights back on');
 });
+
+/* ---------- Story of the choice (Mrs Birzer expands into your region) ---------- */
+test('story of the choice: riding a line plays its cutscene with the other lines leaving without you', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  assert.ok(st.csq.includes('ride_hafenost'),'ride cutscene queued');
+  const txt=g.CUTS.ride_hafenost.map(P=>P.t).join(' ');
+  for(const k of ['stadtalt','hofamstadt','berggalgen','weinburging'])assert.ok(txt.includes(g.REGIONS[k].bye),`bye text of ${k}`);
+  assert.ok(!txt.includes(g.REGIONS.hafenost.bye),'not your own line');
+});
+test('story of the choice: Mrs Birzer buys one property per story step, the end boss win is announced once', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  assert.equal(g.birzerBuys('hafenost').length,0);assert.equal(g.regionAds().length,1,'her first ad as soon as you ride the line');
+  g.story('h_gate');g.story('synergy');g.story('optimiser');
+  assert.deepEqual([...g.birzerBuys('hafenost').map(b=>b.at)],['h_gate','synergy','optimiser']);
+  assert.equal(g.regionAds().length,2,'only the two newest ads');
+  for(const b of g.BIRZER_BUYS.hafenost)assert.ok(g.AREAS.some(A=>A.beat===b.at||A.bossBeat===b.at),`${b.at} is a story flag of an area`);
+  st.flags.boss_h_darkstore=1;g.story('unit9');g.regionWin(g.AR.h_darkstore);
+  assert.equal(st.flags.rclear_hafenost,1);assert.ok(st.csq.includes('unit9'),'front page cutscene queued');
+  assert.ok(g.regionEndAds('hafenost')[0].startsWith('COMING SOON'),'her newest buy leads the front page ads');
+  g.regionWin(g.AR.h_darkstore);assert.equal(st.flags.rclear_hafenost,1,'once only');
+  const g2=game();g2.st.flags.boss_busstop=1;g2.act('region','hafenost');g2.regionWin(g2.AR.h_picket);assert.equal(g2.st.flags.rclear_hafenost,undefined,'a miniboss does not clear the region');
+});
+test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
+  const g=game(),st=g.st;
+  for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,6);
+  for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-3);
+  st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
+  assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
+});

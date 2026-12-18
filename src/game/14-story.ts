@@ -178,6 +178,38 @@ DIARY.push(
   `The parcels at the bus loop are the ones that never made it onto a van. Somebody scanned them in and nobody scanned them out. So they started delivering themselves. Nobody told them where to.`,
   `Mrs Birzer rang twice. The first time to ask what a warehouse costs by the square metre. The second time to say “waterside living” and hang up.`,
   `Behind the fence two lots of people were watching me: the ones in hi-vis vests outside the canteen, and the ones with tablets behind the glass office. I think they both want something from me. Everybody here does.`]},
+ /* Story of the choice (18.12.2026): Mrs Birzer "expands" into Hafenost. One entry per side's boss; alt = the other side's entry on the same step
+    (only one of the two can happen on a journey) */
+ {id:'steward',alt:'synergy',t:'Management',p:[
+  `I beat Brunhilde. She shook my hand afterwards, which was worse than losing would have been. Then she wrote something in the minutes and did not show me.`,
+  `Kevin gave me a lanyard with my photo on it. It is a photo from the Gate 3 camera. I look like I am being arrested.`,
+  `By lunchtime management had moved into the canteen yard “for operational reasons”. By teatime they had sold it. To Mrs Birzer. For one euro and a handshake, because Kevin “believes in partnerships”.`,
+  `She rang me from the yard. “Hafenost,” she said, “is going to be my Kumpfmühl.” I did not tell her that is not a compliment.`]},
+ {id:'synergy',alt:'steward',t:'The union',p:[
+  `I beat Kevin. His smartwatch congratulated him on a high-intensity workout. He did not look like he felt congratulated.`,
+  `Brunhilde hung a mug on the canteen wall with my name on it. Two letters are wrong. Nobody here has ever spelled anything for management, so I take it as a welcome.`,
+  `Management needs money now, quickly and quietly. So the glass office car park was sold before the afternoon shift, “only temporarily”. To Mrs Birzer. She paid in cash, from a carrier bag.`,
+  `She rang me from the car park. “Hafenost,” she said, “is going to be my Kumpfmühl.” Brunhilde heard it and went very quiet. Then she put the kettle on, which here means something.`]},
+ {id:'twins',alt:'optimiser',t:'The ship',p:[
+  `The twins did not say a word, before or after. They shared a flask and pointed at the containers. Then the ship was empty, and the quay was full.`,
+  `Kevin posted a photo: the empty deck, the caption “When the team just gets it done”. The team was me. The dockers stood at the rail and watched.`,
+  `Mrs Birzer bought forty of the containers the same afternoon. She is going to let them as “micro-studios with a sea view”. The sea view is a hole you cut yourself.`,
+  `I asked her who would live in a container. She said, “People who cannot afford a flat. That is the beauty of it.” I do not think she heard herself.`]},
+ {id:'optimiser',alt:'twins',t:'The depot',p:[
+  `The Route Optimiser drew one last route, a straight line to nowhere, and switched off. The drivers started their vans by hand. It took them a minute to remember how.`,
+  `For one morning the parcels arrived when they arrived. Nobody died. A woman on the 5 said it was the best day at work she had had in nine years.`,
+  `Management sold the depot by the evening. Mrs Birzer turned it into parking for her “waterside living” show flat. There is one show flat. There are two hundred parking spaces.`,
+  `Brunhilde says the depot will be back to vans within a year, one way or another. Mrs Birzer says the same about her rents.`]},
+ {id:'horst',alt:'unit9',t:'Hafenost, cleaned up',p:[
+  `Horst rolled up his armband and said “forty years” to nobody. I did not know what to say, so I helped him stack the chairs. He let me.`,
+  `Kevin had a buyer on the phone before Horst was out of the door. Mrs Birzer signed for the union hall on the bonnet of his car. It is called HUB 7 now. There is a beanbag where the tea hatch was.`,
+  `Next morning the Gazette put her on the front page: HAFENOST HARBOUR “CLEANED UP”. Hard hat, new coat, the sign behind her. I am not in the photo. I never am, and I am starting to think that is a policy.`,
+  `At the shelter the other buses stop for me again. Wherever they go, somebody like Mrs Birzer got there first. Somebody always does.`]},
+ {id:'unit9',alt:'horst',t:'Hafenost, cleaned up',p:[
+  `Unit 9 said SHIFT ENDED and went dark. Brunhilde came in with a torch and started a rota on a clipboard, by hand, one name at a time. She put mine on it. I am down for Thursdays.`,
+  `Mrs Birzer came the next morning with a tape measure. The dark store went back to the workers; the empty quay next to it did not. She measured it twice and bought it once.`,
+  `The Gazette put her on the front page: HAFENOST HARBOUR “CLEANED UP”. Hard hat, new coat, the quay behind her. I am not in the photo. I never am, and I am starting to think that is a policy.`,
+  `At the shelter the other buses stop for me again. Wherever they go, somebody like Mrs Birzer got there first. Somebody always does.`]},
  {id:'walentino',t:'The Walentino',p:[
   `Up the street, past the betting shop, there is an Italian restaurant with five tables and a menu in a plastic sleeve. It is called the Walentino, because the man who painted the sign spelled it how Pülent said it.`,
   `Pülent is the owner. He is about seventy, he shouts at the oven, and he needs kitchen help he doesn’t have to pay. So now I am the kitchen help. Everyone I meet wants something for nothing. At least Pülent is honest about it.`,
@@ -225,13 +257,20 @@ DIARY.push(...Object.entries({
  vilma:['Techno Vilma','The gang at the shelter had a dog who danced to their speaker. When they left on the bus, she stayed. With me.','Techno Vilma digs. Bottle tops, bolts, a whole bike chain. Big Gaz sent a message through one of the lads: “Look after her.” I will.'],
  phrodo:['Phrodo','A green parrot landed on my shoulder at the public toilet and has not left since. He says words I did not know existed.','Sharon wants him gone. Phrodo has learned to say “Sharon” in a way that makes Dale laugh. So he stays.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
-const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz','h_gate'];
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
 const dKey=e=>e.pet?999:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));
-function tabDiary(){const open=diaryOpen(),next=DIARY.find(e=>!e.ten&&!e.pet&&!(e.id==='start'||st.flags[e.id]));
- const BA=next&&AREAS.find(A=>A.bossBeat===next.id),hint=next?(AR[next.id]?`Clear ${esc(AR[next.id].n)} to write the next entry.`:BA?`Defeat ${esc(MON[BA.boss].n)} to write the next entry.`:''):'';
- return `<div class="stackv"><div class="row">${spr('book',32)}<h2>Diary</h2><span class="mute">${open.length} of ${DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(PET_AREA).length} entries</span></div>
+/* entries that can still be written: not the other side's entry once one of a pair is written */
+const diaryLeft=e=>!e.ten&&!e.pet&&!(e.id==='start'||st.flags[e.id])&&!(e.alt&&st.flags[e.alt]);
+/* all entries one journey can write (a pair counts once) plus the two shops and the pets */
+const diaryTotal=()=>DIARY.filter(e=>!e.ten&&!e.pet&&!(e.alt&&DIARY_ORDER.indexOf(e.alt)<DIARY_ORDER.indexOf(e.id))).length+2+Object.keys(PET_AREA).length;
+const bossOfBeat=id=>{const A=AREAS.find(A=>A.bossBeat===id);return A?MON[A.boss].n:''};
+/* once you have a side, of a pair only the boss on the beaten faction's ground can still be fought */
+const diarySide=e=>{if(!e||!e.alt||!facOf())return e;const A=AREAS.find(A=>A.bossBeat===e.id);return A&&A.vs&&A.vs!==facRival(facOf())?DIARY.find(x=>x.id===e.alt)||e:e};
+function tabDiary(){const open=diaryOpen(),next=diarySide(DIARY.find(diaryLeft));
+ const BA=next&&bossOfBeat(next.id),BB=next&&next.alt&&!facOf()&&bossOfBeat(next.alt),hint=next?(AR[next.id]?`Clear ${esc(AR[next.id].n)} to write the next entry.`:BA?`Defeat ${esc(BA)}${BB?` or ${esc(BB)}`:''} to write the next entry.`:''):'';
+ return `<div class="stackv"><div class="row">${spr('book',32)}<h2>Diary</h2><span class="mute">${open.length} of ${diaryTotal()} entries</span></div>
  ${open.map((e,i)=>`<details class="card diary" data-id="${e.id}" ${(ui.dOpen[e.id]??i===open.length-1)?'open':''}><summary><span class="mute small">Entry ${i+1}</span> <b class="pix">${esc(e.t)}</b></summary><div class="prose">${e.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div></details>`).join('')}
  ${hint?`<div class="card mute">${hint}</div>`:''}
  <div class="card stackv"><h3>Small moments</h3><div class="log">${[...st.story].reverse().map(x=>{const k=Object.keys(BEAT).find(b=>BEAT[b]===x),w=k&&BEAT_WHO[k];return `<div class="story">${w?`<div class="say">${portrait(w,32)}<div><div class="who">${esc(whoName(w))}</div>${esc(x)}</div></div>`:esc(x)}</div>`}).join('')||'<div class="mute">Nothing yet.</div>'}</div></div></div>`}
