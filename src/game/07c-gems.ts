@@ -55,3 +55,10 @@ function gemsBack(it:Dict):number{if(!hasGems(it))return 0;let n=0;for(const g o
 function gemSell(uid:number):boolean{const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return false;const c=GEM_SELL[P[j].t-1];P.splice(j,1);st.coins=r2(st.coins+c);return true}
 /* the values of all gems in worn items (used by stats()) */
 function gemStats(it:Dict):Dict|null{if(!hasGems(it))return null;const t:Dict={};for(const g of it.gm)if(g)for(const[k,v]of Object.entries(gemE(g)))t[k]=(t[k]||0)+(v as number);return t}
+/* J1 (18.12.2026): the Jeweller. The empty shop between the Walentino and MKD on the street map stays boarded up until Big Gaz is beaten;
+   then Krystal moves in (scene 'jeweller', Gazette). Her shop is a pseudo-area like Morna ('jeweller'). Part 1: rerolling (E3) and taking gems
+   out of sockets moved here from the bag and the Hero tab; putting gems in stays free under Equipment. Gem crafting and her 10 shop steps come in part 2. */
+const JEWEL={n:'Krystal Clear Jewellers',who:'krystal',x:320,y:96,c:'#7ad1d9',
+ d:'Gems cut, set and unset. Rerolls while you wait. Cash only, receipts on request, requests discouraged.',
+ shut:'An empty shop with boarded-up windows and a blank sign. Mrs Birzer calls it “a creative retail opportunity”.'};
+const jewelOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);
