@@ -95,8 +95,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gplant':{const[i,id]=String(v).split(':');if(gOpen())gPlant(+i,id);break}
  case'bingostart':bingoStart();break;
  case'bingoshout':bingoShout();break;
- case'gharvest':{const p=st.gard.plots[+v];if(p&&p.s&&p.t0+gDur(p.s)*1000<=Date.now())gHarvest(+v);break}
- case'gharvestall':{st.gard.plots.forEach((p,i)=>{if(p&&p.s&&p.t0+gDur(p.s)*1000<=Date.now())gHarvest(i)});break}
+ case'gharvest':{const p=st.gard.plots[+v];if(p&&p.s&&p.t0+gDur(p.s)*1000<=gNow())gHarvest(+v);break}
+ case'gharvestall':{st.gard.plots.forEach((p,i)=>{if(p&&p.s&&p.t0+gDur(p.s)*1000<=gNow())gHarvest(i)});break}
  case'gbuy':{const[id,nn]=String(v).split(':'),S=SEEDS[id],n=+nn||1;if(!S||!gOpen()||!herbSeedOk(S))break;const c=r2(S.cost*n*(1-LOYAL[loyalLv()].disc)*(1-(GT().gcheap||0))),L0=loyalLv();if(st.coins<c)break;st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.gard.seeds[id]=(st.gard.seeds[id]||0)+n;note(`Bought ${S.n} ×${n}.`);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=(st.eq2||{}) as any;st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl,it.id).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);
