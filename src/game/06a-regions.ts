@@ -34,7 +34,7 @@ const regionCleared=()=>{const r=REGIONS[regionOf()];return !!(r&&r.boss&&r.boss
 const lineRuns=id=>{const r=REGIONS[id];if(!r||!r.built)return false;const mine=regionOf();return !mine||mine===id||regionCleared()};
 function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||regionOf())return false;st.region=id;dirty=true;
  note(`You get on the ${r.line} to ${r.n}. Mrs Birzer pays the monthly ticket, for this line only.`,'good',true);
- for(const k in REGIONS)if(k!==id)note(REGIONS[k].bye,'',false);return true}
+ for(const k in REGIONS)if(k!==id)note(REGIONS[k].bye,'',false);cutQueue('ride_'+id);return true}
 
 /* R1: a region's own map opens once you ride its line (or everything in the DEV_OPEN build) and it has areas */
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
@@ -99,3 +99,38 @@ function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.r
 /* readable perk lines for the wiki and the Hero tab */
 const facFx=(k:string)=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the region';
  return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`),...(FTRADE[k]?[`${FTRADE[k].kit.n} from the ${FTRADE[k].n}${fkitLv(k)?` (${fkitLv(k)} / ${FTRADE[k].kit.cost.length}: ${effL(fkitE(k)).join(', ')} in ${r})`:''}`]:[])]};
+
+/* ---------- Story of the choice (18.12.2026, roadmap "Story der Wahl"): Mrs Birzer "expands" into the region you clean up.
+   Every story step there (a story flag: area cleared or boss beaten) adds one property to her portfolio. The region card on the city map,
+   the wiki, the diary, the Gazette's small ads and the front page after the end boss tell it. Pairs of flags belong to the two sides
+   (steward/synergy, twins/optimiser, horst/unit9): only one of each happens on a journey.
+   BIRZER_BUYS: at = story flag, t = what she buys. REGION_ADS: small ads in the morning Gazette (at 'region' = you rode the line).
+   REGION_END: the front page after the region's end boss (head, sub, photo = area stage, ads, the other lines running again) ---------- */
+const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
+ {at:'h_gate',t:'An empty warehouse at Gate 3, “a character property”'},
+ {at:'steward',t:'The canteen yard, from a management that took it off the union the same morning'},
+ {at:'synergy',t:'The glass office car park, “only temporarily”, from a management that suddenly needs cash'},
+ {at:'twins',t:'Forty unloaded containers, to be let as “micro-studios with a sea view”'},
+ {at:'optimiser',t:'The van depot, now parking for the “waterside living” show flat'},
+ {at:'horst',t:'Union Hall, Branch 7, signed on the bonnet of Kevin’s car (now HUB 7)'},
+ {at:'unit9',t:'The empty quay next to the dark store, measured with her own tape'}]};
+const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
+ {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
+ {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
+ {at:'steward',t:'LOGISTICS MANAGEMENT: we are hiring. We are always hiring. Ask anyone who used to work here.'},
+ {at:'synergy',t:'NIGHT SHIFT UNION: new members welcome. Tea at the canteen, Thursdays. Bring your own mug. Not that one.'},
+ {at:'twins',t:'MICRO-STUDIOS WITH SEA VIEW: one container, one window (cut by hand). Viewings at low tide. Ask Mrs Birzer.'},
+ {at:'optimiser',t:'SHOW FLAT OPEN: “waterside living” in Hafenost. Parking in the former van depot. Vans not included.'},
+ {at:'horst',t:'HUB 7: hot desks in a former union hall. Forty years of strike history included free of charge.'},
+ {at:'unit9',t:'COMING SOON: a quay with character, previously supervised. Lights now working. Enquiries to Mrs Birzer.'}]};
+const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
+ sub:'Local landlady: “I simply saw the potential”',
+ ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
+ back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their regions come in later updates.)'}};
+const birzerBuys=(reg:string)=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
+const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};
+/* front-page small ads after the end boss: what she bought last first (small screens show only the first ad) */
+const regionEndAds=(reg:string)=>{const E=REGION_END[reg],b=(REGION_ADS[reg]||[]).filter(a=>a.at!=='region'&&st.flags[a.at]).slice(-1).map(a=>a.t);return E?[...b,...E.ads].slice(0,3):b};
+/* the end boss of your region is beaten for the first time: say once that the other lines run again (the boss stays repeatable) */
+function regionWin(A){const r=regionOf(),R0=REGIONS[r];if(!R0||!R0.boss||!R0.boss.includes(A.id)||st.flags['rclear_'+r])return;st.flags['rclear_'+r]=1;dirty=true;
+ note(`${R0.n} is cleaned up. Mrs Birzer owns ${birzerBuys(r).length} properties there now. The other bus lines run for you again.`,'good',true)}

@@ -58,6 +58,7 @@ with sync_playwright() as p:
             if '1 / 5 at home' not in txt:errs.append('traffic cones not bought at the union workshop')
         if os.environ.get('UI_SHOT'):pg.screenshot(path=os.environ['UI_SHOT'])
         pg.locator('svg.map [data-a="zone"][data-v="city"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        if 'portfolio in Hafenost' not in pg.locator('#main').inner_text():errs.append('Mrs Birzer’s portfolio missing on the city map')  # story of the choice
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav

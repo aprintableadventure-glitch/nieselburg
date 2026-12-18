@@ -23,6 +23,19 @@ const CUTS={
    t:`${F.lead} of the ${F.n}: “${L?'We keep this harbour running while they sleep. Help us and you get':'We are a family here. A lean one. Help us and you get'}: ${F.perks.map(p=>p[0].toLowerCase()+p.slice(1)).join(', ')}.”`}}),
   {bg:'hafenost',a:[{s:'brunhilde',x:24,y:56},{s:'@hero',x:44,y:70},{s:'kevin',x:64,y:56,flip:1}],t:'Both sides want you. Their first areas are open now. Around level 290 their first bosses come for you: whoever you beat decides it. Beat Brunhilde and management takes you on; beat Kevin and the union does. That holds for this journey.'},
   {bg:'hafenost',a:[{s:'@hero',x:44,y:72}],who:'vance:h',t:'Mrs Birzer rings. “Whichever side wins, they will need someone to sell the quay to. Make sure it is me.”'}]};
+/* Story of the choice (18.12.2026): riding your line for the first time. Mrs Birzer hands over the ticket, the other lines leave without you
+   (their bye texts), and the bus drops you at the region. One scene list per built region, queued by regionPick */
+for(const k in REGIONS){const r=REGIONS[k];if(!r.built)continue;const o=Object.keys(REGIONS).filter(x=>x!==k).map(x=>REGIONS[x].bye),h=Math.ceil(o.length/2);
+ CUTS['ride_'+k]=[{bg:'square',a:[{s:'@hero',x:44,y:30},{s:'bus',x:30,y:24}],who:'vance:h',t:`Mrs Birzer presses a monthly ticket into your hand: Line ${r.line}, ${r.n}, nowhere else. “An investment,” she says. “You clean up, I buy in. ${r.plan}”`},
+  {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:o.slice(0,h).join(' ')},
+  {bg:'square',tint:'dusk',a:[{s:'@hero',x:44,y:30}],t:`${o.slice(h).join(' ')} Then the ${r.line} pulls in. The driver looks at your ticket for a long time.`},
+  {bg:k,a:[{s:'@hero',x:44,y:72}],t:`Terminus: ${r.n}. ${r.d.split('. ')[0]}. Somewhere behind you, a phone starts ringing. It is Mrs Birzer, asking what the land costs here.`}]}
+/* Story of the choice: the end boss of your side cleans up the region; the Gazette prints Mrs Birzer's front page, the other lines run again */
+const regionEndCut=(reg:string,boss:string,photo:string,t:string)=>{const E=REGION_END[reg];return [{bg:reg,a:[{s:boss,x:48,y:52}],t},
+ {bg:'paper',head:E.head,sub:E.sub,photo,ads:()=>regionEndAds(reg),who:'vance:h',t:`Next morning the Gazette sends its photographer to ${REGIONS[reg].n}: Mrs Birzer, a hard hat over the new coat, in front of her latest property. You are not in the photo. Again.`},
+ {bg:'city',a:[],t:E.back}]};
+(CUTS as Dict).horst=regionEndCut('hafenost','horst','h_unionhall','Horst folds his strike armband like a flag after a parade. By the evening the hall has a new sign, HUB 7, and the harbour is quiet in a way that it has never been at night.');
+(CUTS as Dict).unit9=regionEndCut('hafenost','unit9','h_darkstore','Unit 9’s green eye goes out. In the dark store somebody switches the lights on by hand, and the harbour is quiet in a way that it has never been at night.');
 /* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let and your lodger on the street (W1) */
 const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards. Enquiries to Mrs Birzer, in writing, never.',
  bench:'FOR SALE: one bus shelter bench, slightly sat on. Collection only. Ask for Gaz.',
