@@ -746,3 +746,17 @@ test('skill gems: a share of drops, the jeweller does not cut them', ()=>{
   assert.ok(sk>400*GEM_SK_CH*.5&&sk<400*GEM_SK_CH*1.6,`skill gem share ${sk}/400`);
   for(const k of gemCutKinds(10))assert.ok(!GEMS[k].sk,'not cuttable: '+k);
 });
+/* W2: the local paper. Old saves count what already happened as printed; a new step makes one article, printed once */
+test('local paper: old saves get no old news, a new step prints once', ()=>{
+  const G=game();const o=JSON.parse(fs.readFileSync(path.join(here,'saves','0131-l215.json'),'utf8'));delete o.paper;G.loadSave(clone(o));const st=G.st;
+  assert.ok(st.paper.done.includes('bunker')&&st.paper.done.includes('roof'),'bosses beaten before W2 count as printed');
+  assert.equal(G.paperDue().length,0,'nothing due after loading an old save');
+  st.lodg={pick:{block:'guenther'},offer:{}};
+  const N=G.paperNext();assert.ok(N&&N.head.includes('Günther'),'the lodger makes the headline');
+  assert.equal(G.paperNext(),null,'and is printed only once');
+  assert.ok(G.paperCuts()[0].id==='lodge_block','the cutting is on the fridge');
+  for(const P of G.PAPER)assert.ok(G.PAPER.filter(Q=>Q.id===P.id).length===1,'unique id '+P.id);
+  const svg=G.cleanDecor('block');assert.ok(svg.includes('Günther')&&svg.includes('SOLD')&&!svg.includes('RED GANG'),'block map: lodger window, SOLD board, graffiti gone');
+  st.flags.boss_bunker=0;assert.ok(G.cleanDecor('block').includes('RED GANG'),'graffiti before Big Red');
+  assert.ok(G.folkHere('lad')===!st.flags.boss_busstop,'Bench Council leaves the shelter after Big Gaz');
+});
