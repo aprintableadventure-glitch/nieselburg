@@ -76,6 +76,33 @@ with sync_playwright() as p:
                 for want in wants:
                     if want not in txt:errs.append(f'Jeweller {tab} tab lacks “{want}”')
                 if tab=='bench' and os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
+    # W2: the local paper. A lodger who moved in while you were away makes the Gazette headline; the block map shows him at his window
+    import time
+    sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv['intro']=False;sv['zone']='block'
+    sv['lodg']={'pick':{'block':'guenther'},'offer':{}};sv['paper']={'done':['bunker','toilet','roof','busstop']};sv['t']=int(time.time()*1000)-3600*1000
+    pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
+    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');gz=''
+    for k in range(20):
+        g=pg.locator('#modal .gazette')
+        if g.count():gz=g.inner_text();break
+        L=pg.locator('#cut button:has-text("Skip"), #cut button, #modal button')
+        if L.count() and L.first.is_visible():
+            try:L.first.click(timeout=800)
+            except Exception:pass
+        pg.wait_for_timeout(250)
+    if 'New tenant on the ground floor: Günther' not in gz:errs.append('lodger article missing from the morning Gazette')
+    clear()
+    for k in range(4):
+        try:pg.locator('#nav [data-a="tab"][data-v="home"]').click(timeout=1500);break
+        except Exception:pg.wait_for_timeout(400);clear()
+    pg.wait_for_timeout(300);clear()
+    if 'On the fridge' not in pg.locator('#main').inner_text():errs.append('Gazette cutting missing on the Home tab')
+    pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=2000);pg.wait_for_timeout(300);clear()
+    zb=pg.locator('[data-a="zone"][data-v="block"]')
+    if zb.count():zb.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+    mp=pg.locator('#main svg.map').first.inner_html() if pg.locator('#main svg.map').count() else ''
+    if 'Günther' not in mp or 'SOLD' not in mp:errs.append('block map lacks the lodger window or the SOLD board')
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
