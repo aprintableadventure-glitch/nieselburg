@@ -2,7 +2,7 @@
 /* Points per direction (hybrid nodes count half to each side). With TREE_CAP points learned you may pick: the pure class of your top direction
    (several if tied) and, if your second direction has at least CLASS_HY of the top one's points, the hybrid of both. */
 const DEV_START_LV=0;const DEV_OPEN=false; /* the /dev/ build sets DEV_OPEN: every area, map and boss is open for testing */ /* the /dev/ build sets this (test/mkdev.py): heroes there start at least at this level */
-const THORN_BLEED=.5,GEAR_TWOH=2.1,SHIELDW_MAIN=.5,WOUND_STACK=3; /* Shield Wall halves the main hand; Open Wound lets Tetanus stack twice */
+const THORN_BLEED=.5,GEAR_TWOH=2.1,GEAR_TWOH_TH=1.35,SHIELDW_MAIN=.5,WOUND_STACK=3; /* Shield Wall halves the main hand; Open Wound lets Tetanus stack twice; E7: Two-Hander gives a real two-handed weapon ×GEAR_TWOH_TH (its base values are already ~1.75× a one-hander's) */
 const TREE_CAP=150,CLASS_HY=.5,CLASS_PURE=1,CLASS_MIX=.6,RESPEC_K=20,UNLEARN_K=.2,TSET_LV=150; /* respec: level × RESPEC_K coins, unlearning one talent level × UNLEARN_K; second talent set from level TSET_LV */
 const CLASS_E=[{dmgP:.075},{accP:.1},{evaP:.1},{loot:.1,coin:1,accP:.06},{defP:.1},{hpP:.1}]; /* 0.122: Scrounging also knows where to look (+6% Accuracy) */ /* full class bonus per direction: Muscle, Aim, Hustle, Scrounging, Thick Skin, Stamina */
 const CLASSES={0:'Slugger',1:'Sharpshooter',2:'Runner',3:'Scavenger',4:'Doorman',5:'Survivor',
@@ -111,7 +111,7 @@ const CT_KEY={0:[['Swing for the Fences',{md:.25,ma:-.25,lowf:1}],['Heavy Bag Ro
  '4-5':[['Unstoppable',{mh:.25,mi:.1}],['Tank Treads',{mr:.3,me:-.2}],['Steamroller',{mr:.15,mh:.15,md:-.12}]]};
 /* special keystones: one rule each, no drawback (k_* flags, read in stats(), the gear loop and combat) */
 const CKS={dual:{n:'Dual Wield',e:{k_dual:1},d:'A main-hand weapon can go in your off hand; its values count in full'},
- twoh:{n:'Two-Hander',e:{k_twoh:1},d:'Your main-hand values ×2.1; your off hand stays unused'},
+ twoh:{n:'Two-Hander',e:{k_twoh:1},d:'Your main-hand values ×2.1 (a real two-handed weapon ×1.35); your off hand stays unused'},
  shieldw:{n:'Shield Wall',e:{k_shieldw:1},d:'Off-hand values ×2 (not for a weapon in your off hand), main-hand values ×0.5'},
  plague:{n:'Plague Rat',e:{k_plague:1},d:'Poison stacks up to 3 more times'},
  wound:{n:'Open Wound',e:{k_wound:1},d:'Tetanus deals its damage 50% slower but stacks 3 times'},

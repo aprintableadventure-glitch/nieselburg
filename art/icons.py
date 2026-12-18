@@ -270,6 +270,16 @@ def plushie(c):c.ell(8,10,5,5,I);c.ell(8,5,4,3,I);c.ell(4,2,1,2,I);c.ell(12,2,1,
 def card(c):c.rect(3,1,12,14,'#24302a');c.rect(4,2,11,13,I);c.ell(8,7,2,2,YL);[c.px(x,y,WH) for x,y in((5,4),(10,11),(6,11),(10,3))]
 @ic
 def keyring(c):c.ell(5,5,4,4,MT);c.ell(5,5,2,2,None);c.rect(8,8,13,14,I);c.rect(9,9,12,10,YL)
+@ic
+def paddle(c):thick(c,1,14,9,6,I);c.poly([(8,5),(12,1),(15,4),(11,8)],I);c.line(9,6,13,2,dark(I))
+@ic
+def easel(c):c.rect(2,1,13,8,WH);c.rect(2,1,13,1,I);c.line(4,4,7,4,RD);c.line(4,6,11,6,MD);c.line(7,9,3,15,I);c.line(8,9,12,15,I);c.line(8,9,8,14,I)
+@ic
+def oar(c):c.line(1,15,9,7,I);c.line(2,15,10,7,I);c.poly([(9,7),(12,2),(15,1),(14,4),(10,8)],I);c.line(10,6,14,2,dark(I))
+@ic
+def wrappole(c):thick(c,2,14,10,6,MD);c.rect(9,1,14,7,'#d7ded9');c.line(9,4,14,4,WH);c.rect(9,1,14,1,I)
+@ic
+def rail(c):thick(c,1,13,13,1,I,3);[c.px(x,y,MD) for x,y in((4,10),(7,7),(10,4))]
 IFIX.update({'d':'#d7ded9','D':dark('#d7ded9'),'B':'#6fb7ff','o':dark('#6fb7ff'),'s':'#3b6fd1','S':dark('#3b6fd1'),'t':'#3a3f47','T':light('#d7ded9',.22),'O':light('#6fb7ff',.22),'Q':light(BOARD,.22),'Z':dark(BOARD),'R':dark(RD),'y':dark(YL),'F':light('#3b6fd1',.22),'k':K})
 def make(name):
     c=C(16,16);D[name](c);c.shade(cols=SH|{'#d7ded9','#6fb7ff','#3b6fd1'});c.outline();r,P=c.export(IFIX)

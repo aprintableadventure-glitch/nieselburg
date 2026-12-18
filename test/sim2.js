@@ -111,6 +111,7 @@ function itemV(it,S,w,slot){if(!it)return-1;if(P.real)return E.st.eq[slot]===it?
  return v}
 function wear(m){const st=E.st;let S=E.stats(),w=weights(S,m);
  for(const it of [...st.bag]){const I=E.ITEMS[it.id];if(!I)continue;const sl=I.sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=P.real?-trialItem(it,k):c?itemV(c,S,w,k):-1;if(v<wv){wv=v;worst=k}}
+  if(!P.real&&worst){const th=x=>x&&E.ITEMS[x.id]&&E.ITEMS[x.id].th;if(th(it)&&st.eq.off)wv+=itemV(st.eq.off,S,w,'off');else if(worst==='off'&&th(st.eq.main))continue} /* E7: a two-hander also replaces the off hand; base-value bots keep a worn two-hander */
   if(worst&&(P.real?-wv>0:itemV(it,S,w,worst)>wv)){E.act('equip',it.uid+':'+worst);S=E.stats();w=weights(S,m)}}}
 function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq[k]=null;for(const it of [...st.bag])E.act('sell',it.uid);E.resetSC();return} /* naked run: no gear at all */
  wear(refFoe());

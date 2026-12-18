@@ -137,6 +137,16 @@ Object.assign(ITEMS,{
  bandshoes:{n:'Brass Band Marching Shoes',sl:'feet',st:{hp:55,eva:13,def:11,resF:.1},t:'#1b1b22'},
  pickersuit:{n:'Thermal Picker Suit',sl:'body',st:{hp:101,eva:26,resC:.12},t:'#3b6fd1'},pickpole:{n:'Telescopic Picking Pole',sl:'main',st:{apen:0.12,dmg:66,acc:30},t:'#e08a2a'},
  terminal2:{n:'Handheld Terminal Mk II',sl:'off',st:{def:22,hp:42,acc:18},t:'#2b2f35'},
+ /* E7 (V3): real two-handed weapons (th:1). They take the main hand AND the off hand (equipping one moves the off-hand item to the bag),
+    so their base values are higher than a one-hander's from the same area (about ×1.75 damage, ×1.5 accuracy, more armour pen.).
+    Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
+ crowbar2h:{n:'Two-Metre Crowbar',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
+ soupaddle:{n:'Industrial Soup Paddle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
+ flipchart:{n:'Flip-Chart Easel',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5a34'},
+ sweepoar:{n:'Lifeboat Sweep Oar',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#e08a2a'},
+ wrappole:{n:'Stretch-Wrap Pole',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#3b6fd1'},
+ bumperrail:{n:'Bowling Alley Bumper Rail',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#d9b45a'},
+ serverrail:{n:'Rack-Mount Server Rail',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#9aa3ad'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -235,7 +245,9 @@ const UQ_K={eva2def:.3,oneeye:{crit:2,acc:.75},bump:{blk:2,spd:1.15}};
 const V2_ITEM_X=1.4;{const v2=new Set<string>();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
  for(const id of v2){const I=ITEMS[id];if(!I||I.uq||I.cr)continue;for(const k in I.st)if(Number.isInteger(I.st[k]))I.st[k]=Math.round(I.st[k]*V2_ITEM_X)}}
 const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
-const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:sl==='main'&&dualOn()?['main','off']:[sl];
+const slotsFor=(sl,id?)=>sl==='trinket'?['trinket1','trinket2']:id&&ITEMS[id]&&ITEMS[id].th?['main']:sl==='main'&&dualOn()?['main','off']:[sl]; /* E7: a two-hander only ever goes in the main hand */
+/* E7: real two-handed weapon (item or item id); thMain() = one is worn in the main hand, so the off hand is blocked */
+const isTh=x=>{const I=ITEMS[typeof x==='string'?x:x&&x.id];return!!(I&&I.th)},thMain=(eq?)=>isTh((eq||st.eq).main);
 const dualOn=()=>{const e=classEffects();return!!(e&&e.k_dual)}; /* class keystone Dual Wield: a weapon may go in the off hand */
 /* item tiers (conditions): w = drop weight in %, af = [fewest, most] random affixes (E1, 07b-affixes.ts; up to 3 prefixes and 3 suffixes).
    Every tier also raises the item's base values by RAR_GROW. f = flat bonus per stat, only for the one-of-a-kind legends (dropU).

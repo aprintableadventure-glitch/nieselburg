@@ -633,3 +633,25 @@ test('diary: every story entry has a place in the order, side pairs count once a
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
+test('two-handers (E7): take both hands, block the off hand, only drop after Big Gaz', ()=>{
+  const G=game(),st=G.st;st.lvl=300;
+  const ths=Object.keys(G.ITEMS).filter(id=>G.ITEMS[id].th);
+  assert.ok(ths.length>=7,'at least seven two-handers');
+  for(const id of ths){assert.equal(G.ITEMS[id].sl,'main',id);
+    const where=G.AREAS.filter(A=>(A.sp||[]).some(([f])=>(G.MON[f].d||[]).some(([d])=>d===id)));
+    assert.ok(where.length&&where.every(A=>A.reg),`${id} drops only in a region`)}
+  const sh=G.mkItem('palletboard',{r:1,il:240}),one=G.mkItem('scangun',{r:1,il:240}),two=G.mkItem('crowbar2h',{r:1,il:240});
+  st.bag.push(one,sh);G.act('equip',one.uid);G.act('equip',sh.uid);
+  assert.equal(st.eq.off,sh);const withShield=G.stats();
+  st.bag.push(two);G.act('equip',two.uid);
+  assert.equal(st.eq.main,two,'two-hander in the main hand');assert.equal(st.eq.off,null,'off hand emptied');
+  assert.ok(st.bag.includes(sh)&&st.bag.includes(one),'both old items back in the bag');
+  assert.ok(G.thMain());
+  /* putting the shield back moves the two-hander out */
+  G.act('equip',sh.uid);assert.equal(st.eq.off,sh);assert.equal(st.eq.main,null);assert.ok(st.bag.includes(two));
+  /* worn together by force (old save, loadout): the off hand does not count */
+  st.eq.main=two;st.bag=st.bag.filter(x=>x!==two);const a=G.stats();st.eq.off=null;const b=G.stats();
+  assert.equal(a.def,b.def,'off hand ignored under a two-hander');
+  assert.ok(withShield.dmax<a.dmax,'more damage than one-hander + shield');
+  assert.ok(G.GEAR_TWOH_TH>1&&G.GEAR_TWOH_TH<G.GEAR_TWOH);
+});
