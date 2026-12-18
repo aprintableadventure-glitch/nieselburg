@@ -79,6 +79,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=(st.eq2||{}) as any;st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<bagCap()){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
+ case'rrsel':ui.rr=ui.rr===+v?0:+v;break; /* E3: open or close the reroll panel of a bag item */
+ case'aflock':{const[u,k]=v.split(':'),it=st.bag.find(x=>x.uid===+u);if(it&&rerollable(it)&&it.af.some(a=>a[0]===k)){const L=it.afl||[];it.afl=L.includes(k)?L.filter(x=>x!==k):[...L,k];if(!it.afl.length)delete it.afl}break}
+ case'reroll':{const it=st.bag.find(x=>x.uid===+v);if(it){const c=rerollCost(it);if(rerollItem(it)){note(`Rerolled ${it.n} for ${money(c)} coins: ${it.af.map(a=>AFFIXES[a[0]].n+' T'+(a[1]+1)).join(', ')}.`,'good');hint('reroll')}}break}
  case'lock':{const it=st.bag.find(x=>x.uid===+v);if(it){if(it.lock)delete it.lock;else it.lock=1}break} /* 0.127 (Ari): a locked item is never sold by the bag buttons, the loot filter or a full bag */
   case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0&&!st.bag[i].lock){SC=null;st.coins=r2(st.coins+st.bag[i].val);st.bag.splice(i,1)}break}
  case'sella':ui.sellAll=true;break;case'sellano':ui.sellAll=false;break;

@@ -278,3 +278,37 @@ test('unique effects: a worn unique grants its keystone or rule, also on items f
   assert.equal(S.blk,0,'Spider-Silk Socks: no block');assert.ok(S.def>=without.def+Math.round(S.eva*g.UQ_K.eva2def)-1,'Spider-Silk Socks: Evasion adds Armour');
   assert.ok(base.maxHp>0);
 });
+
+/* ---------- E3 rerolling ---------- */
+test('reroll: closed before Big Gaz and before the regions, opens with both', ()=>{
+  const g=game();const it=g.mkItem('plunger',{r:5,il:200});g.st.coins=1e9;
+  assert.equal(g.rerollOpen(),false,'fresh game');assert.equal(g.rerollItem(it),false,'nothing happens while closed');
+  g.st.flags.boss_busstop=1;assert.equal(g.rerollOpen(),false,'Big Gaz alone is not enough (Jeweller comes with the regions)');
+  g.st.region='hafenost';assert.equal(g.rerollOpen(),true);
+  assert.equal(g.rerollable({...it,u:'mythic'}),false,'legends cannot be rerolled');
+  assert.equal(g.rerollable({id:'plunger',r:3,st:{dmg:5}}),false,'items from before affixes cannot be rerolled');
+});
+test('reroll: price grows with item level, condition and every lock', ()=>{
+  const g=game();const a={id:'plunger',r:4,il:100,af:[['beefy',0,5],['steady',0,6]]};
+  const c0=g.rerollCost(a);assert.ok(c0>0);
+  assert.ok(g.rerollCost({...a,il:300})>c0,'item level');assert.ok(g.rerollCost({...a,r:6})>c0,'condition');
+  assert.equal(g.rerollCost({...a,afl:['beefy']}),Math.round(c0*g.REROLL_LOCK),'one lock');
+  assert.equal(g.rerollCost({...a,afl:['beefy','steady']}),Math.round(c0*g.REROLL_LOCK**2),'two locks');
+});
+test('reroll: locked affixes stay, the rest rolls again within the rules, values and coins add up', ()=>{
+  const g=game();g.st.flags.boss_busstop=1;g.st.region='hafenost';
+  for(let i=0;i<60;i++){const r=4+(i%4),it=g.mkItem(i%2?'plunger':'cardigan',{r,il:120+i*5});if(it.af.length<2)continue;
+    const base={...it.st};for(const[k,,v]of it.af){const K=g.AFFIXES[k].k;base[K]=(base[K]||0)-v}
+    const lock=it.af[0];it.afl=[lock[0]];const c=g.rerollCost(it);g.st.coins=c+10;
+    assert.equal(g.rerollItem(it),true,'reroll works');near(g.st.coins,10,1e-6,'price paid');
+    assert.equal(JSON.stringify(it.af[0]),JSON.stringify(lock),'locked affix unchanged');assert.equal(JSON.stringify(it.afl),JSON.stringify([lock[0]]),'lock kept');
+    const[a0,a1]=g.RAR[r].af;assert.ok(it.af.length>=Math.max(1,a0)&&it.af.length<=a1,`count ${it.af.length} in ${a0}-${a1}`);
+    assert.equal(new Set(it.af.map(a=>a[0])).size,it.af.length,'no affix twice');
+    assert.ok(it.af.filter(a=>g.AFFIXES[a[0]].p).length<=g.AF_MAX&&it.af.filter(a=>!g.AFFIXES[a[0]].p).length<=g.AF_MAX,'side limits');
+    const want={...base};for(const[k,,v]of it.af){const K=g.AFFIXES[k].k;want[K]=(want[K]||0)+v}
+    for(const K of new Set([...Object.keys(want),...Object.keys(it.st)]))near(it.st[K]||0,want[K]||0,.051,`${K}: base + affixes`);
+    assert.equal(it.val,g.itemVal(it.st,r),'sell value follows the new values')}
+  const it=g.mkItem('plunger',{r:5,il:200});it.afl=it.af.map(a=>a[0]);g.st.coins=1e12;
+  assert.equal(g.rerollItem(it),false,'all locked: nothing to reroll');
+  delete it.afl;g.st.coins=0;assert.equal(g.rerollItem(it),false,'not enough coins');
+});
