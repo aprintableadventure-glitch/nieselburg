@@ -53,6 +53,7 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .hitline{font-family:"Rubik",sans-serif;min-height:22px;color:var(--gold)}
 .nums{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .tag{font-size:12px;font-weight:800;margin-left:6px}
+.afl{margin-top:1px;line-height:1.3}.afT{font-size:10px;font-weight:800;color:var(--gold);opacity:.8}
 .down{color:#ff8a8a}
 .pill{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute);margin:2px 4px 0 0}.pill.on{color:#121417;background:var(--gold);border-color:var(--gold)}
 .tsq{display:inline-block;width:16px;height:16px;border:2px solid;border-radius:3px;margin-right:4px;vertical-align:middle}
@@ -880,18 +881,20 @@ const V2_ITEM_X=1.4;{const v2=new Set        ();for(const A of AREAS)if(A.zone){
 const SLOT_ICON={neck:'amulet',main:'sword',off:'shield',head:'cap',body:'armour',legs:'pants',feet:'boot',trinket:'ring'};
 const slotsFor=sl=>sl==='trinket'?['trinket1','trinket2']:sl==='main'&&dualOn()?['main','off']:[sl];
 const dualOn=()=>{const e=classEffects();return!!(e&&e.k_dual)}; /* class keystone Dual Wield: a weapon may go in the off hand */
-/* item tiers: w = drop weight in %, f = flat bonus per stat (Max HP ×5), x = extra random stats, sp = one special effect.
-   Every tier also raises the item's base values by RAR_GROW (20%). V1 only drops up to MAX_TIER (Mint Condition); higher tiers come with V2. */
+/* item tiers (conditions): w = drop weight in %, af = [fewest, most] random affixes (E1, 07b-affixes.ts; up to 3 prefixes and 3 suffixes).
+   Every tier also raises the item's base values by RAR_GROW. f = flat bonus per stat, only for the one-of-a-kind legends (dropU).
+   Before E1 the tiers gave flat bonuses (f), extra random stats (x) and one special (sp) instead of affixes; old items keep those values.
+   V1 only drops up to MAX_TIER (Mint Condition); higher tiers come with V2. */
 const RAR=[
- {n:'Junk',c:'#7d858f',w:35},
- {n:'Used',c:'#d7ded9',w:30},
- {n:'Decent',c:'#5fb86c',w:20,f:1},
- {n:'Refurbished',c:'#6fb7ff',w:10,f:2,x:1},
- {n:'Mint Condition',c:'#b07cff',w:4,f:3,x:2,sp:[{thornsArm:.05},{ls:.01},{rip:.05},{blk:.05},{psn:.05},{bleedC:.05},{scratch:.05},{stun:.05},{steal:.01},{counter:.05}]}, /* 0.85: Mint Condition gets one small special too */
- {n:'Limited Edition',c:'#f08a4b',w:.8,f:4,x:2,sp:[{thorns:1},{crit:.02},{coin:1},{ls:.02},{counter:.04},{blk:.04},{open:3},{stun:.05},{twice:.05},{bleedC:.1},{shield:4},{bleedP:.15},{psnP:.15},{scratch:.1},{scrP:.15}]},
- {n:"Collector's Item",c:'#e5484d',w:.19,f:5,x:3,sp:[{pierce:1},{killheal:2},{mom:.075},{rip:.15},{fin:.25},{bleedP:.25},{psnP:.25},{scratch:.15},{scrP:.25}]},
- {n:'Urban Legend',c:'#f2c14e',w:.01,f:6,x:3,spn:2,sp:[{killhealP:.02},{mom:.1},{rip:.2},{fin:.3},{twice:.1},{apen:.1},{bleedC:.15},{psn:.1},{ls:.03},{bleedP:.35},{psnP:.35},{scratch:.2},{scrP:.35}]}]; /* 0.98 (Ari): two different specials */
-const RAR_GROW=.2,MAX_TIER=4;
+ {n:'Junk',c:'#7d858f',w:35,af:[0,0]},
+ {n:'Used',c:'#d7ded9',w:30,af:[1,1]},
+ {n:'Decent',c:'#5fb86c',w:20,f:1,af:[1,2]},
+ {n:'Refurbished',c:'#6fb7ff',w:10,f:2,af:[2,2]},
+ {n:'Mint Condition',c:'#b07cff',w:4,f:3,af:[2,3]},
+ {n:'Limited Edition',c:'#f08a4b',w:.8,f:4,af:[3,4]},
+ {n:"Collector's Item",c:'#e5484d',w:.19,f:5,af:[4,5]},
+ {n:'Urban Legend',c:'#f2c14e',w:.01,f:6,af:[5,6]}];
+const RAR_GROW=.1,LEG_RAR_GROW=.2,MAX_TIER=4; /* E1: base growth per tier .2 → .1, the affixes carry the rest; legends keep .2 */
 /* 0.85: chance effects from items: poison (a share of the foe's Max HP per second) and a bleed for a share of your max damage per second; both ignore Armour */
 const POISON={t:5,pct:.005,boss:.0025,max:5,bossFloor:.5,hit:.1} /* 0.100: stacks up to max, each stack has its own timer; a new stack at max refreshes the oldest */,TET_BASE=.15,TET_HIT=.35; /* 0.116 (Ari): every stack bleeds TET_HIT of the hit that caused it per second (crits count), poison stacks deal POISON.hit of their hit plus POISON.pct of the foe's Max HP per second; both before their % modifiers */ /* Tetanus: one effect. A chance per hit (bleedC, up to 100%) to make the foe bleed for BLEED_T s; the bleed deals TET_BASE of your max damage per second, plus flat (bleed) and percent (bleedP) bonuses */
 /* 0.130 (Ari): a dodge can leave a scratch: 33% of your thorns + 10% of your Evasion as damage over 5 s, ignores Armour, up to 3 at once */
@@ -1035,12 +1038,92 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S                  ={};
  const walk=(o,src,d=0)=>{if(!o||typeof o!=='object'||d>8)return;const v=Object.values(o);
   if(!Array.isArray(o)&&v.length&&v.every(x=>typeof x==='number')){for(const k of Object.keys(o))if(!STAT_REF.has(k))(S[k]=S[k]||new Set()).add(src);return}
   for(const x of v)walk(x,src,d+1)};
- for(const it of Object.values(ITEMS))walk((it       ).st,'gear');for(const X of SETS)walk(X.b,'gear');for(const r of RAR)walk(r.sp,'gear');
+ for(const it of Object.values(ITEMS))walk((it       ).st,'gear');for(const X of SETS)walk(X.b,'gear');for(const A of Object.values(AFFIXES))walk({[A.k]:A.a},'gear');
  for(const n of Object.values(N))walk((n       ).e,'talents');
  for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f       ).buff,'food');for(const f of Object.values(DISH))walk((f       ).b,'food');
  for(const r of LOG_REW)walk(r.o,'other');
  return STAT_SRC=S}
+/* ---------- E1 (18.12.2026): random affixes with tiers, PoE-style (own names) ----------
+   Every dropped or crafted item (not the one-of-a-kind legends) rolls random affixes on top of its base values:
+   - up to AF_MAX prefixes (mostly offence and life) and AF_MAX suffixes (accuracy, crits, speed, resistances, utility), each affix at most once;
+   - the condition (RAR[].af) sets how many affixes an item gets; better conditions still raise the base values a little (RAR_GROW);
+   - each item has a base type (AF_BT, from its slot and base values); every affix has a weight per base type (w), 0 or missing = never on that base;
+   - the item level (it.il) is the level of the area the item dropped in (shifts raise it by their level factor). It decides which tiers
+     an affix can roll: tier t needs item level AF_IL[t]. An affix rolls one of the AF_TOP best tiers its item level allows;
+   - a tier's values run from val(AF_IL[t]) to val(AF_IL[t+1]), with val(il) = a + b × il (rounded by the key's kind).
+   Base type tokens: weapon (main hand), shield (off hand with Armour), gadget (other off hands), arm / eva / mix (head, body, legs, boots
+   with Armour and Max HP, with Evasion, or both), neck, trinket. Affix values add to the item's base values (it.st); it.af keeps the list
+   [affix id, tier, value] for the tooltip and later rerolls (E3). Items without it.af (older saves) keep their values. */
+const AF_MAX=3,AF_TOP=3,AF_IL=[1,10,25,45,70,100,140,190,250,320,400,500];
+                                                                                 
+/* p:1 = prefix, p:0 = suffix. il = lowest item level the affix can appear at (specials start later) */
+const AFFIXES            ={
+ /* prefixes: offence and life */
+ beefy:{n:'Beefy',p:1,k:'dmg',a:4,b:.05,w:{weapon:100,gadget:20,neck:40,trinket:30,mix:10}},
+ knuckle:{n:'Knuckle-Dusted',p:1,k:'dmgP',a:.03,b:.0004,w:{weapon:60,neck:30,trinket:20,gadget:10}},
+ padded:{n:'Well-Padded',p:1,k:'hp',a:20,b:.25,w:{arm:100,mix:80,eva:40,shield:60,neck:30,trinket:30,weapon:10,gadget:20}},
+ hearty:{n:'Hearty',p:1,k:'hpP',a:.03,b:.0002,w:{arm:40,mix:30,eva:15,shield:30,neck:20,trinket:20}},
+ reinforced:{n:'Reinforced',p:1,k:'def',a:2.5,b:.035,w:{arm:100,shield:100,mix:60,eva:10}},
+ bubble:{n:'Bubble-Wrapped',p:1,k:'defP',a:.04,b:.0005,w:{arm:50,shield:50,mix:30}},
+ slippery:{n:'Slippery',p:1,k:'eva',a:6,b:.075,w:{eva:100,mix:60,gadget:80,arm:10,neck:30,trinket:30}},
+ greased:{n:'Greased',p:1,k:'evaP',a:.04,b:.0005,w:{eva:50,mix:30,gadget:40}},
+ sharpened:{n:'Sharpened',p:1,k:'apen',a:.02,b:.0002,w:{weapon:20},il:20},
+ showy:{n:'Showy',p:1,k:'open',a:4,b:.08,w:{weapon:15,gadget:10},il:10},
+ rusty:{n:'Rusty',p:1,k:'bleedC',a:.03,b:.0002,w:{weapon:8,shield:4},il:20},
+ toxic:{n:'Past Its Best-Before',p:1,k:'psn',a:.03,b:.0002,w:{weapon:8,gadget:5},il:20},
+ spiky:{n:'Spiky',p:1,k:'thornsArm',a:.04,b:.0003,w:{shield:15,arm:10},il:30},
+ leechy:{n:'Leechy',p:1,k:'ls',a:.008,b:.00005,w:{weapon:6,neck:6,trinket:4},il:40},
+ momentous:{n:'Unstoppable',p:1,k:'mom',a:.04,b:.0002,w:{weapon:6},il:60},
+ /* suffixes: accuracy, crits, speed, resistances and utility */
+ steady:{n:'of the Steady Hand',p:0,k:'acc',a:6,b:.075,w:{weapon:80,gadget:80,eva:30,mix:30,neck:40,trinket:50}},
+ optician:{n:'of the Optician',p:0,k:'accP',a:.04,b:.0005,w:{weapon:40,gadget:40,neck:20,trinket:20}},
+ nightbus:{n:'of the Night Bus',p:0,k:'aspd',a:.02,b:.0002,w:{weapon:40,gadget:20,neck:15,trinket:15},il:10},
+ luck:{n:'of Lucky Breaks',p:0,k:'crit',a:.01,b:.0001,w:{weapon:40,trinket:30,neck:30,gadget:20},il:10},
+ punchline:{n:'of the Punchline',p:0,k:'critdmg',a:3,b:.05,w:{weapon:30,neck:20,trinket:20}},
+ fireproof:{n:'of Fireproofing',p:0,k:'resF',a:.04,b:.0006,w:{arm:30,eva:30,mix:30,shield:30,neck:20,trinket:20},il:60},
+ freezer:{n:'of the Walk-In Freezer',p:0,k:'resC',a:.04,b:.0006,w:{arm:30,eva:30,mix:30,shield:30,neck:20,trinket:20},il:60},
+ earthed:{n:'of the Earthed Plug',p:0,k:'resL',a:.04,b:.0006,w:{arm:30,eva:30,mix:30,shield:30,neck:20,trinket:20},il:60},
+ weather:{n:'of Weatherproofing',p:0,k:'resA',a:.02,b:.0003,w:{neck:20,trinket:20,shield:10},il:60},
+ plasters:{n:'of Plasters',p:0,k:'regen',a:.4,b:.02,w:{arm:30,mix:30,eva:15,neck:20,trinket:20}},
+ seconds:{n:'of Seconds',p:0,k:'killheal',a:3,b:.06,w:{arm:10,mix:10,neck:10,trinket:10,weapon:5}},
+ clingfilm:{n:'of Cling Film',p:0,k:'shield',a:8,b:.2,w:{shield:20,arm:10,mix:5},il:10},
+ skipdive:{n:'of the Skip Dive',p:0,k:'loot',a:.03,b:.0003,w:{trinket:20,neck:15}},
+ nightschool:{n:'of Night School',p:0,k:'xp',a:.02,b:.0002,w:{trinket:15,neck:15}},
+ doorstep:{n:'of the Doorstep',p:0,k:'blk',a:.02,b:.0001,w:{shield:20},il:30},
+ comeback:{n:'of Comebacks',p:0,k:'counter',a:.03,b:.0002,w:{shield:10,gadget:10,eva:10},il:30},
+ retort:{n:'of the Witty Retort',p:0,k:'rip',a:.04,b:.0003,w:{eva:10,gadget:10},il:40},
+ doubletake:{n:'of the Double Take',p:0,k:'twice',a:.02,b:.0001,w:{weapon:10,trinket:5},il:50},
+ dazed:{n:'of the Dazed Look',p:0,k:'stun',a:.02,b:.0002,w:{weapon:8},il:40},
+ scratchcard:{n:'of the Scratch Card',p:0,k:'scratch',a:.03,b:.0002,w:{eva:8,gadget:5},il:30}};
+/* item base type from slot and base values; an item may set bt itself */
+function afBase(id       )       {const B=ITEMS[id];if(B.bt)return B.bt;const s=B.st||{},sl=B.sl;
+ if(sl==='main')return 'weapon';if(sl==='neck'||sl==='trinket')return sl;
+ const d=(s.def||0)/.7+(s.hp||0)/5,e=((s.eva||0)+(s.acc||0))/1.5;
+ if(sl==='off')return d>=e?'shield':'gadget';
+ return d>1.5*e?'arm':e>1.5*d?'eva':'mix'}
+const AF_BT             ={};for(const id in ITEMS)AF_BT[id]=afBase(id);
+/* rounding by kind: whole numbers for flat values, 0.1 for regeneration, 0.1% for lifesteal, 1% for the rest */
+const afRound=(k       ,v       )=>k==='regen'?Math.round(v*10)/10:k==='ls'?Math.round(v*1000)/1000:['dmg','hp','def','eva','acc','open','critdmg','killheal','shield'].includes(k)?Math.max(1,Math.round(v)):Math.round(v*100)/100;
+const afVal=(A      ,il       )=>A.a+A.b*il;
+/* highest tier an item level allows (0-based) */
+const afTopTier=(il       )=>{let t=0;while(t+1<AF_IL.length&&AF_IL[t+1]<=il)t++;return t};
+function afRange(A      ,t       )                {const hi=t+1<AF_IL.length?AF_IL[t+1]:AF_IL[t]*1.25;return[afRound(A.k,afVal(A,AF_IL[t])),afRound(A.k,afVal(A,hi))]}
+/* roll n affixes for an item: weights of its base type, at most AF_MAX of each side, no affix twice */
+function rollAffixes(id       ,n       ,il       )                         {const bt=AF_BT[id]||afBase(id),out                         =[],side=[0,0];
+ for(let i=0;i<n;i++){const pool=Object.entries(AFFIXES).filter(([k,A])=>(A.w[bt]||0)>0&&il>=(A.il||1)&&side[A.p]<AF_MAX&&!out.some(o=>o[0]===k));if(!pool.length)break;
+  let tw=0;for(const[,A]of pool)tw+=A.w[bt];let x=R()*tw,pick=pool[0];for(const P of pool){if((x-=P[1].w[bt])<0){pick=P;break}}
+  const[k,A]=pick,top=afTopTier(il),lo=Math.max(afTopTier(A.il||1),top-AF_TOP+1),t=lo+fl(R()*(top-lo+1)),[v0,v1]=afRange(A,t);
+  out.push([k,t,afRound(A.k,v0+R()*(v1-v0))]);side[A.p]++}
+ return out}
+/* the item level an item gets when it is made outside a fight (shops, fishing): the level of the area it drops in, else your level */
+const ITEM_IL             ={};{const lvOf=(aid       )=>{const r=AREA_LV[aid]||BOSS_LV[aid];return r?Math.round((r[0]+r[1])/2):0},put=(id       ,l       )=>{if(l&&(!ITEM_IL[id]||l<ITEM_IL[id]))ITEM_IL[id]=l};
+ for(const A of AREAS){const l=lvOf(A.id);for(const[f]of A.sp||[])for(const[d]of MON[f].d||[])put(d,l);if(A.boss)for(const[d]of MON[A.boss].d||[])put(d,lvOf(A.id))}
+ for(const X of SETS)for(const i of X.items)put(i,lvOf(X.area))}
+/* item level of a drop: middle of the area's level range (the boss's range in a boss fight), times the shift's level factor */
+const dropIl=(aid       ,boss        ,shift       ,home        )=>{const r=(boss&&BOSS_LV[aid])||areaTab(aid)||[1,1];return Math.max(1,Math.round((r[0]+r[1])/2*(shift&&!boss?shiftF(home||aid,shift):1)))};
+/* short affix list for the item name: "Beefy · of the Night Bus" with tiers in the tooltip */
+const afLine=(it     )=>it.af&&it.af.length?`<div class="mute small afl" title="Item level ${it.il||'?'}. Affixes roll a tier from their item level (higher tier = bigger values).">${it.af.map(([k,t])=>AFFIXES[k]?`${esc(AFFIXES[k].n)} <span class="afT">T${t+1}</span>`:'').filter(Boolean).join(' · ')}</div>`:'';
 /* ---------- Morna: an independent discounter across the road. Every coin spent there counts towards your standing with Gloria at the till (LOYAL),
    which opens more shelves and gives a discount. Bags (up) are bought once; food goes into your stock at home ---------- */
 const LOYAL=[{n:'New Face',at:0,disc:0,g:'Gloria scans your things without looking up.'},{n:'Regular',at:250,disc:.05,g:'Gloria nods at you. In this shop, that is a lot.'},
@@ -2311,7 +2394,7 @@ const HINTS=withX                                                       ()({
  talents:{who:'dale:s',t:'Talent points',p:['Every level gives you a talent point. Open “Talents”: you start in the middle of the web and can learn any talent next to one you already have.',
   'Each direction is built around one stat. Muscle: Damage. Aim: Accuracy, so you miss less and land more critical hits. Hustle: Evasion and faster attacks. Scrounging: coins, item drops and food space. Thick Skin: Armour, which takes a share off every hit you take, more the bigger your Armour is next to the hit (at most 85%). Stamina: Max HP and healing over time.',
   'Keystones are strong, but always come with a catch. The web holds 150 points; after that the block gives you a name, and you level on in your class tree.']},
- gear:{who:'sharon',t:'Gear',p:['Foes drop gear. It lands in your bag next to the fight on the “Adventure” tab, where you can put it on or sell it.','Every item comes in a condition from Junk to Mint Condition: better conditions mean better values, and Mint Condition carries one small special, like poison or a chance to block. What you wear shows on your hero.']},
+ gear:{who:'sharon',t:'Gear',p:['Foes drop gear. It lands in your bag next to the fight on the “Adventure” tab, where you can put it on or sell it.','Every item comes in a condition from Junk to Mint Condition: better conditions carry more random affixes (extra Damage, Max HP, resistances, a chance to block …) and slightly better base values. The tougher the area, the bigger the affixes can roll. What you wear shows on your hero.']},
  ko:{who:'sharon:h',t:'Knocked out',p:['You woke up on the sofa. Sharon “borrowed” a third of your coins, and you stay at home until you head out again yourself.','Tip: set the eating line higher, take better food, or go back to an easier area for a while.']},
  cleared:{who:'vance',t:'Area cleared',p:['Every area you clear opens the next one. You can always go back.','The more foes you defeat in an area, the higher its mastery: foes appear faster, drop more and give more. Each mastery level also earns a stamp in the logbook.']},
  elite:{who:'vance',t:'Elite foes',p:['Some foes show up with one or two traits and a golden outline: elite foes. They are tougher, but give three times the XP, coins and drops.']},
@@ -2469,6 +2552,7 @@ function wikiCombat(){const rows=[
  ['Foe crits','Foes and bosses crit too: 5% of their hits deal 50% more. The further their Accuracy is above your Evasion, the more often and the harder: per full Evasion of surplus +5% chance and +0.25× damage, up to 25% and ×2.25. Evasion keeps this down; the Unbreakable keystone takes 30% off every crit.'],
  ['Graze','If your Evasion is far above a foe’s Accuracy, the hits that still land do less damage, up to half.'],
  ['Talent web and respec',`The web holds ${TREE_CAP} points. Resetting it costs your level × ${RESPEC_K} coins, unlearning one talent your level × ${UNLEARN_K}. The first time the web is full you get one free reset. From level ${TSET_LV} you keep two talent sets.`],
+ ['Affixes',`Dropped and crafted gear rolls random affixes on top of its base values: up to ${AF_MAX} prefixes (mostly damage, life and defence) and ${AF_MAX} suffixes (accuracy, crits, speed, resistances and the like), never the same one twice. The condition decides how many (Junk none, Used one, up to six on an Urban Legend). The item level, the level of the area it dropped in (harder shifts count higher), decides which tiers can roll; the tier shows next to the affix (T1, T2 …, higher is bigger). What kind of item it is matters too: shields and hi-vis gear roll Armour more often, tracksuits Evasion, weapons Damage.`],
  ['Loot filter',`In the bag on the Adventure tab: sell new drops up to a condition, always sell some sets, ban up to ${LF_BAN} sets from new drops, and always keep items with certain effects.`]];
  return `<p class="mute">How fights work, in short.</p><div class="wgrid">${rows.map(([t,p])=>`<div class="card stackv"><b>${esc(t)}</b><span class="small">${esc(p)}</span></div>`).join('')}</div>`}
 /* E0 (17.12.2026): every value from the stat list (STAT, 07a-stats.ts), grouped, with its kind and where it comes from */
@@ -2706,7 +2790,7 @@ function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.
 function autoEat(S){const X=FOOD[st.pkX];if(X.buff&&st.steak>0&&!(st.buffT>0)&&st.act&&st.act.k==='fight')eat(S,'steak');
  if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(!X.buff&&st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
 function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&&X.buff){st.steak--;st.buffT=X.dur;st.buffId=st.pkX;SC=null;dirty=true;sfx('drink',{n:X.n});return}st[k]--;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}!`,'bad',true);SC=null;dirty=true}}
-function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E0=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},E=awayRun?{...E0,xp:E0.xp*OFFLINE.xp,drop:E0.drop*OFFLINE.drop}:E0,D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
+function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E0=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},E=awayRun?{...E0,xp:E0.xp*OFFLINE.xp,drop:E0.drop*OFFLINE.drop}:E0,D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),il:dropIl(A.id,!!a.boss,m.shift||0,FOE_AREA[m.id]),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
  for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*L.loot*E.drop)got.push(drop(id,L,sb));
@@ -2741,17 +2825,18 @@ const ITEM_HP_X=1.5,ITEM_LV_B=.85,ITEM_LV_KEYS=['dmg','acc','eva','def','hp','re
 // Garden and Courtyard double/graveyard set by hand (Ari): ×3 and ×6
 const ITEM_LV_HALF={hall:1,garden:1,yard:1},ITEM_LV_FIX={hall:{2:2.9,3:5.3},garden:{2:3,3:6},yard:{2:3,3:6}},shiftIlv=(aid,d)=>{const x=ITEM_LV_FIX[aid]&&ITEM_LV_FIX[aid][d];if(x)return x;const f=shiftF(aid,d)**ITEM_LV_B;return ITEM_LV_HALF[aid]?Math.max(1,f/2):f};
 function mkItem(id,S)     {const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s=({}        );
- for(const[k,v]of Object.entries(B.st))s[k]=k==='dodgeheal'?v:v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1); /* shares like armour penetration only grow by the tier percentage */
- for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
- if(T.sp){const pool=[...T.sp];for(let n=0;n<(T.spn||1)&&pool.length;n++){const e=pool.splice(fl(R()*pool.length),1)[0];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}}
+ for(const[k,v]of Object.entries(B.st))s[k]=k==='dodgeheal'?v:v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9); /* shares like armour penetration only grow by the tier percentage */
  if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X); /* 0.94: more base HP on gear */
  const ilv=S.ilv||1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
+ /* E1: random affixes, count from the condition, tiers from the item level */
+ const il=Math.max(1,Math.round(S.il||ITEM_IL[id]||(typeof st!=='undefined'&&st?st.lvl:1))),[a0,a1]=T.af||[0,0],af=rollAffixes(id,a0+fl(R()*(a1-a0+1)),il);
+ for(const[k,,v]of af){const K=AFFIXES[k].k;s[K]=K==='regen'?Math.round(((s[K]||0)+v)*10)/10:Math.round(((s[K]||0)+v)*1e4)/1e4}
  const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom','psn','bleedC','steal','thornsArm','killhealP','apen'].includes(k)?v*50:v),0);
- return{uid:st.nid++,id,r,st:s,n:B.n,...(S.sh?{sh:S.sh}:{}),val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
+ return{uid:st.nid++,id,r,st:s,n:B.n,il,af,...(S.sh?{sh:S.sh}:{}),val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
 /* 0.98 (Ari): legends grow with the shift they drop on, like shift gear (flat values × shift factor, HP ×ITEM_HP_X) */
 /* 0.98: legends get the condition growth of the top tiers on their flat values (mythic and legendary like Mint Condition, divine like Limited Edition) so they beat normal drops of their shift */
 const LEG_GROW={mythic:{r:4,x:1},legendary:{r:4,x:1},divine:{r:5,x:1}};
-function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st},G=LEG_GROW[B.uq],T=RAR[G.r];for(const k of ITEM_LV_KEYS)if(s[k]&&s[k]>=1)s[k]=Math.round((Math.ceil(s[k]*(1+RAR_GROW*G.r))+(T.f||0)*(k==='hp'?5:1))*G.x);if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
+function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st},G=LEG_GROW[B.uq],T=RAR[G.r];for(const k of ITEM_LV_KEYS)if(s[k]&&s[k]>=1)s[k]=Math.round((Math.ceil(s[k]*(1+LEG_RAR_GROW*G.r))+(T.f||0)*(k==='hp'?5:1))*G.x);if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
  const it={uid:st.nid++,id,r:MAX_TIER,u:B.uq,st:s,n:B.n,val:U.val,...(sh?{sh}:{})},nm=`${U.n} ${B.n}`+(sh?`, ${SHIFTS[sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':u']=1;jobProg('find',id);
  note(`${nm}! One of a kind.`,'story',true);makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
 /* every gear drop on a foe's list gets +1 percentage point (materials and food not included) */
@@ -2803,7 +2888,7 @@ const itemIcon=(it,px=32)=>{const t=ITEMS[it.id].t;return spr('ic:'+iconOf(it.id
 /* where an item goes: its slot, or for trinkets the empty one, else the one holding the less valuable trinket */
 const targetSlot=it=>{const sl=slotsFor(ITEMS[it.id].sl);return sl.find(k=>!st.eq[k])||sl.reduce((a,b)=>st.eq[b].val<st.eq[a].val?b:a)};
 const SH_TAG=['','NIGHT SHIFT','DOUBLE SHIFT','GRAVEYARD'],shTag=it=>it.sh?`<span class="tag" style="color:#9fb7ff">${SH_TAG[it.sh]}</span>`:'';
-const iname=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b><span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}${shTag(it)}`;
+const iname=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b><span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}${shTag(it)}${afLine(it)}`;
 /* shortest chain of unlearned talents from what you already have to id (including id) */
 function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
  for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}

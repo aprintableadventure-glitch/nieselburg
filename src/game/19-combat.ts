@@ -165,7 +165,7 @@ function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.
 function autoEat(S){const X=FOOD[st.pkX];if(X.buff&&st.steak>0&&!(st.buffT>0)&&st.act&&st.act.k==='fight')eat(S,'steak');
  if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(!X.buff&&st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
 function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&&X.buff){st.steak--;st.buffT=X.dur;st.buffId=st.pkX;SC=null;dirty=true;sfx('drink',{n:X.n});return}st[k]--;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}!`,'bad',true);SC=null;dirty=true}}
-function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E0=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},E=awayRun?{...E0,xp:E0.xp*OFFLINE.xp,drop:E0.drop*OFFLINE.drop}:E0,D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
+function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),E0=m.elite?ELITE_REW:{xp:1,coin:1,drop:1,loot:0},E=awayRun?{...E0,xp:E0.xp*OFFLINE.xp,drop:E0.drop*OFFLINE.drop}:E0,D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),il:dropIl(A.id,!!a.boss,m.shift||0,FOE_AREA[m.id]),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
  for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*L.loot*E.drop)got.push(drop(id,L,sb));
@@ -200,17 +200,18 @@ const ITEM_HP_X=1.5,ITEM_LV_B=.85,ITEM_LV_KEYS=['dmg','acc','eva','def','hp','re
 // Garden and Courtyard double/graveyard set by hand (Ari): ×3 and ×6
 const ITEM_LV_HALF={hall:1,garden:1,yard:1},ITEM_LV_FIX={hall:{2:2.9,3:5.3},garden:{2:3,3:6},yard:{2:3,3:6}},shiftIlv=(aid,d)=>{const x=ITEM_LV_FIX[aid]&&ITEM_LV_FIX[aid][d];if(x)return x;const f=shiftF(aid,d)**ITEM_LV_B;return ITEM_LV_HALF[aid]?Math.max(1,f/2):f};
 function mkItem(id,S):Dict{const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r],s=({} as Dict);
- for(const[k,v]of Object.entries(B.st))s[k]=k==='dodgeheal'?v:v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9)+(T.f||0)*(k==='hp'?5:1); /* shares like armour penetration only grow by the tier percentage */
- for(let n=0;n<(T.x||0);n++){const ex=['hp','dmg','acc','eva','def'].filter(k=>!s[k]);if(!ex.length)break;const k=ex[fl(R()*ex.length)];s[k]=k==='hp'?5:2}
- if(T.sp){const pool=[...T.sp];for(let n=0;n<(T.spn||1)&&pool.length;n++){const e=pool.splice(fl(R()*pool.length),1)[0];for(const[k,v]of Object.entries(e))s[k]=(s[k]||0)+v}}
+ for(const[k,v]of Object.entries(B.st))s[k]=k==='dodgeheal'?v:v<1?Math.round(v*(1+RAR_GROW*r)*100)/100:Math.ceil(v*(1+RAR_GROW*r)-1e-9); /* shares like armour penetration only grow by the tier percentage */
  if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X); /* 0.94: more base HP on gear */
  const ilv=S.ilv||1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
+ /* E1: random affixes, count from the condition, tiers from the item level */
+ const il=Math.max(1,Math.round(S.il||ITEM_IL[id]||(typeof st!=='undefined'&&st?st.lvl:1))),[a0,a1]=T.af||[0,0],af=rollAffixes(id,a0+fl(R()*(a1-a0+1)),il);
+ for(const[k,,v]of af){const K=AFFIXES[k].k;s[K]=K==='regen'?Math.round(((s[K]||0)+v)*10)/10:Math.round(((s[K]||0)+v)*1e4)/1e4}
  const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom','psn','bleedC','steal','thornsArm','killhealP','apen'].includes(k)?v*50:v),0);
- return{uid:st.nid++,id,r,st:s,n:B.n,...(S.sh?{sh:S.sh}:{}),val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
+ return{uid:st.nid++,id,r,st:s,n:B.n,il,af,...(S.sh?{sh:S.sh}:{}),val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
 /* 0.98 (Ari): legends grow with the shift they drop on, like shift gear (flat values × shift factor, HP ×ITEM_HP_X) */
 /* 0.98: legends get the condition growth of the top tiers on their flat values (mythic and legendary like Mint Condition, divine like Limited Edition) so they beat normal drops of their shift */
 const LEG_GROW={mythic:{r:4,x:1},legendary:{r:4,x:1},divine:{r:5,x:1}};
-function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st},G=LEG_GROW[B.uq],T=RAR[G.r];for(const k of ITEM_LV_KEYS)if(s[k]&&s[k]>=1)s[k]=Math.round((Math.ceil(s[k]*(1+RAR_GROW*G.r))+(T.f||0)*(k==='hp'?5:1))*G.x);if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
+function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st},G=LEG_GROW[B.uq],T=RAR[G.r];for(const k of ITEM_LV_KEYS)if(s[k]&&s[k]>=1)s[k]=Math.round((Math.ceil(s[k]*(1+LEG_RAR_GROW*G.r))+(T.f||0)*(k==='hp'?5:1))*G.x);if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
  const it={uid:st.nid++,id,r:MAX_TIER,u:B.uq,st:s,n:B.n,val:U.val,...(sh?{sh}:{})},nm=`${U.n} ${B.n}`+(sh?`, ${SHIFTS[sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':u']=1;jobProg('find',id);
  note(`${nm}! One of a kind.`,'story',true);makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
 /* every gear drop on a foe's list gets +1 percentage point (materials and food not included) */

@@ -209,3 +209,29 @@ test('class trees: no "II" copies, every notable has its own name within its tre
     assert.equal(names.filter(n=>/ II$/.test(n)).length,0,`class ${k} still has II copies`);
     assert.equal(new Set(names).size,names.length,`class ${k} repeats a notable name`)}
 });
+
+/* ---------- E1 affixes ---------- */
+test('affixes: every key has a stat row, a text and a sane value range', ()=>{
+  const g=game();
+  for(const[k,A]of Object.entries(g.AFFIXES)){
+    assert.ok(g.STAT?g.STAT[A.k]:true,`affix ${k}: no STAT row for ${A.k}`);
+    assert.ok(Object.values(A.w).some(w=>w>0),`affix ${k} never rolls`);
+    for(let t=0;t<g.AF_IL.length;t++){const[lo,hi]=g.afRange(A,t);assert.ok(lo>0&&hi>=lo,`affix ${k} tier ${t}: ${lo}-${hi}`)}}
+});
+test('affixes: at most 3 prefixes and 3 suffixes, none twice, only allowed bases and tiers', ()=>{
+  const g=game();
+  for(const id of ['plunger','cardigan','tray','pebble','stafflanyard','puffer']){
+    for(let i=0;i<200;i++){const il=1+((i*37)%300),af=g.rollAffixes(id,6,il),bt=g.AF_BT[id];
+      assert.equal(new Set(af.map(a=>a[0])).size,af.length,`${id}: affix twice`);
+      assert.ok(af.filter(a=>g.AFFIXES[a[0]].p).length<=g.AF_MAX&&af.filter(a=>!g.AFFIXES[a[0]].p).length<=g.AF_MAX,`${id}: too many of one side`);
+      for(const[k,t,v]of af){const A=g.AFFIXES[k];assert.ok(A.w[bt]>0,`${id} (${bt}) rolled ${k}`);assert.ok(g.AF_IL[t]<=il,`${id}: tier ${t} above item level ${il}`);assert.ok(il>=(A.il||1),`${k} below its item level`);
+        const[lo,hi]=g.afRange(A,t);assert.ok(v>=lo-1e-9&&v<=hi+1e-9,`${k} T${t}: ${v} outside ${lo}-${hi}`)}}}
+});
+test('affixes: the condition sets the number of affixes, values land in the stats', ()=>{
+  const g=game();
+  for(let r=0;r<g.RAR.length;r++)for(let i=0;i<20;i++){const it=g.mkItem('plunger',{r,il:150}),[a0,a1]=g.RAR[r].af;
+    assert.ok(it.af.length>=a0&&it.af.length<=a1,`tier ${r}: ${it.af.length} affixes`);assert.equal(it.il,150);
+    for(const[k]of it.af)assert.ok(it.st[g.AFFIXES[k].k]>0,`${k} missing in stats`)}
+  assert.equal(g.mkItem('knife',{r:0}).af.length,0,'Junk has no affixes');
+  assert.ok(g.dropIl('roof',false,0)>=160&&g.dropIl('cellar',false,1)>g.dropIl('cellar',false,0),'item level from the area and the shift');
+});
