@@ -686,3 +686,18 @@ test('gems: full pouch sells the weakest, drops only in region areas', ()=>{
   assert.equal(gemBag().length,GEM_CAP);assert.ok(!gemBag().some(g=>g.uid===999),'the weakest (new T1) went');assert.ok(st.coins>c0);
   const n=gemBag().length;dropGem(250);assert.equal(gemBag().length,n,'pouch stays at the cap');
 });
+/* ---------- J1 the Jeweller ---------- */
+test('jeweller: boarded up before Big Gaz, open after; her shop stands on the street and survives a reload', ()=>{
+  const g=game();assert.equal(g.jewelOpen(),false,'fresh game');
+  g.st.flags.boss_busstop=1;assert.equal(g.jewelOpen(),true,'after Big Gaz');
+  assert.equal(g.zoneOf('jeweller'),'street');assert.ok(g.CUTS.jeweller&&g.CUTS.jeweller.length>=3,'move-in scene');
+  assert.equal(g.WHO.krystal,'Krystal');assert.ok(g.ART.mon.p_krystal_n&&g.ART.mon.p_krystal_h,'portrait');
+  g.st.area='jeweller';const s=JSON.parse(g.saveJson());g.loadSave(s);assert.equal(g.st.area,'jeweller','area kept on load');
+});
+test('jeweller: rerolls worn gear as well as bagged gear', ()=>{
+  const g=game();g.st.flags.boss_busstop=1;g.st.region='hafenost';g.st.coins=1e9;
+  const it=g.mkItem('plunger',{r:5,il:200});g.st.eq.main=it;assert.equal(g.rrFind(it.uid),it,'worn item found');
+  assert.equal(g.rerollItem(it),true);assert.ok(it.rr>=1);
+  const b=g.mkItem('plunger',{r:5,il:200});g.st.bag.push(b);assert.equal(g.rrFind(b.uid),b,'bag item found');
+  assert.ok(g.jewelInfo().includes('Reroll affixes'));
+});

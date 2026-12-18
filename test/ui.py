@@ -59,6 +59,18 @@ with sync_playwright() as p:
         if os.environ.get('UI_SHOT'):pg.screenshot(path=os.environ['UI_SHOT'])
         pg.locator('svg.map [data-a="zone"][data-v="city"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
         if 'portfolio in Hafenost' not in pg.locator('#main').inner_text():errs.append('Mrs Birzer’s portfolio missing on the city map')  # story of the choice
+        # J1: after Big Gaz the Jeweller has moved into the empty shop on the street: her counter must render with both services
+        pg.locator('[data-a="zone"][data-v="street"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        j=pg.locator('svg.map [data-a="area"][data-v="jeweller"]')
+        if not j.count():errs.append('Jeweller missing on the street map after Big Gaz')
+        else:
+            for k in range(3):
+                try:j.first.click(timeout=1500);break
+                except Exception:pg.wait_for_timeout(400);clear()
+            pg.wait_for_timeout(300);clear();txt=pg.locator('#main').inner_text()
+            for want in('Krystal Clear Jewellers','Reroll affixes','Take gems out'):
+                if want not in txt:errs.append(f'Jeweller counter lacks “{want}”')
+            if os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav

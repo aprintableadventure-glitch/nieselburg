@@ -112,7 +112,14 @@ def street():
     for f in range(4):
         for i in range(6):x=25+i*20;y=62+f*12;R(c,x,y,x+8,y+6,'#4a5a6a' if rnd.random()>.3 else '#c9a94a');c.line(x,y,x+7,y,'#9fb8c2')
     R(c,62,58,103,64,'#f4efe6');R(c,76,100,90,108,'#5b3d22')
-    for x,y in((8,20),(80,20),(152,20),(152,80),(8,90)):tree(c,x,y)
+    for x,y in((8,20),(152,20),(152,80),(8,90)):tree(c,x,y)
+    # J1: the empty shop between the Walentino and MKD: boarded windows, a blank sign board (the Jeweller moves in after Big Gaz; sign and light are drawn on top in streetDecor)
+    R(c,73,7,88,35,'#5a5450');c.line(73,7,87,7,'#6e6862')
+    for y in range(11,35,4):c.line(73,y,87,y,'#524c48')
+    R(c,74,9,87,13,'#2e2b2a');c.line(74,9,86,9,'#3e3a38')
+    for x0 in(75,82):
+        R(c,x0,16,x0+5,23,'#1e1c1b');R(c,x0,17,x0+5,18,'#8a6a44');R(c,x0,20,x0+5,21,'#7a5a3a');c.px(x0+1,17,'#c9a070');c.px(x0+4,20,'#a08050')
+    R(c,78,26,83,35,'#3a2e24');c.line(77,28,83,32,'#8a6a44');c.line(77,32,83,28,'#7a5a3a')
     return c
 # ---------------- the city (V3): Kumpfmuehl in the south-west, the river along the top, five regions ----------------
 def roofs(c,x0,y0,x1,y1,cols,n,w=(3,5),h=(2,4)):
