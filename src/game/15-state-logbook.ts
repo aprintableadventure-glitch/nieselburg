@@ -66,7 +66,7 @@ let SC=null,dirty=true,sim=false,awayRun=false,logV=0,logShown=-1;const LOG=[];
 const cap=()=>{const S=stats(),n=POCKET+st.home.basket+fl(S.brd)+mornaUp('m');return S.stomach?Math.ceil(n/2):n}; /* meal pocket */
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
 const isOpen=id=>{const f=AR[id].from;if(AR[id].vs&&!DEV_OPEN&&!facVsOpen(AR[id]))return false;return DEV_OPEN||f==='home'||(f==='bus'?!!st.flags.boss_busstop&&regionOf()===AR[id].reg:f==='gate'?!!st.flags.bigred:f==='pidge'?!!st.flags.pidge:done(f))};
-const zoneOf=id=>(AR[id]&&AR[id].zone)||'block';
+const zoneOf=id=>id==='ftrade'&&FACTIONS[facOf()]?FACTIONS[facOf()].reg:(AR[id]&&AR[id].zone)||'block'; /* F1 part 6: the faction trader stands in its region */
 const bossReady=A=>DEV_OPEN||done(A.id)&&!(A.bossLoyal&&loyalLv()<A.bossLoyal)&&!(A.bossFlag&&!st.flags[A.bossFlag])&&!facAlly(A);
 
 /* ---------- caretaker's logbook: stamps for foes, items and story; stamp milestones give small permanent bonuses ---------- */

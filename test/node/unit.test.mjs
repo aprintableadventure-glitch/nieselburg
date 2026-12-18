@@ -448,9 +448,20 @@ test('faction perks: only after joining, only in the faction region, union night
   assert.ok(g.stats().maxHp>hp0,'more Max HP in Hafenost');
   st.ak.h_gate=1e6;st.adiff={h_gate:1};assert.ok(g.facE().xp>0,'more XP on a night shift');
   st.area='hall';assert.equal(g.facE(),null,'no perks outside the region');
-  for(const k of ['union','mgmt']){const L=g.facFx(k);assert.ok(L.length>=3&&L.some(s=>/coming later/.test(s)),`${k} perk lines`)}
+  for(const k of ['union','mgmt']){const L=g.facFx(k);assert.ok(L.length>=3&&L.some(s=>s.includes(g.FTRADE[k].kit.n)),`${k} perk lines`)} /* F1 part 6: the third perk is the trader's kit */
   const g2=game(),st2=facReady(g2);g2.factionJoin(g2.AR.h_picket);st2.area='h_picket';
   assert.ok(g2.facE().aspd>0&&g2.facE().mc>0,'management: attack speed and coins');
+});
+test('faction trader: kit steps cost coins and add region perks, gadgets only for your side', ()=>{
+  const g=game(),st=facReady(g);st.coins=1e6;
+  g.act('fkit');assert.equal((st.fkit||{}).union||0,0,'no trader before joining');
+  g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');
+  st.area='h_gate';st.adiff={};const d0=g.facE().dmgP||0;
+  g.act('fkit');assert.equal(st.fkit.union,1);assert.equal(st.coins,1e6-g.FTRADE.union.kit.cost[0]);
+  near(g.facE().dmgP-d0,g.FTRADE.union.kit.e.dmgP,1e-9,'one step of workshop tools');
+  for(let i=0;i<9;i++)g.act('fkit');assert.equal(st.fkit.union,g.FTRADE.union.kit.cost.length,'ladder stops at the top');
+  g.act('xbuy','chock');assert.ok(!(st.gad||{}).chock,'management gadget not sold to union members');
+  g.act('xbuy','cones');assert.equal(st.gad.cones,1,'union gadget bought');
 });
 test('minibosses: a real fight against Kevin runs his review volleys and a win sets the side', ()=>{
   const g=game(),st=facReady(g);g.setSim(true);g.MON.kevin.dm=[1,1];g.MON.kevin.regen=0;g.act('boss','h_coldstore');assert.ok(st.act&&st.act.boss,'fight started'); /* a level-1 hero: Kevin's hits made harmless */

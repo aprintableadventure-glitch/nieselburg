@@ -135,8 +135,10 @@ function shop(){const st=E.st;
  for(const k in E.HOME){const h=E.HOME[k],c=h.c[st.home[k]];if(c&&st.coins>=c*P.home)E.act('buy',k)} /* weak buys late */
  if(!st.flags.morna&&st.flags.bigred){const ar=st.area;E.act('area','morna');st.area=ar} /* the shop counts as open once the hero has walked in (story) */
  if(!st.flags.morna)return;
+ if(P.shop&&st.fac&&!B.noKit)for(let i=0;i<5;i++){const c0=st.coins;E.act('fkit');if(st.coins===c0)break;L(`KIT ${(st.fkit||{})[st.fac]}`)} /* F1 part 6: the faction trader's kit, whenever the coins are there (BOT_NOKIT=1 leaves it out) */
  if(P.shop)for(const k of ['m','x','bag','mat'])for(let i=0;i<3;i++){const c0=st.coins;E.act('mlad',k+'');if(st.coins===c0)break} /* pockets and bags, while there is money */
- const meals=P.shop?['mealdeal','kebab','chips']:['chips'];for(const f of meals){const c0=st.coins;if(c0<200)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}}
+ const kitC=P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0; /* F1 part 6: save up for the next kit step while 20 meals of a kind are at home */
+ const meals=P.shop?['mealdeal','kebab','chips']:['chips'];for(const f of meals){const c0=st.coins;if(c0<200)break;if(kitC&&(st.stock[f]||0)>=20)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}}
 function pets(){const st=E.st,p=st.pets;if(!p)return;
  if(p.pend&&p.pend.length){const a=p.pend[0],o=E.PET_AREA[a]||[];const id=P.pet==='best'?o.slice().sort((x,y)=>sc(E.PETS[y].b,E.stats())-sc(E.PETS[x].b,E.stats()))[0]:o[0];if(id)E.act('petpick',id)}
  const own=Object.keys(p.own||{});if(!own.length)return;const S=E.stats(),w=weights(S,refFoe());const combat=x=>BASE_K.some(k=>E.PETS[x].b[k])||E.PETS[x].b.crit;
@@ -194,7 +196,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
 function reset(k,p){for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
   cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins)}}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins)}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),

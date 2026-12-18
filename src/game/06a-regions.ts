@@ -55,12 +55,25 @@ REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFI
 const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,perks:string[],bosses:string[],area:string,e?:Dict,night?:Dict,soon?:number[]}>={
  union:{n:'Night Shift Union',reg:'hafenost',s:'brunhilde',lead:'Shop Steward Brunhilde',c:'#c8323b',area:'h_canteen',
   d:'The warehouse workers of the night shift. Tea, solidarity and a rulebook older than the harbour. They want the hub to stay a place where people work, not a park “with waterside living”.',
-  perks:['Stamina and life for long night shifts','More XP on night shifts','Tool recipes from the union workshop'],e:{hpP:.1,regenI:.25},night:{xp:.15},soon:[2],
+  perks:['Stamina and life for long night shifts','More XP on night shifts','Tools made in the union workshop'],e:{hpP:.1,regenI:.25},night:{xp:.15},
   bosses:['Shop Steward Brunhilde','The Pallet Jack Twins','Strike Captain Horst']},
  mgmt:{n:'Logistics Management',reg:'hafenost',s:'kevin',lead:'Synergy Coach Kevin',c:'#3b6fd1',area:'h_office',
   d:'The glass office, the shift supervisors and their parcel robots. Faster, leaner, more synergy. They want the hub fully automated, and they would love to sell the quay to Mrs Birzer.',
-  perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],e:{aspd:.08,mc:.15},soon:[2],
+  perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],e:{aspd:.08,mc:.15},
   bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']}};
+/* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
+   kit = the third perk, a ladder bought one step at a time with coins; every step adds e while you fight in the region (facE).
+   The trader also sells gadgets against the rival faction's later bosses (GADGET entries with fac, 08-morna-cooking.ts) */
+const FTRADE:Dict<{n:string,who:string,ic:string,x:number,y:number,up?:number,d:string,kit:{n:string,names:string[],cost:number[],e:Dict}}>={
+ union:{n:'Union Workshop',who:'Fitter Dot',ic:'wrench',x:72,y:250,
+  d:'A container behind the canteen with a vice, a radio and forty years of tools nobody is allowed to borrow. Fitter Dot makes you the real thing, for members only, at members’ prices that are still prices.',
+  kit:{n:'Workshop tools',names:['A Proper Spanner','Torque Wrench','Riveting Set','Welding Rig','The Branch Toolbox'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,defP:.04}}},
+ mgmt:{n:'Management Store',who:'Procurement Officer Tamsin',ic:'clipboard',x:486,y:334,up:1,
+  d:'A glass cupboard in the office lobby full of parts from robots that were “sunset”. Tamsin hands them out against a purchase order, a cost centre and your coins.',
+  kit:{n:'Robot parts',names:['Spare Servo','Lidar Puck','Gripper Upgrade','Neural Co-Processor','Prototype Exo-Arm'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,accP:.04}}}};
+const fkitLv=(k:string)=>((st.fkit||{})[k]||0);
+const fkitE=(k:string)=>{const T=FTRADE[k],n=fkitLv(k),o:Dict={};if(T&&n)for(const[s,v]of Object.entries(T.kit.e))o[s]=v*n;return o};
+const ftradeOpen=()=>!!FTRADE[facOf()];
 const factionsOf=(reg:string)=>Object.keys(FACTIONS).filter(k=>FACTIONS[k].reg===reg);
 
 /* F1 part 2 (18.12.2026): the side is decided by the first miniboss you beat (h_picket: Brunhilde, h_coldstore: Kevin, both ~290).
@@ -81,8 +94,8 @@ const facVsMsg=A=>{const F=AR[A.from],mine=facOf()&&facOf()!==facRival(A.vs);if(
  if(F.vs&&facOf())return F.boss?`Beat ${MON[F.boss].n} in ${F.n} to open the way.`:`Defeat ${F.goal} foes in ${F.n} to open the way.`;
  let b=F;while(b&&!b.boss&&b.vs)b=AR[b.from];const B=b&&MON[b.boss];return `Beat ${B?B.n:'the miniboss'} in ${b?b.n:F.n} to fight on the ${FACTIONS[A.vs].n}’s ground. Only for heroes who join the ${FACTIONS[facRival(A.vs)].n} that way.`};
 /* the perks of your faction while you fight in its region (stats() adds them; SC resets when a fight starts) */
-function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.reg)return null;const o:Dict={...(F.e||{})};
+function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.reg)return null;const o:Dict={...(F.e||{})};for(const[k,v]of Object.entries(fkitE(facOf())))o[k]=(o[k]||0)+v;
  if(F.night&&shiftOf(st.area)>0)for(const[k,v]of Object.entries(F.night))o[k]=(o[k]||0)+v;return o}
 /* readable perk lines for the wiki and the Hero tab */
 const facFx=(k:string)=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the region';
- return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`)]};
+ return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`),...(FTRADE[k]?[`${FTRADE[k].kit.n} from the ${FTRADE[k].n}${fkitLv(k)?` (${fkitLv(k)} / ${FTRADE[k].kit.cost.length}: ${effL(fkitE(k)).join(', ')} in ${r})`:''}`]:[])]};
