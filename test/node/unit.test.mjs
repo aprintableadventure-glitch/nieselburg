@@ -406,3 +406,17 @@ test('factions: both first areas open once Gate 3 is cleared, and the cutscene i
   assert.ok(g.MON.clockin.hp>g.MON.parcel.hp,'harder than Gate 3');
   for(const id of ['h_canteen','h_office'])for(const u of g.AR[id].uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
 });
+
+/* ---------- R1 part 2b: each faction's second area (270-290) ---------- */
+test('factions: second area per faction opens after its first one, 270-290, own foes and loot', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  st.ak.h_gate=g.AR.h_gate.goal;g.story('h_gate');
+  const pairs={union:['h_canteen','h_picket'],mgmt:['h_office','h_coldstore']};
+  for(const[fac,[a1,a2]]of Object.entries(pairs)){const A=g.AR[a2];
+   assert.equal(A.fac,fac);assert.equal(A.zone,'hafenost');assert.equal(A.from,a1);assert.deepEqual(Array.from(g.areaLv(a2)),[270,290]);
+   assert.equal(g.isOpen(a2),false,`${a2} closed before ${a1} is cleared`);
+   st.ak[a1]=g.AR[a1].goal;g.story(a1);assert.equal(g.isOpen(a2),true,`${a2} open after ${a1}`);
+   for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,280,m);assert.ok(g.MON[m].mt,`${m} drops materials`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  assert.ok(g.MON.flask.hp>g.MON.locker.hp,'harder than the first faction areas');
+});
