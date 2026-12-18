@@ -146,6 +146,21 @@ for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.js
   assert.ok(Number.isFinite(st.hp)&&Number.isFinite(st.xp)&&Number.isFinite(st.coins),'state stays numeric after playing');
 });
 
+/* E0 part 6: a node whose effect changed (Butcher's Eye -> keystone Pest-Control Survivor) is refunded in older saves, with a message */
+test('changed talent nodes are refunded in saves from before the web revision', ()=>{
+  const G=game();const id=G.TREE_CHANGED.find(c=>c[0]===1)[1];
+  assert.ok(id&&G.N[id]&&G.N[id].k==='key'&&G.N[id].e.roach,'Pest-Control Survivor is a keystone with the roach rule');
+  const o=JSON.parse(G.saveJson());const t={S:1};for(const x of G.pathTo(id))t[x]=1;assert.ok(t[id],'path reaches the node');
+  const beyond=(G.ADJ[id]||[]).find(x=>!t[x]);if(beyond)t[beyond]=1;
+  o.tree=clone(t);o.talt={tree:clone(t),ctree:{},cls:null,cend:0};delete o.treeRev;o.lvl=400;
+  G.loadSave(clone(o));let st=G.st;
+  assert.ok(!st.tree[id]&&!st.talt.tree[id],'changed node refunded in both talent sets');
+  if(beyond&&!(G.ADJ[beyond]||[]).some(x=>x!==id&&st.tree[x]))assert.ok(!st.tree[beyond],'nodes only linked through it are refunded too');
+  assert.ok(st.treeMsg,'player is told');assert.equal(st.treeRev,G.TREE_REV);
+  /* a save from this revision keeps the node */
+  o.treeRev=G.TREE_REV;G.loadSave(clone(o));st=G.st;assert.ok(st.tree[id],'kept in a current save');
+});
+
 /* ---------- E0: one stat list for gear and talents ---------- */
 test('stat list: every value in the data has a row in STAT and a text in EFF', ()=>{
   const {STAT,EFF,statSources}=game();const src=statSources();
