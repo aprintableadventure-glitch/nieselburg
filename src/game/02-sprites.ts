@@ -1,6 +1,6 @@
 /* ---------- pixel sprites ---------- */
 const PAL={k:'#1b1b22',w:'#f4efe6',s:'#e8b48c',h:'#6b3f22',r:'#c8323b',g:'#5aa845',y:'#f2c14e',b:'#3b6fd1',a:'#8a8f9c',A:'#5a5f6b',n:'#8c5a34',e:'#e9e3c8',t:'#5b3d22',o:'#d9a24b'};
-const SPR=withX<{dale?:any;sharon?:any;crop_tomato?:any;crop_wheat?:any;crop_mush?:any;crop_coffee?:any;crop_marrow?:any;crop_rose?:any;wiki?:any}>()({
+const SPR=withX<{dale?:any;sharon?:any;crop_tomato?:any;crop_wheat?:any;crop_mush?:any;crop_coffee?:any;crop_marrow?:any;crop_rose?:any;crop_basil?:any;crop_rosemary?:any;crop_chilli?:any;wiki?:any}>()({
 hero:["....kkkk....","...khhhhk...","...khsshk...","...kskksk...","...kssssk...","..knnnnnnk.n",".ksknnnnkskn","..knnyynnk..","..kttttttk..","..kttkkttk..","..ksk..ksk..","..kkk..kkk.."],
 mouse:["............","............","............","............","............","......kk....","..kkkkaak...",".kaaaaaaakk.","kaaaaaaaaar.",".kakkkkak...","............","............"],
 rat:["............","............","............","............","........kk..","...kkkkkaak.","..kaaaaaakak",".kaaaaaaaaar","k.kaaaaaaak.","k..kakkakk..",".k..k..k....","............"],

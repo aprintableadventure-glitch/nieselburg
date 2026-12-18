@@ -26,12 +26,13 @@ function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.crea
 function autoBossTry(){const id=st.autoBoss,A=id&&AR[id];if(!A)return;if(st.flags['boss_'+id]){st.autoBoss=null;return}if(st.bossCD>0||!st.act||st.act.k!=='fight'||st.act.boss||!bossReady(A))return;if(st.hp<stats().maxHp*.9)return;
  st.autoBack=st.act.a;note(`Cooldown over: you go back for ${MON[A.boss].n}.`,'story');st.area=id;startFight(id,1);snd('boss')}
 const bossBack=()=>st.autoBoss&&st.autoBack&&AR[st.autoBack]?st.autoBack:null;
-function startFight(aid,boss?){SC=null; /* W1: lodger bonuses depend on the map */st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss)gadgetUse(AR[aid].boss)}
+function startFight(aid,boss?){SC=null; /* W1: lodger bonuses depend on the map */st.act={k:'fight',a:aid,boss:boss?1:0};st.c={};spawn();if(boss){gadgetUse(AR[aid].boss);bfBoss()}}
 /* a boss challenge takes its gadget along (GADGET): st.c.gad = {k: ability, n: blocks left} */
 function gadgetUse(bid){st.gad=st.gad||{};for(const[id,G]of Object.entries(GADGET))if(G.boss===bid&&st.gad[id]>0){st.gad[id]--;st.c.gad={k:G.k,n:G.n2,nm:G.n};note(`You brought the ${G.n}.`,'good');return}}
 const gadBlock=(c,k)=>{const g=c&&c.gad;if(!g||g.k!==k||!(g.n>0))return false;g.n--;return true};
 function tick(dt){let S=stats();const a=st.act;gardTick();bingoTick();if(st.jobs.length<JOB_SLOTS)ensureJobs();
  if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
+ if(a&&a.k==='fight')bfTick(dt);
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
  autoBossTry();
  if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}

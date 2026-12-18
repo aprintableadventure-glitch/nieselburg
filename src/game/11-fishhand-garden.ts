@@ -55,7 +55,13 @@ const SEEDS:Dict<Dict>={
  mush:{n:'Mushroom Spores',crop:'Mushroom Bed',lv:6,t:45*60,out:{mushroom:[2,3]},xp:30,cost:8,w:15,c:'#c9b29a'},
  coffee:{n:'Coffee Cherry Seeds',crop:'Windowsill Coffee',lv:10,t:2*3600,out:{coffee:[3,5]},xp:70,cost:15,w:10,c:'#7a4a2a',d:'Mrs Annen says it will never grow here. It does, out of spite.'},
  marrow:{n:'Prize Marrow Seeds',crop:'Prize Marrow',lv:15,t:6*3600,coins:[8,12],xp:180,cost:30,w:6,c:'#5aa845',d:'Pülent buys it, every time, and pretends it was his idea.'},
- rose:{n:'Rose Cuttings',crop:'Show Roses',lv:20,t:8*3600,coins:[15,25],xp:260,cost:50,w:4,c:'#e05a9a',d:'Mrs Annen pays well for them, as long as nobody finds out they are not hers.'}};
+ rose:{n:'Rose Cuttings',crop:'Show Roses',lv:20,t:8*3600,coins:[15,25],xp:260,cost:50,w:4,c:'#e05a9a',d:'Mrs Annen pays well for them, as long as nobody finds out they are not hers.'},
+ /* P7a: herbs for the "Before the fight" dishes. Only from Morna (w:0: foes never drop them, so seed drops stay as they were) */
+ basil:{n:'Basil Seeds',crop:'Basil',lv:10,t:20*60,out:{basil:[2,3]},xp:50,cost:12,w:0,c:'#4fa64a',herb:1,d:'Pülent says supermarket basil is a crime. He says it quietly, near Morna.'},
+ rosemary:{n:'Rosemary Cuttings',crop:'Rosemary',lv:25,t:60*60,out:{rosemary:[2,3]},xp:130,cost:25,w:0,c:'#6f8f6a',herb:1,d:'It grows like it has somewhere to be.'},
+ chilli:{n:'Chilli Seeds',crop:'Chilli Plants',lv:40,t:2*3600,out:{chilli:[2,3]},xp:280,cost:40,w:0,c:'#d8392b',herb:1,d:'Mrs Annen will not go near them without gloves.'}};
+const HERB_BED_LV=10; /* P7a: from gardening level 10 Mrs Annen adds a herb bed (one more bed) */
+const herbSeedOk=S=>!S.herb||st.gard.lv>=HERB_BED_LV; /* herb seeds are on Morna's shelf once the herb bed is there */
 const GTREE=[
  {b:'Green Thumb',c:'#5fb86c',n:[{k:'t1',n:'Compost Heap',d:'Crops grow 8% faster',e:{gfast:.08}},{k:'t2',n:'Watering Can',d:'Crops grow 8% faster',e:{gfast:.08}},{k:'t3',n:'Grow Light',d:'Crops grow 12% faster',e:{gfast:.12}},{k:'t4',n:'Greenhouse',d:'Crops grow 15% faster',e:{gfast:.15}}]},
  {b:'Harvest',c:'#f2c14e',n:[{k:'y1',n:'Gentle Hands',d:'+1 produce per harvest',e:{gyield:1}},{k:'y2',n:'Bumper Crop',d:'15% chance of a double harvest',e:{gdbl:.15}},{k:'y3',n:'Seed Saver',d:'+25% chance a harvest gives a seed back',e:{gsave:.25}},{k:'y4',n:'Prize Winner',d:'+30% coins and gardening XP from crops',e:{gprize:.3}}]},
@@ -68,9 +74,9 @@ const gtOwn=()=>st.gard.tree||(st.gard.tree={});
 const gtPts=()=>Math.max(0,st.gard.lv-1)-Object.keys(gtOwn()).filter(k=>gtOwn()[k]&&GNODES[k]).length;
 const gtCan=k=>{const N=GNODES[k],T=gtOwn();if(!N||T[k]||gtPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
 const GT=():Dict=>{const o={};for(const k in gtOwn())if(gtOwn()[k]&&GNODES[k])for(const[x,v]of Object.entries(GNODES[k].e))o[x]=(o[x]||0)+v;for(const k of ['gxp','gplot']){const x=flatV(k);if(x)o[k]=(o[k]||0)+x} /* H1: balcony boxes */return o};
-const gNeed=L=>Math.round(12*L**1.35),gPlots=()=>GPLOTS+(GT().gplot||0),gDur=id=>SEEDS[id].t*(1-Math.min(.6,GT().gfast||0));
+const gNeed=L=>Math.round(12*L**1.35),gPlots=()=>GPLOTS+(GT().gplot||0)+(st.gard.lv>=HERB_BED_LV?1:0),gDur=id=>SEEDS[id].t*(1-Math.min(.6,GT().gfast||0));
 const fmtT=s=>s>=3600?`${fl(s/3600)}h ${String(fl(s%3600/60)).padStart(2,'0')}m`:mmss(s);
-function gXp(x){profXp('gard',x,L=>note(`Gardening level ${L}! A new page in the gardening journal.`,'good',true)) /* P8: cap 50 unless it is your trade */}
+function gXp(x){profXp('gard',x,L=>note(`Gardening level ${L}! A new page in the gardening journal.${L===HERB_BED_LV?' Mrs Annen digs you a herb bed: one more bed, and Morna now has herb seeds for you.':''}${Object.values(SEEDS).filter(S=>S.herb&&S.lv===L&&L!==HERB_BED_LV).map(S=>` You can grow ${S.crop.toLowerCase()} now.`).join('')}`,'good',true)) /* P8: cap 50 unless it is your trade */}
 function rollSeed(){const T=GT(),L=Object.entries(SEEDS),w=([,S])=>S.w*(T.grare&&S.lv>=6?2:1),tot=L.reduce((a,e)=>a+w(e),0);let r=R()*tot;for(const e of L){r-=w(e);if(r<0)return e[0]}return 'tomato'}
 function gHarvest(i,quiet?){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;const S=SEEDS[p.s],T=GT(),dbl=R()<(T.gdbl||0)?2:1,got=[];
  for(const[k,[a,b]]of Object.entries(S.out||{})){const n=(a+fl(R()*(b-a+1))+(T.gyield||0))*dbl;putStock(k,n);got.push(`${ING[k].n} ×${n}`)}

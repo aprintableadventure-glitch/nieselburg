@@ -850,3 +850,28 @@ test('trades: cap 50, overflow up to one level, one main trade up to 100, old sa
   assert.equal(G2.st.gard.lv,55,'levels are never taken away');
   for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.profMain(),null,f);assert.ok(G3.profList()==='' || /Trades/.test(G3.profList()))}
 });
+
+/* P7a: "Before the fight" dishes (fight-time buff, one at a time), herbs from the garden only, herb bed at gardening 10 */
+test('before the fight: buff dishes, fight time only, eaten before a boss, herbs and herb bed', ()=>{
+  const G=game();const st=G.st;
+  const bf=G.bfDishes();assert.deepEqual(bf,['pesto','branzino','arrabbiata']);
+  for(const id of bf){assert.ok(!G.FOOD[id],'not a pocket food: '+id);assert.ok(Object.keys(G.DISH[id].ing).some(k=>G.ING[k]&&G.ING[k].herb),'needs a herb: '+id);
+    for(const v of Object.values(G.DISH[id].b))assert.ok(v<=.15,'at most +15% on one stat: '+id)}
+  assert.equal(G.DISH.arrabbiata.lv>G.PROF_HALF,true,'the strongest dish needs the cooking trade');
+  for(const id of ['basil','rosemary','chilli']){assert.equal(G.SEEDS[id].w,0,'herb seeds never drop: '+id);assert.ok(G.SEEDS[id].out[id])}
+  st.gard.lv=9;const p0=G.gPlots();assert.ok(!G.herbSeedOk(G.SEEDS.basil));st.gard.lv=10;assert.equal(G.gPlots(),p0+1,'herb bed');assert.ok(G.herbSeedOk(G.SEEDS.basil));
+  /* plate closed below cooking 10 */
+  st.stock.pesto=3;assert.ok(!G.bfOpen());assert.ok(!G.bfEat('pesto'));
+  st.cook.lv=10;assert.equal(G.bfDur(),G.BF_T);assert.ok(G.bfEat('pesto'));assert.equal(st.stock.pesto,2);assert.equal(G.bfActive(),'pesto');
+  G.resetSC();const S=G.stats();assert.ok(G.bfE().dmgP===.08);
+  /* only fight time counts */
+  st.act=null;G.tick(5);assert.equal(st.bf.t,G.BF_T,'no countdown outside a fight');
+  G.bfTick(G.BF_T+1);assert.equal(G.bfActive(),null,'worn off');assert.equal(G.bfE(),null);
+  /* chosen dish is eaten when a boss is challenged with an empty plate, not when one is still active */
+  st.bf.sel='pesto';G.bfBoss();assert.equal(st.stock.pesto,1);assert.equal(G.bfActive(),'pesto');G.bfBoss();assert.equal(st.stock.pesto,1,'plate still full');
+  st.bf.auto=0;G.bfTick(1e4);G.bfBoss();assert.equal(st.stock.pesto,1,'switch off');
+  st.cook.lv=40;assert.equal(G.bfDur(),900);st.cook.lv=80;assert.equal(G.bfDur(),1200);
+  /* saved; old saves without the field load with an empty plate */
+  const sv=JSON.parse(G.saveJson());assert.equal(sv.bf.sel,'pesto');
+  for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.bfActive(),null,f);assert.equal(G3.bfSt().auto,1,f);assert.ok(typeof G3.bfCard()==='string')}
+});
