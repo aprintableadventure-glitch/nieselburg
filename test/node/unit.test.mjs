@@ -190,7 +190,7 @@ test('stat texts: increased values say increased/reduced, more values say more/l
 
 /* E8: elemental damage skips Armour and is cut by the matching resistance (at most RES_CAP) */
 test('elemental damage: share skips Armour, resistance cuts it, capped', ()=>{
-  const {foeDmg,dmgTaken,resOf,RES_CAP,MON}=game();
+  const {foeDmg,dmgTaken,resOf,RES_CAP,MON,AREAS}=game();
   const S={def:100,resF:0},plain={},fire={el:['fire',.5]};
   assert.equal(foeDmg(S,plain,100),dmgTaken(100,100),'no element: like any hit');
   assert.equal(foeDmg(S,fire,100),dmgTaken(50,100)+50,'half physical through Armour, half fire untouched');
@@ -198,8 +198,9 @@ test('elemental damage: share skips Armour, resistance cuts it, capped', ()=>{
   assert.equal(resOf({resF:.9},'fire'),RES_CAP,'resistance is capped');
   assert.equal(resOf({resF:.9},null),0,'no element, no resistance');
   assert.ok(foeDmg({def:500,resF:0},fire,100)>foeDmg({def:500,resF:0},plain,100),'against high Armour an elemental foe hits harder');
-  const el=Object.values(MON).filter(m=>m.el);
-  assert.equal(el.length,9,'nine elemental foes on The Street');
+  const el=Object.values(MON).filter(m=>m.el),zoneOfFoe=k=>(AREAS.find(A=>(A.sp||[]).some(e=>e[0]===k))||{}).zone;
+  assert.equal(Object.keys(MON).filter(k=>MON[k].el&&zoneOfFoe(k)==='street').length,9,'nine elemental foes on The Street');
+  assert.ok(Object.keys(MON).filter(k=>MON[k].el&&zoneOfFoe(k)==='hafenost').length>=1,'Hafenost has its own elemental foes (E8 in the regions)');
   assert.ok(el.every(m=>!m.boss),'bosses have no element');
 });
 
@@ -360,4 +361,28 @@ test('city: old 0.131 save past Big Gaz loads without a region', ()=>{
   assert.equal(g.regionOf(),'');
   const j=JSON.parse(g.saveJson());assert.equal(j.region,undefined);
   g.act('region','hafenost');const g2=game();g2.loadSave(JSON.parse(g.saveJson()));assert.equal(g2.regionOf(),'hafenost','the pick survives save and load');
+});
+
+/* ---------- R1 Hafenost: the arrival area at Gate 3 ---------- */
+test('Hafenost: Gate 3 opens only after Big Gaz and only on line 5', ()=>{
+  const g=game(),st=g.st;assert.ok(g.AR.h_gate,'area exists');assert.equal(g.AR.h_gate.zone,'hafenost');
+  assert.equal(g.isOpen('h_gate'),false,'closed at the start');assert.equal(g.regionZoneOpen('hafenost'),false);
+  st.flags.boss_busstop=1;assert.equal(g.isOpen('h_gate'),false,'Big Gaz alone does not open it');
+  g.act('region','hafenost');assert.equal(g.isOpen('h_gate'),true,'opens with the 5');assert.equal(g.regionZoneOpen('hafenost'),true);
+  g.act('zone','hafenost');assert.equal(st.zone,'hafenost','the region map opens');
+  g.act('zone','stadtalt');assert.equal(st.zone,'hafenost','other region maps stay shut');
+  assert.deepEqual(Array.from(g.areaLv('h_gate')),[230,250],'made for level 230-250');
+});
+test('Hafenost: foes follow FOE_CURVE above the street, items and legends exist', ()=>{
+  const g=game(),M=g.MON,A=g.AR.h_gate;
+  for(const[id,w]of A.sp){const m=M[id];assert.ok(m&&!m.boss,id);assert.equal(m.lv,240,`${id} sits at the middle of 230-250`);
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${id} drops ${d}`)}
+  assert.ok(M.parcel.hp>M.commando.hp&&M.parcel.dm[1]>M.commando.dm[1],'commons hit harder than the Roof Garden commons');
+  assert.ok(M.hermit.hp>M.parcel.hp*2,'the rare foe is much tougher');
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.ok(g.ITEM_IL.hivis>=230,'Gate 3 loot has a region item level');
+});
+test('Hafenost: old 0.131 save keeps loading and gets no region areas by itself', ()=>{
+  const g=game(),o=JSON.parse(fs.readFileSync(path.join(here,'saves/0131-l215.json'),'utf8'));g.loadSave(o);
+  assert.equal(g.isOpen('h_gate'),false);g.act('zone','hafenost');assert.notEqual(g.st.zone,'hafenost');
 });

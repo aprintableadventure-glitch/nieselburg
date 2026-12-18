@@ -72,6 +72,11 @@ const MON={
  commando:{n:'Pensioner Commando',tp:'swift',lv:62,s:'commando',hp:600,dm:[26,56],arm:8,acc:94,eva:84,sp:2.4,xp:48,c:[28,46],d:[['cane',.02],['cardigan',.02]]},
  squadron:{n:'Mobility Scooter Squadron',el:['light',.4],act:'pack',lv:65,s:'squadron',hp:760,dm:[30,64],arm:10,acc:96,eva:64,sp:2.8,xp:62,c:[34,56],d:[['cane',.03]]},
  whisperer:{n:'The Pigeon Whisperer',el:['cold',.6],ap:0.125,tp:'swift slippery',act:'steal',lv:72,s:'whisperer',hp:3200,dm:[40,88],arm:14,acc:108,eva:96,sp:2.6,xp:260,c:[300,440],d:[['cardigan',.5],['cane',.5]]},
+ /* V3 Hafenost (R1, 18.12.2026): the arrival area at Gate 3 of the parcel hub. Values come from FOE_CURVE (AREA_LV), lv/hp/dm here are only the shape */
+ parcel:{n:'Parcel That Delivers Itself',tp:'swift',lv:240,s:'parcel',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['hivis',.03],['steelcaps',.02]]},
+ palletmimic:{n:'Pallet Mimic',tp:'armoured',lv:240,s:'palletmimic',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['palletboard',.03],['steelcaps',.02]]},
+ forklift:{n:'Forklift With Feelings',el:['light',.4],tp:'brute',act:'stun',lv:240,s:'forklift',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['scangun',.04],['hivis',.02]]},
+ hermit:{n:'The Lost Container Hermit',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'hermit',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['reeferhat',.5],['scangun',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

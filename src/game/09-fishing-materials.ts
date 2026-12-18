@@ -37,6 +37,7 @@ const MAT_DROP={leglad:[['can',.3],['plank',.08]],footy:[['bottle',.12],['rags',
  trayman:[['chairleg',.06],['yarn',.04]],dinnerlady:[['chairleg',.1]],pudding:[['chairleg',.6,3]],
  temp:[['battery',.06]],manager:[['plank',.08],['board',.05]],matron:[['yarn',.4,2],['cable',.3]],
  commando:[['chairleg',.1],['yarn',.08]],squadron:[['battery',.25]],whisperer:[['feather',.5,2],['yarn',.3]],
+ parcel:[['rags',.08],['plank',.06]],palletmimic:[['plank',.14]],forklift:[['battery',.2],['cable',.1]],hermit:[['board',.5,2],['cable',.5,2]],
  pidge:[['feather',1,6]],eileen:[['yarn',1,6],['chairleg',1,4]],gaz:[['can',1,6],['plank',1,4]]};
 for(const k in MAT_DROP)MON[k].mt=MAT_DROP[k];
 const matIc=(id,px=24)=>{const M=MATS[id];return spr('ic:'+M.ic,px,{a:M.c,b:dk(M.c),c:lt(M.c)})};

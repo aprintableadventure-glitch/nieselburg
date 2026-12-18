@@ -23,6 +23,22 @@ with sync_playwright() as p:
         for sub in pg.locator('#main [data-a="wtab"], #main [data-a="ttab"], #main [data-a="atab"]').all()[:12]:
             try:clear();sub.click(timeout=500);pg.wait_for_timeout(120)
             except Exception:pass
+    # R1: a real 0.131 save after Big Gaz on line 5: the Hafenost map, the bus back to the city and the Gate 3 area must render without errors
+    import json
+    sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='hafenost';sv['zone']='hafenost';sv['intro']=False
+    url=pg.url;pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
+    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(400);clear()
+    pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=3000);pg.wait_for_timeout(300);clear()
+    z=pg.locator('[data-a="zone"][data-v="hafenost"]')
+    if not z.count():errs.append('no Hafenost map button after picking line 5')
+    else:
+        z.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        g=pg.locator('svg.map [data-a="area"][data-v="h_gate"]')
+        if not g.count():errs.append('Gate 3 Bus Loop missing on the Hafenost map')
+        else:g.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        if os.environ.get('UI_SHOT'):pg.screenshot(path=os.environ['UI_SHOT'])
+        pg.locator('svg.map [data-a="zone"][data-v="city"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav

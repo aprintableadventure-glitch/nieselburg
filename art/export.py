@@ -2,9 +2,10 @@ import json
 from mons import M
 from mons2 import M2
 from mons3 import M4
+from mons4 import M5
 from portraits import P
 from pets import P as PETS
-M={**M,**M2,**M4,**P,**PETS}
+M={**M,**M2,**M4,**M5,**P,**PETS}
 from looks import LO,POST,diff,BASE,FIX
 from icons import D,make,IFIX
 out={}

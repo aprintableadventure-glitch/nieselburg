@@ -161,15 +161,16 @@ function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+
   let alt=0;if(P.boss2){const bm=E.MON[A.boss],q=()=>{const d=duel(E.stats(),bm);return d.ttd/Math.max(.1,d.ttk)},q0=q();E.act('loadout',1);if(q()>q0)alt=1;else E.act('loadout',0)} /* strong: boss loadout only if it looks better */
   st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss)){if(alt)E.act('loadout',0);return false}let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
   if(alt)E.act('loadout',0);if(P.energy)E.act('pocket','burger');
-  if(st.flags['boss_'+aid]){const lo=r[0];B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n],bossLv:lo,over:+(st.lvl/lo-1).toFixed(3),farmH:+((B.t-B.firstTry[n])/3600).toFixed(1),openH:+((B.t-B.open[n])/3600).toFixed(1)};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&!B.noEnd)B.end=true}
+  if(st.flags['boss_'+aid]){const lo=r[0];B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n],bossLv:lo,over:+(st.lvl/lo-1).toFixed(3),farmH:+((B.t-B.firstTry[n])/3600).toFixed(1),openH:+((B.t-B.open[n])/3600).toFixed(1)};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&B.region){E.act('region',B.region);B.regAt={h:+(B.t/3600).toFixed(1),lvl:st.lvl};L(`BUS to ${B.region}`)}if(aid==='busstop'&&!B.noEnd)B.end=true}
   else{B.lost[n]=lost+1;B.lostLv[n]=st.lvl}return true}return false}
 
 /* ---------- main loop ---------- */
 function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
  while(B.t<end&&!B.end){const l0=st.lvl,x0=st.xp;E.tick(dt);B.t+=dt;const a=st.act;
   if(a&&a.k==='fight'&&B.cur&&a.a===B.cur.a){let g=st.xp-x0;if(st.lvl>l0){g=st.xp;for(let l=l0;l<st.lvl;l++)g+=E.need(l);g-=x0}const k=key(B.cur),r=B.rate[k]&&st.lvl-B.rate[k].lvl<=5?B.rate[k]:(B.rate[k]={xp:0,t:0,lvl:st.lvl});r.xp+=Math.max(0,g);r.t+=dt} /* measured XP per hour */
-  if(a&&a.k==='rest'&&!a.back&&!B.inKo){B.inKo=1;B.ko++;B.koRecent.push(B.t);if(B.cur){const k=key(B.cur);(B.koA[k]=B.koA[k]||[]).push(B.t);B.koA[k]=B.koA[k].filter(x=>x>B.t-1800);if(B.koA[k].length>=2){B.ban[k]=B.t+3600;B.koA[k]=[]}}}
+  if(a&&a.k==='rest'&&!a.back&&!B.inKo){B.inKo=1;B.ko++;if(B.region&&B.cur&&B.regA[B.cur.a])B.regA[B.cur.a].ko++;B.koRecent.push(B.t);if(B.cur){const k=key(B.cur);(B.koA[k]=B.koA[k]||[]).push(B.t);B.koA[k]=B.koA[k].filter(x=>x>B.t-1800);if(B.koA[k].length>=2){B.ban[k]=B.t+3600;B.koA[k]=[]}}}
   if(a&&a.k==='fight')B.inKo=0;
+  if(B.region&&a&&a.k==='fight'){const A=E.AR[a.a];if(A&&A.zone===B.region){const R=(B.regA[A.id]=B.regA[A.id]||{in:{h:+(B.t/3600).toFixed(1),lvl:st.lvl},t:0,ko:0});R.t+=dt;if(!R.clear&&E.done(A.id))R.clear={h:+(B.t/3600).toFixed(1),lvl:st.lvl}}} /* R1: when the bot first fights in each region area, how long it stays, when it clears it */
   if(B.t%60<dt){const J=st.jobs;for(let j=J.length-1;j>=0;j--)if(J[j].p>=J[j].n)E.act('claim',j);for(const r of E.LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]==null)E.act('lpick',r.at+':0');
    learn();tenants();gear();shop();pets();st.autocook=true;
    B.koRecent=B.koRecent.filter(x=>x>B.t-1800);if(B.koRecent.length>=2){B.margin=Math.min(80,B.margin+8);B.koRecent=[]}else if(B.t%1800<dt)B.margin=Math.max(-10,B.margin-2);
@@ -183,7 +184,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
 function reset(k,p){for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
   cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,coins:Math.round(st.coins)}}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins)}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),
