@@ -544,3 +544,23 @@ test('factions: the third area on the beaten faction\'s ground opens once its se
   assert.equal(g.isOpen('h_cloud'),true);assert.equal(g.isOpen('h_club'),false);
   assert.ok(g.MON.skittles.hp>g.MON.boxstack.hp,'harder than the second areas on that ground');
 });
+
+/* ---------- R1 part 6: the fourth areas on the beaten faction's ground (400-440), before the end bosses ---------- */
+test('factions: the fourth area on the beaten faction\'s ground opens once the third is cleared', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore','h_quay','h_sort','h_ship','h_depot'])st.ak[a]=g.AR[a].goal;
+  const pairs={h_unionhall:['union','h_club'],h_darkstore:['mgmt','h_cloud']};
+  for(const[id,[vs,from]]of Object.entries(pairs)){const A=g.AR[id];
+   assert.equal(A.vs,vs);assert.equal(A.from,from);assert.equal(A.zone,'hafenost');assert.deepEqual(Array.from(g.areaLv(id)),[400,440]);
+   for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,420,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Brunhilde -> management: the union hall needs the social club cleared */
+  st.flags.boss_h_picket=1;g.factionJoin(g.AR.h_picket);assert.equal(st.fac,'mgmt');st.flags.boss_h_ship=1;
+  assert.equal(g.isOpen('h_unionhall'),false,'club not cleared');assert.match(g.facVsMsg(g.AR.h_unionhall),/Social Club/);
+  st.ak.h_club=g.AR.h_club.goal;assert.equal(g.isOpen('h_unionhall'),true);
+  st.flags.boss_h_depot=1;st.ak.h_cloud=g.AR.h_cloud.goal;assert.equal(g.isOpen('h_darkstore'),false,'not your fight');
+  /* the other way round */
+  delete st.flags.boss_h_picket;st.fac=null;st.flags.boss_h_coldstore=1;g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');
+  assert.equal(g.isOpen('h_darkstore'),true);assert.equal(g.isOpen('h_unionhall'),false);
+  assert.ok(g.MON.chairstack.hp>g.MON.skittles.hp,'harder than the third areas on that ground');
+});

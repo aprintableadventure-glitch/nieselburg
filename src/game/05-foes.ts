@@ -141,6 +141,17 @@ const MON={
  chatbot:{n:'Help Desk Chatbot That Cannot Help',tp:'swift',act:'steal',lv:380,s:'chatbot',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['patchwhip',.03],['dcfleece',.02]]},
  cableloom:{n:'Cable Loom With Ambitions',tp:'brute',lv:380,s:'cableloom',hp:770,dm:[33,72],arm:11,acc:96,eva:74,sp:2.4,xp:58,c:[34,58],d:[['serverblade',.03],['patchwhip',.02]]},
  aiassist:{n:'The AI Productivity Assistant',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'aiassist',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['patchwhip',.5],['dcfleece',.5]]},
+ /* V3 Hafenost (R1 part 6, 18.12.2026): the fourth area on the beaten faction's ground (400-440), the last one before its end boss (~440).
+    Values from FOE_CURVE (AREA_LV). Union Hall, Branch 7: the union's meeting hall, where Strike Captain Horst keeps his chair warm */
+ chairstack:{n:'Stack of Folding Chairs',tp:'armoured',lv:420,s:'chairstack',hp:850,dm:[36,79],arm:12,acc:102,eva:76,sp:2.4,xp:62,c:[36,62],d:[['meetinggavel',.03],['strikejacket',.02]]},
+ megaphone:{n:'Megaphone With a Mandate',tp:'swift',lv:420,s:'megaphone',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['bandshoes',.03],['meetinggavel',.02]]},
+ duplicator:{n:'Spirit Duplicator Printing Leaflets',el:['fire',.4],act:'stun',lv:420,s:'duplicator',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['strikejacket',.04],['bandshoes',.02]]},
+ faxmachine:{n:'The Branch Secretary’s Fax Machine',el:['light',.6],ap:0.15,tp:'armoured',act:'ticket',lv:420,s:'faxmachine',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['meetinggavel',.5],['strikejacket',.5]]},
+ /* The Dark Store, management's warehouse that runs with the lights off: the union sends you in to find out who is still working in there */
+ gridshuttle:{n:'Grid Shuttle on a Bonus Scheme',tp:'swift',act:'steal',lv:420,s:'gridshuttle',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['pickpole',.03],['pickersuit',.02]]},
+ shelftower:{n:'Shelf Tower That Walks Itself',tp:'brute',lv:420,s:'shelftower',hp:850,dm:[36,79],arm:12,acc:100,eva:76,sp:2.4,xp:62,c:[36,62],d:[['terminal2',.03],['pickpole',.02]]},
+ blastfreezer:{n:'Blast Freezer Left Open',el:['cold',.4],act:'stun',lv:420,s:'blastfreezer',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['pickersuit',.04],['terminal2',.02]]},
+ digitaltwin:{n:'The Digital Twin of You',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:420,s:'digitaltwin',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['pickpole',.5],['pickersuit',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};
