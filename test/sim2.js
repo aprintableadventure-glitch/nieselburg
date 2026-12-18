@@ -120,6 +120,7 @@ function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq
  if(P.engrave)engrave();
  gems();
  if(!B.noJewel)jeweller();
+ if(!B.noReroll)reroll();
  for(const it of [...st.bag])if(!it.lock)E.act('sell',it.uid)}
 const SKG_BOT=.08;
 /* E6: fill empty sockets of worn gear with the best gem from the pouch (strong: measured gain, others: stat weights, weak: first gem) */
@@ -133,6 +134,24 @@ function jeweller(){const st=E.st;if(!P.craft||!E.jewelOpen())return;E.jewelInit
  for(let n=0;n<10;n++){const U=E.gemUpGroups()[0];if(!U||st.coins<2*E.gemUpCost(U.t))break;if(!E.gemUpgrade(U.g,U.t))break;(B.gemUp=B.gemUp||{})[U.t+1]=(B.gemUp[U.t+1]||0)+1}
  for(const[sl,it]of E.gemWorn()){const S=E.gemSocks(it);for(let i=0;i<S.length;i++){const g=S[i];if(!g)continue;const Q=E.gemBag(),b=Q.filter(x=>x.g===g.g&&x.t>g.t).sort((x,y)=>y.t-x.t)[0];
   if(!b||st.coins<3*E.gemOutCost(g)||!E.gemTake(sl,i))continue;E.gemPut(b.uid,sl,i);B.gemSwap=(B.gemSwap||0)+1}}}
+/* E5 part 2 (18.12.2026): rerolling at the Jeweller's counter (E3), open once the bot has taken a bus line (st.region). strong and medium
+   (BOT_NOREROLL=1 leaves it out). Each affix of a worn item gets a value (strong: measured gain of the item with and without it; medium:
+   stat weights). The bot locks the affixes worth keeping (at least half as good as the item's best one, or a positive one on the top tier its
+   item level allows) and rerolls the rest, so only the weak affixes are at stake, like a player chasing top rolls. Budget: coins above a
+   reserve (next faction kit step + RR_KEEP for meals), and one reroll may cost at most 1/RR_SHARE of that. One reroll per bot round,
+   always the cheapest candidate. The result stands (no undo). */
+const RR_KEEP=5000,RR_SHARE=3;
+function kitDue(){const st=E.st;return P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0}
+function afVal(it,K,v,S0,w,o0){if(!P.real)return sc({[K]:v},S0,w);const s=it.st,x=s[K]||0;s[K]=x-v;E.resetSC();const o1=obj(E.stats());s[K]=x;E.resetSC();
+ return real(o0-o1,S0)+(CORE.has(K)?0:sc({[K]:v},S0))}
+function reroll(){const st=E.st;if(!P.craft||!E.rerollOpen())return;const budget=st.coins-kitDue()-RR_KEEP;if(budget<=0)return;
+ const W0=Object.entries(st.eq).filter(([,it])=>E.rerollable(it)&&E.rerollCost(it,0)*RR_SHARE<=budget);if(!W0.length)return;
+ const S0=E.stats(),w=weights(S0,refFoe()),o0=P.real?obj(S0):0;let best=null;
+ for(const[sl,it]of W0){const top=E.afTopTier(it.il||1),A=it.af.filter(a=>E.AFFIXES[a[0]]).map(([k,t,v])=>({k,t,v:afVal(it,E.AFFIXES[k].k,v,S0,w,o0)}));
+  const mx=Math.max(0,...A.map(a=>a.v)),keep=A.filter(a=>a.v>0&&(a.v>=.5*mx||a.t>=top)).map(a=>a.k);if(keep.length>=it.af.length)continue;
+  const c=E.rerollCost(it,keep.length);if(c*RR_SHARE>budget)continue;if(!best||c<best.c)best={sl,it,keep,c}}
+ if(!best)return;const it=best.it;if(best.keep.length)it.afl=best.keep;else delete it.afl;
+ if(E.rerollItem(it)){B.rr=(B.rr||0)+1;if(B.rr===1)L(`REROLL ${it.n} (${best.c} coins)`)}}
 function engrave(){const st=E.st,t=st.ten&&st.ten.t&&st.ten.t.laser;if(!t)return;const ok=E.ENG.filter(e=>!e.set&&e.lv<=t.lv);if(!ok.length)return;const best=ok[ok.length-1];
  const S=E.stats(),it=Object.values(st.eq).filter(x=>x).sort((a,b)=>sc(b.st,S)-sc(a.st,S)).find(x=>!x.eng||x.eng.k!==best.k);if(!it)return;E.act('teng',best.k);E.act('tengit',String(it.uid))}
 
@@ -218,8 +237,8 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
  E.setSim(false);E.resetLast();return B}
 function reset(k,p){for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
-  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
+  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{},rr:0});go({a:'hall',d:0})}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),...(B.rr?{rr:{n:B.rr,spent:Math.round(st.rrSpent||0)}}:{}),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),
