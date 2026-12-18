@@ -44,14 +44,16 @@ function shopInfo(){const L=loyalLv(),sp=st.morna.spent,N=LOYAL[L+1],MT=['food',
  ${subTabs('mtab',[['food','Food'],['ing','Ingredients'],['fish','Fishing'],['bags','Bags'],['gad','Gadgets']],MT)}
  ${MT==='gad'?`${Object.entries(GADGET).filter(([,G])=>!G.fac).map(([id,G])=>{const lock=G.lv>L,c=r2(G.cost*(1-LOYAL[L].disc)),have=(st.gad||{})[id]||0,full=have>=GADGET_MAX;return `<div class="slot">${spr('ic:'+G.ic,28)}<div style="flex:1"><b>${esc(G.n)}</b><div class="nums">${esc(G.d)} Against ${esc(MON[G.boss].n)}, used up in that fight · ${have} / ${GADGET_MAX} at home</div></div>${lock?`<span class="mute small" style="text-align:right">From “${LOYAL[G.lv].n}”</span>`:full?'<span class="mute">Full</span>':`<button data-a="xbuy" data-v="${id}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button>`}</div>`}).join('')}<p class="mute small">When you challenge a boss, you take its gadget along if you have one.</p>`:''}
  ${MT==='food'?`${SHOP.filter(I=>FOOD[I.id]).map(row).join('')}<p class="mute small">Bought food waits at home. Put it in a pocket in the flat’s lunch bag. “Keep” sets a standing order: after every rest, Morna tops your stock up to that number if you have the coins.</p>`:''}
- ${MT==='ing'?`${SHOP.filter(I=>ING[I.id]&&!I.fishing).map(row).join('')}<p class="mute small">For the Walentino, up the street.</p>${gOpen()?`<h3>Seeds</h3>${Object.entries(SEEDS).map(([id,S])=>{const c=r2(S.cost*(1-LOYAL[L].disc)*(1-(GT().gcheap||0)));return `<div class="slot">${spr('crop_'+id,28)}<div style="flex:1"><b>${esc(S.n)}</b><div class="nums">${esc(S.crop)} · gardening level ${S.lv} · ${st.gard.seeds[id]||0} at home</div></div><button data-a="gbuy" data-v="${id}:1" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button><button data-a="gbuy" data-v="${id}:5" ${st.coins>=c*5?'':'disabled'}>×5</button></div>`}).join('')}<p class="mute small">For your beds in Mrs Annen’s garden.</p>`:''}`:''}
+ ${MT==='ing'?`${SHOP.filter(I=>ING[I.id]&&!I.fishing).map(row).join('')}<p class="mute small">For the Walentino, up the street.</p>${gOpen()?`<h3>Seeds</h3>${Object.entries(SEEDS).filter(([,S])=>herbSeedOk(S)).map(([id,S])=>{const c=r2(S.cost*(1-LOYAL[L].disc)*(1-(GT().gcheap||0)));return `<div class="slot">${spr('crop_'+id,28)}<div style="flex:1"><b>${esc(S.n)}</b><div class="nums">${esc(S.crop)} · gardening level ${S.lv} · ${st.gard.seeds[id]||0} at home</div></div><button data-a="gbuy" data-v="${id}:1" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button><button data-a="gbuy" data-v="${id}:5" ${st.coins>=c*5?'':'disabled'}>×5</button></div>`}).join('')}<p class="mute small">For your beds in Mrs Annen’s garden.</p>`:''}`:''}
  ${MT==='fish'?SHOP.filter(I=>I.fishing).map(row).join(''):''}
  ${MT!=='bags'?'':Object.entries(LADDER).map(([k,Ld])=>{const n=st.morna.lad[k]||0,max=Ld.cost.length,c=n<max?r2(Ld.cost[n]*(1-LOYAL[L].disc)):0,lock=n<max&&Ld.lv[n]>L;
   return `<div class="slot">${spr(Ld.ic,28)}<div style="flex:1"><b>${esc(Ld.n)} ${n} / ${max}</b><div class="nums">${n?`You have: ${esc(Ld.names[n-1])}. `:''}${n<max?`Next: ${esc(Ld.names[n])}, +${Ld.per} ${Ld.d} space`:'The biggest one Morna sells.'}</div></div>
   ${n>=max?'<span class="mute">Done</span>':lock?`<span class="mute small" style="text-align:right">From “${LOYAL[Ld.lv[n]].n}”</span>`:`<button data-a="mlad" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} c</span></button>`}</div>`}).join('')}</div>`}
 /* ---------- ingredients and fishing gear (sold at Morna, kept in st.stock). Mystery meat counts as the ingredient 'meat' ---------- */
 const ING={tomato:{n:'Tomatoes',c:'#c8323b'},flour:{n:'Flour',c:'#f4efe6'},pasta:{n:'Pasta',c:'#f2c14e'},cheese:{n:'Cheese',c:'#f7d98a'},coffee:{n:'Coffee Beans',c:'#5b3d22'},
- fish:{n:'Fish',c:'#9fb8c2'},mushroom:{n:'Mushrooms',c:'#c9b29a'},prawns:{n:'Prawns',c:'#f08a7a'},mascarpone:{n:'Mascarpone',c:'#fff7e0'},bait:{n:'Bait',c:'#c9a0a0'}};
+ fish:{n:'Fish',c:'#9fb8c2'},mushroom:{n:'Mushrooms',c:'#c9b29a'},prawns:{n:'Prawns',c:'#f08a7a'},mascarpone:{n:'Mascarpone',c:'#fff7e0'},bait:{n:'Bait',c:'#c9a0a0'},
+ /* P7a: herbs only grow in Mrs Annen's garden (SEEDS basil/rosemary/chilli); Morna does not sell them */
+ basil:{n:'Basil',c:'#4fa64a',herb:1},rosemary:{n:'Rosemary',c:'#6f8f6a',herb:1},chilli:{n:'Chillies',c:'#d8392b',herb:1}};
 const ingHave=id=>id==='meat'?st.meat:(st.stock[id]||0),ingName=id=>id==='meat'?'Mystery meat':ING[id].n;
 /* ---------- the Walentino, up the street: Pülent lets you cook for free. Cooking level unlocks dishes; every dish levels up on its own (1-10).
    A dish goes in the meal pocket (espresso in the extra pocket): it heals, and its bonus counts while portions are left in the pocket ---------- */
@@ -65,11 +67,16 @@ const DISH:Dict<Dict>={
  risotto:{n:'Risotto ai Funghi',lv:20,c:'#c9b29a',ing:{mushroom:1,cheese:1},b:{accP:.08}},
  tagliatelle:{n:'Tagliatelle dello Chef con Gamberi',lv:25,c:'#f08a7a',ing:{pasta:1,prawns:1},b:{dmgP:.08}},
  saltimbocca:{n:'Saltimbocca',lv:30,c:'#a85a3a',ing:{meat:1,cheese:1},b:{ls:.03}},
- tiramisu:{n:'Tiramisù',lv:35,c:'#fff7e0',ing:{mascarpone:1,coffee:1},b:{xp:.1}}};
+ tiramisu:{n:'Tiramisù',lv:35,c:'#fff7e0',ing:{mascarpone:1,coffee:1},b:{xp:.1}},
+ /* P7a (docs/berufe-entwurf.md step 2): dishes for the "Before the fight" plate (bf:1). Eaten once, their bonus lasts BF_T seconds of fighting.
+    Fixed bonus (dish level only speeds up cooking), at most +15% on one stat; garden herbs in every one. Not a pocket food */
+ pesto:{n:'Trofie al Pesto',lv:10,c:'#4fa64a',bf:1,ing:{basil:2,pasta:1},b:{dmgP:.08,accP:.08}},
+ branzino:{n:'Branzino al Rosmarino',lv:30,c:'#6f8f6a',bf:1,ing:{rosemary:2,fish:2},b:{hpP:.12,defP:.1}},
+ arrabbiata:{n:'Gamberi all’Arrabbiata',lv:60,c:'#d8392b',bf:1,ing:{chilli:2,prawns:1,tomato:1},b:{dmgP:.15,accP:.1}}};
 const DISH_MAX=10,DISH_HEAL=.2;
 const dishLv=id=>(st.cook.d[id]||{l:1}).l,dishMul=id=>1+.1*(dishLv(id)-1);
-const dishBonus=id=>Object.fromEntries(Object.entries(DISH[id].b).map(([k,v])=>[k,Math.round(v*dishMul(id)*10000)/10000]));
-for(const[id,D]of Object.entries(DISH))FOOD[id]={n:D.n,p:D.drink?'x':'m',ic:'plate',c:D.c,dish:1,heal:D.drink?0:DISH_HEAL,buff:D.drink?D.b:null,dur:60,d:D.drink?'A drink from the Walentino. Its effect lasts 60 seconds of fighting.':'Cooked at the Walentino. Its bonus counts while portions are left in your pocket.'};
+const dishBonus=id=>DISH[id].bf?{...DISH[id].b}:Object.fromEntries(Object.entries(DISH[id].b).map(([k,v])=>[k,Math.round(v*dishMul(id)*10000)/10000]));
+for(const[id,D]of Object.entries(DISH))if(!D.bf)FOOD[id]={n:D.n,p:D.drink?'x':'m',ic:'plate',c:D.c,dish:1,heal:D.drink?0:DISH_HEAL,buff:D.drink?D.b:null,dur:60,d:D.drink?'A drink from the Walentino. Its effect lasts 60 seconds of fighting.':'Cooked at the Walentino. Its bonus counts while portions are left in your pocket.'};
 const cookNeed=L=>Math.round(10*L**1.5),dishNeed=L=>8*L;
 const cookT=id=>Math.max(3,10*(1-.02*(st.cook.lv-1))*(1-.04*(dishLv(id)-1)));
 function cookOne(id){const D=DISH[id];for(const[k,n]of Object.entries(D.ing))if(ingHave(k)<n){st.act=null;note(`Out of ${ingName(k).toLowerCase()}. Pülent shrugs: “No ${ingName(k).toLowerCase()}, no ${D.n}.”`,'bad',true);dirty=true;return}
@@ -78,7 +85,7 @@ function cookOne(id){const D=DISH[id];for(const[k,n]of Object.entries(D.ing))if(
 /* portions n, dish and cooking XP ×xm (cooking by hand gives more of both) */
 function cookGive(id,n,xm){const D=DISH[id];
  st.stock[id]=(st.stock[id]||0)+n;st.cnt.cook+=n;const dd=st.cook.d[id]=st.cook.d[id]||{l:1,x:0};dd.x+=n*xm;while(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x-=dishNeed(dd.l);dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}if(dd.l>=DISH_MAX)dd.x=0;if(dd.l<DISH_MAX&&dd.x>=dishNeed(dd.l)){dd.x=0;dd.l++;SC=null;note(`${D.n} is now level ${dd.l}.`,'good',true)}
- profXp('cook', /* H1: kitchenette */(2+D.lv/5)*n*xm*(1+flatV('cxp')),L=>note(`Cooking level ${L}!${Object.values(DISH).filter(x=>x.lv===L).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true)) /* P8: cap 50 unless it is your trade */
+ profXp('cook', /* H1: kitchenette */(2+D.lv/5)*n*xm*(1+flatV('cxp')),L=>{note(`Cooking level ${L}!${Object.values(DISH).filter(x=>x.lv===L).map(x=>` Pülent shows you ${x.n}.`).join('')}`,'good',true);if(L===BF_LV)hint('bfdish')}) /* P8: cap 50 unless it is your trade */
  if(!(st.act&&st.act.k==='fight')){packMeal();packSteaks()}dirty=true}
 /* ---------- 0.83: cooking by hand. Ingredients drop from the shelf; slide the pan under them. Stray wellies and cans spoil the pan.
    It uses one portion's ingredients: a good round gives ×3 portions, a great one ×4, and the dish and cooking XP double ---------- */
@@ -113,8 +120,9 @@ document.addEventListener('keyup',(e:any)=>{if(!CG)return;if(e.key==='ArrowLeft'
 function cookInfo(){const L=st.cook.lv;
  return `<div class="card stackv"><div class="row">${spr('plate',40,{y:'#c8323b'})}<div style="flex:1"><h3>Ristorante Walentino</h3><p class="mute">Up the street, five tables and a laminated menu. Pülent, the owner, needs kitchen help and does not want to pay for it. You know the type. At least here you learn something.</p></div></div>
  ${profBar('cook')}
+ ${bfCard()}
  ${Object.entries(DISH).map(([id,D])=>{const open=L>=D.lv,dl=dishLv(id),dd=st.cook.d[id]||{x:0},can=open&&Object.entries(D.ing).every(([k,n])=>ingHave(k)>=n),cur=st.act&&st.act.k==='cookw'&&st.act.d===id;
   return `<div class="slot">${spr('plate',28,open?{y:D.c}:SIL)}<div style="flex:1"><b>${open?esc(D.n):'???'}</b> <span class="mute small">${open?`level ${dl}${dl<DISH_MAX?` · ${dd.x} / ${dishNeed(dl)}`:' · signature dish'}`:`from cooking level ${D.lv}`}</span>
-  ${open?`<div class="nums">${Object.entries(D.ing).map(([k,n])=>`<span class="${ingHave(k)>=n?'':'down'}">${n} ${esc(ingName(k))} (${ingHave(k)})</span>`).join(' + ')} · ${(cookT(id)).toFixed(1)}s each · ${st.stock[id]||0} at home</div><div class="nums">${D.drink?'Drink: ':'Meal: heals '+pct(DISH_HEAL+.01*(dl-1))+' of Max HP, bonus while in your pocket: '}${effL(dishBonus(id)).join(', ')}</div>`:''}</div>
+  ${open?`<div class="nums">${Object.entries(D.ing).map(([k,n])=>`<span class="${ingHave(k)>=n?'':'down'}">${n} ${esc(ingName(k))} (${ingHave(k)})</span>`).join(' + ')} · ${(cookT(id)).toFixed(1)}s each · ${st.stock[id]||0} at home</div><div class="nums">${D.bf?`Before the fight: ${effL(dishBonus(id)).join(', ')} for ${fmtT(bfDur())} of fighting`:D.drink?'Drink: '+effL(dishBonus(id)).join(', '):'Meal: heals '+pct(DISH_HEAL+.01*(dl-1))+' of Max HP, bonus while in your pocket: '+effL(dishBonus(id)).join(', ')}</div>`:''}</div>
   ${open?`<div class="stackv" style="gap:4px"><button class="${cur?'on':'go'}" data-a="cookw" data-v="${id}" ${can&&!cur?'':'disabled'}>${cur?'Cooking…':'Cook'}</button><button data-a="cookhand" data-v="${id}" ${can?'':'disabled'} title="A minigame: up to four portions from one set of ingredients, double XP">By hand</button></div>`:''}</div>`}).join('')}
- <p class="mute small">Cooking keeps going until an ingredient runs out. Ingredients come from Morna; mystery meat from your fights. Put dishes in a pocket in the flat’s lunch bag.</p></div>`}
+ <p class="mute small">Cooking keeps going until an ingredient runs out. Ingredients come from Morna; mystery meat from your fights; herbs only from your beds in Mrs Annen’s garden. Put dishes in a pocket in the flat’s lunch bag; dishes marked for “Before the fight” go on that plate instead.</p></div>`}
