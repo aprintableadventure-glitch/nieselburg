@@ -103,6 +103,17 @@ const MON={
     Values come from FOE_CURVE at BOSS_LV like every boss (06-areas.ts); the numbers here are only placeholders */
  brunhilde:{n:'Shop Steward Brunhilde',s:'brunhilde',boss:1,mech:{tea:{every:20,heal:.05}},ap:0.15,lv:1,hp:7000,regen:.001,dm:[34,62],arm:16,acc:140,eva:110,sp:2.6,xp:4000,c:[700,1000],d:[['strikebeanie',1],['picketpole',1]]},
  kevin:{n:'Synergy Coach Kevin',s:'kevin',boss:1,mech:{kpi:{every:12,hits:3,mul:.4}},ap:0.1,lv:1,hp:6000,regen:.001,dm:[28,54],arm:12,acc:150,eva:140,sp:2.2,xp:4000,c:[700,1000],d:[['handterminal',1],['brandedgilet',1]]},
+ /* V3 Hafenost (R1 part 3, 18.12.2026): after the first miniboss only the beaten faction's ground is left (290-320). Values from FOE_CURVE (AREA_LV).
+    Berth 4 Night Quay, the union's quay: management sent you to make it "lights-out", the quay has other ideas */
+ cranehook:{n:'Crane Hook With Opinions',tp:'brute',lv:305,s:'cranehook',hp:640,dm:[28,62],arm:10,acc:96,eva:72,sp:2.4,xp:50,c:[30,50],d:[['boathook',.03],['quayparka',.02]]},
+ lashing:{n:'Lashing Strap on Overtime',tp:'swift',lv:305,s:'lashing',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['quaywellies',.03],['boathook',.02]]},
+ foghorn:{n:'Foghorn That Calls a Meeting',el:['light',.4],act:'stun',lv:305,s:'foghorn',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['quayparka',.04],['quaywellies',.02]]},
+ minutes:{n:'The Minutes of the Last Meeting',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:305,s:'minutes',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['boathook',.5],['quayparka',.5]]},
+ /* Hall B Sorting Centre, management's pride: the union sent you in, the machines are measuring how long it takes you */
+ sorterarm:{n:'Sorting Arm That Never Blinks',tp:'swift armoured',lv:305,s:'sorterarm',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['ringscanner',.03],['tapegunw',.02]]},
+ tapegun:{n:'Tape Gun on Commission',tp:'swift',lv:305,s:'tapegun',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['tapegunw',.03],['sorttabard',.02]]},
+ shrinkwrap:{n:'Shrink-Wrap Tunnel Running Hot',el:['fire',.4],act:'stun',lv:305,s:'shrinkwrap',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['sorttabard',.04],['ringscanner',.02]]},
+ dashboard:{n:'The Live Performance Dashboard',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'dashboard',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['tapegunw',.5],['sorttabard',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

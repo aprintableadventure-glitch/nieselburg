@@ -42,7 +42,7 @@ with sync_playwright() as p:
         g=pg.locator('svg.map [data-a="area"][data-v="h_gate"]')
         if not g.count():errs.append('Gate 3 Bus Loop missing on the Hafenost map')
         else:g.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
-        for fa in('h_canteen','h_office','h_picket','h_coldstore'):
+        for fa in('h_canteen','h_office','h_picket','h_coldstore','h_quay','h_sort'):
             n=pg.locator(f'svg.map [data-a="area"][data-v="{fa}"]')
             if not n.count():errs.append(f'faction area {fa} missing on the Hafenost map')
             else:n.first.click(timeout=2000);pg.wait_for_timeout(250);clear()
