@@ -235,3 +235,25 @@ test('affixes: the condition sets the number of affixes, values land in the stat
   assert.equal(g.mkItem('knife',{r:0}).af.length,0,'Junk has no affixes');
   assert.ok(g.dropIl('roof',false,0)>=160&&g.dropIl('cellar',false,1)>g.dropIl('cellar',false,0),'item level from the area and the shift');
 });
+
+/* ---------- E4 affix display and loot filter ---------- */
+test('affix tooltip: value, tier range and top tier', ()=>{
+  const g=game();const it={il:150,af:[['beefy',g.afTopTier(150),12],['steady',0,7]]};
+  assert.equal(g.afTopN(it),1,'one affix at the best tier item level 150 allows');
+  const tip=g.afTip(it,'beefy',g.afTopTier(150),12);
+  assert.match(tip,/^Prefix, tier \d+: .* to .*Item level 150 allows up to tier \d+, so this is a top roll\.$/);
+  assert.doesNotMatch(g.afTip(it,'steady',0,7),/top roll/);
+  assert.match(g.afLine(it),/iLvl 150/);
+  assert.equal(g.afLine({il:5,af:[]}),'','no affixes, no line');
+});
+test('loot filter: keeps items by affix count and top tiers, sells the rest', ()=>{
+  const g=game();g.st.lf={upto:3,sets:{},keep:{},keepSet:false,ban:{}};
+  const top=g.afTopTier(150),it=(af,r=2)=>({r,st:{dmg:1},il:150,af});
+  const three=it([['beefy',0,5],['steady',0,6],['luck',1,.02]]),best=it([['beefy',top,9]]),plain=it([['beefy',0,5]]);
+  for(const x of [three,best,plain])assert.equal(g.lfSell(x),true,'filter sells up to Refurbished');
+  g.st.lf.minAf=3;assert.equal(g.lfSell(three),false,'3+ affixes kept');assert.equal(g.lfKeepBy(three),'3+ affixes');assert.equal(g.lfSell(plain),true);
+  g.st.lf.topT=true;assert.equal(g.lfSell(best),false,'top tier kept');assert.equal(g.lfSell(plain),true,'low tier still sold');
+  g.st.lf={upto:3,sets:{},keep:{resF:1},keepSet:false,ban:{}};
+  assert.equal(g.lfKeepBy({r:1,st:{resC:.05}}),'Resistances','any resistance counts');
+  assert.equal(g.lfSell({r:1,st:{}}),true,'old items without affixes keep working');
+});

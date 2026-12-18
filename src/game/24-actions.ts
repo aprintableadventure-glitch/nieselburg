@@ -88,6 +88,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lfup':lfOf().upto=Math.max(-1,Math.min(LF_MAX,+v));break;
  case'lfban':{const f=lfOf();if(SET_BY[v]&&!SET_BY[v].rare&&!SET_BY[v].fishing){if(f.ban[v])delete f.ban[v];else if(Object.keys(f.ban).length<LF_BAN)f.ban[v]=1}break}
  case'lfks':lfOf().keepSet=!lfOf().keepSet;break;
+ case'lfaf':{const n=+v;lfOf().minAf=LF_AFN.includes(n)?n:0;break}
+ case'lftop':lfOf().topT=!lfOf().topT;break;
  case'lfset':{const f=lfOf();if(SET_BY[v]){if(f.sets[v])delete f.sets[v];else f.sets[v]=1}break}
  case'lfkeep':{const f=lfOf();if(LF_KEYS.some(([ks])=>ks[0]===v)){if(f.keep[v])delete f.keep[v];else f.keep[v]=1}break}
  case'lfapply':{let g=0,n=0;st.bag=st.bag.filter(it=>{if(!it.lock&&lfSell(it)){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);SC=null;note(`Loot filter: sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
