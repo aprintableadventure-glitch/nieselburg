@@ -206,8 +206,20 @@ function mkItem(id,S):Dict{const B=ITEMS[id],r=S.r!=null?S.r:rollTier(S),T=RAR[r
  /* E1: random affixes, count from the condition, tiers from the item level */
  const il=Math.max(1,Math.round(S.il||ITEM_IL[id]||(typeof st!=='undefined'&&st?st.lvl:1))),[a0,a1]=T.af||[0,0],af=rollAffixes(id,a0+fl(R()*(a1-a0+1)),il);
  for(const[k,,v]of af){const K=AFFIXES[k].k;s[K]=K==='regen'?Math.round(((s[K]||0)+v)*10)/10:Math.round(((s[K]||0)+v)*1e4)/1e4}
- const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom','psn','bleedC','steal','thornsArm','killhealP','apen'].includes(k)?v*50:v),0);
- return{uid:st.nid++,id,r,st:s,n:B.n,il,af,...(S.sh?{sh:S.sh}:{}),val:r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}}
+ return{uid:st.nid++,id,r,st:s,n:B.n,il,af,...(S.sh?{sh:S.sh}:{}),val:itemVal(s,r)}}
+/* sell value of a normal item from its values and condition */
+function itemVal(s:Dict,r:number):number{const worth=Object.entries(s).reduce((a,[k,v])=>a+(k==='hp'?v/5:['crit','ls','counter','blk','stun','twice','rip','fin','mom','psn','bleedC','steal','thornsArm','killhealP','apen'].includes(k)?v*50:v),0);
+ return r2((r===0?1:Math.round(worth*3+r*4))*COIN_SCALE)}
+/* E3: reroll an item's affixes for coins. Locked affixes (it.afl, affix ids) stay; the others go, and the item rolls again: the number of
+   affixes from its condition (never fewer than the locked ones), the 3 prefix / 3 suffix limit, its base type's weights and its item level.
+   The base values stay. Returns false if the reroll is not possible (closed, no affixes, all locked, not enough coins). */
+function rerollItem(it:Dict):boolean{if(!rerollOpen()||!rerollable(it))return false;const keep=it.af.filter(a=>(it.afl||[]).includes(a[0])),c=rerollCost(it);
+ if(keep.length>=it.af.length||st.coins<c)return false;
+ const s=it.st;for(const[k,,v]of it.af){if(keep.some(a=>a[0]===k)||!AFFIXES[k])continue;const K=AFFIXES[k].k,x=K==='regen'?Math.round(((s[K]||0)-v)*10)/10:Math.round(((s[K]||0)-v)*1e4)/1e4;if(Math.abs(x)<1e-9)delete s[K];else s[K]=x}
+ const[a0,a1]=RAR[it.r].af||[0,0],n=Math.max(keep.length,a0+fl(R()*(a1-a0+1))),add=rollAffixes(it.id,n-keep.length,it.il||1,keep);
+ for(const[k,,v]of add){const K=AFFIXES[k].k;s[K]=K==='regen'?Math.round(((s[K]||0)+v)*10)/10:Math.round(((s[K]||0)+v)*1e4)/1e4}
+ it.af=[...keep,...add];it.afl=keep.map(a=>a[0]);if(!it.afl.length)delete it.afl;it.val=itemVal(s,it.r);it.rr=(it.rr||0)+1;
+ st.coins=r2(st.coins-c);st.rrSpent=r2((st.rrSpent||0)+c);SC=null;return true}
 /* 0.98 (Ari): legends grow with the shift they drop on, like shift gear (flat values × shift factor, HP ×ITEM_HP_X) */
 /* 0.98: legends get the condition growth of the top tiers on their flat values (mythic and legendary like Mint Condition, divine like Limited Edition) so they beat normal drops of their shift */
 const LEG_GROW={mythic:{r:4,x:1},legendary:{r:4,x:1},divine:{r:5,x:1}};

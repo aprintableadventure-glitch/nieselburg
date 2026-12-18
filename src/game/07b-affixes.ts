@@ -63,9 +63,11 @@ const afVal=(A:Affix,il:number)=>A.a+A.b*il;
 /* highest tier an item level allows (0-based) */
 const afTopTier=(il:number)=>{let t=0;while(t+1<AF_IL.length&&AF_IL[t+1]<=il)t++;return t};
 function afRange(A:Affix,t:number):[number,number]{const hi=t+1<AF_IL.length?AF_IL[t+1]:AF_IL[t]*1.25;return[afRound(A.k,afVal(A,AF_IL[t])),afRound(A.k,afVal(A,hi))]}
-/* roll n affixes for an item: weights of its base type, at most AF_MAX of each side, no affix twice */
-function rollAffixes(id:string,n:number,il:number):[string,number,number][]{const bt=AF_BT[id]||afBase(id),out:[string,number,number][]=[],side=[0,0];
- for(let i=0;i<n;i++){const pool=Object.entries(AFFIXES).filter(([k,A])=>(A.w[bt]||0)>0&&il>=(A.il||1)&&side[A.p]<AF_MAX&&!out.some(o=>o[0]===k));if(!pool.length)break;
+/* roll n affixes for an item: weights of its base type, at most AF_MAX of each side, no affix twice;
+   keep = affixes that stay on the item (locked in a reroll, E3): they count towards the sides and cannot roll again; only new ones are returned */
+function rollAffixes(id:string,n:number,il:number,keep:[string,number,number][]=[]):[string,number,number][]{const bt=AF_BT[id]||afBase(id),out:[string,number,number][]=[],side=[0,0];
+ for(const[k]of keep)if(AFFIXES[k])side[AFFIXES[k].p]++;
+ for(let i=0;i<n;i++){const pool=Object.entries(AFFIXES).filter(([k,A])=>(A.w[bt]||0)>0&&il>=(A.il||1)&&side[A.p]<AF_MAX&&!out.some(o=>o[0]===k)&&!keep.some(o=>o[0]===k));if(!pool.length)break;
   let tw=0;for(const[,A]of pool)tw+=A.w[bt];let x=R()*tw,pick=pool[0];for(const P of pool){if((x-=P[1].w[bt])<0){pick=P;break}}
   const[k,A]=pick,top=afTopTier(il),lo=Math.max(afTopTier(A.il||1),top-AF_TOP+1),t=lo+fl(R()*(top-lo+1)),[v0,v1]=afRange(A,t);
   out.push([k,t,afRound(A.k,v0+R()*(v1-v0))]);side[A.p]++}
@@ -83,3 +85,16 @@ function afTip(it:Dict,k:string,t:number,v:number):string{const A=AFFIXES[k];if(
 /* how many affixes of an item rolled the best tier its item level allows */
 const afTopN=(it:Dict)=>(it.af||[]).filter(([k,t])=>AFFIXES[k]&&t>=afTopTier(it.il||1)).length;
 const afLine=(it:Dict)=>it.af&&it.af.length?`<div class="mute small afl">${it.af.map(([k,t,v])=>AFFIXES[k]?`<span title="${esc(afTip(it,k,t,v))}">${esc(AFFIXES[k].n)} <span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span></span>`:'').filter(Boolean).join(' · ')} <span class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</span></div>`:'';
+
+/* ---------- E3 (18.12.2026): rerolling affixes for coins (Lutz, 15./16.12.2026) ----------
+   One reroll throws away every affix that is not locked and rolls the item again (count from the condition, base type, item level).
+   Cost = REROLL_K × item level^REROLL_E × (1 + REROLL_R × condition) × REROLL_LOCK^(locked affixes): it grows with the item level and the
+   condition, and every lock makes it much dearer, so coins keep a purpose late in the game (B7).
+   Opens after Big Gaz with the Jeweller in the city regions (Paket 4). Until the regions exist it stays closed in the real game;
+   the /dev/ test build sets REROLL_PREVIEW (tools/build.mjs) so it can be tried after Big Gaz from the bag. */
+const REROLL_K=.1,REROLL_E=1.5,REROLL_R=.5,REROLL_LOCK=3,REROLL_PREVIEW=false;
+const rerollOpen=()=>!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop)&&(REROLL_PREVIEW||!!st.region);
+/* only normal items with an affix list (found since E1) can be rerolled; legends and older finds cannot */
+const rerollable=(it:Dict)=>!!(it&&!it.u&&it.af&&it.af.length&&ITEMS[it.id]);
+const rerollCost=(it:Dict,locks?:number)=>{const n=locks??(it.af||[]).filter(a=>(it.afl||[]).includes(a[0])).length;
+ return Math.round(REROLL_K*Math.max(1,it.il||1)**REROLL_E*(1+REROLL_R*(it.r||0))*REROLL_LOCK**n)};
