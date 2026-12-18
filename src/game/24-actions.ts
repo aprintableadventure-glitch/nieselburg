@@ -15,7 +15,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'petpick':{const a=st.pets.pend[0];if(a&&PET_AREA[a].includes(v)){givePet(v);$('#modal').innerHTML=''}break}
  case'petact':if(st.pets.own[v]){st.pets.act=v;SC=null;note(`${PETS[v].n} comes along.`)}break;
  case'petshow':showPetChoice();break;
- case'subtab':{const[k,x]=v.split(':');if(['atab','ttab','mtab','wtab'].includes(k))ui[k]=x;break}
+ case'subtab':{const[k,x]=v.split(':');if(['atab','ttab','mtab','wtab','jtab'].includes(k))ui[k]=x;break}
  case'logtog':ui.logOpen=!ui.logOpen;break;
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
@@ -30,8 +30,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lodge':{const[z,id]=String(v).split(':');if(lodgePick(z,id))ui.lconf=null;break}
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
   const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
- case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${TEN[v].who} ${n} materials.`);break}
- case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=TEN[v];st.coins=r2(st.coins-TEN_COST[t.lv+1]);t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
+ case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${tenDef(v).who} ${n} materials.`);break}
+ case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=tenDef(v);st.coins=r2(st.coins-tenCost(v,t.lv+1));t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
  case'tcraft':{const[id,iid]=v.split(':'),t=st.ten.t[id],rc=t&&TEN[id].rec&&TEN[id].rec.find(r=>r[0]===iid);if(!rc||t.lv<rc[1]||!hasMats(rc[2])||st.coins<rc[3])break;hint('crafted');if(st.bag.length>=bagCap()){note('Your bag is full.','bad',true);break}
   payMats(rc[2]);st.coins=r2(st.coins-rc[3]);const it=mkItem(iid,{r:craftTier(t.lv)});it.set=rollSet(iid,1);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
  case'teng':ui.eng=v;break;
@@ -97,6 +97,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gemsel':ui.gsel=ui.gsel===+v?0:+v;break; /* E6: pick a pouch gem, then a socket */
  case'gemput':{const[sl,i]=v.split(':'),g=gemBag().find(x=>x.uid===ui.gsel);if(g&&gemPut(g.uid,sl,+i)){note(`${gemName(g)} is now in your ${st.eq[sl].n}.`,'good');ui.gsel=0}break}
  case'gemout':{const[sl,i]=v.split(':'),it=st.eq[sl],g=it&&gemSocks(it)[+i],c=g?gemOutCost(g):0;if(g&&gemTake(sl,+i))note(`Took ${gemName(g)} out of your ${it.n} for ${fmt(c)} coins.`);break}
+ case'gemup':{const[k,t]=v.split(':'),g=gemUpgrade(k,+t);if(g){note(`Krystal fuses ${gemUpNeed()} gems into a ${gemName(g)}.`,'good');SC=null}break}
+ case'gemcut':{const g=gemCut(v);if(g)note(`Krystal cuts a ${gemName(g)} for you.`,'good');break}
+ case'gemcrack':{const n=gemCrack(+v);if(n){note(`Ground into ${n} Glitter Grit.`);if(ui.gsel===+v)ui.gsel=0}break}
  case'gemsell':{const g=gemBag().find(x=>x.uid===+v);if(g&&gemSell(g.uid)){note(`Sold ${gemName(g)} for ${fmt(GEM_SELL[g.t-1])} coins.`);if(ui.gsel===g.uid)ui.gsel=0}break}
  case'sella':ui.sellAll=true;break;case'sellano':ui.sellAll=false;break;
  case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&!hasGems(it)&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}

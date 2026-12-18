@@ -701,3 +701,27 @@ test('jeweller: rerolls worn gear as well as bagged gear', ()=>{
   const b=g.mkItem('plunger',{r:5,il:200});g.st.bag.push(b);assert.equal(g.rrFind(b.uid),b,'bag item found');
   assert.ok(g.jewelInfo().includes('Reroll affixes'));
 });
+test('jeweller: her levels run on the shop job code (order, materials, own coin prices)', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.jewelInit();const t=st.ten.t.jeweller;
+  assert.equal(t.lv,1);assert.equal(st.ten.slots.includes('jeweller'),false,'not one of the three shop units');
+  assert.equal(g.tenQ('jeweller').k,'gem');assert.equal(g.tenCost('jeweller',2),g.JEWEL.cost[2]);assert.equal(g.JEWEL.q.length,9,'nine orders for ten levels');
+  for(let i=0;i<g.JEWEL.q[0].n;i++)g.dropGem(300);assert.equal(g.tenProg('jeweller'),g.JEWEL.q[0].n,'gems found count');
+  for(const[k,n]of Object.entries(g.JEWEL.q[0].m))st.mats[k]=n;st.coins=g.JEWEL.cost[2];g.act('tgive','jeweller');
+  assert.equal(g.tenReady('jeweller'),true);g.act('tlvl','jeweller');assert.equal(t.lv,2);assert.equal(st.coins,0,'paid her price');
+  const s=JSON.parse(g.saveJson());g.loadSave(s);assert.equal(g.st.ten.t.jeweller.lv,2,'level kept on load');
+});
+test('jeweller: crack gems into grit, cut a chosen kind, fuse three equal gems into the next tier', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.jewelInit();st.coins=1e6;st.gems=[];
+  const add=(k,t)=>{const x={uid:st.nid++,g:k,t};st.gems.push(x);return x};
+  const a=add('libcard',2);assert.equal(g.gemCrack(a.uid),g.GEM_GRIT[1]);assert.equal(st.grit,g.GEM_GRIT[1]);assert.equal(st.gems.length,0);
+  st.grit=g.GEM_CUT.grit;for(const[k,n]of Object.entries(g.GEM_CUT.m))st.mats[k]=n;
+  assert.equal(g.gemCut('catseye'),null,'Cat’s-Eye only from level 3');
+  const c=g.gemCut('ringpull');assert.ok(c);assert.equal(c.t,1);assert.equal(st.grit,0);assert.equal(st.gems.length,1);
+  add('ringpull',1);add('ringpull',1);
+  assert.equal(g.gemUpgrade('ringpull',1),null,'level 1 cannot upgrade');
+  st.ten.t.jeweller.lv=2;const c0=st.coins,u=g.gemUpgrade('ringpull',1);assert.ok(u);assert.equal(u.t,2);
+  assert.equal(st.gems.length,1,'three gems became one');assert.equal(c0-st.coins,g.GEM_UP[1]);
+  assert.equal(g.gemUpgrade('ringpull',2),null,'Polished needs level 4');
+  st.ten.t.jeweller.lv=10;assert.equal(g.gemUpNeed(),2);assert.equal(g.gemCutTier(),2);assert.equal(g.gemUpCost(1),Math.round(g.GEM_UP[1]*.75));
+  st.area='jeweller';g.act('subtab','jtab:bench');assert.ok(g.jewelInfo().includes('Gem bench')&&g.jewelInfo().includes('Cut a new gem'));
+});

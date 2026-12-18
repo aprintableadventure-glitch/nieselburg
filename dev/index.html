@@ -346,7 +346,7 @@ body.lite .mapsnow,body.lite .mapflash{display:none}
 /* Shared types for the game. The files in src/game share one scope, so these are visible everywhere. */
                                 
 /* the save state is what fresh() builds, plus fields that older code adds later on */
-                                                                                                                                                                                                                                                                                                                                                                                                        
+                                                                                                                                                                                                                                                                                                                                                                                                                     
                                                                                                                                                                                                                                                                              
                                                                                                                                                                                                                                                                                                                                                                                                
                                                     
@@ -1524,7 +1524,7 @@ const rerollCost=(it     ,locks        )=>{const n=locks??(it.af||[]).filter(a=>
    up to GEM_CAP; a full pouch sells the weakest). Socketed gems sit in it.gm (one entry per socket, null = empty) and count while the item is worn
    (not in a blocked off hand). Putting a gem in is free; taking one out of an item you keep costs coins (GEM_OUT, a money sink for B7).
    Selling an item gives its gems back to the pouch for free; the buttons that sell many items at once skip items with gems.
-   Skill gems (an extra active skill) and crafting/upgrading at the jeweller come later (E6 part 2, J1). */
+   Skill gems (an extra active skill) come later (E6 part 2); cracking, cutting and upgrading are at the Jeweller (J1 part 2, below). */
                                                                      
 const GEMS             ={
  ringpull:{n:'Ring-Pull Ruby',k:'dmgP',v:.03,c:'#d2394a',ic:'gem',d:'A can ring-pull, polished until it believed it was precious.'},
@@ -1558,7 +1558,7 @@ const hasGems=(it     )=>!!(it&&it.gm&&it.gm.some(Boolean));
 /* add a gem to the pouch; a full pouch sells the weakest gem (the new one included) */
 function gemAdd(g     )       {const P=gemBag();P.push(g);if(P.length<=GEM_CAP)return '';let w=0;P.forEach((x,i)=>{if(x.t<P[w].t)w=i});const x=P.splice(w,1)[0],c=GEM_SELL[x.t-1];st.coins=r2(st.coins+c);return ` (pouch full, sold ${gemName(x)} for ${fmt(c)} coins)`}
 /* a gem drops: random kind, tier from the drop's item level */
-function dropGem(il       )       {const ks=Object.keys(GEMS),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');return gemName(g)+x}
+function dropGem(il       )       {const ks=Object.keys(GEMS),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};st.cnt.gem=(st.cnt.gem||0)+1;(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');return gemName(g)+x}
 /* worn items with sockets, in slot order */
 const gemWorn=()=>Object.entries(st.eq).filter(([sl,it])=>it&&sockN(it)&&!(sl==='off'&&thMain()));
 /* put pouch gem uid into socket i of the worn item in slot sl (only into an empty socket) */
@@ -1574,10 +1574,54 @@ function gemSell(uid       )        {const P=gemBag(),j=P.findIndex(g=>g.uid===u
 function gemStats(it     )          {if(!hasGems(it))return null;const t     ={};for(const g of it.gm)if(g)for(const[k,v]of Object.entries(gemE(g)))t[k]=(t[k]||0)+(v          );return t}
 /* J1 (18.12.2026): the Jeweller. The empty shop between the Walentino and MKD on the street map stays boarded up until Big Gaz is beaten;
    then Krystal moves in (scene 'jeweller', Gazette). Her shop is a pseudo-area like Morna ('jeweller'). Part 1: rerolling (E3) and taking gems
-   out of sockets moved here from the bag and the Hero tab; putting gems in stays free under Equipment. Gem crafting and her 10 shop steps come in part 2. */
-const JEWEL={n:'Krystal Clear Jewellers',who:'krystal',x:320,y:96,c:'#7ad1d9',
+   out of sockets moved here from the bag and the Hero tab; putting gems in stays free under Equipment. Part 2: her gem bench and 10 shop levels (below). */
+const JEWEL     ={n:'Krystal Clear Jewellers',full:'Krystal Clear Jewellers',who:'Krystal',pid:'krystal',x:320,y:96,c:'#7ad1d9',
  d:'Gems cut, set and unset. Rerolls while you wait. Cash only, receipts on request, requests discouraged.',
- shut:'An empty shop with boarded-up windows and a blank sign. Mrs Birzer calls it “a creative retail opportunity”.'};
+ shut:'An empty shop with boarded-up windows and a blank sign. Mrs Birzer calls it “a creative retail opportunity”.',
+ top:'Krystal has hung her loupe on a hook by the till. “Nothing left to teach you. Everything left to sell you.”',
+ /* J1 part 2: her 10 shop levels. q[i] = the order for moving up to level i+2 (same kinds as the tenants' jobs, plus 'gem' = gems found
+    anywhere since the order began); cost[i] = coins to move up to level i (dearer than the tenants: this is the city's money sink, B7) */
+ cost:[0,0,2000,4000,7000,11000,16000,23000,32000,45000,60000],
+ q:[{k:'gem',n:4,m:{board:20,battery:15},t:'Bring me four gems from the docks. I need to see what the river does to quartz.'},
+  {k:'craft',n:3,m:{cable:30,board:25},t:'Use the bench. Crack something, cut something. A shop where nothing happens is a museum.'},
+  {k:'kill',n:2500,m:{battery:40,cable:35,rags:30},t:'The polishing wheel runs on car batteries. Swollen ones are fine. Swollen ones are better, actually.'},
+  {k:'boss',n:12,m:{board:50,plank:40},t:'I want a display case nobody can lift. Boss fights shake loose the right sort of scrap.'},
+  {k:'gem',n:12,m:{battery:60,cable:50,can:40},t:'Twelve more stones. The customers are asking what else is coming in off the boats.'},
+  {k:'shift',s:1,n:2000,m:{board:70,rags:60,plank:50},t:'The night shift finds the good stuff. Go and be the night shift.'},
+  {k:'craft',n:20,m:{cable:80,battery:80,board:60},t:'Twenty jobs on the bench. My hands remember what my head forgets.'},
+  {k:'elite',n:120,m:{board:90,can:80,plank:70},t:'Elites carry their valuables on them. Nobody tells them it shows.'},
+  {k:'gem',n:30,m:{board:100,battery:100,cable:100,rags:80},t:'Thirty gems and I can open a second counter. Mrs Birzer says that counts as expansion. She wants a cut.'}]};
+/* J1 part 2: the gem bench. Cracking turns a pouch gem into Glitter Grit (st.grit, not a material: it never drops and the vending machines never see it);
+   cutting turns grit, region scrap and coins into a new gem of a kind you pick; upgrading fuses three equal gems (kind and tier) from the pouch into one
+   of the next tier. What she can do grows with her level (JEWEL_LV). Gems in sockets are never touched. */
+const GEM_GRIT=[3,8,20,50,120]; /* grit from cracking a gem of tier 1-5 */
+const GEM_CUT={grit:12,m:{board:6,battery:4},c:1500}; /* a cut costs this */
+const GEM_UP=[0,1500,4000,10000,25000]; /* coins to fuse up to tier i+1 */
+const GEM_CUT_KINDS=[['ringpull','seaglass','bubblepearl','gritbin'],['catseye','kettlejade','libcard','dashamber'],['fridgegarnet','icecube','fusetopaz','scratchdia']];
+/* what each level adds (shown on the bench) */
+const JEWEL_LV=['Cracking gems into grit; cutting Ring-Pull Ruby, Sea Glass Sapphire, Bubble-Wrap Pearl and Grit-Bin Granite','Upgrading to Scuffed',
+ 'Cutting Cat’s-Eye Reflector, Kettle-Scale Jade, Library-Card Lapis and Dashboard Amber','Upgrading to Polished',
+ 'Cutting the three resistance gems and Scratch-Card Diamond','Upgrades cost 25% fewer coins','Upgrading to Flawless','Cut gems come out Scuffed','Upgrading to Show-Home',
+ 'Upgrades need only two gems'];
+const jewelLv=()=>(st.ten&&st.ten.t&&st.ten.t.jeweller&&st.ten.t.jeweller.lv)||1;
+/* her state lives with the tenants' (st.ten.t.jeweller, never in st.ten.slots), so the tenant jobs code runs it; created when she opens */
+function jewelInit(){if(!jewelOpen()||!st.ten||!st.ten.t||st.ten.t.jeweller)return;st.ten.t.jeweller={lv:1};tenStart('jeweller')}
+const gemCutKinds=(lv=jewelLv())=>GEM_CUT_KINDS.filter((_,i)=>lv>=[1,3,5][i]).flat();
+const gemUpMax=(lv=jewelLv())=>lv>=9?5:lv>=7?4:lv>=4?3:lv>=2?2:1; /* highest tier an upgrade can make */
+const gemUpNeed=(lv=jewelLv())=>lv>=10?2:3;
+const gemUpCost=(t       ,lv=jewelLv())=>Math.round(GEM_UP[t]*(lv>=6?.75:1)); /* fusing tier t into t+1 */
+const gemCutTier=(lv=jewelLv())=>lv>=8?2:1;
+const jewelCnt=()=>{st.cnt.craft.jeweller=(st.cnt.craft.jeweller||0)+1};
+function gemCrack(uid       )       {const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return 0;const n=GEM_GRIT[P[j].t-1]||0;P.splice(j,1);st.grit=(st.grit||0)+n;jewelCnt();return n}
+const gemCutOk=(k       )=>!!GEMS[k]&&gemCutKinds().includes(k)&&(st.grit||0)>=GEM_CUT.grit&&hasMats(GEM_CUT.m)&&st.coins>=GEM_CUT.c&&gemBag().length<GEM_CAP;
+function gemCut(k       )          {if(!gemCutOk(k))return null;st.grit-=GEM_CUT.grit;payMats(GEM_CUT.m);st.coins=r2(st.coins-GEM_CUT.c);st.gemSpent=r2((st.gemSpent||0)+GEM_CUT.c);
+ const g={uid:st.nid++,g:k,t:gemCutTier()};(st.gemSeen||(st.gemSeen={}))[k]=1;gemBag().push(g);jewelCnt();return g}
+/* pouch gems that can be fused: groups of the same kind and tier below the cap, with enough copies */
+function gemUpGroups()                               {const m             ={};for(const x of gemBag())if(x.t<gemUpMax())m[x.g+':'+x.t]=(m[x.g+':'+x.t]||0)+1;
+ return Object.entries(m).filter(([,n])=>n>=gemUpNeed()).map(([k,n])=>{const[g,t]=k.split(':');return{g,t:+t,n}}).sort((a,b)=>b.t-a.t||a.g.localeCompare(b.g))}
+function gemUpgrade(k       ,t       )          {const need=gemUpNeed(),c=gemUpCost(t),P=gemBag(),L=P.filter(x=>x.g===k&&x.t===t);if(!GEMS[k]||t>=gemUpMax()||L.length<need||st.coins<c)return null;
+ const used=new Set(L.slice(0,need).map(x=>x.uid));st.gems=P.filter(x=>!used.has(x.uid));st.coins=r2(st.coins-c);st.gemSpent=r2((st.gemSpent||0)+c);
+ const g={uid:st.nid++,g:k,t:t+1};st.gems.push(g);jewelCnt();if(ui.gsel&&used.has(ui.gsel))ui.gsel=0;return g}
 const jewelOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);
 /* ---------- Morna: an independent discounter across the road. Every coin spent there counts towards your standing with Gloria at the till (LOYAL),
    which opens more shelves and gives a discount. Bags (up) are bought once; food goes into your stock at home ---------- */
@@ -1859,12 +1903,15 @@ const TEN           ={
    {k:'shift',s:2,n:500,m:{can:130,bottle:120,battery:50,board:50},t:'Last machine. After that I go back to restocking at three in the morning, where I belong.'}],
   top:'A note on the door, in pencil: “Nice one. – R.” Nobody saw him write it.'}};
 const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T.n} foes anywhere`,elite:T=>`Defeat ${T.n} elite foes, anywhere`,fish:T=>`Cast ${T.n} times at the fountain`,cook:T=>`Cook ${T.n} portions at the Walentino`,
- boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:`Make ${T.n} things here`};
+ boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:id==='jeweller'?`Do ${T.n} jobs at the gem bench (crack, cut or upgrade)`:`Make ${T.n} things here`,
+ gem:T=>`Find ${T.n} gems in the city`};
 const tenCnt=(T,id)=>T.k==='area'?st.ak[T.a]||0:T.k==='mast'?mast(T.a).lvl:T.k==='craft'?st.cnt.craft[id]||0:T.k==='shift'?st.cnt['s'+T.s]||0:st.cnt[T.k]||0;
-const tenQ=id=>{const t=st.ten.t[id];return t&&t.lv<TEN_MAX?TEN[id].q[t.lv-1]:null};
+/* J1 part 2: the Jeweller runs on the same job code (st.ten.t.jeweller), with her own orders and prices in JEWEL */
+const tenDef=(id       )     =>id==='jeweller'?JEWEL:TEN[id],tenCost=(id       ,lv       )=>(tenDef(id).cost||TEN_COST)[lv];
+const tenQ=id=>{const t=st.ten.t[id];return t&&t.lv<TEN_MAX?tenDef(id).q[t.lv-1]:null};
 const tenProg=id=>{const Q=tenQ(id),t=st.ten.t[id];if(!Q)return 0;return Math.min(Q.n,Q.k==='mast'?tenCnt(Q,id):tenCnt(Q,id)-(t.q0||0))};
 function tenStart(id){const t=st.ten.t[id],Q=tenQ(id);t.dl={};t.q0=Q?tenCnt(Q,id):0}
-const tenReady=id=>{const Q=tenQ(id),t=st.ten.t[id];return!!Q&&tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n)&&st.coins>=TEN_COST[t.lv+1]};
+const tenReady=id=>{const Q=tenQ(id),t=st.ten.t[id];return!!Q&&tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n)&&st.coins>=tenCost(id,t.lv+1)};
 /* quality of crafted things grows with the tenant's level, never above Mint Condition (tiers 6-8 only come from the harder shifts) */
 const tenTier=lv=>Math.max(lv>=8?3:lv>=5?2:1,rollTier({loot:1+.2*lv,tier:.1*lv,maxT:MAX_TIER}));
 const tenFloor=lv=>RAR[lv>=8?3:lv>=5?2:1].n;
@@ -1906,6 +1953,16 @@ function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
  else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!MATS[x].fish),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
  else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
  else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
+/* the card with a shop's next level-up job (tenants and the Jeweller) */
+function tenJob(id){const T=tenDef(id),t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
+ let quest='';if(Q){const p=tenProg(id),cost=tenCost(id,lv+1),matsOk=Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n),canGive=Object.entries(Q.m).some(([k,n])=>(t.dl[k]||0)<n&&(st.mats[k]||0)>0);
+  quest=`<div class="card stackv" style="border-left:4px solid ${T.c}"><h3>Level ${lv+1}: what ${esc(T.who)} needs</h3><div class="say">${portrait(T.pid+(tenReady(id)?':h':''),32)}<div class="quote">${esc(Q.t)}</div></div>
+  <div><div class="row"><span style="flex:1">${p>=Q.n?'✓ ':''}${esc(TEN_TASK[Q.k](Q,id))}</span><span class="nums">${p} / ${Q.n}</span></div><div class="bar sw thin"><i style="width:${p/Q.n*100}%"></i></div></div>
+  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${MATS[k].fish?', fountain only':''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
+  <div class="row"><button data-a="tgive" data-v="${id}" ${canGive?'':'disabled'}>Hand over materials</button><button class="go" data-a="tlvl" data-v="${id}" ${tenReady(id)?'':'disabled'}>Move up to level ${lv+1} · <span class="cost ${st.coins>=cost?'':'no'}">${money(cost)} c</span></button></div>
+  <p class="mute small">You can hand over materials bit by bit. ${matsOk?'All materials are in.':''}</p></div>`}
+ else quest=`<div class="card"><p class="quote">${esc(T.top)}</p></div>`;
+ return quest}
 function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  if(!id){if(!S.open())return `<div class="card stackv"><h3>Empty shop · unit ${i+1}</h3><p class="mute">A shop on the ground floor of the block with a FOR RENT sign in the window. ${esc(S.need)} and Mrs Birzer will let you choose a tenant.</p></div>`;
   const taken=new Set(st.ten.slots.filter(Boolean));
@@ -1914,13 +1971,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
    ${ui.tconf===k?`<div class="row" style="margin-top:6px"><span class="small">Let unit ${i+1} to ${esc(T.n)} for good?</span><button class="go" data-a="tpick2" data-v="${i}:${k}">Yes, sign</button><button data-a="tnope">No</button></div>`:''}</div>${ui.tconf===k?'':`<button class="go" data-a="tpick" data-v="${k}">Choose</button>`}</div>`).join('')}
   <p class="mute small">Three shops, five applicants: two of them will not get a unit this time.</p></div>`}
  const T=TEN[id],t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
- let quest='';if(Q){const p=tenProg(id),cost=TEN_COST[lv+1],matsOk=Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n),canGive=Object.entries(Q.m).some(([k,n])=>(t.dl[k]||0)<n&&(st.mats[k]||0)>0);
-  quest=`<div class="card stackv" style="border-left:4px solid ${T.c}"><h3>Level ${lv+1}: what ${esc(T.who)} needs</h3><div class="say">${portrait(T.pid+(tenReady(id)?':h':''),32)}<div class="quote">${esc(Q.t)}</div></div>
-  <div><div class="row"><span style="flex:1">${p>=Q.n?'✓ ':''}${esc(TEN_TASK[Q.k](Q,id))}</span><span class="nums">${p} / ${Q.n}</span></div><div class="bar sw thin"><i style="width:${p/Q.n*100}%"></i></div></div>
-  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${MATS[k].fish?', fountain only':''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
-  <div class="row"><button data-a="tgive" data-v="${id}" ${canGive?'':'disabled'}>Hand over materials</button><button class="go" data-a="tlvl" data-v="${id}" ${tenReady(id)?'':'disabled'}>Move up to level ${lv+1} · <span class="cost ${st.coins>=cost?'':'no'}">${money(cost)} c</span></button></div>
-  <p class="mute small">You can hand over materials bit by bit. ${matsOk?'All materials are in.':''}</p></div>`}
- else quest=`<div class="card"><p class="quote">${esc(T.top)}</p></div>`;
+ const quest=tenJob(id);
  const head=`<div class="card stackv"><div class="row">${portrait(T.pid+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${T.c}">${esc(T.full)}</h3><span class="mute small">${esc(T.kind)} · ${esc(T.who)} · unit ${i+1}</span><p class="mute">${esc(T.d)}</p></div></div>
   <div class="row"><b style="flex:1">Level ${lv} / ${TEN_MAX}</b><span class="nums">${esc(T.does)}</span></div><div class="bar ex"><i style="width:${lv/TEN_MAX*100}%"></i></div></div>`;
  let goods='';
@@ -2758,7 +2809,7 @@ function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:
  <div class="stat"><span>Battery saver<br><span class="mute small">no weather, traffic or pigeons; fewer screen updates</span></span>${onoff('lite')}</div>
  <div class="row" style="gap:8px"><button data-a="opthints">Show all tips again</button><button data-a="optnews">What’s new</button></div>
  <p class="mute small">These settings are kept on this device. Saving and loading your game is on the “Hero” tab.</p></div></div>`}
-const fresh=()=>({round:ROUND,ctree:({}        ),cls:null,cend:0,tset:0,talt:null,freeRe:0,treeRev:TREE_REV,eq2:({}        ),eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({}        ),buffT:0,buffId:null,morna:{spent:0,up:({}        ),lad:({}        )},zone:'block',fish:withX                      ()({lv:1,xp:0}),cook:{lv:1,xp:0,d:({}        )},gard:withX              ()({lv:1,xp:0,plots:[],tree:({}        ),seeds:({}        )}),mats:({}        ),matSeen:({}        ),hints:({}        ),ten:{slots:[null,null,null],t:({}        )},cnt:withX                ()({kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({}        )}),pets:{own:({}        ),act:null,got:({}        ),pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+const fresh=()=>({round:ROUND,ctree:({}        ),cls:null,cend:0,tset:0,talt:null,freeRe:0,treeRev:TREE_REV,eq2:({}        ),eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({}        ),buffT:0,buffId:null,morna:{spent:0,up:({}        ),lad:({}        )},zone:'block',fish:withX                      ()({lv:1,xp:0}),cook:{lv:1,xp:0,d:({}        )},gard:withX              ()({lv:1,xp:0,plots:[],tree:({}        ),seeds:({}        )}),mats:({}        ),matSeen:({}        ),hints:({}        ),ten:{slots:[null,null,null],t:({}        )},cnt:withX                            ()({kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({}        )}),pets:{own:({}        ),act:null,got:({}        ),pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:({}        ),act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:({}        ),t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},restock:({}        ),autoBoss:(null               ),autoBack:(null               ),xpWarned:({}        ),gad:({}        ),choice:({}        ),jobs:[],jobsDone:0,jobDay:'',jobsToday:0});
 let st          =fresh();
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
@@ -2981,7 +3032,7 @@ const HINTS=withX                                                       ()({
  sets:{who:'sharon',t:'Sets',p:['That item carries a set. Wear several items of the same set, in any slot, and you get the set’s bonuses at 2, 4, 6 and 8 pieces.','Any item can drop with any set; themed items carry their own set more often.']},
  boss:{who:'vance:s',t:'Bosses',p:['This area has a boss. Once it is cleared you can challenge it from the area info.','There is no running from a boss, and you have three minutes to bring it down. If it is still standing after that, you limp home. Every boss has a special move, read the info first. After every fight you need five minutes before you can challenge again.']},
  square:{who:'vance',t:'The market square',p:['The front gate is open. Switch the map to “Market square” above the map.','Across the road: new areas, Morna the discounter, and the fountain. Later, the street to the right.']},
- jeweller:{who:'krystal:h',t:'The Jeweller',p:['Krystal rerolls the affixes on your gear and takes gems out of sockets, for coins. Worn gear and the bag both count.','Rerolling opens once you take a bus line into the city. Putting gems in is free, on the Hero tab.']},
+ jeweller:{who:'krystal:h',t:'The Jeweller',p:['Krystal rerolls the affixes on your gear and takes gems out of sockets, for coins. Worn gear and the bag both count.','Rerolling opens once you take a bus line into the city. Putting gems in is free, on the Hero tab.','At her gem bench she cracks spare gems into Glitter Grit, cuts new gems of the kind you want and fuses equal gems into better ones. Her orders raise her level, like the shops on the block.']},
  ftrade:{who:'vance:h',t:'Your faction’s trader',p:['Members only: your side sells you its own kit, one step at a time. It works while you fight in the region.','The trader also has gadgets against the other side’s bosses. Like Morna’s, one is used up when you challenge that boss.']},
  morna:{who:'gloria:a',t:'Morna',p:['Food, ingredients, fishing gear and bags. Bigger lunch bags, cool bags and backpacks are bought one step at a time.','The more you spend here, the better Gloria knows you: more shelves open up, and later you get a discount.']},
  pockets:{who:'sharon',t:'Your lunch bag',p:['Your lunch bag has two pockets. The meal pocket is eaten when your HP drop below the line; toast is free, other meals come from Morna and the Walentino.','The extra pocket holds burgers (I fry them from your mystery meat when you rest) or drinks that last a while. Choose what goes in at home.']},
@@ -3137,8 +3188,8 @@ function wikiCombat(){const rows=[
  ['Factions',`Every region has two rival factions. In Hafenost: the ${FACTIONS.union.n} (canteen yard) and ${FACTIONS.mgmt.n} (glass office). Both introduce themselves after the arrival area and each has its own first areas. Around level 290 both first bosses wait at the end of each side’s second area: Shop Steward Brunhilde at the Picket Line, Synergy Coach Kevin in the Automated Cold Store. The first one you beat decides your side: beat Brunhilde and you join management, beat Kevin and you join the union, for this journey. Losing decides nothing, and you are asked before the fight. Your new side’s boss then stands down; the beaten one can be fought again. There is no reputation: only the boss you beat counts. After that, two areas on the beaten faction’s ground lead to its second boss around level 360: the Pallet Jack Twins on the MV Next Day Delivery (union ground, for those who joined management) and the Route Optimiser 3000 in the Last-Mile Van Depot (management ground, for those who joined the union). Two more areas lead to the end boss around level 440: Strike Captain Horst in the Union Hall, Branch 7, or Shift Supervisor Unit 9 in the Dark Store. Beating yours cleans up Hafenost, and the other bus lines run for you again. Once you have joined, your side’s perks work while you fight in the region: ${['union','mgmt'].map(k=>`${FACTIONS[k].n}: ${facFx(k).join(', ')}`).join('. ')}.${facOf()?` You are with the ${FACTIONS[facOf()].n}.`:''} Your side’s trader opens on the region map when you join (${FTRADE.union.n} next to the canteen, ${FTRADE.mgmt.n} by the glass office): five steps of its own kit for coins (${FTRADE.union.kit.n}: ${effL(FTRADE.union.kit.e).join(', ')} per step; ${FTRADE.mgmt.kit.n}: ${effL(FTRADE.mgmt.kit.e).join(', ')} per step, only in the region) and gadgets against the other side’s second miniboss and end boss.`],
  ['Mrs Birzer expands',`Wherever you clean up in your region, Mrs Birzer buys in: every cleared step of the story there adds a property to her portfolio (shown on your line in “The city”). The morning Gazette carries her small ads, and when your side’s end boss falls the Gazette prints her front page and the other bus lines run for you again.`],
  ['City and bus',`After Big Gaz the bus runs into the city. You pick one of ${Object.keys(REGIONS).length} lines; Mrs Birzer pays the ticket and wants to buy into that region once you have cleaned it up. The choice holds for this journey: the other lines stop for you until your region is cleaned up, then they run again. Regions that are not finished yet show “Bus not running yet”.`],
- ['Sockets and gems',`Gear that drops in the city regions (from Hafenost on) has sockets: one per item, two in body armour and in real two-handed weapons. Gear from the block, the square and the street has none. Gems drop only in the regions: about one in ${Math.round(1/GEM_CH)} foes, one in ${Math.round(1/(GEM_CH*GEM_RARE))} rare foes and one in ${Math.round(1/GEM_BOSS)} boss fights (item drop bonus helps). Each gem adds one value in five tiers (${GEM_TN.join(', ')}); the tier follows the level of the area and shift. Kinds: ${Object.values(GEMS).map(G=>`${G.n} (${effShort(G.k,G.v)} at the first tier)`).join(', ')}. Putting a gem into a worn item is free; taking it out is done by the Jeweller on the street and costs ${GEM_OUT.map(c=>money(c)).join(' / ')} coins by tier. Selling an item returns its gems to the pouch (up to ${GEM_CAP} gems; a full pouch sells the weakest). The Jeweller will cut and upgrade gems later.`],
- ['The Jeweller',`After Big Gaz, Krystal moves into the empty shop between the Walentino and MKD on the street map: ${JEWEL.n}. At her counter you reroll the affixes of worn or bagged gear (from the moment you take a bus line into the city) and take gems out of your worn gear. Putting gems in stays free, under Equipment on the Hero tab. Gem cutting and her shop steps follow.`],
+ ['Sockets and gems',`Gear that drops in the city regions (from Hafenost on) has sockets: one per item, two in body armour and in real two-handed weapons. Gear from the block, the square and the street has none. Gems drop only in the regions: about one in ${Math.round(1/GEM_CH)} foes, one in ${Math.round(1/(GEM_CH*GEM_RARE))} rare foes and one in ${Math.round(1/GEM_BOSS)} boss fights (item drop bonus helps). Each gem adds one value in five tiers (${GEM_TN.join(', ')}); the tier follows the level of the area and shift. Kinds: ${Object.values(GEMS).map(G=>`${G.n} (${effShort(G.k,G.v)} at the first tier)`).join(', ')}. Putting a gem into a worn item is free; taking it out is done by the Jeweller on the street and costs ${GEM_OUT.map(c=>money(c)).join(' / ')} coins by tier. Selling an item returns its gems to the pouch (up to ${GEM_CAP} gems; a full pouch sells the weakest). The Jeweller also cracks, cuts and upgrades gems (see The Jeweller).`],
+ ['The Jeweller',`After Big Gaz, Krystal moves into the empty shop between the Walentino and MKD on the street map: ${JEWEL.n}. At her counter you reroll the affixes of worn or bagged gear (from the moment you take a bus line into the city) and take gems out of your worn gear. Putting gems in stays free, under Equipment on the Hero tab. At her gem bench she cracks pouch gems into Glitter Grit (${GEM_GRIT.join(' / ')} by tier), cuts a new gem of a kind you pick (${GEM_CUT.grit} grit, ${Object.entries(GEM_CUT.m).map(([k,n])=>n+' '+MATS[k].n).join(', ')} and ${fmt(GEM_CUT.c)} coins) and fuses three equal gems from the pouch into one of the next tier (${GEM_UP.slice(1).map(c=>fmt(c)).join(' / ')} coins). Like the shops on the block she has ${TEN_MAX} levels; each needs an order done, materials and coins (${JEWEL.cost.slice(2).map(c=>fmt(c)).join(' / ')}). Her levels: ${JEWEL_LV.map((x,i)=>`${i+1}: ${x}`).join('; ')}.`],
  ['Two-handed weapons',`From Hafenost on, some weapons need both hands (TWO-HANDED tag). They take the main hand and the off hand, so putting one on moves your off-hand item to the bag, and an off-hand item moves the two-hander out again. Their values are about 1.75× a one-hander’s damage and 1.5× its accuracy from the same area, with more armour penetration. The Two-Hander keystone counts a real two-hander ×${GEAR_TWOH_TH} (a one-hander ×${GEAR_TWOH}).`],
  ['Loot filter',`In the bag on the Adventure tab: sell new drops up to a condition, always sell some sets, ban up to ${LF_BAN} sets from new drops, and always keep items with certain effects.`]];
  return `<p class="mute">How fights work, in short.</p><div class="wgrid">${rows.map(([t,p])=>`<div class="card stackv"><b>${esc(t)}</b><span class="small">${esc(p)}</span></div>`).join('')}</div>`}
@@ -4200,9 +4251,22 @@ function rrPanel(it){const L=it.afl||[],c=rerollCost(it),[a0,a1]=RAR[it.r].af||[
 /* J1: an item to reroll, in the bag or worn */
 const rrFind=(uid       )=>st.bag.find(x=>x.uid===uid)||Object.values(st.eq).find((x    )=>x&&x.uid===uid);
 /* J1: the Jeweller's counter: reroll worn and bagged items, take gems out of worn gear */
-function jewelInfo(){const rr=rerollOpen(),L=[...Object.entries(st.eq).filter(([,it])=>it).map(([sl,it])=>[it,'worn']),...st.bag.map(it=>[it,'bag'])].filter(([it])=>rerollable(it)),G=gemWorn().filter(([,it])=>hasGems(it));
- return `<div class="card">${SHOPDECO.jeweller()}</div><div class="card stackv"><h3>${esc(JEWEL.n)}</h3><p class="mute small">${esc(JEWEL.d)}</p></div>
- <div class="card stackv"><h3>Reroll affixes</h3>${!rr?'<p class="mute">“Rerolls are for people with somewhere to be,” says Krystal. Rerolling opens once you take a bus line into the city (“The city” on the map).</p>':L.length?`<p class="mute small">Unlocked affixes go and roll again. Lock the ones you want to keep; each lock makes the reroll ${REROLL_LOCK}× dearer. Legends and gear from before affixes cannot be rerolled.</p><div class="grid">${L.map(([it,w])=>`<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)} <span class="small mute">(${w})</span>${ui.rr===it.uid?rrPanel(it):''}</div><div class="stackv" style="gap:6px"><button class="${ui.rr===it.uid?'on':''}" data-a="rrsel" data-v="${it.uid}" aria-pressed="${ui.rr===it.uid}" title="Throw the affixes again for coins">Reroll</button></div></div>`).join('')}</div>`:'<p class="mute">Nothing to reroll: bring gear with affixes (worn or in the bag).</p>'}</div>
+/* J1 part 2: three tabs: the counter (reroll, gems out), the gem bench (crack, cut, upgrade) and her next level-up order */
+function jewelInfo(){jewelInit();const t=st.ten.t.jeweller,lv=t?t.lv:1,Q=t?tenQ('jeweller'):null,cur=['bench','job'].includes(ui.jtab)?ui.jtab:'counter';
+ const head=`<div class="card">${SHOPDECO.jeweller()}</div><div class="card stackv"><div class="row">${portrait('krystal'+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${JEWEL.c}">${esc(JEWEL.n)}</h3><span class="mute small">Jeweller · Krystal · on the street</span><p class="mute small">${esc(JEWEL.d)}</p></div></div>
+ <div class="row"><b style="flex:1">Level ${lv} / ${TEN_MAX}</b><span class="nums">Glitter Grit: ${fmt(st.grit||0)}</span></div><div class="bar ex"><i style="width:${lv/TEN_MAX*100}%"></i></div></div>`;
+ return head+(t?subTabs('jtab',[['counter','Counter'],['bench','Gem bench'],['job',Q?`Level ${lv+1}`:'Done']],cur):'')+(cur==='bench'&&t?jewelBench(lv):cur==='job'&&t?tenJob('jeweller'):jewelCounter())}
+function jewelBench(lv){const P=gemBag(),ks=gemCutKinds(lv),U=gemUpGroups(),need=gemUpNeed(lv),cutOk=(st.grit||0)>=GEM_CUT.grit&&hasMats(GEM_CUT.m)&&st.coins>=GEM_CUT.c&&P.length<GEM_CAP;
+ return `<div class="card stackv"><h3>Upgrade</h3><p class="mute small">${need} pouch gems of the same kind and tier become one gem of the next tier (${gemUpMax(lv)>1?`up to ${GEM_TN[gemUpMax(lv)-1]} at level ${lv}`:'opens at level 2'}). Gems in sockets stay where they are.</p>
+ ${U.length?`<div class="grid">${U.map(u=>{const g={g:u.g,t:u.t+1},c=gemUpCost(u.t,lv);return `<div class="slot">${gemIcon(g,32)}<div style="flex:1"><b>${esc(gemName(g))}</b> <span class="mute small">from ${need} × ${esc(gemName({g:u.g,t:u.t}))} (you have ${u.n})</span><div class="nums">${esc(effL(gemE(g)).join(', '))}</div></div><button class="go" data-a="gemup" data-v="${u.g}:${u.t}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${fmt(c)} c</span></button></div>`}).join('')}</div>`:`<p class="mute">Nothing to fuse: you need ${need} equal gems in the pouch.</p>`}</div>
+ <div class="card stackv"><h3>Cut a new gem</h3><p class="mute small">Krystal cuts a ${esc(GEM_TN[gemCutTier(lv)-1])} gem of the kind you pick from ${GEM_CUT.grit} Glitter Grit, ${matCost(GEM_CUT.m)} and ${fmt(GEM_CUT.c)} coins. You have ${fmt(st.grit||0)} grit.</p>
+ <div class="grid">${ks.map(k=>{const g={g:k,t:gemCutTier(lv)};return `<div class="slot">${gemIcon(g,24)}<div style="flex:1"><b>${esc(GEMS[k].n)}</b><div class="nums">${esc(effL(gemE(g)).join(', '))}</div></div><button class="go" data-a="gemcut" data-v="${k}" ${cutOk?'':'disabled'}>Cut</button></div>`}).join('')}</div>
+ ${ks.length<Object.keys(GEMS).length?`<p class="mute small">More kinds at levels 3 and 5.</p>`:''}</div>
+ <div class="card stackv"><h3>Crack for grit</h3><p class="mute small">A gem from the pouch is ground into Glitter Grit: ${GEM_GRIT.map((n,i)=>`${GEM_TN[i]} ${n}`).join(', ')}. Selling it instead gives coins.</p>
+ ${P.length?`<div class="grid">${P.slice().sort((a,b)=>a.t-b.t||a.g.localeCompare(b.g)).map(g=>`<div class="slot">${gemIcon(g,24)}<div style="flex:1"><b>${esc(gemName(g))}</b></div><button data-a="gemcrack" data-v="${g.uid}">Crack · ${GEM_GRIT[g.t-1]} grit</button></div>`).join('')}</div>`:'<p class="mute">Your pouch is empty.</p>'}</div>
+ <div class="card stackv"><h3>What Krystal can do</h3>${JEWEL_LV.map((x,i)=>`<div class="small ${lv>i?'':'mute'}">${lv>i?'✓':'○'} Level ${i+1}: ${esc(x)}</div>`).join('')}</div>`}
+function jewelCounter(){const rr=rerollOpen(),L=[...Object.entries(st.eq).filter(([,it])=>it).map(([sl,it])=>[it,'worn']),...st.bag.map(it=>[it,'bag'])].filter(([it])=>rerollable(it)),G=gemWorn().filter(([,it])=>hasGems(it));
+ return `<div class="card stackv"><h3>Reroll affixes</h3>${!rr?'<p class="mute">“Rerolls are for people with somewhere to be,” says Krystal. Rerolling opens once you take a bus line into the city (“The city” on the map).</p>':L.length?`<p class="mute small">Unlocked affixes go and roll again. Lock the ones you want to keep; each lock makes the reroll ${REROLL_LOCK}× dearer. Legends and gear from before affixes cannot be rerolled.</p><div class="grid">${L.map(([it,w])=>`<div class="slot">${itemIcon(it)}<div style="flex:1">${iname(it)} <span class="small mute">(${w})</span>${ui.rr===it.uid?rrPanel(it):''}</div><div class="stackv" style="gap:6px"><button class="${ui.rr===it.uid?'on':''}" data-a="rrsel" data-v="${it.uid}" aria-pressed="${ui.rr===it.uid}" title="Throw the affixes again for coins">Reroll</button></div></div>`).join('')}</div>`:'<p class="mute">Nothing to reroll: bring gear with affixes (worn or in the bag).</p>'}</div>
  <div class="card stackv"><h3>Take gems out</h3>${G.length?`<p class="mute small">The gem goes back into your pouch (${gemBag().length} / ${GEM_CAP}). Putting gems in is free, on the Hero tab.</p>${G.map(([sl,it])=>`<div><b>${esc(it.n)}</b>${sockRow(sl,it)}</div>`).join('')}`:'<p class="mute">None of your worn gear has a gem in it.</p>'}</div>`}
 /* E6: gems and sockets */
 const gemIcon=(g,px=24)=>{const G=GEMS[g.g],c=G?G.c:'#999';return spr('ic:'+(G?G.ic:'gem'),px,{a:c,b:dk(c),c:lt(c)})};
@@ -4304,7 +4368,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'petpick':{const a=st.pets.pend[0];if(a&&PET_AREA[a].includes(v)){givePet(v);$('#modal').innerHTML=''}break}
  case'petact':if(st.pets.own[v]){st.pets.act=v;SC=null;note(`${PETS[v].n} comes along.`)}break;
  case'petshow':showPetChoice();break;
- case'subtab':{const[k,x]=v.split(':');if(['atab','ttab','mtab','wtab'].includes(k))ui[k]=x;break}
+ case'subtab':{const[k,x]=v.split(':');if(['atab','ttab','mtab','wtab','jtab'].includes(k))ui[k]=x;break}
  case'logtog':ui.logOpen=!ui.logOpen;break;
  case'tpick':ui.tconf=v;break;
  case'tnope':ui.tconf=null;break;
@@ -4319,8 +4383,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lodge':{const[z,id]=String(v).split(':');if(lodgePick(z,id))ui.lconf=null;break}
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
   const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
- case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${TEN[v].who} ${n} materials.`);break}
- case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=TEN[v];st.coins=r2(st.coins-TEN_COST[t.lv+1]);t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
+ case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${tenDef(v).who} ${n} materials.`);break}
+ case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=tenDef(v);st.coins=r2(st.coins-tenCost(v,t.lv+1));t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
  case'tcraft':{const[id,iid]=v.split(':'),t=st.ten.t[id],rc=t&&TEN[id].rec&&TEN[id].rec.find(r=>r[0]===iid);if(!rc||t.lv<rc[1]||!hasMats(rc[2])||st.coins<rc[3])break;hint('crafted');if(st.bag.length>=bagCap()){note('Your bag is full.','bad',true);break}
   payMats(rc[2]);st.coins=r2(st.coins-rc[3]);const it=mkItem(iid,{r:craftTier(t.lv)});it.set=rollSet(iid,1);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
  case'teng':ui.eng=v;break;
@@ -4386,6 +4450,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gemsel':ui.gsel=ui.gsel===+v?0:+v;break; /* E6: pick a pouch gem, then a socket */
  case'gemput':{const[sl,i]=v.split(':'),g=gemBag().find(x=>x.uid===ui.gsel);if(g&&gemPut(g.uid,sl,+i)){note(`${gemName(g)} is now in your ${st.eq[sl].n}.`,'good');ui.gsel=0}break}
  case'gemout':{const[sl,i]=v.split(':'),it=st.eq[sl],g=it&&gemSocks(it)[+i],c=g?gemOutCost(g):0;if(g&&gemTake(sl,+i))note(`Took ${gemName(g)} out of your ${it.n} for ${fmt(c)} coins.`);break}
+ case'gemup':{const[k,t]=v.split(':'),g=gemUpgrade(k,+t);if(g){note(`Krystal fuses ${gemUpNeed()} gems into a ${gemName(g)}.`,'good');SC=null}break}
+ case'gemcut':{const g=gemCut(v);if(g)note(`Krystal cuts a ${gemName(g)} for you.`,'good');break}
+ case'gemcrack':{const n=gemCrack(+v);if(n){note(`Ground into ${n} Glitter Grit.`);if(ui.gsel===+v)ui.gsel=0}break}
  case'gemsell':{const g=gemBag().find(x=>x.uid===+v);if(g&&gemSell(g.uid)){note(`Sold ${gemName(g)} for ${fmt(GEM_SELL[g.t-1])} coins.`);if(ui.gsel===g.uid)ui.gsel=0}break}
  case'sella':ui.sellAll=true;break;case'sellano':ui.sellAll=false;break;
  case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&!hasGems(it)&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}

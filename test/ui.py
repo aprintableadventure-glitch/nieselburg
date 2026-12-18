@@ -70,7 +70,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(300);clear();txt=pg.locator('#main').inner_text()
             for want in('Krystal Clear Jewellers','Reroll affixes','Take gems out'):
                 if want not in txt:errs.append(f'Jeweller counter lacks “{want}”')
-            if os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
+            # J1 part 2: her gem bench and her next level-up order
+            for tab,wants in(('bench',('Upgrade','Cut a new gem','Crack for grit','What Krystal can do')),('job',('Level 2: what Krystal needs','Find 4 gems in the city'))):
+                pg.locator(f'#main [data-a="subtab"][data-v="jtab:{tab}"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear();txt=pg.locator('#main').inner_text()
+                for want in wants:
+                    if want not in txt:errs.append(f'Jeweller {tab} tab lacks “{want}”')
+                if tab=='bench' and os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
