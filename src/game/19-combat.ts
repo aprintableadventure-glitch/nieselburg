@@ -20,7 +20,7 @@ function packSteaks(){if(st.pkX!=='burger'&&st.steak<1&&stockOf(st.pkX)<1){note(
  const c=capS(),id=st.pkX;if(st.steak>c){putStock(id,st.steak-c);st.steak=c}const n=Math.min(stockOf(id),c-st.steak);if(n>0){putStock(id,-n);st.steak+=n}} /* fill the extra pocket from home */
 function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
 /* boss intro: a VS screen with both fighters for two seconds (tap to skip) */
-const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.',brunhilde:'Motion carried. You are out of order.',kevin:'Let’s take this offline. Permanently.'};
+const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.',brunhilde:'Motion carried. You are out of order.',kevin:'Let’s take this offline. Permanently.',twins:'One lifts, one pushes. Nobody unloads this ship.',optimiser:'Recalculating. You are not on the route.'};
 function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.createElement('div');d.className='vsov';d.innerHTML=`<div class="vsbox"><div class="vsf">${`<img src="${sprUrl(h.name,h.ov)}" alt="You">`}<b>You</b><span>Level ${st.lvl}</span></div><div class="vsx">VS</div><div class="vsf foe"><img src="${sprUrl(m.s)}" alt="${esc(m.n)}"><b>${esc(m.n)}</b><span>“${esc(BOSS_LINE[id]||'…')}”</span></div></div>`;d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),2400)}
 /* roadmap P4: challenge a boss again by itself once the cooldown is over (st.autoBoss = its area); a lost fight rests and goes back to where you farmed (st.autoBack) */
 function autoBossTry(){const id=st.autoBoss,A=id&&AR[id];if(!A)return;if(st.flags['boss_'+id]){st.autoBoss=null;return}if(st.bossCD>0||!st.act||st.act.k!=='fight'||st.act.boss||!bossReady(A))return;if(st.hp<stats().maxHp*.9)return;
@@ -62,7 +62,8 @@ function tick(dt){let S=stats();const a=st.act;gardTick();if(st.jobs.length<JOB_
  c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
- c.et+=dt/(1+(S.eslow||0));while(c.et>=m.sp&&c.ehp>0){c.et-=m.sp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
+ const msp=m.sp*(c.tw&&m.mech&&m.mech.twins?m.mech.twins.sp:1); /* F1 part 4: the second twin attacks faster */
+ c.et+=dt/(1+(S.eslow||0));while(c.et>=msp&&c.ehp>0){c.et-=msp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
  if(c.ehp<=0){kill(S,m,a);return}
  autoEat(S)}
@@ -127,13 +128,17 @@ function pAtk(S,m,c,mode?){const pre=mode?mode+' ':'';
  if(!mode&&S.twice&&c.ehp>0&&R()<S.twice)pAtk(S,m,c,'Double')}
 /* boss specials: Big Red's scratches bleed (ignores Armour), Saint Pidge's flock swoops, Chair Eileen calls a carer who shields and tends her,
    Big Gaz's gang throws cans (ignore Armour, stun) */
-const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour); while you bleed you do not regenerate',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you',tea:'Every few seconds she takes her statutory tea break and recovers some of her life, whatever you are doing',kpi:'Every few seconds a performance review: a quick volley of targets, each one rolled against your Evasion'};
+const MECH_TXT={bleed:'Scratches make you bleed (ignores Armour); while you bleed you do not regenerate',swarm:'Every few seconds the flock swoops: a flurry of pecks',carer:'Now and then a carer rushes in: you have to get through the carer first, and Eileen recovers meanwhile',cans:'The gang throws cans at you: they ignore Armour and stun you',tea:'Every few seconds she takes her statutory tea break and recovers some of her life, whatever you are doing',kpi:'Every few seconds a performance review: a quick volley of targets, each one rolled against your Evasion',twins:'When the first twin is worn down to half, the second one takes over the handle: from then on they attack a quarter faster',route:'Every few seconds it dispatches a van at you: it cannot be dodged and most of it is lightning (skips Armour and Block, your lightning resistance cuts it)'};
 function bossMech(S,m,c,dt){const X=m.mech;if(!X)return;
  if(c.hbl>0){c.hbl-=dt;st.hp-=c.hbs*dt;if(st.hp<=0){die(m);return}}
  if(X.swarm&&(c.mw=(c.mw||0)+dt)>=X.swarm.every){c.mw=0;if(gadBlock(c,'swarm')){c.el=`The flock swoops, but the ${c.gad.nm} keeps it off`;sfx('bfx',{k:'swarm'})}else{let tot=0;for(let i=0;i<X.swarm.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.swarm.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`The flock swoops: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}}
  if(X.carer){if(c.bsh>0){if(!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*X.carer.heal*dt)}else if((c.mc=(c.mc||0)+dt)>=X.carer.every){c.mc=0;if(gadBlock(c,'carer')){note(`A carer comes to Chair Eileen’s side, hears the ${c.gad.nm} and turns back.`,'story')}else{c.bsh=c.bshM=Math.round(m.hp*X.carer.pct);note('A carer rushes to Chair Eileen’s side. Get past the carer first!','story');sfx('steal',{n:'carer!'})}}}
  if(X.tea&&(c.mt=(c.mt||0)+dt)>=X.tea.every){c.mt=0;const h=Math.round(m.hp*X.tea.heal);c.ehp=Math.min(m.hp,c.ehp+h);c.el=`Statutory tea break: ${m.n.split(' ').pop()} recovers ${h}`;sfx('steal',{n:'tea break'})}
  if(X.kpi&&(c.mk=(c.mk||0)+dt)>=X.kpi.every){c.mk=0;let tot=0;for(let i=0;i<X.kpi.hits;i++)if(R()<foeHit(m,S)){const d=dmgTaken(Math.round(m.dm[1]*X.kpi.mul),foeArm(S,m));st.hp-=d;tot+=d}c.el=`Performance review: ${tot} damage`;sfx('bfx',{k:'swarm'});sfx('ea',{d:tot});if(st.hp<=0){die(m);return}}
+ /* F1 part 4: the Pallet Jack Twins swap at half life (attack time ×sp for the rest of the fight); the Route Optimiser dispatches a van every few seconds:
+    no hit roll, share of it is elemental (skips Armour and Block, resistance cuts it), the rest goes through Armour */
+ if(X.twins&&!c.tw&&c.ehp<=m.hp*X.twins.at){c.tw=1;c.el='The second twin takes over the handle!';note('The first twin runs out of puff. The second one grabs the pallet jack and speeds up.','story');sfx('steal',{n:'twin swap'})}
+ if(X.route&&(c.mr=(c.mr||0)+dt)>=X.route.every){c.mr=0;const h=Math.round(m.dm[1]*X.route.mul),e=Math.round(h*X.route.share),d=dmgTaken(h-e,foeArm(S,m))+Math.round(e*(1-resOf(S,X.route.el)));st.hp-=d;c.el=`Route recalculated: a van drives through you for ${d}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0){die(m);return}}
  if(X.cans&&(c.mn=(c.mn||0)+dt)>=X.cans.every){c.mn=0;if(gadBlock(c,'cans')){c.el=`A can from the gang bounces off the ${c.gad.nm}`;sfx('bfx',{k:'can'});return}const d=Math.round(m.dm[1]*X.cans.mul);st.hp-=d;if(!S.k_iron)c.pt-=S.int*.5;c.el=`A can from the gang: ${d}${S.k_iron?'':', stunned'}`;sfx('bfx',{k:'can'});sfx('ea',{d});if(st.hp<=0)die(m)}}
 function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mech.bleed.t;c.hbs=m.mech.bleed.dps;c.el+=' · bleeding';sfx('bfx',{k:'claw'})}
  if(!m.act||R()>=ACT_CH)return;

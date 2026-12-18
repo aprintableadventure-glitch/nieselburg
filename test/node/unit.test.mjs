@@ -499,3 +499,29 @@ test('factions: the second area on the beaten faction\'s ground opens after the 
   st.fac=null;assert.match(g.facVsMsg(g.AR.h_ship),/Brunhilde/,'the lock text names the miniboss at the start of the chain');
   assert.ok(g.MON.boxstack.hp>g.MON.cranehook.hp,'harder than the first areas on that ground');
 });
+
+/* ---------- F1 part 4: the second minibosses (~360) at the end of the beaten faction's ground ---------- */
+test('second minibosses: Pallet Jack Twins on the ship, Route Optimiser 3000 in the depot, both at 360 and harder than the first', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.h_ship.boss,'twins');assert.equal(g.AR.h_depot.boss,'optimiser');
+  for(const k of ['twins','optimiser']){const m=M[k];assert.equal(m.boss,1);assert.equal(m.lv,360,`${k} shows level 360`);
+   assert.ok(m.hp>M.brunhilde.hp&&m.dm[1]>M.brunhilde.dm[1],`${k} is stronger than Brunhilde`);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`)}
+  assert.deepEqual(Array.from(g.areaLv('h_ship',0,1)),[360,370]);assert.deepEqual(Array.from(g.areaLv('h_depot',0,1)),[360,370]);
+  /* joined management by beating Brunhilde: the twins (union) are your fight once the ship is cleared */
+  const st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore','h_quay'])st.ak[a]=g.AR[a].goal;
+  st.flags.boss_h_picket=1;g.factionJoin(g.AR.h_picket);assert.equal(st.fac,'mgmt');
+  assert.equal(g.bossReady(g.AR.h_ship),false,'ship not cleared yet');st.ak.h_ship=g.AR.h_ship.goal;
+  assert.equal(g.bossReady(g.AR.h_ship),true,'the twins are ready');assert.equal(g.facAlly(g.AR.h_ship),false);
+});
+test('second minibosses: the twins speed up at half life, the optimiser sends a van that skips the hit roll', ()=>{
+  const g=game(),st=g.st,S=g.stats(),tw=g.MON.twins,op=g.MON.optimiser;
+  const c={ehp:tw.hp,et:0};g.bossMech(S,tw,c,.1);assert.ok(!c.tw,'full life: one twin');
+  c.ehp=Math.floor(tw.hp*.49);g.bossMech(S,tw,c,.1);assert.equal(c.tw,1,'below half: the second twin takes over');
+  st.hp=1e9;const c2={ehp:op.hp,et:0,mr:op.mech.route.every-.05};g.bossMech(S,op,c2,.1);const d1=1e9-st.hp;
+  assert.ok(d1>0,'the van hits');assert.match(c2.el,/Route recalculated/);assert.equal(c2.mr,0);
+  /* lightning resistance cuts the elemental share */
+  st.hp=1e9;const c3={ehp:op.hp,et:0,mr:op.mech.route.every};g.bossMech({...S,resL:.75},op,c3,.1);const d2=1e9-st.hp;
+  assert.ok(d2>0&&d2<d1,`resistance helps (${d2} < ${d1})`);
+});
