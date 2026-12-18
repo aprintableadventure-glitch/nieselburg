@@ -51,6 +51,11 @@ const SETS=[
  /* Fisher: only from the fountain (catch k:'gear'), never on other drops; its bonuses work on fishing (f-keys) */
  {id:'fisher',n:'Fountain Regular',dir:'Fishing',fishing:1,c:'#3aa8c8',area:'fountain',prof:{hp:.4,eva:.3,acc:.3},b:{2:{fcast:.06,fxp:.15,hp:15},4:{frare:.2,fslow:.1,eva:4},6:{ffloat:.04,fbait:.15,fdbl:.08,hpP:.04},8:{frare:.3,ffish:1,fcoin:.5,fline:.2,evaP:.06}},
   items:['Bucket Hat With Hooks','Telescopic Rod','Tackle Box','Fishing Vest','Rubber Waders','Lucky Wellies','Float on a String','Lucky Lure']},
+ /* I4 (V3 Hafenost): the first region set. Neutral between the two factions (everybody on the docks wears hi-vis).
+    reg: its tag rolls only on drops inside that region (SET_REG_TAG of random tags there), its themed pieces drop in every area
+    of the region (zone), and the pieces are hand-made region gear, so the profile below is unused */
+ {id:'dock',n:'Dock Crew',dir:'Hafenost',reg:'hafenost',zone:'hafenost',c:'#ff9a1f',area:'h_gate',prof:{hp:.5,def:.25,eva:.25},b:{2:{resA:.06,hpP:.04},4:{dmgP:.06,defP:.05,evaP:.05},6:{eslow:.06,resA:.06},8:{dmgP:.1,aspd:.06,hpP:.06}},
+  items:['dockhat','twistkey','containerdoor','dockjacket','docktrousers','quayboots','portpass','shacklepin']},
  /* rare: only RARE_SET_CH of set-tagged items, no themed drops; made for idling and long offline stretches */
  {id:'watch',n:'Night Watch',dir:'Scrounging',rare:1,c:'#7a8ad9',area:'bunker',prof:{hp:.4,eva:.3,coin:.3},b:{2:{offh:1,xp:.03},4:{offh:1,coin:2,loot:.05},6:{offh:2,xp:.05},8:{offh:3,loot:.1,xp:.08}},
   items:['Security Guard Cap','Long Torch','Clipboard of Rounds','Night Watch Parka','Thermal Trousers','Quiet Shoes','Whistle Lanyard','Flask of Tea']}];
@@ -61,12 +66,12 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
-const setPieces=aid=>SETS.filter(X=>X.area===aid&&!X.rare&&!X.fishing).flatMap(X=>X.items);
+const setPieces=aid=>SETS.filter(X=>(X.zone?AR[aid]&&AR[aid].zone===X.zone:X.area===aid)&&!X.rare&&!X.fishing).flatMap(X=>X.items); /* I4: a region set drops in every area of its zone */
 const setWorn=S=>Object.values(st.eq).filter(i=>i&&i.set===S.id).length;
 const SET_BY=Object.fromEntries(SETS.map(X=>[X.id,X]));
 /* roll the set tag of a new item: none, its own themed set, or any set */
-const SETS_COMMON=SETS.filter(X=>!X.rare&&!X.fishing),SETS_RARE=SETS.filter(X=>X.rare);
-const rollSet=(id,ch)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const ban=(typeof st!=='undefined'&&st&&st.lf&&st.lf.ban)||{},pool=SETS_COMMON.filter(X=>!ban[X.id]),P=pool.length?pool:SETS_COMMON,H=SET_OF[id];return(H&&!H.rare&&!ban[H.id]&&R()<SET_HOME?H:P[fl(R()*P.length)]).id}; /* 0.117: sets banned in the loot filter never roll */
+const SETS_COMMON=SETS.filter(X=>!X.rare&&!X.fishing&&!X.reg),SETS_RARE=SETS.filter(X=>X.rare),SET_REG_TAG=.3; /* I4: share of random set tags that become the region's set while you fight in that region */
+const rollSet=(id,ch)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const ban=(typeof st!=='undefined'&&st&&st.lf&&st.lf.ban)||{},RG=typeof st!=='undefined'&&st&&AR[st.area]&&AR[st.area].reg&&SETS.find(X=>X.reg===AR[st.area].reg);if(RG&&!ban[RG.id]&&SET_OF[id]!==RG&&R()<SET_REG_TAG)return RG.id;const pool=SETS_COMMON.filter(X=>!ban[X.id]),P=pool.length?pool:SETS_COMMON,H=SET_OF[id];return(H&&!H.rare&&!ban[H.id]&&R()<SET_HOME?H:P[fl(R()*P.length)]).id}; /* 0.117: sets banned in the loot filter never roll */
 /* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
 Object.assign(ITEMS,{
  bumper:{n:'Roomba Bumper',sl:'off',uq:'mythic',st:{def:4,hp:15,blk:.08},t:'#5a5f6b'},
@@ -90,6 +95,11 @@ Object.assign(ITEMS,{
  ladle:{n:'Soup Ladle',sl:'main',st:{apen:0.08,dmg:24,acc:10},t:'#c9ced6'},hairnet:{n:'Hairnet',sl:'head',st:{eva:12,acc:6,resF:.1},t:'#d7ded9'},
  scrubs:{n:'Night-Shift Scrubs',sl:'body',st:{hp:40,eva:8,resL:.12},t:'#6fb7ff'},stafflanyard:{n:'Staff Lanyard',sl:'neck',st:{dmg:6,acc:6,resA:.04},t:'#3b6fd1'},
  cane:{n:'Walking Stick of Command',sl:'main',st:{apen:0.12,dmg:28,acc:12},t:'#5b3d22'},cardigan:{n:'Chairwoman’s Cardigan',sl:'body',st:{hp:50,def:8,resC:.15},t:'#c58cf2'},
+ /* I4: the Dock Crew set (themed drops in all Hafenost areas, between the faction gear in strength) */
+ dockhat:{n:'Dock Crew Hard Hat',sl:'head',st:{hp:50,def:8,eva:8},t:'#ff9a1f'},twistkey:{n:'Twist-Lock Key',sl:'main',st:{apen:0.12,dmg:50,acc:20},t:'#9aa3ad'},
+ containerdoor:{n:'Container Door Panel',sl:'off',st:{def:16,hp:34,acc:8},t:'#c8323b'},dockjacket:{n:'Dock Crew Hi-Vis Jacket',sl:'body',st:{hp:80,def:12,eva:12},t:'#ff9a1f'},
+ docktrousers:{n:'Cargo Work Trousers',sl:'legs',st:{hp:55,def:10,eva:8},t:'#2b3440'},quayboots:{n:'Quay Safety Boots',sl:'feet',st:{hp:40,eva:10,def:8},t:'#5a5f6b'},
+ portpass:{n:'Port Pass on a Lanyard',sl:'neck',st:{dmg:10,acc:10,resA:.04},t:'#ff9a1f'},shacklepin:{n:'Lucky Shackle Pin',sl:'trinket',st:{dmg:8,acc:8,eva:6},t:'#d9b45a'},
  /* V3 Hafenost (R1): loot from Gate 3 (items after Big Gaz get sockets with E6) */
  hivis:{n:'Hi-Vis Vest',sl:'body',st:{hp:70,eva:12,resL:.12},t:'#e08a2a'},scangun:{n:'Barcode Scanner Gun',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#2b2f35'},
  steelcaps:{n:'Steel-Toe Boots',sl:'feet',st:{def:10,hp:30,eva:6},t:'#5a5f6b'},palletboard:{n:'Pallet Board',sl:'off',st:{def:16,hp:30},t:'#b08a5a'},
