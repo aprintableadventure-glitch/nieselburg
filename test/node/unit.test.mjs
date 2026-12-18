@@ -787,7 +787,14 @@ test('flat: spots open with bosses, builds cost coins, effects reach stats, trad
   assert.ok(G.flatBuild('box','gym'),'build the gym in the box room');assert.equal(st.coins,1e6-G.FLAT_COST[0]);
   assert.ok(!G.flatBuild('lounge','gym'),'one build only once');assert.ok(!G.flatBuild('box','tank'),'a spot holds one build');
   assert.ok(G.stats().maxHp>hp0,'gym adds Max HP');
-  for(let i=1;i<G.FLAT_MAX;i++)assert.ok(G.flatUp('box'));assert.ok(!G.flatUp('box'),'five steps at most');
+  assert.ok(G.flatUp('box'),'step 2: coins only');for(const k in st.mats)st.mats[k]=0;
+  const m3=G.flatMats('gym',3);assert.deepEqual(clone(m3),{plank:6},'step 3 wants the first material');assert.ok(!G.flatUp('box'),'no planks, no step 3');
+  assert.deepEqual(clone(G.flatMats('gym',5)),{plank:20,bikechain:15},'step 5 wants both');
+  for(const k of Object.keys(G.FLAT_MAT).flatMap(k=>G.FLAT_MAT[k]))assert.ok(G.MATS[k],'flat material exists: '+k);
+  st.mats.plank=100;st.mats.bikechain=100;const c3=st.coins;assert.ok(G.flatUp('box'));assert.equal(st.mats.plank,94,'materials are used up');assert.equal(st.coins,c3-G.FLAT_COST[2]);
+  for(let i=3;i<G.FLAT_MAX;i++)assert.ok(G.flatUp('box'));assert.ok(!G.flatUp('box'),'five steps at most');
+  assert.equal(st.mats.plank,100-6-12-20);assert.equal(st.mats.bikechain,100-8-15);
+  assert.ok(/<svg class="flatpic"/.test(G.flatSvg())&&/Fitness Corner, step 5/.test(G.flatSvg()),'flat picture names the builds');
   near(G.flatV('hpP'),.03*G.FLAT_MAX,1e-12,'gym step 5');
   G.flatBuild('cellar','bench');assert.ok(G.tenCost('jeweller',3)<tc0,'workbench makes shop orders cheaper');
   G.flatBuild('lounge','trophy');near(G.flatV('dmgP'),.0025*G.flatTroph(),1e-12,'trophies: per boss beaten');assert.ok(G.flatTroph()>=4);
