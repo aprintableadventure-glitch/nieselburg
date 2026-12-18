@@ -40,3 +40,22 @@ const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf(
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[110,104,'HALL A','#d7ded9',10],[290,112,'HALL B','#d7ded9',10],[572,96,'COLD STORE','#d7ded9',10],[440,40,'BASIN 2','#9fd3ff',10]]};
+REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
+
+/* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
+   arrival area; then each has its own first areas. Around level 290 both first minibosses stand ready: whoever you beat decides your side,
+   you join the OTHER faction (beat the union's steward and management takes you on, and the other way round). After that only areas against
+   the beaten faction remain, with its second miniboss (~360) and its end boss (~440), which cleans up the region. No reputation anywhere:
+   the only choice is which boss you beat. Data only so far: perks, traders and recipes come with the miniboss step.
+   reg: region, s: leader sprite, lead: leader, c: colour, d: who they are, perks: what joining gives (shown in the cutscene and the wiki),
+   bosses: [first miniboss, second miniboss, end boss] (names, values come later), area: the faction's first area ---------- */
+const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,perks:string[],bosses:string[],area:string}>={
+ union:{n:'Night Shift Union',reg:'hafenost',s:'brunhilde',lead:'Shop Steward Brunhilde',c:'#c8323b',area:'h_canteen',
+  d:'The warehouse workers of the night shift. Tea, solidarity and a rulebook older than the harbour. They want the hub to stay a place where people work, not a park “with waterside living”.',
+  perks:['Stamina and life for long night shifts','More XP on night shifts','Tool recipes from the union workshop'],
+  bosses:['Shop Steward Brunhilde','The Pallet Jack Twins','Strike Captain Horst']},
+ mgmt:{n:'Logistics Management',reg:'hafenost',s:'kevin',lead:'Synergy Coach Kevin',c:'#3b6fd1',area:'h_office',
+  d:'The glass office, the shift supervisors and their parcel robots. Faster, leaner, more synergy. They want the hub fully automated, and they would love to sell the quay to Mrs Birzer.',
+  perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],
+  bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']}};
+const factionsOf=(reg:string)=>Object.keys(FACTIONS).filter(k=>FACTIONS[k].reg===reg);

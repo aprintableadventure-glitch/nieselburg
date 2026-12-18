@@ -77,6 +77,17 @@ const MON={
  palletmimic:{n:'Pallet Mimic',tp:'armoured',lv:240,s:'palletmimic',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['palletboard',.03],['steelcaps',.02]]},
  forklift:{n:'Forklift With Feelings',el:['light',.4],tp:'brute',act:'stun',lv:240,s:'forklift',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['scangun',.04],['hivis',.02]]},
  hermit:{n:'The Lost Container Hermit',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'hermit',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['reeferhat',.5],['scangun',.5]]},
+ /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
+    Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
+ clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},
+ locker:{n:'Locker With Seniority',tp:'armoured',lv:260,s:'locker',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['canteentray',.03],['lockerkey',.02]]},
+ urn:{n:'Canteen Tea Urn',el:['fire',.4],tp:'brute',lv:260,s:'urn',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['unionfleece',.04],['canteentray',.02]]},
+ pie:{n:'The Canteen Pie Nobody Ordered',el:['fire',.6],ap:0.15,tp:'armoured',act:'pack',lv:260,s:'pie',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['unionfleece',.5],['lockerkey',.5]]},
+ /* Logistics Management, the car park in front of the glass office: the office equipment works harder than anyone */
+ poster:{n:'Motivational Poster',tp:'slippery',lv:260,s:'poster',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['callheadset',.03],['loafers',.02]]},
+ drone:{n:'Delivery Drone Looking for a Signature',tp:'swift',lv:260,s:'drone',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['loafers',.03],['laserptr',.02]]},
+ checkout:{n:'Self-Checkout Uprising',el:['light',.4],act:'stun',lv:260,s:'checkout',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['laserptr',.04],['callheadset',.02]]},
+ report:{n:'The Quarterly Report',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'report',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['callheadset',.5],['laserptr',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

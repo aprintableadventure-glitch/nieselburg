@@ -386,3 +386,23 @@ test('Hafenost: old 0.131 save keeps loading and gets no region areas by itself'
   const g=game(),o=JSON.parse(fs.readFileSync(path.join(here,'saves/0131-l215.json'),'utf8'));g.loadSave(o);
   assert.equal(g.isOpen('h_gate'),false);g.act('zone','hafenost');assert.notEqual(g.st.zone,'hafenost');
 });
+
+/* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
+test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
+  const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');
+  assert.deepEqual(ids.sort(),['mgmt','union']);
+  for(const k of ids){const f=F[k];assert.ok(f.n&&f.lead&&f.d&&f.perks.length>=3,`${k} complete`);assert.equal(f.bosses.length,3,`${k}: 2 minibosses + 1 end boss`);
+   const A=g.AR[f.area];assert.ok(A&&A.zone==='hafenost'&&A.fac===k,`${k} has its area`);assert.equal(A.from,'h_gate');assert.deepEqual(Array.from(g.areaLv(A.id)),[250,270])}
+  assert.ok(g.CUTS.h_gate.length>=4,'intro cutscene for both factions');
+  assert.ok(g.CUTS.h_gate.some(p=>p.t.includes(F.union.lead))&&g.CUTS.h_gate.some(p=>p.t.includes(F.mgmt.lead)),'both leaders speak');
+});
+test('factions: both first areas open once Gate 3 is cleared, and the cutscene is queued', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  assert.equal(g.isOpen('h_canteen'),false);assert.equal(g.isOpen('h_office'),false);
+  st.ak.h_gate=g.AR.h_gate.goal;g.story('h_gate');
+  assert.equal(g.isOpen('h_canteen'),true);assert.equal(g.isOpen('h_office'),true);
+  assert.ok((st.csq||[]).includes('h_gate'),'faction intro queued');
+  for(const id of ['h_canteen','h_office'])for(const[m]of g.AR[id].sp){const M=g.MON[m];assert.equal(M.lv,260,m);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  assert.ok(g.MON.clockin.hp>g.MON.parcel.hp,'harder than Gate 3');
+  for(const id of ['h_canteen','h_office'])for(const u of g.AR[id].uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+});
