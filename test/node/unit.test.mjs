@@ -655,3 +655,34 @@ test('two-handers (E7): take both hands, block the off hand, only drop after Big
   assert.ok(withShield.dmax<a.dmax,'more damage than one-hander + shield');
   assert.ok(G.GEAR_TWOH_TH>1&&G.GEAR_TWOH_TH<G.GEAR_TWOH);
 });
+
+/* ---------- E6: sockets and gems ---------- */
+test('sockets: only region gear, body armour and two-handers 2', ()=>{
+  const G=game(),{sockN,ITEMS,GEM_SOCK_ITEM}=G;
+  assert.equal(sockN({id:'hatchet'}),0,'block gear has no socket');
+  assert.equal(sockN({id:'scangun'}),1,'region weapon 1');
+  assert.equal(sockN({id:'hivis'}),2,'region body armour 2');
+  assert.equal(sockN({id:'crowbar2h'}),2,'two-hander 2');
+  for(const id in GEM_SOCK_ITEM)assert.ok(ITEMS[id],'socket item exists: '+id);
+});
+test('gems: tier from item level, put in, count in stats, take out for coins, back on sale', ()=>{
+  const G=game(),{gemTier,mkItem,gemBag,gemPut,gemTake,gemSocks,act,GEM_OUT,gemVal}=G;const st=G.st;
+  assert.equal(gemTier(240),1);assert.equal(gemTier(300),2);assert.equal(gemTier(450),4);assert.equal(gemTier(5000),5);
+  const it=mkItem('scangun',{r:2,il:240});st.eq.main=it;gemBag().push({uid:9001,g:'ringpull',t:3});
+  const d0=G.stats().dmax;
+  assert.ok(gemPut(9001,'main',0),'put the gem in');assert.equal(gemBag().length,0);
+  near(gemVal(gemSocks(it)[0]),.051,1e-9,'ring-pull T3 = 3% x 1.7');
+  const d1=G.stats().dmax;assert.ok(d1>d0,`damage grows with the gem (${d0} -> ${d1})`);
+  assert.ok(!gemPut(9001,'main',0),'no gem left to put');
+  st.coins=GEM_OUT[2]-1;assert.ok(!gemTake('main',0),'too poor to take it out');
+  st.coins=GEM_OUT[2]+10;assert.ok(gemTake('main',0));near(st.coins,10,1e-9,'paid the tier 3 price');assert.equal(gemBag().length,1);
+  assert.equal(G.stats().dmax,d0,'gem out: damage back');
+  gemPut(9001,'main',0);st.eq.main=null;st.bag.push(it);act('sella2');assert.ok(st.bag.includes(it),'sell all skips an item with gems');
+  act('sell',String(it.uid));assert.ok(!st.bag.includes(it));assert.equal(gemBag().length,1,'selling returns the gem');
+});
+test('gems: full pouch sells the weakest, drops only in region areas', ()=>{
+  const G=game(),{gemAdd,gemBag,GEM_CAP,dropGem}=G;const st=G.st;
+  for(let i=0;i<GEM_CAP;i++)gemAdd({uid:100+i,g:'libcard',t:3});const c0=st.coins;gemAdd({uid:999,g:'libcard',t:1});
+  assert.equal(gemBag().length,GEM_CAP);assert.ok(!gemBag().some(g=>g.uid===999),'the weakest (new T1) went');assert.ok(st.coins>c0);
+  const n=gemBag().length;dropGem(250);assert.equal(gemBag().length,n,'pouch stays at the cap');
+});

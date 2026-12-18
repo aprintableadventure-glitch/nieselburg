@@ -280,6 +280,10 @@ def oar(c):c.line(1,15,9,7,I);c.line(2,15,10,7,I);c.poly([(9,7),(12,2),(15,1),(1
 def wrappole(c):thick(c,2,14,10,6,MD);c.rect(9,1,14,7,'#d7ded9');c.line(9,4,14,4,WH);c.rect(9,1,14,1,I)
 @ic
 def rail(c):thick(c,1,13,13,1,I,3);[c.px(x,y,MD) for x,y in((4,10),(7,7),(10,4))]
+@ic
+def gem(c):c.poly([(2,5),(5,2),(10,2),(13,5),(7.5,13)],I);c.poly([(2,6),(13,6),(7.5,13)],dark(I));c.line(5,2,4,5,light(I,.22));c.line(10,2,11,5,light(I,.22));c.px(6,3,WH);c.px(7,3,WH)
+@ic
+def gemround(c):c.ell(8,8,6,6,I);c.ell(9,10,4,4,dark(I));c.ell(8,8,4,4,I);c.px(6,5,WH);c.px(5,6,WH);c.px(7,5,light(I,.22))
 IFIX.update({'d':'#d7ded9','D':dark('#d7ded9'),'B':'#6fb7ff','o':dark('#6fb7ff'),'s':'#3b6fd1','S':dark('#3b6fd1'),'t':'#3a3f47','T':light('#d7ded9',.22),'O':light('#6fb7ff',.22),'Q':light(BOARD,.22),'Z':dark(BOARD),'R':dark(RD),'y':dark(YL),'F':light('#3b6fd1',.22),'k':K})
 def make(name):
     c=C(16,16);D[name](c);c.shade(cols=SH|{'#d7ded9','#6fb7ff','#3b6fd1'});c.outline();r,P=c.export(IFIX)
