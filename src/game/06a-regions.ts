@@ -39,7 +39,7 @@ function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||region
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376}};
-const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[110,104,'HALL A','#d7ded9',10],[290,112,'HALL B','#d7ded9',10],[572,96,'COLD STORE','#d7ded9',10],[440,40,'BASIN 2','#9fd3ff',10]]};
+const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[290,112,'HALL B','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,40,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
