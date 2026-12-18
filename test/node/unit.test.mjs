@@ -777,3 +777,22 @@ test('visible change: stage entries and Hafenost flags follow progress', ()=>{
   const svg=G.cleanDecor('hafenost');assert.ok(svg.includes('HARBOUR HOLDINGS')&&!svg.includes('12-HOUR'),'Birzer sign after the end boss, graffiti gone');
   assert.ok(G.stageCleanFor('h_gate').some(c=>c.d.some(s=>s[0]==='bunting')),'bunting on the stages after the end boss');
 });
+/* H1: the Pruitt flat; four spots open with the first four bosses, each takes one of seven builds, tearing out loses the steps */
+test('flat: spots open with bosses, builds cost coins, effects reach stats, trades and shop orders', ()=>{
+  const G=game();const o=JSON.parse(fs.readFileSync(path.join(here,'saves','0131-l215.json'),'utf8'));G.loadSave(clone(o));const st=G.st;
+  assert.equal(Object.keys(G.flatSt()).length,0,'old saves start with an empty flat');
+  assert.equal(G.FLAT_SLOTS.length,4);assert.equal(Object.keys(G.FLAT).length,7);
+  for(const S of G.FLAT_SLOTS)assert.equal(G.flatOpen(S.k),!!st.flags['boss_'+S.boss],S.k);
+  st.coins=1e6;const hp0=G.stats().maxHp,tc0=G.tenCost('jeweller',3);
+  assert.ok(G.flatBuild('box','gym'),'build the gym in the box room');assert.equal(st.coins,1e6-G.FLAT_COST[0]);
+  assert.ok(!G.flatBuild('lounge','gym'),'one build only once');assert.ok(!G.flatBuild('box','tank'),'a spot holds one build');
+  assert.ok(G.stats().maxHp>hp0,'gym adds Max HP');
+  for(let i=1;i<G.FLAT_MAX;i++)assert.ok(G.flatUp('box'));assert.ok(!G.flatUp('box'),'five steps at most');
+  near(G.flatV('hpP'),.03*G.FLAT_MAX,1e-12,'gym step 5');
+  G.flatBuild('cellar','bench');assert.ok(G.tenCost('jeweller',3)<tc0,'workbench makes shop orders cheaper');
+  G.flatBuild('lounge','trophy');near(G.flatV('dmgP'),.0025*G.flatTroph(),1e-12,'trophies: per boss beaten');assert.ok(G.flatTroph()>=4);
+  st.flags.boss_busstop=1;G.flatBuild('balcony','boxes');assert.equal(G.flatV('gplot'),1,'balcony boxes: one more bed at step 1');
+  const c=st.coins;assert.ok(G.flatTear('box'));assert.equal(st.coins,c,'tearing out refunds nothing');assert.equal(G.flatLv('gym')??0,0);
+  assert.ok(G.flatBuild('box','kitchen'),'the spot is free again');
+  const back=JSON.parse(G.saveJson());assert.equal(back.flat.box.k,'kitchen','saved with the game');
+});

@@ -106,7 +106,7 @@ const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T
  gem:T=>`Find ${T.n} gems in the city`};
 const tenCnt=(T,id)=>T.k==='area'?st.ak[T.a]||0:T.k==='mast'?mast(T.a).lvl:T.k==='craft'?st.cnt.craft[id]||0:T.k==='shift'?st.cnt['s'+T.s]||0:st.cnt[T.k]||0;
 /* J1 part 2: the Jeweller runs on the same job code (st.ten.t.jeweller), with her own orders and prices in JEWEL */
-const tenDef=(id:string):Dict=>id==='jeweller'?JEWEL:TEN[id],tenCost=(id:string,lv:number)=>(tenDef(id).cost||TEN_COST)[lv];
+const tenDef=(id:string):Dict=>id==='jeweller'?JEWEL:TEN[id],tenCost=(id:string,lv:number)=>{const c=(tenDef(id).cost||TEN_COST)[lv];return c==null?c:Math.round(c*(1-flatV('tcut')))}; /* H1: the cellar workbench */
 const tenQ=id=>{const t=st.ten.t[id];return t&&t.lv<TEN_MAX?tenDef(id).q[t.lv-1]:null};
 const tenProg=id=>{const Q=tenQ(id),t=st.ten.t[id];if(!Q)return 0;return Math.min(Q.n,Q.k==='mast'?tenCnt(Q,id):tenCnt(Q,id)-(t.q0||0))};
 function tenStart(id){const t=st.ten.t[id],Q=tenQ(id);t.dl={};t.q0=Q?tenCnt(Q,id):0}

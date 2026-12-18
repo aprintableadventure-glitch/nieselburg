@@ -79,7 +79,8 @@ with sync_playwright() as p:
     # W2: the local paper. A lodger who moved in while you were away makes the Gazette headline; the block map shows him at his window
     import time
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv['intro']=False;sv['zone']='block'
-    sv['lodg']={'pick':{'block':'guenther'},'offer':{}};sv['paper']={'done':['bunker','toilet','roof','busstop']};sv['t']=int(time.time()*1000)-3600*1000
+    sv['lodg']={'pick':{'block':'guenther'},'offer':{}};sv['coins']=max(sv.get('coins',0),5000)  # H1: coins to build in the flat
+    sv['paper']={'done':['bunker','toilet','roof','busstop']};sv['t']=int(time.time()*1000)-3600*1000
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');gz=''
@@ -98,6 +99,15 @@ with sync_playwright() as p:
         except Exception:pg.wait_for_timeout(400);clear()
     pg.wait_for_timeout(300);clear()
     if 'On the fridge' not in pg.locator('#main').inner_text():errs.append('Gazette cutting missing on the Home tab')
+    # H1: do up the flat: pick the gym for the box room, build it, then ask to tear it out
+    try:
+        pg.locator('#main [data-a="flsel"][data-v="box:gym"]').first.click(timeout=2000);pg.wait_for_timeout(200);clear()
+        pg.locator('#main [data-a="flbuild"][data-v="box:gym"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        pg.locator('#main [data-a="flask"][data-v="box"]').first.click(timeout=2000);pg.wait_for_timeout(200);clear()
+        txt=pg.locator('#main').inner_text()
+        if 'Fitness Corner' not in txt or 'step 1 / 5' not in txt:errs.append('flat: gym not built in the box room')
+        if 'Tear it out?' not in txt:errs.append('flat: tear-out question missing')
+    except Exception as e:errs.append('flat: '+str(e)[:120])
     pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=2000);pg.wait_for_timeout(300);clear()
     zb=pg.locator('[data-a="zone"][data-v="block"]')
     if zb.count():zb.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
