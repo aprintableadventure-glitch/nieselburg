@@ -1,0 +1,118 @@
+# Berufe und Läden – Entwurf (ROADMAP P9, Grundlage für P7, P8, P1)
+
+Stand 18.12.2026, Agent. Dieser Entwurf beschreibt das ganze System aus fünf Berufen, den Läden und den Mietern, bevor es schrittweise gebaut wird. Lutz' Vorgaben stehen in ROADMAP P7, P8, P9 und P1; was hier darüber hinausgeht, hat der Agent entschieden (Abschnitt 9) und kann zurückgedreht werden. Spieltexte und Namen sind Vorschläge auf Englisch, alle eigen.
+
+## 1. Ist-Stand im Code (0.131 + Agent-PRs bis #83)
+
+| Beruf | Wo | Level heute | Inhalt heute | Minispiel heute | Bot |
+|---|---|---|---|---|---|
+| Fischen | Brunnen am Marktplatz (`09-fishing-materials.ts`, `11-fishhand-garden.ts`) | offen nach oben, Fänge bis Level 10 | Krempel (5 Brunnen-Materialien), Münzen, Fisch, 3 Gegner am Haken, Fisher-Set; Notizbuch 4 Äste × 5 + Capstone | Angeln von Hand (Schwimmer, Fangbalken) | nein |
+| Kochen | Walentino, Straße (`08-morna-cooking.ts`) | offen, Gerichte bis Level 35 | 10 Gerichte mit Taschen-Bonus solange Portionen da sind, Gericht-Level 1–10 | Kochen von Hand (Fangen, 22 s) | nur Auto-Essen |
+| Gärtnern | Garten im Block (`11-fishhand-garden.ts`) | offen, Saat bis Level 20 | 6 Saaten (Zutaten oder Münzen), Beete, Baum 4 Äste × 4 + Capstone | keins | nein |
+| Juwelierkunst | Krystal, Straße (`07c-gems.ts`) | Laden-Stufe 1–10, kein Berufslevel | Knacken, Schleifen, Aufwerten | keins | nur Aufwerten |
+| Scavenging | – | – | – | – | – |
+
+Befund: Die drei Berufe enden heute bei Level 20–35 inhaltlich, keiner hat Wirkung auf Bosse außer Kochen über den Taschen-Bonus, und der Bot spielt sie nicht. Das System muss also nach oben (bis 100) und in die Kampfstärke hinein wachsen.
+
+## 2. Grundregeln
+
+1. **Fünf Berufe:** Fishing, Cooking, Gardening, Scavenging (neu, P1), Jewelcraft (Berufslevel neben Krystals Laden-Stufe).
+2. **Spezialisierung (P8):** Höchstlevel 100 für einen Beruf, 50 für alle anderen. Gewählt wird, sobald der erste Beruf Level 50 erreicht (Karte mit Bestätigung wie bei den Läden, Hinweis auf die Folgen). Bis zur Wahl stoppt jeder Beruf bei 50 und sammelt XP als „Überhang“ bis zu einem Level weiter, damit nichts verloren geht. Gilt für den Durchgang, neu mit Prestige (V5). Speicherfeld `st.prof = {main:null|'fish'|'cook'|'gard'|'scav'|'jewel'}`; alte Stände mit einem Beruf über 50 bekommen diesen automatisch als Hauptberuf (keiner hat das heute realistisch).
+3. **Idle zuerst:** Jeder Beruf läuft ohne Mitspielen im Hintergrund (heute: Auto-Angeln, Auto-Kochen, Beete). Das Minispiel gibt etwa doppelte Ausbeute und XP und den einzigen Zugang zu ein paar Seltenheiten, ist aber nie Pflicht.
+4. **XP-Kurve:** gemeinsame Formel für alle fünf, so dass Level 50 etwa beim ersten Sieg über Big Gaz erreicht ist, wenn man den Beruf nebenher spielt, und Level 100 gegen Ende der ersten Region (Hafenost-Endboss, ~L440). Die genauen Werte stellt der Bot ein (siehe 8).
+5. **Meilenstein alle 10 Level**, Tore im Berufsbaum ab 30, Berufs-Gebiet ab 50, Pet und Trinkets ab 50, Endgame-Nutzen bei 100.
+6. **Verflechtung ohne Pflicht:** Jeder Beruf liefert etwas, das andere Berufe und die Läden brauchen; die Läden ab Stufe 6 brauchen Berufs-Materialien ohne Ersatz. Wer einen Beruf nicht hat, kauft dessen Grundstoffe teuer im Vend & Pray-Tauschautomaten oder bei Morna (Münzfresser zu B7), aber nie die Stoffe über Level 50.
+
+## 3. Die fünf Berufe
+
+| | Fishing | Cooking | Gardening | Scavenging | Jewelcraft |
+|---|---|---|---|---|---|
+| Ort | Brunnen, später Tiefen | Walentino, später Hinterräume | Garten im Block, Balkon | Mülltonnen jeder Karte | Krystals Werkbank |
+| Idle | Auto-Angeln | Auto-Kochen | Beete wachsen | „Wühlrunde“ alle 20 s in der Tonne des aktuellen Gebiets | Werkbank-Auftrag läuft (Knacken, Polieren) |
+| Minispiel | Angeln von Hand, neu mit Schnur-Spannung und Tiefe | Küchenschicht: 3 Bestellungen unter Zeitdruck, Zutaten springen weg | Schädlingswelle: Schnecken und Tauben über die Beete, antippen vor dem Fraß | Wühlen: 4×4-Raster verdeckter Fächer, 5 Griffe, Hinweise „warm/kalt“ | Schleifen: Schliff-Balken mit Bruchrisiko, Stopp im grünen Feld |
+| Liefert an andere | Fisch, Muschelschalen und Perlen (Jewelcraft), Treibholz (Batrick), Fischöl (Phone Damage) | Gerichte (Kampf), Brühe und Fett (Gärtnern als Dünger), Snacks (Vend & Pray) | Kräuter und Gewürze (Kochen), Pflanzenfaser (Zomaco), Bienenwachs (Kerfuffle, Jewelcraft-Politur) | Kupferdraht (Phone Damage), Schrauben und Beschläge (Batrick, Wohnung), Glasscherben (Jewelcraft-Grit), Laden-Materialien aller Art | Fassungen und Politur (Läden ab 8), geschliffene Gems (Sockel), Gravurstein (Kerfuffle) |
+| Braucht von anderen | Köder aus Küchenresten, Würmer vom Komposthaufen | Fisch, Kräuter, Gemüse | Dünger aus Küchenabfall, Werkzeug aus Scavenging | – (nur Zeit), Handschuhe von Zomaco | Perlen, Muscheln, Glasscherben, Bienenwachs |
+| Berufs-Gebiet ab 50 | **The Depths**: Brunnenschacht → Kanal → Hafenbecken (3 Stufen, ab 50/70/90) | **Back of House**: Vorratskeller → Kühlhaus → Großküche | **The Compost Heap**: Haufenrand → Wurmtunnel → Faulgrube | **The Tip**: Sperrmüll → Elektroschrott → Deponiegipfel | **The Vault**: Hinterhof → Tresorvorraum → Tresorraum (Einbruch) |
+| Pet über 50 | Admiral Kipper (Graureiher, mehr seltene Bisse, Schaden gegen Wasser-Gegner) | Meatball (Mops, Essen heilt mehr, frisst einmal pro Kampf einen Gegner-Buff) | Sir Slugsworth (Schnecke, langsame Gegner, Regeneration) | Binbag Barry (Stadtfuchs, mehr Drops, findet Materialien beim Laufen) | Glint (Elster, mehr Gems, Krit) |
+| Endgame bei 100 | Legendenfische: 5 große Fische als Gegner in der dritten Tiefe, jeder mit eigenem Unique-Köder-Trinket; Perlen-Gems | Festmahl: zweiter Buff-Platz und Gerichte mit 30-Minuten-Buff (z. B. +15 % Schaden), stärker als alles bei Morna | Kampfpflanzen: Kräuterbeet gibt dauerhafte Boni (gezüchtete Kräuter, je +0,5 % bis Deckel), Dornenhecke als Rüstungs-Trinket | Uniques im Müll: jede Wühlrunde kleine Chance auf eine Legende aus dem Pool der aktuellen Karte, auch nach Ablauf der Bosse | Meisterschliff: eigene Skill-Gems, die es sonst nicht gibt, ohne Bruchrisiko; ein Mal pro Durchgang ein dritter Sockel in einem Körperteil |
+
+**Kochen = beste Boss-Vorbereitung (P7):** Neben den heutigen Taschen-Gerichten kommen **Buff-Gerichte** in einen eigenen Platz „Before the fight“: einmal essen, wirkt eine feste Kampfzeit (10 Minuten, nur Zeit im Kampf zählt), höchstens ein Buff gleichzeitig (zwei mit Cooking 100). Zutaten nur aus Fischen und Garten. Der Buff ist für Bosse gedacht, wird aber nicht nur dort gezählt.
+
+## 4. Lieferkette (wer liefert was an wen)
+
+| Stoff | Quelle | Ab Berufslevel | Abnehmer |
+|---|---|---|---|
+| Fish, Prawns (heute Morna) | Fishing | 2 / 15 | Cooking |
+| Seashell, Pearl | Fishing (Pearl auch Depths) | 20 / 50 | Jewelcraft (Perlen-Gem), Kerfuffle-Gravur |
+| Driftwood | Fishing | 30 | Batrick Stufe 6+, Wohnung (Aquarium) |
+| Fish Oil | Fishing | 40 | Phone Damage Stufe 6+, Gärtnern-Dünger |
+| Herbs (Basil, Rosemary, Chilli) | Gardening | 10 / 25 / 40 | Cooking (Buff-Gerichte) |
+| Plant Fibre | Gardening | 20 | Zomaco Stufe 6+ |
+| Beeswax | Gardening (Bienenstock ab 30) | 30 | Kerfuffle Stufe 6+, Jewelcraft-Politur |
+| Compost Worms | Gardening | 15 | Fishing (bessere Köder) |
+| Broth, Kitchen Fat | Cooking | 10 / 20 | Gardening (Dünger), Fishing (Köder) |
+| Vending Snacks | Cooking | 30 | Vend & Pray Stufe 6+ |
+| Copper Wire | Scavenging | 10 | Phone Damage Stufe 6+ |
+| Screws & Hinges | Scavenging | 20 | Batrick Stufe 6+, Wohnung Stufe 4–5 |
+| Glass Shards | Scavenging | 30 | Jewelcraft (Grit, ersetzt teils das Knacken) |
+| Laden-Materialien (die 17 heutigen) | Scavenging (Tonne der Karte), weiter Gegner und Brunnen | 1 | alle Läden |
+| Settings & Polish | Jewelcraft | 20 / 40 | alle Läden Stufe 8+ (beste Rezepte) |
+| Engraving Stone | Jewelcraft | 50 | Kerfuffle Stufe 9–10 |
+| Cut Gems | Jewelcraft | 1 | Sockel (Kampf) |
+
+Läden ab Stufe 6 (ohne Ersatz): Zomaco Plant Fibre; Phone Damage Copper Wire + Fish Oil; Kerfuffle Beeswax + Seashell; Batrick Driftwood + Screws; Vend & Pray Vending Snacks + Glass Shards; Krystal Pearl + Glass Shards. Ab Stufe 8 zusätzlich Settings & Polish. So braucht jeder Laden mindestens zwei Berufe, und jeder Beruf beliefert mindestens zwei Läden. Neue Läden (Lutz wählt noch aus fünf Ideen) bekommen ihre Zeilen, sobald sie feststehen.
+
+## 5. Meilensteine (alle 10 Level)
+
+| Level | Fishing | Cooking | Gardening | Scavenging | Jewelcraft |
+|---|---|---|---|---|---|
+| 10 | Kanal-Köder (Würmer) | Buff-Platz öffnet, erstes Buff-Gericht | Kräuterbeet | Tonnen auf allen Karten | Polieren (Gem +1 Wertstufe Chance) |
+| 20 | Muscheln | Brühe, Gerichte +10 % Heilung | Pflanzenfaser, +1 Beet | Schrauben, zweite Wühlrunde parallel | Fassungen |
+| 30 | Treibholz, Tor im Baum | Snacks, 2. Buff-Gericht | Bienenstock, Tor | Glasscherben, Tor | Bruchrisiko −25 %, Tor |
+| 40 | Fischöl | Buff 15 statt 10 Minuten | Chilli, Gift-Kräuter (Kampf) | seltene Tonnen (Elite-Müll) | Politur |
+| 50 | **Tiefe 1, Pet, Trinket** | **Vorratskeller, Pet, Trinket** | **Komposthaufen, Pet, Trinket** | **Sperrmüll, Pet, Trinket** | **Hinterhof, Pet, Trinket** |
+| 60 | Perlen-Gem | 3. Buff-Gericht | Dornenhecke | Set-Teile aus der Tonne | Gravurstein |
+| 70 | Tiefe 2 | Kühlhaus | Wurmtunnel | Elektroschrott | Tresorvorraum |
+| 80 | Fischkiste: Fisch-Gerichte ×2 | Buff 20 Minuten | dauerhafte Kräuter (Deckel 5 %) | Legenden-Chance ×2 in der Tonne | Gem-Fusion spart 1 Gem |
+| 90 | Tiefe 3 | Großküche | Faulgrube | Deponiegipfel | Tresorraum |
+| 100 | Legendenfische | Festmahl, 2. Buff-Platz | Kampfpflanzen (Deckel 10 %) | Uniques im Müll | Meisterschliff, 3. Sockel |
+
+Ab 60 nur für den Hauptberuf erreichbar, also prägen die Stufen 60–100 den Build (P8).
+
+## 6. Berufsbaum, Trinket, Gebiete
+
+- **Berufsbaum:** Die beiden heutigen Bäume (Angler-Notizbuch, Gartenbaum) werden zu je drei Ästen ausgebaut (Fischen: Menge, Seltenes, Tiefe; Gärtnern: Wachstum, Ernte, Kampfkräuter); Kochen, Scavenging und Jewelcraft bekommen neue Bäume gleicher Form. Ein Punkt pro Berufslevel, frei verteilbar, Umskillen gegen Münzen (Münzfresser zu B7; heute ist es kostenlos, wird mit dem Ausbau kostenpflichtig, bisherige Punkte werden einmal gratis zurückgegeben). Knoten auf 30/50/70/90 sind Tore: sie brauchen zusätzlich einen Gegenstand aus dem Berufs-Gebiet bzw. von einem Boss (z. B. „Diving Helmet“ aus Tiefe 1 für den Tiefe-2-Ast).
+- **Berufs-Trinket:** neuer Ausrüstungsplatz `tool`, offen sobald ein Beruf 50 erreicht. Trinkets gibt es aus allen Berufs-Gebieten (Beute) und als Rezept des Berufs selbst; sie tragen einen Berufs-Bonus und kleine Kampfwerte, je höher das Berufslevel, desto besser. Beispiel: Lucky Hook Pendant (+rare bites, +Accuracy), Wooden Spoon Talisman (+Buff-Dauer, +Max HP).
+- **Berufs-Gebiete:** normale Kampfgebiete mit Mastery und Schichten, eigene Gegner und eigene Beute, Werte über `FOE_CURVE`. Level-Bereich passend zum Spielstand bei der Ankunft: Stufe 1 bei 220–260 (etwa Big Gaz), Stufe 2 bei 300–360, Stufe 3 bei 400–460. Gegner: Fischen Kanalaale, Einkaufswagen-Krebse; Kochen lebende Zutaten (wütende Parmesanlaibe, ein Hefeteig, der wächst); Gärtnern Komposttiere (Ratten, Riesenwürmer, ein Maulwurf mit Helm); Scavenging Müllsortierroboter, Kühlschrankmimik; Jewelcraft Wachleute und Laserschranken. Jede dritte Stufe hat einen kleinen Endgegner, der das Tor-Item droppt.
+
+## 7. Zahlen zur Balance (Ziel, P7/P9)
+
+- Mit Berufen erreicht strong einen Boss etwa 5–10 % früher als ohne (gemessen mit `BOT_NOPROF=1` gegen normal).
+- Jede der fünf Spezialisierungen bringt gegen die Bosse etwa gleich weit (Abweichung höchstens 10 %, Bot-Lauf je Spezialisierung).
+- Berufs-Boni zählen zu „Essen/Pets“, nicht zum Talentnetz: Deckel je Quelle (Buff-Gericht höchstens +15 % auf einen Wert, dauerhafte Kräuter höchstens 10 % gesamt).
+
+## 8. Bot
+
+Der Bot spielt Berufe mit (`test/sim2.js`): Er wählt beim ersten Level 50 einen Hauptberuf (strong nach Klasse: Schaden-Klassen Kochen, Verteidigung Gärtnern, Krit/Evasion Jewelcraft; medium zufällig; weak nie gezielt), legt Berufszeit in Pausen und während Bosse noch zu schwer sind (ersetzt einen Teil des Farmens), isst vor jedem Bossversuch ein Buff-Gericht und gibt Berufs-Materialien an die Läden. Schalter `BOT_NOPROF=1` und `BOT_PROF=<beruf>` für die Vergleichsläufe.
+
+## 9. Entscheidungen des Agenten (zurückdrehbar)
+
+1. Der Entwurf gilt als freigegeben (Daueranweisung von Lutz vom 17.12.: „die agenten dürfen alles machen“); Lutz kann jeden Punkt hier ändern, der Agent baut dann um.
+2. Juwelierkunst bekommt ein eigenes Berufslevel **neben** Krystals Laden-Stufe: Die Laden-Stufe öffnet Werkbank-Arbeiten (wie heute), das Berufslevel steuert Bruchrisiko, Ausbeute und Meilensteine.
+3. Scavenging läuft als Wühlrunde in der Tonne des aktuellen Kampfgebiets (gleichzeitig mit dem Kampf, langsamer) oder als eigene Aktion (schneller). So bleibt es idle-tauglich und liefert die Laden-Materialien, die heute nur Gegner und Brunnen geben.
+4. Buff-Gerichte statt stärkerer Taschen-Boni: Die heutigen Taschen-Gerichte bleiben unverändert (Spielstände, Balance bis Big Gaz), der neue Buff-Platz ist zusätzlich.
+5. Ab Level 60 nur der Hauptberuf; so sind die besten Stoffe (Perlen, Bienenwachs, Glasscherben in Menge, Festmahl) Spezialisierungs-Sache und andere Spieler müssen tauschen oder teuer kaufen.
+6. Kein Ruf, keine neue Entscheidung außer der Spezialisierung (GDD „Kein Ruf“).
+
+## 10. Umsetzung in Schritten (je ein PR)
+
+1. **P8 Kern:** `st.prof`, Deckel 50, Wahl-Karte beim ersten Level 50, Überhang-XP, Anzeige auf den Berufsseiten, Wiki; gemeinsame XP-Kurve bis 100. Bot wählt.
+2. **P7a Buff-Gerichte:** Buff-Platz, 3 Buff-Gerichte mit Kräutern und Fisch, Kräuterbeet (Gardening 10), Bot isst vor Bossen. Bot-Lauf mit/ohne.
+3. **P1 Scavenging:** Tonnen, Wühlrunde, Wühl-Minispiel, Laden-Materialien und die ersten drei neuen Stoffe, Berufsbaum.
+4. **P7b Läden ab Stufe 6** brauchen Berufs-Stoffe (Auftragstabellen in `10-tenants.ts`), Fischen-Stoffe (Muscheln, Treibholz, Fischöl), Gärtnern-Stoffe (Faser, Bienenwachs).
+5. **Jewelcraft-Level** mit Schleif-Minispiel und Bruchrisiko.
+6. **Trinket-Platz `tool` und Pets über 50.**
+7. **Berufs-Gebiete Stufe 1** (fünf Gebiete à drei Gegner, Mastery), danach Stufe 2 und 3 mit Toren im Baum.
+8. **Endgame 100** je Beruf, Balance-Lauf je Spezialisierung.
+
+Jeder Schritt mit Bot-Lauf vorher/nachher, GDD-Nachtrag und Haken in der ROADMAP.
