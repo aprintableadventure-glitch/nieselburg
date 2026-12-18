@@ -123,6 +123,28 @@ Object.assign(ITEMS,{
  sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},
  pigeoncloak:{n:'Cloak of a Thousand Pigeons',sl:'body',uq:'divine',st:{eva:36,hp:120,rip:.5,twice:.1,psn:.1,resC:.2},t:'#7d8aa0'},
  pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{apen:0.2,dmg:24,stun:.08,ls:.04},t:'#7d858f'}});
+/* E2 (18.12.2026): unique effects. Some one-of-a-kind items carry a rule that changes a build, not just bigger numbers:
+   either a keystone from the talent web (with its drawback, so a build can take it without walking there) or a rule only that item has (u_* keys, values in UQ_K).
+   The effect is read from this table by item id, so legends found before E2 get it too. fl = flavour text under the name. */
+const UQ_FX:Dict<{e:Dict,fl:string}>={
+ /* mythic: the rare foe may carry them from the night shift on */
+ bumper:{e:{u_bump:1},fl:'It hits a wall, turns around and tries again. Forever.'},
+ socks:{e:{u_eva2def:1},fl:'Nothing sticks to you. Well, almost nothing.'},
+ eyepatch:{e:{u_oneeye:1},fl:'Depth perception is for people who miss.'},
+ puddingbowl:{e:{blood:1},fl:'Seconds? There are always seconds. Somebody else’s.'},
+ rota:{e:{u_rota:1},fl:'Is that your shift or your lunch break? Nobody knows. Nobody will ever know.'},
+ /* legendary: from the double shift on */
+ gazring:{e:{hs:1},fl:'Sovereign of the bench, the cans and everything within spitting distance.'},
+ willcopy:{e:{hoard:1},fl:'“And to my grandchild, everything. Provided it is never spent.”'},
+ goldtray:{e:{brick:1},fl:'Employee of the Month, every month, since nobody else stayed long enough.'},
+ /* divine: on the graveyard shift */
+ gloves:{e:{haymaker:1},fl:'They have won every fight in this club. They have also lost every tooth in it.'},
+ pipe:{e:{steady:1},fl:'Issued by a council that no longer exists, to settle matters that no longer need discussing.'},
+ cloak:{e:{ghost:1},fl:'Spun over forty years in a cellar nobody visits. You are wearing someone’s life’s work.'},
+ heirwatch:{e:{called:1},fl:'It ticks in fours. Grandad always said the fourth one counts.'},
+ pigeoncloak:{e:{feint:1},fl:'Every feather a grudge. Every grudge pecks back.'}};
+/* values of the unique-only rules */
+const UQ_K={eva2def:.3,oneeye:{crit:2,acc:.75},bump:{blk:2,spd:1.15}};
 /* 0.83: V2 gear (dropped on the square and the street) gets stronger base values: whole-number stats ×V2_ITEM_X */
 const V2_ITEM_X=1.4;{const v2=new Set<string>();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
  for(const id of v2){const I=ITEMS[id];if(!I||I.uq||I.cr)continue;for(const k in I.st)if(Number.isInteger(I.st[k]))I.st[k]=Math.round(I.st[k]*V2_ITEM_X)}}
@@ -173,7 +195,9 @@ glass:()=>KD(`+${pct(KS.glass.dmg-1)} damage (adds up with other damage keystone
 fivef:()=>KD(`Coins ×${KS.fivef.coin} and +${pct(KS.fivef.loot)} item drop chance`,`Evasion ×${KS.fivef.eva}`),duct:()=>KD('Your worn gear gets 20% stronger','Set bonuses no longer count'),
 fridge:()=>KD(`Max HP and Armour ×${KS.fridge.hp}`,`Attacks take ${pct(KS.fridge.spd-1)} longer`),last:()=>KD(`Below ${pct(KS.last.at)} HP your damage is ×${KS.last.mul}`,`Food heals ${pct(1-KS.last.food)} less`),
 untouch:()=>KD(`Foes’ base hit chance against you drops by ${pct(1-KS.untouch.base)}`,`Hits that do land deal ${pct(KS.untouch.dmg-1)} more damage`),
-unbreak:()=>KD(`Critical hits against you deal ${pct(KS.unbreak.crit)} less damage`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
+unbreak:()=>KD(`Critical hits against you deal ${pct(KS.unbreak.crit)} less damage`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP'),
+u_bump:()=>KD(`Block chance ×${UQ_K.bump.blk} (up to ${pct(CAP.blk)})`,`Attacks take ${pct(UQ_K.bump.spd-1)} longer`),u_eva2def:()=>KD(`Adds ${pct(UQ_K.eva2def)} of your Evasion to your Armour`,'You can no longer block'),
+u_oneeye:()=>KD(`Critical hit chance ×${UQ_K.oneeye.crit}`,`${pct(1-UQ_K.oneeye.acc)} less Accuracy`),u_rota:()=>`Your Accuracy and your Evasion swap places (after every other bonus)`};
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
 const KS={wreck:{mul:1.35,prec:.5},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
  haymaker:{spd:1.5,mul:1.65},steady:{},ghost:{eva:1.5,cut:.3} /* 0.130 (Ari): cut = less damage from the next landed hit after a dodge */,hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},

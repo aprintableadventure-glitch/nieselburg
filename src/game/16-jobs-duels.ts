@@ -24,7 +24,7 @@ function jobProg(k,x?){for(const j of st.jobs)if(j.k===k&&j.p<j.n&&(k==='kill'?j
 
 function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+v};
  for(const id in st.tree)if(st.tree[id]&&N[id])add(N[id].e);const T={...t};{const C=classEffects();if(C)add(C)} /* class and class tree (0.107) */
- const gx=1+(t.gearx||0),addG=e=>add(gx===1?e:Object.fromEntries(Object.entries(e).map(([k,v])=>[k,v*gx])));for(const[sl,it]of Object.entries(st.eq))if(it){const w=ITEMS[it.id]&&ITEMS[it.id].sl==='main';let f=1;if(sl==='off'){if(t.k_twoh)continue;if(w&&!t.k_dual)continue;if(!w&&t.k_shieldw)f=2}else if(sl==='main'&&t.k_twoh)f=GEAR_TWOH;else if(sl==='main'&&t.k_shieldw)f=SHIELDW_MAIN;{const e0=tenGrowE(it);addG(f===1?e0:Object.fromEntries(Object.entries(e0).map(([k,v])=>[k,typeof v==='number'?v*f:v])))}} /* 0.108 class keystones: Two-Hander (main ×2.1, no off hand), Dual Wield (weapon in the off hand), Shield Wall (off hand ×2) */ /* gearx: talents that make worn gear and its set bonuses stronger */
+ const gx=1+(t.gearx||0),addG=e=>add(gx===1?e:Object.fromEntries(Object.entries(e).map(([k,v])=>[k,v*gx])));for(const[sl,it]of Object.entries(st.eq))if(it){const w=ITEMS[it.id]&&ITEMS[it.id].sl==='main';let f=1;if(sl==='off'){if(t.k_twoh)continue;if(w&&!t.k_dual)continue;if(!w&&t.k_shieldw)f=2}else if(sl==='main'&&t.k_twoh)f=GEAR_TWOH;else if(sl==='main'&&t.k_shieldw)f=SHIELDW_MAIN;{const e0=tenGrowE(it);addG(f===1?e0:Object.fromEntries(Object.entries(e0).map(([k,v])=>[k,typeof v==='number'?v*f:v])))}if(it.u&&UQ_FX[it.id])add(UQ_FX[it.id].e)} /* E2: unique effects (flags, not scaled by gear bonuses) */ /* 0.108 class keystones: Two-Hander (main ×2.1, no off hand), Dual Wield (weapon in the off hand), Shield Wall (off hand ×2) */ /* gearx: talents that make worn gear and its set bonuses stronger */
  if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].dish?dishBonus(st.buffId):FOOD[st.buffId].buff);
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(logE(r.o[st.logPick[r.at]]));
@@ -58,6 +58,11 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  /* class keystones: whole-stat multipliers (MULT_EFF) */
  S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('aspd'))S.int/=Math.max(.5,1+g('aspd')); /* E0 (17.12.2026): increased attack speed divides the attack time */if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
  S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1)*CF.food;S.coinMul*=CF.coin;Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
+ /* E2 (18.12.2026): unique-only rules (UQ_FX, UQ_K in 07-items.ts), after every other bonus and before the conversions below */
+ if(K('u_bump')){S.blk=Math.min(CAP.blk,S.blk*UQ_K.bump.blk);S.int*=UQ_K.bump.spd}
+ if(K('u_oneeye')){S.crit=Math.min(1,S.crit*UQ_K.oneeye.crit);S.acc=Math.round(S.acc*UQ_K.oneeye.acc)}
+ if(K('u_eva2def')){S.def+=Math.round(S.eva*UQ_K.eva2def);S.blk=0}
+ if(K('u_rota')){const a=S.acc;S.acc=S.eva;S.eva=a}
  if(S.sugar)S.sugar=Math.max(1,Math.round(S.maxHp*KS.sugar.cost)); /* Sugar Rush: each attack costs a share of Max HP */
  if(!S.blood)S.regen+=S.maxHp*g('regenP'); /* % of Max HP per second (Bloodthirst: no regeneration) */
  S.regen*=1+g('regenI'); /* E0 (17.12.2026): increased life regeneration scales all of it (flat and % of Max HP) */

@@ -53,7 +53,7 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .hitline{font-family:"Rubik",sans-serif;min-height:22px;color:var(--gold)}
 .nums{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .tag{font-size:12px;font-weight:800;margin-left:6px}
-.afl{margin-top:1px;line-height:1.3}.afT{font-size:10px;font-weight:800;color:var(--gold);opacity:.8}.afT.top{color:var(--xp);opacity:1}
+.afl{margin-top:1px;line-height:1.3}.uqfx{color:var(--gold);margin-top:2px;line-height:1.3}.uqfl{font-style:italic;line-height:1.3}.afT{font-size:10px;font-weight:800;color:var(--gold);opacity:.8}.afT.top{color:var(--xp);opacity:1}
 .down{color:#ff8a8a}
 .pill{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute);margin:2px 4px 0 0}.pill.on{color:#121417;background:var(--gold);border-color:var(--gold)}
 .tsq{display:inline-block;width:16px;height:16px;border:2px solid;border-radius:3px;margin-right:4px;vertical-align:middle}
@@ -875,6 +875,28 @@ Object.assign(ITEMS,{
  sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},
  pigeoncloak:{n:'Cloak of a Thousand Pigeons',sl:'body',uq:'divine',st:{eva:36,hp:120,rip:.5,twice:.1,psn:.1,resC:.2},t:'#7d8aa0'},
  pipe:{n:'The Lead Pipe of Office',sl:'main',uq:'divine',st:{apen:0.2,dmg:24,stun:.08,ls:.04},t:'#7d858f'}});
+/* E2 (18.12.2026): unique effects. Some one-of-a-kind items carry a rule that changes a build, not just bigger numbers:
+   either a keystone from the talent web (with its drawback, so a build can take it without walking there) or a rule only that item has (u_* keys, values in UQ_K).
+   The effect is read from this table by item id, so legends found before E2 get it too. fl = flavour text under the name. */
+const UQ_FX                         ={
+ /* mythic: the rare foe may carry them from the night shift on */
+ bumper:{e:{u_bump:1},fl:'It hits a wall, turns around and tries again. Forever.'},
+ socks:{e:{u_eva2def:1},fl:'Nothing sticks to you. Well, almost nothing.'},
+ eyepatch:{e:{u_oneeye:1},fl:'Depth perception is for people who miss.'},
+ puddingbowl:{e:{blood:1},fl:'Seconds? There are always seconds. Somebody else’s.'},
+ rota:{e:{u_rota:1},fl:'Is that your shift or your lunch break? Nobody knows. Nobody will ever know.'},
+ /* legendary: from the double shift on */
+ gazring:{e:{hs:1},fl:'Sovereign of the bench, the cans and everything within spitting distance.'},
+ willcopy:{e:{hoard:1},fl:'“And to my grandchild, everything. Provided it is never spent.”'},
+ goldtray:{e:{brick:1},fl:'Employee of the Month, every month, since nobody else stayed long enough.'},
+ /* divine: on the graveyard shift */
+ gloves:{e:{haymaker:1},fl:'They have won every fight in this club. They have also lost every tooth in it.'},
+ pipe:{e:{steady:1},fl:'Issued by a council that no longer exists, to settle matters that no longer need discussing.'},
+ cloak:{e:{ghost:1},fl:'Spun over forty years in a cellar nobody visits. You are wearing someone’s life’s work.'},
+ heirwatch:{e:{called:1},fl:'It ticks in fours. Grandad always said the fourth one counts.'},
+ pigeoncloak:{e:{feint:1},fl:'Every feather a grudge. Every grudge pecks back.'}};
+/* values of the unique-only rules */
+const UQ_K={eva2def:.3,oneeye:{crit:2,acc:.75},bump:{blk:2,spd:1.15}};
 /* 0.83: V2 gear (dropped on the square and the street) gets stronger base values: whole-number stats ×V2_ITEM_X */
 const V2_ITEM_X=1.4;{const v2=new Set        ();for(const A of AREAS)if(A.zone){for(const[id]of A.sp||[])for(const[d]of MON[id].d||[])v2.add(d);if(A.boss)for(const[d]of MON[A.boss].d||[])v2.add(d)}
  for(const id of v2){const I=ITEMS[id];if(!I||I.uq||I.cr)continue;for(const k in I.st)if(Number.isInteger(I.st[k]))I.st[k]=Math.round(I.st[k]*V2_ITEM_X)}}
@@ -925,7 +947,9 @@ glass:()=>KD(`+${pct(KS.glass.dmg-1)} damage (adds up with other damage keystone
 fivef:()=>KD(`Coins ×${KS.fivef.coin} and +${pct(KS.fivef.loot)} item drop chance`,`Evasion ×${KS.fivef.eva}`),duct:()=>KD('Your worn gear gets 20% stronger','Set bonuses no longer count'),
 fridge:()=>KD(`Max HP and Armour ×${KS.fridge.hp}`,`Attacks take ${pct(KS.fridge.spd-1)} longer`),last:()=>KD(`Below ${pct(KS.last.at)} HP your damage is ×${KS.last.mul}`,`Food heals ${pct(1-KS.last.food)} less`),
 untouch:()=>KD(`Foes’ base hit chance against you drops by ${pct(1-KS.untouch.base)}`,`Hits that do land deal ${pct(KS.untouch.dmg-1)} more damage`),
-unbreak:()=>KD(`Critical hits against you deal ${pct(KS.unbreak.crit)} less damage`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP')};
+unbreak:()=>KD(`Critical hits against you deal ${pct(KS.unbreak.crit)} less damage`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP'),
+u_bump:()=>KD(`Block chance ×${UQ_K.bump.blk} (up to ${pct(CAP.blk)})`,`Attacks take ${pct(UQ_K.bump.spd-1)} longer`),u_eva2def:()=>KD(`Adds ${pct(UQ_K.eva2def)} of your Evasion to your Armour`,'You can no longer block'),
+u_oneeye:()=>KD(`Critical hit chance ×${UQ_K.oneeye.crit}`,`${pct(1-UQ_K.oneeye.acc)} less Accuracy`),u_rota:()=>`Your Accuracy and your Evasion swap places (after every other bonus)`};
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
 const KS={wreck:{mul:1.35,prec:.5},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
  haymaker:{spd:1.5,mul:1.65},steady:{},ghost:{eva:1.5,cut:.3} /* 0.130 (Ari): cut = less damage from the next landed hit after a dodge */,hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
@@ -984,7 +1008,7 @@ const foodOpen=id=>{const F=FOOD[id];if(F.dish)return (st.stock[id]||0)>0||st.pk
 const STAT_KIND                      ={flat:['+','Flat: added to the base value'],lv:['per level','Flat, times your level'],inc:['increased','Adds up with the other increases of the same stat, then multiplies the flat total once'],
  more:['more','A separate multiplier on top of the increased total; “more” values of the same stat add up with each other, damage keystones too'],pct:['% of','A share of another value (e.g. % of Max HP per second, % of the damage you deal)'],chance:['chance','A chance for something to happen'],rule:['special','A special rule or conversion'],ks:['keystone','A big upside with a real drawback']};
 const STAT_GROUP                  =[['attack','Attack'],['crit','Crits and hit chance'],['dot','Tetanus, poison and scratches'],['defence','Defence'],['eres','Resistances'],['life','Life and healing'],['res','Nerve, Rage, Mana and skills'],
- ['gain','Coins, loot and XP'],['food','Food and pockets'],['fish','Fishing'],['ks','Keystones'],['cks','Class keystones']];
+ ['gain','Coins, loot and XP'],['food','Food and pockets'],['fish','Fishing'],['ks','Keystones'],['cks','Class keystones'],['uq','Unique effects']];
 /* rows: group, kind, then key:Name pairs */
 const STAT_ROWS                         =[
  ['attack','flat','dmg:Damage,pierce:Armour ignored,open:Opening shot,combo:Combo damage,adr:Adrenaline damage'],
@@ -1027,6 +1051,7 @@ const STAT_ROWS                         =[
  ['fish','more','ffish:Fish'],
  ['fish','rule','ffloat:Bigger float'],
  ['ks','ks','wreck:Wrecking Ball,hs:Headshot,sugar:Sugar Rush,wts:Working the System,razor:Razor Wire,roach:Pest-Control Survivor,haymaker:Haymaker,steady:Steady Aim,ghost:Ghost,hoard:Hoarder,brick:Brick House,stomach:Iron Stomach,called:Called Shot,feint:Feint,pick:Pickpocket,tincan:Tin-Can Armour,unbreak:Unbreakable,blood:Bloodthirst,glass:Glass Cannon,flow:Flow State,fivef:Five-Finger Discount,duct:Duct Tape Everything,fridge:Built Like a Fridge,last:Last Stand,untouch:Not Even There,heavy:Heavyweight'],
+ ['uq','rule','u_bump:Bump and Turn,u_eva2def:Evasion as Armour,u_oneeye:One Good Eye,u_rota:Swapped Accuracy and Evasion'],
  ['cks','ks','k_dual:Dual Wield,k_twoh:Two-Hander,k_shieldw:Shield Wall,k_plague:Plague Rat,k_wound:Open Wound,k_iron:Iron Will,k_exec:Executioner,k_quick:Quick Thinker,k_spikes:Porcupine,k_full:Full Tank']];
 const STAT                                   ={};
 for(const[g,k,s]of STAT_ROWS)for(const p of s.split(',')){const i=p.indexOf(':');STAT[p.slice(0,i)]={n:p.slice(i+1),k,g}}
@@ -1038,7 +1063,7 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S                  ={};
  const walk=(o,src,d=0)=>{if(!o||typeof o!=='object'||d>8)return;const v=Object.values(o);
   if(!Array.isArray(o)&&v.length&&v.every(x=>typeof x==='number')){for(const k of Object.keys(o))if(!STAT_REF.has(k))(S[k]=S[k]||new Set()).add(src);return}
   for(const x of v)walk(x,src,d+1)};
- for(const it of Object.values(ITEMS))walk((it       ).st,'gear');for(const X of SETS)walk(X.b,'gear');for(const A of Object.values(AFFIXES))walk({[A.k]:A.a},'gear');
+ for(const it of Object.values(ITEMS))walk((it       ).st,'gear');for(const U of Object.values(UQ_FX))walk(U.e,'gear');for(const X of SETS)walk(X.b,'gear');for(const A of Object.values(AFFIXES))walk({[A.k]:A.a},'gear');
  for(const n of Object.values(N))walk((n       ).e,'talents');
  for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f       ).buff,'food');for(const f of Object.values(DISH))walk((f       ).b,'food');
@@ -2287,7 +2312,7 @@ function jobProg(k,x ){for(const j of st.jobs)if(j.k===k&&j.p<j.n&&(k==='kill'?j
 
 function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+v};
  for(const id in st.tree)if(st.tree[id]&&N[id])add(N[id].e);const T={...t};{const C=classEffects();if(C)add(C)} /* class and class tree (0.107) */
- const gx=1+(t.gearx||0),addG=e=>add(gx===1?e:Object.fromEntries(Object.entries(e).map(([k,v])=>[k,v*gx])));for(const[sl,it]of Object.entries(st.eq))if(it){const w=ITEMS[it.id]&&ITEMS[it.id].sl==='main';let f=1;if(sl==='off'){if(t.k_twoh)continue;if(w&&!t.k_dual)continue;if(!w&&t.k_shieldw)f=2}else if(sl==='main'&&t.k_twoh)f=GEAR_TWOH;else if(sl==='main'&&t.k_shieldw)f=SHIELDW_MAIN;{const e0=tenGrowE(it);addG(f===1?e0:Object.fromEntries(Object.entries(e0).map(([k,v])=>[k,typeof v==='number'?v*f:v])))}} /* 0.108 class keystones: Two-Hander (main ×2.1, no off hand), Dual Wield (weapon in the off hand), Shield Wall (off hand ×2) */ /* gearx: talents that make worn gear and its set bonuses stronger */
+ const gx=1+(t.gearx||0),addG=e=>add(gx===1?e:Object.fromEntries(Object.entries(e).map(([k,v])=>[k,v*gx])));for(const[sl,it]of Object.entries(st.eq))if(it){const w=ITEMS[it.id]&&ITEMS[it.id].sl==='main';let f=1;if(sl==='off'){if(t.k_twoh)continue;if(w&&!t.k_dual)continue;if(!w&&t.k_shieldw)f=2}else if(sl==='main'&&t.k_twoh)f=GEAR_TWOH;else if(sl==='main'&&t.k_shieldw)f=SHIELDW_MAIN;{const e0=tenGrowE(it);addG(f===1?e0:Object.fromEntries(Object.entries(e0).map(([k,v])=>[k,typeof v==='number'?v*f:v])))}if(it.u&&UQ_FX[it.id])add(UQ_FX[it.id].e)} /* E2: unique effects (flags, not scaled by gear bonuses) */ /* 0.108 class keystones: Two-Hander (main ×2.1, no off hand), Dual Wield (weapon in the off hand), Shield Wall (off hand ×2) */ /* gearx: talents that make worn gear and its set bonuses stronger */
  if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].dish?dishBonus(st.buffId):FOOD[st.buffId].buff);
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(logE(r.o[st.logPick[r.at]]));
@@ -2321,6 +2346,11 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  /* class keystones: whole-stat multipliers (MULT_EFF) */
  S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('aspd'))S.int/=Math.max(.5,1+g('aspd')); /* E0 (17.12.2026): increased attack speed divides the attack time */if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
  S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1)*CF.food;S.coinMul*=CF.coin;Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
+ /* E2 (18.12.2026): unique-only rules (UQ_FX, UQ_K in 07-items.ts), after every other bonus and before the conversions below */
+ if(K('u_bump')){S.blk=Math.min(CAP.blk,S.blk*UQ_K.bump.blk);S.int*=UQ_K.bump.spd}
+ if(K('u_oneeye')){S.crit=Math.min(1,S.crit*UQ_K.oneeye.crit);S.acc=Math.round(S.acc*UQ_K.oneeye.acc)}
+ if(K('u_eva2def')){S.def+=Math.round(S.eva*UQ_K.eva2def);S.blk=0}
+ if(K('u_rota')){const a=S.acc;S.acc=S.eva;S.eva=a}
  if(S.sugar)S.sugar=Math.max(1,Math.round(S.maxHp*KS.sugar.cost)); /* Sugar Rush: each attack costs a share of Max HP */
  if(!S.blood)S.regen+=S.maxHp*g('regenP'); /* % of Max HP per second (Bloodthirst: no regeneration) */
  S.regen*=1+g('regenI'); /* E0 (17.12.2026): increased life regeneration scales all of it (flat and % of Max HP) */
@@ -2525,9 +2555,9 @@ function wikiFinds(){const leg=AREAS.filter(A=>A.uq&&A.uq.length),U=id=>!!st.fou
  const tenItems=Object.entries(TEN).filter(([k,T])=>T.rec&&T.rec.length);
  const prizes=Object.keys(ITEMS).filter(id=>/^v[a-z]+$/.test(id)&&ITEMS[id].cr);
  return `<p class="mute">Odd things worth hunting for. Foes, bosses and ordinary gear are in the Logbook.</p>
- <div class="card stackv"><h3>Legends · ${LOG_UNQ.filter(U).length} / ${LOG_UNQ.length}</h3><p class="mute small">One of a kind; it grows with the shift it drops on. Only rare foes carry them, and only on harder shifts.</p>
+ <div class="card stackv"><h3>Legends · ${LOG_UNQ.filter(U).length} / ${LOG_UNQ.length}</h3><p class="mute small">One of a kind; it grows with the shift it drops on. Only rare foes carry them, and only on harder shifts. Some carry a unique effect that changes how you fight: a keystone from the talent web or a rule of their own.</p>
  ${leg.map(A=>`<b class="mute small">${isOpen(A.id)?esc(A.n):'???'}</b>${A.uq.map((id,i)=>{const I=ITEMS[id],f=U(id),R=UNQ[I.uq];
-  return row(f,f?itemIcon({id},32):spr('ic:'+iconOf(id),32,SIL),`<span style="color:${R.c}">${R.n} ${esc(I.n)}</span>`,f?effS(I.st):`A ${R.n.toLowerCase()} find. The rare foe here may carry it from the ${SHIFTS[i+1].n.toLowerCase()} on.`)}).join('')}`).join('')}</div>
+  return row(f,f?itemIcon({id},32):spr('ic:'+iconOf(id),32,SIL),`<span style="color:${R.c}">${R.n} ${esc(I.n)}</span>`,f?effS(I.st)+uqLine(id):`A ${R.n.toLowerCase()} find. The rare foe here may carry it from the ${SHIFTS[i+1].n.toLowerCase()} on.`)}).join('')}`).join('')}</div>
  <div class="card stackv"><h3>Prizes · ${prizes.filter(everFound).length} / ${prizes.length}</h3><p class="mute small">They never drop from foes.</p>${prizes.map(id=>{const f=everFound(id);return row(f,f?itemIcon({id},32):spr('ic:'+iconOf(id),32,SIL),esc(ITEMS[id].n),f?effS(ITEMS[id].st):'Comes out of a machine, if you are lucky.')}).join('')}</div>
  ${tenItems.map(([k,T])=>{const known=tenSeen(k);if(!known)return `<div class="card stackv"><h3>A workshop · ${T.rec.filter(r=>everFound(r[0])).length} / ${T.rec.length}</h3><p class="mute small">A tenant could make these, once one moves in.</p><div class="row" style="gap:6px">${T.rec.map(r=>spr('ic:'+iconOf(r[0]),28,SIL)).join('')}</div></div>`;return `<div class="card stackv"><h3>${esc(T.full)} · ${T.rec.filter(r=>everFound(r[0])).length} / ${T.rec.length}</h3>${T.rec.map(r=>{const id=r[0],f=everFound(id);return row(f,f?itemIcon({id},32):spr('ic:'+iconOf(id),32,SIL),esc(ITEMS[id].n),f?effS(ITEMS[id].st):known?`Made here from shop level ${r[1]}.`:'A tenant could make this.')}).join('')}</div>`}).join('')}`}
 function wikiPeople(){return `<p class="mute">Everyone you have met on the block and beyond.</p><div class="wgrid">${WIKI_PEOPLE.map(P=>{const m=wMet(P),img=P.img?(m?spr(MON[P.img].s,64):sil(MON[P.img].s,64)):`<span class="portrait">${m?spr(pSpr(P.w),64):sil(pSpr(P.w),64)}</span>`;
@@ -2893,7 +2923,9 @@ const itemIcon=(it,px=32)=>{const t=ITEMS[it.id].t;return spr('ic:'+iconOf(it.id
 /* where an item goes: its slot, or for trinkets the empty one, else the one holding the less valuable trinket */
 const targetSlot=it=>{const sl=slotsFor(ITEMS[it.id].sl);return sl.find(k=>!st.eq[k])||sl.reduce((a,b)=>st.eq[b].val<st.eq[a].val?b:a)};
 const SH_TAG=['','NIGHT SHIFT','DOUBLE SHIFT','GRAVEYARD'],shTag=it=>it.sh?`<span class="tag" style="color:#9fb7ff">${SH_TAG[it.sh]}</span>`:'';
-const iname=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b><span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}${shTag(it)}${afLine(it)}`;
+/* E2: a unique's effect and flavour text under its name */
+const uqLine=id=>{const U=UQ_FX[id];return U?`<div class="small uqfx">${effL(U.e).join('<br>')}</div><div class="mute small uqfl">${esc(U.fl)}</div>`:''};
+const iname=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b><span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>${uqLine(it.id)}`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}${shTag(it)}${afLine(it)}`;
 /* shortest chain of unlearned talents from what you already have to id (including id) */
 function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
  for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}
