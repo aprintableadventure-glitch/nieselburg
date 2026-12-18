@@ -15,7 +15,7 @@
 const STAT_KIND:Dict<[string,string]>={flat:['+','Flat: added to the base value'],lv:['per level','Flat, times your level'],inc:['increased','Adds up with the other increases of the same stat, then multiplies the flat total once'],
  more:['more','A separate multiplier on top of the increased total; “more” values of the same stat add up with each other, damage keystones too'],pct:['% of','A share of another value (e.g. % of Max HP per second, % of the damage you deal)'],chance:['chance','A chance for something to happen'],rule:['special','A special rule or conversion'],ks:['keystone','A big upside with a real drawback']};
 const STAT_GROUP:[string,string][]=[['attack','Attack'],['crit','Crits and hit chance'],['dot','Tetanus, poison and scratches'],['defence','Defence'],['eres','Resistances'],['life','Life and healing'],['res','Nerve, Rage, Mana and skills'],
- ['gain','Coins, loot and XP'],['food','Food and pockets'],['fish','Fishing'],['ks','Keystones'],['cks','Class keystones']];
+ ['gain','Coins, loot and XP'],['food','Food and pockets'],['fish','Fishing'],['ks','Keystones'],['cks','Class keystones'],['uq','Unique effects']];
 /* rows: group, kind, then key:Name pairs */
 const STAT_ROWS:[string,string,string][]=[
  ['attack','flat','dmg:Damage,pierce:Armour ignored,open:Opening shot,combo:Combo damage,adr:Adrenaline damage'],
@@ -58,6 +58,7 @@ const STAT_ROWS:[string,string,string][]=[
  ['fish','more','ffish:Fish'],
  ['fish','rule','ffloat:Bigger float'],
  ['ks','ks','wreck:Wrecking Ball,hs:Headshot,sugar:Sugar Rush,wts:Working the System,razor:Razor Wire,roach:Pest-Control Survivor,haymaker:Haymaker,steady:Steady Aim,ghost:Ghost,hoard:Hoarder,brick:Brick House,stomach:Iron Stomach,called:Called Shot,feint:Feint,pick:Pickpocket,tincan:Tin-Can Armour,unbreak:Unbreakable,blood:Bloodthirst,glass:Glass Cannon,flow:Flow State,fivef:Five-Finger Discount,duct:Duct Tape Everything,fridge:Built Like a Fridge,last:Last Stand,untouch:Not Even There,heavy:Heavyweight'],
+ ['uq','rule','u_bump:Bump and Turn,u_eva2def:Evasion as Armour,u_oneeye:One Good Eye,u_rota:Swapped Accuracy and Evasion'],
  ['cks','ks','k_dual:Dual Wield,k_twoh:Two-Hander,k_shieldw:Shield Wall,k_plague:Plague Rat,k_wound:Open Wound,k_iron:Iron Will,k_exec:Executioner,k_quick:Quick Thinker,k_spikes:Porcupine,k_full:Full Tank']];
 const STAT:Dict<{n:string,k:string,g:string}>={};
 for(const[g,k,s]of STAT_ROWS)for(const p of s.split(',')){const i=p.indexOf(':');STAT[p.slice(0,i)]={n:p.slice(i+1),k,g}}
@@ -69,7 +70,7 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S:Dict<Set<string>>={};
  const walk=(o,src,d=0)=>{if(!o||typeof o!=='object'||d>8)return;const v=Object.values(o);
   if(!Array.isArray(o)&&v.length&&v.every(x=>typeof x==='number')){for(const k of Object.keys(o))if(!STAT_REF.has(k))(S[k]=S[k]||new Set()).add(src);return}
   for(const x of v)walk(x,src,d+1)};
- for(const it of Object.values(ITEMS))walk((it as any).st,'gear');for(const X of SETS)walk(X.b,'gear');for(const A of Object.values(AFFIXES))walk({[A.k]:A.a},'gear');
+ for(const it of Object.values(ITEMS))walk((it as any).st,'gear');for(const U of Object.values(UQ_FX))walk(U.e,'gear');for(const X of SETS)walk(X.b,'gear');for(const A of Object.values(AFFIXES))walk({[A.k]:A.a},'gear');
  for(const n of Object.values(N))walk((n as any).e,'talents');
  for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f as any).buff,'food');for(const f of Object.values(DISH))walk((f as any).b,'food');

@@ -257,3 +257,24 @@ test('loot filter: keeps items by affix count and top tiers, sells the rest', ()
   assert.equal(g.lfKeepBy({r:1,st:{resC:.05}}),'Resistances','any resistance counts');
   assert.equal(g.lfSell({r:1,st:{}}),true,'old items without affixes keep working');
 });
+
+/* ---------- E2 unique effects ---------- */
+test('unique effects: only on one-of-a-kind items, every key known, with a flavour text', ()=>{
+  const g=game();
+  for(const[id,U]of Object.entries(g.UQ_FX)){assert.ok(g.ITEMS[id]&&g.ITEMS[id].uq,`${id} is not a one-of-a-kind item`);assert.ok(U.fl&&U.fl.length>10,`${id} needs a flavour text`);
+    for(const k of Object.keys(U.e)){assert.ok(g.STAT[k],`${k} has no stat row`);assert.ok(g.EFF[k],`${k} has no text`)}}
+  const ranks=new Set(Object.keys(g.UQ_FX).map(id=>g.ITEMS[id].uq));
+  for(const r of ['mythic','legendary','divine'])assert.ok(ranks.has(r),`no unique effect on a ${r} item`);
+});
+test('unique effects: a worn unique grants its keystone or rule, also on items found before E2', ()=>{
+  const g=game(),st=g.st;for(const k in st.eq)st.eq[k]=null;
+  const wear=(id,sl)=>{st.bag=[];g.dropU(id,1,'cellar');const it=st.bag.find(x=>x.id===id);assert.ok(it,`${id} dropped`);st.bag=[];st.eq[sl]=it;return it};
+  const base=g.stats();
+  wear('pipe','main');let S=g.stats();assert.equal(S.sure,1,'Lead Pipe grants Steady Aim (always hit)');assert.equal(S.crit,0,'no crits with Steady Aim');
+  st.eq.main=null;wear('rota','trinket1');S=g.stats();const fx=g.UQ_FX.rota.e;g.UQ_FX.rota.e={};const noSwap=g.stats();g.UQ_FX.rota.e=fx;
+  assert.equal(S.acc,noSwap.eva,'Rota: Accuracy becomes Evasion');assert.equal(S.eva,noSwap.acc,'Rota: Evasion becomes Accuracy');
+  st.eq.trinket1=null;const old={...wear('socks','feet')};/* an old save item: same id, no new fields */st.eq.feet=old;S=g.stats();
+  const without=(()=>{st.eq.feet=null;const s=g.stats();st.eq.feet=old;return s})();
+  assert.equal(S.blk,0,'Spider-Silk Socks: no block');assert.ok(S.def>=without.def+Math.round(S.eva*g.UQ_K.eva2def)-1,'Spider-Silk Socks: Evasion adds Armour');
+  assert.ok(base.maxHp>0);
+});
