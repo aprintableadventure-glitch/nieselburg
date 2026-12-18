@@ -9,9 +9,10 @@ from mons7 import M8
 from mons8 import M9
 from mons9 import M10
 from mons10 import M11
+from mons11 import M12
 from portraits import P
 from pets import P as PETS
-M={**M,**M2,**M4,**M5,**M6,**M7,**M8,**M9,**M10,**M11,**P,**PETS}
+M={**M,**M2,**M4,**M5,**M6,**M7,**M8,**M9,**M10,**M11,**M12,**P,**PETS}
 from looks import LO,POST,diff,BASE,FIX
 from icons import D,make,IFIX
 out={}

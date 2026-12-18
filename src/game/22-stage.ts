@@ -116,6 +116,16 @@ Object.assign(BG,{
   for(let i=4;i<200;i+=28){r(i,4,22,40,'#2b2f35');for(let y=7;y<42;y+=4){r(i+2,y,18,2,'#1b1b22');const l=rnd();r(i+3+fl(rnd()*14),y,1,1,l<.6?'#5fb86c':l<.85?'#9fd3ff':'#f2c14e')}}
   r(0,44,200,28,'#9aa3ad');for(let i=0;i<200;i+=12)r(i,44,1,28,'#7d838d');for(let y=44;y<72;y+=12)r(0,y,200,1,'#7d838d');r(0,44,200,2,'#6fb7ff');
   for(const px of[30,110,170])r(px,50,8,6,'#2b3440'),r(px+2,52,4,2,'#9fd3ff')},
+ /* R1 part 6: the union hall (pebble-dash, notice board, tea hatch, rows of folding chairs) and the dark store (pitch black, tall racks, robot eyes, freezer glow) */
+ h_unionhall(r,x,rnd){['#b8ad98','#c2b8a4','#ccc2ae','#d6ccb8'].forEach((c,i)=>r(0,i*10,200,10,c));for(let i=0;i<60;i++)r(fl(rnd()*200),fl(rnd()*40),1,1,'#9a907c');
+  r(14,6,34,22,'#8a5a34');r(16,8,30,18,'#c9a070');for(const[px,py,c]of[[18,10,'#f4efe6'],[28,9,'#c8323b'],[36,12,'#f4efe6'],[20,18,'#f2c14e'],[32,19,'#f4efe6']])r(px,py,7,6,c);
+  r(80,4,44,10,'#c8323b');r(82,6,40,6,'#f2c14e');r(150,10,34,18,'#3a2418');r(152,12,30,8,'#f4efe6');r(156,14,8,4,'#9aa3ad');
+  r(0,40,200,32,'#6e5a44');for(let y=42;y<72;y+=6)r(0,y,200,1,'#5a4836');for(let y=46;y<70;y+=8)for(let i=8;i<200;i+=14){r(i,y,8,2,'#9aa3ad');r(i,y-4,8,4,'#7d838d')}},
+ h_darkstore(r,x,rnd){['#07090d','#0a0d13','#0d1119','#10151f'].forEach((c,i)=>r(0,i*10,200,10,c));
+  for(let i=6;i<200;i+=34){r(i,2,26,44,'#141a26');for(let y=8;y<44;y+=9)r(i,y,26,1,'#2b3440')}
+  for(let i=0;i<9;i++){const px=fl(rnd()*196),py=6+fl(rnd()*36);r(px,py,2,1,rnd()<.7?'#c8323b':'#5fb86c')}
+  r(0,46,200,26,'#1b1f27');for(let i=0;i<200;i+=20)r(i,46,1,26,'#262b35');for(let y=46;y<72;y+=13)r(0,y,200,1,'#262b35');r(150,40,44,8,'#9fd3ff');r(152,42,40,4,'#d7ded9');
+  for(const px of[30,96])r(px,58,14,6,'#e08a2a'),r(px+11,59,2,1,'#c8323b')},
  toilet(r,x,rnd,boss){if(boss){['#6f8fb0','#86a3c0','#a3b9cf','#c2d0dd'].forEach((c,i)=>r(0,i*9,200,9,c));for(let i=0;i<10;i++){const px=fl(rnd()*200),py=4+fl(rnd()*24);r(px,py,3,1,'#5a6478');r(px+1,py-1,1,1,'#5a6478')}
    r(20,22,14,20,'#7a4a3a');r(18,20,18,3,'#5b3d22');r(160,18,14,24,'#7a4a3a');r(158,16,18,3,'#5b3d22');r(0,42,200,30,'#6b4a3a');for(let y=44;y<72;y+=4)for(let i=(y/4%2)*6;i<200;i+=12)r(i,y,11,3,'#7a5646');return}
   r(0,0,200,50,'#d7e3e0');for(let i=0;i<200;i+=8)r(i,0,1,50,'#b8c8c4');for(let y=0;y<50;y+=8)r(0,y,200,1,'#b8c8c4');r(0,30,200,4,'#2f7a7a');
@@ -127,7 +137,7 @@ function bgUrl(aid,boss){const key=aid+(boss?':b':'');if(bgC[key])return bgC[key
  (BG[aid]||BG.hall)(r,x,rnd,boss);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust']},OUTDOOR=new Set(['garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker']},OUTDOOR=new Set(['garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */
