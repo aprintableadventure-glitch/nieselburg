@@ -16,7 +16,13 @@ const CUTS={
  gaz:[{bg:'square',a:[{s:'gaz',x:48,y:30}],who:'gaz:h',t:'Big Gaz sits down hard on the bench. “Gran says you fight like you mean it. She’s never wrong.”'},
   {bg:'paper',head:'MARKET SQUARE CLEANED UP AT LAST',sub:()=>'Local landlady: “We all did our bit”',photo:'busstop',ads:()=>endAds(),who:'vance:h',t:'Next morning the Gazette finally sends its photographer: Mrs Birzer, new coat, in front of the empty bench. You are not in the photo.'},
   {bg:'square',a:[{s:'@hero',x:44,y:30,anim:'walkl'},{s:'bus',x:30,y:24}],who:'gaz:h',t:'“Go on then. Get on it. Somebody should.” Big Gaz nods at the bus.'},
-  {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:'The doors hiss shut. For the first time, the bus leaves with someone on it. (To be continued.)'}]};
+  {bg:'square',tint:'dusk',a:[{s:'bus',x:30,y:24,anim:'busout'}],t:'The doors hiss shut. For the first time, the bus leaves with someone on it. (To be continued.)'}],
+ /* F1 (18.12.2026): once Gate 3 is cleared, both Hafenost factions introduce themselves (text from FACTIONS) */
+ h_gate:[{bg:'hafenost',a:[{s:'@hero',x:44,y:72}],t:'The leaflet from the Gate 3 hut says ONE HARBOUR, TWO SIDES. Behind the barrier the harbour splits down the middle: the canteen on the left, the glass office on the right.'},
+  ...['union','mgmt'].map(k=>{const F=FACTIONS[k],L=k==='union';return {bg:'hafenost',tint:L?'night':'',a:[{s:F.s,x:L?30:56,y:56},...(L?[{s:'urn',x:16,y:60},{s:'locker',x:42,y:58}]:[{s:'drone',x:70,y:46},{s:'poster',x:44,y:58}])],
+   t:`${F.lead} of the ${F.n}: “${L?'We keep this harbour running while they sleep. Help us and you get':'We are a family here. A lean one. Help us and you get'}: ${F.perks.map(p=>p[0].toLowerCase()+p.slice(1)).join(', ')}.”`}}),
+  {bg:'hafenost',a:[{s:'brunhilde',x:24,y:56},{s:'@hero',x:44,y:70},{s:'kevin',x:64,y:56,flip:1}],t:'Both sides want you. Their first areas are open now. Around level 290 their first bosses come for you: whoever you beat decides it. Beat Brunhilde and management takes you on; beat Kevin and the union does. That holds for this journey.'},
+  {bg:'hafenost',a:[{s:'@hero',x:44,y:72}],who:'vance:h',t:'Mrs Birzer rings. “Whichever side wins, they will need someone to sell the quay to. Make sure it is me.”'}]};
 /* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let and your lodger on the street (W1) */
 const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards. Enquiries to Mrs Birzer, in writing, never.',
  bench:'FOR SALE: one bus shelter bench, slightly sat on. Collection only. Ask for Gaz.',

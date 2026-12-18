@@ -78,6 +78,13 @@ Object.assign(BG,{
   r(150,6,3,30,'#f2c14e');r(130,6,50,3,'#f2c14e');r(170,9,1,10,'#9aa3ad');r(167,19,7,4,'#3b6fd1');
   r(0,50,200,22,'#3e4248');for(let i=0;i<200;i+=12)r(i,60,6,1,'#c9b27a');for(const[px,py]of[[30,54],[120,56],[150,52]] as [number,number][])r(px,py,14,8,'#b08a5a'),r(px,py+3,14,1,'#8a6a44'),r(px+3,py-3,8,3,'#c9a070');
   r(176,40,20,3,'#c8323b');for(let i=176;i<196;i+=6)r(i,40,3,3,'#f4efe6');r(176,40,2,12,'#7d838d')},
+ h_canteen(r,x,rnd){['#1e2238','#262b44','#2f3550','#3a405c'].forEach((c,i)=>r(0,i*7,200,7,c));
+  r(0,24,120,26,'#6a7a8a');for(let i=0;i<120;i+=3)r(i,24,1,26,'#5e6e7e');r(0,24,120,2,'#8a9aa8');r(18,32,40,12,'#f2d27a');r(18,32,40,1,'#c8323b');for(let i=22;i<58;i+=8)r(i,33,1,11,'#6a5a3a');
+  r(70,36,10,14,'#2b2f35');r(126,30,70,4,'#c8323b');r(126,34,2,16,'#7d838d');r(194,34,2,16,'#7d838d');
+  r(0,50,200,22,'#3a3e44');for(const[px,py]of[[20,56],[90,58],[150,54]] as [number,number][])r(px,py,22,3,'#9aa3ad'),r(px+2,py+3,2,6,'#5a5f6b'),r(px+18,py+3,2,6,'#5a5f6b');r(132,40,10,10,'#c9ced6');r(135,37,4,3,'#7d838d')},
+ h_office(r,x,rnd){['#7aa8d0','#8ab6da','#9cc4e2','#b0d2ea'].forEach((c,i)=>r(0,i*7,200,7,c));
+  r(60,8,120,42,'#9fd3ff');for(let i=60;i<180;i+=12)r(i,8,1,42,'#5a7a9a');for(let y=8;y<50;y+=10)r(60,y,120,1,'#5a7a9a');r(60,8,120,2,'#d7ded9');r(96,22,30,6,'#f08a4b');
+  r(0,50,200,22,'#4a4e54');for(let i=6;i<200;i+=28)r(i,52,2,18,'#f4efe6');r(14,54,8,8,'#3b6fd1');r(15,55,6,3,'#f4efe6');r(150,56,24,10,'#2b3440');r(152,52,18,5,'#3a4a62')},
  toilet(r,x,rnd,boss){if(boss){['#6f8fb0','#86a3c0','#a3b9cf','#c2d0dd'].forEach((c,i)=>r(0,i*9,200,9,c));for(let i=0;i<10;i++){const px=fl(rnd()*200),py=4+fl(rnd()*24);r(px,py,3,1,'#5a6478');r(px+1,py-1,1,1,'#5a6478')}
    r(20,22,14,20,'#7a4a3a');r(18,20,18,3,'#5b3d22');r(160,18,14,24,'#7a4a3a');r(158,16,18,3,'#5b3d22');r(0,42,200,30,'#6b4a3a');for(let y=44;y<72;y+=4)for(let i=(y/4%2)*6;i<200;i+=12)r(i,y,11,3,'#7a5646');return}
   r(0,0,200,50,'#d7e3e0');for(let i=0;i<200;i+=8)r(i,0,1,50,'#b8c8c4');for(let y=0;y<50;y+=8)r(0,y,200,1,'#b8c8c4');r(0,30,200,4,'#2f7a7a');
@@ -89,7 +96,7 @@ function bgUrl(aid,boss){const key=aid+(boss?':b':'');if(bgC[key])return bgC[key
  (BG[aid]||BG.hall)(r,x,rnd,boss);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain']},OUTDOOR=new Set(['garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain']},OUTDOOR=new Set(['garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */
