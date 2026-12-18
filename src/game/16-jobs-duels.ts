@@ -29,6 +29,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(logE(r.o[st.logPick[r.at]]));
  {const le=lodgeE();if(le)add(le)} /* W1: the lodger of the map you fight on */
+ {const fe=facE();if(fe)add(fe)} /* F1: your faction's perks in its region */
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;if(!t.duct)for(const[k,e]of Object.entries(X.b))if(n>=+k)addG(e)}{const pb=petB();if(pb)add(pb)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round((5+g('acc')+G.acc*up+g('accL')*L)*(1+g('accP'))),dmax=Math.max(1,Math.round((3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)*(1+g('dmgP')))),precFix=K('wreck')?KS.wreck.prec:null;

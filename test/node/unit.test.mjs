@@ -439,6 +439,19 @@ test('minibosses: the first one you beat decides the side, the new side’s boss
   g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'mgmt','the side is final');
   const g2=game();g2.loadSave(JSON.parse(g.saveJson()));assert.equal(g2.facOf(),'mgmt','the side survives save and load');
 });
+test('faction perks: only after joining, only in the faction region, union night bonus on harder shifts', ()=>{
+  const g=game(),st=facReady(g);
+  st.area='h_gate';assert.equal(g.facE(),null,'no side yet, no perks');
+  const hp0=g.stats().maxHp;
+  g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');
+  st.area='h_gate';st.adiff={};assert.deepEqual({...g.facE()},{...g.FACTIONS.union.e},'union perks in Hafenost');
+  assert.ok(g.stats().maxHp>hp0,'more Max HP in Hafenost');
+  st.ak.h_gate=1e6;st.adiff={h_gate:1};assert.ok(g.facE().xp>0,'more XP on a night shift');
+  st.area='hall';assert.equal(g.facE(),null,'no perks outside the region');
+  for(const k of ['union','mgmt']){const L=g.facFx(k);assert.ok(L.length>=3&&L.some(s=>/coming later/.test(s)),`${k} perk lines`)}
+  const g2=game(),st2=facReady(g2);g2.factionJoin(g2.AR.h_picket);st2.area='h_picket';
+  assert.ok(g2.facE().aspd>0&&g2.facE().mc>0,'management: attack speed and coins');
+});
 test('minibosses: a real fight against Kevin runs his review volleys and a win sets the side', ()=>{
   const g=game(),st=facReady(g);g.setSim(true);g.MON.kevin.dm=[1,1];g.MON.kevin.regen=0;g.act('boss','h_coldstore');assert.ok(st.act&&st.act.boss,'fight started'); /* a level-1 hero: Kevin's hits made harmless */
   let t=0,seen=false;while(st.act&&st.act.boss&&t<170){g.tick(.25);t+=.25;if(st.c&&/Performance review/.test(st.c.el||'')){seen=true;st.c.ehp=1}}

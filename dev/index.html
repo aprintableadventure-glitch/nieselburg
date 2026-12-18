@@ -841,15 +841,17 @@ REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFI
    the beaten faction remain, with its second miniboss (~360) and its end boss (~440), which cleans up the region. No reputation anywhere:
    the only choice is which boss you beat. Data only so far: perks, traders and recipes come with the miniboss step.
    reg: region, s: leader sprite, lead: leader, c: colour, d: who they are, perks: what joining gives (shown in the cutscene and the wiki),
-   bosses: [first miniboss, second miniboss, end boss] (names, values come later), area: the faction's first area ---------- */
-const FACTIONS                                                                                                              ={
+   bosses: [first miniboss, second miniboss, end boss] (names, values come later), area: the faction's first area.
+   Perks that work (since 18.12.2026, once you have joined): e = bonus while you fight anywhere in the faction's region,
+   night = extra bonus there on a night shift or harder (shift >= 1). soon: perks[] indexes that come later with the faction trader ---------- */
+const FACTIONS                                                                                                                                                 ={
  union:{n:'Night Shift Union',reg:'hafenost',s:'brunhilde',lead:'Shop Steward Brunhilde',c:'#c8323b',area:'h_canteen',
   d:'The warehouse workers of the night shift. Tea, solidarity and a rulebook older than the harbour. They want the hub to stay a place where people work, not a park “with waterside living”.',
-  perks:['Stamina and life for long night shifts','More XP on night shifts','Tool recipes from the union workshop'],
+  perks:['Stamina and life for long night shifts','More XP on night shifts','Tool recipes from the union workshop'],e:{hpP:.1,regenI:.25},night:{xp:.15},soon:[2],
   bosses:['Shop Steward Brunhilde','The Pallet Jack Twins','Strike Captain Horst']},
  mgmt:{n:'Logistics Management',reg:'hafenost',s:'kevin',lead:'Synergy Coach Kevin',c:'#3b6fd1',area:'h_office',
   d:'The glass office, the shift supervisors and their parcel robots. Faster, leaner, more synergy. They want the hub fully automated, and they would love to sell the quay to Mrs Birzer.',
-  perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],
+  perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],e:{aspd:.08,mc:.15},soon:[2],
   bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']}};
 const factionsOf=(reg       )=>Object.keys(FACTIONS).filter(k=>FACTIONS[k].reg===reg);
 
@@ -859,8 +861,14 @@ const facOf=()=>FACTIONS[st.fac]?st.fac          :'';
 const facRival=(k       )=>{const F=FACTIONS[k];return F?factionsOf(F.reg).find(x=>x!==k)||'':''};
 /* an area's boss belongs to a faction you have joined: it is on your side now */
 const facAlly=A=>!!(A&&A.fac&&A.boss&&facOf()&&facOf()===A.fac);
-function factionJoin(A){if(!A||!A.fac||facOf())return;const k=facRival(A.fac),F=FACTIONS[k];if(!F)return;st.fac=k;dirty=true;
+function factionJoin(A){if(!A||!A.fac||facOf())return;const k=facRival(A.fac),F=FACTIONS[k];if(!F)return;st.fac=k;SC=null;dirty=true;
  note(`You beat ${MON[A.boss].n}. ${F.lead} offers you a place with the ${F.n}. You are on their side for this journey.`,'good',true)}
+/* the perks of your faction while you fight in its region (stats() adds them; SC resets when a fight starts) */
+function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.reg)return null;const o     ={...(F.e||{})};
+ if(F.night&&shiftOf(st.area)>0)for(const[k,v]of Object.entries(F.night))o[k]=(o[k]||0)+v;return o}
+/* readable perk lines for the wiki and the Hero tab */
+const facFx=(k       )=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the region';
+ return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`)]};
 /* ---------- items: absolute values only ---------- */
 /* sl = item type; trinkets fit either trinket slot. Every item drops in one area only (see the d lists in MON and the sets' areas) */
 const ITEMS={stick:{n:'Broom Handle',sl:'main',st:{dmg:1},t:'#8c5a34'},knife:{n:'Butter Knife',sl:'main',st:{dmg:2,acc:1},t:'#c9ced6'},fork:{n:'Garden Rake',sl:'main',st:{dmg:3,acc:2},t:'#9aa3ad'},
@@ -1207,7 +1215,7 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S                  ={};
  for(const n of Object.values(N))walk((n       ).e,'talents');
  for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f       ).buff,'food');for(const f of Object.values(DISH))walk((f       ).b,'food');
- for(const r of LOG_REW)walk(r.o,'other');
+ for(const r of LOG_REW)walk(r.o,'other');for(const F of Object.values(FACTIONS)){walk(F.e,'other');walk(F.night,'other')}
  return STAT_SRC=S}
 /* ---------- E1 (18.12.2026): random affixes with tiers, PoE-style (own names) ----------
    Every dropped or crafted item (not the one-of-a-kind legends) rolls random affixes on top of its base values:
@@ -2520,6 +2528,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
  for(const r of LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]!=null)add(logE(r.o[st.logPick[r.at]]));
  {const le=lodgeE();if(le)add(le)} /* W1: the lodger of the map you fight on */
+ {const fe=facE();if(fe)add(fe)} /* F1: your faction's perks in its region */
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;if(!t.duct)for(const[k,e]of Object.entries(X.b))if(n>=+k)addG(e)}{const pb=petB();if(pb)add(pb)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round((5+g('acc')+G.acc*up+g('accL')*L)*(1+g('accP'))),dmax=Math.max(1,Math.round((3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)*(1+g('dmgP')))),precFix=K('wreck')?KS.wreck.prec:null;
@@ -2794,7 +2803,7 @@ function wikiCombat(){const rows=[
  ['Graze','If your Evasion is far above a foe’s Accuracy, the hits that still land do less damage, up to half.'],
  ['Talent web and respec',`The web holds ${TREE_CAP} points. Resetting it costs your level × ${RESPEC_K} coins, unlearning one talent your level × ${UNLEARN_K}. The first time the web is full you get one free reset. From level ${TSET_LV} you keep two talent sets.`],
  ['Affixes',`Dropped and crafted gear rolls random affixes on top of its base values: up to ${AF_MAX} prefixes (mostly damage, life and defence) and ${AF_MAX} suffixes (accuracy, crits, speed, resistances and the like), never the same one twice. The condition decides how many (Junk none, Used one, up to six on an Urban Legend). The item level, the level of the area it dropped in (harder shifts count higher), decides which tiers can roll; the tier shows next to the affix (T1, T2 …, higher is bigger). What kind of item it is matters too: shields and hi-vis gear roll Armour more often, tracksuits Evasion, weapons Damage. Hover or tap an affix to see its value and the range its tier rolls in; a green tier tag means it rolled the best tier its item level (iLvl) allows. The loot filter can keep items with many affixes or a top-tier affix. After Big Gaz, with the Jeweller in the city regions, you can reroll the affixes of an item for coins: unlocked affixes are thrown away and rolled again (count from the condition, kind from the item, tiers from its item level). The price grows with the item level and the condition, and every affix you lock makes it ${REROLL_LOCK} times dearer. Legends and gear found before affixes existed cannot be rerolled.`],
- ['Factions',`Every region has two rival factions. In Hafenost: the ${FACTIONS.union.n} (canteen yard) and ${FACTIONS.mgmt.n} (glass office). Both introduce themselves after the arrival area and each has its own first areas. Around level 290 both first bosses wait at the end of each side’s second area: Shop Steward Brunhilde at the Picket Line, Synergy Coach Kevin in the Automated Cold Store. The first one you beat decides your side: beat Brunhilde and you join management, beat Kevin and you join the union, for this journey. Losing decides nothing, and you are asked before the fight. Your new side’s boss then stands down; the beaten one can be fought again. There is no reputation: only the boss you beat counts.${facOf()?` You are with the ${FACTIONS[facOf()].n}.`:''}`],
+ ['Factions',`Every region has two rival factions. In Hafenost: the ${FACTIONS.union.n} (canteen yard) and ${FACTIONS.mgmt.n} (glass office). Both introduce themselves after the arrival area and each has its own first areas. Around level 290 both first bosses wait at the end of each side’s second area: Shop Steward Brunhilde at the Picket Line, Synergy Coach Kevin in the Automated Cold Store. The first one you beat decides your side: beat Brunhilde and you join management, beat Kevin and you join the union, for this journey. Losing decides nothing, and you are asked before the fight. Your new side’s boss then stands down; the beaten one can be fought again. There is no reputation: only the boss you beat counts. Once you have joined, your side’s perks work while you fight in the region: ${['union','mgmt'].map(k=>`${FACTIONS[k].n}: ${facFx(k).join(', ')}`).join('. ')}.${facOf()?` You are with the ${FACTIONS[facOf()].n}.`:''}`],
  ['City and bus',`After Big Gaz the bus runs into the city. You pick one of ${Object.keys(REGIONS).length} lines; Mrs Birzer pays the ticket and wants to buy into that region once you have cleaned it up. The choice holds for this journey: the other lines stop for you until your region is cleaned up, then they run again. Regions that are not finished yet show “Bus not running yet”.`],
  ['Loot filter',`In the bag on the Adventure tab: sell new drops up to a condition, always sell some sets, ban up to ${LF_BAN} sets from new drops, and always keep items with certain effects.`]];
  return `<p class="mute">How fights work, in short.</p><div class="wgrid">${rows.map(([t,p])=>`<div class="card stackv"><b>${esc(t)}</b><span class="small">${esc(p)}</span></div>`).join('')}</div>`}
@@ -3185,6 +3194,8 @@ function lodgeCards(){return lodgePending().map(M=>`<div class="card gold stackv
  ${lodgeOffer(M.z).map(id=>{const P=LODGERS[id],k=M.z+':'+id;return `<div class="slot" style="align-items:flex-start"><div style="flex:1"><b>${esc(P.n)}</b><p class="small">${esc(P.d)}</p><div class="nums">${lodgeFx(id).join(', ')}</div>
   ${ui.lconf===k?`<div class="row" style="margin-top:6px"><span class="small">The others move away. Sure?</span><button class="go" data-a="lodge" data-v="${k}">Yes</button><button data-a="lnope">No</button></div>`:''}</div>${ui.lconf===k?'':`<button class="go" data-a="lsel" data-v="${k}" aria-label="Let the flat to ${esc(P.n)}">Choose</button>`}</div>`}).join('')}
  <p class="mute small">One lodger per map. Their bonus counts while you fight on that map, and they stay with you.</p></div>`).join('')}
+/* F1: your faction and what its perks give (Hero tab, under the lodgers) */
+function facCard(){const k=facOf();if(!k)return '';const F=FACTIONS[k];return `<div class="card stackv"><h3>Your side</h3><div class="slot"><div style="flex:1"><b style="color:${F.c}">${esc(F.n)}</b> <span class="mute small">with ${esc(F.lead)}</span><div class="nums small">${facFx(k).join(', ')}</div></div></div></div>`}
 function lodgeList(){const L=lodgers();if(!L.length)return '';return `<div class="card stackv"><h3>Lodgers</h3>${L.map(id=>`<div class="slot"><div style="flex:1"><b>${esc(LODGERS[id].n)}</b><div class="nums small">${lodgeFx(id).join(', ')}</div></div></div>`).join('')}</div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  return `<div class="stackv">${lodgeCards()}<div class="card stackv">${homeScene()}
@@ -3195,7 +3206,7 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  <div class="row"><button class="go" data-a="rest" ${resting?'disabled':''}>${resting?'Resting…':'Rest at home'}</button><span class="mute">Heals you fully. Sharon refills your lunch bag and packs burgers from the freezer when you're rested.</span></div>
  <label class="row mute"><input type="checkbox" id="resume" ${st.resume?'checked':''}> After resting, go back to the last area</label></div>
  <div class="card stackv"><h3>Ask around the flat</h3>${Object.entries(HOME).map(([k,h])=>{const L=st.home[k],c=h.c[L];return `<div class="slot">${spr(k==='basket'?'bread':'sword',28)}<div style="flex:1"><b>${h.n}</b><div class="nums">${h.who} · ${h.d} · ${L} / ${h.c.length}</div></div>${c?`<button data-a="buy" data-v="${k}" ${st.coins>=c?'':'disabled'}><span class="cost ${st.coins>=c?'':'no'}">${money(c)} coins</span></button>`:'<span class="mute">Done</span>'}</div>`}).join('')}</div>
- ${lodgeList()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
+ ${lodgeList()}${facCard()}<div class="card row"><div style="flex:1"><h3>Your diary</h3><p class="mute">${diaryOpen().length} of ${DIARY.length} entries written. A new one after every area you clear.</p></div><button data-a="tab" data-v="diary">Read diary</button></div>
  <p class="mute">${st.flags.bigred?'The front gate is open. Across the road: the market square, and Morna.':'Behind the front gate lies the market square. Mrs Birzer has not given you the key yet.'}</p></div>`}
 
 const mapZone=()=>st.zone==='city'&&cityOpen()?'city':regionZoneOpen(st.zone)?st.zone:(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';

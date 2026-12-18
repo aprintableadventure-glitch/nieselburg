@@ -48,15 +48,17 @@ REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFI
    the beaten faction remain, with its second miniboss (~360) and its end boss (~440), which cleans up the region. No reputation anywhere:
    the only choice is which boss you beat. Data only so far: perks, traders and recipes come with the miniboss step.
    reg: region, s: leader sprite, lead: leader, c: colour, d: who they are, perks: what joining gives (shown in the cutscene and the wiki),
-   bosses: [first miniboss, second miniboss, end boss] (names, values come later), area: the faction's first area ---------- */
-const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,perks:string[],bosses:string[],area:string}>={
+   bosses: [first miniboss, second miniboss, end boss] (names, values come later), area: the faction's first area.
+   Perks that work (since 18.12.2026, once you have joined): e = bonus while you fight anywhere in the faction's region,
+   night = extra bonus there on a night shift or harder (shift >= 1). soon: perks[] indexes that come later with the faction trader ---------- */
+const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,perks:string[],bosses:string[],area:string,e?:Dict,night?:Dict,soon?:number[]}>={
  union:{n:'Night Shift Union',reg:'hafenost',s:'brunhilde',lead:'Shop Steward Brunhilde',c:'#c8323b',area:'h_canteen',
   d:'The warehouse workers of the night shift. Tea, solidarity and a rulebook older than the harbour. They want the hub to stay a place where people work, not a park “with waterside living”.',
-  perks:['Stamina and life for long night shifts','More XP on night shifts','Tool recipes from the union workshop'],
+  perks:['Stamina and life for long night shifts','More XP on night shifts','Tool recipes from the union workshop'],e:{hpP:.1,regenI:.25},night:{xp:.15},soon:[2],
   bosses:['Shop Steward Brunhilde','The Pallet Jack Twins','Strike Captain Horst']},
  mgmt:{n:'Logistics Management',reg:'hafenost',s:'kevin',lead:'Synergy Coach Kevin',c:'#3b6fd1',area:'h_office',
   d:'The glass office, the shift supervisors and their parcel robots. Faster, leaner, more synergy. They want the hub fully automated, and they would love to sell the quay to Mrs Birzer.',
-  perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],
+  perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],e:{aspd:.08,mc:.15},soon:[2],
   bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']}};
 const factionsOf=(reg:string)=>Object.keys(FACTIONS).filter(k=>FACTIONS[k].reg===reg);
 
@@ -66,5 +68,11 @@ const facOf=()=>FACTIONS[st.fac]?st.fac as string:'';
 const facRival=(k:string)=>{const F=FACTIONS[k];return F?factionsOf(F.reg).find(x=>x!==k)||'':''};
 /* an area's boss belongs to a faction you have joined: it is on your side now */
 const facAlly=A=>!!(A&&A.fac&&A.boss&&facOf()&&facOf()===A.fac);
-function factionJoin(A){if(!A||!A.fac||facOf())return;const k=facRival(A.fac),F=FACTIONS[k];if(!F)return;st.fac=k;dirty=true;
+function factionJoin(A){if(!A||!A.fac||facOf())return;const k=facRival(A.fac),F=FACTIONS[k];if(!F)return;st.fac=k;SC=null;dirty=true;
  note(`You beat ${MON[A.boss].n}. ${F.lead} offers you a place with the ${F.n}. You are on their side for this journey.`,'good',true)}
+/* the perks of your faction while you fight in its region (stats() adds them; SC resets when a fight starts) */
+function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.reg)return null;const o:Dict={...(F.e||{})};
+ if(F.night&&shiftOf(st.area)>0)for(const[k,v]of Object.entries(F.night))o[k]=(o[k]||0)+v;return o}
+/* readable perk lines for the wiki and the Hero tab */
+const facFx=(k:string)=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the region';
+ return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`)]};
