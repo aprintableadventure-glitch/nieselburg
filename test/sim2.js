@@ -28,11 +28,25 @@ const B={t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pi
 const L=m=>B.log.push(`${(B.t/3600).toFixed(1)}h L${E.st.lvl} ${m}`);
 
 /* ---------- fight estimate against one foe (for the bottleneck rule and the XP-per-hour guess) ---------- */
-function duel(S,m){const pH=E.pHit(S,m),arm=E.effArm(S,m),hit=E.dmgTaken(Math.round(S.dmax*S.dmul*.8),arm)*(1+(S.crit||0)*.5),dps=pH*hit/Math.max(.3,S.int),ttk=m.hp/Math.max(.01,dps);
- const raw=(m.dm[0]+m.dm[1])/2*(1-E.graze(S,m)),fh=E.foeDmg(S,m,Math.round(raw))+(m.trueP?raw*m.trueP:0),fdps=E.foeHit(m,S)*fh/Math.max(.3,m.sp||2.5)*(1-(S.blk||0)*.5),net=fdps-(S.regen||0);
+function duel(S,m){const el=m.el&&E.ELEM[m.el[0]]?m.el[0]:null,rs=el?E.resOf(S,el):0,fh0=E.foeHit(m,S);
+ /* E8 (18.12.2026): element extras. Cold slows your attacks after its elemental hits (uptime from how often it lands) */
+ const chill=el==='cold'?E.CHILL.slow*(1-rs)*Math.min(1,E.CHILL.t*fh0/Math.max(.3,m.sp||2.5)):0;
+ const pH=E.pHit(S,m),arm=E.effArm(S,m),hit=E.dmgTaken(Math.round(S.dmax*S.dmul*.8),arm)*(1+(S.crit||0)*.5),dps=pH*hit/Math.max(.3,S.int)/(1+chill),ttk=m.hp/Math.max(.01,dps);
+ const raw=(m.dm[0]+m.dm[1])/2*(1-E.graze(S,m)),ep=el?raw*m.el[1]*(1-rs):0, /* elemental share after resistance (foeDmg has it in fh) */
+  fh=E.foeDmg(S,m,Math.round(raw))+(m.trueP?raw*m.trueP:0)+(el==='fire'?ep*E.BURN.share:0), /* fire burns on */
+  lt=el==='light'?ep:0, /* lightning goes through Block */
+  fdps=fh0*((fh-lt)*(1-(S.blk||0)*.5)+lt)/Math.max(.3,m.sp||2.5),net=fdps-(S.regen||0);
  return{ttk,ttd:net<=0?1e9:S.maxHp/net,pH,fdps,raw,accR:(S.eva||0)/Math.max(1,m.acc)}}
 // the typical foe where the hero fights now (the first, most common spawn of the area and shift)
 function refFoe(){const st=E.st,a=st.act&&st.act.k==='fight'?st.act.a:B.cur&&B.cur.a;const A=a&&E.AR[a];if(!A||!A.sp)return null;return E.mkFoe(A.sp[0][0],(st.adiff||{})[a]||0)}
+// E5/E8 part 2 (18.12.2026): all foes of the area and shift with their spawn share (at least 5%), so element foes count too;
+// before, the bot looked only at the most common foe and never saw a reason for resistances
+const MIX={};
+function curArea(){const st=E.st;return st.act&&st.act.k==='fight'?st.act.a:B.cur&&B.cur.a}
+function foeMix(){const st=E.st,a=curArea(),A=a&&E.AR[a];if(!A||!A.sp)return null;const d=(st.adiff||{})[a]||0,k=a+':'+d;if(MIX[k])return MIX[k];
+ const sp=A.sp.filter(([,w])=>w>=5),tot=sp.reduce((t,[,w])=>t+w,0);return MIX[k]=sp.map(([id,w])=>[E.mkFoe(id,d),w/tot])}
+// share of the area's hits that are fire / cold / lightning (spawn share × converted part), for the weights of medium
+function elemShare(){const o={fire:0,cold:0,light:0},mix=foeMix();if(mix)for(const[m,w]of mix)if(m.el&&m.el[0]in o)o[m.el[0]]+=w*m.el[1];return o}
 function bossFoe(){for(const[aid]of BOSSES){if(E.st.flags['boss_'+aid])continue;const A=E.AR[aid];return A.boss&&E.MON[A.boss]||null}return null} /* boss values are built into MON already */
 // weights for the current hero: bottleneck (dies too fast: defence ×2, kills slowly with plenty of life: offence ×1.5) and caps
 function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.ttd/Math.max(.1,d.ttk);
@@ -41,14 +55,18 @@ function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.
   if(d.accR>=7)w.eva=0; /* far above the foe's Accuracy: floor reached */
   if(E.armRed(S.def,d.raw)>=.84)w.def*=.2; /* Armour at the 85% cap: only the flat part still grows */
   if(d.fdps<=(S.regen||0)){for(const k of DEF_K)if(k in w)w[k]*=.3}}
+ /* resistances: worth as much Max HP as the share of incoming damage they take away (0 where no foe has an element) */
+ const es=elemShare(),rw=x=>S.maxHp*x*W.hp*fd;w.resF=rw(es.fire);w.resC=rw(es.cold);w.resL=rw(es.light);w.resA=rw(es.fire+es.cold+es.light);
  return w}
 
 /* ---------- strong: real value in the fight (13.12.2026, Lutz: strong over-valued Accuracy and took keystones that slow it down) ----------
    Instead of fixed weights, strong tries a talent or an item for real (stats with and without it) and measures:
    kills per second in its area (with a survival factor) and, half as much, how well it would do against the next boss (life ÷ kill time, 3-minute limit).
    Effects this estimate does not model (bleed, poison, stun, loot, ...) still count with the fixed weights. */
-const CORE=new Set(['dmg','dmgP','md','acc','accP','ma','eva','evaP','me','def','defP','mr','hp','hpP','mh','regen','regenP','regenI','aspd','crit','spd','mi','blk','apen','pierce','dmgL','accL','evaL','defL','hpL','ghost']);
-function obj(S){const m=refFoe();if(!m)return 0;const a=duel(S,m),gap=B.cur?E.mast(B.cur.a).spawn||2.5:2.5;let o=Math.log(1/(a.ttk+gap)*Math.min(1,a.ttd/(3*a.ttk)));
+const CORE=new Set(['dmg','dmgP','md','acc','accP','ma','eva','evaP','me','def','defP','mr','hp','hpP','mh','regen','regenP','regenI','aspd','crit','spd','mi','blk','apen','pierce','dmgL','accL','evaL','defL','hpL','ghost','resF','resC','resL','resA']); /* resistances count by their real effect against the foe mix since E5 */
+function obj(S){const mix=foeMix();if(!mix||!mix.length)return 0;const gap=B.cur?E.mast(B.cur.a).spawn||2.5:2.5;let T=0,sv=0;
+ for(const[m,w]of mix){const a=duel(S,m);T+=w*(a.ttk+gap);sv+=w*Math.min(1,a.ttd/(3*a.ttk))} /* time per kill and survival over the foe mix */
+ let o=Math.log(sv/T);
  const bm=bossFoe();if(bm){const b=duel(S,bm);o+=.5*Math.log(Math.max(.05,Math.min(3,Math.min(b.ttd,180)/b.ttk)))}return o}
 const exotic=(e,S)=>sc(Object.fromEntries(Object.entries(e||{}).filter(([k])=>!CORE.has(k))),S);
 // value of a change in W units: one log-unit of the objective = 100% more damage = dmax × weight of damage
@@ -160,7 +178,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
    if(st.lvl>(B.stLv||0)){B.stLv=st.lvl;B.stT=B.t}else if(B.t-(B.stT||0)>5*3600){B.margin=Math.min(120,B.margin+10);B.stT=B.t} /* stalled 5 h without a level: go easier */
    if(!(st.act&&st.act.k==='rest')&&(B.t%600<dt||P.area!=='xph'||!B.cur||!(st.act&&st.act.k==='fight')))go(chooseArea())}} /* strong re-thinks its area every 10 minutes */
  E.setSim(false);E.resetLast();return B}
-function reset(k,p){cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
+function reset(k,p){for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
   cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{}});go({a:'hall',d:0})}
 function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,coins:Math.round(st.coins)}}
