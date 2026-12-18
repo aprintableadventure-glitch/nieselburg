@@ -76,5 +76,10 @@ const ITEM_IL:Dict<number>={};{const lvOf=(aid:string)=>{const r=AREA_LV[aid]||B
  for(const X of SETS)for(const i of X.items)put(i,lvOf(X.area))}
 /* item level of a drop: middle of the area's level range (the boss's range in a boss fight), times the shift's level factor */
 const dropIl=(aid:string,boss:boolean,shift:number,home?:string)=>{const r=(boss&&BOSS_LV[aid])||areaTab(aid)||[1,1];return Math.max(1,Math.round((r[0]+r[1])/2*(shift&&!boss?shiftF(home||aid,shift):1)))};
-/* short affix list for the item name: "Beefy · of the Night Bus" with tiers in the tooltip */
-const afLine=(it:Dict)=>it.af&&it.af.length?`<div class="mute small afl" title="Item level ${it.il||'?'}. Affixes roll a tier from their item level (higher tier = bigger values).">${it.af.map(([k,t])=>AFFIXES[k]?`${esc(AFFIXES[k].n)} <span class="afT">T${t+1}</span>`:'').filter(Boolean).join(' · ')}</div>`:'';
+/* E4: affix list under the item name: "Beefy T3 · of the Night Bus T2 · iLvl 120". Each affix shows its own value, the value range
+   of its tier and the best tier its item level allows when you hover or tap it */
+function afTip(it:Dict,k:string,t:number,v:number):string{const A=AFFIXES[k];if(!A)return '';const[r0,r1]=afRange(A,t),top=afTopTier(it.il||1);
+ return `${A.p?'Prefix':'Suffix'}, tier ${t+1}: ${effShort(A.k,v)} (this tier rolls ${effShort(A.k,r0)} to ${effShort(A.k,r1)}). Item level ${it.il||'?'} allows up to tier ${top+1}${t>=top?', so this is a top roll':''}.`}
+/* how many affixes of an item rolled the best tier its item level allows */
+const afTopN=(it:Dict)=>(it.af||[]).filter(([k,t])=>AFFIXES[k]&&t>=afTopTier(it.il||1)).length;
+const afLine=(it:Dict)=>it.af&&it.af.length?`<div class="mute small afl">${it.af.map(([k,t,v])=>AFFIXES[k]?`<span title="${esc(afTip(it,k,t,v))}">${esc(AFFIXES[k].n)} <span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span></span>`:'').filter(Boolean).join(' · ')} <span class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</span></div>`:'';
