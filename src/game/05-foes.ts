@@ -99,6 +99,10 @@ const MON={
  picker:{n:'Picking Robot With Targets',tp:'swift armoured',lv:280,s:'picker',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['premiumlanyard',.03],['handterminal',.02]]},
  conveyor:{n:'Conveyor Belt on the Fast Track',el:['light',.4],act:'stun',lv:280,s:'conveyor',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['brandedgilet',.04],['premiumlanyard',.02]]},
  orgchart:{n:'The New Org Chart',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'orgchart',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['handterminal',.5],['brandedgilet',.5]]},
+ /* F1 part 2 (18.12.2026): the first minibosses of Hafenost (~290). Beat one and you join the OTHER faction for this journey.
+    Values come from FOE_CURVE at BOSS_LV like every boss (06-areas.ts); the numbers here are only placeholders */
+ brunhilde:{n:'Shop Steward Brunhilde',s:'brunhilde',boss:1,mech:{tea:{every:20,heal:.05}},ap:0.15,lv:1,hp:7000,regen:.001,dm:[34,62],arm:16,acc:140,eva:110,sp:2.6,xp:4000,c:[700,1000],d:[['strikebeanie',1],['picketpole',1]]},
+ kevin:{n:'Synergy Coach Kevin',s:'kevin',boss:1,mech:{kpi:{every:12,hits:3,mul:.4}},ap:0.1,lv:1,hp:6000,regen:.001,dm:[28,54],arm:12,acc:150,eva:140,sp:2.2,xp:4000,c:[700,1000],d:[['handterminal',1],['brandedgilet',1]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

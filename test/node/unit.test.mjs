@@ -420,3 +420,29 @@ test('factions: second area per faction opens after its first one, 270-290, own 
    for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
   assert.ok(g.MON.flask.hp>g.MON.locker.hp,'harder than the first faction areas');
 });
+
+/* ---------- F1 part 2: the first minibosses decide the side ---------- */
+const facReady=g=>{const st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore']){st.ak[a]=g.AR[a].goal;g.story(a)}st.bossCD=0;return st};
+test('minibosses: Brunhilde at the Picket Line, Kevin in the Cold Store, both at 290 from the boss curve', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.h_picket.boss,'brunhilde');assert.equal(g.AR.h_coldstore.boss,'kevin');
+  for(const k of ['brunhilde','kevin']){const m=M[k];assert.equal(m.boss,1);assert.equal(m.lv,290,`${k} shows level 290`);assert.ok(m.hp>M.gaz.hp&&m.dm[1]>M.gaz.dm[1],`${k} is stronger than Big Gaz`);
+   assert.ok(!m.el,'bosses carry no element');for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`)}
+  assert.deepEqual(Array.from(g.areaLv('h_picket',0,1)),[290,300]);
+});
+test('minibosses: the first one you beat decides the side, the new side’s boss stands down', ()=>{
+  const g=game(),st=facReady(g);
+  assert.equal(g.facOf(),'');assert.ok(g.bossReady(g.AR.h_picket)&&g.bossReady(g.AR.h_coldstore),'both ready before the choice');
+  assert.equal(g.facRival('union'),'mgmt');assert.equal(g.facRival('mgmt'),'union');
+  g.factionJoin(g.AR.h_picket);assert.equal(st.fac,'mgmt','beat the union steward: management takes you on');
+  assert.equal(g.bossReady(g.AR.h_coldstore),false,'Kevin is on your side now');assert.equal(g.bossReady(g.AR.h_picket),true,'Brunhilde can be fought again');
+  g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'mgmt','the side is final');
+  const g2=game();g2.loadSave(JSON.parse(g.saveJson()));assert.equal(g2.facOf(),'mgmt','the side survives save and load');
+});
+test('minibosses: a real fight against Kevin runs his review volleys and a win sets the side', ()=>{
+  const g=game(),st=facReady(g);g.setSim(true);g.MON.kevin.dm=[1,1];g.MON.kevin.regen=0;g.act('boss','h_coldstore');assert.ok(st.act&&st.act.boss,'fight started'); /* a level-1 hero: Kevin's hits made harmless */
+  let t=0,seen=false;while(st.act&&st.act.boss&&t<170){g.tick(.25);t+=.25;if(st.c&&/Performance review/.test(st.c.el||'')){seen=true;st.c.ehp=1}}
+  assert.ok(seen,'review volley every few seconds');
+  assert.ok(st.flags.boss_h_coldstore,'won once Kevin was down to 1 HP');assert.equal(st.fac,'union','beat Kevin: the union takes you on');
+  assert.equal(g.bossReady(g.AR.h_picket),false,'Brunhilde is on your side now');
+});

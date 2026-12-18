@@ -59,3 +59,12 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],
   bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']}};
 const factionsOf=(reg:string)=>Object.keys(FACTIONS).filter(k=>FACTIONS[k].reg===reg);
+
+/* F1 part 2 (18.12.2026): the side is decided by the first miniboss you beat (h_picket: Brunhilde, h_coldstore: Kevin, both ~290).
+   You join the rival faction for this journey (st.fac); your new side's own boss stands down, the beaten one can be fought again */
+const facOf=()=>FACTIONS[st.fac]?st.fac as string:'';
+const facRival=(k:string)=>{const F=FACTIONS[k];return F?factionsOf(F.reg).find(x=>x!==k)||'':''};
+/* an area's boss belongs to a faction you have joined: it is on your side now */
+const facAlly=A=>!!(A&&A.fac&&A.boss&&facOf()&&facOf()===A.fac);
+function factionJoin(A){if(!A||!A.fac||facOf())return;const k=facRival(A.fac),F=FACTIONS[k];if(!F)return;st.fac=k;dirty=true;
+ note(`You beat ${MON[A.boss].n}. ${F.lead} offers you a place with the ${F.n}. You are on their side for this journey.`,'good',true)}

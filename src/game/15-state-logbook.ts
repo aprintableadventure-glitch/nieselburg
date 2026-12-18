@@ -67,7 +67,7 @@ const cap=()=>{const S=stats(),n=POCKET+st.home.basket+fl(S.brd)+mornaUp('m');re
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
 const isOpen=id=>{const f=AR[id].from;return DEV_OPEN||f==='home'||(f==='bus'?!!st.flags.boss_busstop&&regionOf()===AR[id].reg:f==='gate'?!!st.flags.bigred:f==='pidge'?!!st.flags.pidge:done(f))};
 const zoneOf=id=>(AR[id]&&AR[id].zone)||'block';
-const bossReady=A=>DEV_OPEN||done(A.id)&&!(A.bossLoyal&&loyalLv()<A.bossLoyal)&&!(A.bossFlag&&!st.flags[A.bossFlag]);
+const bossReady=A=>DEV_OPEN||done(A.id)&&!(A.bossLoyal&&loyalLv()<A.bossLoyal)&&!(A.bossFlag&&!st.flags[A.bossFlag])&&!facAlly(A);
 
 /* ---------- caretaker's logbook: stamps for foes, items and story; stamp milestones give small permanent bonuses ---------- */
 /* pest diary: a foe's drops show up one by one (most likely first) after DIARY_AT[i] defeats; chances show from DIARY_PCT defeats on. Bosses show everything after one */

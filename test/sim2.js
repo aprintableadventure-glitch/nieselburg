@@ -47,7 +47,13 @@ function foeMix(){const st=E.st,a=curArea(),A=a&&E.AR[a];if(!A||!A.sp)return nul
  const sp=A.sp.filter(([,w])=>w>=5),tot=sp.reduce((t,[,w])=>t+w,0);return MIX[k]=sp.map(([id,w])=>[E.mkFoe(id,d),w/tot])}
 // share of the area's hits that are fire / cold / lightning (spawn share × converted part), for the weights of medium
 function elemShare(){const o={fire:0,cold:0,light:0},mix=foeMix();if(mix)for(const[m,w]of mix)if(m.el&&m.el[0]in o)o[m.el[0]]+=w*m.el[1];return o}
-function bossFoe(){for(const[aid]of BOSSES){if(E.st.flags['boss_'+aid])continue;const A=E.AR[aid];return A.boss&&E.MON[A.boss]||null}return null} /* boss values are built into MON already */
+/* F1 part 2: with BOT_REGION the region's first miniboss counts as a further roadblock ('Miniboss 1'). The bot picks whichever of the two
+   ready ones it beats more easily (strong: duel estimate; the others: the first that is ready). BOT_FAC=union|mgmt forces the faction to JOIN.
+   Done once st.fac is set */
+function facBoss(){const st=E.st;if(!B.region||!st.region||st.fac)return null;let c=E.AREAS.filter(A=>A.reg===st.region&&A.fac&&A.boss);if(B.fac)c=c.filter(A=>A.fac!==B.fac);if(!c.length)return null;
+ const ready=c.filter(A=>E.bossReady(A));if(!ready.length)return c[0].id;if(ready.length>1&&P.look){const S=E.stats(),q=A=>{const d=duel(S,E.MON[A.boss]);return Math.min(d.ttd,180)/Math.max(.1,d.ttk)};ready.sort((a,b)=>q(b)-q(a))}return ready[0].id}
+function bossList(){const L=BOSSES.slice();if(B.region&&E.st.flags.boss_busstop){const f=facBoss();if(f)L.push([f,'Miniboss 1'])}return L}
+function bossFoe(){for(const[aid]of bossList()){if(E.st.flags['boss_'+aid])continue;const A=E.AR[aid];return A.boss&&E.MON[A.boss]||null}return null} /* boss values are built into MON already */
 // weights for the current hero: bottleneck (dies too fast: defence ×2, kills slowly with plenty of life: offence ×1.5) and caps
 function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.ttd/Math.max(.1,d.ttk);
  const fo=r<3?.7:r>10?1.5:1,fd=r<3?2:r>10?.6:1;for(const k of OFF_K)if(k in w)w[k]*=fo;for(const k of DEF_K)if(k in w)w[k]*=fd;
@@ -153,7 +159,7 @@ function chooseArea(){const st=E.st,lv=st.lvl;
 function go(c){const st=E.st;B.cur=c;st.adiff=st.adiff||{};if((st.adiff[c.a]||0)!==c.d)E.act('shift',c.a+':'+c.d);if(!(st.act&&st.act.k==='fight'&&st.act.a===c.a))E.act('enter',c.a);if(!st.act||st.act.k!=='fight')E.act('enter',c.a)}
 
 /* ---------- bosses ---------- */
-function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+aid])continue;const A=E.AR[aid];if(!E.bossReady(A))return false;if(B.open[n]==null)B.open[n]=B.t;if(st.bossCD>0)return false;const r=E.areaLv(aid,0,1);
+function bossTry(){const st=E.st;for(const[aid,n]of bossList()){if(st.flags['boss_'+aid])continue;const A=E.AR[aid];if(!E.bossReady(A))return false;if(B.open[n]==null)B.open[n]=B.t;if(st.bossCD>0)return false;const r=E.areaLv(aid,0,1);
   if(st.lvl<r[0]*(B.naked?1:P.bossAt))return false;const lost=B.lost[n]||0;if(P.bossFarm&&lost>=3){if(st.lvl<(B.lostLv[n]||0)+P.bossFarm)return false;B.lost[n]=0} /* after 3 losses: farm a few levels first */
   B.tries[n]=(B.tries[n]||0)+1;if(B.firstTry[n]==null)B.firstTry[n]=B.t;
   if(P.energy){E.act('mbuy','energy:3');E.act('pocket','energy')} /* strong: energy drinks for the fight */
@@ -161,7 +167,7 @@ function bossTry(){const st=E.st;for(const[aid,n]of BOSSES){if(st.flags['boss_'+
   let alt=0;if(P.boss2){const bm=E.MON[A.boss],q=()=>{const d=duel(E.stats(),bm);return d.ttd/Math.max(.1,d.ttk)},q0=q();E.act('loadout',1);if(q()>q0)alt=1;else E.act('loadout',0)} /* strong: boss loadout only if it looks better */
   st.hp=E.stats().maxHp;E.act('stop');E.act('boss',aid);if(!(st.act&&st.act.boss)){if(alt)E.act('loadout',0);return false}let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}B.t+=t;B.inKo=1; /* 0.130: a lost boss fight sends the hero home, that is not a K.O. for the area choice */
   if(alt)E.act('loadout',0);if(P.energy)E.act('pocket','burger');
-  if(st.flags['boss_'+aid]){const lo=r[0];B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n],bossLv:lo,over:+(st.lvl/lo-1).toFixed(3),farmH:+((B.t-B.firstTry[n])/3600).toFixed(1),openH:+((B.t-B.open[n])/3600).toFixed(1)};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&B.region){E.act('region',B.region);B.regAt={h:+(B.t/3600).toFixed(1),lvl:st.lvl};L(`BUS to ${B.region}`)}if(aid==='busstop'&&!B.noEnd)B.end=true}
+  if(st.flags['boss_'+aid]){const lo=r[0];B.first[n]={h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n],bossLv:lo,over:+(st.lvl/lo-1).toFixed(3),farmH:+((B.t-B.firstTry[n])/3600).toFixed(1),openH:+((B.t-B.open[n])/3600).toFixed(1)};L(`WON ${n} (try ${B.tries[n]})`);if(aid==='busstop'&&B.region){E.act('region',B.region);B.regAt={h:+(B.t/3600).toFixed(1),lvl:st.lvl};L(`BUS to ${B.region}`)}if(aid==='busstop'&&!B.noEnd)B.end=true;if(n==='Miniboss 1'){B.first[n].boss=E.AR[aid].boss;B.first[n].fac=st.fac;L(`JOINED ${st.fac}`)}}
   else{B.lost[n]=lost+1;B.lostLv[n]=st.lvl}return true}return false}
 
 /* ---------- main loop ---------- */
