@@ -114,6 +114,17 @@ const MON={
  tapegun:{n:'Tape Gun on Commission',tp:'swift',lv:305,s:'tapegun',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['tapegunw',.03],['sorttabard',.02]]},
  shrinkwrap:{n:'Shrink-Wrap Tunnel Running Hot',el:['fire',.4],act:'stun',lv:305,s:'shrinkwrap',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['sorttabard',.04],['ringscanner',.02]]},
  dashboard:{n:'The Live Performance Dashboard',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'dashboard',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['tapegunw',.5],['sorttabard',.5]]},
+ /* V3 Hafenost (R1 part 4, 18.12.2026): the second area on the beaten faction's ground (320-360), on the way to its second miniboss. Values from FOE_CURVE (AREA_LV).
+    MV Next Day Delivery, the union's ship: the dockers will not unload it until the dispute is settled, management sends you aboard */
+ boxstack:{n:'Container Stack With a Grudge',tp:'brute',lv:340,s:'boxstack',hp:700,dm:[30,66],arm:10,acc:96,eva:72,sp:2.4,xp:54,c:[32,54],d:[['mooringline',.03],['ribjumper',.02]]},
+ gullsteward:{n:'Seagull Shop Steward',tp:'swift',act:'steal',lv:340,s:'gullsteward',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['deckboots',.03],['mooringline',.02]]},
+ reefer:{n:'Reefer Unit on a Work-to-Rule',el:['cold',.4],act:'stun',lv:340,s:'reefer',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['ribjumper',.04],['deckboots',.02]]},
+ galley:{n:'The Galley Stove With Seniority',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:340,s:'galley',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['mooringline',.5],['ribjumper',.5]]},
+ /* Last-Mile Van Depot, management's delivery yard: the union sent you to slow the vans down to the speed of the people driving them */
+ dvan:{n:'Delivery Van With a Tight Schedule',tp:'swift',lv:340,s:'dvan',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['trolleyhandle',.03],['raincape',.02]]},
+ cargobike:{n:'Cargo Bike on Probation',tp:'armoured',lv:340,s:'cargobike',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['telematics',.03],['trolleyhandle',.02]]},
+ charger:{n:'Fast Charger at Full Power',el:['light',.4],act:'stun',lv:340,s:'charger',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['raincape',.04],['telematics',.02]]},
+ fridgelorry:{n:'The Refrigerated Lorry That Rates You',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'fridgelorry',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['trolleyhandle',.5],['raincape',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

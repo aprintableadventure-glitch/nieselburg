@@ -478,3 +478,24 @@ test('factions: the beaten faction\'s area opens only for the side that beat its
   assert.equal(g.isOpen('h_sort'),true);assert.equal(g.isOpen('h_quay'),false);
   assert.ok(g.MON.cranehook.hp>g.MON.flask.hp,'harder than the second faction areas');
 });
+
+/* ---------- R1 part 4: the second areas on the beaten faction's ground (320-360) ---------- */
+test('factions: the second area on the beaten faction\'s ground opens after the first one is cleared', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
+  for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore'])st.ak[a]=g.AR[a].goal;
+  const pairs={h_ship:['union','h_quay'],h_depot:['mgmt','h_sort']};
+  for(const[id,[vs,from]]of Object.entries(pairs)){const A=g.AR[id];
+   assert.equal(A.vs,vs);assert.equal(A.from,from);assert.equal(A.zone,'hafenost');assert.deepEqual(Array.from(g.areaLv(id)),[320,360]);
+   for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,340,m);assert.ok(M.mt,`${m} drops materials`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Brunhilde -> management -> the ship opens only once the quay is cleared; the depot stays shut */
+  st.flags.boss_h_picket=1;g.factionJoin(g.AR.h_picket);assert.equal(st.fac,'mgmt');
+  assert.equal(g.isOpen('h_ship'),false,'quay not cleared yet');st.ak.h_quay=g.AR.h_quay.goal;
+  assert.equal(g.isOpen('h_ship'),true);st.ak.h_sort=g.AR.h_sort.goal;assert.equal(g.isOpen('h_depot'),false,'not your fight');
+  assert.match(g.facVsMsg(g.AR.h_depot),/not your fight/);
+  /* the other way round */
+  delete st.flags.boss_h_picket;st.fac=null;st.flags.boss_h_coldstore=1;g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');
+  assert.equal(g.isOpen('h_depot'),true);assert.equal(g.isOpen('h_ship'),false);
+  st.fac=null;assert.match(g.facVsMsg(g.AR.h_ship),/Brunhilde/,'the lock text names the miniboss at the start of the chain');
+  assert.ok(g.MON.boxstack.hp>g.MON.cranehook.hp,'harder than the first areas on that ground');
+});

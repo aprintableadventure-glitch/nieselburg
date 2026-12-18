@@ -71,9 +71,13 @@ const facAlly=A=>!!(A&&A.fac&&A.boss&&facOf()&&facOf()===A.fac);
 function factionJoin(A){if(!A||!A.fac||facOf())return;const k=facRival(A.fac),F=FACTIONS[k];if(!F)return;st.fac=k;SC=null;dirty=true;
  note(`You beat ${MON[A.boss].n}. ${F.lead} offers you a place with the ${F.n}. You are on their side for this journey.`,'good',true)}
 /* R1 part 3 (18.12.2026): areas on the beaten faction's ground (field vs) open from the area of that faction's first miniboss, once you beat
-   that boss and joined the other side. If you joined by beating the other boss, these stay shut for this journey */
-const facVsOpen=A=>!!(A&&A.vs&&st.flags['boss_'+A.from]&&facOf()&&facOf()===facRival(A.vs));
-const facVsMsg=A=>{const F=AR[A.from],B=MON[F.boss];return facOf()&&facOf()!==facRival(A.vs)?`You are with the ${FACTIONS[facOf()].n}. This is not your fight on this journey.`:`Beat ${B.n} in ${F.n} to fight on the ${FACTIONS[A.vs].n}’s ground. Only for heroes who join the ${FACTIONS[facRival(A.vs)].n} that way.`};
+   that boss and joined the other side. If you joined by beating the other boss, these stay shut for this journey.
+   R1 part 4: a later area on that ground opens from the one before it (from is another vs area): it needs that area cleared */
+const facVsStep=A=>{const F=AR[A.from];return F&&F.vs?done(F.id):!!st.flags['boss_'+A.from]};
+const facVsOpen=A=>!!(A&&A.vs&&facVsStep(A)&&facOf()&&facOf()===facRival(A.vs));
+const facVsMsg=A=>{const F=AR[A.from],mine=facOf()&&facOf()!==facRival(A.vs);if(mine)return `You are with the ${FACTIONS[facOf()].n}. This is not your fight on this journey.`;
+ if(F.vs&&facOf())return `Defeat ${F.goal} foes in ${F.n} to open the way.`;
+ let b=F;while(b&&!b.boss&&b.vs)b=AR[b.from];const B=b&&MON[b.boss];return `Beat ${B?B.n:'the miniboss'} in ${b?b.n:F.n} to fight on the ${FACTIONS[A.vs].n}’s ground. Only for heroes who join the ${FACTIONS[facRival(A.vs)].n} that way.`};
 /* the perks of your faction while you fight in its region (stats() adds them; SC resets when a fight starts) */
 function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.reg)return null;const o:Dict={...(F.e||{})};
  if(F.night&&shiftOf(st.area)>0)for(const[k,v]of Object.entries(F.night))o[k]=(o[k]||0)+v;return o}
