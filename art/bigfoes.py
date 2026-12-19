@@ -358,6 +358,264 @@ def eileen():
     eye(c,52,36,EYE,4,5);eye(c,72,36,EYE,4,5);c.rect(56,52,72,53,R);c.line(46,28,58,30,K);c.line(82,28,70,30,K)
     return c
 
+# ---------------- Hafenost (region): living objects of the harbour, warehouses and offices ----------------
+CARD='#c9a46a';STEEL='#8a93a0';SAFE='#f2a23a';UNION=R;MGMT='#3b6fd1'
+def mood(c,x1,x2,y,m='angry',col=EYE,w=4,h=5,mouth=True,my=None,mw=8):
+    eye(c,x1,y,col,w,h);eye(c,x2,y,col,w,h)
+    if m=='angry':c.line(x1-2,y-4,x1+w,y-1,K);c.line(x2+w+1,y-4,x2-1,y-1,K)
+    elif m=='tired':c.rect(x1,y,x1+w-1,y+1,dark(SK,.9) if False else '#6d737d');c.rect(x2,y,x2+w-1,y+1,'#6d737d')
+    elif m=='smug':c.line(x1-1,y-2,x1+w,y-3,K);c.line(x2-1,y-3,x2+w,y-2,K)
+    if mouth:
+        my=my or y+h+4;cx=(x1+x2+w)//2
+        if m=='happy' or m=='smug':c.rect(cx-mw//2,my,cx+mw//2,my,K);c.px(cx-mw//2-1,my-1,K);c.px(cx+mw//2+1,my-1,K)
+        elif m=='shout':c.ell(cx,my+1,3,3,K);c.ell(cx,my+2,1,1,R)
+        else:c.rect(cx-mw//2,my,cx+mw//2,my,K);c.px(cx-mw//2-1,my+1,K);c.px(cx+mw//2+1,my+1,K)
+def legs2(c,x1,x2,y,col=K,l=8):c.rect(x1,y,x1+2,y+l,col);c.rect(x2,y,x2+2,y+l,col);c.rect(x1-2,y+l,x1+3,y+l+1,col);c.rect(x2-1,y+l,x2+4,y+l+1,col)
+def arms2(c,y,x1=6,x2=58,col=K):c.line(x1+8,y,x1,y+10,col);c.line(x2-8,y,x2,y+10,col)
+def parcel():
+    c=C(64,64);c.rect(10,14,54,52,CARD);c.rect(29,14,35,52,'#e8d8a0');c.rect(10,30,54,34,'#e8d8a0');c.rect(14,40,26,48,WH);legs2(c,18,42,52,K,6)
+    shade3(c);mood(c,16,40,20,'happy');return c
+def palletmimic():
+    c=C(64,64);W2='#b8864a'
+    for y in(30,40,50):c.rect(4,y,60,y+5,W2)
+    for x in(4,30,56):c.rect(x,30,x+4,56,dark(W2,.85))
+    c.poly([(8,30),(56,30),(50,20),(14,20)],'#5a2a1a');[c.poly([(x,30),(x+3,24),(x+6,30)],WH) for x in range(12,50,8)]
+    shade3(c);eye(c,20,36,Y,4,3,False);eye(c,40,36,Y,4,3,False);return c
+def forklift():
+    c=C(64,64);c.rect(14,24,48,48,SAFE);c.rect(20,8,44,24,'#8fd0ff');c.rect(18,6,46,8,K);c.rect(4,10,7,56,STEEL);c.rect(0,50,14,53,STEEL)
+    c.ell(22,54,6,6,'#2b2b2b');c.ell(42,54,6,6,'#2b2b2b')
+    shade3(c);mood(c,24,36,13,'happy',w=3,h=4);c.ell(22,30,2,2,'#f07a9a');c.ell(44,30,2,2,'#f07a9a');return c
+def hermit():
+    c=C(64,64);B='#2f7a8a';c.rect(4,14,60,56,B)
+    for x in range(8,60,6):c.rect(x,16,x+1,54,dark(B,.85))
+    c.rect(26,30,38,56,'#1b1b22');c.ell(32,40,4,4,SK);c.rect(30,44,34,56,'#8a6a44');c.ell(32,36,5,3,GREY)
+    shade3(c);eye(c,30,39,EYE,2,2,False);eye(c,33,39,EYE,2,2,False);return c
+def clockin():
+    c=C(64,64);c.rect(14,6,50,58,'#9aa1ad');c.rect(18,10,46,26,'#2b2f36');c.rect(20,12,44,24,'#5aa845');c.rect(24,40,40,52,CARD);c.rect(26,34,38,40,K)
+    shade3(c);mood(c,22,36,14,'tired',col='#1b3a1b',w=4,h=4,mouth=False);c.rect(26,21,38,21,'#1b3a1b');return c
+def locker():
+    c=C(64,96);c.rect(14,4,50,92,'#5a7a9a');c.rect(14,4,50,6,dark('#5a7a9a',.8))
+    for y in(10,14,18):c.rect(20,y,44,y+1,K)
+    c.rect(44,46,47,54,MT)
+    shade3(c);mood(c,22,36,30,'smug');c.rect(18,80,46,82,'#3a5a7a');return c
+def urn():
+    c=C(64,64);c.ell(32,34,18,22,MT);c.rect(14,14,50,18,STEEL);c.rect(28,6,36,14,STEEL);c.rect(46,40,58,44,STEEL);c.rect(54,44,58,50,STEEL);legs2(c,20,40,54,STEEL,4)
+    for x,y in((26,2),(34,0),(40,4)):c.ell(x,y,2,2,WH)
+    shade3(c);mood(c,22,36,28,'tired');return c
+def pie():
+    c=C(64,64);c.ell(32,40,26,14,'#d9a04a');c.ell(32,34,24,10,'#e8b860');[c.rect(x,30,x+3,32,'#a86a2a') for x in(18,30,42)];c.rect(10,44,54,50,'#c8903a')
+    shade3(c);mood(c,22,38,34,'smug',w=3,h=4,my=44);return c
+def poster():
+    c=C(64,96);c.rect(8,6,56,90,WH);c.rect(12,10,52,50,'#6fb7ff');c.poly([(14,50),(32,22),(50,50)],'#8a93a0');c.rect(14,60,50,64,MGMT);c.rect(18,70,46,72,K);c.rect(20,76,44,78,K)
+    shade3(c);mood(c,22,38,30,'happy',col=EYE,w=3,h=4);return c
+def drone():
+    c=C(64,64);c.rect(20,24,44,38,'#e9ecef');[c.rect(x,20,x+16,22,K) for x in(2,46)];c.rect(8,22,10,28,K);c.rect(52,22,54,28,K);c.line(20,26,10,22,K);c.line(44,26,54,22,K)
+    c.rect(24,40,40,54,CARD);c.line(24,38,24,40,K);c.line(40,38,40,40,K)
+    shade3(c);eye(c,26,28,MGMT,3,3);eye(c,35,28,MGMT,3,3);return c
+def checkout():
+    c=C(64,96);c.rect(10,30,54,92,'#e9ecef');c.rect(14,10,50,36,'#2b2f36');c.rect(16,12,48,34,'#5aa845');c.rect(10,56,54,60,'#2b2f36');c.rect(40,64,50,70,R)
+    shade3(c);mood(c,20,36,18,'angry',col='#1b3a1b',w=4,h=4,mouth=False);c.rect(24,28,40,29,'#1b3a1b');c.rect(14,4,22,8,R);return c
+def report():
+    c=C(64,96);c.rect(10,8,54,90,WH);c.rect(10,8,54,20,MGMT);c.rect(16,30,48,31,K);c.rect(16,36,44,37,K)
+    for i,h in enumerate((10,18,14,26)):c.rect(18+i*8,80-h,22+i*8,80,R if i==3 else MGMT)
+    shade3(c);mood(c,20,38,42,'smug',w=3,h=4);return c
+def flask():
+    c=C(64,96);c.rect(20,20,44,88,'#5a8a6a');c.rect(22,10,42,20,STEEL);c.rect(24,4,40,10,'#5a8a6a');legs2(c,24,36,88,K,4)
+    shade3(c);mood(c,24,36,40,'tired');return c
+def picketsign():
+    c=C(64,96);c.rect(8,6,56,44,WH);c.rect(12,12,52,18,UNION);c.rect(14,24,50,26,K);c.rect(30,44,34,92,'#8a5a34')
+    shade3(c);mood(c,18,40,30,'shout',w=3,h=4,my=36);return c
+def brazier():
+    c=C(64,64);c.rect(14,24,50,60,'#6d737d');[c.rect(14,y,50,y+1,'#4a4f57') for y in(32,44,54)]
+    c.poly([(16,24),(24,6),(30,18),(36,2),(42,16),(48,24)],SAFE);c.poly([(22,24),(28,12),(34,20),(40,10),(44,24)],Y)
+    shade3(c);mood(c,22,36,36,'happy',w=3,h=4);return c
+def rulebook():
+    c=C(64,96);c.rect(8,10,56,88,'#8a2a2a');c.rect(10,12,54,86,'#a83a3a');c.rect(14,18,50,24,Y);c.rect(52,10,56,88,'#f4efe6')
+    shade3(c);mood(c,18,38,40,'angry');c.rect(16,60,48,62,Y);return c
+def scanback():
+    c=C(64,64);c.rect(6,12,58,52,WH);[c.rect(x,16,x+(2 if x%3 else 1),40,K) for x in range(10,56,4)]
+    c.rect(4,30,60,31,R)
+    shade3(c);eye(c,20,44,EYE,3,3);eye(c,40,44,EYE,3,3);return c
+def picker():
+    c=C(64,96);c.rect(18,30,46,70,SAFE);c.rect(22,10,42,28,'#e9ecef');c.rect(30,70,34,82,STEEL);c.ell(32,86,10,4,'#2b2b2b')
+    c.line(18,40,4,56,STEEL);c.line(46,40,60,30,STEEL);c.rect(56,24,62,30,STEEL)
+    shade3(c);eye(c,26,16,R,4,4,False);eye(c,34,16,R,4,4,False);c.rect(24,50,40,56,WH);c.rect(26,52,38,53,K);return c
+def conveyor():
+    c=C(64,64);c.rect(2,30,62,40,'#3a3f47');[c.ell(x,35,4,4,STEEL) for x in(8,22,36,50)];c.rect(4,40,6,58,STEEL);c.rect(58,40,60,58,STEEL)
+    c.rect(18,14,36,30,CARD);c.rect(40,20,52,30,CARD)
+    shade3(c);mood(c,20,30,18,'angry',w=2,h=3,mouth=False);return c
+def orgchart():
+    c=C(64,96);c.rect(6,6,58,90,WH);c.rect(26,12,38,22,MGMT);c.line(32,22,32,30,K);c.line(14,30,50,30,K)
+    for x in(10,26,42):c.line(x+6,30,x+6,36,K);c.rect(x,36,x+12,44,MGMT if x!=26 else R)
+    shade3(c);mood(c,20,38,60,'smug',w=3,h=4);return c
+def cranehook():
+    c=C(64,96);c.rect(30,0,34,40,K);c.rect(22,40,42,52,SAFE);c.poly([(26,52),(38,52),(40,76),(32,88),(20,80),(24,76),(30,80),(32,74)],STEEL)
+    shade3(c);eye(c,26,44,EYE,3,3);eye(c,35,44,EYE,3,3);return c
+def lashing():
+    c=C(64,64);c.rect(4,26,60,34,Y);c.rect(22,20,42,40,STEEL);c.rect(26,24,38,36,'#4a4f57')
+    shade3(c);mood(c,26,34,26,'tired',w=3,h=3,mouth=False);return c
+def foghorn():
+    c=C(64,64);c.poly([(10,26),(54,6),(54,58),(10,38)],'#c9a040');c.rect(2,26,10,38,'#8a6a2a');c.rect(4,38,8,58,K)
+    for x in(56,60):c.line(x,24,x+2,40,K)
+    shade3(c);mood(c,26,40,26,'shout',w=3,h=4,my=34);return c
+def minutes():
+    c=C(64,96);c.rect(10,8,54,90,'#f4efe6');[c.rect(16,y,48,y,'#7d838d') for y in range(20,86,6)];c.rect(10,8,54,12,UNION)
+    shade3(c);mood(c,20,38,36,'tired',w=3,h=4);return c
+def sorterarm():
+    c=C(64,96);c.rect(20,80,44,92,STEEL);c.rect(28,50,36,80,SAFE);c.line(32,50,52,24,SAFE);c.line(33,50,53,24,SAFE);c.line(34,50,54,24,SAFE);c.rect(48,14,58,24,STEEL)
+    c.ell(32,50,6,6,'#4a4f57')
+    shade3(c);eye(c,50,17,R,3,3,False);eye(c,54,17,R,2,3,False);return c
+def tapegun():
+    c=C(64,64);c.ell(24,26,16,16,'#8a6a2a');c.ell(24,26,6,6,'#c9a46a');c.rect(28,34,52,42,R);c.rect(40,42,48,60,R);c.rect(48,30,60,34,STEEL)
+    shade3(c);mood(c,14,26,20,'smug',w=3,h=3,mouth=False);return c
+def shrinkwrap():
+    c=C(64,64);c.rect(4,14,60,56,'#9aa1ad');c.rect(12,22,52,48,'#2b2f36');c.ell(32,35,16,10,'#f2853a');c.rect(4,48,60,56,'#6d737d')
+    shade3(c);eye(c,20,26,Y,4,4);eye(c,40,26,Y,4,4);c.rect(26,40,38,41,Y);return c
+def dashboard():
+    c=C(64,64);c.rect(2,8,62,48,'#2b2f36');c.rect(4,10,60,46,'#1f3a5a');c.rect(28,48,36,58,'#2b2f36');c.rect(18,58,46,60,'#2b2f36')
+    for i,h in enumerate((8,14,10,20,26)):c.rect(8+i*10,42-h,13+i*10,42,'#5aa845' if i<4 else R)
+    shade3(c);mood(c,14,44,14,'smug',col=WH,w=3,h=3,mouth=False);return c
+def boxstack():
+    c=C(64,96)
+    for y,col in((60,'#c8323b'),(30,'#2f7a8a'),(0,SAFE)):c.rect(4,y+2,60,y+30,col);[c.rect(x,y+4,x+1,y+28,dark(col,.85)) for x in range(8,60,6)]
+    shade3(c);mood(c,18,40,40,'angry');return c
+def gullsteward():
+    c=C(64,64);bird(c,'#f4f1ea','#f2c14e',tail='#9aa1ad',legs='#f2c14e');c.rect(26,34,46,38,UNION);c.rect(30,30,42,34,WH)
+    shade3(c);eye(c,17,25,EYE,3,3);c.line(15,22,21,24,K);return c
+def reefer():
+    c=C(64,64);c.rect(4,8,60,58,'#e9ecef');[c.rect(8,y,56,y+1,'#b9bfc8') for y in range(14,56,6)];c.ell(32,32,12,12,'#8fd0ff');c.ell(32,32,3,3,STEEL)
+    shade3(c);mood(c,12,46,14,'tired',w=3,h=3,mouth=False);return c
+def galley():
+    c=C(64,64);c.rect(8,20,56,60,'#2b2f36');c.rect(12,30,52,52,'#4a4f57');c.rect(8,14,56,20,'#6d737d');c.ell(22,12,6,3,'#8a2a2a');c.ell(42,12,6,3,'#8a2a2a')
+    c.rect(16,40,48,44,SAFE)
+    shade3(c);mood(c,20,38,30,'angry',col=Y,w=4,h=3,mouth=False);return c
+def dvan():
+    c=C(64,64);c.rect(2,18,48,48,WH);c.poly([(48,24),(58,30),(62,48),(48,48)],WH);c.rect(50,28,58,36,'#8fd0ff');c.rect(8,28,40,32,MGMT)
+    c.ell(14,50,6,6,'#2b2b2b');c.ell(48,50,6,6,'#2b2b2b')
+    shade3(c);eye(c,52,30,EYE,2,3);eye(c,56,30,EYE,2,3);return c
+def cargobike():
+    c=C(64,64);c.rect(4,26,30,44,'#5aa845');c.ell(12,52,8,8,'#2b2b2b');c.ell(50,52,8,8,'#2b2b2b');c.ell(12,52,5,5,'#9aa1ad');c.ell(50,52,5,5,'#9aa1ad')
+    c.line(30,44,50,52,K);c.line(30,44,44,24,K);c.rect(40,20,50,22,K);c.line(44,24,40,44,K)
+    shade3(c);mood(c,8,20,30,'tired',w=3,h=3,mouth=False);return c
+def charger():
+    c=C(64,96);c.rect(16,10,48,92,'#5aa845');c.rect(20,16,44,34,'#1b1b22');c.poly([(30,18),(26,28),(32,28),(28,34),(38,24),(32,24),(36,18)],Y)
+    c.line(48,50,58,70,K);c.rect(54,70,60,78,K)
+    shade3(c);mood(c,22,36,44,'angry',w=3,h=4);return c
+def fridgelorry():
+    c=C(64,64);c.rect(2,10,44,48,'#e9ecef');c.rect(44,22,62,48,MGMT);c.rect(48,26,58,34,'#8fd0ff');c.ell(12,50,6,6,'#2b2b2b');c.ell(50,50,6,6,'#2b2b2b')
+    for i in range(5):c.poly([(8+i*7,24),(10+i*7,20),(12+i*7,24),(10+i*7,28)],Y if i<2 else '#b9bfc8')
+    shade3(c);eye(c,50,28,EYE,2,3);eye(c,54,28,EYE,2,3);return c
+def skittles():
+    c=C(64,96)
+    for x,y in((14,40),(32,30),(50,40)):c.ell(x,y+30,7,14,WH);c.ell(x,y+10,5,6,WH);c.rect(x-5,y+18,x+5,y+20,R)
+    shade3(c)
+    for x,y in((14,40),(32,30),(50,40)):eye(c,x-3,y+8,EYE,2,3,False);eye(c,x+1,y+8,EYE,2,3,False)
+    return c
+def bingo():
+    c=C(64,96);man(c,'#8a2a6a','#2b2f36','#c9a040');c.ell(8,58,6,6,'#f2c14e');c.rect(6,56,10,60,K)
+    shade3(c);face_(c,'grin');return c
+def jukebox():
+    c=C(64,96);c.ell(32,24,24,20,'#c8323b');c.rect(8,24,56,90,'#c8323b');c.ell(32,26,18,14,Y);c.rect(14,46,50,72,'#2b2f36');c.rect(14,80,50,86,'#8a2a2a')
+    for i in range(6):c.rect(18+i*5,50,20+i*5,68,'#8fd0ff' if i%2 else '#f07a9a')
+    shade3(c);mood(c,22,36,20,'shout',w=3,h=4,my=28);return c
+def tombola():
+    c=C(64,64);c.ell(32,30,22,20,'#f2c14e');c.ell(32,30,16,14,'#e88aa0');c.rect(28,50,36,58,STEEL);c.rect(16,58,48,60,STEEL);c.line(54,30,62,22,STEEL)
+    for x,y in((26,24),(36,30),(30,36)):c.ell(x,y,3,2,'#c8323b')
+    shade3(c);mood(c,22,36,18,'happy',w=3,h=3,mouth=False);return c
+def cableloom():
+    c=C(64,64)
+    for i,col in enumerate((R,MGMT,Y,'#5aa845',K)):c.line(4,20+i*6,60,44-i*4,col);c.line(4,21+i*6,60,45-i*4,col)
+    c.ell(32,32,12,10,'#2b2f36')
+    shade3(c);eye(c,26,28,Y,3,3,False);eye(c,35,28,Y,3,3,False);return c
+def chatbot():
+    c=C(64,64);c.rect(10,10,54,44,'#e9ecef');c.poly([(18,44),(14,56),(28,44)],'#e9ecef');c.rect(30,2,34,10,STEEL);c.ell(32,2,3,3,R)
+    shade3(c);eye(c,20,20,MGMT,5,6);eye(c,38,20,MGMT,5,6);c.rect(24,34,40,35,K);c.px(23,33,K);c.px(41,33,K);return c
+def serverrack():
+    c=C(64,96);c.rect(12,4,52,92,'#2b2f36')
+    for y in range(10,88,10):c.rect(16,y,48,y+6,'#4a4f57');c.px(44,y+3,'#5aa845');c.px(40,y+3,R)
+    for x,y in((20,0),(40,2)):c.ell(x,y,3,2,'#f2853a')
+    shade3(c);mood(c,20,36,30,'tired',col=Y,w=4,h=3,mouth=False);return c
+def aiassist():
+    c=C(64,64);c.ell(32,32,22,22,'#8a5ab8');c.ell(32,32,16,16,'#b98ae8');c.ell(32,32,8,8,WH)
+    for a in range(0,360,45):
+        import math;x=32+int(28*math.cos(math.radians(a)));y=32+int(28*math.sin(math.radians(a)));c.ell(x,y,2,2,'#b98ae8')
+    shade3(c);eye(c,26,28,EYE,3,4);eye(c,35,28,EYE,3,4);c.rect(28,38,36,38,K);return c
+def chairstack():
+    c=C(64,96)
+    for i in range(4):y=20+i*16;c.rect(12,y,52,y+4,'#6d737d');c.line(14,y+4,10,y+14,'#4a4f57');c.line(50,y+4,54,y+14,'#4a4f57')
+    shade3(c);mood(c,20,38,8,'angry',w=3,h=4,mouth=False);return c
+def megaphone():
+    c=C(64,64);c.poly([(14,26),(54,10),(54,54),(14,38)],WH);c.rect(44,10,54,54,UNION);c.rect(6,26,14,38,'#2b2f36');c.rect(14,38,20,52,'#2b2f36')
+    shade3(c);mood(c,24,36,26,'shout',w=3,h=3,my=33);return c
+def duplicator():
+    c=C(64,64);c.rect(6,24,58,54,'#6d737d');c.ell(32,24,18,8,'#9aa1ad');c.rect(46,14,50,24,K);c.rect(50,12,58,16,K);c.rect(14,54,50,60,'#d8c8f8')
+    shade3(c);mood(c,20,38,32,'tired',w=3,h=3);return c
+def faxmachine():
+    c=C(64,64);c.rect(6,26,58,54,'#e9e3d8');c.rect(10,30,30,40,'#2b2f36');c.rect(36,30,54,34,K);c.rect(14,10,50,26,WH);c.rect(2,20,10,44,'#2b2f36')
+    shade3(c);mood(c,14,22,32,'smug',col='#5aa845',w=3,h=3,mouth=False);return c
+def shelftower():
+    c=C(64,96);c.rect(10,4,54,80,SAFE);[c.rect(12,y,52,y+2,'#8a5a1a') for y in(20,40,60)]
+    for y in(8,26,46):c.rect(16,y,28,y+11,CARD);c.rect(32,y+2,46,y+11,'#2f7a8a')
+    c.rect(12,80,52,86,'#2b2f36');c.ell(18,88,4,4,K);c.ell(46,88,4,4,K)
+    shade3(c);eye(c,22,64,EYE,4,4);eye(c,38,64,EYE,4,4);return c
+def gridshuttle():
+    c=C(64,64);c.rect(8,22,56,48,'#2f7a8a');c.rect(8,18,56,22,'#5aa8b8');c.ell(14,52,4,4,K);c.ell(50,52,4,4,K);c.rect(24,4,40,18,CARD)
+    shade3(c);mood(c,18,38,30,'happy',col=WH,w=4,h=3,mouth=False);return c
+def blastfreezer():
+    c=C(64,96);c.rect(8,4,56,92,'#e9ecef');c.rect(8,4,22,92,'#c9eaf8');c.rect(26,10,52,88,'#8fd0ff')
+    for x,y in((30,20),(44,40),(34,64)):c.poly([(x,y),(x+3,y-4),(x+6,y),(x+3,y+4)],WH)
+    shade3(c);mood(c,30,42,44,'shout',w=3,h=4,my=52);return c
+def digitaltwin():
+    c=C(64,96);man(c,'#3b9ae8','#2b6ab8','#5ab8f8',shoes='#8fd0ff',skin='#8fd0ff')
+    for y in range(4,94,6):c.rect(0,y,63,y,None) if False else None
+    shade3(c);eye(c,22,27,WH,3,4,False);eye(c,35,27,WH,3,4,False)
+    for y in range(6,94,5):
+        for x in range(64):
+            if c.g[y][x] and c.g[y][x]!=K:c.g[y][x]=light(c.g[y][x],.35)
+    return c
+# Hafenost bosses (128x128)
+def bigman(c,top,legs,hair,skin=SK,bald=False,cap=None,beard=None,shoes='#2b2f36'):
+    c.rect(38,86,58,118,legs);c.rect(70,86,90,118,legs);c.rect(32,116,58,124,shoes);c.rect(70,116,96,124,shoes)
+    c.rect(32,52,96,92,top);c.rect(18,54,32,86,top);c.rect(96,54,110,86,top);c.ell(25,90,7,7,skin);c.ell(103,90,7,7,skin)
+    c.rect(56,44,72,54,skin);c.ell(64,30,22,22,skin);c.ell(42,32,3,5,skin);c.ell(86,32,3,5,skin)
+    if not bald:c.ell(64,14,22,10,hair);c.rect(42,12,48,30,hair);c.rect(80,12,86,30,hair)
+    if cap:c.ell(64,12,22,9,cap);c.rect(42,13,86,17,cap);c.rect(22,15,48,19,cap)
+    if beard:c.rect(46,36,82,46,beard);c.ell(64,46,16,8,beard)
+def bigface(c,m='angry',skin=SK):
+    eye(c,52,26,EYE,5,6);eye(c,70,26,EYE,5,6)
+    if m=='angry':c.line(46,20,58,24,K);c.line(46,21,58,25,K);c.line(82,20,70,24,K);c.line(82,21,70,25,K)
+    else:c.rect(48,20,58,21,K);c.rect(70,20,80,21,K)
+    c.rect(62,36,66,37,dark(skin,.8))
+def brunhilde():
+    c=C(128,128);bigman(c,UNION,'#2b2f36','#c8a040');c.ell(64,8,10,8,'#c8a040');c.rect(32,62,96,66,WH)
+    c.rect(102,40,106,96,'#8a5a34');c.rect(92,20,124,42,WH);c.rect(96,26,120,30,UNION)
+    shade3(c);bigface(c);c.ell(64,44,4,3,K);c.ell(64,45,2,1,R);return c
+def kevin():
+    c=C(128,128);bigman(c,MGMT,'#2b2f36','#e3b04a');c.poly([(56,52),(64,68),(72,52)],WH);c.rect(62,56,66,80,'#f2853a')
+    c.rect(0,50,18,80,'#e9ecef');c.rect(2,54,16,60,'#5aa845');c.rect(2,64,12,70,R)
+    shade3(c);bigface(c,'smug');c.rect(54,42,74,43,K);c.px(53,41,K);c.px(75,41,K);return c
+def horst():
+    c=C(128,128);bigman(c,'#8a2a2a','#3a3f47','#6b5a48',cap='#2b2f36',beard='#6b5a48');c.rect(32,70,96,74,Y)
+    c.poly([(104,40),(122,30),(122,60),(104,50)],WH);c.rect(100,40,104,50,UNION)
+    shade3(c);bigface(c);return c
+def twins():
+    c=C(128,128)
+    for ox in(0,64):
+        c.rect(ox+8,70,ox+56,90,SAFE);c.rect(ox+44,20,ox+50,70,'#2b2f36');c.rect(ox+38,16,ox+56,22,'#2b2f36');c.rect(ox+4,90,ox+60,96,STEEL);c.ell(ox+14,104,6,6,K);c.ell(ox+50,104,6,6,K)
+    shade3(c)
+    for ox in(0,64):mood(c,ox+16,ox+32,74,'angry',w=4,h=4,mouth=False)
+    return c
+def optimiser():
+    c=C(128,128);c.rect(30,40,98,108,'#9aa1ad');c.rect(38,10,90,40,'#e9ecef');c.rect(42,14,86,36,'#1f3a5a');c.rect(40,108,52,124,STEEL);c.rect(76,108,88,124,STEEL)
+    c.rect(10,50,30,58,STEEL);c.rect(98,50,118,58,STEEL);c.rect(46,56,82,96,'#2b2f36')
+    for i in range(4):c.line(50,60+i*9,78,64+i*7,'#5aa845')
+    shade3(c);eye(c,52,20,R,8,6,False);eye(c,70,20,R,8,6,False);c.rect(56,30,72,31,R);return c
+def unit9():
+    c=C(128,128);c.rect(34,44,94,104,'#2b2f36');c.ell(64,26,24,20,'#4a4f57');c.rect(40,104,56,124,'#4a4f57');c.rect(72,104,88,124,'#4a4f57')
+    c.rect(14,48,34,90,'#4a4f57');c.rect(94,48,114,90,'#4a4f57');c.rect(44,56,84,70,Y);c.rect(48,60,80,66,K)
+    c.rect(100,90,124,100,'#e9ecef')
+    shade3(c);eye(c,50,20,R,10,6,False);eye(c,68,20,R,10,6,False);c.rect(54,34,74,35,R);return c
+
 FOES={'mouse':mouse,'roach':roach,'rat':rat,'roomba':roomba,'goose':goose,'hen':hen,'rabbit':rabbit,'rooster':rooster,
       'ropekid':ropekid,'twolessons':twolessons,'champ':champ,'favourite':favourite,'spider':spider,'toad':toad,'marten':marten,'matriarch':matriarch,
       'cat':cat,'kitten':kitten,'tomcat':tomcat,'enforcer':enforcer,'bigred':bigred,
@@ -365,7 +623,251 @@ FOES={'mouse':mouse,'roach':roach,'rat':rat,'roomba':roomba,'goose':goose,'hen':
       'gull':gull,'warden':warden,'wetrat':wetrat,'carp':carp,'mergran':mergran,'rollman':rollman,'pigeon':pigeon,'dryer':dryer,'door':door,'gaz':gaz,'pidge':pidge,
       'customer':customer,'refill':refill,'kiosk':kiosk,'mascot':mascot,'toddler':toddler,'relative':relative,'visitor':visitor,'inheritor':inheritor,
       'stan':stan,'trayman':trayman,'dinnerlady':dinnerlady,'pudding':pudding,'temp':temp,'cleaner':cleaner,'manager':manager,'matron':matron,
-      'commando':commando,'spotter':spotter,'squadron':squadron,'whisperer':whisperer,'eileen':eileen}
+      'commando':commando,'spotter':spotter,'squadron':squadron,'whisperer':whisperer,'eileen':eileen,
+      'parcel':parcel,'palletmimic':palletmimic,'forklift':forklift,'hermit':hermit,'clockin':clockin,'locker':locker,'urn':urn,'pie':pie,'poster':poster,'drone':drone,'checkout':checkout,'report':report,'flask':flask,'picketsign':picketsign,'brazier':brazier,'rulebook':rulebook,'scanback':scanback,'picker':picker,'conveyor':conveyor,'orgchart':orgchart,'cranehook':cranehook,'lashing':lashing,'foghorn':foghorn,'minutes':minutes,'sorterarm':sorterarm,'tapegun':tapegun,'shrinkwrap':shrinkwrap,'dashboard':dashboard,'boxstack':boxstack,'gullsteward':gullsteward,'reefer':reefer,'galley':galley,'dvan':dvan,'cargobike':cargobike,'charger':charger,'fridgelorry':fridgelorry,'skittles':skittles,'bingo':bingo,'jukebox':jukebox,'tombola':tombola,'cableloom':cableloom,'chatbot':chatbot,'serverrack':serverrack,'aiassist':aiassist,'chairstack':chairstack,'megaphone':megaphone,'duplicator':duplicator,'faxmachine':faxmachine,'shelftower':shelftower,'gridshuttle':gridshuttle,'blastfreezer':blastfreezer,'digitaltwin':digitaltwin,'brunhilde':brunhilde,'kevin':kevin,'twins':twins,'optimiser':optimiser,'horst':horst,'unit9':unit9}
+# ---------------- trade grounds (scavenging, fishing, cooking, gardening, jewelling) ----------------
+import math
+FRIDGE='#e9ecef';SOIL='#6b4a2e';WATER='#3a6f8f';GOLD='#f2c14e'
+def fridgemimic():
+    c=C(64,96);c.rect(12,4,52,90,FRIDGE);c.rect(12,34,52,36,'#b9bfc8');c.rect(46,12,48,28,STEEL);c.rect(46,42,48,60,STEEL)
+    c.rect(14,62,50,74,'#8a2a2a');[c.poly([(x,62),(x+3,68),(x+6,62)],WH) for x in range(15,48,7)];[c.poly([(x,74),(x+3,69),(x+6,74)],WH) for x in range(18,46,7)]
+    c.rect(18,40,24,44,'#5aa845');c.rect(30,10,40,18,'#f07a9a')
+    shade3(c);mood(c,18,34,44,'angry',col=Y,w=5,h=4,mouth=False);return c
+def sortbot():
+    c=C(64,96);c.rect(18,30,46,68,'#5aa845');c.rect(22,8,42,28,'#e9ecef');c.rect(28,68,36,80,STEEL);c.ell(32,86,12,5,'#2b2b2b')
+    c.line(18,40,6,58,STEEL);c.line(46,40,58,58,STEEL);c.rect(2,58,10,64,STEEL);c.rect(54,58,62,64,STEEL)
+    c.rect(24,44,40,56,'#2f7a3a');c.poly([(28,46),(36,46),(32,54)],WH)
+    shade3(c);eye(c,25,14,'#5aa845',4,4,False);eye(c,35,14,'#5aa845',4,4,False);c.rect(27,22,37,22,K);return c
+def bulkysofa():
+    c=C(64,64);c.rect(4,22,60,52,'#8a5a3a');c.rect(0,30,10,54,'#7a4a2a');c.rect(54,30,63,54,'#7a4a2a');c.rect(10,38,54,46,'#a8704a')
+    c.rect(6,54,10,60,K);c.rect(54,54,58,60,K);c.line(30,38,30,46,'#6a3a1a');c.rect(40,24,48,30,'#f2c14e')
+    shade3(c);mood(c,18,36,28,'tired',w=5,h=3,mouth=True,my=36,mw=10);return c
+def bucketcrab():
+    c=C(64,64);c.poly([(16,26),(48,26),(44,58),(20,58)],WH);c.rect(14,22,50,26,'#c9ced6');c.rect(18,34,46,40,MGMT)
+    c.ell(32,22,14,8,'#e8643a');c.ell(8,16,6,5,'#e8643a');c.ell(56,16,6,5,'#e8643a');c.line(14,20,18,22,'#e8643a');c.line(50,20,46,22,'#e8643a')
+    c.rect(24,10,26,16,'#e8643a');c.rect(38,10,40,16,'#e8643a')
+    shade3(c);eye(c,23,6,EYE,4,4);eye(c,37,6,EYE,4,4);return c
+def wisheel():
+    c=C(64,64)
+    pts=[(4+i*2,32+int(10*math.sin(i/3.0))) for i in range(28)]
+    for x,y in pts:c.ell(x,y,4,5,'#4a6a3a')
+    c.ell(8,30,7,7,'#4a6a3a')
+    for x,y in pts[6::5]:c.ell(x,y,2,2,GOLD)
+    shade3(c);eye(c,4,26,Y,3,3);c.line(2,34,10,35,K);return c
+def wellkeeper():
+    c=C(64,64);c.ell(34,38,26,16,'#5a6a5a');c.poly([(58,38),(63,24),(63,52)],'#4a5a4a');c.ell(30,46,18,6,'#8a9a7a')
+    c.line(10,40,0,50,K);c.line(10,42,2,56,K);c.line(12,36,0,30,K)
+    for x in(26,36,46):c.ell(x,30,3,2,GOLD)
+    shade3(c);mood(c,12,22,32,'smug',col=Y,w=4,h=4,mouth=False);c.rect(6,44,18,45,K);return c
+def starter():
+    c=C(64,64);c.poly([(18,24),(46,24),(48,60),(16,60)],'#c9eaf8');c.rect(16,18,48,24,'#c9ced6')
+    c.ell(32,20,20,10,'#efe0b8');c.ell(14,30,6,10,'#efe0b8');c.ell(50,34,6,12,'#efe0b8');c.rect(18,32,46,58,'#efe0b8')
+    for x,y in((24,40),(38,48),(30,54)):c.ell(x,y,2,2,'#d8c494')
+    shade3(c);mood(c,22,36,24,'happy',w=4,h=4,my=34);return c
+def runcrate():
+    c=C(64,96);c.rect(10,20,54,60,'#c99a5a');[c.rect(10,y,54,y+1,'#8a6a3a') for y in(32,46)];c.rect(10,20,12,60,'#8a6a3a');c.rect(52,20,54,60,'#8a6a3a')
+    for x,col in((18,'#5aa845'),(30,'#e8643a'),(42,'#f2c14e')):c.ell(x,18,5,5,col)
+    legs2(c,20,40,60,K,24);c.line(10,30,2,44,K);c.line(54,30,62,44,K)
+    shade3(c);mood(c,20,36,36,'shout',w=4,h=4,my=48);return c
+def stockpot():
+    c=C(64,64);c.rect(8,22,56,58,STEEL);c.ell(32,22,24,6,'#6a4a2a');c.rect(0,28,8,32,'#4a4f57');c.rect(56,28,63,32,'#4a4f57')
+    for x,y in((20,10),(34,6),(44,12)):c.ell(x,y,3,3,'#e9e3d8')
+    c.ell(18,22,3,2,'#8a5a3a');c.ell(42,22,4,2,'#c8a040')
+    shade3(c);mood(c,18,38,34,'angry',w=5,h=4,my=46,mw=12);return c
+def wormball():
+    c=C(64,64)
+    for i in range(40):a=i*0.9;r=6+(i%5)*3;x=32+int(r*math.cos(a));y=36+int(r*math.sin(a)*0.8);c.ell(x,y,3,3,'#d88a8a' if i%2 else '#c87a7a')
+    shade3(c);eye(c,26,32,EYE,3,4);eye(c,36,32,EYE,3,4);c.rect(29,40,35,40,K);return c
+def heaprat():
+    c=rat_base('#8a7a5a');c.ell(48,30,10,6,'#5aa845');c.rect(44,26,52,28,'#8ac85a')
+    shade3(c);eye(c,10,42,R,3,3);c.rect(1,47,3,49,PINK);return c
+def rat_base(F):
+    c=C(64,64)
+    c.ell(36,46,19,12,F);c.ell(16,44,11,9,F);c.poly([(2,48),(12,38),(12,54)],F);c.ell(22,32,6,6,F);c.ell(22,32,3,4,PINK)
+    c.rect(24,56,29,58,F);c.rect(42,56,47,58,F);c.line(54,50,62,54,PINK);c.line(54,51,62,55,PINK);return c
+def badger():
+    c=C(64,64);c.ell(38,44,22,14,'#4a4a4a');c.ell(16,40,12,10,WH);c.poly([(2,44),(12,34),(14,50)],WH)
+    c.rect(10,32,14,48,'#1b1b22');c.rect(20,32,24,48,'#1b1b22');c.rect(26,54,32,60,K);c.rect(46,54,52,60,K)
+    c.rect(32,32,46,44,'#c8323b');c.rect(36,36,42,40,GOLD)   # committee rosette
+    shade3(c);eye(c,11,38,WH,2,2,False);eye(c,21,38,WH,2,2,False);c.rect(1,44,4,46,K);return c
+def nguard():
+    c=C(64,96);man(c,'#2b3a5a','#1f2a40','#7a7a7a',shoes='#1b1b22',cap='#2b3a5a');c.rect(23,46,29,50,GOLD);c.rect(19,62,45,64,'#1b1b22')
+    c.rect(50,56,56,70,'#4a4f57');c.ell(53,54,4,3,'#f8e08a')
+    shade3(c);face_(c,'flat','#5a5a5a');return c
+def cashcounter():
+    c=C(64,64);c.rect(8,20,56,56,'#9aa1ad');c.rect(14,26,50,36,'#1f3a2a');c.rect(16,42,48,50,'#4a4f57');c.rect(20,8,44,20,'#7ac87a')
+    for x in range(18,48,6):c.rect(x,8,x+2,20,'#5aa85a')
+    shade3(c);c.rect(18,29,22,33,'#7af07a');c.rect(42,29,46,33,'#7af07a');c.rect(26,32,38,32,'#7af07a');return c
+def lasergrid():
+    c=C(64,64);c.rect(2,4,8,60,'#4a4f57');c.rect(56,4,62,60,'#4a4f57')
+    for y in range(12,58,9):c.line(8,y,56,y+(4 if y%2 else -4),'#ff4a4a')
+    for y in range(12,58,9):c.ell(5,y,2,2,R);c.ell(59,y,2,2,R)
+    shade3(c);mood(c,22,36,24,'angry',col='#ff7a7a',w=4,h=3,mouth=False);return c
+def tipmagnet():
+    c=C(64,64);c.rect(30,0,34,14,K);c.ell(32,26,22,12,'#c8323b');c.rect(10,26,54,36,'#c8323b');c.rect(10,32,54,36,STEEL)
+    for x,y,col in((16,46,'#e9ecef'),(30,50,GOLD),(44,44,MGMT)):c.rect(x,y,x+6,y+4,col)
+    shade3(c);mood(c,20,38,24,'smug',col=Y,w=4,h=3,mouth=False);return c
+def baler():
+    c=C(64,96);c.rect(8,10,56,90,'#3b6fd1');c.rect(14,40,50,80,'#2b2f36');c.rect(14,40,50,46,'#9aa1ad');c.rect(18,60,46,78,CARD)
+    c.rect(26,2,38,10,STEEL)
+    shade3(c);mood(c,18,38,20,'angry',col=Y,w=5,h=4,my=32,mw=12);return c
+def tippiano():
+    c=C(64,64);c.rect(4,10,60,46,'#3a2a1a');c.rect(4,34,60,40,WH);[c.rect(x,34,x+2,37,K) for x in range(8,58,6)];c.rect(8,46,12,60,'#3a2a1a');c.rect(52,46,56,60,'#3a2a1a')
+    c.rect(18,14,46,22,'#6a5a3a')
+    shade3(c);mood(c,18,40,22,'tired',w=5,h=4,mouth=False);c.rect(26,30,38,30,K);return c
+def canalmud():
+    c=C(64,64);c.ell(32,42,26,18,'#5a4a32');c.ell(22,26,10,10,'#5a4a32');c.ell(44,24,8,8,'#5a4a32')
+    c.rect(36,46,52,48,'#9aa1ad');c.ell(20,50,4,3,'#c8323b')   # a bit of trolley and a crisp packet
+    shade3(c);mood(c,22,38,34,'smug',col=Y,w=4,h=4,my=44);return c
+def lockpike():
+    c=C(64,64);c.ell(36,34,24,9,'#5a7a4a');c.poly([(58,34),(63,24),(63,44)],'#4a6a3a');c.poly([(2,32),(14,28),(14,38)],'#5a7a4a')
+    c.rect(4,30,14,31,WH);c.rect(20,40,34,42,'#d8e0c8')
+    c.ell(20,48,6,6,'#c8323b');c.ell(20,48,3,3,None) if False else None;c.rect(18,42,22,44,STEEL)
+    shade3(c);eye(c,12,28,Y,3,3);return c
+def narrowboat():
+    c=C(64,64);c.rect(2,30,62,46,'#2f6a3a');c.rect(10,18,50,30,'#c8323b');c.rect(2,42,62,46,'#1f4a2a')
+    for x in(14,26,38):c.ell(x+3,24,3,3,GOLD)
+    c.rect(54,10,56,30,K);c.ell(55,8,3,3,'#9aa1ad')
+    shade3(c);mood(c,6,18,34,'angry',col=Y,w=4,h=4,mouth=False);return c
+def icebag():
+    c=C(64,64);c.poly([(14,10),(50,10),(56,58),(8,58)],'#3b9a5a');c.rect(14,6,50,12,'#2f7a4a');c.ell(32,40,14,10,'#7ac87a')
+    for x,y in((26,38),(32,42),(38,38)):c.ell(x,y,3,3,'#5aa845')
+    for x,y in((12,20),(52,30)):c.poly([(x,y),(x+2,y-3),(x+4,y),(x+2,y+3)],WH)
+    shade3(c);mood(c,20,38,22,'tired',w=4,h=4,mouth=False);return c
+def rogueice():
+    c=C(64,64);c.rect(10,22,54,58,WH);c.ell(32,22,22,6,'#f0d0e0');c.rect(10,30,54,40,'#c8323b');c.rect(14,32,50,38,WH)
+    c.ell(22,16,8,6,'#f8b8c8');c.ell(40,14,8,7,'#8a5a3a');c.ell(30,10,6,5,'#f8f0d8')
+    shade3(c);mood(c,18,40,44,'smug',w=4,h=4,my=54);c.rect(18,34,46,35,R);return c
+def freezerdoor():
+    c=C(64,96);c.rect(6,2,58,94,'#c9ced6');c.rect(12,8,52,88,'#e9ecef');c.rect(44,40,52,52,STEEL);c.rect(12,8,52,14,'#8fd0ff')
+    for x,y in((18,20),(40,24),(24,70)):c.poly([(x,y),(x+3,y-4),(x+6,y),(x+3,y+4)],'#c9eaf8')
+    shade3(c);mood(c,18,32,32,'angry',col='#3b9ae8',w=5,h=5,my=46,mw=12);return c
+def tunnelworm():
+    c=C(64,64)
+    for i in range(30):x=4+i*2;y=40+int(12*math.sin(i/4.0));c.ell(x,y,5,6,'#d88a8a' if i%3 else '#c87070')
+    c.ell(6,38,8,8,'#d88a8a')
+    shade3(c);eye(c,2,34,EYE,3,3);eye(c,8,34,EYE,3,3);c.rect(2,42,8,42,K);return c
+def helmetmole():
+    c=C(64,64);c.ell(34,44,22,14,'#3a3030');c.ell(16,42,10,9,'#3a3030');c.ell(4,44,4,3,PINK)
+    c.ell(18,30,12,7,'#f2c14e');c.rect(6,32,30,34,'#d8a830');c.ell(8,46,5,3,'#f2b8b8');c.ell(46,56,6,3,'#f2b8b8')
+    shade3(c);eye(c,12,38,EYE,2,2,False);return c
+def rootball():
+    c=C(64,64);c.ell(32,30,20,18,'#7a5a3a');c.ell(32,30,14,12,SOIL)
+    for a in range(0,360,30):x=32+int(30*math.cos(math.radians(a)));y=30+int(28*math.sin(math.radians(a)));c.line(32,30,x,y,'#8a6a4a');c.line(33,30,x+1,y,'#8a6a4a')
+    c.rect(26,10,30,14,'#5aa845')
+    shade3(c);mood(c,22,36,26,'angry',col=Y,w=4,h=4,mouth=False);return c
+def revdoor():
+    c=C(64,96);c.ell(32,10,26,6,'#4a4f57');c.ell(32,88,26,6,'#4a4f57');c.rect(30,10,34,88,STEEL)
+    c.rect(8,14,30,86,'#8fd0ff');c.rect(34,18,54,82,'#bfe6ff');c.rect(8,14,10,86,STEEL);c.rect(52,18,54,82,STEEL)
+    shade3(c);mood(c,14,22,40,'tired',w=3,h=4,mouth=False);return c
+def qticket():
+    c=C(64,96);c.rect(26,40,38,90,'#4a4f57');c.rect(14,4,50,44,'#c8323b');c.rect(18,10,46,22,'#1b1b22');c.rect(30,44,34,60,WH)
+    for i,x in enumerate((20,29,38)):c.rect(x,12,x+6,20,'#ff7a3a')
+    c.rect(20,86,44,92,'#2b2f36')
+    shade3(c);mood(c,20,36,28,'angry',col=Y,w=4,h=4,mouth=False);return c
+def nightsafe():
+    c=C(64,96);c.rect(10,14,54,90,'#6d737d');c.rect(16,22,48,30,'#2b2f36');c.rect(18,25,46,27,GOLD);c.ell(32,60,12,12,'#9aa1ad');c.ell(32,60,4,4,K)
+    for a in range(0,360,45):c.px(32+int(9*math.cos(math.radians(a))),60+int(9*math.sin(math.radians(a))),K)
+    shade3(c);mood(c,18,40,38,'smug',w=4,h=4,mouth=False);return c
+def binbag():
+    c=C(64,64);c.ell(32,40,24,20,'#2b2f36');c.poly([(26,22),(32,10),(38,22)],'#2b2f36');c.rect(28,8,36,10,Y)
+    c.ell(20,34,4,6,'#4a4f57');c.ell(44,46,5,4,'#4a4f57')
+    shade3(c);mood(c,22,36,34,'happy',col=Y,w=4,h=4,my=46);return c
+def gasbubble():
+    c=C(64,64);c.ell(30,36,24,22,'#b8d878');c.ell(22,28,6,5,'#e8f8c8');c.rect(52,6,54,26,'#e9d8a8');c.ell(53,4,3,4,'#f2853a');c.ell(53,2,2,2,Y)
+    shade3(c);mood(c,20,34,34,'shout',w=4,h=4,my=44);return c
+def compactor():
+    c=C(64,64);c.rect(4,14,60,58,'#f2a23a');c.rect(10,22,54,50,'#2b2f36');c.rect(14,34,50,46,'#c8323b');c.rect(16,30,30,34,'#8fd0ff')
+    c.rect(4,8,60,14,'#4a4f57');[c.rect(x,14,x+4,18,'#1b1b22') for x in range(6,58,8)]
+    shade3(c);mood(c,16,40,26,'angry',col=Y,w=6,h=4,mouth=False);return c
+def swimtrolley():
+    c=C(64,64);c.rect(0,44,63,63,WATER);c.poly([(8,14),(56,14),(50,42),(14,42)],STEEL)
+    for x in range(14,52,6):c.line(x,16,x+2,40,'#6d737d')
+    c.rect(54,6,58,16,STEEL);c.rect(46,4,62,6,'#c8323b');c.line(0,46,63,46,'#8fd0ff')
+    shade3(c);mood(c,22,36,24,'happy',col=EYE,w=4,h=4,mouth=False);return c
+def keyshoal():
+    c=C(64,64)
+    for x,y in((10,14),(36,10),(22,30),(48,30),(12,46),(38,50)):
+        c.ell(x+4,y+4,5,5,'#2b2f36');c.rect(x+8,y+3,x+18,y+5,MT);c.rect(x+14,y+5,x+16,y+8,MT)
+    shade3(c)
+    for x,y in((10,14),(36,10),(22,30),(48,30),(12,46),(38,50)):c.px(x+3,y+3,WH);c.px(x+5,y+3,WH)
+    return c
+def sunkferry():
+    c=C(64,64);c.poly([(2,26),(62,30),(56,54),(8,52)],'#e9e3d8');c.rect(14,14,44,28,'#e9e3d8');c.rect(26,4,32,14,'#c8323b')
+    c.rect(2,40,62,44,'#3b6fd1');c.ell(20,48,6,4,'#5a7a4a');c.ell(44,24,5,4,'#5a7a4a')
+    for x in(18,26,34):c.ell(x,20,2,2,'#2b2f36')
+    shade3(c);mood(c,14,40,32,'tired',col=EYE,w=5,h=4,mouth=False);return c
+def dishwasher():
+    c=C(64,64);c.rect(6,6,58,60,STEEL);c.rect(12,16,52,52,'#c9ced6');c.rect(12,8,52,14,'#2b2f36');c.rect(16,10,22,12,'#5aa845')
+    for x,y in((10,20),(54,30),(8,48)):c.ell(x,y,3,3,'#e9f6ff')
+    shade3(c);mood(c,20,38,26,'shout',w=4,h=4,my=38);return c
+def flambe():
+    c=C(64,64);c.ell(32,50,24,6,'#c9ced6');c.ell(32,46,18,6,'#a85a2a')
+    c.poly([(16,44),(22,14),(28,30),(32,4),(38,28),(44,16),(48,44)],'#f2853a');c.poly([(22,44),(28,24),(32,34),(36,22),(42,44)],Y)
+    shade3(c);mood(c,24,36,34,'happy',col=EYE,w=3,h=4,mouth=False);return c
+def deepfryer():
+    c=C(64,64);c.rect(6,20,58,58,STEEL);c.rect(10,14,54,22,'#c8a040');c.rect(14,4,18,20,K);c.rect(14,4,30,6,K);c.rect(40,30,52,38,'#2b2f36')
+    for x,y in((22,10),(36,8),(46,12)):c.ell(x,y,2,2,'#e8d080')
+    shade3(c);mood(c,14,28,30,'angry',col=Y,w=4,h=4,my=46);c.ell(46,34,2,2,R);return c
+def rotpumpkin():
+    c=C(64,64);c.ell(32,38,26,20,'#d8782a');[c.line(x,20,x,56,'#b8582a') for x in(20,32,44)];c.rect(30,12,34,20,'#5a4a2a');c.ell(46,46,6,4,'#6a8a4a')
+    shade3(c);c.poly([(18,32),(26,32),(22,26)],'#2b1b12');c.poly([(38,32),(46,32),(42,26)],'#2b1b12');c.rect(22,42,42,46,'#2b1b12');c.rect(26,42,28,44,'#d8782a');return c
+def fruitflies():
+    c=C(64,64)
+    for i in range(24):x=10+(i*17)%46;y=10+(i*29)%44;c.ell(x,y,2,2,'#3a2a1a');c.px(x-1,y-2,'#c9eaf8');c.px(x+1,y-2,'#c9eaf8')
+    shade3(c)
+    for i in range(24):x=10+(i*17)%46;y=10+(i*29)%44;c.px(x,y,R)
+    return c
+def slurrytank():
+    c=C(64,64);c.ell(32,30,26,20,'#5a7a5a');c.rect(6,30,58,52,'#5a7a5a');c.ell(32,52,26,6,'#5a7a5a');c.rect(10,52,14,60,K);c.rect(50,52,54,60,K)
+    c.poly([(44,34),(52,40),(60,58),(36,58)],'#7a6a3a');c.rect(28,8,36,12,STEEL)
+    shade3(c);mood(c,18,36,26,'tired',col=Y,w=5,h=4,my=38);return c
+def depositbox():
+    c=C(64,64);c.rect(6,18,58,52,'#9aa1ad');c.rect(10,22,54,48,'#c9ced6');c.ell(46,35,4,4,STEEL);c.rect(10,44,54,50,'#8a2a2a')
+    [c.poly([(x,44),(x+3,40),(x+6,44)],WH) for x in range(12,50,7)];c.rect(16,26,30,30,GOLD)
+    shade3(c);mood(c,16,30,32,'angry',w=4,h=4,mouth=False);return c
+def coinsorter():
+    c=C(64,96);c.rect(14,20,50,84,'#3b6fd1');c.poly([(14,20),(50,20),(42,6),(22,6)],'#9aa1ad')
+    for i,col in enumerate((GOLD,MT,'#c87a3a')):c.rect(18+i*10,66,24+i*10,82,col)
+    c.rect(20,34,44,46,'#1b1b22');c.ell(32,4,4,2,GOLD)
+    shade3(c);c.rect(23,38,26,42,'#7af07a');c.rect(38,38,41,42,'#7af07a');c.rect(28,52,36,52,K);return c
+def goldtrolley():
+    c=C(64,64);c.rect(6,36,58,44,STEEL);c.ell(14,50,5,5,K);c.ell(50,50,5,5,K);c.rect(54,14,58,36,STEEL)
+    for x,y in((10,28),(24,28),(38,28),(17,20),(31,20),(24,12)):c.poly([(x,y+8),(x+2,y),(x+12,y),(x+14,y+8)],GOLD)
+    shade3(c);mood(c,20,34,38,'smug',col=EYE,w=4,h=3,mouth=False);return c
+# trade bosses (128x128)
+def squawk():
+    c=C(128,128);c.ell(70,80,40,30,'#f4f1ea');c.ell(40,48,22,20,'#f4f1ea');c.poly([(18,50),(0,56),(18,60)],'#f2c14e');c.ell(12,58,3,2,R)
+    c.poly([(96,70),(126,50),(124,100)],'#9aa1ad');c.ell(80,82,22,14,'#d8dadf')
+    c.rect(60,108,64,124,'#f2c14e');c.rect(80,108,84,124,'#f2c14e');c.rect(54,122,68,124,'#f2c14e');c.rect(76,122,90,124,'#f2c14e')
+    c.poly([(26,30),(56,30),(52,20),(30,20)],'#1f2a40');c.poly([(30,20),(41,8),(52,20)],'#1f2a40');c.rect(26,28,56,30,GOLD);c.ell(41,18,3,3,GOLD)   # admiral's hat
+    c.rect(58,70,82,74,GOLD);c.rect(58,78,82,82,GOLD)
+    shade3(c);eye(c,32,40,EYE,5,5);c.line(28,34,40,38,K);c.line(28,35,40,39,K);return c
+def ironjaw():
+    c=C(128,128);c.ell(70,64,54,20,'#4a6a3a');c.poly([(118,64),(127,40),(127,88)],'#3a5a2a');c.poly([(0,60),(24,50),(24,74)],'#4a6a3a')
+    c.ell(70,74,40,8,'#c8d8a8');c.poly([(60,44),(80,30),(90,46)],'#3a5a2a');c.poly([(60,84),(76,98),(84,84)],'#3a5a2a')
+    for x in range(4,24,4):c.poly([(x,62),(x+2,58),(x+4,62)],WH)
+    c.rect(2,62,24,63,K);c.ell(30,90,10,10,'#c8323b');c.ell(30,90,5,5,'#1b1b22');c.rect(26,74,34,82,STEEL)   # bike lock
+    shade3(c);eye(c,20,54,Y,6,6);c.line(16,50,28,54,K);return c
+def motherdough():
+    c=C(128,128);c.poly([(30,60),(98,60),(104,124),(24,124)],'#c9eaf8');c.rect(26,52,102,60,STEEL)
+    c.ell(64,52,48,24,'#efe0b8');c.ell(20,70,12,22,'#efe0b8');c.ell(108,76,12,24,'#efe0b8');c.rect(32,64,96,120,'#efe0b8')
+    c.rect(54,6,74,30,WH);c.ell(64,8,16,8,WH)   # chef's hat
+    for x,y in((44,80),(80,96),(60,108),(88,70)):c.ell(x,y,4,3,'#d8c494')
+    shade3(c);mood(c,46,74,44,'smug',w=7,h=7,my=62,mw=20);return c
+def champmarrow():
+    c=C(128,128);c.ell(64,70,58,34,'#4a8a3a');[c.line(10,70+d,118,70+d//2,'#8ac85a') for d in(-16,0,16)]
+    c.rect(110,62,124,72,'#6a5a2a');c.rect(16,22,40,46,'#c8323b');c.poly([(20,46),(16,60),(26,50),(36,60),(32,46)],'#c8323b');c.ell(28,34,6,6,GOLD)
+    c.line(4,96,0,124,'#5aa845');c.line(120,96,126,124,'#5aa845')
+    shade3(c);mood(c,44,72,60,'angry',col=EYE,w=7,h=7,my=80,mw=18);return c
+def timelock():
+    c=C(128,128);c.ell(64,64,58,58,'#6d737d');c.ell(64,64,48,48,'#9aa1ad');c.ell(64,64,14,14,'#4a4f57')
+    for a in range(0,360,30):x=64+int(40*math.cos(math.radians(a)));y=64+int(40*math.sin(math.radians(a)));c.rect(x-2,y-2,x+2,y+2,K)
+    for a in range(0,360,60):x=64+int(20*math.cos(math.radians(a)));y=64+int(20*math.sin(math.radians(a)));c.line(64,64,x,y,'#4a4f57')
+    c.rect(38,92,90,106,'#1b1b22');c.rect(42,95,86,103,'#ff5a3a')
+    shade3(c);mood(c,44,76,40,'angry',col=Y,w=8,h=6,mouth=False);c.rect(46,96,50,102,Y);c.rect(56,96,60,102,Y);c.rect(70,96,74,102,Y);c.rect(80,96,84,102,Y);return c
+TRADE_FOES={n:globals()[n] for n in 'fridgemimic sortbot bulkysofa bucketcrab wisheel wellkeeper starter runcrate stockpot wormball heaprat badger nguard cashcounter lasergrid tipmagnet baler tippiano canalmud lockpike narrowboat icebag rogueice freezerdoor tunnelworm helmetmole rootball revdoor qticket nightsafe binbag gasbubble compactor swimtrolley keyshoal sunkferry dishwasher flambe deepfryer rotpumpkin fruitflies slurrytank depositbox coinsorter goldtrolley squawk ironjaw motherdough champmarrow timelock'.split()}
+FOES.update(TRADE_FOES)
 def rle(row):
     o='';i=0
     while i<len(row):
