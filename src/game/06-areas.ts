@@ -83,7 +83,7 @@ for(const a of AREAS){const k=a.fishing||!a.sp?'':(a.sp.map(e=>MON[e[0]].kind).f
 /* ---------- shifts: harder versions of an area, unlocked by foes defeated there. Stronger foes, more XP, coins and loot.
    Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
 const SHIFTS=[{n:'Day shift',k:0},
- {n:'Night shift',k:250,coin:3,loot:2,tier:.25,f:1.3,gap:30,span:40,xp:.5}, /* 0.132 (Lutz): the night shift is for gear, not XP: made for 1.3 × the day top (f), at least 30 levels above it (gap), range at most 40 levels wide (span), foes give half the XP their level would (xp) */
+ {n:'Night shift',k:250,coin:3,loot:2,tier:.25,f:1.3,gap:30,span:40,xp:.5,mod:{ch:.4,drop:1.5,loot:.25}}, /* 0.132 (Lutz): the night shift is for gear, not XP: made for 1.3 × the day top (f), at least 30 levels above it (gap), range at most 40 levels wide (span), foes give half the XP their level would (xp); mod: share of foes with one night trait (risk), which drop more (drop ×, loot + better conditions) but give no extra XP */
  {n:'Double shift',k:1000,coin:6,loot:4,tier:.5},
  {n:'Graveyard shift',k:2500,coin:10,loot:8,tier:1}];
 /* 0.85: every harder shift is made for a multiple of the area's top level: SHIFT_STEP per shift (Fight Club ×4 then ×2: 5 → 20 → 40 → 80; garden and courtyard ×3; from the cellar on ×2).
@@ -157,11 +157,11 @@ const LATE_MON={};
 /* a late area's foes (AREA_LATE) move along FOE_CURVE from their base level to the late level's middle; HP, damage, Accuracy, Evasion, Armour and XP */
 const lateBase=id=>{const L=lateOf(FOE_AREA[id]),B=MON[id];if(!L||B.boss)return B;if(LATE_MON[id])return LATE_MON[id];const Lc=(L.lv[0]+L.lv[1])/2,k=x=>fCurve(x,Lc)/fCurve(x,B.lv),q=(v,x)=>Math.round(v*k(x));
  const m={...B,dm:B.dm.map(v=>Math.max(1,q(v,'dmg'))),lv:Math.round(Lc),hp:q(B.hp,'hp'),acc:q(B.acc,'acc'),eva:q(B.eva,'eva'),arm:q(B.arm,'arm'),xp:Math.round(B.xp*k('xp')*1000)/1000};if(B.hp0)m.hp0=q(B.hp0,'hp');return LATE_MON[id]=m};
-function mkFoe(id,d,ts?){const B=lateBase(id),m={...B,dm:[...B.dm]};
+function mkFoe(id,d,ts?,nt?){const B=lateBase(id),m={...B,dm:[...B.dm]};
  if(d){const r=areaTab(FOE_AREA[id]),Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,lo=SHIFTS[d].span&&r&&Math.round(Lt)-SHIFTS[d].span>Math.round(Lt*.75)?Math.round(Lt)-SHIFTS[d].span:0,Ls=Math.max(Math.min(B.lv,Lm*RARE_CAP)*F,lo),g=(v,k)=>Math.max(v*fCurve(k,Ls)/fCurve(k,B.lv),SHIFT_FLOOR*fCurve(k,Lt)); /* 0.130: values and XP move along FOE_CURVE */
   m.elv=Math.round(Lt); /* 0.120: the level that elite traits grow with */
   m.hp=Math.round(g(B.hp0||m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp,'xp')*(SHIFTS[d].xp||1)*100)/100;/* 0.130 (Ari): XP no longer tied to foe HP (xpPerHp unused) */m.lv=Math.max(Math.round(B.lv*f),Math.round(Lm*F*.75),lo);m.shift=d /* 0.132: on the night shift no foe stands below the narrower range (values move up to its bottom) */;if(!isRareFoe(id))m.hp=Math.max(1,Math.round(m.hp*SHIFT_HP));if(isRareFoe(id)){m.dm[1]=Math.max(1,Math.round(m.dm[1]*RARE_SH_DMG));m.dm[0]=Math.min(m.dm[0],m.dm[1])}if(B.hp0)m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}
- if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}return m}
+ if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}else if(nt&&ETRAIT[nt]){m.nmod=nt;m.n=ETRAIT[nt].n+' '+B.n;ETRAIT[nt].f(m)}return m}
 // 0.90 (Ari): a rare foe on a shift hits for at most half its scaled max damage
 // 0.96 (Ari): a shift foe gives at least as much XP per HP as a typical day-shift foe of the shift's level (from SHIFT_CURVE; HP before the SHIFT_HP cut)
 const xpPerHp=L=>SHIFT_CURVE.xp[0]*L**SHIFT_CURVE.xp[1]/(SHIFT_CURVE.hp[0]*L**SHIFT_CURVE.hp[1]);
