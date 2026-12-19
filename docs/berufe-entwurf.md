@@ -107,6 +107,7 @@ Der Bot spielt Berufe mit (`test/sim2.js`): Er wählt beim ersten Level 50 einen
 8. Scavenging Teil 2 (19.12.2026): Das Wühl-Minispiel ist keine eigene Aktion, die den Kampf anhält, sondern ein Vorrat an Tonnen (eine alle 10 Minuten, bis 3), die man jederzeit von Hand durchsucht. So bleibt es idle-tauglich und lässt sich nicht durch Dauerklicken ausreizen.
 9. Läden ab Stufe 6, Teil 1 (19.12.2026): zuerst nur die drei Tonnen-Stoffe in den Aufträgen (Tabelle `TEN_TRADE`), die Rezepte bleiben unverändert; der teure Kauf der Grundstoffe bei Morna (Abschnitt 2, Punkt 6) entfällt vorerst, weil jeder Held nach Big Red automatisch Tonnendienst hat und die Stoffe im Bot immer bis zum Lagerdeckel da sind.
 10. Läden ab Stufe 6, Teil 2 (19.12.2026): Fischen- und Garten-Stoffe dazu (Seashell, Driftwood, Fish Oil; Plant Fibre, Beeswax). Der Garten gibt seine Stoffe fest mit jeder Ernte ab Gärtnern 20/30 statt über eigene Pflanzen (kein neuer Würfel, keine neuen Beet-Sprites). Die Perlen für Krystal kommen erst mit Fischen über 50, die Snacks für Vend & Pray mit dem nächsten Küchen-Schritt.
+11. Läden ab Stufe 6, Teil 3 (19.12.2026): Die Vending Snacks kommen aus einem eigenen Rezept im Walentino ab Kochen 30 (Grissini for the Machines, 2 Flour + 1 Cheese, eine Tüte je Portion ins Materiallager), nicht als Nebenprodukt jedes Gerichts. So bleiben die Taschen-Gerichte unverändert und man stellt die Snacks gezielt her.
 
 ## 10. Umsetzung in Schritten (je ein PR)
 

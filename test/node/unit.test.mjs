@@ -966,3 +966,13 @@ test('P7b part 2: fishing and garden materials come from their trade only', ()=>
   st.gard.lv=25;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.equal(st.mats.fibre,1);assert.ok(!st.mats.beeswax);
   st.gard.lv=30;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.equal(st.mats.fibre,2);assert.equal(st.mats.beeswax,1);
 });
+
+test('P7b part 3: the Walentino bags vending snacks for Vend & Pray from cooking 30', ()=>{
+  const G=game(),st=G.st,D=G.DISH.grissini,M=G.MATS.snacks;
+  assert.ok(M.cook&&M.cl===30&&G.matTrade('snacks'));assert.equal(G.matSrc('snacks'),'kitchen only from Cooking 30');
+  assert.equal(D.mat,'snacks');assert.equal(D.lv,M.cl,'recipe level = MATS cl');assert.ok(!G.FOOD.grissini,'not a pocket food');assert.ok(!D.bf);
+  assert.equal(G.TEN.vend.q[4].m.snacks,5);assert.equal(G.TEN.vend.q[8].m.snacks,30);assert.ok(!G.TEN.vend.q[3].m.snacks);
+  /* a portion goes into the materials store, not the food stock; still gives dish and cooking XP */
+  const x0=st.cook.xp||0,l0=st.cook.lv;G.cookGive('grissini',3,1);assert.equal(st.mats.snacks,3);assert.ok(!st.stock.grissini);assert.ok(st.cook.lv>l0||(st.cook.xp||0)>x0);
+  st.cook.lv=30;assert.ok(G.cookInfo().includes('Vending Snacks'),'recipe row names the material');
+});
