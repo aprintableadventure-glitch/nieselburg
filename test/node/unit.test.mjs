@@ -1262,3 +1262,33 @@ test('trade grounds stage 2: The Cold Store opens behind Back of House at cookin
   const none=[];g.tradeChill(g.AR.t_back1,none);assert.equal(none.length,0,'no frozen meals in The Stockroom');
   assert.ok(g.MON.icebag.hp>g.MON.starter.hp,'tougher than stage 1');
 });
+
+/* ---------- step 7, stage 2 part 4: The Compost Heap: The Worm Tunnels (gardening, 300-360) ---------- */
+test('trade grounds stage 2: The Worm Tunnels open behind The Compost Heap at gardening 60 and dig up seed packets', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_heap2;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'gard');assert.equal(A.tst,2);assert.equal(A.from,'t_heap1');assert.deepEqual(Array.from(g.areaLv('t_heap2')),[300,360]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.dig>0&&A.dig<1);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,330,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  /* gate: gardening 60 AND The Edge of the Heap cleared */
+  st.gard.lv=50;assert.equal(g.isOpen('t_heap1'),true);assert.equal(g.isOpen('t_heap2'),false);
+  assert.match(g.tradeMsg(A),/Gardening level 60/);assert.match(g.tradeMsg(A),/Defeat 120 foes in The Compost Heap: The Edge of the Heap/);
+  st.ak.t_heap1=g.AR.t_heap1.goal;assert.equal(g.isOpen('t_heap2'),false,'cleared stage 1 is not enough');
+  st.gard.lv=60;st.ak.t_heap1=0;assert.equal(g.isOpen('t_heap2'),false,'level 60 alone is not enough');
+  st.ak.t_heap1=g.AR.t_heap1.goal;assert.equal(g.isOpen('t_heap2'),true);
+  /* seed packets: none while the garden is closed */
+  const none0=[];st.ak.garden=0;for(let i=0;i<200;i++)g.tradeDig(A,none0);assert.equal(none0.length,0,'garden closed: no seeds');
+  /* open the garden (mastery level GARD_MAST), then about A.dig per foe, only seeds the gardening level can plant, never herbs */
+  for(let k=0;k<50&&!g.gOpen();k++)st.ak.garden=(st.ak.garden||0)+1000;assert.ok(g.gOpen(),'garden open');
+  st.gard.lv=8;const ok=new Set(g.digSeeds());assert.deepEqual([...ok].sort(),['mush','tomato','wheat']);
+  const s0={...st.gard.seeds};let n=0;const N=4000;
+  for(let i=0;i<N;i++){const got=[];g.tradeDig(A,got);if(got.length){n++;const nm=got[0].replace(/^a buried packet of /,''),id=Object.keys(g.SEEDS).find(k=>g.SEEDS[k].n===nm);assert.ok(id&&ok.has(id),`plantable seed: ${got[0]}`)}}
+  assert.ok(n/N>A.dig*.8&&n/N<A.dig*1.2,`seed rate ${n/N}`);
+  const gained=Object.keys(g.SEEDS).reduce((a,k)=>a+(st.gard.seeds[k]||0)-(s0[k]||0),0);assert.equal(gained,n,'one seed per packet');
+  for(const h of['basil','rosemary','chilli'])assert.equal(st.gard.seeds[h]||0,s0[h]||0,`no ${h} from the tunnels`);
+  st.gard.lv=60;assert.ok(g.digSeeds().includes('rose')&&!g.digSeeds().includes('basil'));
+  const none=[];for(let i=0;i<200;i++)g.tradeDig(g.AR.t_heap1,none);assert.equal(none.length,0,'no seed packets on The Edge of the Heap');
+  assert.ok(g.MON.tunnelworm.hp>g.MON.wormball.hp,'tougher than stage 1');
+  /* both stages share one name in the material sources */
+  assert.deepEqual(Array.from(g.matGrounds('fibre')),['The Compost Heap']);
+});
