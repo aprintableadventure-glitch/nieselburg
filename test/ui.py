@@ -131,6 +131,14 @@ with sync_playwright() as p:
         if 'Last bin:' not in pg.locator('#main').inner_text():errs.append('rummage: no result after five grabs')
         if os.environ.get('SHOT'):pg.locator('#main .sgrid').first.scroll_into_view_if_needed();pg.screenshot(path=os.environ['SHOT'])
     except Exception as e:errs.append('rummage: '+str(e)[:120])
+    # P1 part 3: the bin-duty notebook sits on the bin-duty card; learn the first page if there is a point
+    try:
+        if 'Bin-duty notebook' not in pg.locator('#main').inner_text():errs.append('notebook: card missing')
+        free=pg.locator('#main [data-a="stlearn"][data-v="q1"]:not([disabled])')
+        if free.count():
+            free.first.click(timeout=2000);pg.wait_for_timeout(200);clear()
+            if '✓ Bin Gloves' not in pg.locator('#main').inner_text():errs.append('notebook: Bin Gloves not learnt')
+    except Exception as e:errs.append('notebook: '+str(e)[:120])
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav

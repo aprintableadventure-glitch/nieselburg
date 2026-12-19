@@ -22,7 +22,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lsel':ui.lconf=v;break;
  case'psel':ui.pconf=v;break;
  case'pnope':ui.pconf=null;break;
- case'scavhand':scavHandStart();break;case'scavgrab':scavGrab(+v);break; /* P1 part 2 */
+ case'scavhand':scavHandStart();break;case'stlearn':{if(stCan(v)){stOwn()[v]=1;note(`Bin-duty notebook: ${SNODES[v].n}.`,'good')}break}case'streset':{(st.scav as any).tree={};break} /* P1 part 3 */case'scavgrab':scavGrab(+v);break; /* P1 part 2 */
  case'scavoff':if(scavOpen()){st.scav.off=st.scav.off?0:1;note(st.scav.off?'You leave the bins alone for now.':'Back on bin duty.')}break; /* P1 */
  case'prof':profPick(v);break;
  case'rsel':ui.reg=v||null;ui.rconf=null;break;
