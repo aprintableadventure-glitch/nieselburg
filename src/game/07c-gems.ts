@@ -118,14 +118,14 @@ const gemUpNeed=(lv=jewelLv())=>lv>=10?2:3;
 const gemUpCost=(t:number,lv=jewelLv())=>Math.round(GEM_UP[t]*(lv>=6?.75:1)); /* fusing tier t into t+1 */
 const gemCutTier=(lv=jewelLv())=>lv>=8?2:1;
 const jewelCnt=()=>{st.cnt.craft.jeweller=(st.cnt.craft.jeweller||0)+1};
-function gemCrack(uid:number):number{const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return 0;const n=GEM_GRIT[P[j].t-1]||0;P.splice(j,1);st.grit=(st.grit||0)+n;jewelCnt();return n}
+function gemCrack(uid:number):number{const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return 0;const n=GEM_GRIT[P[j].t-1]||0;const t=P[j].t;P.splice(j,1);st.grit=(st.grit||0)+n;jewelCnt();jcXp(JC_XP.crack*t);return n}
 const gemCutOk=(k:string)=>!!GEMS[k]&&gemCutKinds().includes(k)&&(st.grit||0)>=GEM_CUT.grit&&hasMats(GEM_CUT.m)&&st.coins>=GEM_CUT.c&&gemBag().length<GEM_CAP;
 function gemCut(k:string):Dict|null{if(!gemCutOk(k))return null;st.grit-=GEM_CUT.grit;payMats(GEM_CUT.m);st.coins=r2(st.coins-GEM_CUT.c);st.gemSpent=r2((st.gemSpent||0)+GEM_CUT.c);
- const g={uid:st.nid++,g:k,t:gemCutTier()};(st.gemSeen||(st.gemSeen={}))[k]=1;gemBag().push(g);jewelCnt();return g}
+ const g={uid:st.nid++,g:k,t:gemCutTier()};(st.gemSeen||(st.gemSeen={}))[k]=1;gemBag().push(g);jewelCnt();jcXp(JC_XP.cut);return g}
 /* pouch gems that can be fused: groups of the same kind and tier below the cap, with enough copies */
 function gemUpGroups():{g:string,t:number,n:number}[]{const m:Dict<number>={};for(const x of gemBag())if(x.t<gemUpMax())m[x.g+':'+x.t]=(m[x.g+':'+x.t]||0)+1;
  return Object.entries(m).filter(([,n])=>n>=gemUpNeed()).map(([k,n])=>{const[g,t]=k.split(':');return{g,t:+t,n}}).sort((a,b)=>b.t-a.t||a.g.localeCompare(b.g))}
 function gemUpgrade(k:string,t:number):Dict|null{const need=gemUpNeed(),c=gemUpCost(t),P=gemBag(),L=P.filter(x=>x.g===k&&x.t===t);if(!GEMS[k]||t>=gemUpMax()||L.length<need||st.coins<c)return null;
  const used=new Set(L.slice(0,need).map(x=>x.uid));st.gems=P.filter(x=>!used.has(x.uid));st.coins=r2(st.coins-c);st.gemSpent=r2((st.gemSpent||0)+c);
- const g={uid:st.nid++,g:k,t:t+1};st.gems.push(g);jewelCnt();if(ui.gsel&&used.has(ui.gsel))ui.gsel=0;return g}
+ const g={uid:st.nid++,g:k,t:t+1};st.gems.push(g);jewelCnt();jcXp(JC_XP.up*t);if(ui.gsel&&used.has(ui.gsel))ui.gsel=0;return g}
 const jewelOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);

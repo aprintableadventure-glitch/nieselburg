@@ -30,7 +30,7 @@ function startFight(aid,boss?){SC=null; /* W1: lodger bonuses depend on the map 
 /* a boss challenge takes its gadget along (GADGET): st.c.gad = {k: ability, n: blocks left} */
 function gadgetUse(bid){st.gad=st.gad||{};for(const[id,G]of Object.entries(GADGET))if(G.boss===bid&&st.gad[id]>0){st.gad[id]--;st.c.gad={k:G.k,n:G.n2,nm:G.n};note(`You brought the ${G.n}.`,'good');return}}
 const gadBlock=(c,k)=>{const g=c&&c.gad;if(!g||g.k!==k||!(g.n>0))return false;g.n--;return true};
-function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P7a part 2: bot clock for the garden */gardTick();bingoTick();if(st.jobs.length<JOB_SLOTS)ensureJobs();
+function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P7a part 2: bot clock for the garden */gardTick();bingoTick();jcTick(dt);if(st.jobs.length<JOB_SLOTS)ensureJobs();
  if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
  if(a&&a.k==='fight'){bfTick(dt);scavTick(dt)}
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}

@@ -112,13 +112,15 @@ Der Bot spielt Berufe mit (`test/sim2.js`): Er wählt beim ersten Level 50 einen
 
 12. Fischen-XP (19.12.2026): Statt die Kurve `8·L^1,6` zu ändern (Scavenging teilt sie) oder Angeln neben dem Kampf laufen zu lassen, wächst die XP je Fang mit dem Fischen-Level (`1 + 0,15 × (L − 1)`). Reines Angeln: Level 30 nach etwa 8 h, 50 nach etwa 17 h statt 27 bzw. 92 h.
 
+13. Jewelcraft-Level, Teil 1 (19.12.2026): Jewelcraft ist der fünfte Beruf (`PROF.jewel`, `src/game/14h-jewelcraft.ts`), mit eigenem Level neben Krystals Laden-Stufe und eigener Kurve `5·L^1,6` (die Werkbank-Arbeiten sind seltener als Fänge oder Wühlrunden). XP aus jeder Werkbank-Arbeit (Knacken 10 je Stufe, Schleifen 80, Verschmelzen 50 je Stufe, Polieren 30) und aus dem **Schleifrad** als Idle-Teil: alle 10 Minuten (immer, auch offline) 1 Glass Shard → 2 Glitter Grit und 40 XP; es lässt 50 Scherben für die Ladenaufträge liegen. **Polieren** ab Jewelcraft 10 statt „Polieren (Gem +1 Wertstufe Chance)“ aus Abschnitt 5: ein Beutel-Gem bis Polished für Grit und Münzen, 35 % eine Stufe höher (bis Flawless), 25 % Bruch (halbe Grit zurück, sinkt je Level, ab 30 um ein Viertel), sonst nichts. Show-Home gibt es weiter nur durch Verschmelzen. Teil 2: Schleif-Minispiel (Stopp im grünen Feld).
+
 ## 10. Umsetzung in Schritten (je ein PR)
 
 1. **P8 Kern:** `st.prof`, Deckel 50, Wahl-Karte beim ersten Level 50, Überhang-XP, Anzeige auf den Berufsseiten, Wiki; gemeinsame XP-Kurve bis 100. Bot wählt.
 2. **P7a Buff-Gerichte:** Buff-Platz, 3 Buff-Gerichte mit Kräutern und Fisch, Kräuterbeet (Gardening 10), Bot isst vor Bossen. Bot-Lauf mit/ohne.
 3. **P1 Scavenging:** Tonnen, Wühlrunde, Wühl-Minispiel, Laden-Materialien und die ersten drei neuen Stoffe, Berufsbaum.
 4. **P7b Läden ab Stufe 6** brauchen Berufs-Stoffe (Auftragstabellen in `10-tenants.ts`), Fischen-Stoffe (Muscheln, Treibholz, Fischöl), Gärtnern-Stoffe (Faser, Bienenwachs).
-5. **Jewelcraft-Level** mit Schleif-Minispiel und Bruchrisiko.
+5. **Jewelcraft-Level** mit Schleif-Minispiel und Bruchrisiko. *(Teil 1 gebaut 19.12.2026: Level, Schleifrad, Polieren mit Bruchrisiko; offen: Schleif-Minispiel.)*
 6. **Trinket-Platz `tool` und Pets über 50.**
 7. **Berufs-Gebiete Stufe 1** (fünf Gebiete à drei Gegner, Mastery), danach Stufe 2 und 3 mit Toren im Baum.
 8. **Endgame 100** je Beruf, Balance-Lauf je Spezialisierung.

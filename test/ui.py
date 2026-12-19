@@ -71,10 +71,13 @@ with sync_playwright() as p:
             for want in('Krystal Clear Jewellers','Reroll affixes','Take gems out'):
                 if want not in txt:errs.append(f'Jeweller counter lacks “{want}”')
             # J1 part 2: her gem bench and her next level-up order
-            for tab,wants in(('bench',('Upgrade','Cut a new gem','Crack for grit','What Krystal can do')),('job',('Level 2: what Krystal needs','Find 4 gems in the city'))):
+            for tab,wants in(('bench',('Jewelcraft level','Polishing wheel','Upgrade','Cut a new gem','Crack for grit','What Krystal can do')),('job',('Level 2: what Krystal needs','Find 4 gems in the city'))):
                 pg.locator(f'#main [data-a="subtab"][data-v="jtab:{tab}"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear();txt=pg.locator('#main').inner_text()
                 for want in wants:
                     if want not in txt:errs.append(f'Jeweller {tab} tab lacks “{want}”')
+                if tab=='bench':  # jewelcraft level: the polishing wheel switches on
+                    pg.locator('#main [data-a="jcwheel"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                    if 'Stop the wheel' not in pg.locator('#main').inner_text():errs.append('polishing wheel did not start')
                 if tab=='bench' and os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
     # W2: the local paper. A lodger who moved in while you were away makes the Gazette headline; the block map shows him at his window
     import time

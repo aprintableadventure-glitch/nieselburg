@@ -114,6 +114,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gemput':{const[sl,i]=v.split(':'),g=gemBag().find(x=>x.uid===ui.gsel);if(g&&gemPut(g.uid,sl,+i)){note(`${gemName(g)} is now in your ${st.eq[sl].n}.`,'good');ui.gsel=0}break}
  case'gemout':{const[sl,i]=v.split(':'),it=st.eq[sl],g=it&&gemSocks(it)[+i],c=g?gemOutCost(g):0;if(g&&gemTake(sl,+i))note(`Took ${gemName(g)} out of your ${it.n} for ${fmt(c)} coins.`);break}
  case'gemup':{const[k,t]=v.split(':'),g=gemUpgrade(k,+t);if(g){note(`Krystal fuses ${gemUpNeed()} gems into a ${gemName(g)}.`,'good');SC=null}break}
+ case'jcwheel':if(jewelOpen()){const J=jcSt();J.on=J.on?0:1;if(J.on)J.t=0;note(J.on?'Krystal switches the polishing wheel on for you.':'The polishing wheel winds down.')}break; /* jewelcraft level */
+ case'jcpolish':{const g=gemBag().find(x=>x.uid===+v),nm=g?gemName(g):'',r=jcPolish(+v);if(r==='up')note(`Polished: ${nm} comes out a ${gemName(g)}.`,'good');else if(r==='break')note(`Crack. The ${nm} breaks; you sweep up the grit.`,'bad');else if(r)note(`You polish the ${nm}. It looks exactly the same.`);break}
  case'gemcut':{const g=gemCut(v);if(g)note(`Krystal cuts a ${gemName(g)} for you.`,'good');break}
  case'gemcrack':{const n=gemCrack(+v);if(n){note(`Ground into ${n} Glitter Grit.`);if(ui.gsel===+v)ui.gsel=0}break}
  case'gemsell':{const g=gemBag().find(x=>x.uid===+v);if(g&&gemSell(g.uid)){note(`Sold ${gemName(g)} for ${fmt(GEM_SELL[g.t-1])} coins.`);if(ui.gsel===g.uid)ui.gsel=0}break}
