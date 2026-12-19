@@ -32,7 +32,7 @@ function gadgetUse(bid){st.gad=st.gad||{};for(const[id,G]of Object.entries(GADGE
 const gadBlock=(c,k)=>{const g=c&&c.gad;if(!g||g.k!==k||!(g.n>0))return false;g.n--;return true};
 function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P7a part 2: bot clock for the garden */gardTick();bingoTick();if(st.jobs.length<JOB_SLOTS)ensureJobs();
  if(st.buffT>0&&a&&a.k==='fight'){st.buffT-=dt;if(st.buffT<=0){st.buffT=0;SC=null;dirty=true}}
- if(a&&a.k==='fight')bfTick(dt);
+ if(a&&a.k==='fight'){bfTick(dt);scavTick(dt)}
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
  autoBossTry();
  if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}
