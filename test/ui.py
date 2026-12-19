@@ -28,6 +28,7 @@ with sync_playwright() as p:
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='hafenost';sv['zone']='hafenost';sv['intro']=False;sv.setdefault('ak',{})['h_gate']=120  # F1: Gate 3 cleared, both faction areas open
     sv['fac']='union';sv['coins']=max(sv.get('coins',0),50000)  # F1 part 6: joined the union, coins for the trader
     sv['jc']={'lv':12,'xp':0,'t':0,'on':0};sv['gems']=(sv.get('gems') or [])+[{'uid':99001,'g':'catseye','t':1}];sv['grit']=max(sv.get('grit',0),50)  # jewelcraft part 2: cut by hand opens at 10
+    sv['scav']=dict(sv.get('scav') or {},lv=50,xp=0);sv.setdefault('mats',{}).update(wire=40,screws=40,glass=80)  # step 6: scavenging 50 opens the trade tool slot
     url=pg.url;pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(1000);clear()
@@ -86,6 +87,19 @@ with sync_playwright() as p:
                     pg.locator('#main [data-a="jcstop"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                     if 'of 1 cuts in the green' not in pg.locator('#main').inner_text():errs.append('cut by hand: no result after the stop')
                 if tab=='bench' and os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
+    # step 6: trade tools. Make the Litter Picker Charm on the Home tab; it is worn at once and shows under Equipment on the Hero tab
+    for k in range(3):
+        try:pg.locator('#nav [data-a="tab"][data-v="home"]').click(timeout=1500);break
+        except Exception:pg.wait_for_timeout(400);clear()
+    pg.wait_for_timeout(300);clear()
+    m=pg.locator('#main [data-a="toolmake"][data-v="scav"]')
+    if not m.count():errs.append('trade tools: no make button for the Litter Picker Charm')
+    else:
+        m.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        if os.environ.get('UI_SHOT_TOOL'):pg.locator('#main [data-a="toolwear"], #main .slot:has-text("Litter Picker Charm")').first.scroll_into_view_if_needed();pg.screenshot(path=os.environ['UI_SHOT_TOOL'])
+        pg.locator('#nav [data-a="tab"][data-v="hero"]').click(timeout=2000);pg.wait_for_timeout(300);clear()
+        txt=pg.locator('#main').inner_text()
+        if 'Trade tool' not in txt or 'Litter Picker Charm' not in txt:errs.append('trade tools: worn tool missing under Equipment')
     # W2: the local paper. A lodger who moved in while you were away makes the Gazette headline; the block map shows him at his window
     import time
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv['intro']=False;sv['zone']='block'
