@@ -97,7 +97,7 @@ const facVsMsg=A=>{const F=AR[A.from],mine=facOf()&&facOf()!==facRival(A.vs);if(
 function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.reg)return null;const o:Dict={...(F.e||{})};for(const[k,v]of Object.entries(fkitE(facOf())))o[k]=(o[k]||0)+v;
  if(F.night&&shiftOf(st.area)>0)for(const[k,v]of Object.entries(F.night))o[k]=(o[k]||0)+v;return o}
 /* readable perk lines for the wiki and the Hero tab */
-const facFx=(k:string)=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the region';
+const facFx=(k:string)=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the district';
  return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`),...(FTRADE[k]?[`${FTRADE[k].kit.n} from the ${FTRADE[k].n}${fkitLv(k)?` (${fkitLv(k)} / ${FTRADE[k].kit.cost.length}: ${effL(fkitE(k)).join(', ')} in ${r})`:''}`]:[])]};
 
 /* ---------- Story of the choice (18.12.2026, roadmap "Story der Wahl"): Mrs Birzer "expands" into the region you clean up.
@@ -126,7 +126,7 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
- back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their regions come in later updates.)'}};
+ back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'}};
 const birzerBuys=(reg:string)=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
 const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};
 /* front-page small ads after the end boss: what she bought last first (small screens show only the first ad) */

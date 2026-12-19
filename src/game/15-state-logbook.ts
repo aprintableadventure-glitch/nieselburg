@@ -86,7 +86,10 @@ const LOG_REW=[
  {at:110,o:[{dmg:2},{ls:.03}]},{at:130,o:[{xp:.1},{loot:.1}]},{at:150,o:[{loot:.1,def:1},{dmg:2,acc:2}]},{at:170,o:[{crit:.03},{counter:.05}]},{at:185,o:[{hp:20},{dmg:3}]},
  {at:210,o:[{def:2},{eva:5}]},{at:240,o:[{dmg:3},{acc:6}]},{at:270,o:[{xp:.1},{coin:2}]},{at:300,o:[{hp:30},{regen:.5}]},{at:330,o:[{crit:.03},{apen:.03}]},{at:360,o:[{loot:.1},{stk:2}]},
  {at:390,o:[{dmg:4},{ls:.03}]},{at:420,o:[{def:3},{blk:.04}]},{at:450,o:[{hp:40},{eva:6}]},{at:480,o:[{xp:.15},{loot:.15}]},{at:510,o:[{dmg:5,acc:5},{twice:.05}]},{at:540,o:[{hp:50,def:3},{crit:.05,critdmg:5}]},
- {at:570,o:[{hpP:.05},{dmgP:.05}]},{at:600,o:[{accP:.05,evaP:.05},{defP:.08}]},{at:630,o:[{xp:.2},{loot:.2}]},{at:660,o:[{psn:.05},{bleedC:.1}]},{at:690,o:[{dmg:8,acc:8},{hp:80}]},{at:720,o:[{twice:.06},{blk:.06}]}]; /* 0.85: milestones up to 720 (the logbook has about 700 stamps now) */
+ {at:570,o:[{hpP:.05},{dmgP:.05}]},{at:600,o:[{accP:.05,evaP:.05},{defP:.08}]},{at:630,o:[{xp:.2},{loot:.2}]},{at:660,o:[{psn:.05},{bleedC:.1}]},{at:690,o:[{dmg:8,acc:8},{hp:80}]},{at:720,o:[{twice:.06},{blk:.06}]},
+ {at:780,o:[{hpP:.05},{dmgP:.05}]},{at:840,o:[{xp:.2},{loot:.2}]},{at:900,o:[{accP:.05,evaP:.05},{defP:.08}]},{at:960,o:[{crit:.03},{apen:.03}]},{at:1020,o:[{twice:.05},{blk:.05}]},{at:1080,o:[{hpP:.05},{dmgP:.05}]},
+ {at:1140,o:[{psn:.05},{bleedC:.1}]},{at:1200,o:[{xp:.2},{loot:.2}]},{at:1260,o:[{accP:.05,evaP:.05},{defP:.08}]},{at:1320,o:[{loot:.15},{stk:2}]},{at:1380,o:[{hpP:.05},{dmgP:.05}]},{at:1440,o:[{crit:.05,critdmg:5},{counter:.05}]},
+ {at:1500,o:[{xp:.25},{loot:.25}]},{at:1560,o:[{accP:.06,evaP:.06},{defP:.1}]},{at:1620,o:[{twice:.06},{blk:.06}]},{at:1680,o:[{hpP:.06},{dmgP:.06}]},{at:1740,o:[{psn:.06},{bleedC:.12}]},{at:1800,o:[{xp:.25},{loot:.25}]}]; /* 0.85: milestones up to 720; 0.132 (N1): up to 1,800, since the logbook has about 1,900 stamps after the trade grounds (no coin rewards, see B7) */
 const logPending=()=>LOG_REW.filter(r=>r.at<=(st.logN||0)&&st.logPick[r.at]==null);
 const BOSSES=new Set(AREAS.map(A=>A.boss).filter(Boolean));
 const LOG_ITEMS=SLOTS.flatMap(([k])=>k==='trinket2'?[]:Object.keys(ITEMS).filter(id=>id!=='stick'&&!ITEMS[id].uq&&!ITEMS[id].setgen&&!ITEMS[id].cr&&slotsFor(ITEMS[id].sl)[0]===k));
