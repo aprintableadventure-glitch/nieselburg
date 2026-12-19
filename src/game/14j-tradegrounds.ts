@@ -1,0 +1,24 @@
+/* ---------- Trade grounds (docs/berufe-entwurf.md, step 7). Every trade gets its own combat ground on one shared map (zone 'trades'):
+   normal areas with mastery and shifts, their own foes and loot, values from FOE_CURVE (AREA_LV). Stage 1 of each ground is made for 220-260
+   (about Big Gaz); stages 2 and 3 follow later, behind gates in the trade trees.
+   The map opens once any trade reaches PROF_HALF; a ground opens once its own trade does (area field trade, isOpen: from 'trades').
+   Part 1 (19.12.2026) builds the map and The Tip (scavenging); the other four grounds stand on the map as signs until they are built. ---------- */
+const TRADE_PT={x:318,y:398}; /* the way in: the lane from the market square at the bottom of the map */
+const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
+ {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should. Later: the canal and the harbour basin.'},
+ {k:'jewel',n:'The Vault',x:300,y:84,d:'The back yard of a bank that closed in a hurry. Something is still switched on behind the vault door.'},
+ {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again.'},
+ {k:'gard',n:'The Compost Heap',x:128,y:300,d:'The allotments’ compost heap, warm all year round. Whatever lives in it has been eating very well.'},
+ {k:'scav',n:'The Tip',x:430,y:262,d:'The council tip with the bulky waste.',a:'t_tip1'}];
+const tradeZoneOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&Object.keys(PROF).some(k=>PROF[k].s().lv>=PROF_HALF));
+const tradeAreaOpen=(A:Dict)=>DEV_OPEN||!!(PROF[A.trade]&&PROF[A.trade].s().lv>=PROF_HALF);
+const tradeMsg=(A:Dict)=>`Only for people who know the trade: opens at ${PROF[A.trade].n} level ${PROF_HALF}.`;
+/* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */
+function tradeDecor(){return `<image href="${MAPIMG.trades}" width="640" height="440" style="image-rendering:pixelated"/>`}
+function tradeNodes(lab){const soon=TRADE_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;
+  return `<g class="node" data-a="tsign" data-v="${G.k}"><circle cx="${G.x}" cy="${G.y}" r="36" fill="transparent"/><circle cx="${G.x}" cy="${G.y}" r="24" fill="#0b110e" stroke="#3a5247" stroke-width="3" stroke-dasharray="4 5"/>${P?`<image href="${sprUrl(P.ic)}" x="${G.x-14}" y="${G.y-14}" width="28" height="28" style="image-rendering:pixelated;opacity:.45"/>`:''}
+  ${lab(G.x,G.y+44,esc(G.n),'#8a929c',15)}${lab(G.x,G.y+60,`${P?esc(P.n)+' '+lv+' · ':''}coming later`,'#6b7280',12)}</g>`}).join('');
+ return `${lab(560,22,'TRADE GROUNDS','#c9b27a',13)}<g class="node" data-a="zone" data-v="square"><circle cx="${TRADE_PT.x}" cy="${TRADE_PT.y}" r="30" fill="transparent"/><circle cx="${TRADE_PT.x}" cy="${TRADE_PT.y}" r="18" fill="#16211c" stroke="#c9b27a" stroke-width="3"/>${lab(TRADE_PT.x,TRADE_PT.y+6,'↓','#c9b27a',18)}${lab(TRADE_PT.x+92,TRADE_PT.y+6,'Back to the square','#9db0a5',12)}</g>${soon}`}
+/* clicking a sign of a ground that is not built yet */
+function tradeSignInfo(k:string){const G=TRADE_GROUNDS.find(x=>x.k===k);if(!G)return '';const P=PROF[k];
+ return `<div class="card stackv"><h3>${esc(G.n)}</h3><p class="mute">${esc(G.d)}</p><p class="mute small">${P?`The ${esc(P.n)} ground. `:''}Not open yet: it comes with a later update. Each trade ground opens at that trade’s level ${PROF_HALF}.</p></div>`}

@@ -157,6 +157,11 @@ const MON={
  shelftower:{n:'Shelf Tower That Walks Itself',tp:'brute',lv:420,s:'shelftower',hp:850,dm:[36,79],arm:12,acc:100,eva:76,sp:2.4,xp:62,c:[36,62],d:[['terminal2',.03],['pickpole',.02]]},
  blastfreezer:{n:'Blast Freezer Left Open',el:['cold',.4],act:'stun',lv:420,s:'blastfreezer',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['pickersuit',.04],['terminal2',.02]]},
  digitaltwin:{n:'The Digital Twin of You',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:420,s:'digitaltwin',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['pickpole',.5],['pickersuit',.5]]},
+ /* Trade grounds (berufe-entwurf step 7 part 1, 19.12.2026): The Tip, Bulky Waste, the scavenging ground (220-260). Values from FOE_CURVE (AREA_LV).
+    Three foes as in the design: two commons and a rare that drops the legends on harder shifts */
+ fridgemimic:{n:'Fridge Mimic',el:['cold',.4],tp:'armoured',act:'stun',lv:240,s:'fridgemimic',hp:700,dm:[28,62],arm:12,acc:96,eva:66,sp:2.6,xp:56,c:[34,56],d:[['tipcoat',.03],['tipwellies',.02]]},
+ sortbot:{n:'Waste-Sorting Robot on Piecework',tp:'swift',act:'steal',lv:240,s:'sortbot',hp:620,dm:[26,56],arm:8,acc:98,eva:86,sp:2.4,xp:52,c:[30,50],d:[['grabber',.03],['tipcoat',.02]]},
+ bulkysofa:{n:'The Sofa Nobody Wanted',el:['fire',.6],ap:0.15,tp:'brute',act:'pack',lv:240,s:'bulkysofa',hp:3400,dm:[40,90],arm:14,acc:106,eva:66,sp:3,xp:280,c:[340,480],d:[['grabber',.5],['tipwellies',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

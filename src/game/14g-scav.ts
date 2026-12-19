@@ -7,11 +7,13 @@ const SCAV_T=60, /* seconds of fighting per rummage round */
  SCAV_NONE=[40,.7,5], /* weight of "nothing useful": 40 at level 1, -0.7 per level, at least 5 */
  SCAV_TWO=20; /* from this level a round finds two things */
 /* the bin of each map: name, XP per round, materials with weights */
-const SCAV_BIN:Dict<{n:string;xp:number;m:[string,number][]}>={
+const SCAV_BIN:Dict<{n:string;xp:number;m:[string,number][];nx?:number}>={ /* nx: weight factor for the bin-only materials (SCAV_NEW) */
  block:{n:'the wheelie bins behind the block',xp:12,m:[['can',20],['bottle',15],['rags',12],['plank',10],['cable',10],['battery',6],['stuffing',6],['feather',5],['silk',2]]},
  square:{n:'the skip by the bottle bank',xp:18,m:[['can',15],['bottle',15],['plank',10],['rags',10],['stuffing',8],['feather',8],['cable',6],['battery',6],['board',4]]},
  street:{n:'the bins behind the Walentino',xp:30,m:[['rags',10],['yarn',10],['chairleg',10],['bottle',8],['cable',8],['board',8],['battery',6],['feather',6],['stuffing',6]]},
- hafenost:{n:'the port skips at Gate 3',xp:45,m:[['plank',12],['cable',12],['battery',10],['board',10],['rags',6],['can',6]]}};
+ hafenost:{n:'the port skips at Gate 3',xp:45,m:[['plank',12],['cable',12],['battery',10],['board',10],['rags',6],['can',6]]},
+ /* step 7 part 1: a trade ground can have its own bin, keyed by area id (scavKey); The Tip is the scavenging ground, so its skips give the most */
+ t_tip1:{n:'the bulky-waste skips at the tip',xp:60,nx:2,m:[['cable',12],['battery',10],['board',10],['stuffing',10],['plank',8],['bottle',6]]}};
 /* bin-only materials (MATS field scav): the level they turn up from and their weight in every bin */
 const SCAV_NEW:[string,number,number][]=[['wire',10,8],['screws',20,6],['glass',30,5]];
 const scavFrom=(id:string)=>(SCAV_NEW.find(x=>x[0]===id)||['',1])[1]; /* the scavenging level a bin-only material turns up from */
@@ -21,12 +23,13 @@ PROF.scav={n:'Scavenging',ic:'ic:can',who:'Mrs Birzer’s bin duty',s:()=>st.sca
 PROF_SOON.splice(PROF_SOON.indexOf('Scavenging'),1);
 const scavOpen=()=>!!st.flags.boss_bunker;
 const scavSt=()=>st.scav;
-const scavBin=()=>SCAV_BIN[zoneOf(st.area)]||null;
+const scavKey=()=>SCAV_BIN[st.area]?st.area:zoneOf(st.area); /* an area's own bin (trade grounds) before its map's bin */
+const scavBin=()=>SCAV_BIN[scavKey()]||null;
 /* its own small generator (mulberry32), seeded once per save, so rummaging never moves the fight dice */
 function scavR(){const S=st.scav;if(!S.sd)S.sd=fl(R()*2147483646)+1; /* the only fight die it ever takes: once per save */let t=(S.sd=(S.sd+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 /* what this bin can give at the current level: [id|null, weight]; full stores are skipped, null = nothing useful */
 function scavTable(b=scavBin()){if(!b)return [];const L=st.scav.lv,c=matCap(),X=ST(),T:[string|null,number][]=[];
- for(const[id,w]of b.m)T.push([id,w]);for(const[id,lv,w]of SCAV_NEW)if(L>=lv)T.push([id,w*(1+(X.snew||0))]); /* P1 part 3: Copper Nose */
+ for(const[id,w]of b.m)T.push([id,w]);for(const[id,lv,w]of SCAV_NEW)if(L>=lv)T.push([id,w*(1+(X.snew||0))*(b.nx||1)]); /* P1 part 3: Copper Nose */
  const room=T.filter(([id])=>id&&(st.mats[id]||0)<c);room.push([null,Math.max(SCAV_NONE[2],SCAV_NONE[0]-SCAV_NONE[1]*(L-1))*(1-Math.min(.8,X.snone||0))]);return room}
 function scavPick(T:[string|null,number][]){const tot=T.reduce((a,x)=>a+x[1],0);let r=scavR()*tot;for(const[id,w]of T){r-=w;if(r<0)return id}return null}
 /* level-up note (rounds and hand rummaging) */
@@ -66,7 +69,7 @@ function scavHandSync(){const H=scavHand(),now=Date.now(),ms=scavRefill()*1000,M
  if(!(H.t<=now))H.t=now; /* clock went back: start counting again */
  const k=fl((now-H.t)/ms);if(k>0){H.n=Math.min(M,H.n+k);H.t=H.n>=M?now:H.t+k*ms}return H}
 /* the bin you rummage by hand: the one of the map you fight on, else the map you look at, else the block */
-const scavHandZone=()=>SCAV_BIN[zoneOf(st.area)]?zoneOf(st.area):SCAV_BIN[st.zone]?st.zone:'block';
+const scavHandZone=()=>SCAV_BIN[scavKey()]?scavKey():SCAV_BIN[st.zone]?st.zone:'block';
 /* neighbours of a cell (with diagonals) */
 const scavNb=(i:number)=>{const n=SCAV_HAND.side,x=i%n,y=fl(i/n),r:number[]=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n)r.push(Y*n+X)}return r};
 /* hidden finds next to an opened empty cell: 0 cold, 1 warm, 2+ hot */

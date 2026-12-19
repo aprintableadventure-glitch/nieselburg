@@ -210,6 +210,55 @@ def hafenost():
     for x0,y0 in((92,86),(100,90),(112,88),(124,92),(140,86),(146,96),(104,100)):R(c,x0,y0,x0+5,y0+3,'#b08a5a');c.line(x0,y0+1,x0+4,y0+1,'#8a6a44')
     for x0,y0 in((94,84),(113,86),(141,84),(147,94)):R(c,x0+1,y0-1,x0+4,y0+1,'#c9a070');c.px(x0+2,y0-1,'#8a6a44')
     return c
+def trades():
+    """Trade grounds (step 7): the edge of town behind the market square. Five grounds, one per trade: an old well shaft (top left),
+    a closed bank's back yard (top middle), the loading bay behind the big kitchens (top right), the allotments' compost heap (bottom left),
+    the council tip with its hill of bulky waste (right). A lane comes in from the square at the bottom."""
+    c=C(W,H);R(c,0,0,W,H,'#3a4636');noise(c,0,0,W,H,['#3e4a38','#36422f','#43503c'],2400)
+    # lanes: from the square at the bottom up to a crossing, then out to every ground
+    for (x0,y0,x1,y1) in((79,110,79,74),(79,74,32,30),(79,74,75,24),(79,74,132,28),(79,74,34,74),(79,74,106,64)):
+        for t in range(0,101):
+            x=x0+(x1-x0)*t/100;y=y0+(y1-y0)*t/100;R(c,x-2,y-2,x+2,y+2,'#5a5446')
+    noise(c,0,0,W,H,['#4a4438'],0)
+    # the old well shaft: a round brick wall, a broken winch, a dark hole, nettles
+    c.ell(28,26,9,7,'#6a5a4a');c.ell(28,26,6,4,'#11161f');c.ell(27,25,3,2,'#1b2430')
+    for a in range(0,360,40):
+        import math;x=28+round(9*math.cos(math.radians(a)));y=26+round(7*math.sin(math.radians(a)));c.px(x,y,'#8a7a64')
+    c.line(19,14,19,24,'#5b3d22');c.line(37,14,37,24,'#5b3d22');c.line(19,14,37,14,'#5b3d22');c.ell(28,14,1,1,'#7d838d')
+    for x,y in((14,30),(16,34),(40,32),(42,20),(12,22)):tree(c,x,y,2)
+    # the bank's back yard: a grey building with bars on the windows, a big round vault door, bins
+    R(c,58,2,92,18,'#7d838d');R(c,58,2,92,4,'#5a5f6b')
+    for x in range(61,90,6):R(c,x,7,x+3,11,'#2b3440');c.line(x+1,7,x+1,10,'#9aa3ad')
+    c.ell(75,14,3,3,'#c9ced6');c.ell(75,14,2,2,'#9aa3ad');c.px(75,14,'#f2c14e')
+    R(c,62,20,88,28,'#5a5446');R(c,64,21,68,25,'#2f8a4a');R(c,82,21,86,25,'#2f8a4a')
+    # the loading bay behind the big kitchens: back walls, roller doors, a delivery van, crates and an extractor fan
+    R(c,112,2,158,16,'#8a5a44');brick(c,112,2,158,16,'#8a5a44','#6b4434')
+    for x in range(115,155,10):R(c,x,9,x+7,16,'#9aa3ad');[c.line(x,y,x+6,y,'#7d838d') for y in range(10,16,2)]
+    c.ell(150,5,2,2,'#5a5f6b');c.px(150,5,'#c9ced6')
+    R(c,120,20,136,27,'#e9e3c8');R(c,134,21,139,27,'#e9e3c8');R(c,135,22,138,24,'#9fd3ff');c.ell(123,27,1,1,'#1b1b22');c.ell(135,27,1,1,'#1b1b22')
+    for x,y in((142,22),(146,24),(150,21)):R(c,x,y,x+3,y+3,'#b08a5a');c.line(x,y+1,x+3,y+1,'#8a6a44')
+    # the allotments: beds in rows, two sheds, and the compost heap steaming in the corner
+    for i,(x0,y0) in enumerate(((4,58),(16,58),(4,68),(16,68),(4,80),(16,80))):
+        R(c,x0,y0,x0+10,y0+8,'#5a4a32')
+        for y in range(y0+1,y0+8,2):c.line(x0+1,y,x0+9,y,['#3d6b34','#5a8a44','#7a5a2e'][i%3])
+    R(c,40,86,48,94,'#7a5a3a');c.line(40,86,48,86,'#5b3d22');R(c,43,90,45,94,'#3a2a1a')
+    c.ell(34,74,8,5,'#4a3a22');c.ell(34,73,6,4,'#6b5a34');noise(c,28,70,40,77,['#7a6a3a','#3d6b34','#8a5a34'],30)
+    for x,y in((31,66),(35,64),(38,67)):c.px(x,y,'#d7ded9')
+    # the council tip: a fenced yard, a hill of bulky waste, skips, the weighbridge hut, a crane grab
+    for x in range(88,160,2):c.px(x,46,'#9aa3ad')
+    for y in range(46,104,2):c.px(88,y,'#9aa3ad')
+    R(c,89,47,160,104,'#6b685f');noise(c,89,47,160,104,['#77736a','#5f5c54'],400)
+    c.ell(122,68,26,10,'#4a4438');R(c,94,68,151,72,'#6b685f')
+    for i in range(420):
+        x=rnd.randrange(98,147);h=max(0,11-abs(x-122)*.42);y=rnd.randrange(int(69-h),69) if h>0 else 69
+        if h>0:R(c,x,y,x+2,y+1,rnd.choice(['#e8eef0','#8a5aa8','#7d838d','#5b3d22','#b08a5a','#4a5240','#c8323b']))
+    for x0,col in((94,'#e0b030'),(140,'#2f8a4a'),(150,'#e0b030')):R(c,x0,84,x0+8,90,col);c.line(x0-1,84,x0+8,84,'#3e4248')
+    R(c,98,94,110,102,'#5a6a7a');R(c,100,96,104,99,'#9fd3ff');R(c,96,92,112,94,'#3e4248')
+    R(c,114,98,136,100,'#3e4248');c.line(114,98,136,98,'#c9b27a')
+    c.line(146,52,146,74,'#f2c14e');c.line(146,52,134,52,'#f2c14e');c.line(134,52,134,56,'#9aa3ad');R(c,132,56,136,58,'#5a5f6b')
+    # the lane from the square comes in at the bottom
+    R(c,74,104,84,110,'#5a5446')
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -218,10 +267,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(block())),'square':uri(img(square())),'street':uri(img(street())),
- 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city())),'hafenost':uri(img(hafenost()))}
+ 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city())),'hafenost':uri(img(hafenost())),'trades':uri(img(trades()))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street','city','hafenost'):
+    for n in('block','square','street','city','hafenost','trades'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})

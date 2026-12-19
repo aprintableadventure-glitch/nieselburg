@@ -62,6 +62,7 @@ const MAT_DROP={leglad:[['can',.3],['plank',.08]],footy:[['bottle',.12],['rags',
  skittles:[['plank',.08],['bottle',.06]],bingo:[['board',.12]],jukebox:[['cable',.2],['battery',.1]],tombola:[['can',.5,2],['rags',.5,2]],
  chairstack:[['plank',.08],['rags',.06]],megaphone:[['battery',.12]],duplicator:[['can',.2],['board',.1]],faxmachine:[['board',.5,2],['cable',.5,2]],
  gridshuttle:[['battery',.08],['board',.06]],shelftower:[['plank',.12]],blastfreezer:[['can',.2],['cable',.1]],digitaltwin:[['board',.5,2],['battery',.5,2]],
+ fridgemimic:[['cable',.1],['glass',.06]],sortbot:[['wire',.1],['screws',.06]],bulkysofa:[['stuffing',.5,3],['screws',.5,2]],
  cableloom:[['cable',.12]],chatbot:[['battery',.08],['board',.06]],serverrack:[['battery',.2],['cable',.1]],aiassist:[['board',.5,2],['battery',.5,2]],
  pidge:[['feather',1,6]],eileen:[['yarn',1,6],['chairleg',1,4]],gaz:[['can',1,6],['plank',1,4]]};
 for(const k in MAT_DROP)MON[k].mt=MAT_DROP[k];
