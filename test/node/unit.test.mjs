@@ -1315,3 +1315,36 @@ test('trade grounds stage 2: The Lobby opens behind The Vault at jewelcraft 60, 
   assert.ok(g.MON.revdoor.hp>g.MON.nguard.hp,'tougher than stage 1');
   assert.deepEqual(Array.from(g.matGrounds('battery')).filter(x=>x==='The Vault').length,1,'both stages share one name');
 });
+
+/* ---------- step 7, stage 3 part 1: The Tip: The Summit (scavenging, 400-460) on the far grounds map, with Admiral Squawk ---------- */
+test('trade grounds stage 3: The Summit on the far grounds opens behind The Sorting Line at scavenging 75; Admiral Squawk gives the gate item', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_tip3;
+  assert.equal(A.zone,'tfar');assert.equal(A.trade,'scav');assert.equal(A.tst,3);assert.equal(A.from,'tfar');assert.equal(A.after,'t_tip2');assert.deepEqual(Array.from(g.areaLv('t_tip3')),[400,460]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.gull>0&&A.gull<1);assert.ok(g.SCAV_BIN.t_tip3,'own bin');
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,430,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  /* the end boss: level 460, own sprite, a drop, a gate item */
+  const B=g.MON[A.boss];assert.ok(B&&B.boss,'end boss');assert.equal(B.lv,460);assert.ok(g.ART.mon[B.s],'boss sprite');for(const[d]of B.d)assert.ok(g.ITEMS[d],`boss drops ${d}`);
+  assert.equal(g.TRADE_GATE.scav.a,'t_tip3');
+  /* the far grounds map: closed until a stage-2 ground is cleared */
+  st.scav.lv=50;assert.equal(g.tfarOpen(),false,'far grounds closed');g.act('zone','tfar');assert.notEqual(st.zone,'tfar');
+  st.ak.t_tip2=g.AR.t_tip2.goal;assert.equal(g.tfarOpen(),true,'open after a cleared stage-2 ground');g.act('zone','tfar');assert.equal(st.zone,'tfar');
+  /* gate: scavenging 75 AND The Sorting Line cleared */
+  st.ak.t_tip2=0;st.scav.lv=75;assert.equal(g.isOpen('t_tip3'),false,'level 75 alone is not enough');
+  assert.match(g.tradeMsg(A),/Defeat 150 foes in The Tip: The Sorting Line/);
+  st.ak.t_tip2=g.AR.t_tip2.goal;st.scav.lv=74;assert.equal(g.isOpen('t_tip3'),false,'cleared stage 2 is not enough');assert.match(g.tradeMsg(A),/Scavenging level 75/);
+  st.scav.lv=75;assert.equal(g.isOpen('t_tip3'),true);
+  /* gulls: about A.gull per foe, one bin-only material each */
+  const ids=g.SCAV_NEW.map(x=>x[0]);for(const id of ids)st.mats[id]=0;let n=0;const N=6000;
+  for(let i=0;i<N;i++){const got=[];g.tradeGull(A,got);if(got.length){n++;assert.match(got[0],/a gull dropped/)}if(i%500===0)for(const id of ids)st.mats[id]=0}
+  assert.ok(n/N>A.gull*.75&&n/N<A.gull*1.25,`gull rate ${n/N}`);
+  const none=[];for(let i=0;i<300;i++)g.tradeGull(g.AR.t_tip2,none);assert.equal(none.length,0,'no gulls on the sorting line');
+  /* the gate item: only from its own boss, once; the tool of that trade gets TRADE_GATE_MUL */
+  const m0=g.toolMul('scav');g.tradeGate(g.AR.h_picket);g.tradeGate(g.AR.t_tip2);assert.equal(g.tradeGateHas('scav'),false);
+  g.tradeGate(A);assert.equal(g.tradeGateHas('scav'),true);assert.ok(Math.abs(g.toolMul('scav')-m0*g.TRADE_GATE_MUL)<1e-9,'tool x1.25');
+  assert.equal(g.toolMul('fish'),1+g.TOOL_GROW*(g.toolLv('fish')-g.TOOL_LV),'other tools unchanged');
+  /* old saves have no tgate field */
+  delete st.tgate;assert.equal(g.tradeGateHas('scav'),false);
+  assert.ok(g.MON.binbag.hp>g.MON.tipmagnet.hp,'tougher than stage 2');
+  assert.deepEqual(Array.from(g.matGrounds('screws')).filter(x=>x==='The Tip').length,1,'all stages share one name');
+});

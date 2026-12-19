@@ -177,6 +177,9 @@ Object.assign(ITEMS,{
 /* step 7 stage 2 part 5: loot from The Vault: The Lobby (jewelcraft ground, 300-360) */
  tellerglasses:{n:'Cashier’s Half-Moon Glasses',sl:'head',st:{hp:54,def:10,acc:12,resL:.1},t:'#c9a24a'},stampknuckle:{n:'Brass Date-Stamp Knuckles',sl:'main',st:{apen:0.12,dmg:56,acc:24,crit:.03},t:'#c9a24a'},
  ropebelt:{n:'Queue-Rope Trousers With Brass Buttons',sl:'legs',st:{hp:60,def:12,eva:6,resL:.12},t:'#8a1e2a'},
+/* step 7 stage 3 part 1: loot from The Tip: The Summit (scavenging ground, 400-460) and its end boss, Admiral Squawk */
+ gullhelm:{n:'Gull-Proof Hard Hat',sl:'head',st:{hp:72,def:14,acc:14,resF:.12},t:'#e0b030'},tipprod:{n:'Landfill Compactor Spike',sl:'main',st:{apen:0.14,dmg:74,acc:28},t:'#7d838d'},
+ methanecoat:{n:'Gas-Monitor Coat',sl:'body',st:{hp:96,def:16,resF:.14},t:'#b6d36a'},admiralhat:{n:'Admiral Squawk’s Bicorne',sl:'head',st:{hp:84,def:16,acc:18,eva:10},t:'#26346a'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -272,6 +275,9 @@ Object.assign(ITEMS,{
  tellerbell:{n:'The Counter Bell Nobody Answered',sl:'trinket',uq:'mythic',st:{eva:24,acc:24,crit:.04,rare:.3},t:'#f2c14e'},
  headcashier:{n:'The Head Cashier’s Letter Opener',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,critdmg:12},t:'#c9ced6'},
  vaultcoat:{n:'The Bank Manager’s Pinstripe Overcoat',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resL:.28,resC:.1},t:'#2a2a3a'},
+ summitflag:{n:'The Flag on Top of the Tip',sl:'trinket',uq:'mythic',st:{eva:28,acc:28,matx:.25,rare:.3},t:'#c8323b'},
+ compactorhook:{n:'The Compactor’s Bent Tooth',sl:'main',uq:'legendary',st:{apen:.22,dmg:150,acc:52,stun:.08},t:'#e0b030'},
+ gullcoat:{n:'The Landfill Warden’s Gull-Spattered Parka',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resF:.3,resL:.1},t:'#3a5a3a'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},

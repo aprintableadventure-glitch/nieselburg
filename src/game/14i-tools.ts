@@ -20,7 +20,7 @@ const TOOLS:Dict<{n:string,b:Dict<number>,m:Dict<number>,c:number,grit?:number,d
 const toolSt=():{own:Dict<number>,on:string|null}=>st.tool||(st.tool={own:{},on:null});
 const toolOpen=()=>Object.keys(PROF).some(k=>PROF[k].s().lv>=TOOL_LV);
 const toolLv=(k:string)=>Math.max(TOOL_LV,PROF[k]?PROF[k].s().lv:TOOL_LV);
-const toolMul=(k:string)=>1+TOOL_GROW*(toolLv(k)-TOOL_LV);
+const toolMul=(k:string)=>(1+TOOL_GROW*(toolLv(k)-TOOL_LV))*(tradeGateHas(k)?TRADE_GATE_MUL:1); /* step 7 stage 3: the gate item of the trade (14j) */
 /* the values of a tool at its trade's level (combat values grow with the hero's level like a pet's) */
 function toolEff(k:string):Dict{const T=TOOLS[k],m=toolMul(k),b=Object.fromEntries(Object.entries(T.b).map(([s,v])=>[s,v<1?Math.round(v*m*1000)/1000:Math.round(v*m*10)/10]));return growE(b,st.lvl,m)}
 function toolE():Dict|null{const k=toolSt().on;return k&&TOOLS[k]&&toolSt().own[k]?toolEff(k):null}
@@ -37,6 +37,6 @@ function toolSlotRow(){const S=toolSt(),k=S.on&&S.own[S.on]?S.on:null;
 function toolCard(){if(!toolOpen())return '';const S=toolSt();
  return `<div class="card stackv"><h3>Trade tools</h3><p class="mute small">One trade at level ${TOOL_LV} opens the trade tool slot (Hero tab, under Equipment). Each trade has its own tool; you make it from that trade’s materials once the trade is at level ${TOOL_LV}. You wear one at a time. It gives a little in fights and +${pct(TOOL_XP)} XP in its trade, and it gets ${pct(TOOL_GROW)} better with every level of its trade above ${TOOL_LV}, so the tool of the trade you master grows with you.</p>
  ${Object.keys(TOOLS).filter(k=>PROF[k]).map(k=>{const T=TOOLS[k],P=PROF[k],own=!!S.own[k],on=own&&S.on===k,lv=P.s().lv;
-  return `<div class="slot" style="${on?'outline:2px solid var(--gold)':''}">${spr(P.ic,28)}<div style="flex:1;min-width:0"><b>${esc(T.n)}</b> <span class="mute small">${esc(P.n)} · level ${lv}</span><p class="small mute">${esc(T.d)}</p><div class="nums">${toolLine(k)}</div>
+  return `<div class="slot" style="${on?'outline:2px solid var(--gold)':''}">${spr(P.ic,28)}<div style="flex:1;min-width:0"><b>${esc(T.n)}</b> <span class="mute small">${esc(P.n)} · level ${lv}</span><p class="small mute">${esc(T.d)}</p><div class="nums">${toolLine(k)}</div>${tradeGateHas(k)?`<div class="small">${esc(TRADE_GATE[k].n)}: values ×${TRADE_GATE_MUL}</div>`:''}
   ${own?'':lv<TOOL_LV?`<div class="small mute">Needs ${esc(P.n)} level ${TOOL_LV}</div>`:`<div class="nums small">${matCost(T.m)}${T.grit?` + <span class="${(st.grit||0)>=T.grit?'':'down'}">${T.grit} Glitter Grit (${st.grit||0})</span>`:''}</div>`}</div>
   ${on?'<span class="mute small">worn</span>':own?`<button data-a="toolwear" data-v="${k}">Wear</button>`:lv>=TOOL_LV?`<button class="go" data-a="toolmake" data-v="${k}" ${toolCanMake(k)?'':'disabled'}>Make · <span class="cost ${st.coins>=T.c?'':'no'}">${fmt(T.c)} c</span></button>`:''}</div>`}).join('')}</div>`}

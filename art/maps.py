@@ -259,6 +259,50 @@ def trades():
     # the lane from the square comes in at the bottom
     R(c,74,104,84,110,'#5a5446')
     return c
+def far():
+    """Far grounds (step 7, stage 3): further out behind the trade grounds, where each trade's ground ends.
+    The big kitchen (top left), the bank's strongroom (top middle), the summit of the landfill (right), the harbour basin (bottom left),
+    the rotting pit behind the allotments (bottom middle). The lane back to the trade grounds comes in at the bottom right."""
+    import math
+    c=C(W,H);R(c,0,0,W,H,'#343c34');noise(c,0,0,W,H,['#394238','#30382f','#3e463a'],2400)
+    for (x0,y0,x1,y1) in((140,110,140,103),(140,103,30,26),(140,103,80,20),(140,103,124,32),(140,103,38,76),(140,103,96,72)):
+        for t in range(0,101):
+            x=x0+(x1-x0)*t/100;y=y0+(y1-y0)*t/100;R(c,x-2,y-2,x+2,y+2,'#55503f')
+    # the big kitchen: a long roof with chimneys and steam, a row of lit windows, bins and a grease trap
+    R(c,4,6,56,22,'#6b4434');brick(c,4,10,56,22,'#7a4e3c','#5e3a2c');R(c,2,6,58,10,'#4a4f58')
+    for x in(12,28,44):R(c,x,1,x+3,6,'#5a5f6b')
+    for x,y in((13,0),(29,0),(45,0),(14,-1)):c.px(x,max(0,y),'#d7ded9')
+    windows(c,7,13,54,20,lit=.7)
+    for x in(8,14):R(c,x,24,x+4,29,'#2f6a4a')
+    # the strongroom: the bank's back building, steps down and the big round vault door standing open, a glow inside
+    R(c,64,2,98,22,'#6d737d');R(c,64,2,98,4,'#4e535c')
+    c.ell(81,13,7,7,'#c9ced6');c.ell(81,13,5,5,'#2a2a30');c.ell(81,13,3,3,'#f2c14e');c.ell(81,13,1,1,'#ffe08a')
+    for a in range(0,360,45):x=81+round(7*math.cos(math.radians(a)));y=13+round(7*math.sin(math.radians(a)));c.px(x,y,'#7d838d')
+    R(c,74,22,88,26,'#5a5f6b');c.line(74,24,88,24,'#7d838d')
+    # the summit of the landfill: a tall grey-brown hill of rubbish, a gas flare chimney, gulls circling, a flag on top
+    for y in range(16,80):
+        h=(y-16);x0=124-h*.55;x1=124+h*.55
+        R(c,max(100,x0),y,min(160,x1),y+1,'#5a5446')
+    for i in range(500):
+        x=rnd.randrange(100,160);y=rnd.randrange(18,80)
+        if abs(x-124)<(y-16)*.55:c.px(x,y,rnd.choice(['#e8eef0','#8a5aa8','#7d838d','#5b3d22','#b08a5a','#2a2d33','#c8323b','#3d6b34']))
+    c.line(124,10,124,18,'#9aa3ad');R(c,125,10,130,13,'#c8323b')
+    c.line(150,40,150,60,'#7d838d');c.px(150,39,'#f2c14e');c.px(150,38,'#e08a2a')
+    for x,y in((112,8),(118,5),(136,7),(142,12)):c.px(x,y,'#f4efe6');c.px(x-1,y-1,'#f4efe6');c.px(x+1,y-1,'#f4efe6')
+    # the harbour basin: dark water with a quay edge, bollards, a moored tug and a crane
+    R(c,0,64,48,110,'#1d3a52');noise(c,0,66,48,110,['#24486a','#18324a'],200)
+    R(c,0,62,52,66,'#7d838d');R(c,48,62,52,110,'#7d838d')
+    for x in(8,22,36):R(c,x,60,x+2,62,'#2a2d33')
+    R(c,12,80,32,86,'#c8323b');R(c,18,74,26,80,'#e8eef0');R(c,20,70,22,74,'#2a2d33')
+    c.line(44,40,44,62,'#e0b030');c.line(44,40,30,40,'#e0b030');c.line(32,40,32,50,'#9aa3ad')
+    # the rotting pit: a sunken dark pit behind a fence, bubbling, flies, a warning sign
+    c.ell(96,72,12,7,'#2a2418');c.ell(96,72,10,5,'#3e3020');noise(c,86,68,106,77,['#5a4a2a','#4a5a2a','#6b4a2a'],60)
+    for x,y in((92,70),(99,73),(95,75)):c.px(x,y,'#8a9a4a')
+    for x in range(82,112,3):c.px(x,64,'#9aa3ad')
+    R(c,108,62,113,66,'#e0b030');c.px(110,63,'#1b1b22');c.px(110,65,'#1b1b22')
+    # the lane back to the trade grounds at the bottom right
+    R(c,136,100,146,110,'#55503f')
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -267,10 +311,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(block())),'square':uri(img(square())),'street':uri(img(street())),
- 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city())),'hafenost':uri(img(hafenost())),'trades':uri(img(trades()))}
+ 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city())),'hafenost':uri(img(hafenost())),'trades':uri(img(trades())),'tfar':uri(img(far()))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street','city','hafenost','trades'):
+    for n in('block','square','street','city','hafenost','trades','tfar'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})

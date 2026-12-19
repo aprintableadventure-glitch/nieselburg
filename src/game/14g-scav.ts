@@ -15,7 +15,9 @@ const SCAV_BIN:Dict<{n:string;xp:number;m:[string,number][];nx?:number}>={ /* nx
  /* step 7 part 1: a trade ground can have its own bin, keyed by area id (scavKey); The Tip is the scavenging ground, so its skips give the most */
  t_tip1:{n:'the bulky-waste skips at the tip',xp:60,nx:2,m:[['cable',12],['battery',10],['board',10],['stuffing',10],['plank',8],['bottle',6]]},
  /* step 7 stage 2: the end of the sorting line, where everything the robots missed lands; the bin-only materials come three times as often */
- t_tip2:{n:'the reject chute at the end of the sorting line',xp:90,nx:3,m:[['cable',12],['board',12],['battery',10],['stuffing',8],['bottle',6]]}};
+ t_tip2:{n:'the reject chute at the end of the sorting line',xp:90,nx:3,m:[['cable',12],['board',12],['battery',10],['stuffing',8],['bottle',6]]},
+ /* step 7 stage 3: the summit, where forty years of the best rubbish ended up on top; the bin-only materials come four times as often */
+ t_tip3:{n:'the rubbish slope under the summit flag',xp:130,nx:4,m:[['board',12],['cable',10],['battery',10],['stuffing',8],['plank',6]]}};
 /* bin-only materials (MATS field scav): the level they turn up from and their weight in every bin */
 const SCAV_NEW:[string,number,number][]=[['wire',10,8],['screws',20,6],['glass',30,5]];
 const scavFrom=(id:string)=>(SCAV_NEW.find(x=>x[0]===id)||['',1])[1]; /* the scavenging level a bin-only material turns up from */

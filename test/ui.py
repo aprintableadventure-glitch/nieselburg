@@ -28,7 +28,7 @@ with sync_playwright() as p:
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='hafenost';sv['zone']='hafenost';sv['intro']=False;sv.setdefault('ak',{})['h_gate']=120  # F1: Gate 3 cleared, both faction areas open
     sv['fac']='union';sv['coins']=max(sv.get('coins',0),50000)  # F1 part 6: joined the union, coins for the trader
     sv['jc']={'lv':12,'xp':0,'t':0,'on':0};sv['gems']=(sv.get('gems') or [])+[{'uid':99001,'g':'catseye','t':1}];sv['grit']=max(sv.get('grit',0),50)  # jewelcraft part 2: cut by hand opens at 10
-    sv['scav']=dict(sv.get('scav') or {},lv=50,xp=0);sv.setdefault('mats',{}).update(wire=40,screws=40,glass=80)  # step 6: scavenging 50 opens the trade tool slot
+    sv['scav']=dict(sv.get('scav') or {},lv=50,xp=0);sv.setdefault('ak',{})['t_tip2']=150;sv.setdefault('mats',{}).update(wire=40,screws=40,glass=80)  # step 6: scavenging 50 opens the trade tool slot
     url=pg.url;pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(1000);clear()
@@ -167,6 +167,23 @@ with sync_playwright() as p:
         else:
             ch.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
             if 'Gardening level 50' not in pg.locator('#main').inner_text():errs.append('Compost Heap: locked text missing')
+        # step 7 stage 3 part 1: a cleared stage-2 ground opens the far grounds map; The Summit is locked (scavenging 50 here) and names the level, the other four grounds are signs
+        fz=pg.locator('[data-a="zone"][data-v="tfar"]')
+        if not fz.count():errs.append('no Far grounds map button after a cleared stage-2 ground')
+        else:
+            fz.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            sm=pg.locator('svg.map [data-a="area"][data-v="t_tip3"]')
+            if not sm.count():errs.append('The Summit missing on the far grounds map')
+            else:
+                sm.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                if 'Scavenging level 75' not in pg.locator('#main').inner_text():errs.append('The Summit: locked text missing')
+                if os.environ.get('UI_SHOT_FAR'):pg.screenshot(path=os.environ['UI_SHOT_FAR'])
+            if pg.locator('svg.map [data-a="tsign"]').count()!=4:errs.append('far grounds: expected four signs')
+            else:
+                pg.locator('svg.map [data-a="tsign"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                if 'stage 3' not in pg.locator('#main').inner_text():errs.append('far grounds: sign card missing')
+            pg.locator('svg.map [data-a="zone"][data-v="trades"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            if not pg.locator('svg.map [data-a="area"][data-v="t_tip1"]').count():errs.append('far grounds: way back to the trade grounds broken')
     # step 6: trade tools. Make the Litter Picker Charm on the Home tab; it is worn at once and shows under Equipment on the Hero tab
     for k in range(3):
         try:pg.locator('#nav [data-a="tab"][data-v="home"]').click(timeout=1500);break

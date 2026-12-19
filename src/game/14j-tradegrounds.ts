@@ -14,7 +14,12 @@
    a foe beaten there turns up a frozen ready meal now and then, one portion of a dish you can cook). Stage-2 part 4: The Compost Heap: The Worm
    Tunnels (area field dig: a foe beaten there unearths a seed packet now and then, a seed your gardening level can plant). Stage-2 part 5: The Vault:
    The Lobby (safe-deposit boxes as in the back yard, plus area field lost: a lost earring under the counter now and then, Glitter Grit and
-   jewelcraft XP). That finishes stage 2 of all five. The gates in the trade trees from the design come with the trees. ---------- */
+   jewelcraft XP). That finishes stage 2 of all five. The gates in the trade trees from the design come with the trees.
+   Stage 3 (400-460) lies on a map of its own, the far grounds (zone 'tfar'), because the trade grounds map is full. A stage-3 ground opens
+   once its stage-2 ground (area field after) is cleared and the trade is at TRADE_STAGE_LV[3]. Each has a small end boss that drops the
+   ground's gate item on the first win (TRADE_GATE): for now it makes that trade's tool TRADE_GATE_MUL times stronger; later it also opens
+   the gate nodes in the trade trees. Stage-3 part 1 (19.12.2026): The Tip: The Summit (area field gull: a gull drops a bin-only material
+   now and then; own bin) with Admiral Squawk. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -35,10 +40,10 @@ const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'scav',n:'The Tip',x:430,y:262,d:'The council tip with the bulky waste.',a:'t_tip1'}];
 const tradeZoneOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&Object.keys(PROF).some(k=>PROF[k].s().lv>=PROF_HALF));
 /* trade level a ground's stage (area field tst) needs: stage 1 at PROF_HALF, stage 2 above it (only the main trade gets there), stage 3 later */
-const TRADE_STAGE_LV:Dict<number>={1:PROF_HALF,2:60,3:75};
+const TRADE_STAGE_LV:Dict<number>={1:PROF_HALF,2:60,3:75}; /* stage 3 at 75 (design table: 90), see berufe-entwurf decision 22 */
 const tradeStageLv=(A:Dict)=>TRADE_STAGE_LV[A.tst||1]||PROF_HALF;
 const tradeAreaOpen=(A:Dict)=>DEV_OPEN||!!(PROF[A.trade]&&PROF[A.trade].s().lv>=tradeStageLv(A));
-const tradeMsg=(A:Dict)=>{const F=AR[A.from],L=tradeStageLv(A),need=PROF[A.trade]&&PROF[A.trade].s().lv<L,way=F&&F.goal&&!done(A.from);
+const tradeMsg=(A:Dict)=>{const F=AR[A.after||A.from],L=tradeStageLv(A),need=PROF[A.trade]&&PROF[A.trade].s().lv<L,way=F&&F.goal&&!done(A.after||A.from);
  return (need?`Only for people who know the trade: opens at ${PROF[A.trade].n} level ${L}${L>PROF_HALF?` (only the trade you master gets past ${PROF_HALF})`:''}.`:'')+(way?`${need?' ':''}Defeat ${F.goal} foes in ${F.n} to open the way.`:'')||'Locked.'};
 /* The Sorting Line: a foe beaten there runs the line on, and the bin round comes A.belt seconds sooner (scavTick does the rounds; own dice, no R()) */
 function tradeBelt(A:Dict){if(!A.belt||!scavOpen()||st.scav.off||!scavBin())return;st.scav.t+=A.belt}
@@ -63,6 +68,31 @@ function tradeDig(A:Dict,got:string[]){if(!A.dig||!gOpen()||R()>=A.dig)return;co
    LOST_GRIT Glitter Grit for the gem bench (st.grit) and jewelcraft XP like cracking a tier-1 gem */
 const LOST_GRIT=3;
 function tradeLost(A:Dict,got:string[]){if(!A.lost||R()>=A.lost)return;st.grit=(st.grit||0)+LOST_GRIT;jcXp(JC_XP.crack);got.push(`a lost earring (${LOST_GRIT} Glitter Grit)`)}
+/* ---------- stage 3: the far grounds map (zone 'tfar') ---------- */
+const TFAR_PT={x:562,y:410}; /* the lane back to the trade grounds, bottom right */
+const TFAR_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
+ {k:'cook',n:'The Big Kitchen',x:120,y:104,d:'The big kitchen itself, where the ring road’s restaurants cook for a thousand covers a night and something has started cooking back.'},
+ {k:'jewel',n:'The Strongroom',x:320,y:80,d:'Behind the vault door of the old savings bank, standing open since 2009. Something inside is still counting.'},
+ {k:'scav',n:'The Summit',x:496,y:128,d:'The top of the landfill, the highest point for miles.',a:'t_tip3'},
+ {k:'fish',n:'The Harbour Basin',x:152,y:304,d:'Where the town canal comes out into the old harbour basin, deep, black and full of things that were thrown off the quay.'},
+ {k:'gard',n:'The Rotting Pit',x:384,y:288,d:'The pit behind the allotments where everything too far gone for the compost heap ends up. It bubbles.'}];
+/* the far grounds open once any stage-2 ground is cleared (or the first stage-3 trade level is reached) */
+const tfarOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&tradeZoneOpen()&&(AREAS.some(A=>A.tst===2&&done(A.id))||Object.keys(PROF).some(k=>PROF[k].s().lv>=TRADE_STAGE_LV[3])));
+const tfarAreaOpen=(A:Dict)=>tradeAreaOpen(A)&&(!A.after||done(A.after));
+function tfarDecor(){return `<image href="${MAPIMG.tfar}" width="640" height="440" style="image-rendering:pixelated"/>`}
+function tfarNodes(lab){const soon=TFAR_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;
+  return `<g class="node" data-a="tsign" data-v="far:${G.k}"><circle cx="${G.x}" cy="${G.y}" r="36" fill="transparent"/><circle cx="${G.x}" cy="${G.y}" r="24" fill="#0b110e" stroke="#3a5247" stroke-width="3" stroke-dasharray="4 5"/>${P?`<image href="${sprUrl(P.ic)}" x="${G.x-14}" y="${G.y-14}" width="28" height="28" style="image-rendering:pixelated;opacity:.45"/>`:''}
+  ${lab(G.x,G.y+44,esc(G.n),'#8a929c',15)}${lab(G.x,G.y+60,`${P?esc(P.n)+' '+lv+' · ':''}coming later`,'#6b7280',12)}</g>`}).join('');
+ return `${lab(560,22,'FAR GROUNDS','#c9b27a',13)}<g class="node" data-a="zone" data-v="trades"><circle cx="${TFAR_PT.x}" cy="${TFAR_PT.y}" r="30" fill="transparent"/><circle cx="${TFAR_PT.x}" cy="${TFAR_PT.y}" r="18" fill="#16211c" stroke="#c9b27a" stroke-width="3"/>${lab(TFAR_PT.x,TFAR_PT.y+6,'↓','#c9b27a',18)}${lab(TFAR_PT.x-104,TFAR_PT.y+6,'Back to the trade grounds','#9db0a5',12)}</g>${soon}`}
+/* the gate items: one per trade, from the small end boss of its stage-3 ground (first win). Kept in st.tgate (new field, empty by default) */
+const TRADE_GATE_MUL=1.25;
+const TRADE_GATE:Dict<{n:string;a:string;d:string}>={
+ scav:{n:'The Tip Foreman’s Master Key',a:'t_tip3',d:'A brass key on a lanyard the gulls had been keeping under the paint tin. It opens every gate, shed and skip lock at the council tip.'}};
+const tradeGateHas=(k:string)=>!!(st.tgate&&st.tgate[k]);
+function tradeGate(A:Dict){const k=A.trade,G=TRADE_GATE[k];if(!G||G.a!==A.id||tradeGateHas(k))return;(st.tgate||(st.tgate={}))[k]=1;SC=null;
+ note(`${G.n}! Your ${TOOLS[k]?TOOLS[k].n:'trade tool'} works ${pct(TRADE_GATE_MUL-1)} better from now on${TOOLS[k]&&!toolSt().own[k]?' (once you have made it)':''}.`,'good',true)}
+/* The Summit: a foe beaten there scares the gulls off something, and with chance A.gull a gull drops a bin-only material (wire, screws, glass) at your feet */
+function tradeGull(A:Dict,got:string[]){if(!A.gull||R()>=A.gull)return;const id=SCAV_NEW[fl(R()*SCAV_NEW.length)][0];if(addMat(id,1))got.push(`${MATS[id].n} a gull dropped`)}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */
 function tradeDecor(){return `<image href="${MAPIMG.trades}" width="640" height="440" style="image-rendering:pixelated"/>`}
 function tradeNodes(lab){const soon=TRADE_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;
@@ -70,5 +100,5 @@ function tradeNodes(lab){const soon=TRADE_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(
   ${lab(G.x,G.y+44,esc(G.n),'#8a929c',15)}${lab(G.x,G.y+60,`${P?esc(P.n)+' '+lv+' · ':''}coming later`,'#6b7280',12)}</g>`}).join('');
  return `${lab(560,22,'TRADE GROUNDS','#c9b27a',13)}<g class="node" data-a="zone" data-v="square"><circle cx="${TRADE_PT.x}" cy="${TRADE_PT.y}" r="30" fill="transparent"/><circle cx="${TRADE_PT.x}" cy="${TRADE_PT.y}" r="18" fill="#16211c" stroke="#c9b27a" stroke-width="3"/>${lab(TRADE_PT.x,TRADE_PT.y+6,'↓','#c9b27a',18)}${lab(TRADE_PT.x+92,TRADE_PT.y+6,'Back to the square','#9db0a5',12)}</g>${soon}`}
 /* clicking a sign of a ground that is not built yet */
-function tradeSignInfo(k:string){const G=TRADE_GROUNDS.find(x=>x.k===k);if(!G)return '';const P=PROF[k];
- return `<div class="card stackv"><h3>${esc(G.n)}</h3><p class="mute">${esc(G.d)}</p><p class="mute small">${P?`The ${esc(P.n)} ground. `:''}Not open yet: it comes with a later update. Each trade ground opens at that trade’s level ${PROF_HALF}.</p></div>`}
+function tradeSignInfo(k:string){const far=k.startsWith('far:'),G=far?TFAR_GROUNDS.find(x=>'far:'+x.k===k):TRADE_GROUNDS.find(x=>x.k===k);if(!G)return '';const P=PROF[G.k];
+ return `<div class="card stackv"><h3>${esc(G.n)}</h3><p class="mute">${esc(G.d)}</p><p class="mute small">${P?`The ${esc(P.n)} ground${far?', stage 3':''}. `:''}Not open yet: it comes with a later update. ${far?`Stage 3 opens once stage 2 of that ground is cleared and the trade is at level ${TRADE_STAGE_LV[3]}.`:`Each trade ground opens at that trade’s level ${PROF_HALF}.`}</p></div>`}

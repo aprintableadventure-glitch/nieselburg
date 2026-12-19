@@ -66,7 +66,7 @@ const ui:UiExtras&Dict={D:null,dErr:'',dShown:false,dcode:'',duelV:0,duel:null,d
 let SC=null,dirty=true,sim=false,awayRun=false,logV=0,logShown=-1;const LOG=[];
 const cap=()=>{const S=stats(),n=POCKET+st.home.basket+fl(S.brd)+mornaUp('m');return S.stomach?Math.ceil(n/2):n}; /* meal pocket */
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
-const isOpen=id=>{const f=AR[id].from;if(AR[id].vs&&!DEV_OPEN&&!facVsOpen(AR[id]))return false;if(AR[id].trade&&!DEV_OPEN&&!tradeAreaOpen(AR[id]))return false; /* trade grounds: the trade level of the stage first, then the way in (stage 2 behind stage 1) */return DEV_OPEN||f==='home'||(f==='trades'?tradeAreaOpen(AR[id]):f==='bus'?!!st.flags.boss_busstop&&regionOf()===AR[id].reg:f==='gate'?!!st.flags.bigred:f==='pidge'?!!st.flags.pidge:done(f))};
+const isOpen=id=>{const f=AR[id].from;if(AR[id].vs&&!DEV_OPEN&&!facVsOpen(AR[id]))return false;if(AR[id].trade&&!DEV_OPEN&&!tradeAreaOpen(AR[id]))return false; /* trade grounds: the trade level of the stage first, then the way in (stage 2 behind stage 1) */return DEV_OPEN||f==='home'||(f==='trades'?tradeAreaOpen(AR[id]):f==='tfar'?tfarAreaOpen(AR[id]):f==='bus'?!!st.flags.boss_busstop&&regionOf()===AR[id].reg:f==='gate'?!!st.flags.bigred:f==='pidge'?!!st.flags.pidge:done(f))};
 const zoneOf=id=>id==='ftrade'&&FACTIONS[facOf()]?FACTIONS[facOf()].reg:id==='jeweller'||id==='bingo'?'street':(AR[id]&&AR[id].zone)||'block'; /* F1 part 6: the faction trader stands in its region */
 const bossReady=A=>DEV_OPEN||done(A.id)&&!(A.bossLoyal&&loyalLv()<A.bossLoyal)&&!(A.bossFlag&&!st.flags[A.bossFlag])&&!facAlly(A);
 
