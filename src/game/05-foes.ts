@@ -198,6 +198,12 @@ const MON={
  revdoor:{n:'Revolving Door That Never Stops',tp:'armoured',act:'stun',lv:330,s:'revdoor',hp:780,dm:[30,64],arm:15,acc:94,eva:60,sp:2.6,xp:60,c:[36,58],d:[['tellerglasses',.03],['stampknuckle',.02]]},
  qticket:{n:'Queue-Ticket Machine Stuck on 999',el:['light',.3],tp:'swift',act:'steal',lv:330,s:'qticket',hp:650,dm:[28,62],arm:9,acc:100,eva:90,sp:2.4,xp:56,c:[34,56],d:[['ropebelt',.03],['tellerglasses',.02]]},
  nightsafe:{n:'The Night Safe That Still Takes Deposits',el:['light',.6],ap:0.15,tp:'brute',act:'pack',lv:330,s:'nightsafe',hp:3850,dm:[42,96],arm:16,acc:106,eva:64,sp:3,xp:300,c:[360,500],d:[['stampknuckle',.5],['ropebelt',.5]]},
+ /* Trade grounds step 7, stage 3 part 1 (19.12.2026): The Tip: The Summit, the top stage of the scavenging ground (400-460), on the far grounds map. Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape */
+ binbag:{n:'Bin Bag That Rolls Uphill',tp:'armoured',act:'stun',lv:430,s:'binbag',hp:960,dm:[36,78],arm:17,acc:112,eva:70,sp:2.6,xp:76,c:[44,70],d:[['gullhelm',.03],['tipprod',.02]]},
+ gasbubble:{n:'Bubble of Landfill Gas With a Lit Match',el:['fire',.4],tp:'swift',act:'steal',lv:430,s:'gasbubble',hp:800,dm:[34,74],arm:10,acc:118,eva:104,sp:2.4,xp:70,c:[42,68],d:[['methanecoat',.03],['gullhelm',.02]]},
+ compactor:{n:'The Compactor That Ate a Car',ap:0.15,tp:'brute',act:'pack',lv:430,s:'compactor',hp:4700,dm:[52,116],arm:19,acc:126,eva:72,sp:3,xp:380,c:[440,600],d:[['tipprod',.5],['methanecoat',.5]]},
+ /* step 7 stage 3: the small end boss of The Summit; it drops the ground's gate item on the first win (TRADE_GATE, 14j-tradegrounds.ts) */
+ squawk:{n:'Admiral Squawk, Lord of the Landfill',s:'squawk',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.12,lv:1,hp:8000,regen:.001,dm:[36,68],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[1000,1400],d:[['admiralhat',1]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

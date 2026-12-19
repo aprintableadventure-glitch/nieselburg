@@ -21,7 +21,7 @@ function packSteaks(){if(st.pkX!=='burger'&&st.steak<1&&stockOf(st.pkX)<1){note(
  const c=capS(),id=st.pkX;if(st.steak>c){putStock(id,st.steak-c);st.steak=c}const n=Math.min(stockOf(id),c-st.steak);if(n>0){putStock(id,-n);st.steak+=n}} /* fill the extra pocket from home */
 function goBack(back,msg){packSteaks();packMeal();st.roachUsed=0;if(st.resume&&back&&AR[back]&&isOpen(back)){startFight(back);note('Rested and fed. Back to the fight.')}else{st.act=null;note(msg)}}
 /* boss intro: a VS screen with both fighters for two seconds (tap to skip) */
-const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.',brunhilde:'Motion carried. You are out of order.',kevin:'Let’s take this offline. Permanently.',twins:'One lifts, one pushes. Nobody unloads this ship.',optimiser:'Recalculating. You are not on the route.',horst:'All out! Nobody crosses this line.',unit9:'Shift starts now. Your shift.'};
+const BOSS_LINE={bigred:'This bunker is MINE.',pidge:'Coo. Coo. Kneel.',eileen:'Order! Order! The committee will now deal with you.',gaz:'Oi. That was my gran.',squawk:'SKRAAA. That chip was MINE.',brunhilde:'Motion carried. You are out of order.',kevin:'Let’s take this offline. Permanently.',twins:'One lifts, one pushes. Nobody unloads this ship.',optimiser:'Recalculating. You are not on the route.',horst:'All out! Nobody crosses this line.',unit9:'Shift starts now. Your shift.'};
 function bossIntro(id){if(sim)return;const m=MON[id],h=heroImg(),d=document.createElement('div');d.className='vsov';d.innerHTML=`<div class="vsbox"><div class="vsf">${`<img src="${sprUrl(h.name,h.ov)}" alt="You">`}<b>You</b><span>Level ${st.lvl}</span></div><div class="vsx">VS</div><div class="vsf foe"><img src="${sprUrl(m.s)}" alt="${esc(m.n)}"><b>${esc(m.n)}</b><span>“${esc(BOSS_LINE[id]||'…')}”</span></div></div>`;d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),2400)}
 /* roadmap P4: challenge a boss again by itself once the cooldown is over (st.autoBoss = its area); a lost fight rests and goes back to where you farmed (st.autoBack) */
 function autoBossTry(){const id=st.autoBoss,A=id&&AR[id];if(!A)return;if(st.flags['boss_'+id]){st.autoBoss=null;return}if(st.bossCD>0||!st.act||st.act.k!=='fight'||st.act.boss||!bossReady(A))return;if(st.hp<stats().maxHp*.9)return;
@@ -196,6 +196,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  if(A.crate&&!a.boss)tradeCrate(A,got); /* step 7 part 3: deliveries that walked off at Back of House */
  if(A.compost&&!a.boss)tradeCompost(A); /* step 7 part 4: turning the heap feeds the garden */
  if(A.vbox&&!a.boss)tradeBox(A,L.il,E.drop,got); /* step 7 part 5: safe-deposit boxes at The Vault */
+ if(A.gull&&!a.boss)tradeGull(A,got); /* step 7 stage 3 part 1: gulls on the summit */
  if(A.lost&&!a.boss)tradeLost(A,got); /* step 7 stage 2 part 5: lost earrings in the lobby */
  if(A.dig&&!a.boss)tradeDig(A,got); /* step 7 stage 2 part 4: buried seed packets in the worm tunnels */
  if(A.chill&&!a.boss)tradeChill(A,got); /* step 7 stage 2 part 3: frozen ready meals in the cold store */
@@ -204,8 +205,8 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');
- if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
- if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);factionJoin(A);if(A.bossBeat)story(A.bossBeat);regionWin(A);if(LODGE_MAP.some(M=>M.boss===A.id&&!(lodgSt().pick||{})[M.z]))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
+ if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id||B.after===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
+ if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);factionJoin(A);tradeGate(A);if(A.bossBeat)story(A.bossBeat);regionWin(A);if(LODGE_MAP.some(M=>M.boss===A.id&&!(lodgSt().pick||{})[M.z]))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
  if(st.ak[A.id]===SHIFTS[1].k)hint('shifts');
  const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
  checkLog();sfx('ko',{c:coins?money(coins):''});c.resp=respT(S,A.id);c.ehp=0;dirty=true;if(a.one){st.act={k:'fish',t:0};st.c=null}}
