@@ -217,7 +217,7 @@ function tabWiki(){const w=WTABS.some(t=>t[0]===ui.wtab)?ui.wtab:'sets';
 const wikiKey=()=>['w',ui.wtab,st.cls,JSON.stringify(st.gard.grown||{}),JSON.stringify(st.gard.seeds),Object.keys(st.found).length,JSON.stringify(st.pets),Object.keys(st.flags).length,st.ten.slots.join(),JSON.stringify(st.setBest||{}),Object.values(st.eq).map(i=>i&&i.uid).join()].join('|');
 /* speakers: a portrait in four moods (n neutral, h happy, a annoyed, s surprised); 'vance:h' = Mrs Birzer looking pleased */
 const WHO={sharon:'Sharon',dale:'Dale',vance:'Mrs Birzer',gloria:'Gloria at Morna',pulent:'Pülent',annen:'Mrs Annen',gaz:'Big Gaz',eileen:'Chair Eileen',tiffani:'Tiffani',mo:'Mo',jess:'Jess',batrick:'Batrick',ray:'Uncle Ray',krystal:'Krystal',gran:'A pensioner by the fountain'};
-const pSpr=w=>{const[id,m='n']=w.split(':');return id==='gran'?'mergran':`p_${id}_${m}`},whoName=w=>WHO[w.split(':')[0]];
+const pSpr=w=>{const[id,m='n']=w.split(':');if(stWood()&&SPR['bp_'+id+'_'+m])return 'bp_'+id+'_'+m;return id==='gran'?'mergran':`p_${id}_${m}`},whoName=w=>WHO[w.split(':')[0]];
 /* who speaks in a story moment (shown with a portrait); moments without a speaker are narration */
 const BEAT_WHO={cls:'dale:h',first:'vance:h',l5:'vance:h',l10:'vance:h',l15:'sharon:h',l20:'dale:n',hall:'vance:h',garden:'annen:a',yard:'vance:a',bigred:'vance:h',death:'sharon:h',morna:'gloria:a',walentino:'pulent:a',tenant1:'vance:h',carpark:'vance:a',busstop:'gaz:a',roof:'eileen:a',eileen:'eileen:a',gaz:'gaz:h',fish:'gran'};
 const portrait=(who,px=56)=>`<span class="portrait">${spr(pSpr(who),px)}</span>`;
