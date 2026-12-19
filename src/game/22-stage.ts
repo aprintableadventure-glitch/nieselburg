@@ -191,6 +191,14 @@ Object.assign(BG,{
   for(let i=0;i<3;i++){r(6+i*13,20,9,6,'#a0503a');r(7+i*13,21,7,1,'#c9a070');r(7+i*13,23,7,1,'#c9a070')}
   r(70,44,8,4,'#9aa3ad');r(71,45,6,1,'#5a5f6b');r(110,52,5,3,'#c8323b');r(130,40,7,2,'#f2c14e');
   if(boss){r(150,46,44,7,'#0a1418');r(150,46,6,3,'#1f3a2a');r(190,44,4,4,'#0a1418');r(158,47,2,1,'#e8e4c8')}},
+ /* trade grounds stage 3 part 3: the big kitchen (white tiles, the ticket rail full of orders, a row of burners with flames, the long steel pass with plates;
+    for the boss the big jar on the pass with the dough rising out of it) */
+ t_back3(r,x,rnd,boss){r(0,0,200,40,'#dfe5e8');for(let y=0;y<40;y+=6)r(0,y,200,1,'#c4ccd1');for(let i=0;i<200;i+=8)r(i,0,1,40,'#c4ccd1');
+  r(10,6,180,2,'#7d838d');for(let i=14;i<186;i+=9){r(i,8,6,8,'#f4efe6');r(i+1,10,4,1,'#5a5f6b');r(i+1,12,3,1,'#5a5f6b')}
+  r(0,40,200,14,'#5a5f6b');for(let i=6;i<200;i+=22){r(i,38,14,3,'#2b2f35');r(i+3,35,2,3,'#ff8a3a');r(i+7,34,2,4,'#ffe08a');r(i+11,35,2,3,'#ff8a3a')}
+  r(0,54,200,4,'#c9ced6');r(0,58,200,14,'#9aa3ad');for(let i=0;i<200;i+=10)r(i,58,1,14,'#7d838d');
+  for(let i=0;i<6;i++){const px=20+i*26;r(px,51,12,3,'#f4efe6');r(px+3,50,6,1,rnd()<.5?'#c8323b':'#d9a24b')}
+  if(boss){r(150,18,32,36,'#a9d3e0');r(152,22,28,30,'#d9c08a');r(146,8,40,14,'#ecd9a8');r(158,13,3,1,'#1b1b22');r(170,13,3,1,'#1b1b22');r(184,2,2,18,'#b07a3a')}},
  t_tip3(r,x,rnd,boss){['#a9b8c4','#b7c4ce','#c5d0d8','#d3dce2'].forEach((c,i)=>r(0,i*10,200,10,c));
   for(let i=0;i<7;i++){const px=fl(rnd()*190),py=3+fl(rnd()*22);r(px,py,5,1,'#f4efe6');r(px-1,py-1,2,1,'#f4efe6');r(px+4,py-1,2,1,'#f4efe6')}
   r(18,10,3,36,'#7d838d');r(17,6,5,4,'#e08a2a');r(18,3,3,3,'#f2c14e');r(19,1,1,2,'#ffe08a');
@@ -223,7 +231,7 @@ function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?
  (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */

@@ -183,6 +183,9 @@ Object.assign(ITEMS,{
  /* step 7 stage 3 part 2: loot from The Depths: The Harbour Basin (fishing ground, 400-460) and its end boss, Old Ironjaw */
  hbhelm:{n:'Harbour Diver’s Brass Helmet',sl:'head',st:{hp:72,def:14,acc:12,resC:.12},t:'#c9a24a'},hbgaff:{n:'Harbour Crane Gaff',sl:'main',st:{apen:0.14,dmg:74,acc:28},t:'#7d838d'},
  hbcoat:{n:'Quay-Wall Oilskin Coat',sl:'body',st:{hp:96,def:16,resC:.14},t:'#e0b030'},ironjawhooks:{n:'Old Ironjaw’s String of Lost Hooks',sl:'neck',st:{dmg:18,acc:18,crit:.03,resC:.08},t:'#9aa3ad'},
+ /* step 7 stage 3 part 3: loot from Back of House: The Big Kitchen (cooking ground, 400-460) and its end boss, Mother Dough */
+ bktoque:{n:'Head Chef’s Tall Toque',sl:'head',st:{hp:72,def:14,acc:12,resF:.12},t:'#f4efe6'},bkknife:{n:'Carving Knife off the Pass',sl:'main',st:{apen:0.14,dmg:74,acc:28},t:'#c9ced6'},
+ bkwhites:{n:'Double-Breasted Kitchen Whites',sl:'body',st:{hp:96,def:16,resF:.14},t:'#e6ecf0'},doughlid:{n:'Mother Dough’s Jar Lid on a Chain',sl:'neck',st:{dmg:18,acc:18,crit:.03,resF:.08},t:'#ecd9a8'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -284,6 +287,9 @@ Object.assign(ITEMS,{
  hbbuoy:{n:'The Bell Buoy That Rings for Nobody',sl:'trinket',uq:'mythic',st:{eva:28,acc:28,matx:.25,rare:.3},t:'#c8323b'},
  hbanchor:{n:'The Anchor off the Last Ferry',sl:'main',uq:'legendary',st:{apen:.22,dmg:150,acc:52,accP:.06},t:'#5a5f6b'},
  hbsuit:{n:'The Harbour Diver’s Canvas Suit',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resC:.3,resL:.1},t:'#8a7a5a'},
+ bkbell:{n:'The Bell on the Pass Nobody Answers',sl:'trinket',uq:'mythic',st:{eva:28,acc:28,feed:.15,rare:.3},t:'#f2c14e'},
+ bkpin:{n:'The Night Baker’s Rolling Pin',sl:'main',uq:'legendary',st:{apen:.22,dmg:150,acc:52,crit:.05},t:'#b07a3a'},
+ bkjacket:{n:'The Executive Chef’s Starched Jacket',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resF:.3,resC:.1},t:'#f4efe6'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},

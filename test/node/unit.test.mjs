@@ -1375,3 +1375,32 @@ test('trade grounds stage 3: The Harbour Basin opens behind The Canal at fishing
   assert.ok(g.MON.swimtrolley.hp>g.MON.canalmud.hp,'tougher than stage 2');
   assert.deepEqual(Array.from(g.matGrounds('fishoil')).filter(x=>x==='The Depths').length,1,'all stages share one name');
 });
+
+/* ---------- step 7, stage 3 part 3: Back of House: The Big Kitchen (cooking, 400-460) on the far grounds map, with Mother Dough ---------- */
+test('trade grounds stage 3: The Big Kitchen opens behind The Cold Store at cooking 75; plates on the pass; Mother Dough gives the gate item', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_back3;
+  assert.equal(A.zone,'tfar');assert.equal(A.trade,'cook');assert.equal(A.tst,3);assert.equal(A.from,'tfar');assert.equal(A.after,'t_back2');assert.deepEqual(Array.from(g.areaLv('t_back3')),[400,460]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.pass>0&&A.pass<1);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,430,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  const B=g.MON[A.boss];assert.ok(B&&B.boss,'end boss');assert.equal(B.lv,460);assert.ok(g.ART.mon[B.s],'boss sprite');assert.ok(B.mech.tea&&B.mech.tea.t,'feeding mechanic with its own text');for(const[d]of B.d)assert.ok(g.ITEMS[d],`boss drops ${d}`);
+  assert.equal(g.TRADE_GATE.cook.a,'t_back3');assert.ok(g.TFAR_GROUNDS.find(G=>G.k==='cook').a==='t_back3','sign replaced by the ground');
+  /* gate: cooking 75 AND The Cold Store cleared */
+  st.cook.lv=75;st.ak.t_back2=0;assert.equal(g.isOpen('t_back3'),false,'level 75 alone is not enough');
+  assert.match(g.tradeMsg(A),/Defeat 150 foes in Back of House: The Cold Store/);
+  st.ak.t_back2=g.AR.t_back2.goal;st.cook.lv=74;assert.equal(g.isOpen('t_back3'),false);assert.match(g.tradeMsg(A),/Cooking level 75/);
+  st.cook.lv=75;assert.equal(g.isOpen('t_back3'),true);
+  /* plates on the pass: about A.pass per foe, one portion of a "Before the fight" dish the cooking level knows */
+  const ks=Array.from(g.passDishes());assert.ok(ks.length>0,'cooking 75 knows plates');for(const id of ks)assert.ok(g.DISH[id].bf&&g.DISH[id].lv<=75,id);
+  const before=ks.reduce((s,id)=>s+(st.stock[id]||0),0);let n=0;const N=6000;
+  for(let i=0;i<N;i++){const got=[];g.tradePass(A,got);if(got.length){n++;assert.match(got[0],/nobody collected from the pass/)}}
+  assert.ok(n/N>A.pass*.75&&n/N<A.pass*1.25,`pass rate ${n/N}`);
+  assert.equal(ks.reduce((s,id)=>s+(st.stock[id]||0),0)-before,n,'one portion per plate, into the stock');
+  st.cook.lv=1;const none=[];for(let i=0;i<300;i++)g.tradePass(A,none);assert.equal(none.length,0,'no plates the cook does not know');st.cook.lv=75;
+  const cold=[];for(let i=0;i<300;i++)g.tradePass(g.AR.t_back2,cold);assert.equal(cold.length,0,'no plates in the cold store');
+  /* the gate item: only from its own boss; cooking tool x TRADE_GATE_MUL */
+  delete st.tgate;const m0=g.toolMul('cook');g.tradeGate(g.AR.t_depths3);assert.equal(g.tradeGateHas('cook'),false);
+  g.tradeGate(A);assert.equal(g.tradeGateHas('cook'),true);assert.ok(Math.abs(g.toolMul('cook')-m0*g.TRADE_GATE_MUL)<1e-9,'tool x1.25');
+  assert.ok(g.MON.dishwasher.hp>g.MON.icebag.hp,'tougher than stage 2');
+  assert.deepEqual(Array.from(g.matGrounds('can')).filter(x=>x==='Back of House').length,1,'all stages share one name');
+});
