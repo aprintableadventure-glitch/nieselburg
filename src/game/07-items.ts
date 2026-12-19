@@ -156,6 +156,9 @@ Object.assign(ITEMS,{
 /* step 7 part 3: loot from Back of House, the stockroom (cooking ground, 220-260) */
  kpwhites:{n:'Kitchen Porter Whites',sl:'body',st:{hp:72,def:12,resF:.12},t:'#f4efe6'},cleaver:{n:'Butcher’s Cleaver',sl:'main',st:{apen:0.12,dmg:42,acc:16,bleedC:.04},t:'#9aa3ad'},
  kclogs:{n:'Non-Slip Kitchen Clogs',sl:'feet',st:{def:10,hp:32,eva:6,resF:.06},t:'#3b6fd1'},
+/* step 7 part 4: loot from The Compost Heap (gardening ground, 220-260) */
+ sunhat:{n:'Allotment Sun Hat',sl:'head',st:{hp:40,def:9,acc:8,resF:.08},t:'#d9b45a'},gfork:{n:'Garden Fork',sl:'main',st:{apen:0.12,dmg:42,acc:16,bleedC:.04},t:'#8c5a34'},
+ kneelers:{n:'Gardener’s Kneepad Trousers',sl:'legs',st:{hp:56,def:11,eva:4,resC:.12},t:'#5a7a3a'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -230,6 +233,9 @@ Object.assign(ITEMS,{
  catoilskin:{n:'The Catfish-Skin Oilskin',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resC:.28,resL:.08},t:'#4a5a6a'},
  lastorder:{n:'The Last Order on the Spike',sl:'trinket',uq:'mythic',st:{eva:20,acc:20,feed:.1,rare:.3},t:'#f2c14e'},
  firstladle:{n:'The Ladle of the First Head Chef',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:30,crit:.05},t:'#c9ced6'},
+ rosette98:{n:'The Best in Show Rosette, 1998',sl:'trinket',uq:'mythic',st:{eva:20,acc:20,regenP:.004,rare:.3},t:'#c8323b'},
+ firstspade:{n:'The Spade of the First Allotment Holder',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:30,stun:.08},t:'#9aa3ad'},
+ heapwarmer:{n:'The Compost-Warm Bodywarmer',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resC:.28,resF:.08},t:'#5a7a3a'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},

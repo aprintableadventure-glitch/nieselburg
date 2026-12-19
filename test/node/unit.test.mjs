@@ -960,7 +960,7 @@ test('P7b part 2: fishing and garden materials come from their trade only', ()=>
   for(const k of ['seashell','driftwood','fishoil']){const M=G.MATS[k];assert.ok(M.fish&&M.fl>0);const C=G.CATCH.find(x=>x.id===k);assert.ok(C,'catch '+k);assert.equal(C.lv,M.fl,'catch level = MATS fl: '+k)}
   /* never from the Scrap Swap or shop gifts */
   for(const k of Object.keys(G.MATS))if(G.MATS[k].fish||G.MATS[k].scav||G.MATS[k].gard)assert.ok(G.matTrade(k));
-  assert.ok(!G.matTrade('can'));assert.equal(G.matSrc('can'),'');assert.equal(G.matSrc('fibre'),'garden from Gardening 20, or night shifts');
+  assert.ok(!G.matTrade('can'));assert.equal(G.matSrc('can'),'');assert.equal(G.matSrc('fibre'),'garden from Gardening 20, or The Compost Heap, or night shifts');
   /* garden: a harvest gives fibre from gardening 20 and beeswax from 30, and uses no extra dice */
   st.gard.lv=19;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.ok(!st.mats.fibre);
   st.gard.lv=25;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.equal(st.mats.fibre,1);assert.ok(!st.mats.beeswax);
@@ -1115,7 +1115,7 @@ test('trade grounds: the map opens at any trade 50, The Tip only at scavenging 5
   assert.ok(g.MON.fridgemimic.hp>g.MON.parcel.hp*0.8&&g.MON.fridgemimic.hp<g.MON.chairstack.hp,'between Gate 3 and the late Hafenost areas');
   /* the signs of the grounds that are not built yet */
   for(const G of g.TRADE_GROUNDS){assert.ok(g.PROF[G.k],`${G.k} is a trade`);if(!G.a)assert.match(g.tradeSignInfo(G.k),/later update/)}
-  g.act('tsign','gard');assert.equal(g.ui?g.ui.tsign:'gard','gard');
+  g.act('tsign','jewel');assert.equal(g.ui?g.ui.tsign:'jewel','jewel');
 });
 test('trade grounds part 2: The Depths opens at fishing 50 and gives fishing XP per foe', ()=>{
   const g=game(),st=g.st,A=g.AR.t_depths1;
@@ -1130,7 +1130,7 @@ test('trade grounds part 2: The Depths opens at fishing 50 and gives fishing XP 
   g.tradeKillXp(A);const x1=st.fish.xp;assert.ok(Math.abs(x1-Math.round(A.fxp*g.fishXpBase()*10)/10)<1e-9,'fxp casts of XP');
   g.tradeKillXp(g.AR.t_tip1);assert.equal(st.fish.xp,x1,'no fishing XP at The Tip');
   /* the sign of a later ground still shows its card */
-  assert.match(g.tradeSignInfo('gard'),/later update/);
+  assert.match(g.tradeSignInfo('jewel'),/later update/);
 });
 test('trade grounds part 3: Back of House opens at cooking 50 and drops delivery crates', ()=>{
   const g=game(),st=g.st,A=g.AR.t_back1;
@@ -1149,4 +1149,25 @@ test('trade grounds part 3: Back of House opens at cooking 50 and drops delivery
   const after=ks.reduce((s,k)=>s+(st.stock[k]||0),0);assert.equal(after-before,n*g.CRATE_N);
   assert.ok(Math.abs(n/N-A.crate)<0.03,`crate rate ${n/N}`);
   const got=[];g.tradeCrate(g.AR.t_tip1,got);assert.equal(got.length,0,'no crates at The Tip');
+});
+test('trade grounds part 4: The Compost Heap opens at gardening 50 and makes the garden grow', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_heap1;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'gard');assert.equal(A.from,'trades');assert.deepEqual(Array.from(g.areaLv('t_heap1')),[220,260]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.compost>0);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,240,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.ok(A.sp.some(([m])=>g.MON[m].mt.some(([k])=>k==='fibre')),'plant fibre drops');
+  assert.match(g.matSrc('fibre'),/Compost Heap/,'the material source names the heap');
+  assert.equal(g.isOpen('t_heap1'),false);st.cook.lv=50;assert.equal(g.isOpen('t_heap1'),false,'cooking does not open it');
+  assert.match(g.tradeMsg(A),/Gardening level 50/);
+  st.gard.lv=50;assert.equal(g.isOpen('t_heap1'),true);
+  assert.equal(g.TRADE_GROUNDS.find(x=>x.k==='gard').a,'t_heap1');
+  /* compost: every planted bed grows A.compost seconds per call, empty beds stay empty; nothing while the garden is closed or elsewhere */
+  st.gard.plots=[{s:'tomato',t0:1e12},{s:null},{s:'wheat',t0:2e12}];
+  const open=g.gOpen();
+  const n=g.tradeCompost(A);
+  if(open){assert.equal(n,2);assert.equal(st.gard.plots[0].t0,1e12-A.compost*1000);assert.equal(st.gard.plots[2].t0,2e12-A.compost*1000)}
+  else assert.equal(n,0,'garden closed: no compost');
+  assert.equal(st.gard.plots[1].s,null);
+  const t=st.gard.plots[0].t0;assert.equal(g.tradeCompost(g.AR.t_back1),0);assert.equal(st.gard.plots[0].t0,t,'no compost at Back of House');
 });
