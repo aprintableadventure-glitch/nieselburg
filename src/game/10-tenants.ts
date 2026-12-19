@@ -149,7 +149,7 @@ const SWAP_IN=6,swapOut=lv=>3+fl(lv/3);
 const vendPool=()=>[...new Set(AREAS.filter(A=>isOpen(A.id)&&A.zone&&!A.fishing).flatMap(A=>A.sp.flatMap(([id])=>MON[id].d.map(([i])=>i))))].filter(i=>!ITEMS[i].uq);
 function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
  if(k==='food'){putStock(a,1);note(`${V.n}: a ${FOOD[a].n}. It waits at home.`,'good',true)}
- else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!MATS[x].fish),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
+ else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!MATS[x].fish&&!MATS[x].scav),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
  else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
  else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
 /* the card with a shop's next level-up job (tenants and the Jeweller) */

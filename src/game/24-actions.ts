@@ -22,6 +22,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lsel':ui.lconf=v;break;
  case'psel':ui.pconf=v;break;
  case'pnope':ui.pconf=null;break;
+ case'scavoff':if(scavOpen()){st.scav.off=st.scav.off?0:1;note(st.scav.off?'You leave the bins alone for now.':'Back on bin duty.')}break; /* P1 */
  case'prof':profPick(v);break;
  case'rsel':ui.reg=v||null;ui.rconf=null;break;
  case'rconf':ui.rconf=v;break;
@@ -48,7 +49,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'tengit':{const t=st.ten.t.laser,E=ENG.find(e=>e.k===(ui.eng||'init'));if(!t||!E||E.lv>t.lv||!hasMats(E.m)||st.coins<E.c||(E.set&&!SET_BY[ui.emb]))break;const it=[...Object.values(st.eq),...st.bag].find(x=>x&&x.uid===+v);if(!it)break;
   payMats(E.m);st.coins=r2(st.coins-E.c);engrave(it,E,t.lv,ui.emb);st.cnt.craft.laser=(st.cnt.craft.laser||0)+1;note(E.set?`Jess burns the ${SET_BY[ui.emb].n} emblem into your ${it.n}.`:`Jess engraves your ${it.n}: ${effL(it.eng.b).join(', ')}.`,'good',true);break}
  case'tvend':{const t=st.ten.t.vend,V=VEND[+v];if(!t||!V||V.swap||V.lv>t.lv||!hasMats(V.m)||st.coins<V.c)break;payMats(V.m);st.coins=r2(st.coins-V.c);st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;vendPull(V,t.lv);break}
- case'tswap':{const t=st.ten.t.vend;if(!t||t.lv<3||!MATS[v]||(st.mats[v]||0)<SWAP_IN)break;st.mats[v]-=SWAP_IN;const ks=Object.keys(MATS).filter(k=>k!==v&&!MATS[k].fish),got={};for(let i=0;i<swapOut(t.lv);i++){const k=ks[fl(R()*ks.length)];got[k]=(got[k]||0)+addMat(k,1)}st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;note(`Scrap Swap: ${Object.entries(got).filter(([,n])=>n).map(([k,n])=>`${MATS[k].n} ×${n}`).join(', ')||'nothing fits in your store'}.`,'good',true);break}
+ case'tswap':{const t=st.ten.t.vend;if(!t||t.lv<3||!MATS[v]||(st.mats[v]||0)<SWAP_IN)break;st.mats[v]-=SWAP_IN;const ks=Object.keys(MATS).filter(k=>k!==v&&!MATS[k].fish&&!MATS[k].scav),got={};for(let i=0;i<swapOut(t.lv);i++){const k=ks[fl(R()*ks.length)];got[k]=(got[k]||0)+addMat(k,1)}st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;note(`Scrap Swap: ${Object.entries(got).filter(([,n])=>n).map(([k,n])=>`${MATS[k].n} ×${n}`).join(', ')||'nothing fits in your store'}.`,'good',true);break}
  case'tab':if(st.tab!==v)scrollTo(0,0);st.tab=v;ui.reset=false;if(v==='diary')st.diarySeen=diaryOpen().length;if(v==='hero'&&st.flags.bigred)hint('loadout');if(v==='talents'&&st.lvl>=TSET_LV)hint('tsets');break;
  case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb=ui.tview==='class'?{x:-1450,y:-1450,w:2900}:{x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb=ui.tview==='class'?{...CVB0}:{...VB0};applyVB();return;
   case'zlast':{const L=Object.keys(st.tree).filter(id=>N[id]&&id!=='S');if(!L.length)return;const last=N[L[L.length-1]];ui.vb={...ui.vb,x:last.x-ui.vb.w/2,y:last.y-ui.vb.w/2};applyVB();return}

@@ -103,6 +103,7 @@ Der Bot spielt Berufe mit (`test/sim2.js`): Er wählt beim ersten Level 50 einen
 4. Buff-Gerichte statt stärkerer Taschen-Boni: Die heutigen Taschen-Gerichte bleiben unverändert (Spielstände, Balance bis Big Gaz), der neue Buff-Platz ist zusätzlich.
 5. Ab Level 60 nur der Hauptberuf; so sind die besten Stoffe (Perlen, Bienenwachs, Glasscherben in Menge, Festmahl) Spezialisierungs-Sache und andere Spieler müssen tauschen oder teuer kaufen.
 6. Kein Ruf, keine neue Entscheidung außer der Spezialisierung (GDD „Kein Ruf“).
+7. Scavenging Teil 1 (19.12.2026, abweichend von Abschnitt 3 und 5): Tonnen gibt es von Level 1 an auf jeder Karte (sonst müsste ein Held, der erst bei Level 200 anfängt, zurück auf den Block); der Meilenstein 10 ist nur Copper Wire. Die Wühlrunde neben dem Kampf dauert 60 s statt 20 s, damit die Laden-Materialien nicht im Überfluss kommen; die Tonne gibt keine Münzen (B7).
 
 ## 10. Umsetzung in Schritten (je ein PR)
 

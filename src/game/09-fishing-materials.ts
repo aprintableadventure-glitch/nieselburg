@@ -3,7 +3,9 @@
 const FISH_T=8,MATS={bikechain:{n:'Bike Chain',ic:'chain',c:'#7d838d',fish:1},wheel:{n:'Trolley Wheel',ic:'wheel',c:'#c8323b',fish:1},phone:{n:'Old Phone',ic:'phone',c:'#3a3f47',fish:1},wellie:{n:'Single Wellie',ic:'wellies',c:'#2f6b4a',fish:1},spoon:{n:'Bent Spoon',ic:'spoon',c:'#c9ced6',fish:1},
  can:{n:'Crushed Can',ic:'can',c:'#c8323b'},bottle:{n:'Deposit Bottle',ic:'bottle',c:'#2f8a4a'},cable:{n:'Tangled Cable',ic:'cable',c:'#3a3f47'},battery:{n:'Swollen Battery',ic:'battery',c:'#5aa845'},board:{n:'Circuit Board',ic:'board',c:'#2f8a4a'},
  rags:{n:'Old Clothes',ic:'rags',c:'#8a6ab8'},stuffing:{n:'Puffer Stuffing',ic:'stuffing',c:'#e9ecef'},silk:{n:'Cobweb Silk',ic:'silk',c:'#d7ded9'},feather:{n:'Pigeon Feathers',ic:'feather',c:'#7d8aa0'},yarn:{n:'Knitting Yarn',ic:'yarn',c:'#c58cf2'},
- plank:{n:'Pallet Plank',ic:'plank',c:'#b08a5a'},chairleg:{n:'Chair Leg',ic:'chairleg',c:'#8c5a34'}};
+ plank:{n:'Pallet Plank',ic:'plank',c:'#b08a5a'},chairleg:{n:'Chair Leg',ic:'chairleg',c:'#8c5a34'},
+ /* P1: only from the bins (scavenging level 10/20/30); never from foes, the fountain, the Scrap Swap or shop gifts */
+ wire:{n:'Copper Wire',ic:'cable',c:'#c87533',scav:1},screws:{n:'Screws & Hinges',ic:'bottlecap',c:'#9aa3ad',scav:1},glass:{n:'Glass Shards',ic:'gemround',c:'#9fd8e8',scav:1}};
 const CATCH=[{k:'mat',id:'bikechain',w:20},{k:'mat',id:'wheel',w:15},{k:'mat',id:'wellie',w:15},{k:'mat',id:'spoon',w:15},{k:'mat',id:'phone',w:10,lv:3,r:1},
  {k:'coins',w:10},{k:'ing',id:'fish',w:10,lv:2},{k:'foe',id:'wetrat',w:8},{k:'foe',id:'carp',w:4,lv:5,r:1},{k:'foe',id:'mergran',w:.6,lv:10,r:1},{k:'gear',w:1.5,lv:4,r:1}]; /* gear: a Fisher set piece, only from the fountain */
 /* materials (junk for the tenants' shops) live in their own store: MAT_CAP of each kind, more with Morna's storage */

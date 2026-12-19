@@ -885,3 +885,31 @@ test('garden clock: wall clock in the game, simulated seconds for the bot', ()=>
   st.act=null;const d=G.gDur('tomato');G.tick(d-1);G.act('gharvest','0');assert.equal(st.gard.plots[0].s,'tomato','not ripe one second early');
   G.tick(1);assert.equal(G.gNow(),1e12+d*1000);G.act('gharvest','0');assert.equal(st.gard.plots[0].s,null,'harvested once ripe');assert.ok((st.stock.tomato||0)>=2);
 });
+
+/* P1: bin duty after Big Red, a rummage round per SCAV_T seconds of fighting, own dice, bin-only materials from level 10/20/30 */
+test('scavenging: opens after Big Red, rounds while fighting, own dice, bin-only materials, saves', ()=>{
+  const G=game();const st=G.st;
+  assert.ok(G.PROF.scav,'scavenging is a trade');assert.ok(!G.PROF_SOON.includes('Scavenging'));
+  for(const b of Object.values(G.SCAV_BIN))for(const[id]of b.m){assert.ok(G.MATS[id],'bin material exists: '+id);assert.ok(!G.MATS[id].fish&&!G.MATS[id].scav)}
+  for(const[id]of G.SCAV_NEW)assert.equal(G.MATS[id].scav,1,'bin-only: '+id);
+  st.area='hall';st.act={k:'fight',a:'hall'};G.scavTick(1e4);assert.equal(st.scav.xp,0,'closed before Big Red');assert.equal(G.scavCard(),'');
+  st.flags.boss_bunker=1;assert.ok(G.scavOpen());
+  /* rounds do not touch the fight dice (after the one-off seed) */
+  G.scavTick(G.SCAV_T);assert.ok(st.scav.sd!==0,'seeded');
+  G.seedRng(7);const a1=G.rnd();G.seedRng(7);G.scavTick(G.SCAV_T*20);assert.equal(G.rnd(),a1,'rummaging takes no fight dice');
+  assert.ok(st.scav.lv>1,'XP from rounds');assert.ok(st.scav.log.length>0&&st.scav.log.length<=5);
+  /* level gates for the bin-only materials */
+  st.scav.lv=1;assert.ok(!G.scavTable().some(x=>x[0]==='wire'));st.scav.lv=10;assert.ok(G.scavTable().some(x=>x[0]==='wire'));assert.ok(!G.scavTable().some(x=>x[0]==='screws'));
+  st.scav.lv=30;assert.ok(['wire','screws','glass'].every(k=>G.scavTable().some(x=>x[0]===k)));
+  /* full stores are skipped; the "nothing" share shrinks with level but stays */
+  for(const[id]of G.SCAV_BIN.block.m)st.mats[id]=1e3;st.scav.lv=1;assert.equal(JSON.stringify(G.scavTable().map(x=>x[0])),'[null]');
+  st.scav.lv=99;assert.equal(G.scavTable().find(x=>x[0]===null)[1],G.SCAV_NONE[2],'floor');
+  /* not in boss fights, not when switched off, not outside a fight */
+  st.mats={};st.scav.lv=10;st.scav.xp=0;st.scav.t=0;st.act={k:'fight',a:'hall',boss:1};G.scavTick(1e3);assert.equal(st.scav.xp,0,'no rummaging in boss fights');
+  st.act={k:'fight',a:'hall'};G.act('scavoff');assert.equal(st.scav.off,1);G.scavTick(1e3);assert.equal(st.scav.xp,0,'switched off');G.act('scavoff');assert.equal(st.scav.off,0);
+  G.scavTick(G.SCAV_T);assert.equal(st.scav.xp,G.SCAV_BIN.block.xp,'one round on the block');
+  st.area='busstop';st.act={k:'fight',a:'busstop'};G.scavTick(G.SCAV_T);assert.equal(st.scav.xp,G.SCAV_BIN.block.xp+G.SCAV_BIN.square.xp,'the square has its own bin');
+  /* saved; old saves load with level 1 and rummaging on */
+  const sv=JSON.parse(G.saveJson());assert.equal(sv.scav.lv,10);assert.ok(sv.scav.xp>0);
+  for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.st.scav.lv,1,f);assert.equal(G3.st.scav.off,0,f);assert.ok(typeof G3.scavCard()==='string')}
+});
