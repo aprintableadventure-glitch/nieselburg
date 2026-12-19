@@ -1013,3 +1013,31 @@ test('jewelcraft level: fifth trade, XP from bench jobs, wheel, polishing, saves
   const sv=JSON.parse(G.saveJson());assert.equal(sv.jc.lv,st.jc.lv);assert.ok(sv.jc.lv>G.JC_POLISH.lv,"polishing gives XP");
   for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.st.jc.lv,1,f);assert.equal(G3.st.jc.on,0,f)}
 });
+
+test('jewelcraft part 2: cut by hand, zones, stock, no fight dice', ()=>{
+  const G=game(),st=G.st,H=G.JC_HAND;st.flags.boss_busstop=1;G.jewelInit();
+  st.gems=[{uid:7001,g:'catseye',t:1}];st.grit=100;st.jc.lv=1;
+  assert.equal(G.jcHandStart(7001,1e9),false,'closed below the level');
+  st.jc.lv=H.lv;assert.ok(G.jcGreen(10)<G.jcGreen(40));assert.equal(G.jcGreen(1000),H.gMax);
+  /* the marker: a triangle wave, 0 at the start, 1 after half a sweep */
+  const c={uid:1,t0:0,ms:1000,c:.5,w:.2};assert.equal(G.jcHandPos(c,0),0);assert.equal(G.jcHandPos(c,500),1);assert.equal(G.jcHandPos(c,250),.5);assert.equal(G.jcHandPos(c,1250),.5);
+  assert.equal(G.jcZone(c,.55),'green');assert.equal(G.jcZone(c,.5+.1+H.y/2),'amber');assert.equal(G.jcZone(c,.99),'red');
+  /* a green stop: one tier up, polish grit spent, no coins, double XP, no R() drawn */
+  G.seedRng(7);const a1=G.rnd();G.seedRng(7);
+  const now=1e9;st.jc.h={n:3,t:now,g:null,games:0,green:0};const c0=st.coins,x0=st.jc.xp;
+  assert.ok(G.jcHandStart(7001,now));assert.equal(st.grit,100-G.JC_POLISH.grit[0]);assert.equal(st.jc.h.n,2);
+  const g=st.jc.h.g;assert.ok(g.c-g.w/2-H.y>=0&&g.c+g.w/2+H.y<=1,'zone inside the bar');
+  assert.equal(G.jcHandStart(7001,now),false,'one cut at a time');
+  const tGreen=now+Math.round(g.c*g.ms/2);assert.equal(G.jcZone(g,G.jcHandPos(g,tGreen)),'green');
+  assert.equal(G.jcHandStop(tGreen),'up');assert.equal(st.gems[0].t,2);assert.equal(st.coins,c0);assert.ok(st.jc.xp-x0===G.JC_XP.polish*H.xpG||st.jc.lv>H.lv);
+  assert.equal(st.jc.h.green,1);assert.equal(G.jcHandStop(now),'','nothing runs');
+  /* a stop at the very start of the bar is red: the gem breaks into half its grit */
+  assert.ok(G.jcHandStart(7001,now));const gr=st.grit;assert.equal(G.jcHandStop(now),'break');assert.equal(st.gems.length,0);assert.equal(st.grit,gr+Math.floor(G.GEM_GRIT[1]/2));
+  /* out of steady hands; they come back one per H.t seconds */
+  st.gems=[{uid:7002,g:'catseye',t:1}];assert.equal(st.jc.h.n,1);st.jc.h.n=0;assert.equal(G.jcHandStart(7002,now),false);
+  assert.equal(G.jcHandSync(now+H.t*1000+5).n,1);assert.equal(G.jcHandSync(now+H.t*1000*10).n,H.max);
+  /* a gem that leaves the pouch mid-cut: cut and grit back */
+  assert.ok(G.jcHandStart(7002,now+H.t*1e4));const n1=st.jc.h.n,gr2=st.grit;st.gems=[];assert.equal(G.jcHandStop(now+H.t*1e4),'');assert.equal(st.jc.h.n,n1+1);assert.equal(st.grit,gr2+G.JC_POLISH.grit[0]);
+  assert.equal(G.rnd(),a1,'no fight dice used');
+  st.gems=[{uid:7003,g:'catseye',t:1}];assert.ok(G.jcHandCard().includes('Cut by hand'));G.jcHandStart(7003);assert.ok(G.jcHandCard().includes('jcstop'));
+});
