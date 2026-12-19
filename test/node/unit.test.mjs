@@ -1171,3 +1171,21 @@ test('trade grounds part 4: The Compost Heap opens at gardening 50 and makes the
   assert.equal(st.gard.plots[1].s,null);
   const t=st.gard.plots[0].t0;assert.equal(g.tradeCompost(g.AR.t_back1),0);assert.equal(st.gard.plots[0].t0,t,'no compost at Back of House');
 });
+test('trade grounds part 5: The Vault opens at jewelcraft 50 and springs safe-deposit boxes with gems', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_vault1;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'jewel');assert.equal(A.from,'trades');assert.deepEqual(Array.from(g.areaLv('t_vault1')),[220,260]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.vbox>0&&A.vbox<.1);assert.ok(!A.reg,'not a region area');
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,240,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.equal(g.isOpen('t_vault1'),false);st.gard.lv=50;assert.equal(g.isOpen('t_vault1'),false,'gardening does not open it');
+  assert.match(g.tradeMsg(A),/Jewelcraft level 50/);
+  g.PROF.jewel.s().lv=50;assert.equal(g.isOpen('t_vault1'),true);
+  /* all five stage-1 grounds are built now: no sign left on the map */
+  for(const G of g.TRADE_GROUNDS)assert.ok(G.a&&g.AR[G.a]&&g.AR[G.a].trade===G.k,`${G.k} has its ground`);
+  /* boxes: about vbox x drop per foe, one gem each, tier from the item level; none elsewhere */
+  st.gems=[];let n=0;const N=20000;
+  for(let i=0;i<N;i++){const got=[];g.tradeBox(A,240,1,got);if(got.length){n++;assert.match(got[0],/^a safe-deposit box: /)}st.gems.length=0}
+  assert.ok(Math.abs(n/N-A.vbox)<0.003,`box rate ${n/N}`);
+  const got=[];g.tradeBox(A,300,1000,got);assert.equal(got.length,1,'drop bonus raises the chance');assert.equal(st.gems.length,1);assert.equal(st.gems[0].t,2,'item level 300 = tier 2');
+  const none=[];g.tradeBox(g.AR.t_heap1,240,1000,none);assert.equal(none.length,0,'no boxes at The Compost Heap');
+});
