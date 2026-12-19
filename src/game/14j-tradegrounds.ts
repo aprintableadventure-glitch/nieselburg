@@ -10,7 +10,8 @@
    Stage 2 (300-360) stands behind stage 1 of the same ground: it opens once stage 1 is cleared and the trade is at TRADE_STAGE_LV[2], which only
    the trade you master can reach (PROF_HALF caps the others). Stage-2 part 1 (19.12.2026): The Tip: The Sorting Line (area field belt:
    every foe beaten pushes the bin round on by that many seconds). Stage-2 part 2: The Depths: The Canal (fxp as at the well, plus area field line:
-   the line left in the water lands a catch from the fountain table now and then). The gates in the trade trees from the design come with the trees. ---------- */
+   the line left in the water lands a catch from the fountain table now and then). Stage-2 part 3: Back of House: The Cold Store (area field chill:
+   a foe beaten there turns up a frozen ready meal now and then, one portion of a dish you can cook). The gates in the trade trees from the design come with the trees. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -26,7 +27,7 @@ const TRADE_PT={x:318,y:398}; /* the way in: the lane from the market square at 
 const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should, down to the bricked-over canal. Later: the harbour basin.',a:'t_depths1'},
  {k:'jewel',n:'The Vault',x:300,y:84,d:'The back yard of a bank that closed in a hurry. Something is still switched on behind the vault door. Later: the vault lobby and the vault itself.',a:'t_vault1'},
- {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again. Later: the cold store and the big kitchen itself.',a:'t_back1'},
+ {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again. Down the ramp: the cold store. Later: the big kitchen itself.',a:'t_back1'},
  {k:'gard',n:'The Compost Heap',x:128,y:300,d:'The allotments’ compost heap, warm all year round. Whatever lives in it has been eating very well. Later: the worm tunnels and the rotting pit.',a:'t_heap1'},
  {k:'scav',n:'The Tip',x:430,y:262,d:'The council tip with the bulky waste.',a:'t_tip1'}];
 const tradeZoneOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&Object.keys(PROF).some(k=>PROF[k].s().lv>=PROF_HALF));
@@ -44,6 +45,11 @@ function tradeBelt(A:Dict){if(!A.belt||!scavOpen()||st.scav.off||!scavBin())retu
 const LINE_KEEP=new Set(['mat','ing','coins']);
 function tradeLine(A:Dict,got:string[]){if(!A.line||!PROF.fish||R()>=A.line)return;const c=fishRoll();if(!LINE_KEEP.has(c.k))return;fishGet(c,false);
  got.push(c.k==='mat'?`${MATS[c.id].n} on your line`:c.k==='ing'?'a fish on your line':'wishing coins on your line')}
+/* The Cold Store: a foe beaten there knocks a forgotten tub off the shelf, and with chance A.chill it is a frozen ready meal: one portion of a
+   pocket dish your cooking level knows (not the "Before the fight" plates, not the grissini), straight into the pocket stock. It counts as cooked
+   (cookGive: dish XP and cooking XP, as one portion cooked at the Walentino) */
+const chillDishes=()=>Object.keys(DISH).filter(id=>!DISH[id].bf&&!DISH[id].mat&&DISH[id].lv<=st.cook.lv);
+function tradeChill(A:Dict,got:string[]){if(!A.chill||R()>=A.chill)return;const ks=chillDishes();if(!ks.length)return;const id=ks[fl(R()*ks.length)];cookGive(id,1,1);got.push(`a frozen ${DISH[id].n}`)}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */
 function tradeDecor(){return `<image href="${MAPIMG.trades}" width="640" height="440" style="image-rendering:pixelated"/>`}
 function tradeNodes(lab){const soon=TRADE_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;
