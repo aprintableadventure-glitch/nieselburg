@@ -2,10 +2,13 @@
    normal areas with mastery and shifts, their own foes and loot, values from FOE_CURVE (AREA_LV). Stage 1 of each ground is made for 220-260
    (about Big Gaz); stages 2 and 3 follow later, behind gates in the trade trees.
    The map opens once any trade reaches PROF_HALF; a ground opens once its own trade does (area field trade, isOpen: from 'trades').
-   Part 1 (19.12.2026) builds the map and The Tip (scavenging); the other four grounds stand on the map as signs until they are built. ---------- */
+   Part 1 (19.12.2026) builds the map and The Tip (scavenging); part 2 The Depths (fishing, area field fxp: fishing XP per foe beaten).
+   The other grounds stand on the map as signs until they are built. ---------- */
+/* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
+function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 const TRADE_PT={x:318,y:398}; /* the way in: the lane from the market square at the bottom of the map */
 const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
- {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should. Later: the canal and the harbour basin.'},
+ {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should. Later: the canal and the harbour basin.',a:'t_depths1'},
  {k:'jewel',n:'The Vault',x:300,y:84,d:'The back yard of a bank that closed in a hurry. Something is still switched on behind the vault door.'},
  {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again.'},
  {k:'gard',n:'The Compost Heap',x:128,y:300,d:'The allotments’ compost heap, warm all year round. Whatever lives in it has been eating very well.'},

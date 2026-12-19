@@ -162,6 +162,10 @@ const MON={
  fridgemimic:{n:'Fridge Mimic',el:['cold',.4],tp:'armoured',act:'stun',lv:240,s:'fridgemimic',hp:700,dm:[28,62],arm:12,acc:96,eva:66,sp:2.6,xp:56,c:[34,56],d:[['tipcoat',.03],['tipwellies',.02]]},
  sortbot:{n:'Waste-Sorting Robot on Piecework',tp:'swift',act:'steal',lv:240,s:'sortbot',hp:620,dm:[26,56],arm:8,acc:98,eva:86,sp:2.4,xp:52,c:[30,50],d:[['grabber',.03],['tipcoat',.02]]},
  bulkysofa:{n:'The Sofa Nobody Wanted',el:['fire',.6],ap:0.15,tp:'brute',act:'pack',lv:240,s:'bulkysofa',hp:3400,dm:[40,90],arm:14,acc:106,eva:66,sp:3,xp:280,c:[340,480],d:[['grabber',.5],['tipwellies',.5]]},
+ /* Trade grounds step 7 part 2 (19.12.2026): The Depths, the old well, the fishing ground (220-260). Same level band as The Tip */
+ wisheel:{n:'Eel Full of Wishing Coins',el:['cold',.3],tp:'slippery',act:'steal',lv:240,s:'wisheel',hp:600,dm:[26,58],arm:8,acc:100,eva:90,sp:2.4,xp:52,c:[34,58],d:[['wellhelm',.03],['gaffhook',.02]]},
+ bucketcrab:{n:'Crab Living in a Paint Bucket',tp:'armoured',act:'stun',lv:240,s:'bucketcrab',hp:720,dm:[28,60],arm:14,acc:96,eva:62,sp:2.6,xp:56,c:[32,54],d:[['dwaders',.03],['wellhelm',.02]]},
+ wellkeeper:{n:'The Catfish That Keeps the Wishes',el:['cold',.6],ap:0.15,tp:'brute',act:'pack',lv:240,s:'wellkeeper',hp:3400,dm:[40,90],arm:14,acc:106,eva:66,sp:3,xp:280,c:[340,480],d:[['gaffhook',.5],['dwaders',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

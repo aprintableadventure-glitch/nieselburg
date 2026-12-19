@@ -126,6 +126,13 @@ Object.assign(BG,{
   for(let i=0;i<9;i++){const px=fl(rnd()*196),py=6+fl(rnd()*36);r(px,py,2,1,rnd()<.7?'#c8323b':'#5fb86c')}
   r(0,46,200,26,'#1b1f27');for(let i=0;i<200;i+=20)r(i,46,1,26,'#262b35');for(let y=46;y<72;y+=13)r(0,y,200,1,'#262b35');r(150,40,44,8,'#9fd3ff');r(152,42,40,4,'#d7ded9');
   for(const px of[30,96])r(px,58,14,6,'#e08a2a'),r(px+11,59,2,1,'#c8323b')},
+ /* trade grounds part 2: the bottom of the old well (brick shaft, a disc of daylight far up, the bucket on its chain, black water full of coins) */
+ t_depths1(r,x,rnd){r(0,0,200,72,'#141a22');for(let y=0;y<46;y+=5)for(let i=(y/5%2)*6;i<200;i+=12)r(i,y,11,4,y<20?'#3a3430':'#2b2724');
+  for(let i=0;i<40;i++)r(fl(rnd()*200),fl(rnd()*44),2,1,rnd()<.5?'#2f4a34':'#4a3a2a');
+  r(80,0,40,6,'#c9d8e0');r(86,6,28,3,'#8fa4b0');r(92,9,16,2,'#5a6a74');for(let y=6;y<34;y+=3)r(99,y,2,2,'#7d838d');r(94,34,12,8,'#6b5a44');r(94,34,12,2,'#8a7a64');r(92,32,16,2,'#5a5f6b');
+  r(0,44,200,28,'#0f1c24');for(let y=46;y<72;y+=5)for(let i=0;i<8;i++)r(fl(rnd()*196),y+fl(rnd()*3),4,1,'#1f3440');
+  for(let i=0;i<26;i++)r(fl(rnd()*198),50+fl(rnd()*20),1,1,rnd()<.7?'#f2c14e':'#c9ced6');
+  r(0,42,200,3,'#2b3a30');for(let i=0;i<200;i+=7)r(i+fl(rnd()*4),40,2,3,'#3d6b34')},
  /* trade grounds part 1: the tip (grey sky, a hill of bulky waste with fridges, a sofa and a mattress, skips on the gravel, the weighbridge hut) */
  t_tip1(r,x,rnd){['#8f99a3','#9da6af','#abb3bb','#b9c0c7'].forEach((c,i)=>r(0,i*9,200,9,c));for(let i=0;i<6;i++){const px=fl(rnd()*190),py=4+fl(rnd()*20);r(px,py,4,1,'#5a6478');r(px+1,py-1,2,1,'#5a6478')}
   for(let i=0;i<120;i++){const px=40+fl(rnd()*120),h=fl(Math.max(0,30-Math.abs(px-100)*.5)),py=44-fl(rnd()*h);r(px,py,3,2,['#6b5a44','#7d838d','#5a5f6b','#8a6a44','#4a5240'][fl(rnd()*5)])}
@@ -145,7 +152,7 @@ function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?
  (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain']},OUTDOOR=new Set(['t_tip1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_depths1:['drip']},OUTDOOR=new Set(['t_tip1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */

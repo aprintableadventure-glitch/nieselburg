@@ -1115,5 +1115,20 @@ test('trade grounds: the map opens at any trade 50, The Tip only at scavenging 5
   assert.ok(g.MON.fridgemimic.hp>g.MON.parcel.hp*0.8&&g.MON.fridgemimic.hp<g.MON.chairstack.hp,'between Gate 3 and the late Hafenost areas');
   /* the signs of the grounds that are not built yet */
   for(const G of g.TRADE_GROUNDS){assert.ok(g.PROF[G.k],`${G.k} is a trade`);if(!G.a)assert.match(g.tradeSignInfo(G.k),/later update/)}
-  g.act('tsign','fish');assert.equal(g.ui?g.ui.tsign:'fish','fish');
+  g.act('tsign','cook');assert.equal(g.ui?g.ui.tsign:'cook','cook');
+});
+test('trade grounds part 2: The Depths opens at fishing 50 and gives fishing XP per foe', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_depths1;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'fish');assert.equal(A.from,'trades');assert.deepEqual(Array.from(g.areaLv('t_depths1')),[220,260]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.fxp>0);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,240,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(M.mt.some(([k])=>g.MATS[k].fish),`${m} drops a fishing material`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.equal(g.isOpen('t_depths1'),false);st.scav.lv=50;assert.equal(g.isOpen('t_depths1'),false,'scavenging does not open it');
+  assert.match(g.tradeMsg(A),/Fishing level 50/);
+  st.fish.lv=50;st.fish.xp=0;assert.equal(g.isOpen('t_depths1'),true);
+  const G=g.TRADE_GROUNDS.find(x=>x.k==='fish');assert.equal(G.a,'t_depths1');
+  g.tradeKillXp(A);const x1=st.fish.xp;assert.ok(Math.abs(x1-Math.round(A.fxp*g.fishXpBase()*10)/10)<1e-9,'fxp casts of XP');
+  g.tradeKillXp(g.AR.t_tip1);assert.equal(st.fish.xp,x1,'no fishing XP at The Tip');
+  /* the sign of a later ground still shows its card */
+  assert.match(g.tradeSignInfo('cook'),/later update/);
 });
