@@ -1052,6 +1052,8 @@ test('0.132: night shift is for gear, not XP (x1.3, at least +30, range at most 
   assert.deepEqual([...G.areaLv('h_club',2)],[1200,1600]);
   /* a night trait foe carries one trait and is not an elite */
   const id=G.AR.h_club.sp[0][0],m=G.mkFoe(id,1,null,'beefy'),p=G.mkFoe(id,1);assert.equal(m.nmod,'beefy');assert.ok(!m.elite);assert.ok(m.hp>p.hp*1.7);assert.equal(m.xp,p.xp);
+});
+
 test('trade tools (step 6): slot opens at trade 50, made from trade materials, one worn, values grow above 50, trade XP, saves', ()=>{
   const G=game();let st=G.st;
   assert.equal(G.toolOpen(),false,'closed with no trade at 50');assert.equal(G.toolE(),null);assert.equal(G.toolCard(),'');
