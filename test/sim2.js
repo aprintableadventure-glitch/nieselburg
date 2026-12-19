@@ -9,8 +9,8 @@
 window.BOT2=(function(){const E=window.__ew;
 const BOSSES=[['bunker','Big Red'],['toilet','Saint Pidge'],['roof','Chair Eileen'],['busstop','Big Gaz']];
 const PROF={
- strong:{real:1,engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
- medium:{engpass:1,caps:1,look:0,rnd:0,sets:0,craft:1,engrave:0,boss2:0,area:'top',bossAt:1,bossFarm:5,bossGap:300,home:1,shop:1,pet:'combat',energy:0},
+ strong:{trade:1,real:1,engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
+ medium:{trade:1,engpass:1,caps:1,look:0,rnd:0,sets:0,craft:1,engrave:0,boss2:0,area:'top',bossAt:1,bossFarm:5,bossGap:300,home:1,shop:1,pet:'combat',energy:0},
  weak:{engpass:0,caps:0,look:0,rnd:1/3,anyDir:1,noSkill:1,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
 // base value of one point of a stat; % keys are scaled by the current stat
 const W={resF:12,resC:12,resL:12,resA:36,dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4,pierce:3,critdmg:.8,crit:25,spd:25,dodgeheal:1.5,thorns:2,killheal:1,coin:.1,loot:2,brd:.3,stk:1,ls:40,counter:30,blk:25,mom:15,open:.5,fin:20,adr:4,adrP:600,openP:20,critX:100,combo:3,stun:40,bleed:6,rip:15,twice:60,shield:1,xp:30,
@@ -184,7 +184,51 @@ function shop(){const st=E.st;
  if(P.shop&&st.fac&&!B.noKit)for(let i=0;i<5;i++){const c0=st.coins;E.act('fkit');if(st.coins===c0)break;L(`KIT ${(st.fkit||{})[st.fac]}`)} /* F1 part 6: the faction trader's kit, whenever the coins are there (BOT_NOKIT=1 leaves it out) */
  if(P.shop)for(const k of ['m','x','bag','mat'])for(let i=0;i<3;i++){const c0=st.coins;E.act('mlad',k+'');if(st.coins===c0)break} /* pockets and bags, while there is money */
  const kitC=P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0; /* F1 part 6: save up for the next kit step while 20 meals of a kind are at home */
- const meals=P.shop?['mealdeal','kebab','chips']:['chips'];for(const f of meals){const c0=st.coins;if(c0<200)break;if(kitC&&(st.stock[f]||0)>=20)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}}
+ const meals=P.shop?['mealdeal','kebab','chips']:['chips'];const save=kitC+cookSave(); /* P7a part 2: and for the next cooking session */
+ for(const f of meals){const c0=st.coins;if(c0<200)break;if(save&&(st.stock[f]||0)>=20&&c0<save*2)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}}
+/* ---------- P7a part 2 (18.12.2026): garden and Walentino for the "Before the fight" plate ----------
+   strong and medium play the two trades, weak plays none (BOT_NOPROF=1 leaves them out for everyone). The garden runs on the bot clock
+   (E.setClock in reset): learn the gardening journal in a fixed order, harvest what is ripe, plant herbs from Morna once the herb bed is
+   there (they also give the most gardening XP per hour), before that the dropped seed with the most XP per hour.
+   Cooking costs fighting time, like for a player: from Saint Pidge (the street), once the garden is open, one session of up to COOK_SESS seconds every COOK_EVERY
+   seconds at the Walentino. A session cooks a plate dish when fewer than BF_KEEP are at home and the herbs are there, otherwise the dish
+   with the most cooking XP per second, until cooking reaches COOK_TO (strong 30 = Branzino, medium 10 = Pesto). Missing shop ingredients
+   are bought at Morna first (before the meals). Before a boss the game eats the chosen plate dish on its own (st.bf.auto); strong picks the
+   dish that does best against the next boss (duel estimate), medium the highest one. */
+const GT_ORDER=['b1','t1','b2','t2','y1','b3','t3','y2','b4','t4','s3','y3','y4','s2','s1','s4','gcap'];
+const COOK_TO={strong:30,medium:10},BF_KEEP=8,COOK_EVERY=1800,COOK_SESS=600,COOK_SAVE=1500,HERB_KEEP=24,HERB_OF={pesto:'basil',branzino:'rosemary',arrabbiata:'chilli'};
+const seedXph=id=>{const S=E.SEEDS[id];return S.xp*3600/E.gDur(id)};
+function garden(){const st=E.st;if(!E.gOpen())return;const G=st.gard;
+ for(const k of GT_ORDER)if(E.gtCan(k))E.act('gtlearn',k);
+ E.act('gharvestall');
+ const free=[];for(let i=0;i<E.gPlots();i++)if(!G.plots[i]||!G.plots[i].s)free.push(i);if(!free.length)return;
+ /* herbs for the plate dishes the bot can cook (or will soon), the one with the smallest stock first */
+ const herbs=Object.entries(HERB_OF).filter(([d,h])=>st.cook.lv+10>=E.DISH[d].lv&&G.lv>=E.SEEDS[h].lv&&E.herbSeedOk(E.SEEDS[h])).map(([,h])=>h).sort((a,b)=>(st.stock[a]||0)-(st.stock[b]||0)||seedXph(b)-seedXph(a));
+ for(const i of free){let id=null;
+  for(const h of herbs){if((st.stock[h]||0)>=HERB_KEEP*2&&herbs.length>1)continue;if(!(G.seeds[h]>0)&&st.coins-kitDue()>=200)E.act('gbuy',h+':5');if(G.seeds[h]>0){id=h;break}}
+  if(!id){const own=Object.keys(G.seeds).filter(k=>G.seeds[k]>0&&E.SEEDS[k]&&G.lv>=E.SEEDS[k].lv).sort((a,b)=>seedXph(b)-seedXph(a));id=own[0]}
+  if(!id)break;E.act('gplant',i+':'+id)}}
+const shopIng=k=>{const I=E.SHOP.find(x=>x.id===k);return I&&!I.fishing&&I.lv<=E.loyalLv()?I:null};
+/* portions of dish id the bot can make now with what is at home plus what the coins buy (n at most) */
+function canMake(id,n){const D=E.DISH[id],st=E.st;let per=0,have=n;for(const[k,q]of Object.entries(D.ing)){const h=E.ingHave(k);if(k==='meat'||E.ING[k].herb){have=Math.min(have,Math.floor(h/q));continue}
+  const I=shopIng(k);if(!I){have=Math.min(have,Math.floor(h/q));continue}per+=q*E.price(I)}
+ const cash=Math.max(0,st.coins-kitDue());let m=have;while(m>0){let c=0;for(const[k,q]of Object.entries(D.ing)){const I=k!=='meat'&&!E.ING[k].herb&&shopIng(k);if(I)c+=Math.max(0,q*m-E.ingHave(k))*E.price(I)}if(c<=cash)break;m=Math.floor(m*.7)}
+ return m}
+function buyFor(id,m){const D=E.DISH[id];for(const[k,q]of Object.entries(D.ing)){if(k==='meat'||E.ING[k].herb||!shopIng(k))continue;const miss=q*m-E.ingHave(k);if(miss>0)E.act('mbuy',k+':'+miss)}}
+function cookPick(){const st=E.st,L=st.cook.lv;
+ for(const id of E.bfDishes().filter(id=>L>=E.DISH[id].lv).sort((a,b)=>E.DISH[b].lv-E.DISH[a].lv)){const m=canMake(id,Math.min(Math.ceil(COOK_SESS/E.cookT(id)),3*BF_KEEP-(st.stock[id]||0)));if((st.stock[id]||0)<BF_KEEP&&m>0)return [id,m]}
+ if(L>=COOK_TO[prof])return null;let best=null,bv=0;
+ for(const id in E.DISH){const D=E.DISH[id];if(D.bf||D.lv>L)continue;const n=Math.ceil(COOK_SESS/E.cookT(id)),m=canMake(id,n);if(m<1)continue;const v=(2+D.lv/5)/E.cookT(id)*Math.min(1,m/n);if(v>bv){bv=v;best=[id,m]}}
+ return best}
+function cookSession(){const st=E.st;if(!st.flags.boss_toilet||!E.gOpen()|| /* no garden, no herbs: cooking would not lead to a plate */(st.act&&(st.act.k==='rest'||st.act.boss)))return;const c=cookPick();if(!c)return;const[id,n]=c;
+ buyFor(id,n);E.act('stop');E.act('cookw',id);if(!(st.act&&st.act.k==='cookw')){go(B.cur||chooseArea());return}
+ let t=0;while(st.act&&st.act.k==='cookw'&&t<COOK_SESS){E.tick(.5);t+=.5}B.t+=t;B.cookT=(B.cookT||0)+t;if(st.act&&st.act.k==='cookw')E.act('stop');go(B.cur||chooseArea())}
+function bfChoose(){const st=E.st;if(!E.bfOpen())return;const L=E.bfDishes().filter(id=>st.cook.lv>=E.DISH[id].lv&&(st.stock[id]||0)>0).sort((a,b)=>E.DISH[b].lv-E.DISH[a].lv);if(!L.length)return;let id=L[0];
+ if(P.look&&L.length>1){const bm=bossFoe();if(bm){const F=E.bfSt(),on=F.on,t=F.t,q=x=>{F.on=x;F.t=1;E.resetSC();const d=duel(E.stats(),bm);return Math.min(d.ttd,180)/Math.max(.1,d.ttk)};const v=L.map(x=>[x,q(x)]);F.on=on;F.t=t;E.resetSC();id=v.sort((a,b)=>b[1]-a[1])[0][0]}}
+ const F=E.bfSt();F.auto=1;if(F.sel!==id)E.act('bfsel',id)}
+/* coins to keep for the next session (shop() stops buying meals while 20 are at home, as for the faction kit) */
+const cookSave=()=>P.trade&&!B.noProf&&E.st.flags.boss_toilet&&E.gOpen()&&(E.st.cook.lv<COOK_TO[prof]||E.bfOpen())?COOK_SAVE:0;
+function professions(){if(!P.trade||B.noProf)return;garden();bfChoose();if(B.t-(B.lastCook||-1e9)>=COOK_EVERY){B.lastCook=B.t;cookSession()}}
 function pets(){const st=E.st,p=st.pets;if(!p)return;
  if(p.pend&&p.pend.length){const a=p.pend[0],o=E.PET_AREA[a]||[];const id=P.pet==='best'?o.slice().sort((x,y)=>sc(E.PETS[y].b,E.stats())-sc(E.PETS[x].b,E.stats()))[0]:o[0];if(id)E.act('petpick',id)}
  const own=Object.keys(p.own||{});if(!own.length)return;const S=E.stats(),w=weights(S,refFoe());const combat=x=>BASE_K.some(k=>E.PETS[x].b[k])||E.PETS[x].b.crit;
@@ -230,7 +274,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
   if(a&&a.k==='fight')B.inKo=0;
   if(B.region&&a&&a.k==='fight'){const A=E.AR[a.a];if(A&&A.zone===B.region){const R=(B.regA[A.id]=B.regA[A.id]||{in:{h:+(B.t/3600).toFixed(1),lvl:st.lvl},t:0,ko:0});R.t+=dt;if(!R.clear&&E.done(A.id))R.clear={h:+(B.t/3600).toFixed(1),lvl:st.lvl}}} /* R1: when the bot first fights in each region area, how long it stays, when it clears it */
   if(B.t%60<dt){const J=st.jobs;for(let j=J.length-1;j>=0;j--)if(J[j].p>=J[j].n)E.act('claim',j);for(const r of E.LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]==null)E.act('lpick',r.at+':0');
-   learn();tenants();trades();gear();shop();pets();st.autocook=true;
+   learn();tenants();trades();gear();professions();shop();pets();st.autocook=true;
    B.koRecent=B.koRecent.filter(x=>x>B.t-1800);if(B.koRecent.length>=2){B.margin=Math.min(80,B.margin+8);B.koRecent=[]}else if(B.t%1800<dt)B.margin=Math.max(-10,B.margin-2);
    if(B.t-B.lastBoss>P.bossGap&&!(st.act&&st.act.k==='rest')){B.lastBoss=B.t;if(bossTry())continue}
    {const S=E.stats(),snap=()=>({h:+(B.t/3600).toFixed(1),l:st.lvl,a:st.act&&st.act.a,d:st.act&&st.act.a?(st.adiff||{})[st.act.a]||0:0,hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2),ko:B.ko});
@@ -239,10 +283,10 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
    if(st.lvl>(B.stLv||0)){B.stLv=st.lvl;B.stT=B.t}else if(B.t-(B.stT||0)>5*3600){B.margin=Math.min(120,B.margin+10);B.stT=B.t} /* stalled 5 h without a level: go easier */
    if(!(st.act&&st.act.k==='rest')&&(B.t%600<dt||P.area!=='xph'||!B.cur||!(st.act&&st.act.k==='fight')))go(chooseArea())}} /* strong re-thinks its area every 10 minutes */
  E.setSim(false);E.resetLast();return B}
-function reset(k,p){for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
+function reset(k,p){for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.setClock(1e12);E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,
-  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{},rr:0});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),...(B.rr?{rr:{n:B.rr,spent:Math.round(st.rrSpent||0)}}:{}),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
+  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{},rr:0,cookT:0,lastCook:-1e9});go({a:'hall',d:0})}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),trade:{cook:st.cook.lv,gard:st.gard.lv,cookH:+((B.cookT||0)/3600).toFixed(1),bf:Object.fromEntries(E.bfDishes().map(id=>[id,st.stock[id]||0])),sel:(st.bf||{}).sel||null,main:(st.prof||{}).main||null},...(B.rr?{rr:{n:B.rr,spent:Math.round(st.rrSpent||0)}}:{}),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),

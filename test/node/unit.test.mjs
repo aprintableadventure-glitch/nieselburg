@@ -875,3 +875,13 @@ test('before the fight: buff dishes, fight time only, eaten before a boss, herbs
   const sv=JSON.parse(G.saveJson());assert.equal(sv.bf.sel,'pesto');
   for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.bfActive(),null,f);assert.equal(G3.bfSt().auto,1,f);assert.ok(typeof G3.bfCard()==='string')}
 });
+
+/* P7a part 2: the garden runs on gNow(); the bot sets a clock that tick() moves on, the real game keeps Date.now() */
+test('garden clock: wall clock in the game, simulated seconds for the bot', ()=>{
+  const G=game();const st=G.st;
+  const w=Date.now();assert.ok(Math.abs(G.gNow()-w)<5000,'no clock set: wall clock');
+  st.ak.garden=1e9;assert.ok(G.gOpen(),'garden open with mastery');
+  G.setClock(1e12);st.gard.seeds.tomato=1;G.act('gplant','0:tomato');assert.equal(st.gard.plots[0].s,'tomato');assert.equal(st.gard.plots[0].t0,1e12);
+  st.act=null;const d=G.gDur('tomato');G.tick(d-1);G.act('gharvest','0');assert.equal(st.gard.plots[0].s,'tomato','not ripe one second early');
+  G.tick(1);assert.equal(G.gNow(),1e12+d*1000);G.act('gharvest','0');assert.equal(st.gard.plots[0].s,null,'harvested once ripe');assert.ok((st.stock.tomato||0)>=2);
+});

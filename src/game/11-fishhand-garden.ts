@@ -49,6 +49,9 @@ function ftCard(){const T=ftOwn(),p=ftPts(),node=N=>{const own=!!T[N.k],can=ftCa
 /* ---------- 0.85: gardening. From mastery 4 in Mrs Annen's garden she lends you a few beds. Seeds drop from foes (mostly in the garden) or come from Morna;
    crops grow in real time (also while the game is closed) and give ingredients for the Walentino or coins. Its own level and a small tree (the gardening journal) ---------- */
 const GARD_MAST=4,GPLOTS=3,SEED_BACK=.35;
+/* P7a part 2: the garden runs on the wall clock. The balance bot has none, so it sets gClk (ms) and tick() moves it on by the
+   simulated seconds; in the real game (and in time away) gClk stays null and gNow() is Date.now() as before */
+let gClk:number|null=null;const gNow=()=>gClk??Date.now();
 const SEEDS:Dict<Dict>={
  tomato:{n:'Tomato Seeds',crop:'Tomato Plants',lv:1,t:15*60,out:{tomato:[2,4]},xp:12,cost:3,w:40,c:'#c8323b'},
  wheat:{n:'Wheat Seeds',crop:'Wheat',lv:3,t:30*60,out:{flour:[2,4]},xp:20,cost:4,w:25,c:'#d9a24b'},
@@ -84,9 +87,9 @@ function gHarvest(i,quiet?){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null
  if(R()<SEED_BACK+(T.gsave||0)){G.seeds[p.s]=(G.seeds[p.s]||0)+1;got.push(`${S.n} ×1`)}
  gXp(S.xp*(1+(T.gxp||0)+(T.gprize||0)));st.cnt.harvest=(st.cnt.harvest||0)+1;G.grown=G.grown||{};G.grown[p.s]=(G.grown[p.s]||0)+1;G.plots[i]={s:null};
  if(!quiet){snd('pluck')}if(!quiet)note(`Harvested ${S.crop}${dbl>1?' (bumper crop!)':''}: ${got.join(', ')}.`,'good',true);return p.s}
-function gPlant(i,id,t0?){const G=st.gard,S=SEEDS[id];if(!S||!(G.seeds[id]>0)||G.lv<S.lv||i>=gPlots()||(G.plots[i]&&G.plots[i].s))return false;G.seeds[id]--;G.plots[i]={s:id,t0:t0||Date.now()};return true}
+function gPlant(i,id,t0?){const G=st.gard,S=SEEDS[id];if(!S||!(G.seeds[id]>0)||G.lv<S.lv||i>=gPlots()||(G.plots[i]&&G.plots[i].s))return false;G.seeds[id]--;G.plots[i]={s:id,t0:t0||gNow()};return true}
 /* ripe crops: tell once; with Best Kept Garden harvest and replant on their own (chained, so time away counts) */
-function gardTick(){if(!gOpen())return;const G=st.gard,now=Date.now(),auto=GT().gauto;while(G.plots.length<gPlots())G.plots.push({s:null});
+function gardTick(){if(!gOpen())return;const G=st.gard,now=gNow(),auto=GT().gauto;while(G.plots.length<gPlots())G.plots.push({s:null});
  G.plots.forEach((p,i)=>{if(!p.s)return;let end=p.t0+gDur(p.s)*1000;if(end>now)return;
   if(auto){let n=0;while(p&&p.s&&end<=now&&n<200){const id=gHarvest(i,true);n++;if(!gPlant(i,id,end))break;p=G.plots[i];end=p.t0+gDur(p.s)*1000}if(n){note(`The garden looked after itself: ${n} harvest${n>1?'s':''} in bed ${i+1}.`,'good');dirty=true}}
   else if(!p.told){p.told=1;note(`${SEEDS[p.s].crop} in Mrs Annen’s garden ${SEEDS[p.s].crop.endsWith('s')?'are':'is'} ready to harvest.`,'good',true);dirty=true}})}
@@ -94,7 +97,7 @@ function gtCard(){const T=gtOwn(),p=gtPts(),node=N=>{const own=!!T[N.k],can=gtCa
  return `<div class="card stackv" style="border-color:#3d6b34"><div class="row"><h3 style="flex:1">Gardening journal</h3><span class="pix" style="color:var(--gold)">${p} point${p===1?'':'s'}</span><button data-a="gtreset" ${Object.keys(T).length?'':'disabled'}>Reset</button></div>
  <p class="mute small">One point per gardening level. Each page needs the one above it; Best Kept Garden needs the second page of every column. Starting over is free.</p>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">${GTREE.map(B=>`<div class="stackv" style="gap:6px"><b style="color:${B.c}">${B.b}</b>${B.n.map(x=>node(GNODES[x.k])).join('')}</div>`).join('')}</div>${node(GNODES.gcap)}</div>`}
-function gardBox(){const G=st.gard,now=Date.now(),own=Object.entries(SEEDS).filter(([id])=>G.seeds[id]>0);
+function gardBox(){const G=st.gard,now=gNow(),own=Object.entries(SEEDS).filter(([id])=>G.seeds[id]>0);
  const bed=(p,i)=>{if(!p||!p.s){const can=own.filter(([id,S])=>G.lv>=S.lv);return `<div class="slot" style="flex-direction:column;align-items:stretch;gap:6px"><b class="mute">Bed ${i+1}: empty</b><div class="row" style="gap:6px">${can.length?can.map(([id,S])=>`<button data-a="gplant" data-v="${i}:${id}" style="min-height:34px;border-color:${S.c}">Plant ${esc(S.crop)}</button>`).join(''):'<span class="mute small">No seeds you can plant yet.</span>'}</div></div>`}
   const S=SEEDS[p.s],dur=gDur(p.s),left=Math.max(0,(p.t0+dur*1000-now)/1000),f=1-left/dur;
   return `<div class="slot" style="flex-direction:column;align-items:stretch;gap:6px;border-left:4px solid ${S.c}"><div class="row"><span style="opacity:${(.35+.65*Math.min(1,f)).toFixed(2)}">${spr('crop_'+p.s,32)}</span><b style="flex:1">Bed ${i+1}: ${esc(S.crop)}</b>${left<=0?`<button class="go" data-a="gharvest" data-v="${i}">Harvest</button>`:`<span class="nums">${fmtT(left)} left</span>`}</div><div class="bar sw thin"><i style="width:${Math.min(1,f)*100}%;background:${S.c}"></i></div></div>`};
