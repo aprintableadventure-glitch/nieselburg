@@ -940,11 +940,29 @@ test('scavenging notebook: points per level, page order, Bin Baron, effects, own
   const o=JSON.parse(G.saveJson());delete o.scav.tree;const G3=game();G3.loadSave(o);assert.deepEqual(Object.keys(G3.st.scav.tree),[]);
 });
 
-test('P7b part 1: shop orders from level 6 need bin-only materials, earlier orders do not', ()=>{
+test('P7b: shop orders from level 6 need trade-only materials, earlier orders do not', ()=>{
   const G=game();
   for(const[id,M]of Object.entries(G.TEN_TRADE)){const D=G.tenDef(id);assert.ok(D&&D.q,'shop exists: '+id);
-    for(const[k,a]of Object.entries(M)){assert.equal(G.MATS[k].scav,1,'trade material is bin-only: '+k);assert.equal(a.length,5,'one amount per level 6-10');
+    for(const[k,a]of Object.entries(M)){assert.ok(G.matTrade(k),'trade material only from a trade: '+k);assert.ok(G.matSrc(k),'order list says where from: '+k);assert.equal(a.length,5,'one amount per level 6-10');
       D.q.forEach((Q,i)=>{const lv=i+2;if(lv<G.TEN_TRADE_FROM)assert.ok(!Q.m[k],`${id}: no ${k} before level ${G.TEN_TRADE_FROM}`);else assert.equal(Q.m[k],a[lv-G.TEN_TRADE_FROM],`${id} level ${lv}: ${k}`)})}}
   assert.equal(G.TEN.phone.q[4].m.wire,10);assert.equal(G.TEN.batrick.q[8].m.screws,40);assert.equal(G.JEWEL.q[4].m.glass,10);
   assert.equal(G.scavFrom('glass'),30);
+  /* P7b part 2 (docs/berufe-entwurf.md section 4): Phone Damage, Kerfuffle and Batrick need two trades from level 6; every trade but cooking supplies at least two shops */
+  const by=m=>G.MATS[m].scav?'scav':G.MATS[m].gard?'gard':G.MATS[m].fish?'fish':'?';
+  for(const[id,M]of Object.entries(G.TEN_TRADE))if(['phone','laser','batrick'].includes(id))assert.ok(new Set(Object.keys(M).map(by)).size>=2,id+' needs two trades');
+  for(const t of ['scav','gard','fish'])assert.ok(Object.values(G.TEN_TRADE).filter(M=>Object.keys(M).some(k=>by(k)===t)).length>=2,t+' supplies two shops');
+  assert.equal(G.TEN.zomaco.q[4].m.fibre,8);assert.equal(G.TEN.laser.q[8].m.beeswax,25);assert.equal(G.TEN.batrick.q[4].m.driftwood,5);
+});
+
+test('P7b part 2: fishing and garden materials come from their trade only', ()=>{
+  const G=game(),st=G.st;
+  /* fountain: each fish material is a catch from its fishing level, nowhere before */
+  for(const k of ['seashell','driftwood','fishoil']){const M=G.MATS[k];assert.ok(M.fish&&M.fl>0);const C=G.CATCH.find(x=>x.id===k);assert.ok(C,'catch '+k);assert.equal(C.lv,M.fl,'catch level = MATS fl: '+k)}
+  /* never from the Scrap Swap or shop gifts */
+  for(const k of Object.keys(G.MATS))if(G.MATS[k].fish||G.MATS[k].scav||G.MATS[k].gard)assert.ok(G.matTrade(k));
+  assert.ok(!G.matTrade('can'));assert.equal(G.matSrc('can'),'');assert.equal(G.matSrc('fibre'),'garden only from Gardening 20');
+  /* garden: a harvest gives fibre from gardening 20 and beeswax from 30, and uses no extra dice */
+  st.gard.lv=19;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.ok(!st.mats.fibre);
+  st.gard.lv=25;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.equal(st.mats.fibre,1);assert.ok(!st.mats.beeswax);
+  st.gard.lv=30;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.equal(st.mats.fibre,2);assert.equal(st.mats.beeswax,1);
 });

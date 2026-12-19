@@ -105,8 +105,16 @@ const TEN:Dict<Dict>={
    Here the three bin-only materials from scavenging; fishing and gardening materials follow. TEN_TRADE[shop][material] = amounts for the
    orders that move the shop up to level 6, 7, 8, 9 and 10 (q[4]..q[8]). Added to the order tables at load, so balancing stays in this one table */
 const TEN_TRADE_FROM=6;
-const TEN_TRADE:Dict<Dict<number[]>>={phone:{wire:[10,15,25,35,50]},batrick:{screws:[8,12,20,30,40]},vend:{glass:[6,10,15,25,35]},jeweller:{glass:[10,15,25,35,50]}};
+const TEN_TRADE:Dict<Dict<number[]>>={
+ zomaco:{fibre:[8,12,20,30,40]},
+ phone:{wire:[10,15,25,35,50],fishoil:[4,6,10,15,20]},
+ laser:{seashell:[8,12,20,30,40],beeswax:[4,6,10,15,25]},
+ batrick:{screws:[8,12,20,30,40],driftwood:[5,8,12,20,30]},
+ vend:{glass:[6,10,15,25,35]},
+ jeweller:{glass:[10,15,25,35,50]}}; /* P7b part 2 added fibre, fish oil, seashell, beeswax and driftwood; Krystal's pearls come with fishing above 50 */
 for(const[id,M]of Object.entries(TEN_TRADE)){const D:Dict=id==='jeweller'?JEWEL:TEN[id];if(!D)continue;for(const[k,a]of Object.entries(M))a.forEach((n,i)=>{const Q=D.q[TEN_TRADE_FROM-2+i];if(Q&&n>0)Q.m[k]=(Q.m[k]||0)+n})}
+/* where a trade-only material comes from, for order lists and the materials page ('' for ordinary junk) */
+const matSrc=(k:string)=>{const M=MATS[k];if(!M)return '';if(M.fish)return M.fl?`fountain only from Fishing ${M.fl}`:'fountain only';if(M.scav)return `bins only from Scavenging ${scavFrom(k)}`;if(M.gard)return `garden only from Gardening ${M.gl}`;return ''};
 const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T.n} foes anywhere`,elite:T=>`Defeat ${T.n} elite foes, anywhere`,fish:T=>`Cast ${T.n} times at the fountain`,cook:T=>`Cook ${T.n} portions at the Walentino`,
  boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:id==='jeweller'?`Do ${T.n} jobs at the gem bench (crack, cut or upgrade)`:`Make ${T.n} things here`,
  gem:T=>`Find ${T.n} gems in the city`};
@@ -155,7 +163,7 @@ const SWAP_IN=6,swapOut=lv=>3+fl(lv/3);
 const vendPool=()=>[...new Set(AREAS.filter(A=>isOpen(A.id)&&A.zone&&!A.fishing).flatMap(A=>A.sp.flatMap(([id])=>MON[id].d.map(([i])=>i))))].filter(i=>!ITEMS[i].uq);
 function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
  if(k==='food'){putStock(a,1);note(`${V.n}: a ${FOOD[a].n}. It waits at home.`,'good',true)}
- else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!MATS[x].fish&&!MATS[x].scav),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
+ else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!matTrade(x)),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
  else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
  else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
 /* the card with a shop's next level-up job (tenants and the Jeweller) */
@@ -163,7 +171,7 @@ function tenJob(id){const T=tenDef(id),t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
  let quest='';if(Q){const p=tenProg(id),cost=tenCost(id,lv+1),matsOk=Object.entries(Q.m).every(([k,n])=>(t.dl[k]||0)>=n),canGive=Object.entries(Q.m).some(([k,n])=>(t.dl[k]||0)<n&&(st.mats[k]||0)>0);
   quest=`<div class="card stackv" style="border-left:4px solid ${T.c}"><h3>Level ${lv+1}: what ${esc(T.who)} needs</h3><div class="say">${portrait(T.pid+(tenReady(id)?':h':''),32)}<div class="quote">${esc(Q.t)}</div></div>
   <div><div class="row"><span style="flex:1">${p>=Q.n?'✓ ':''}${esc(TEN_TASK[Q.k](Q,id))}</span><span class="nums">${p} / ${Q.n}</span></div><div class="bar sw thin"><i style="width:${p/Q.n*100}%"></i></div></div>
-  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${MATS[k].fish?', fountain only':MATS[k].scav?`, bins only from Scavenging ${scavFrom(k)}`:''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
+  <div class="grid">${Object.entries(Q.m).map(([k,n])=>{const g=t.dl[k]||0;return `<div class="stat"><span>${matIc(k,20)} ${esc(MATS[k].n)} <span class="mute small">(you have ${st.mats[k]||0}${matSrc(k)?', '+matSrc(k):''})</span></span><b class="${g>=n?'':'mute'}">${g>=n?'✓ ':''}${g} / ${n}</b></div>`}).join('')}</div>
   <div class="row"><button data-a="tgive" data-v="${id}" ${canGive?'':'disabled'}>Hand over materials</button><button class="go" data-a="tlvl" data-v="${id}" ${tenReady(id)?'':'disabled'}>Move up to level ${lv+1} · <span class="cost ${st.coins>=cost?'':'no'}">${money(cost)} c</span></button></div>
   <p class="mute small">You can hand over materials bit by bit. ${matsOk?'All materials are in.':''}</p></div>`}
  else quest=`<div class="card"><p class="quote">${esc(T.top)}</p></div>`;
