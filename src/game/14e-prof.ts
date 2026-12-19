@@ -10,7 +10,7 @@ const PROF:Dict<any>={
   main:'Only a specialist cook goes past level 50: the strongest dishes, meals that last a whole boss fight, and later a second plate before the fight.'},
  gard:{n:'Gardening',ic:'crop_tomato',who:'Mrs Annen in the garden',s:()=>st.gard,need:L=>gNeed(L),tab:'garden',
   main:'Only a specialist gardener goes past level 50: herbs and spices nobody else grows, potions, and later plants that fight with you.'}};
-/* trades from the design that are not built yet; they join PROF when they are (P1 scavenging, jewelcraft level) */
+/* trades from the design that are not built yet; they join PROF when they are (P1 scavenging, jewelcraft level; both built, so it is empty now) */
 const PROF_SOON=['Scavenging','Jewelcraft'];
 const profSt=():{main:string|null;told?:number}=>st.prof||(st.prof={main:null});
 const profMain=()=>profSt().main&&PROF[profSt().main]?profSt().main:null;
@@ -41,7 +41,7 @@ function profCard(){if(!profAsk())return '';
  return `<div class="card gold stackv"><h3>Master one trade</h3><p class="mute">Gran says you cannot be good at everything, and Sharon agrees, for once. One trade can go all the way to level ${PROF_MAX}. The others stop at ${PROF_HALF} for this journey.</p>
  ${Object.entries(PROF).map(([k,P])=>`<div class="slot" style="align-items:flex-start">${spr(P.ic,28)}<div style="flex:1"><b>${esc(P.n)}</b> <span class="mute small">level ${P.s().lv} · ${esc(P.who)}</span><p class="small">${esc(P.main)}</p>
   ${ui.pconf===k?`<div class="row" style="margin-top:6px"><span class="small">Final for this journey. Sure?</span><button class="go" data-a="prof" data-v="${k}">Yes</button><button data-a="pnope">No</button></div>`:''}</div>${ui.pconf===k?'':`<button class="go" data-a="psel" data-v="${k}" aria-label="Master ${esc(P.n)}">Choose</button>`}</div>`).join('')}
- <p class="mute small">No hurry: a trade at level ${PROF_HALF} keeps up to one level of XP until you decide. ${PROF_SOON.join(' and ')} ${PROF_SOON.length>1?'come':'comes'} later; choosing now means they stay at ${PROF_HALF} too.</p></div>`}
+ <p class="mute small">No hurry: a trade at level ${PROF_HALF} keeps up to one level of XP until you decide.${PROF_SOON.length?` ${PROF_SOON.join(' and ')} ${PROF_SOON.length>1?'come':'comes'} later; choosing now means they stay at ${PROF_HALF} too.`:''}</p></div>`}
 /* Home tab: the trades at a glance, once one of them has started */
 function profList(){const L=Object.keys(PROF).filter(k=>PROF[k].s().lv>1||PROF[k].s().xp>0);if(!L.length)return '';
  return `<div class="card stackv"><h3>Trades</h3>${L.map(k=>`<div class="slot">${spr(PROF[k].ic,24)}<div style="flex:1"><b>${esc(PROF[k].n)}</b> <span class="nums">level ${profLvTxt(k)}</span></div></div>`).join('')}<p class="mute small">${profMain()?`Your trade: ${esc(PROF[profMain()].n)}, up to level ${PROF_MAX}. The others stop at ${PROF_HALF}.`:`Every trade goes up to level ${PROF_HALF}. At ${PROF_HALF} you choose one to master, up to ${PROF_MAX}.`}</p></div>`}

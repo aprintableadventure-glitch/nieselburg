@@ -986,3 +986,30 @@ test('P7: fishing XP per catch grows with the fishing level', ()=>{
   st.fish.lv=21;st.fish.xp=0;G.fishGet(C,false);assert.equal(st.fish.xp,4);
   st.fish.xp=0;G.fishGet(C,true);assert.equal(st.fish.xp,8);
 });
+
+test('jewelcraft level: fifth trade, XP from bench jobs, wheel, polishing, saves', ()=>{
+  const G=game(),st=G.st;
+  const tot=()=>{let x=st.jc.xp;for(let L=1;L<st.jc.lv;L++)x+=G.jcNeed(L);return x},zero=()=>{st.jc.lv=1;st.jc.xp=0};
+  assert.ok(G.PROF.jewel,'jewelcraft is a trade');assert.equal(G.PROF_SOON.length,0,'all five trades are built');
+  /* closed before Big Gaz: the wheel does nothing */
+  st.mats.glass=200;st.jc.on=1;G.jcTick(1e4);assert.equal(st.mats.glass,200,'wheel waits for the shop');
+  st.flags.boss_busstop=1;G.jewelInit();
+  /* the wheel: one shard per JC_WHEEL.t, grit and XP, keeps JC_WHEEL.keep shards */
+  st.grit=0;G.jcTick(G.JC_WHEEL.t*3);assert.equal(st.mats.glass,197);assert.equal(st.grit,3*G.JC_WHEEL.grit);assert.equal(tot(),3*G.JC_XP.wheel);
+  st.mats.glass=G.JC_WHEEL.keep+1;G.jcTick(G.JC_WHEEL.t*5);assert.equal(st.mats.glass,G.JC_WHEEL.keep,'keeps shards for the shops');
+  st.jc.on=0;st.mats.glass=200;G.jcTick(1e4);assert.equal(st.mats.glass,200,'switched off');
+  /* bench jobs give XP: crack by tier, fuse by tier */
+  zero();st.gems=[{uid:9001,g:'ringpull',t:2}];G.gemCrack(9001);assert.equal(tot(),2*G.JC_XP.crack);
+  zero();st.coins=1e6;st.ten.t.jeweller.lv=10;st.gems=[{uid:9002,g:'seaglass',t:1},{uid:9003,g:'seaglass',t:1}];assert.ok(G.gemUpgrade('seaglass',1));assert.equal(tot(),G.JC_XP.up);
+  /* polishing: only from JC_POLISH.lv, only up to JC_POLISH.max, costs grit and coins, up / break / same */
+  st.jc.lv=1;const g={uid:9010,g:'catseye',t:1};st.gems=[g];st.grit=100;assert.equal(G.jcPolish(9010),'','closed below the level');
+  st.jc.lv=G.JC_POLISH.lv;assert.ok(G.jcBrk(10)>G.jcBrk(29));assert.ok(G.jcBrk(30)<G.jcBrk(29)*.8,'a quarter lower from 30');assert.ok(G.jcBrk(100)>=G.JC_POLISH.brkMin);
+  const seen={};for(let i=0;i<200;i++){st.gems=[{uid:9100+i,g:'catseye',t:1}];st.grit=100;const c0=st.coins,r=G.jcPolish(9100+i);seen[r]=1;assert.equal(c0-st.coins,G.JC_POLISH.c[0]);
+    if(r==='up')assert.equal(st.gems[0].t,2);if(r==='break')assert.equal(st.gems.length,0);if(r==='same')assert.equal(st.gems[0].t,1)}
+  assert.ok(seen.up&&seen.break&&seen.same,'all three outcomes happen');
+  st.gems=[{uid:9500,g:'catseye',t:G.JC_POLISH.max+1}];assert.equal(G.jcPolish(9500),'','not above the max tier');
+  assert.ok(typeof G.jcCard()==='string'&&G.jcCard().includes('Polish'));
+  /* saved; old saves load with level 1 and the wheel off */
+  const sv=JSON.parse(G.saveJson());assert.equal(sv.jc.lv,st.jc.lv);assert.ok(sv.jc.lv>G.JC_POLISH.lv,"polishing gives XP");
+  for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.st.jc.lv,1,f);assert.equal(G3.st.jc.on,0,f)}
+});
