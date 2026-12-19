@@ -5,6 +5,7 @@ const ROUND=2,ROUND_RESET=true;let ROUND_OLD=null;const roundOf=o=>o&&o.round||1
 /* ---------- 0.85: settings (kept per device, not in the save) and sound effects (made on the fly with Web Audio, no files) ---------- */
 const OPT_KEY=KEY+'-opt',OPT={snd:true,vol:.5,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,nums:true,shake:true,lite:false,ui:'wood'};
 try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'))}catch(e){}
+ST_READY=true;
 const optSave=()=>{try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(e){}},calm=()=>!!OPT.calm;
 function optApply(){const b=document.body;if(!b)return;b.classList.toggle('calm',calm());b.classList.toggle('nonums',!OPT.nums);b.classList.toggle('noshake',!OPT.shake);b.classList.toggle('lite',!!OPT.lite);b.classList.toggle('ui-wood',stWood());if(stWood())stFont()}
 let AC=null;const SND_LAST={};
