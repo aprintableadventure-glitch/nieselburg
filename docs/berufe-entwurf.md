@@ -105,6 +105,8 @@ Der Bot spielt Berufe mit (`test/sim2.js`): Er wählt beim ersten Level 50 einen
 6. Kein Ruf, keine neue Entscheidung außer der Spezialisierung (GDD „Kein Ruf“).
 7. Scavenging Teil 1 (19.12.2026, abweichend von Abschnitt 3 und 5): Tonnen gibt es von Level 1 an auf jeder Karte (sonst müsste ein Held, der erst bei Level 200 anfängt, zurück auf den Block); der Meilenstein 10 ist nur Copper Wire. Die Wühlrunde neben dem Kampf dauert 60 s statt 20 s, damit die Laden-Materialien nicht im Überfluss kommen; die Tonne gibt keine Münzen (B7).
 
+8. Scavenging Teil 2 (19.12.2026): Das Wühl-Minispiel ist keine eigene Aktion, die den Kampf anhält, sondern ein Vorrat an Tonnen (eine alle 10 Minuten, bis 3), die man jederzeit von Hand durchsucht. So bleibt es idle-tauglich und lässt sich nicht durch Dauerklicken ausreizen.
+
 ## 10. Umsetzung in Schritten (je ein PR)
 
 1. **P8 Kern:** `st.prof`, Deckel 50, Wahl-Karte beim ersten Level 50, Überhang-XP, Anzeige auf den Berufsseiten, Wiki; gemeinsame XP-Kurve bis 100. Bot wählt.

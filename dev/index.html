@@ -238,6 +238,11 @@ nav button{box-shadow:none}
 .bingo .btables{position:absolute;left:30%;right:4%;bottom:30px;height:10px;background:repeating-linear-gradient(90deg,#c9a070 0 40px,transparent 40px 52px);z-index:1}@keyframes bspin{to{transform:rotate(360deg)}}
 .bcard{display:grid;grid-template-columns:repeat(3,44px);gap:4px;padding:6px;background:#f4efe6;border:3px solid #e8643a}.bcell{position:relative;height:44px;display:flex;align-items:center;justify-content:center;background:#fff;color:#1b1b22;font-weight:700;font-size:18px}
 .bcell.on::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#c8323b;opacity:.75}.bcell span{position:relative;z-index:1}
+.sgrid{display:grid;grid-template-columns:repeat(4,46px);gap:4px;padding:6px;background:#2a2f2b;border:3px solid #556b5d;width:max-content}
+.scell{height:46px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-transform:uppercase;background:#1a1f1c;color:#8a948e;border:0;padding:0}
+.scell.lid{background:linear-gradient(#5d6e63,#3f4d44);box-shadow:inset 0 -4px 0 #2b352f,inset 0 2px 0 #7d9083;cursor:pointer}.scell.lid:hover{filter:brightness(1.2)}
+.scell.got{background:#24321f}.scell.stash{background:#3a3418;box-shadow:inset 0 0 0 2px #f2c14e}.scell.miss{opacity:.45}
+.scell.hot,.sh-hot{color:#ff7a45}.scell.warm,.sh-warm{color:#f2c14e}.scell.cold,.sh-cold{color:#6fb7ff}
 .bball{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#f2c14e 20% 100%);color:#1b1b22;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;border:3px solid #1b1b22}.bcalls{word-break:break-word}
 .zomaco{background:#4a2a3a}.zomaco .rail{position:absolute;left:6%;top:18px;width:40%;height:80px;border-top:4px solid #c9ced6;background-image:repeating-linear-gradient(90deg,#e05a9a 0 12px,#f4efe6 12px 24px,#2b2f38 24px 36px,#f2c14e 36px 48px);background-size:100% 70px;background-repeat:no-repeat;background-position:0 4px;z-index:1}
 .phone{background:#1f2a40}.phone .phones{position:absolute;left:60%;top:12px;width:34%;height:80px;background-image:linear-gradient(#0b0d10,#0b0d10),radial-gradient(#6fb7ff 0 0,transparent 0);background:repeating-linear-gradient(90deg,#0b0d10 0 10px,transparent 10px 16px),repeating-linear-gradient(#3a3f47 0 18px,transparent 18px 26px);z-index:1}
@@ -1341,7 +1346,7 @@ const FOOD           ={toast:{n:'Toast',p:'m',ic:'bread',d:'Sharon packs it for 
  chips:{n:'Chips',p:'m',ic:'chips',shop:'morna',heal:.25,d:'Heal 25% of your Max HP. Hot, salty and gone in seconds.'},
  kebab:{n:'Kebab',p:'m',ic:'kebab',shop:'morna',heal:.4,d:'Heals 40% of your Max HP. Structurally unsound.'},
  mealdeal:{n:'Meal Deal',p:'m',ic:'meal',shop:'morna',heal:.55,d:'Heals 55% of your Max HP. Sandwich, crisps and a drink, which is the whole point.'},
- biscuit:{n:'Committee Biscuits',p:'m',ic:'biscuit',shop:'bingo',heal:.45,d:'Heals 45% of your Max HP. Won at bingo in Sunny Days and wrapped in a napkin by Chair Eileen. Not sold anywhere.'},
+ biscuit:{n:'Committee Biscuits',p:'m',ic:'ic:biscuit',shop:'bingo',heal:.45,d:'Heals 45% of your Max HP. Won at bingo in Sunny Days and wrapped in a napkin by Chair Eileen. Not sold anywhere.'},
  energy:{n:'Energy Drink',p:'x',ic:'can',shop:'morna',buff:{spd:.25},dur:60,d:'−0.25s attack time for 60 seconds of fighting; you drink the next one when it wears off. Sold at Morna.'}};
 /* food sold in a shop shows up once that shop is open (st.flags[shop]), or if you still have some */
 const foodOpen=id=>{const F=FOOD[id];if(F.dish)return (st.stock[id]||0)>0||st.pkM===id||st.pkX===id||!!st.cook.d[id];return !F.shop||st.flags[F.shop]||st.pkM===id||st.pkX===id||(st.stock[id]||0)>0};
@@ -3279,7 +3284,7 @@ const bfLine=()=>{const id=bfActive();return id?`<div class="nums" style="color:
    After Big Red, Mrs Birzer adds unpaid bin duty to the job. While you fight in an area, you go through the bin of that map
    once every SCAV_T seconds ("a rummage round"). A round finds materials for the shops (what the foes of that map drop),
    from level 10/20/30 also the three bin-only materials, and gives scavenging XP (more on later maps).
-   Rummaging has its own dice (st.scav.sd, seeded once from R()), so it never changes a fight. The rummage mini-game and the trade tree come with part 2. ---------- */
+   Rummaging has its own dice (st.scav.sd, seeded once from R()), so it never changes a fight. Part 2 adds rummaging by hand (a small mini-game, below); the trade tree comes later. ---------- */
 const SCAV_T=60, /* seconds of fighting per rummage round */
  SCAV_NONE=[40,.7,5], /* weight of "nothing useful": 40 at level 1, -0.7 per level, at least 5 */
  SCAV_TWO=20; /* from this level a round finds two things */
@@ -3305,10 +3310,12 @@ function scavTable(b=scavBin()){if(!b)return [];const L=st.scav.lv,c=matCap(),T 
  for(const[id,w]of b.m)T.push([id,w]);for(const[id,lv,w]of SCAV_NEW)if(L>=lv)T.push([id,w]);
  const room=T.filter(([id])=>id&&(st.mats[id]||0)<c);room.push([null,Math.max(SCAV_NONE[2],SCAV_NONE[0]-SCAV_NONE[1]*(L-1))]);return room}
 function scavPick(T                       ){const tot=T.reduce((a,x)=>a+x[1],0);let r=scavR()*tot;for(const[id,w]of T){r-=w;if(r<0)return id}return null}
+/* level-up note (rounds and hand rummaging) */
+const scavUp=(L       )=>{note(`Scavenging level ${L}!${SCAV_NEW.filter(x=>x[1]===L).map(x=>` ${MATS[x[0]].n} turns up in the bins now.`).join('')}${L===SCAV_TWO?' Two finds per round from now on.':''}`,'good',true);SC=null};
 /* one rummage round: one or two finds, XP for the round */
 function scavRound(){const b=scavBin();if(!b)return;const S=st.scav,got         =[];
  for(let i=0;i<(S.lv>=SCAV_TWO?2:1);i++){const id=scavPick(scavTable(b));if(id&&addMat(id,1)){got.push(MATS[id].n);st.cnt.scav=(st.cnt.scav||0)+1}}
- profXp('scav',b.xp,L=>{note(`Scavenging level ${L}!${SCAV_NEW.filter(x=>x[1]===L).map(x=>` ${MATS[x[0]].n} turns up in the bins now.`).join('')}${L===SCAV_TWO?' Two finds per round from now on.':''}`,'good',true);SC=null});
+ profXp('scav',b.xp,scavUp);
  S.log.unshift(got.length?got.join(', '):'nothing useful');S.log.length=Math.min(S.log.length,5);dirty=true}
 /* called from tick(): only while fighting in a normal area (not a boss, not the fountain) */
 function scavTick(dt       ){if(!scavOpen())return;const S=st.scav;
@@ -3323,7 +3330,54 @@ function scavCard(){if(!scavOpen())return '';const S=st.scav,b=scavBin(),T=b?sca
  <div class="row"><span style="flex:1">${b?`Now: <b>${esc(b.n)}</b>, ${b.xp} XP a round${fight?` · next round in ${Math.ceil(SCAV_T-S.t)} s`:''}`:'<span class="mute">No bin here.</span>'}</span><button data-a="scavoff">${S.off?'Start rummaging':'Stop rummaging'}</button></div>
  ${b?`<div class="row" style="gap:8px;flex-wrap:wrap">${T.filter(x=>x[0]).map(([id,w])=>`<span class="row" style="gap:4px;flex-wrap:nowrap" title="${esc(MATS[id          ].n)}">${matIc(id,20)}<span class="nums small">${Math.round(w/tot*100)}%</span></span>`).join('')}</div>`:''}
  <p class="mute small">${SCAV_NEW.map(([id,lv])=>`${S.lv>=lv?'✓':'Level '+lv+':'} ${esc(MATS[id].n)}`).join(' · ')} · ${S.lv>=SCAV_TWO?'✓':'Level '+SCAV_TWO+':'} two finds a round</p>
- ${S.log.length?`<p class="small">Last rounds: ${S.log.map(esc).join(' · ')}</p>`:''}</div>`}
+ ${S.log.length?`<p class="small">Last rounds: ${S.log.map(esc).join(' · ')}</p>`:''}${scavHandCard()}</div>`}
+/* ---------- P1 part 2: rummage by hand (docs/berufe-entwurf.md, section 3: "4x4 grid of hidden compartments, 5 grabs, warm/cold hints").
+   A fresh bin turns up every SCAV_HAND.refill seconds (real time, also while away), at most SCAV_HAND.max at once. A bin hides
+   SCAV_HAND.finds things in a 4x4 grid, one of them a stash (several of one material). You get SCAV_HAND.grabs grabs; an empty grab
+   tells you how close the next hidden find is (hot: two or more next to it, warm: one, cold: none). Faster than the rounds beside
+   the fight, but only while you play. Uses the scavenging dice, never the fight dice, so the bot (which does not play it) stays the same. ---------- */
+const SCAV_HAND={side:4,grabs:5,finds:4,stash:3 /* materials in the stash */,refill:600 /* s per fresh bin */,max:3,
+ xp:{find:1,miss:.4,stash:2,all:2} /* XP as multiples of the bin's XP per round: per find, per empty grab, for the stash, for finding everything */};
+                                                                                                
+const scavHand=()=>{const S=st.scav       ;if(!S.h)S.h={n:1,t:Date.now(),g:null                 ,best:0,games:0};return S.h};
+/* add the fresh bins that turned up since the last look */
+function scavHandSync(){const H=scavHand(),now=Date.now(),ms=SCAV_HAND.refill*1000;if(H.n>=SCAV_HAND.max){H.t=now;return H}
+ if(!(H.t<=now))H.t=now; /* clock went back: start counting again */
+ const k=fl((now-H.t)/ms);if(k>0){H.n=Math.min(SCAV_HAND.max,H.n+k);H.t=H.n>=SCAV_HAND.max?now:H.t+k*ms}return H}
+/* the bin you rummage by hand: the one of the map you fight on, else the map you look at, else the block */
+const scavHandZone=()=>SCAV_BIN[zoneOf(st.area)]?zoneOf(st.area):SCAV_BIN[st.zone]?st.zone:'block';
+/* neighbours of a cell (with diagonals) */
+const scavNb=(i       )=>{const n=SCAV_HAND.side,x=i%n,y=fl(i/n),r         =[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<n&&Y<n)r.push(Y*n+X)}return r};
+/* hidden finds next to an opened empty cell: 0 cold, 1 warm, 2+ hot */
+const scavHeat=(g         ,i       )=>scavNb(i).filter(j=>g.c[j]&&!g.o.includes(j)).length;
+function scavHandStart(){if(!scavOpen())return false;const H=scavHandSync();if(H.g&&H.g.left>0)return false;if(H.n<1)return false;
+ const z=scavHandZone(),T=scavTable(SCAV_BIN[z]).filter(x=>x[0]);if(!T.length){note('Your material store is full. Nothing in that bin would fit.','bad');return false}
+ const N=SCAV_HAND.side**2,c                =Array(N).fill(null),free=Array.from({length:N},(_,i)=>i),pos         =[];
+ for(let k=0;k<SCAV_HAND.finds;k++){const j=fl(scavR()*free.length);pos.push(free.splice(j,1)[0]);c[pos[k]]=scavPick(T)||T[0][0]}
+ if(H.n>=SCAV_HAND.max)H.t=Date.now();H.n--;H.g={z,c,s:pos[0],o:[],left:SCAV_HAND.grabs,got:0,xp:0};H.games=(H.games||0)+1;dirty=true;return true}
+function scavGrab(i       ){const H=scavHand(),g              =H.g;if(!g||g.left<1||!(i>=0&&i<g.c.length)||g.o.includes(i))return false;
+ const b=SCAV_BIN[g.z],X=SCAV_HAND.xp;g.o.push(i);g.left--;let x=0;const id=g.c[i];
+ if(id){const n=i===g.s?SCAV_HAND.stash:st.scav.lv>=SCAV_TWO?2:1,got=addMat(id,n);g.got++;st.cnt.scav=(st.cnt.scav||0)+got;x+=b.xp*(i===g.s?X.stash:X.find);
+  note(`${i===g.s?'A stash! ':''}${MATS[id].n}${got>1?' ×'+got:''}${got<n?' (store full)':''}.`,'good')}
+ else x+=b.xp*X.miss;
+ if(g.got===g.c.filter(Boolean).length){x+=b.xp*X.all;g.left=0;note('You emptied the whole bin. Mrs Birzer would call that thorough. She would not pay for it.','good')}
+ g.xp+=Math.round(x);profXp('scav',Math.round(x),scavUp);
+ if(g.left<1){H.best=Math.max(H.best||0,g.got);st.scav.log.unshift(`by hand: ${g.got} find${g.got===1?'':'s'}`);st.scav.log.length=Math.min(st.scav.log.length,5)}
+ dirty=true;return true}
+/* the grid: hidden lids, finds, and hot/warm/cold notes; when the game is over, missed finds show faded */
+function scavGrid(g         ){const over=g.left<1;
+ return `<div class="sgrid">${g.c.map((id,i)=>{const op=g.o.includes(i);
+  if(op&&id)return `<div class="scell got${i===g.s?' stash':''}" title="${esc(MATS[id].n)}">${matIc(id,26)}</div>`;
+  if(op){const h=scavHeat(g,i),t=h>=2?'hot':h?'warm':'cold';return `<div class="scell ${t}">${t}</div>`}
+  if(over)return `<div class="scell miss">${id?matIc(id,22):''}</div>`;
+  return `<button class="scell lid" data-a="scavgrab" data-v="${i}" aria-label="Grab in compartment ${i+1}"></button>`}).join('')}</div>`}
+function scavHandCard(){const H=scavHandSync(),g              =H.g,z=scavHandZone(),b=SCAV_BIN[z];
+ const wait=H.n>=SCAV_HAND.max?'':` · next one in ${Math.ceil((SCAV_HAND.refill*1000-(Date.now()-H.t))/60000)} min`;
+ const head=`<div class="row"><b style="flex:1">Rummage by hand</b><span class="nums small">${H.n} fresh bin${H.n===1?'':'s'}${wait}</span></div>`;
+ if(g&&g.left>0)return `<div class="stackv">${head}<p class="small">${esc(SCAV_BIN[g.z].n)} · ${g.left} grab${g.left===1?'':'s'} left · ${g.got} of ${g.c.filter(Boolean).length} found. Empty spots tell you if something is close: <b class="sh-hot">hot</b> (two or more next to it), <b class="sh-warm">warm</b> (one), <b class="sh-cold">cold</b> (none).</p>${scavGrid(g)}</div>`;
+ const res=g?`<p class="small">Last bin: ${g.got} of ${g.c.filter(Boolean).length} found, +${g.xp} XP.</p>${scavGrid(g)}`:'';
+ return `<div class="stackv">${head}<p class="mute small">A fresh bin turns up every ${SCAV_HAND.refill/60} minutes (up to ${SCAV_HAND.max}). ${SCAV_HAND.finds} things are hidden in ${SCAV_HAND.side**2} compartments, one of them a stash; you have ${SCAV_HAND.grabs} grabs. Quicker than the rounds beside the fight.</p>${res}
+ <div class="row"><button class="go" data-a="scavhand" ${H.n>=1?'':'disabled'}>Rummage in ${esc(b.n)}</button></div></div>`}
 /* ---------- state ---------- */
 const KEY='nieselburg-dev2'; /* DEV build: own save slot, never touches the live save (dev2: fresh start from level 1, 05.12.2026) */
 /* 0.85: test rounds. A save from an earlier round is not loaded: it is archived (KEY-round<n>), can be downloaded, and the game starts fresh. Save codes and files from earlier rounds are refused */
@@ -3755,6 +3809,7 @@ function wikiCombat(){const rows=[
  ['Trades',`Fishing, cooking, gardening and scavenging each have their own level. Every trade goes up to level ${PROF_HALF}. When the first one reaches ${PROF_HALF}, you choose one trade to master (card on the “Home” tab, confirm twice): that one goes up to level ${PROF_MAX}, the others stop at ${PROF_HALF} for this journey. The choice cannot be changed until a new journey. You do not have to choose at once: a trade at the cap keeps up to one level of XP, which turns into levels the moment you choose it. Up to ${PROF_HALF} every trade keeps its own pace; above it each level costs ${Math.round((PROF_STEEP-1)*100)}% more XP than the one before. ${PROF_SOON.join(' and ')} will join the trades later. Saves with a trade already above ${PROF_HALF} keep it as their trade.`],
  ['Before the fight',`From cooking level ${BF_LV} Pülent shows you dishes for the “Before the fight” plate: ${bfDishes().map(id=>`${DISH[id].n} (cooking ${DISH[id].lv}: ${effL(DISH[id].b).join(', ')})`).join('; ')}. They are not pocket food. You eat one before a fight and its bonus lasts ${BF_T/60} minutes of fighting (${BF_T_UP.map(([L,t])=>`${t/60} from cooking ${L}`).join(', ')}); time outside a fight does not count. One dish at a time: eating another replaces it. Choose a dish at the Walentino and switch on “before every boss”: a portion is eaten on its own whenever you challenge a boss with an empty plate. Every one of them needs herbs, and herbs only grow in Mrs Annen’s garden: at gardening level ${HERB_BED_LV} she digs you a herb bed (one more bed) and Morna starts selling basil seeds; rosemary comes at gardening ${SEEDS.rosemary.lv}, chillies at ${SEEDS.chilli.lv}. The strongest dish needs cooking ${DISH.arrabbiata.lv}, so only a cook who masters the trade gets it.`],
  ['Bin duty (scavenging)',`After Big Red, Mrs Birzer adds unpaid bin duty to the job. While you fight in a normal area (not in boss fights, not at the fountain), you go through the bin of that map once every ${SCAV_T} seconds of fighting. Each map has its own bin: ${Object.values(SCAV_BIN).map(b=>`${b.n} (${b.xp} XP a round)`).join(', ')}. A round finds one material for the shops, or nothing useful (less often at higher levels); full stores are skipped. Some materials only come from the bins: ${SCAV_NEW.map(([id,lv])=>`${MATS[id].n} from level ${lv}`).join(', ')}. From level ${SCAV_TWO} a round finds two things. Scavenging is a trade like fishing, cooking and gardening: it goes up to level ${PROF_HALF}, or ${PROF_MAX} as your chosen trade. You can stop and start rummaging on the “Home” tab. Rummaging never changes a fight.`],
+ ['Rummage by hand',`On the “Home” tab, under bin duty, you can also rummage by hand. A fresh bin turns up every ${SCAV_HAND.refill/60} minutes, also while you are away, and up to ${SCAV_HAND.max} wait for you. A bin hides ${SCAV_HAND.finds} things in ${SCAV_HAND.side**2} compartments, one of them a stash of ${SCAV_HAND.stash}. You have ${SCAV_HAND.grabs} grabs. An empty compartment tells you what is next to it (also diagonally): hot means two or more hidden finds, warm one, cold none. Every grab gives scavenging XP, a find more, the stash and an emptied bin more again. The bin is the one of the map you fight on.`],
  ['Bingo at Sunny Days',`After Chair Eileen the Residents’ Committee lets you play bingo in the Sunny Days common room (the Bingo node on the street map), once a day, without a stake. A new game opens at midnight. Eileen calls ${BINGO.calls} numbers from 1 to ${BINGO.max}, one every ${BINGO.step} seconds; your 3 × 3 card fills itself in. Every game pays ${BINGO.bisc.base} Committee Biscuits (a free meal: heals ${Math.round(FOOD.biscuit.heal*100)}% of your Max HP), +${BINGO.bisc.line} for every line (rows, columns and diagonals), +${BINGO.bisc.shout} per line if you press “BINGO!” before the game ends, and +${BINGO.bisc.full} for a full house. Every game also brings one piece of gossip (${GOSSIP.length} in all); every ${BINGO.page} pieces write a diary page.`],
  ['The local paper',`Every step you take changes the place where you can see it: after a boss the graffiti is painted over, the droppings are gone or the door is open, new people stand about, the new lodger is at a lit window, and a SOLD board goes up next to the boss (Mrs Birzer buys what you clean up). The fight stages change with the maps: tags and rubbish bags before, her company plate and flower tubs after. In your region your side's flag flies over the stages and its buildings once you join, the lights come back on in the rival's ground, and when the end boss is beaten the cranes light up, bunting goes up and her harbour sign appears on the quay wall. The next morning Gazette runs the story as its headline, and Sharon sticks the cutting on the fridge (Home tab).`],
  ['Mrs Birzer expands',`Wherever you clean up in your region, Mrs Birzer buys in: every cleared step of the story there adds a property to her portfolio (shown on your line in “The city”). The morning Gazette carries her small ads, and when your side’s end boss falls the Gazette prints her front page and the other bus lines run for you again.`],
@@ -4957,6 +5012,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lsel':ui.lconf=v;break;
  case'psel':ui.pconf=v;break;
  case'pnope':ui.pconf=null;break;
+ case'scavhand':scavHandStart();break;case'scavgrab':scavGrab(+v);break; /* P1 part 2 */
  case'scavoff':if(scavOpen()){st.scav.off=st.scav.off?0:1;note(st.scav.off?'You leave the bins alone for now.':'Back on bin duty.')}break; /* P1 */
  case'prof':profPick(v);break;
  case'rsel':ui.reg=v||null;ui.rconf=null;break;
