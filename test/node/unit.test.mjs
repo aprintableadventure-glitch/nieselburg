@@ -1444,5 +1444,38 @@ test('trade grounds stage 3: The Rotting Pit opens behind The Worm Tunnels at ga
 /* far-grounds bosses explain their own mechanic in the boss card (not Brunhilde's tea or Unit 9's lights) */
 test('far-grounds bosses: own mechanic texts', ()=>{
   const g=game();
-  for(const id of ['ironjaw','motherdough','champmarrow']){const X=g.MON[id].mech;for(const k in X)assert.ok(X[k].d,`${id} ${k} has its own text`)}
+  for(const id of ['ironjaw','motherdough','champmarrow','timelock']){const X=g.MON[id].mech;for(const k in X)assert.ok(X[k].d,`${id} ${k} has its own text`)}
+});
+
+/* ---------- step 7, stage 3 part 5: The Vault: The Strongroom (jewelcraft, 400-460) on the far grounds map, with the time lock ---------- */
+test('trade grounds stage 3: The Strongroom opens behind The Lobby at jewelcraft 75; the coin sorter sorts a gem up; the time lock gives the gate item', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_vault3;
+  assert.equal(A.zone,'tfar');assert.equal(A.trade,'jewel');assert.equal(A.tst,3);assert.equal(A.from,'tfar');assert.equal(A.after,'t_vault2');assert.deepEqual(Array.from(g.areaLv('t_vault3')),[400,460]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.tray>0&&A.tray<1);assert.equal(A.vbox,g.AR.t_vault2.vbox,'boxes as on every Vault stage');
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,430,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  const B=g.MON[A.boss];assert.ok(B&&B.boss,'end boss');assert.equal(B.lv,460);assert.ok(g.ART.mon[B.s],'boss sprite');assert.ok(B.mech.kpi&&B.mech.kpi.t&&B.mech.kpi.d,'coin volley with its own texts');for(const[d]of B.d)assert.ok(g.ITEMS[d],`boss drops ${d}`);
+  assert.equal(g.TRADE_GATE.jewel.a,'t_vault3');
+  /* all five stage-3 grounds are built now: no sign left on the far grounds map, every trade has a gate item */
+  for(const G of g.TFAR_GROUNDS)assert.ok(G.a&&g.AR[G.a]&&g.AR[G.a].trade===G.k&&g.AR[G.a].tst===3,`${G.k} has its stage-3 ground`);
+  for(const k of Object.keys(g.PROF))assert.ok(g.TRADE_GATE[k],`${k} has a gate item`);
+  /* gate: jewelcraft 75 AND The Lobby cleared */
+  g.PROF.jewel.s().lv=75;st.ak.t_vault2=0;assert.equal(g.isOpen('t_vault3'),false,'level 75 alone is not enough');
+  assert.match(g.tradeMsg(A),/Defeat 150 foes in The Vault: The Lobby/);
+  st.ak.t_vault2=g.AR.t_vault2.goal;g.PROF.jewel.s().lv=74;assert.equal(g.isOpen('t_vault3'),false);assert.match(g.tradeMsg(A),/Jewelcraft level 75/);
+  g.PROF.jewel.s().lv=75;assert.equal(g.isOpen('t_vault3'),true);
+  /* the coin sorter: the lowest pouch gem below the tier of the item level goes up one tier, never above it */
+  const T=g.gemTier(440);assert.equal(T,4,'item level 440 = tier 4');
+  st.gems=[{uid:9101,g:'ringpull',t:3},{uid:9102,g:'ringpull',t:1},{uid:9103,g:'ringpull',t:4}];
+  assert.equal(g.trayGem(440).uid,9102,'the weakest gem first');
+  let n=0;for(let i=0;i<20000&&g.trayGem(440);i++){const got=[];g.tradeTray(A,440,got);if(got.length){n++;assert.match(got[0],/^the coin sorter sorts your /)}}
+  assert.deepEqual(st.gems.map(x=>x.t),[4,4,4],'everything sorted up to tier 4, nothing past it');assert.equal(n,4,'one tier per sort');
+  const none=[];for(let i=0;i<500;i++)g.tradeTray(A,440,none);assert.equal(none.length,0,'nothing left to sort');
+  st.gems=[{uid:9104,g:'ringpull',t:1}];let m=0;const M=8000;for(let i=0;i<M;i++){const got=[];g.tradeTray(A,440,got);if(got.length){m++;st.gems[0].t=1}}
+  assert.ok(m/M>A.tray*.75&&m/M<A.tray*1.25,`sort rate ${m/M}`);
+  const lob=[];for(let i=0;i<500;i++)g.tradeTray(g.AR.t_vault2,440,lob);assert.equal(lob.length,0,'no coin sorter in the lobby');
+  /* the gate item: only from its own boss; jewelcraft tool x TRADE_GATE_MUL */
+  delete st.tgate;const m0=g.toolMul('jewel');g.tradeGate(g.AR.t_heap3);assert.equal(g.tradeGateHas('jewel'),false);
+  g.tradeGate(A);assert.equal(g.tradeGateHas('jewel'),true);assert.ok(Math.abs(g.toolMul('jewel')-m0*g.TRADE_GATE_MUL)<1e-9,'tool x1.25');
+  assert.ok(g.MON.depositbox.hp>g.MON.revdoor.hp,'tougher than stage 2');
 });

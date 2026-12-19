@@ -22,7 +22,9 @@
    now and then; own bin) with Admiral Squawk. Stage-3 part 2: The Depths: The Harbour Basin (fxp as on every Depths stage, plus area
    field pot: a crab pot off the harbour wall now and then, POT_N of one fishing material) with Old Ironjaw. Stage-3 part 3: Back of House: The Big Kitchen (area field
    pass: a plate nobody collected from the pass now and then, one "Before the fight" dish) with Mother Dough. Stage-3 part 4: The Compost Heap:
-   The Rotting Pit (area field muck: a shovel of black muck for one growing bed now and then, MUCK_T seconds of growth) with the champion marrow. ---------- */
+   The Rotting Pit (area field muck: a shovel of black muck for one growing bed now and then, MUCK_T seconds of growth) with the champion marrow. Stage-3 part 5: The Vault: The Strongroom (safe-deposit boxes as on
+   every Vault stage, plus area field tray: the coin sorter sorts one gem in your pouch up a tier now and then) with the time lock. That finishes
+   stage 3 of all five. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -75,7 +77,7 @@ function tradeLost(A:Dict,got:string[]){if(!A.lost||R()>=A.lost)return;st.grit=(
 const TFAR_PT={x:562,y:410}; /* the lane back to the trade grounds, bottom right */
 const TFAR_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'cook',n:'The Big Kitchen',x:120,y:104,d:'The big kitchen itself, where the ring road’s restaurants cook for a thousand covers a night and something has started cooking back.',a:'t_back3'},
- {k:'jewel',n:'The Strongroom',x:320,y:80,d:'Behind the vault door of the old savings bank, standing open since 2009. Something inside is still counting.'},
+ {k:'jewel',n:'The Strongroom',x:320,y:80,d:'Behind the vault door of the old savings bank, standing open since 2009. Something inside is still counting.',a:'t_vault3'},
  {k:'scav',n:'The Summit',x:496,y:128,d:'The top of the landfill, the highest point for miles.',a:'t_tip3'},
  {k:'fish',n:'The Harbour Basin',x:152,y:304,d:'Where the town canal comes out into the old harbour basin, deep, black and full of things that were thrown off the quay.',a:'t_depths3'},
  {k:'gard',n:'The Rotting Pit',x:384,y:288,d:'The pit behind the allotments where everything too far gone for the compost heap ends up. It bubbles.',a:'t_heap3'}];
@@ -93,7 +95,8 @@ const TRADE_GATE:Dict<{n:string;a:string;d:string}>={
  scav:{n:'The Tip Foreman’s Master Key',a:'t_tip3',d:'A brass key on a lanyard the gulls had been keeping under the paint tin. It opens every gate, shed and skip lock at the council tip.'},
  fish:{n:'The Harbourmaster’s Brass Telescope',a:'t_depths3',d:'Old Ironjaw had swallowed it with the harbourmaster’s last cast in 1981. Through it you can see every ripple in the basin, and which ones have a fish under them.'},
  cook:{n:'The First Head Chef’s Knife Roll',a:'t_back3',d:'Six knives in a canvas roll, stuck under Mother Dough’s jar with forty years of flour paste. Every one is sharpened to a sliver, and every one still knows its way around a kitchen.'},
- gard:{n:'The Show Judge’s Golden Trowel',a:'t_heap3',d:'The trophy of the 1987 allotment show, buried inside the champion marrow by a committee that never wanted to see it again. Whatever you plant with it comes up as if it had something to prove.'}};
+ gard:{n:'The Show Judge’s Golden Trowel',a:'t_heap3',d:'The trophy of the 1987 allotment show, buried inside the champion marrow by a committee that never wanted to see it again. Whatever you plant with it comes up as if it had something to prove.'},
+ jewel:{n:'The Assayer’s Gold Loupe',a:'t_vault3',d:'The loupe of the man who checked every gold bar that came into the strongroom, left on a hook behind the time lock. Through it every flaw in a stone stands out like a pothole.'}};
 const tradeGateHas=(k:string)=>!!(st.tgate&&st.tgate[k]);
 function tradeGate(A:Dict){const k=A.trade,G=TRADE_GATE[k];if(!G||G.a!==A.id||tradeGateHas(k))return;(st.tgate||(st.tgate={}))[k]=1;SC=null;
  note(`${G.n}! Your ${TOOLS[k]?TOOLS[k].n:'trade tool'} works ${pct(TRADE_GATE_MUL-1)} better from now on${TOOLS[k]&&!toolSt().own[k]?' (once you have made it)':''}.`,'good',true)}
@@ -112,6 +115,12 @@ const MUCK_T=1800;
 const muckBeds=()=>(gOpen()&&st.gard&&st.gard.plots?st.gard.plots.filter(p=>p&&p.s&&p.t0&&p.t0+gDur(p.s)*1000>gNow()):[]);
 function tradeMuck(A:Dict,got:string[]){if(!A.muck||R()>=A.muck)return;const B=muckBeds();if(!B.length)return;const p=B[fl(R()*B.length)],now=gNow();
  p.t0=Math.max(now-gDur(p.s)*1000,p.t0-MUCK_T*1000);got.push(`black muck for your ${SEEDS[p.s].crop}`)}
+/* The Strongroom: a foe beaten there knocks a handful of loose stones into the coin sorter on the back wall, and with chance A.tray it sorts one gem
+   in your pouch up a tier: the lowest pouch gem below the tier of the drop's item level (gemTier(il)), so it never makes a gem better than the
+   strongroom could drop. Jewelcraft XP like a fuse of that tier. Nothing happens if no pouch gem is below that tier */
+const trayGem=(il:number)=>{const T=gemTier(il);let w:Dict|null=null;for(const g of gemBag())if(g.t<T&&(!w||g.t<w.t))w=g;return w};
+function tradeTray(A:Dict,il:number,got:string[]){if(!A.tray||R()>=A.tray)return;const g=trayGem(il);if(!g)return;const from=gemName(g);jcXp(JC_XP.up*g.t);g.t++;SC=null;
+ got.push(`the coin sorter sorts your ${from} into a ${gemName(g)}`)}
 /* The Summit: a foe beaten there scares the gulls off something, and with chance A.gull a gull drops a bin-only material (wire, screws, glass) at your feet */
 function tradeGull(A:Dict,got:string[]){if(!A.gull||R()>=A.gull)return;const id=SCAV_NEW[fl(R()*SCAV_NEW.length)][0];if(addMat(id,1))got.push(`${MATS[id].n} a gull dropped`)}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */

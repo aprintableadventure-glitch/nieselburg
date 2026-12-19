@@ -193,10 +193,12 @@ with sync_playwright() as p:
             else:
                 rp.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                 if 'Gardening level 75' not in pg.locator('#main').inner_text():errs.append('The Rotting Pit: locked text missing')
-            if pg.locator('svg.map [data-a="tsign"]').count()!=1:errs.append('far grounds: expected one sign')
+            sr=pg.locator('svg.map [data-a="area"][data-v="t_vault3"]')  # stage 3 part 5: The Strongroom, locked (jewelcraft below 75)
+            if not sr.count():errs.append('The Strongroom missing on the far grounds map')
             else:
-                pg.locator('svg.map [data-a="tsign"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
-                if 'stage 3' not in pg.locator('#main').inner_text():errs.append('far grounds: sign card missing')
+                sr.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                if 'Jewelcraft level 75' not in pg.locator('#main').inner_text():errs.append('The Strongroom: locked text missing')
+            if pg.locator('svg.map [data-a="tsign"]').count()!=0:errs.append('far grounds: all five grounds are built, no sign expected')
             pg.locator('svg.map [data-a="zone"][data-v="trades"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
             if not pg.locator('svg.map [data-a="area"][data-v="t_tip1"]').count():errs.append('far grounds: way back to the trade grounds broken')
     # step 6: trade tools. Make the Litter Picker Charm on the Home tab; it is worn at once and shows under Equipment on the Hero tab
