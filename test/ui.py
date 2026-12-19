@@ -111,6 +111,13 @@ with sync_playwright() as p:
             tx=pg.locator('#main').inner_text()
             if 'Scavenging level 60' not in tx or 'Defeat 120 foes in The Tip' not in tx:errs.append('The Sorting Line: locked text missing')
             if os.environ.get('UI_SHOT_TRADES2'):pg.screenshot(path=os.environ['UI_SHOT_TRADES2'])
+        # step 7 stage 2 part 2: The Canal stands behind The Depths (fishing is low here, so it is locked and names both gates)
+        cn=pg.locator('svg.map [data-a="area"][data-v="t_depths2"]')
+        if not cn.count():errs.append('The Canal missing on the trade grounds map')
+        else:
+            cn.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            tx=pg.locator('#main').inner_text()
+            if 'Fishing level 60' not in tx or 'The Old Well' not in tx:errs.append('The Canal: locked text missing')
         # step 7 part 5: all five grounds are built, so no sign is left; The Vault stands on the map as an area (jewelcraft is low here, so it is locked and says why)
         if pg.locator('svg.map [data-a="tsign"]').count():errs.append('a trade ground is still drawn as a sign')
         vt=pg.locator('svg.map [data-a="area"][data-v="t_vault1"]')

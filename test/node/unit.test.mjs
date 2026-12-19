@@ -1215,3 +1215,25 @@ test('trade grounds stage 2: The Sorting Line opens behind The Tip at scavenging
   g.tradeBelt(g.AR.t_tip1);assert.equal(st.scav.t,A.belt,'no belt at The Tip');
   assert.ok(g.MON.tipmagnet.hp>g.MON.fridgemimic.hp,'tougher than stage 1');
 });
+
+/* ---------- step 7, stage 2 part 2: The Depths: The Canal (fishing, 300-360) ---------- */
+test('trade grounds stage 2: The Canal opens behind The Depths at fishing 60, keeps the fishing XP and lands catches on the line', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_depths2;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'fish');assert.equal(A.tst,2);assert.equal(A.from,'t_depths1');assert.deepEqual(Array.from(g.areaLv('t_depths2')),[300,360]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.line>0&&A.line<1);assert.equal(A.fxp,g.AR.t_depths1.fxp);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,330,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  /* gate: fishing 60 AND The Old Well cleared */
+  st.fish.lv=50;assert.equal(g.isOpen('t_depths1'),true);assert.equal(g.isOpen('t_depths2'),false);
+  assert.match(g.tradeMsg(A),/Fishing level 60/);assert.match(g.tradeMsg(A),/Defeat 120 foes in The Depths: The Old Well/);
+  st.ak.t_depths1=g.AR.t_depths1.goal;assert.equal(g.isOpen('t_depths2'),false,'cleared stage 1 is not enough');
+  st.fish.lv=60;st.ak.t_depths1=0;assert.equal(g.isOpen('t_depths2'),false,'level 60 alone is not enough');
+  st.ak.t_depths1=g.AR.t_depths1.goal;assert.equal(g.isOpen('t_depths2'),true);
+  /* the line: about A.line per foe lands a catch; only materials, fish or coins (no fights, no set pieces); counts as a cast */
+  let n=0,c0=st.cnt.fish;const N=4000,kinds=new Set();
+  for(let i=0;i<N;i++){const got=[],sf=st.act;g.tradeLine(A,got);assert.equal(st.act,sf,'never starts a fight');if(got.length){n++;assert.match(got[0],/on your line$/)}}
+  assert.ok(n>0&&n/N<A.line,`catch rate ${n/N} (snags land nothing)`);assert.equal(st.cnt.fish-c0,n,'every catch counts as a cast');
+  for(const k of g.LINE_KEEP)kinds.add(k);assert.ok(!kinds.has('foe')&&!kinds.has('gear'));
+  const none=[];g.tradeLine(g.AR.t_depths1,none);assert.equal(none.length,0,'no line at The Old Well');
+  assert.ok(g.MON.canalmud.hp>g.MON.bucketcrab.hp,'tougher than stage 1');
+});
