@@ -150,6 +150,9 @@ Object.assign(ITEMS,{
  /* trade grounds step 7 part 1: loot from The Tip, Bulky Waste (scavenging ground, 220-260) */
  tipcoat:{n:'Skip Hire Overalls',sl:'body',st:{hp:74,def:12,resF:.12},t:'#e08a2a'},grabber:{n:'Litter Picker Deluxe',sl:'main',st:{apen:0.12,dmg:40,acc:18},t:'#5fb86c'},
  tipwellies:{n:'Tip Wellies',sl:'feet',st:{def:10,hp:32,eva:6,resC:.06},t:'#2f8a4a'},
+ /* step 7 part 2: loot from The Depths, the old well (fishing ground, 220-260) */
+ wellhelm:{n:'Well Bucket Helmet',sl:'head',st:{hp:40,def:9,acc:8,resC:.08},t:'#9aa3ad'},gaffhook:{n:'Rusty Gaff Hook',sl:'main',st:{apen:0.12,dmg:42,acc:16,bleedC:.04},t:'#8c5a34'},
+ dwaders:{n:'Chest Waders',sl:'legs',st:{hp:56,def:11,eva:4,resC:.12},t:'#2f6b4a'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -219,6 +222,9 @@ Object.assign(ITEMS,{
  nvhivis:{n:'The Night-Vision Hi-Vis',sl:'body',uq:'divine',st:{hp:230,eva:40,def:13,resC:.25,aspd:.04},t:'#5fb86c'},
  tippermit:{n:'The Residents-Only Tip Permit',sl:'trinket',uq:'mythic',st:{eva:22,acc:20,matx:.15,rare:.3},t:'#f2c14e'},
  scrapmagnet:{n:'The Scrap Magnet on a Broom Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:30,loot:.1},t:'#c8323b'},
+ wishpenny:{n:'The First Wish Ever Thrown In',sl:'trinket',uq:'mythic',st:{eva:20,acc:22,coin:4,rare:.3},t:'#f2c14e'},
+ winchhandle:{n:'The Winch Handle of the Old Well',sl:'main',uq:'legendary',st:{apen:.2,dmg:96,acc:32,stun:.08},t:'#5a5f6b'},
+ catoilskin:{n:'The Catfish-Skin Oilskin',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resC:.28,resL:.08},t:'#4a5a6a'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
  birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},

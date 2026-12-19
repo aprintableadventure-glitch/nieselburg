@@ -103,11 +103,17 @@ with sync_playwright() as p:
             pg.locator('#main [data-a="enter"][data-v="t_tip1"]').first.click(timeout=2000);pg.wait_for_timeout(600);clear()
             if 'Fridge Mimic' not in pg.locator('#main').inner_text():errs.append('The Tip: Fridge Mimic not listed')
             if os.environ.get('UI_SHOT_TRADES'):pg.screenshot(path=os.environ['UI_SHOT_TRADES'])
-        sg=pg.locator('svg.map [data-a="tsign"][data-v="fish"]')
-        if not sg.count():errs.append('The Depths sign missing on the trade grounds map')
+        sg=pg.locator('svg.map [data-a="tsign"][data-v="cook"]')
+        if not sg.count():errs.append('Back of House sign missing on the trade grounds map')
         else:
             sg.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
-            if 'The Depths' not in pg.locator('#main').inner_text():errs.append('The Depths sign card missing')
+            if 'Back of House' not in pg.locator('#main').inner_text():errs.append('Back of House sign card missing')
+        # step 7 part 2: The Depths stands on the map as an area (fishing is only 1 here, so it is locked and says why)
+        dp=pg.locator('svg.map [data-a="area"][data-v="t_depths1"]')
+        if not dp.count():errs.append('The Depths missing on the trade grounds map')
+        else:
+            dp.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            if 'Fishing level 50' not in pg.locator('#main').inner_text():errs.append('The Depths: locked text missing')
     # step 6: trade tools. Make the Litter Picker Charm on the Home tab; it is worn at once and shows under Equipment on the Hero tab
     for k in range(3):
         try:pg.locator('#nav [data-a="tab"][data-v="home"]').click(timeout=1500);break
