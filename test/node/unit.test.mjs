@@ -976,3 +976,13 @@ test('P7b part 3: the Walentino bags vending snacks for Vend & Pray from cooking
   const x0=st.cook.xp||0,l0=st.cook.lv;G.cookGive('grissini',3,1);assert.equal(st.mats.snacks,3);assert.ok(!st.stock.grissini);assert.ok(st.cook.lv>l0||(st.cook.xp||0)>x0);
   st.cook.lv=30;assert.ok(G.cookInfo().includes('Vending Snacks'),'recipe row names the material');
 });
+
+test('P7: fishing XP per catch grows with the fishing level', ()=>{
+  const G=game(),st=G.st;
+  assert.equal(G.fishXpBase(1),1,'level 1: 1 XP a catch as before');
+  assert.equal(G.fishXpBase(30),1+29*G.FISH_XP_LV);assert.ok(G.fishXpBase(50)>G.fishXpBase(49));
+  /* an idle catch of a material: base XP at this level; by hand twice */
+  const C=G.CATCH.find(x=>x.k==='mat'&&!x.lv);
+  st.fish.lv=21;st.fish.xp=0;G.fishGet(C,false);assert.equal(st.fish.xp,4);
+  st.fish.xp=0;G.fishGet(C,true);assert.equal(st.fish.xp,8);
+});

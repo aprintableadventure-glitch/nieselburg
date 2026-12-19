@@ -209,7 +209,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':'Made to order']],cur)+(cur==='job'?quest:goods)}
 
 const fishLog=t=>{const L=st.fish.log||(st.fish.log=[]);L.push(t);if(L.length>12)L.shift()};
-function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=hand?2:1;fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));
+function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=(hand?2:1)*fishXpBase();fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));
  if(c.k==='mat'){const n=addMat(c.id,m+(MATS[c.id].fish&&R()<(F.fmat||0)?1:0));if(n)note(`You fish out: ${MATS[c.id].n}${n>1?` ×${n}`:''}.`)}
  else if(c.k==='coins'){const n=r2((.05+R()*.3)*m*(1+(F.fcoin||0)));st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
  else if(c.k==='gear'){const X=SET_BY.fisher,id=X.items[fl(R()*X.items.length)],it=mkItem(id,{r:Math.min(MAX_TIER,rollTier({loot:1+.05*st.fish.lv,tier:.03*st.fish.lv,maxT:MAX_TIER}))});it.set='fisher';giveItem(it,'Out of the fountain')}
