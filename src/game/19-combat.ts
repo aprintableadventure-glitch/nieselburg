@@ -195,6 +195,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  if(A.fxp&&!a.boss)tradeKillXp(A); /* step 7 part 2: a line in the water at The Depths */
  if(A.crate&&!a.boss)tradeCrate(A,got); /* step 7 part 3: deliveries that walked off at Back of House */
  if(A.compost&&!a.boss)tradeCompost(A); /* step 7 part 4: turning the heap feeds the garden */
+ if(A.vbox&&!a.boss)tradeBox(A,L.il,E.drop,got); /* step 7 part 5: safe-deposit boxes at The Vault */
  jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');

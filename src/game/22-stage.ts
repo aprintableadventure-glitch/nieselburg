@@ -126,6 +126,12 @@ Object.assign(BG,{
   for(let i=0;i<9;i++){const px=fl(rnd()*196),py=6+fl(rnd()*36);r(px,py,2,1,rnd()<.7?'#c8323b':'#5fb86c')}
   r(0,46,200,26,'#1b1f27');for(let i=0;i<200;i+=20)r(i,46,1,26,'#262b35');for(let y=46;y<72;y+=13)r(0,y,200,1,'#262b35');r(150,40,44,8,'#9fd3ff');r(152,42,40,4,'#d7ded9');
   for(const px of[30,96])r(px,58,14,6,'#e08a2a'),r(px+11,59,2,1,'#c8323b')},
+ /* trade grounds part 5: the vault's back yard at night (brick wall with a barred window, a red alarm box, the vault door ajar with a red glow, safe-deposit boxes stacked by the door, wet tarmac) */
+ t_vault1(r,x,rnd){r(0,0,200,46,'#4a3a3a');for(let y=0;y<46;y+=5)for(let i=(y/5)%2?0:6;i<200;i+=12)r(i,y,1,5,'#3a2c2c');for(let y=4;y<46;y+=5)r(0,y,200,1,'#3a2c2c');
+  r(14,8,28,16,'#1a1f27');for(let i=18;i<42;i+=6)r(i,8,2,16,'#7d838d');r(52,6,10,12,'#c8323b');r(55,9,4,4,'#f2c14e');
+  r(92,4,60,42,'#5a5f6b');r(96,8,52,38,'#7d838d');r(140,8,10,38,'#ff4a5a');r(116,20,12,12,'#9aa3ad');r(121,25,2,2,'#5a5f6b');
+  for(let i=0;i<9;i++)r(160+(i%3)*12,22+fl(i/3)*8,10,6,i%4?'#9aa3ad':'#f2c14e'),r(164+(i%3)*12,24+fl(i/3)*8,2,1,'#3a3f47');
+  r(0,46,200,26,'#22262e');for(let i=0;i<20;i++)r(fl(rnd()*196),48+fl(rnd()*22),4,1,rnd()<.3?'#ff4a5a':'#3a3f47')},
  /* trade grounds part 4: the compost heap at the edge of the allotments (sky, a garden fence and a shed, sunflowers, the steaming brown heap, soil with peel and worms) */
  t_heap1(r,x,rnd){r(0,0,200,30,'#9fc9e8');r(0,30,200,16,'#6a9a4a');for(let i=0;i<200;i+=7)r(i,26,2,14,'#b08a5a');r(0,29,200,1,'#8c6a40');r(0,34,200,1,'#8c6a40');
   r(150,12,36,24,'#7a5a3a');r(148,10,40,3,'#5a3f2a');r(162,22,8,14,'#4a3424');r(176,18,6,5,'#9fd3ff');
@@ -165,7 +171,7 @@ function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?
  (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves']},OUTDOOR=new Set(['t_tip1','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */
