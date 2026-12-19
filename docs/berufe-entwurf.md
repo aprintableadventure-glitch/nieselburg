@@ -110,6 +110,8 @@ Der Bot spielt Berufe mit (`test/sim2.js`): Er wählt beim ersten Level 50 einen
 11. Bot und Ladenaufträge (19.12.2026): Der Bot angelt nur für offene Ladenaufträge (höchstens 10 Minuten pro Stunde), vor Big Gaz nur für Stoffe, die er schon fangen kann; er geht für Gebiets-Aufträge in alte, klar leichtere Gebiete zurück, kämpft für Boss-Aufträge erneut gegen alte Bosse und spart für die nächste Laden-Stufe. Damit misst der Bot die Läden ab Stufe 6 zum ersten Mal (Hafenost: Batrick bis 9). Fischen 30 kostet ihn dabei rund 20 Stunden; das spricht für eine flachere Fischen-Kurve oder Angeln neben dem Kampf (offen).
 11. Läden ab Stufe 6, Teil 3 (19.12.2026): Die Vending Snacks kommen aus einem eigenen Rezept im Walentino ab Kochen 30 (Grissini for the Machines, 2 Flour + 1 Cheese, eine Tüte je Portion ins Materiallager), nicht als Nebenprodukt jedes Gerichts. So bleiben die Taschen-Gerichte unverändert und man stellt die Snacks gezielt her.
 
+12. Fischen-XP (19.12.2026): Statt die Kurve `8·L^1,6` zu ändern (Scavenging teilt sie) oder Angeln neben dem Kampf laufen zu lassen, wächst die XP je Fang mit dem Fischen-Level (`1 + 0,15 × (L − 1)`). Reines Angeln: Level 30 nach etwa 8 h, 50 nach etwa 17 h statt 27 bzw. 92 h.
+
 ## 10. Umsetzung in Schritten (je ein PR)
 
 1. **P8 Kern:** `st.prof`, Deckel 50, Wahl-Karte beim ersten Level 50, Überhang-XP, Anzeige auf den Berufsseiten, Wiki; gemeinsame XP-Kurve bis 100. Bot wählt.
