@@ -104,8 +104,8 @@ Der Bot spielt Berufe mit (`test/sim2.js`): Er wählt beim ersten Level 50 einen
 5. Ab Level 60 nur der Hauptberuf; so sind die besten Stoffe (Perlen, Bienenwachs, Glasscherben in Menge, Festmahl) Spezialisierungs-Sache und andere Spieler müssen tauschen oder teuer kaufen.
 6. Kein Ruf, keine neue Entscheidung außer der Spezialisierung (GDD „Kein Ruf“).
 7. Scavenging Teil 1 (19.12.2026, abweichend von Abschnitt 3 und 5): Tonnen gibt es von Level 1 an auf jeder Karte (sonst müsste ein Held, der erst bei Level 200 anfängt, zurück auf den Block); der Meilenstein 10 ist nur Copper Wire. Die Wühlrunde neben dem Kampf dauert 60 s statt 20 s, damit die Laden-Materialien nicht im Überfluss kommen; die Tonne gibt keine Münzen (B7).
-
 8. Scavenging Teil 2 (19.12.2026): Das Wühl-Minispiel ist keine eigene Aktion, die den Kampf anhält, sondern ein Vorrat an Tonnen (eine alle 10 Minuten, bis 3), die man jederzeit von Hand durchsucht. So bleibt es idle-tauglich und lässt sich nicht durch Dauerklicken ausreizen.
+9. Läden ab Stufe 6, Teil 1 (19.12.2026): zuerst nur die drei Tonnen-Stoffe in den Aufträgen (Tabelle `TEN_TRADE`), die Rezepte bleiben unverändert; der teure Kauf der Grundstoffe bei Morna (Abschnitt 2, Punkt 6) entfällt vorerst, weil jeder Held nach Big Red automatisch Tonnendienst hat und die Stoffe im Bot immer bis zum Lagerdeckel da sind.
 
 ## 10. Umsetzung in Schritten (je ein PR)
 

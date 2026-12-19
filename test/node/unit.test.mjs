@@ -939,3 +939,12 @@ test('scavenging notebook: points per level, page order, Bin Baron, effects, own
   G.act('streset');assert.equal(Object.keys(st.scav.tree).length,0);assert.equal(G.stPts(),19);
   const o=JSON.parse(G.saveJson());delete o.scav.tree;const G3=game();G3.loadSave(o);assert.deepEqual(Object.keys(G3.st.scav.tree),[]);
 });
+
+test('P7b part 1: shop orders from level 6 need bin-only materials, earlier orders do not', ()=>{
+  const G=game();
+  for(const[id,M]of Object.entries(G.TEN_TRADE)){const D=G.tenDef(id);assert.ok(D&&D.q,'shop exists: '+id);
+    for(const[k,a]of Object.entries(M)){assert.equal(G.MATS[k].scav,1,'trade material is bin-only: '+k);assert.equal(a.length,5,'one amount per level 6-10');
+      D.q.forEach((Q,i)=>{const lv=i+2;if(lv<G.TEN_TRADE_FROM)assert.ok(!Q.m[k],`${id}: no ${k} before level ${G.TEN_TRADE_FROM}`);else assert.equal(Q.m[k],a[lv-G.TEN_TRADE_FROM],`${id} level ${lv}: ${k}`)})}}
+  assert.equal(G.TEN.phone.q[4].m.wire,10);assert.equal(G.TEN.batrick.q[8].m.screws,40);assert.equal(G.JEWEL.q[4].m.glass,10);
+  assert.equal(G.scavFrom('glass'),30);
+});

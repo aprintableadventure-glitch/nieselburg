@@ -14,6 +14,7 @@ const SCAV_BIN:Dict<{n:string;xp:number;m:[string,number][]}>={
  hafenost:{n:'the port skips at Gate 3',xp:45,m:[['plank',12],['cable',12],['battery',10],['board',10],['rags',6],['can',6]]}};
 /* bin-only materials (MATS field scav): the level they turn up from and their weight in every bin */
 const SCAV_NEW:[string,number,number][]=[['wire',10,8],['screws',20,6],['glass',30,5]];
+const scavFrom=(id:string)=>(SCAV_NEW.find(x=>x[0]===id)||['',1])[1]; /* the scavenging level a bin-only material turns up from */
 const scavNeed=(L:number)=>Math.round(8*L**1.6); /* like fishing; above 50 PROF_STEEP on top (profNeed) */
 PROF.scav={n:'Scavenging',ic:'ic:can',who:'Mrs Birzer’s bin duty',s:()=>st.scav,need:(L:number)=>scavNeed(L),tab:'home',
  main:'Only a specialist scavenger goes past level 50: rarer bins, set pieces and, at the very top, legends in the rubbish.'};
