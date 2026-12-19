@@ -268,11 +268,104 @@ def pidge():
     c.rect(26,14,54,24,Y);[c.poly([(x,14),(x+4,4),(x+8,14)],Y) for x in(26,36,46)];c.ell(40,19,2,2,R)
     shade3(c);eye(c,30,38,'#e86a3a',6,6);c.line(26,32,38,36,K);c.line(26,33,38,37,K);return c
 
+# ---------------- the street: MKD and the care home ----------------
+GREY='#e3e6ea'
+def oldie(c,top,legs,hair=GREY,**kw):man(c,top,legs,hair,shoes='#5a4a3a',**kw)
+def customer():
+    c=C(64,96);man(c,R,'#3a3f47','#e3b04a',cap=Y);shade3(c);face_(c,'sneer');c.line(20,24,25,26,K);c.line(44,24,39,26,K);return c
+def refill():
+    c=C(64,96);man(c,Y,'#4a5a7a','#2b2420');c.rect(4,46,14,68,R);c.rect(4,46,14,48,WH);c.rect(10,36,11,46,WH)
+    shade3(c);face_(c,'grin');return c
+def kiosk():
+    c=C(64,96);c.rect(14,8,50,92,'#e9ecef');c.rect(18,14,46,46,'#2b2f36');c.rect(22,18,42,24,R);c.rect(22,28,36,31,Y);c.rect(22,35,40,38,'#5aa845');c.rect(26,58,38,62,'#2b2f36')
+    shade3(c);eye(c,24,40,'#8fd0ff',3,3,False);eye(c,36,40,'#8fd0ff',3,3,False);return c
+def mascot():
+    c=C(64,96);man(c,Y,R,'#e3b04a',bald=True)
+    c.ell(32,24,24,18,'#e0a040');c.rect(8,26,56,32,'#4f9a3a');c.rect(10,32,54,38,'#8a4a2a');c.ell(32,40,22,6,'#e0a040')
+    for x in(20,30,40):c.px(x,14,WH)
+    shade3(c);eye(c,22,20,EYE,4,5);eye(c,38,20,EYE,4,5);c.rect(26,44,38,45,K);return c
+def toddler():
+    c=C(64,96)
+    c.rect(24,72,30,88,'#3b6fd1');c.rect(34,72,40,88,'#3b6fd1');c.rect(22,88,31,92,R);c.rect(33,88,42,92,R)
+    c.rect(20,52,44,74,'#e05a9a');c.rect(15,54,20,66,SK);c.rect(44,54,49,66,SK);hand(c,17,67);hand(c,47,67)
+    c.ell(32,36,15,15,SK);c.ell(32,24,14,8,'#e3b04a');c.ell(18,30,3,3,'#e3b04a');c.ell(46,30,3,3,'#e3b04a')
+    c.line(50,66,58,30,Y);c.line(51,66,59,30,R)
+    shade3(c);eye(c,25,36,EYE,3,4);eye(c,36,36,EYE,3,4);c.ell(32,45,3,2,K);return c
+def relative():
+    c=C(64,96);man(c,'#5a4a6a','#2b2f36','#2b2420');c.rect(22,34,42,35,'#2b2420')
+    shade3(c);face_(c);c.rect(20,23,26,24,K);c.rect(38,23,44,24,K);return c
+def visitor():
+    c=C(64,96);man(c,'#3b6fd1','#4a5a7a','#e3b04a')
+    c.line(8,62,6,44,'#4f9a3a');c.ell(6,40,4,4,R);c.ell(2,44,3,3,R);c.ell(10,44,3,3,'#f07a9a')
+    shade3(c);face_(c,'grin');return c
+def inheritor():
+    c=C(64,96);oldie(c,'#2b2f36','#2b2f36');c.poly([(27,42),(32,56),(37,42)],WH);c.rect(31,46,33,56,R)
+    c.rect(0,62,16,76,'#6b4a2a');c.rect(4,58,12,62,'#6b4a2a')
+    shade3(c);face_(c,'sneer');return c
+def stan():
+    c=C(64,96);oldie(c,'#8a5a34','#4a5a7a');c.ell(32,56,16,10,'#8a5a34')
+    c.rect(0,52,18,56,'#c9ced6');c.ell(8,48,6,4,'#c06a2a');c.ell(14,48,3,3,'#5aa845')
+    shade3(c);face_(c,'grin');return c
+def trayman():
+    c=C(64,96);oldie(c,'#9ab8d0','#4a5a7a');c.rect(0,58,22,60,R);c.ell(8,54,4,3,'#f4efe6');c.rect(14,52,18,57,'#c06a2a')
+    shade3(c);face_(c);return c
+def dinnerlady():
+    c=C(64,96);oldie(c,'#f4efe6','#4a5a7a');c.ell(32,10,15,6,WH);c.rect(52,20,54,62,MT);c.ell(53,18,5,4,MT)
+    shade3(c);face_(c,'sneer');return c
+def pudding():
+    c=C(64,64);M2='#b9bfc8'
+    c.rect(8,26,52,46,M2)
+    for x in range(10,52,6):c.rect(x,28,x+1,44,'#7d838d')
+    c.rect(52,16,54,46,MD);c.rect(52,14,62,18,R);c.ell(16,54,5,5,'#2b2b2b');c.ell(44,54,5,5,'#2b2b2b')
+    c.ell(30,20,14,8,'#f4d0a0');c.ell(30,14,10,6,'#f0a0c0');c.ell(30,6,3,3,R)
+    shade3(c);return c
+def temp():
+    c=C(64,96);man(c,'#8fc0e8','#8fc0e8','#7a4526');shade3(c);face_(c);c.rect(20,31,26,32,'#9a8aa8');c.rect(37,31,43,32,'#9a8aa8');return c
+def cleaner():
+    c=C(64,96);man(c,'#2f8a7a','#3a3f47','#2b2420');c.rect(4,40,6,86,MD);c.rect(0,86,16,92,MT)
+    shade3(c);face_(c);return c
+def manager():
+    c=C(64,96);man(c,'#2b2f36','#2b2f36','#5a3a2a');c.rect(0,48,14,70,'#8a5a34');c.rect(2,50,12,68,WH)
+    shade3(c);face_(c,'sneer');return c
+def matron():
+    c=C(64,96);oldie(c,WH,WH,hair='#2b2420');c.rect(22,6,42,12,WH);c.rect(30,7,34,11,R);c.rect(30,50,34,56,R);c.rect(28,52,36,54,R)
+    shade3(c);face_(c,'sneer');return c
+def commando():
+    c=C(64,96);oldie(c,'#4f6b3a','#4f6b3a',cap='#4f6b3a');c.rect(4,40,6,92,'#6b4a2a')
+    shade3(c);face_(c,'sneer');c.line(20,24,26,26,K);c.line(44,24,38,26,K);return c
+def spotter():
+    c=C(64,96);oldie(c,'#8a6a44','#4a5a7a');shade3(c);face_(c)
+    c.rect(20,24,30,32,'#2b2f36');c.rect(34,24,44,32,'#2b2f36');c.rect(22,26,28,30,'#8fd0ff');c.rect(36,26,42,30,'#8fd0ff');return c
+def squadron():
+    c=C(64,64)
+    c.rect(4,40,56,50,R);c.rect(46,24,50,40,MD);c.rect(42,22,54,24,MD);c.ell(12,54,6,6,'#2b2b2b');c.ell(48,54,6,6,'#2b2b2b')
+    c.rect(18,22,34,40,'#4f6b3a');c.ell(26,14,7,7,SK);c.ell(26,9,7,4,GREY)
+    shade3(c);eye(c,22,13,EYE,2,2,False);eye(c,28,13,EYE,2,2,False);return c
+def whisperer():
+    c=C(64,96);oldie(c,'#6a4a9a','#3a3f47')
+    for x,y in((6,38),(56,34)):c.ell(x,y,7,5,'#8a93a6');c.ell(x-4 if x<32 else x+4,y-4,4,4,'#8a93a6')
+    shade3(c);face_(c,'grin');return c
+def eileen():
+    c=C(128,128);P='#9a6ac8';W2='#e9ecef'
+    c.poly([(36,64),(92,64),(100,120),(28,120)],P);c.rect(24,66,36,100,P);c.rect(92,66,104,100,P);c.ell(30,104,6,6,SK);c.ell(98,104,6,6,SK)
+    c.rect(106,40,110,122,'#6b4a2a');c.ell(102,40,8,5,'#6b4a2a')
+    c.rect(56,52,72,64,SK);c.ell(64,36,24,24,SK)
+    c.ell(64,22,28,16,W2);[c.ell(x,y,8,8,W2) for x,y in((38,26),(90,26),(48,10),(80,10),(64,6),(36,42),(92,42))]
+    c.ell(48,80,4,4,Y);c.ell(48,80,2,2,R)
+    shade3(c)
+    for x in(48,68):c.rect(x,32,x+12,32,Y);c.rect(x,44,x+12,44,Y);c.rect(x,32,x,44,Y);c.rect(x+12,32,x+12,44,Y)
+    c.rect(60,36,68,36,Y);c.line(48,44,40,64,Y)
+    eye(c,52,36,EYE,4,5);eye(c,72,36,EYE,4,5);c.rect(56,52,72,53,R);c.line(46,28,58,30,K);c.line(82,28,70,30,K)
+    return c
+
 FOES={'mouse':mouse,'roach':roach,'rat':rat,'roomba':roomba,'goose':goose,'hen':hen,'rabbit':rabbit,'rooster':rooster,
       'ropekid':ropekid,'twolessons':twolessons,'champ':champ,'favourite':favourite,'spider':spider,'toad':toad,'marten':marten,'matriarch':matriarch,
       'cat':cat,'kitten':kitten,'tomcat':tomcat,'enforcer':enforcer,'bigred':bigred,
       'leglad':leglad,'lad':lad,'smoker':smoker,'bus':bus,'kid':scooterkid,'footy':footy,'teen':teen,'clothesbin':clothesbin,'trolley':trolley,'alarm':alarm,
-      'gull':gull,'warden':warden,'wetrat':wetrat,'carp':carp,'mergran':mergran,'rollman':rollman,'pigeon':pigeon,'dryer':dryer,'door':door,'gaz':gaz,'pidge':pidge}
+      'gull':gull,'warden':warden,'wetrat':wetrat,'carp':carp,'mergran':mergran,'rollman':rollman,'pigeon':pigeon,'dryer':dryer,'door':door,'gaz':gaz,'pidge':pidge,
+      'customer':customer,'refill':refill,'kiosk':kiosk,'mascot':mascot,'toddler':toddler,'relative':relative,'visitor':visitor,'inheritor':inheritor,
+      'stan':stan,'trayman':trayman,'dinnerlady':dinnerlady,'pudding':pudding,'temp':temp,'cleaner':cleaner,'manager':manager,'matron':matron,
+      'commando':commando,'spotter':spotter,'squadron':squadron,'whisperer':whisperer,'eileen':eileen}
 def rle(row):
     o='';i=0
     while i<len(row):
