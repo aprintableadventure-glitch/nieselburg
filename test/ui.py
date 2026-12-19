@@ -27,6 +27,7 @@ with sync_playwright() as p:
     import json
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='hafenost';sv['zone']='hafenost';sv['intro']=False;sv.setdefault('ak',{})['h_gate']=120  # F1: Gate 3 cleared, both faction areas open
     sv['fac']='union';sv['coins']=max(sv.get('coins',0),50000)  # F1 part 6: joined the union, coins for the trader
+    sv['jc']={'lv':12,'xp':0,'t':0,'on':0};sv['gems']=(sv.get('gems') or [])+[{'uid':99001,'g':'catseye','t':1}];sv['grit']=max(sv.get('grit',0),50)  # jewelcraft part 2: cut by hand opens at 10
     url=pg.url;pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(1000);clear()
@@ -78,6 +79,12 @@ with sync_playwright() as p:
                 if tab=='bench':  # jewelcraft level: the polishing wheel switches on
                     pg.locator('#main [data-a="jcwheel"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                     if 'Stop the wheel' not in pg.locator('#main').inner_text():errs.append('polishing wheel did not start')
+                    # jewelcraft part 2: cut a gem by hand: the bar runs, stopping it ends the cut
+                    pg.locator('#main [data-a="jchand"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                    if not pg.locator('#main .jcbar .jcm').count():errs.append('cut by hand: no bar')
+                    if os.environ.get('UI_SHOT_JC'):pg.locator('#main .jcbar').first.scroll_into_view_if_needed();pg.screenshot(path=os.environ['UI_SHOT_JC'])
+                    pg.locator('#main [data-a="jcstop"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                    if 'of 1 cuts in the green' not in pg.locator('#main').inner_text():errs.append('cut by hand: no result after the stop')
                 if tab=='bench' and os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
     # W2: the local paper. A lodger who moved in while you were away makes the Gazette headline; the block map shows him at his window
     import time
