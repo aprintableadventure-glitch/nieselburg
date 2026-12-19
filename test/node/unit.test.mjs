@@ -1237,3 +1237,28 @@ test('trade grounds stage 2: The Canal opens behind The Depths at fishing 60, ke
   const none=[];g.tradeLine(g.AR.t_depths1,none);assert.equal(none.length,0,'no line at The Old Well');
   assert.ok(g.MON.canalmud.hp>g.MON.bucketcrab.hp,'tougher than stage 1');
 });
+
+/* ---------- step 7, stage 2 part 3: Back of House: The Cold Store (cooking, 300-360) ---------- */
+test('trade grounds stage 2: The Cold Store opens behind Back of House at cooking 60 and turns up frozen ready meals', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_back2;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'cook');assert.equal(A.tst,2);assert.equal(A.from,'t_back1');assert.deepEqual(Array.from(g.areaLv('t_back2')),[300,360]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.chill>0&&A.chill<1);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,330,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  /* gate: cooking 60 AND The Stockroom cleared */
+  st.cook.lv=50;assert.equal(g.isOpen('t_back1'),true);assert.equal(g.isOpen('t_back2'),false);
+  assert.match(g.tradeMsg(A),/Cooking level 60/);assert.match(g.tradeMsg(A),/Defeat 120 foes in Back of House: The Stockroom/);
+  st.ak.t_back1=g.AR.t_back1.goal;assert.equal(g.isOpen('t_back2'),false,'cleared stage 1 is not enough');
+  st.cook.lv=60;st.ak.t_back1=0;assert.equal(g.isOpen('t_back2'),false,'level 60 alone is not enough');
+  st.ak.t_back1=g.AR.t_back1.goal;assert.equal(g.isOpen('t_back2'),true);
+  /* frozen meals: about A.chill per foe, only pocket dishes the cooking level knows, counted as cooked */
+  st.cook.lv=12;const ok=new Set(g.chillDishes());assert.ok(ok.size>0);
+  for(const id of ok){assert.ok(!g.DISH[id].bf&&!g.DISH[id].mat&&g.DISH[id].lv<=12,id)}
+  assert.ok(!ok.has('tiramisu')&&!ok.has('pesto')&&!ok.has('grissini'));
+  const c0=st.cnt.cook;let n=0;const N=3000;
+  for(let i=0;i<N;i++){const L=st.cook.lv,got=[];g.tradeChill(A,got);if(got.length){n++;const nm=got[0].replace(/^a frozen /,''),id=Object.keys(g.DISH).find(k=>g.DISH[k].n===nm);
+    assert.ok(id&&!g.DISH[id].bf&&!g.DISH[id].mat&&g.DISH[id].lv<=L,`known pocket dish: ${got[0]}`)}}
+  assert.ok(n/N>A.chill*.8&&n/N<A.chill*1.2,`meal rate ${n/N}`);assert.equal(st.cnt.cook-c0,n,'every meal counts as cooked, one portion each');
+  const none=[];g.tradeChill(g.AR.t_back1,none);assert.equal(none.length,0,'no frozen meals in The Stockroom');
+  assert.ok(g.MON.icebag.hp>g.MON.starter.hp,'tougher than stage 1');
+});
