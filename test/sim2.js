@@ -228,7 +228,10 @@ function bfChoose(){const st=E.st;if(!E.bfOpen())return;const L=E.bfDishes().fil
  const F=E.bfSt();F.auto=1;if(F.sel!==id)E.act('bfsel',id)}
 /* coins to keep for the next session (shop() stops buying meals while 20 are at home, as for the faction kit) */
 const cookSave=()=>P.trade&&!B.noProf&&E.st.flags.boss_toilet&&E.gOpen()&&(E.st.cook.lv<COOK_TO[prof]||E.bfOpen())?COOK_SAVE:0;
+/* P1 part 3: the bin-duty notebook, fixed order (rounds and finds first; the bot does not rummage by hand, so that column only for Bin Baron and at the end) */
+const ST_ORDER=['q1','e1','q2','e2','x1','q3','e3','x2','q4','e4','h1','h2','scap','x3','h3','h4','x4'];
 function professions(){const sv=E.st.scav;if(sv)sv.off=!P.trade||B.noProf||B.noScav?1:0; /* P1: strong/medium rummage while they fight (BOT_NOSCAV=1 leaves it out) */
+ if(sv&&!sv.off&&!B.noSTree&&E.scavOpen())for(const k of ST_ORDER)if(E.stCan(k))E.act('stlearn',k); /* BOT_NOSTREE=1 leaves the notebook alone */
  if(!P.trade||B.noProf)return;garden();bfChoose();if(B.t-(B.lastCook||-1e9)>=COOK_EVERY){B.lastCook=B.t;cookSession()}}
 function pets(){const st=E.st,p=st.pets;if(!p)return;
  if(p.pend&&p.pend.length){const a=p.pend[0],o=E.PET_AREA[a]||[];const id=P.pet==='best'?o.slice().sort((x,y)=>sc(E.PETS[y].b,E.stats())-sc(E.PETS[x].b,E.stats()))[0]:o[0];if(id)E.act('petpick',id)}

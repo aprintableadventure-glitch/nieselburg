@@ -913,3 +913,29 @@ test('scavenging: opens after Big Red, rounds while fighting, own dice, bin-only
   const sv=JSON.parse(G.saveJson());assert.equal(sv.scav.lv,10);assert.ok(sv.scav.xp>0);
   for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.json'))){const G3=game();G3.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves',f),'utf8')));assert.equal(G3.st.scav.lv,1,f);assert.equal(G3.st.scav.off,0,f);assert.ok(typeof G3.scavCard()==='string')}
 });
+
+/* P1 part 3: the bin-duty notebook (scavenging trade tree) */
+test('scavenging notebook: points per level, page order, Bin Baron, effects, own dice, saves', ()=>{
+  const G=game();const st=G.st;st.flags.boss_bunker=1;
+  assert.equal(G.STREE.length,4);for(const B of G.STREE)assert.equal(B.n.length,4);
+  for(const k in G.SNODES)for(const x of Object.keys(G.SNODES[k].e))assert.ok(/^s[a-z]+$/.test(x),'notebook keys stay scavenging-only: '+x);
+  assert.equal(G.stPts(),0,'level 1: no point');assert.ok(!G.stCan('q1'));
+  st.scav.lv=4;assert.equal(G.stPts(),3);assert.ok(G.stCan('q1'));assert.ok(!G.stCan('q2'),'needs the page above');
+  G.act('stlearn','q1');G.act('stlearn','q2');assert.equal(G.stPts(),1);assert.equal(G.scavT(),Math.round(G.SCAV_T*(1-.16)));
+  assert.ok(!G.stCan('scap'),'Bin Baron needs the second page of every column');
+  st.scav.lv=20;for(const k of ['e1','e2','h1','h2','x1','x2'])G.act('stlearn',k);assert.ok(G.stCan('scap'));G.act('stlearn','scap');
+  const X=G.ST();assert.equal(X.sall,1);assert.ok(Math.abs(X.sxp-.3)<1e-9);assert.equal(X.sgrab,1);assert.equal(G.scavRefill(),Math.round(600*.75));
+  /* Rubbish Radar and Copper Nose change the table */
+  st.scav.lv=30;st.mats={};const T=G.scavTable(G.SCAV_BIN.block),none=T.find(x=>x[0]===null)[1],wire=T.find(x=>x[0]==='wire')[1];
+  assert.ok(Math.abs(none-Math.max(G.SCAV_NONE[2],G.SCAV_NONE[0]-G.SCAV_NONE[1]*29)*.7)<1e-9);assert.equal(wire,8*1.5);
+  /* XP bonus on a round; Bin Baron rummages in boss fights; still no fight dice */
+  st.area='hall';st.scav.lv=20;st.scav.xp=0;st.scav.t=0;st.scav.sd=5;st.act={k:'fight',a:'hall',boss:1};
+  G.seedRng(3);const a1=G.rnd();G.seedRng(3);G.scavTick(G.scavT());assert.equal(G.rnd(),a1,'no fight dice');
+  assert.equal(st.scav.xp,Math.round(G.SCAV_BIN.block.xp*1.3),'one round in a boss fight with +30% XP');
+  /* hand rummaging: one more grab */
+  G.act('scavhand');assert.equal(st.scav.h.g.left,G.SCAV_HAND.grabs+1);
+  /* reset is free; saved and loaded */
+  const sv=JSON.parse(G.saveJson());assert.ok(sv.scav.tree.scap);const G2=game();G2.loadSave(sv);assert.ok(G2.st.scav.tree.scap);assert.equal(G2.ST().sall,1);
+  G.act('streset');assert.equal(Object.keys(st.scav.tree).length,0);assert.equal(G.stPts(),19);
+  const o=JSON.parse(G.saveJson());delete o.scav.tree;const G3=game();G3.loadSave(o);assert.deepEqual(Object.keys(G3.st.scav.tree),[]);
+});
