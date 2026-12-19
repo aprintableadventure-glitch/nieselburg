@@ -10,7 +10,7 @@ const CLS_ACC={"0":[[2,3,"kk"],[3,2,"kAAk"],[4,1,"kAaAk"],[5,1,"ka"],[5,4,"k"],[
 const lookDirs=k=>k==null||CLASSES[String(k)]===undefined?[]:String(k).split('-').map(Number);
 const lookCols=k=>lookDirs(k).map(d=>BR[d].c);
 const myCls=()=>clsActive()?st.cls:null;
-function heroImg(ids?,cls?){if(ids===undefined){ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id);cls=myCls()}ids=ids.map(i=>ITEMS[i]?i:null);
+function heroImg(ids?,cls?){if(ids===undefined&&stWood())return{name:'st_hero_sq',ov:({} as Dict)};if(ids===undefined){ids=LOOK_ORDER.map(k=>st.eq[k]&&st.eq[k].id);cls=myCls()}ids=ids.map(i=>ITEMS[i]?i:null);
  const ds=lookDirs(cls),name='me:'+ids.join(',')+(ds.length?'|'+ds.join('-'):''),ov:Dict={};
  LOOK_ORDER.forEach((k,j)=>{const id=ids[j],L=LOOK_LETTER[k];if(id&&L){ov[L]=ITEMS[id].t;ov[LOOK_DK[L]]=dk(ITEMS[id].t)}});
  /* 0.127 (Ari): a class also brings its own clothes: with nothing on the body the hero wears a top in the class colour, with nothing on the legs
