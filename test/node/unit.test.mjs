@@ -960,7 +960,7 @@ test('P7b part 2: fishing and garden materials come from their trade only', ()=>
   for(const k of ['seashell','driftwood','fishoil']){const M=G.MATS[k];assert.ok(M.fish&&M.fl>0);const C=G.CATCH.find(x=>x.id===k);assert.ok(C,'catch '+k);assert.equal(C.lv,M.fl,'catch level = MATS fl: '+k)}
   /* never from the Scrap Swap or shop gifts */
   for(const k of Object.keys(G.MATS))if(G.MATS[k].fish||G.MATS[k].scav||G.MATS[k].gard)assert.ok(G.matTrade(k));
-  assert.ok(!G.matTrade('can'));assert.equal(G.matSrc('can'),'');assert.equal(G.matSrc('fibre'),'garden only from Gardening 20');
+  assert.ok(!G.matTrade('can'));assert.equal(G.matSrc('can'),'');assert.equal(G.matSrc('fibre'),'garden from Gardening 20, or night shifts');
   /* garden: a harvest gives fibre from gardening 20 and beeswax from 30, and uses no extra dice */
   st.gard.lv=19;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.ok(!st.mats.fibre);
   st.gard.lv=25;st.gard.plots=[{s:'tomato',t0:0}];G.gHarvest(0,true);assert.equal(st.mats.fibre,1);assert.ok(!st.mats.beeswax);
@@ -1040,4 +1040,16 @@ test('jewelcraft part 2: cut by hand, zones, stock, no fight dice', ()=>{
   assert.ok(G.jcHandStart(7002,now+H.t*1e4));const n1=st.jc.h.n,gr2=st.grit;st.gems=[];assert.equal(G.jcHandStop(now+H.t*1e4),'');assert.equal(st.jc.h.n,n1+1);assert.equal(st.grit,gr2+G.JC_POLISH.grit[0]);
   assert.equal(G.rnd(),a1,'no fight dice used');
   st.gems=[{uid:7003,g:'catseye',t:1}];assert.ok(G.jcHandCard().includes('Cut by hand'));G.jcHandStart(7003);assert.ok(G.jcHandCard().includes('jcstop'));
+});
+
+test('0.132: night shift is for gear, not XP (x1.3, at least +30, range at most 40, half XP, night traits, night materials)', ()=>{
+  const G=game(),N=G.SHIFTS[1];
+  assert.equal(N.f,1.3);assert.equal(N.gap,30);assert.equal(N.span,40);assert.equal(N.xp,.5);
+  /* Social Club: day 360-400, night 480-520; bus shelter: +30 beats x1.3 (60 -> 90); the block keeps its own steps */
+  assert.deepEqual([...G.areaLv('h_club',1)],[480,520]);assert.deepEqual([...G.areaLv('busstop',1)],[68,90]);assert.deepEqual([...G.areaLv('hall',1)],[15,20]);
+  for(const A of G.AREAS){const r=G.areaLv(A.id,1);if(r&&A.sp&&!A.fishing)assert.ok(r[1]-r[0]<=40,'range '+A.id)}
+  /* double shift unchanged */
+  assert.deepEqual([...G.areaLv('h_club',2)],[1200,1600]);
+  /* a night trait foe carries one trait and is not an elite */
+  const id=G.AR.h_club.sp[0][0],m=G.mkFoe(id,1,null,'beefy'),p=G.mkFoe(id,1);assert.equal(m.nmod,'beefy');assert.ok(!m.elite);assert.ok(m.hp>p.hp*1.7);assert.equal(m.xp,p.xp);
 });
