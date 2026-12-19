@@ -1064,3 +1064,20 @@ test('trade tools (step 6): slot opens at trade 50, made from trade materials, o
   G.toolWear('jewel');const sv=JSON.parse(G.saveJson());G.loadSave(clone(sv));st=G.st;assert.equal(st.tool.on,'jewel');assert.equal(st.tool.own.scav,1);
   delete sv.tool;G.loadSave(clone(sv));assert.deepEqual(clone(G.st.tool),{own:{},on:null});
 });
+test('trade pets (step 6 part 2): the main trade brings its pet at TPET_LV, once, without touching area pets; Kipper helps fishing', ()=>{
+  const G=game();let st=G.st;
+  assert.equal(Object.keys(G.TPET).length,5,'one pet per trade');for(const k in G.TPET){assert.ok(G.PROF[k],k);assert.equal(G.PETS[G.TPET[k]].tr,k);assert.ok(G.ART.mon['pet_'+G.TPET[k]],'sprite '+k)}
+  assert.ok(G.TPET_LV>G.PROF_HALF,'only the main trade can get there');
+  st.scav.lv=G.PROF_HALF;G.profXp('scav',0,()=>{});assert.equal(st.pets.own.barry,undefined,'not at 50');
+  st.prof.main='scav';st.scav.lv=G.TPET_LV-1;st.scav.xp=0;G.profXp('scav',G.profNeed('scav',G.TPET_LV-1),()=>{});
+  assert.equal(st.scav.lv,G.TPET_LV);assert.deepEqual(clone(st.pets.own.barry),{lv:1,xp:0});assert.equal(st.pets.act,'barry','first pet comes along');
+  assert.deepEqual(clone(st.pets.got),{},'no area marked as done');assert.deepEqual(clone(st.pets.pend),[]);
+  st.pets.own.barry.lv=3;G.tpetCheck();assert.equal(st.pets.own.barry.lv,3,'given once');
+  const loot0=G.stats().loot;st.pets.act=null;assert.ok(loot0>G.stats().loot,'Barry adds item drop chance');
+  /* Kipper: fishing values go into the fishing table while he comes along */
+  st.fish.lv=G.TPET_LV;G.tpetCheck();assert.ok(st.pets.own.kipper,'any trade at TPET_LV (old saves)');
+  assert.equal(st.pets.act,'kipper','came along since no pet was out');st.pets.act='barry';const f0=G.FT().frare||0;st.pets.act='kipper';assert.ok((G.FT().frare||0)>f0,'rare bites');assert.ok((G.FT().fdbl||0)>0);
+  assert.ok(G.wikiPets().includes('Admiral Kipper'));assert.ok(G.wikiPets().includes(`Cooking level ${G.TPET_LV}`),'locked pet names its trade');
+  /* saves keep them; diary counts a trade pet once it came */
+  const n=G.diaryTotal();const sv=JSON.parse(G.saveJson());G.loadSave(clone(sv));st=G.st;assert.ok(st.pets.own.kipper&&st.pets.own.barry);assert.equal(G.diaryTotal(),n);
+});

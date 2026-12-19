@@ -32,7 +32,7 @@ const ftOwn=()=>st.fish.tree||(st.fish.tree={});
 const ftPts=()=>Math.max(0,st.fish.lv-1)-Object.keys(ftOwn()).filter(k=>ftOwn()[k]&&FNODES[k]).length;
 const ftCan=k=>{const N=FNODES[k],T=ftOwn();if(!N||T[k]||ftPts()<1)return false;if(N.need)return N.need.every(x=>T[x]);return !N.prev||T[N.prev]};
 /* fishing bonuses: the notebook plus the Fisher set (FT keys start with f) */
-const FT=():Dict=>{const o={},add=e=>{for(const[k,v]of Object.entries(e))if(k[0]==='f'&&k!=='fin')o[k]=(o[k]||0)+v};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])add(FNODES[k].e);const X=SET_BY.fisher;if(X){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}{const x=lodgeG('fxp');if(x)o['fxp']=(o['fxp']||0)+x} /* W1: Jürgen's worms */for(const k of ['fxp','frare']){const x=flatV(k);if(x)o[k]=(o[k]||0)+x} /* H1: the aquarium */return o};
+const FT=():Dict=>{const o={},add=e=>{for(const[k,v]of Object.entries(e))if(k[0]==='f'&&k!=='fin')o[k]=(o[k]||0)+v};for(const k in ftOwn())if(ftOwn()[k]&&FNODES[k])add(FNODES[k].e);const X=SET_BY.fisher;if(X){const n=setWorn(X);for(const[k,e]of Object.entries(X.b))if(n>=+k)add(e)}{const x=lodgeG('fxp');if(x)o['fxp']=(o['fxp']||0)+x} /* W1: Jürgen's worms */for(const k of ['fxp','frare']){const x=flatV(k);if(x)o[k]=(o[k]||0)+x} /* H1: the aquarium */{const id=st.pets&&st.pets.act;if(id&&PETS[id]&&PETS[id].tr==='fish'&&st.pets.own[id])add(petE(id,st.pets.own[id].lv))} /* Admiral Kipper */return o};
 /* P7 finding (19.12.2026): XP per catch grows with the fishing level, so the curve 8*L^1.6 no longer takes ~90 h of pure fishing to 50.
    Base catch XP = 1 + FISH_XP_LV*(level-1): about 8 h to level 30 and 17 h to 50 without bonuses. */
 const FISH_XP_LV=.15,fishXpBase=(L=st.fish.lv)=>1+FISH_XP_LV*(L-1);
