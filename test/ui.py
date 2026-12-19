@@ -178,7 +178,12 @@ with sync_playwright() as p:
                 sm.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                 if 'Scavenging level 75' not in pg.locator('#main').inner_text():errs.append('The Summit: locked text missing')
                 if os.environ.get('UI_SHOT_FAR'):pg.screenshot(path=os.environ['UI_SHOT_FAR'])
-            if pg.locator('svg.map [data-a="tsign"]').count()!=4:errs.append('far grounds: expected four signs')
+            hb=pg.locator('svg.map [data-a="area"][data-v="t_depths3"]')  # stage 3 part 2: The Harbour Basin, locked (fishing below 75)
+            if not hb.count():errs.append('The Harbour Basin missing on the far grounds map')
+            else:
+                hb.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                if 'Fishing level 75' not in pg.locator('#main').inner_text():errs.append('The Harbour Basin: locked text missing')
+            if pg.locator('svg.map [data-a="tsign"]').count()!=3:errs.append('far grounds: expected three signs')
             else:
                 pg.locator('svg.map [data-a="tsign"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                 if 'stage 3' not in pg.locator('#main').inner_text():errs.append('far grounds: sign card missing')
