@@ -194,6 +194,10 @@ const MON={
  tunnelworm:{n:'Earthworm the Length of a Bus Shelter',tp:'armoured',act:'stun',lv:330,s:'tunnelworm',hp:790,dm:[30,64],arm:15,acc:94,eva:58,sp:2.6,xp:60,c:[36,58],d:[['minerlamp',.03],['dibber',.02]]},
  helmetmole:{n:'Mole in a Builder’s Hard Hat',el:['cold',.3],tp:'swift',act:'steal',lv:330,s:'helmetmole',hp:650,dm:[28,62],arm:9,acc:100,eva:92,sp:2.4,xp:56,c:[34,56],d:[['tunnelbib',.03],['minerlamp',.02]]},
  rootball:{n:'The Tangle of Roots Under Plot 7',el:['fire',.6],ap:0.15,tp:'brute',act:'pack',lv:330,s:'rootball',hp:3900,dm:[42,96],arm:16,acc:106,eva:62,sp:3,xp:300,c:[360,500],d:[['dibber',.5],['tunnelbib',.5]]},
+ /* Trade grounds step 7, stage 2 part 5 (19.12.2026): The Vault: The Lobby, the deeper stage of the jewelcraft ground (300-360). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape */
+ revdoor:{n:'Revolving Door That Never Stops',tp:'armoured',act:'stun',lv:330,s:'revdoor',hp:780,dm:[30,64],arm:15,acc:94,eva:60,sp:2.6,xp:60,c:[36,58],d:[['tellerglasses',.03],['stampknuckle',.02]]},
+ qticket:{n:'Queue-Ticket Machine Stuck on 999',el:['light',.3],tp:'swift',act:'steal',lv:330,s:'qticket',hp:650,dm:[28,62],arm:9,acc:100,eva:90,sp:2.4,xp:56,c:[34,56],d:[['ropebelt',.03],['tellerglasses',.02]]},
+ nightsafe:{n:'The Night Safe That Still Takes Deposits',el:['light',.6],ap:0.15,tp:'brute',act:'pack',lv:330,s:'nightsafe',hp:3850,dm:[42,96],arm:16,acc:106,eva:64,sp:3,xp:300,c:[360,500],d:[['stampknuckle',.5],['ropebelt',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

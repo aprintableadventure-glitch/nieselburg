@@ -174,6 +174,9 @@ Object.assign(ITEMS,{
 /* step 7 stage 2 part 4: loot from The Compost Heap: The Worm Tunnels (gardening ground, 300-360) */
  minerlamp:{n:'Hard Hat With a Head Torch',sl:'head',st:{hp:56,def:11,acc:10,resF:.1},t:'#e0b030'},dibber:{n:'Brass Dibber',sl:'main',st:{apen:0.12,dmg:56,acc:22,bleedC:.04},t:'#c9a24a'},
  tunnelbib:{n:'Muddy Bib-and-Brace Overalls',sl:'legs',st:{hp:66,def:13,eva:5,resC:.12},t:'#4a5a7a'},
+/* step 7 stage 2 part 5: loot from The Vault: The Lobby (jewelcraft ground, 300-360) */
+ tellerglasses:{n:'Cashier’s Half-Moon Glasses',sl:'head',st:{hp:54,def:10,acc:12,resL:.1},t:'#c9a24a'},stampknuckle:{n:'Brass Date-Stamp Knuckles',sl:'main',st:{apen:0.12,dmg:56,acc:24,crit:.03},t:'#c9a24a'},
+ ropebelt:{n:'Queue-Rope Trousers With Brass Buttons',sl:'legs',st:{hp:60,def:12,eva:6,resL:.12},t:'#8a1e2a'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -266,6 +269,9 @@ Object.assign(ITEMS,{
  plot7deed:{n:'The Lease to Plot 7, Signed by Nobody',sl:'trinket',uq:'mythic',st:{eva:24,acc:24,regenP:.004,rare:.3},t:'#f4efe6'},
  annenspade:{n:'Mrs Annen’s Grandmother’s Spade',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,stun:.08},t:'#8c5a34'},
  molecoat:{n:'The Moleskin Coat of the Tunnel Foreman',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resC:.28,resF:.1},t:'#3a3440'},
+ tellerbell:{n:'The Counter Bell Nobody Answered',sl:'trinket',uq:'mythic',st:{eva:24,acc:24,crit:.04,rare:.3},t:'#f2c14e'},
+ headcashier:{n:'The Head Cashier’s Letter Opener',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,critdmg:12},t:'#c9ced6'},
+ vaultcoat:{n:'The Bank Manager’s Pinstripe Overcoat',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resL:.28,resC:.1},t:'#2a2a3a'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},

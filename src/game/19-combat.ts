@@ -196,6 +196,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  if(A.crate&&!a.boss)tradeCrate(A,got); /* step 7 part 3: deliveries that walked off at Back of House */
  if(A.compost&&!a.boss)tradeCompost(A); /* step 7 part 4: turning the heap feeds the garden */
  if(A.vbox&&!a.boss)tradeBox(A,L.il,E.drop,got); /* step 7 part 5: safe-deposit boxes at The Vault */
+ if(A.lost&&!a.boss)tradeLost(A,got); /* step 7 stage 2 part 5: lost earrings in the lobby */
  if(A.dig&&!a.boss)tradeDig(A,got); /* step 7 stage 2 part 4: buried seed packets in the worm tunnels */
  if(A.chill&&!a.boss)tradeChill(A,got); /* step 7 stage 2 part 3: frozen ready meals in the cold store */
  if(A.belt&&!a.boss)tradeBelt(A); /* step 7 stage 2: the sorting line runs the bin round on */
