@@ -5,9 +5,15 @@ const FISH_T=8,MATS={bikechain:{n:'Bike Chain',ic:'chain',c:'#7d838d',fish:1},wh
  rags:{n:'Old Clothes',ic:'rags',c:'#8a6ab8'},stuffing:{n:'Puffer Stuffing',ic:'stuffing',c:'#e9ecef'},silk:{n:'Cobweb Silk',ic:'silk',c:'#d7ded9'},feather:{n:'Pigeon Feathers',ic:'feather',c:'#7d8aa0'},yarn:{n:'Knitting Yarn',ic:'yarn',c:'#c58cf2'},
  plank:{n:'Pallet Plank',ic:'plank',c:'#b08a5a'},chairleg:{n:'Chair Leg',ic:'chairleg',c:'#8c5a34'},
  /* P1: only from the bins (scavenging level 10/20/30); never from foes, the fountain, the Scrap Swap or shop gifts */
- wire:{n:'Copper Wire',ic:'cable',c:'#c87533',scav:1},screws:{n:'Screws & Hinges',ic:'bottlecap',c:'#9aa3ad',scav:1},glass:{n:'Glass Shards',ic:'gemround',c:'#9fd8e8',scav:1}};
+ wire:{n:'Copper Wire',ic:'cable',c:'#c87533',scav:1},screws:{n:'Screws & Hinges',ic:'bottlecap',c:'#9aa3ad',scav:1},glass:{n:'Glass Shards',ic:'gemround',c:'#9fd8e8',scav:1},
+ /* P7b part 2: trade materials. fish = only from the fountain (from fishing level fl), gard = only from the garden (from gardening level gl) */
+ seashell:{n:'Seashell',ic:'token',c:'#f0d9c0',fish:1,fl:20},driftwood:{n:'Driftwood',ic:'plank',c:'#9c8f7a',fish:1,fl:30},fishoil:{n:'Fish Oil',ic:'bottle',c:'#d9a24b',fish:1,fl:40},
+ fibre:{n:'Plant Fibre',ic:'twine',c:'#8fae5a',gard:1,gl:20},beeswax:{n:'Beeswax',ic:'sweet',c:'#f2c14e',gard:1,gl:30}};
+/* materials that only a trade gives: never from the Scrap Swap or as a shop gift */
+const matTrade=(k:string)=>{const M=MATS[k];return !!(M&&(M.fish||M.scav||M.gard))};
 const CATCH=[{k:'mat',id:'bikechain',w:20},{k:'mat',id:'wheel',w:15},{k:'mat',id:'wellie',w:15},{k:'mat',id:'spoon',w:15},{k:'mat',id:'phone',w:10,lv:3,r:1},
- {k:'coins',w:10},{k:'ing',id:'fish',w:10,lv:2},{k:'foe',id:'wetrat',w:8},{k:'foe',id:'carp',w:4,lv:5,r:1},{k:'foe',id:'mergran',w:.6,lv:10,r:1},{k:'gear',w:1.5,lv:4,r:1}]; /* gear: a Fisher set piece, only from the fountain */
+ {k:'coins',w:10},{k:'ing',id:'fish',w:10,lv:2},{k:'foe',id:'wetrat',w:8},{k:'foe',id:'carp',w:4,lv:5,r:1},{k:'foe',id:'mergran',w:.6,lv:10,r:1},{k:'gear',w:1.5,lv:4,r:1},
+ {k:'mat',id:'seashell',w:8,lv:20},{k:'mat',id:'driftwood',w:6,lv:30},{k:'mat',id:'fishoil',w:4,lv:40}]; /* P7b part 2: lv = fishing level (MATS fl) */ /* gear: a Fisher set piece, only from the fountain */
 /* materials (junk for the tenants' shops) live in their own store: MAT_CAP of each kind, more with Morna's storage */
 const MAT_CAP=30,matCap=()=>MAT_CAP+mornaUp('mat');
 function addMat(id,n){const c=matCap(),h=st.mats[id]||0,add=Math.max(0,Math.min(n,c-h));st.mats[id]=h+add;st.matSeen[id]=1;if(!st.flags.mat1){st.flags.mat1=1;hint('materials')}if(add<n)note(`Your ${MATS[id].n.toLowerCase()} store is full (${c}). Morna sells more storage.`,'bad');return add}

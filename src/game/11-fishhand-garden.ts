@@ -38,7 +38,7 @@ function fishInfo(S){const A=AR.fountain,rod=mornaUp('rod')>0,bait=st.stock.bait
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
   <div class="stackv" style="gap:4px"><b>What bites here</b>${CATCH.map(x=>{const ok=!x.lv||L>=x.lv;return `<div class="row" style="gap:8px;flex-wrap:nowrap;${ok?'':'opacity:.45'}">${ic(x)}<span style="flex:1" class="small">${esc(nm(x))}</span><span class="nums">${ok?(W(x)/tot*100).toFixed(W(x)/tot<.01?1:0)+'%':`from Lv ${x.lv}`}</span></div>`}).join('')}<span class="mute small">Idle casts. By hand: rare bites ×2, catch ×2, XP ×2.</span></div>
   <div class="stackv" style="gap:4px"><b>Recent catches</b>${log.length?log.map(e=>`<div class="small">${esc(e)}</div>`).join(''):'<span class="mute small">Nothing yet. Cast a line.</span>'}
-   <b style="margin-top:8px">Fountain junk</b><div class="row" style="gap:8px;flex-wrap:wrap">${Object.entries(MATS).filter(([,M])=>M.fish).map(([id,M])=>`<span class="row" style="gap:4px;flex-wrap:nowrap" title="${esc(M.n)}">${matIc(id,22)}<span class="nums">${st.mats[id]||0}/${matCap()}</span></span>`).join('')}</div><span class="mute small">Only the fountain has these. The tenants want them.</span></div>
+   <b style="margin-top:8px">Fountain junk</b><div class="row" style="gap:8px;flex-wrap:wrap">${Object.entries(MATS).filter(([,M])=>M.fish).map(([id,M])=>`<span class="row" style="gap:4px;flex-wrap:nowrap;${M.fl&&st.fish.lv<M.fl?'opacity:.4':''}" title="${esc(M.n)}${M.fl?` (from fishing level ${M.fl})`:''}">${matIc(id,22)}<span class="nums">${st.mats[id]||0}/${matCap()}</span></span>`).join('')}</div><span class="mute small">Only the fountain has these. The tenants want them.</span></div>
  </div>
  ${ftCard()}
  <div class="stackv" style="gap:8px">${A.sp.map(([id,w])=>{const m=MON[id],seen=st.kills[m.n]||0,[rn,rc]=RTY(w);return `<div class="slot">${spr(m.s,40,seen?null:SIL)}<div style="flex:1"><b>${seen?esc(m.n):'???'}</b><span class="tag" style="color:${rc}">${rn}</span><div class="nums">${seen?`${m.hp} HP · bites from fishing level ${(CATCH.find(x=>x.id===id)||{}).lv||1} · defeated ${seen}<br>You hit ${youHit(S,m)} (${pct(pHit(S,m))}) · it hits you ${hitsYou(S,m)}`:'Something lives down there.'}</div></div></div>`}).join('')}</div></div>`}
@@ -63,6 +63,9 @@ const SEEDS:Dict<Dict>={
  basil:{n:'Basil Seeds',crop:'Basil',lv:10,t:20*60,out:{basil:[2,3]},xp:50,cost:12,w:0,c:'#4fa64a',herb:1,d:'Pülent says supermarket basil is a crime. He says it quietly, near Morna.'},
  rosemary:{n:'Rosemary Cuttings',crop:'Rosemary',lv:25,t:60*60,out:{rosemary:[2,3]},xp:130,cost:25,w:0,c:'#6f8f6a',herb:1,d:'It grows like it has somewhere to be.'},
  chilli:{n:'Chilli Seeds',crop:'Chilli Plants',lv:40,t:2*3600,out:{chilli:[2,3]},xp:280,cost:40,w:0,c:'#d8392b',herb:1,d:'Mrs Annen will not go near them without gloves.'}};
+/* P7b part 2: shop materials from the garden. Every harvest from gardening level lv gives n (twice with a bumper crop):
+   plant fibre from the stalks, and beeswax once Mrs Annen lets you keep a beehive */
+const GMAT:[string,number,number][]=[['fibre',20,1],['beeswax',30,1]];
 const HERB_BED_LV=10; /* P7a: from gardening level 10 Mrs Annen adds a herb bed (one more bed) */
 const herbSeedOk=S=>!S.herb||st.gard.lv>=HERB_BED_LV; /* herb seeds are on Morna's shelf once the herb bed is there */
 const GTREE=[
@@ -79,11 +82,12 @@ const gtCan=k=>{const N=GNODES[k],T=gtOwn();if(!N||T[k]||gtPts()<1)return false;
 const GT=():Dict=>{const o={};for(const k in gtOwn())if(gtOwn()[k]&&GNODES[k])for(const[x,v]of Object.entries(GNODES[k].e))o[x]=(o[x]||0)+v;for(const k of ['gxp','gplot']){const x=flatV(k);if(x)o[k]=(o[k]||0)+x} /* H1: balcony boxes */return o};
 const gNeed=L=>Math.round(12*L**1.35),gPlots=()=>GPLOTS+(GT().gplot||0)+(st.gard.lv>=HERB_BED_LV?1:0),gDur=id=>SEEDS[id].t*(1-Math.min(.6,GT().gfast||0));
 const fmtT=s=>s>=3600?`${fl(s/3600)}h ${String(fl(s%3600/60)).padStart(2,'0')}m`:mmss(s);
-function gXp(x){profXp('gard',x,L=>note(`Gardening level ${L}! A new page in the gardening journal.${L===HERB_BED_LV?' Mrs Annen digs you a herb bed: one more bed, and Morna now has herb seeds for you.':''}${Object.values(SEEDS).filter(S=>S.herb&&S.lv===L&&L!==HERB_BED_LV).map(S=>` You can grow ${S.crop.toLowerCase()} now.`).join('')}`,'good',true)) /* P8: cap 50 unless it is your trade */}
+function gXp(x){profXp('gard',x,L=>note(`Gardening level ${L}! A new page in the gardening journal.${L===HERB_BED_LV?' Mrs Annen digs you a herb bed: one more bed, and Morna now has herb seeds for you.':''}${L===GMAT[0][1]?' From now on every harvest gives plant fibre for the shops.':''}${L===GMAT[1][1]?' Mrs Annen lets you keep a beehive: every harvest gives beeswax too.':''}${Object.values(SEEDS).filter(S=>S.herb&&S.lv===L&&L!==HERB_BED_LV).map(S=>` You can grow ${S.crop.toLowerCase()} now.`).join('')}`,'good',true)) /* P8: cap 50 unless it is your trade */}
 function rollSeed(){const T=GT(),L=Object.entries(SEEDS),w=([,S])=>S.w*(T.grare&&S.lv>=6?2:1),tot=L.reduce((a,e)=>a+w(e),0);let r=R()*tot;for(const e of L){r-=w(e);if(r<0)return e[0]}return 'tomato'}
 function gHarvest(i,quiet?){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;const S=SEEDS[p.s],T=GT(),dbl=R()<(T.gdbl||0)?2:1,got=[];
  for(const[k,[a,b]]of Object.entries(S.out||{})){const n=(a+fl(R()*(b-a+1))+(T.gyield||0))*dbl;putStock(k,n);got.push(`${ING[k].n} ×${n}`)}
  if(S.coins){const c=r2((S.coins[0]+R()*(S.coins[1]-S.coins[0]))*dbl*(1+(T.gprize||0))*LVG(st.lvl)); /* 0.120: prize crops pay more as you grow */st.coins=r2(st.coins+c);got.push(`${money(c)} coins`)}
+ for(const[k,lv,n]of GMAT)if(G.lv>=lv){const m=addMat(k,n*dbl);if(m)got.push(`${MATS[k].n} ×${m}`)} /* P7b part 2: no dice, so the garden's luck stays as it was */
  if(R()<SEED_BACK+(T.gsave||0)){G.seeds[p.s]=(G.seeds[p.s]||0)+1;got.push(`${S.n} ×1`)}
  gXp(S.xp*(1+(T.gxp||0)+(T.gprize||0)));st.cnt.harvest=(st.cnt.harvest||0)+1;G.grown=G.grown||{};G.grown[p.s]=(G.grown[p.s]||0)+1;G.plots[i]={s:null};
  if(!quiet){snd('pluck')}if(!quiet)note(`Harvested ${S.crop}${dbl>1?' (bumper crop!)':''}: ${got.join(', ')}.`,'good',true);return p.s}
