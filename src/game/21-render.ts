@@ -45,7 +45,7 @@ function facCard(){const k=facOf();if(!k)return '';const F=FACTIONS[k];return `<
 function fridgeCard(){const L=paperCuts();if(!L.length)return '';return `<div class="card stackv"><h3>On the fridge</h3><p class="mute small">Sharon cuts out every article about the block. Not because she is proud. Because it might be worth something.</p>${L.map(P=>`<div class="slot"><div style="flex:1"><b>${esc(P.head())}</b><div class="mute small">${esc(P.sub())}</div></div></div>`).join('')}</div>`}
 function lodgeList(){const L=lodgers();if(!L.length)return '';return `<div class="card stackv"><h3>Lodgers</h3>${L.map(id=>`<div class="slot"><div style="flex:1"><b>${esc(LODGERS[id].n)}</b><div class="nums small">${lodgeFx(id).join(', ')}</div></div></div>`).join('')}</div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
- return `<div class="stackv">${lodgeCards()}${profCard()}<div class="card stackv">${homeScene()}
+ return `<div class="stackv">${styleTestCard()}${lodgeCards()}${profCard()}<div class="card stackv">${homeScene()}
  <div><h2>Kumpfmühler Base</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mrs Birzer that makes you, technically, the caretaker.</p></div>
  ${lunchBag()}
  <div class="row">${spr('meat',28)}<b>Mystery meat ${st.meat}</b><span class="mute">dropped by hens, rabbits and martens · ${st.pantry} burgers in the freezer</span></div>
