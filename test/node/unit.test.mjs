@@ -1404,3 +1404,45 @@ test('trade grounds stage 3: The Big Kitchen opens behind The Cold Store at cook
   assert.ok(g.MON.dishwasher.hp>g.MON.icebag.hp,'tougher than stage 2');
   assert.deepEqual(Array.from(g.matGrounds('can')).filter(x=>x==='Back of House').length,1,'all stages share one name');
 });
+
+/* ---------- step 7, stage 3 part 4: The Compost Heap: The Rotting Pit (gardening, 400-460) on the far grounds map, with the champion marrow ---------- */
+test('trade grounds stage 3: The Rotting Pit opens behind The Worm Tunnels at gardening 75; black muck; the champion marrow gives the gate item', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_heap3;
+  assert.equal(A.zone,'tfar');assert.equal(A.trade,'gard');assert.equal(A.tst,3);assert.equal(A.from,'tfar');assert.equal(A.after,'t_heap2');assert.deepEqual(Array.from(g.areaLv('t_heap3')),[400,460]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.muck>0&&A.muck<1);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,430,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  const B=g.MON[A.boss];assert.ok(B&&B.boss,'end boss');assert.equal(B.lv,460);assert.ok(g.ART.mon[B.s],'boss sprite');assert.ok(B.mech.rally&&B.mech.rally.t&&B.mech.rally.d,'swelling mechanic with its own texts');for(const[d]of B.d)assert.ok(g.ITEMS[d],`boss drops ${d}`);
+  assert.equal(g.TRADE_GATE.gard.a,'t_heap3');assert.ok(g.TFAR_GROUNDS.find(G=>G.k==='gard').a==='t_heap3','sign replaced by the ground');
+  /* gate: gardening 75 AND The Worm Tunnels cleared */
+  st.gard.lv=75;st.ak.t_heap2=0;assert.equal(g.isOpen('t_heap3'),false,'level 75 alone is not enough');
+  assert.match(g.tradeMsg(A),/Defeat 150 foes in The Compost Heap: The Worm Tunnels/);
+  st.ak.t_heap2=g.AR.t_heap2.goal;st.gard.lv=74;assert.equal(g.isOpen('t_heap3'),false);assert.match(g.tradeMsg(A),/Gardening level 75/);
+  st.gard.lv=75;assert.equal(g.isOpen('t_heap3'),true);
+  /* black muck: nothing while the garden is closed */
+  const now=Date.now();st.gard.plots=[{s:'rose',t0:now},{s:null},{s:'tomato',t0:now-3600e3}];
+  st.ak.garden=0;const none0=[];for(let i=0;i<300;i++)g.tradeMuck(A,none0);assert.equal(none0.length,0,'garden closed: no muck');
+  for(let k=0;k<50&&!g.gOpen();k++)st.ak.garden=(st.ak.garden||0)+1000;assert.ok(g.gOpen(),'garden open');
+  /* only beds still growing (the ripe tomato bed and the empty bed are left alone), about A.muck per foe, MUCK_T seconds each, never past ripe */
+  assert.equal(g.muckBeds().length,1,'one bed still growing');
+  let n=0;const N=6000;const t0=st.gard.plots[0].t0;
+  for(let i=0;i<N;i++){const got=[];g.tradeMuck(A,got);if(got.length){n++;assert.match(got[0],/black muck for your Show Roses/)}if(!g.muckBeds().length)break}
+  assert.ok(n>0,'muck found');
+  const dur=g.gDur('rose')*1000;assert.ok(st.gard.plots[0].t0>=now-dur-5000&&st.gard.plots[0].t0<=t0,'never moved past ripe');
+  assert.equal(Math.ceil(dur/(g.MUCK_T*1000)),n,'MUCK_T seconds per shovel until ripe');
+  assert.equal(st.gard.plots[1].s,null);assert.equal(st.gard.plots[2].t0,now-3600e3,'ripe bed untouched');
+  st.gard.plots=[{s:'rose',t0:Date.now()}];let m=0;const M=6000;for(let i=0;i<M;i++){const got=[];g.tradeMuck(A,got);if(got.length){m++;st.gard.plots[0].t0=Date.now()}}
+  assert.ok(m/M>A.muck*.75&&m/M<A.muck*1.25,`muck rate ${m/M}`);
+  const tun=[];for(let i=0;i<300;i++)g.tradeMuck(g.AR.t_heap2,tun);assert.equal(tun.length,0,'no muck in the worm tunnels');
+  /* the gate item: only from its own boss; gardening tool x TRADE_GATE_MUL */
+  delete st.tgate;const m0=g.toolMul('gard');g.tradeGate(g.AR.t_back3);assert.equal(g.tradeGateHas('gard'),false);
+  g.tradeGate(A);assert.equal(g.tradeGateHas('gard'),true);assert.ok(Math.abs(g.toolMul('gard')-m0*g.TRADE_GATE_MUL)<1e-9,'tool x1.25');
+  assert.ok(g.MON.rotpumpkin.hp>g.MON.tunnelworm.hp,'tougher than stage 2');
+  assert.deepEqual(Array.from(g.matGrounds('fibre')).filter(x=>x==='The Compost Heap').length,1,'all stages share one name');
+});
+
+/* far-grounds bosses explain their own mechanic in the boss card (not Brunhilde's tea or Unit 9's lights) */
+test('far-grounds bosses: own mechanic texts', ()=>{
+  const g=game();
+  for(const id of ['ironjaw','motherdough','champmarrow']){const X=g.MON[id].mech;for(const k in X)assert.ok(X[k].d,`${id} ${k} has its own text`)}
+});

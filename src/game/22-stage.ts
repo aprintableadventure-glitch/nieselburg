@@ -199,6 +199,16 @@ Object.assign(BG,{
   r(0,54,200,4,'#c9ced6');r(0,58,200,14,'#9aa3ad');for(let i=0;i<200;i+=10)r(i,58,1,14,'#7d838d');
   for(let i=0;i<6;i++){const px=20+i*26;r(px,51,12,3,'#f4efe6');r(px+3,50,6,1,rnd()<.5?'#c8323b':'#d9a24b')}
   if(boss){r(150,18,32,36,'#a9d3e0');r(152,22,28,30,'#d9c08a');r(146,8,40,14,'#ecd9a8');r(158,13,3,1,'#1b1b22');r(170,13,3,1,'#1b1b22');r(184,2,2,18,'#b07a3a')}},
+ /* trade grounds stage 3 part 4: the rotting pit (a grey evening sky, the allotment fence, black bubbling muck with a sunken pumpkin and a burst green tank;
+    for the boss the sunken judging table with the giant striped marrow and its rosettes) */
+ t_heap3(r,x,rnd,boss){['#8a8f9a','#9a9aa0','#a8a4a0','#b4aca0'].forEach((c,i)=>r(0,i*9,200,9,c));
+  for(let i=0;i<200;i+=12){r(i,26,2,16,'#6b5a3e');r(i,29,12,1,'#7a6a4a');r(i,36,12,1,'#7a6a4a')}
+  r(0,42,200,30,'#2e2418');for(let i=0;i<14;i++){const px=fl(rnd()*196),py=46+fl(rnd()*22);r(px,py,3,2,'#4a3a22');r(px+1,py-1,1,1,'#6b5a2e')}
+  r(18,40,14,8,'#e08a2a');r(20,42,3,2,'#1b1b22');r(27,42,3,2,'#1b1b22');r(23,38,2,2,'#5a7a3a');
+  r(60,30,22,14,'#5a7a3a');r(70,32,1,10,'#1b1b22');r(66,44,12,3,'#7a6a3a');
+  for(let i=0;i<5;i++)r(100+i*16,50+(i%2)*6,2,2,'#7a6a3a');
+  if(boss){r(130,44,60,4,'#7a4a2a');r(134,48,3,8,'#7a4a2a');r(184,48,3,8,'#7a4a2a');r(134,26,52,18,'#5aa845');for(let i=138;i<184;i+=8)r(i,27,2,16,'#c9e08a');
+   r(146,32,3,2,'#1b1b22');r(166,32,3,2,'#1b1b22');r(140,24,4,4,'#c8323b');r(160,22,4,4,'#c8323b');r(176,25,4,4,'#3b6fd1')}},
  t_tip3(r,x,rnd,boss){['#a9b8c4','#b7c4ce','#c5d0d8','#d3dce2'].forEach((c,i)=>r(0,i*10,200,10,c));
   for(let i=0;i<7;i++){const px=fl(rnd()*190),py=3+fl(rnd()*22);r(px,py,5,1,'#f4efe6');r(px-1,py-1,2,1,'#f4efe6');r(px+4,py-1,2,1,'#f4efe6')}
   r(18,10,3,36,'#7d838d');r(17,6,5,4,'#e08a2a');r(18,3,3,3,'#f2c14e');r(19,1,1,2,'#ffe08a');
@@ -231,7 +241,7 @@ function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?
  (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_heap3:['leaves'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */
