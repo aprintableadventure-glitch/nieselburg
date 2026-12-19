@@ -110,11 +110,12 @@ const TEN_TRADE:Dict<Dict<number[]>>={
  phone:{wire:[10,15,25,35,50],fishoil:[4,6,10,15,20]},
  laser:{seashell:[8,12,20,30,40],beeswax:[4,6,10,15,25]},
  batrick:{screws:[8,12,20,30,40],driftwood:[5,8,12,20,30]},
- vend:{glass:[6,10,15,25,35]},
- jeweller:{glass:[10,15,25,35,50]}}; /* P7b part 2 added fibre, fish oil, seashell, beeswax and driftwood; Krystal's pearls come with fishing above 50 */
+ vend:{glass:[6,10,15,25,35],snacks:[5,8,12,20,30]},
+ jeweller:{glass:[10,15,25,35,50]}}; /* P7b part 2 added fibre, fish oil, seashell, beeswax and driftwood; Krystal's pearls come with fishing above 50;
+    part 3 added the kitchen's vending snacks */
 for(const[id,M]of Object.entries(TEN_TRADE)){const D:Dict=id==='jeweller'?JEWEL:TEN[id];if(!D)continue;for(const[k,a]of Object.entries(M))a.forEach((n,i)=>{const Q=D.q[TEN_TRADE_FROM-2+i];if(Q&&n>0)Q.m[k]=(Q.m[k]||0)+n})}
 /* where a trade-only material comes from, for order lists and the materials page ('' for ordinary junk) */
-const matSrc=(k:string)=>{const M=MATS[k];if(!M)return '';if(M.fish)return M.fl?`fountain only from Fishing ${M.fl}`:'fountain only';if(M.scav)return `bins only from Scavenging ${scavFrom(k)}`;if(M.gard)return `garden only from Gardening ${M.gl}`;return ''};
+const matSrc=(k:string)=>{const M=MATS[k];if(!M)return '';if(M.fish)return M.fl?`fountain only from Fishing ${M.fl}`:'fountain only';if(M.scav)return `bins only from Scavenging ${scavFrom(k)}`;if(M.gard)return `garden only from Gardening ${M.gl}`;if(M.cook)return `kitchen only from Cooking ${M.cl}`;return ''};
 const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T.n} foes anywhere`,elite:T=>`Defeat ${T.n} elite foes, anywhere`,fish:T=>`Cast ${T.n} times at the fountain`,cook:T=>`Cook ${T.n} portions at the Walentino`,
  boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:id==='jeweller'?`Do ${T.n} jobs at the gem bench (crack, cut or upgrade)`:`Make ${T.n} things here`,
  gem:T=>`Find ${T.n} gems in the city`};

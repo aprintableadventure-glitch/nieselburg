@@ -218,7 +218,7 @@ function buyFor(id,m){const D=E.DISH[id];for(const[k,q]of Object.entries(D.ing))
 function cookPick(){const st=E.st,L=st.cook.lv;
  for(const id of E.bfDishes().filter(id=>L>=E.DISH[id].lv).sort((a,b)=>E.DISH[b].lv-E.DISH[a].lv)){const m=canMake(id,Math.min(Math.ceil(COOK_SESS/E.cookT(id)),3*BF_KEEP-(st.stock[id]||0)));if((st.stock[id]||0)<BF_KEEP&&m>0)return [id,m]}
  if(L>=COOK_TO[prof])return null;let best=null,bv=0;
- for(const id in E.DISH){const D=E.DISH[id];if(D.bf||D.lv>L)continue;const n=Math.ceil(COOK_SESS/E.cookT(id)),m=canMake(id,n);if(m<1)continue;const v=(2+D.lv/5)/E.cookT(id)*Math.min(1,m/n);if(v>bv){bv=v;best=[id,m]}}
+ for(const id in E.DISH){const D=E.DISH[id];if(D.bf||D.mat||D.lv>L)continue; /* P7b part 3: the bot's shops never reach level 6, so it does not cook vending snacks */const n=Math.ceil(COOK_SESS/E.cookT(id)),m=canMake(id,n);if(m<1)continue;const v=(2+D.lv/5)/E.cookT(id)*Math.min(1,m/n);if(v>bv){bv=v;best=[id,m]}}
  return best}
 function cookSession(){const st=E.st;if(!st.flags.boss_toilet||!E.gOpen()|| /* no garden, no herbs: cooking would not lead to a plate */(st.act&&(st.act.k==='rest'||st.act.boss)))return;const c=cookPick();if(!c)return;const[id,n]=c;
  buyFor(id,n);E.act('stop');E.act('cookw',id);if(!(st.act&&st.act.k==='cookw')){go(B.cur||chooseArea());return}
