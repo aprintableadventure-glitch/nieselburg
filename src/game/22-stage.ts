@@ -154,6 +154,14 @@ Object.assign(BG,{
   r(0,42,200,3,'#2b3a30');for(let i=0;i<200;i+=7)r(i+fl(rnd()*4),40,2,3,'#3d6b34')},
  /* trade grounds part 1: the tip (grey sky, a hill of bulky waste with fridges, a sofa and a mattress, skips on the gravel, the weighbridge hut) */
  /* trade grounds stage 2: the sorting hall (corrugated wall with skylights, an overhead magnet on a gantry, the conveyor belt across the stage with rubbish on it, a baler on the right, the piano under a tarpaulin on the left, concrete floor) */
+ /* trade grounds stage 2 part 5: the lobby (marble wall with a row of clocks, brass rails and the long counter with glass screens, queue ropes on brass posts, a revolving door on the right, a chequered marble floor) */
+ t_vault2(r,x,rnd){r(0,0,200,50,'#d8d0c0');for(let i=0;i<200;i+=25)r(i,0,2,50,'#c4bba8');r(0,0,200,3,'#a8743a');
+  for(let i=0;i<4;i++){const cx=40+i*36;r(cx,6,12,12,'#f4efe6');r(cx,6,12,1,'#a8743a');r(cx+5,8,1,5,'#1a1a22');r(cx+6,11,3,1,'#1a1a22')}
+  r(10,26,140,6,'#6a4a2a');r(10,26,140,1,'#a8743a');for(let i=14;i<146;i+=22){r(i,14,18,12,'#cfe8f0');r(i,14,18,1,'#a8743a');r(i+8,26,2,2,'#1a1a22')}
+  r(10,32,140,18,'#7a5634');for(let i=14;i<146;i+=22)r(i,35,16,12,'#8a6640');
+  r(160,8,34,42,'#9fd3ff');r(160,8,34,3,'#a8743a');r(160,8,2,42,'#a8743a');r(192,8,2,42,'#a8743a');r(176,11,2,39,'#d9a55a');
+  r(0,50,200,22,'#e8e0d0');for(let y=50;y<72;y+=6)for(let i=((y-50)/6)%2?0:6;i<200;i+=12)r(i,y,6,6,'#3a3440');
+  for(const px of[30,70,110]){r(px,40,3,20,'#d9a55a');r(px-1,39,5,2,'#f2c14e')}for(const px of[30,70])for(let i=0;i<40;i++)r(px+2+i,44+fl(Math.sin(i/40*Math.PI)*5),1,1,'#8a1e2a')},
  /* trade grounds stage 2 part 4: the worm tunnels (dark soil with roots and stones, a plank-shored tunnel arch, a hanging bulb, a hand-painted sign, seed tins in the wall, a muddy floor with worm casts) */
  t_heap2(r,x,rnd){r(0,0,200,50,'#3e2a1a');for(let i=0;i<40;i++)r(fl(rnd()*198),fl(rnd()*48),2+fl(rnd()*3),1,rnd()<.5?'#5a3f2a':'#6b5a4a');
   for(let i=0;i<8;i++){const rx=fl(rnd()*196);for(let y=0;y<10+fl(rnd()*14);y++)r(rx+(y%5===4?1:0),y,1,1,'#a07a4a')}
@@ -197,7 +205,7 @@ function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?
  (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */

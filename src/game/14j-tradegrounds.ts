@@ -12,7 +12,9 @@
    every foe beaten pushes the bin round on by that many seconds). Stage-2 part 2: The Depths: The Canal (fxp as at the well, plus area field line:
    the line left in the water lands a catch from the fountain table now and then). Stage-2 part 3: Back of House: The Cold Store (area field chill:
    a foe beaten there turns up a frozen ready meal now and then, one portion of a dish you can cook). Stage-2 part 4: The Compost Heap: The Worm
-   Tunnels (area field dig: a foe beaten there unearths a seed packet now and then, a seed your gardening level can plant). The gates in the trade trees from the design come with the trees. ---------- */
+   Tunnels (area field dig: a foe beaten there unearths a seed packet now and then, a seed your gardening level can plant). Stage-2 part 5: The Vault:
+   The Lobby (safe-deposit boxes as in the back yard, plus area field lost: a lost earring under the counter now and then, Glitter Grit and
+   jewelcraft XP). That finishes stage 2 of all five. The gates in the trade trees from the design come with the trees. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -27,7 +29,7 @@ function tradeBox(A:Dict,il:number,drop:number,got:string[]){if(!A.vbox||R()>=A.
 const TRADE_PT={x:318,y:398}; /* the way in: the lane from the market square at the bottom of the map */
 const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should, down to the bricked-over canal. Later: the harbour basin.',a:'t_depths1'},
- {k:'jewel',n:'The Vault',x:300,y:84,d:'The back yard of a bank that closed in a hurry. Something is still switched on behind the vault door. Later: the vault lobby and the vault itself.',a:'t_vault1'},
+ {k:'jewel',n:'The Vault',x:300,y:84,d:'The back yard of a bank that closed in a hurry. Something is still switched on behind the vault door. Behind it: the lobby. Later: the vault itself.',a:'t_vault1'},
  {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again. Down the ramp: the cold store. Later: the big kitchen itself.',a:'t_back1'},
  {k:'gard',n:'The Compost Heap',x:128,y:300,d:'The allotments’ compost heap, warm all year round. Whatever lives in it has been eating very well. Underneath: the worm tunnels. Later: the rotting pit.',a:'t_heap1'},
  {k:'scav',n:'The Tip',x:430,y:262,d:'The council tip with the bulky waste.',a:'t_tip1'}];
@@ -57,6 +59,10 @@ function tradeChill(A:Dict,got:string[]){if(!A.chill||R()>=A.chill)return;const 
 const digSeeds=()=>Object.keys(SEEDS).filter(id=>SEEDS[id].w>0&&SEEDS[id].lv<=st.gard.lv);
 function tradeDig(A:Dict,got:string[]){if(!A.dig||!gOpen()||R()>=A.dig)return;const ok=new Set(digSeeds());if(!ok.size)return;let id='';for(let i=0;i<20&&!ok.has(id);i++)id=rollSeed();
  if(!ok.has(id))id=[...ok][fl(R()*ok.size)];st.gard.seeds[id]=(st.gard.seeds[id]||0)+1;got.push(`a buried packet of ${SEEDS[id].n}`)}
+/* The Lobby: a foe beaten there knocks something loose from behind the counter, and with chance A.lost it is a lost earring:
+   LOST_GRIT Glitter Grit for the gem bench (st.grit) and jewelcraft XP like cracking a tier-1 gem */
+const LOST_GRIT=3;
+function tradeLost(A:Dict,got:string[]){if(!A.lost||R()>=A.lost)return;st.grit=(st.grit||0)+LOST_GRIT;jcXp(JC_XP.crack);got.push(`a lost earring (${LOST_GRIT} Glitter Grit)`)}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */
 function tradeDecor(){return `<image href="${MAPIMG.trades}" width="640" height="440" style="image-rendering:pixelated"/>`}
 function tradeNodes(lab){const soon=TRADE_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;

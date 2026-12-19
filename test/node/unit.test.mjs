@@ -1292,3 +1292,26 @@ test('trade grounds stage 2: The Worm Tunnels open behind The Compost Heap at ga
   /* both stages share one name in the material sources */
   assert.deepEqual(Array.from(g.matGrounds('fibre')),['The Compost Heap']);
 });
+
+/* ---------- step 7, stage 2 part 5: The Vault: The Lobby (jewelcraft, 300-360) ---------- */
+test('trade grounds stage 2: The Lobby opens behind The Vault at jewelcraft 60, keeps the boxes and finds lost earrings', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_vault2;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'jewel');assert.equal(A.tst,2);assert.equal(A.from,'t_vault1');assert.deepEqual(Array.from(g.areaLv('t_vault2')),[300,360]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.lost>0&&A.lost<1);assert.equal(A.vbox,g.AR.t_vault1.vbox,'boxes as in the back yard');
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,330,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  /* gate: jewelcraft 60 AND The Back Yard cleared */
+  const J=g.jcSt();J.lv=50;assert.equal(g.isOpen('t_vault1'),true);assert.equal(g.isOpen('t_vault2'),false);
+  assert.match(g.tradeMsg(A),/Jewelcraft level 60/);assert.match(g.tradeMsg(A),/Defeat 120 foes in The Vault: The Back Yard/);
+  st.ak.t_vault1=g.AR.t_vault1.goal;assert.equal(g.isOpen('t_vault2'),false,'cleared stage 1 is not enough');
+  J.lv=60;st.ak.t_vault1=0;assert.equal(g.isOpen('t_vault2'),false,'level 60 alone is not enough');
+  st.ak.t_vault1=g.AR.t_vault1.goal;assert.equal(g.isOpen('t_vault2'),true);
+  /* lost earrings: about A.lost per foe, LOST_GRIT grit each, jewelcraft XP */
+  const gr0=st.grit||0,xp0=J.xp,lv0=J.lv;let n=0;const N=6000;
+  for(let i=0;i<N;i++){const got=[];g.tradeLost(A,got);if(got.length){n++;assert.match(got[0],/lost earring/)}}
+  assert.ok(n/N>A.lost*.75&&n/N<A.lost*1.25,`earring rate ${n/N}`);
+  assert.equal((st.grit||0)-gr0,n*g.LOST_GRIT,'grit per earring');assert.ok(J.xp>xp0||J.lv>lv0,'jewelcraft XP');
+  const none=[];for(let i=0;i<300;i++)g.tradeLost(g.AR.t_vault1,none);assert.equal(none.length,0,'no lost earrings in the back yard');
+  assert.ok(g.MON.revdoor.hp>g.MON.nguard.hp,'tougher than stage 1');
+  assert.deepEqual(Array.from(g.matGrounds('battery')).filter(x=>x==='The Vault').length,1,'both stages share one name');
+});
