@@ -8,7 +8,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'rounddl':{const raw=localStorage.getItem(KEY+'-round'+v);if(!raw){note('The old save is no longer on this device.','bad',true);break}const url=URL.createObjectURL(new Blob([btoa(unescape(encodeURIComponent(raw)))],{type:'text/plain'})),el=document.createElement('a');el.href=url;el.download=`nieselburg-round${v}-save.txt`;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);return}
  case'opts':$('#modal').innerHTML=optCard();return;
  case'optclose':$('#modal').innerHTML='';return;
- case'optset':{const[k,x]=String(v).split(':');if(!(k in OPT))return;OPT[k]=x==='true'?true:x==='false'?false:+x;optSave();optApply();$('#modal').innerHTML=optCard();if(k==='snd'||k==='vol')snd('click');dirty=true;return}
+ case'optset':{const[k,x]=String(v).split(':');if(!(k in OPT))return;OPT[k]=x==='true'?true:x==='false'?false:isNaN(+x)?x:+x;optSave();optApply();$('#modal').innerHTML=optCard();if(k==='snd'||k==='vol')snd('click');dirty=true;return}
  case'opthints':{for(const k in HINTS)delete st.hints[k];st.hints.fight=1;$('#modal').innerHTML='';note('All tips will show again when their moment comes.','good',true);break}
  case'optnews':{st.newsSeen='';$('#modal').innerHTML='';break}
  case'newsok':st.newsSeen=NEWS_V;$('#modal').innerHTML='';break;
