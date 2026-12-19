@@ -183,7 +183,12 @@ with sync_playwright() as p:
             else:
                 hb.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                 if 'Fishing level 75' not in pg.locator('#main').inner_text():errs.append('The Harbour Basin: locked text missing')
-            if pg.locator('svg.map [data-a="tsign"]').count()!=3:errs.append('far grounds: expected three signs')
+            bk=pg.locator('svg.map [data-a="area"][data-v="t_back3"]')  # stage 3 part 3: The Big Kitchen, locked (cooking below 75)
+            if not bk.count():errs.append('The Big Kitchen missing on the far grounds map')
+            else:
+                bk.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                if 'Cooking level 75' not in pg.locator('#main').inner_text():errs.append('The Big Kitchen: locked text missing')
+            if pg.locator('svg.map [data-a="tsign"]').count()!=2:errs.append('far grounds: expected two signs')
             else:
                 pg.locator('svg.map [data-a="tsign"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                 if 'stage 3' not in pg.locator('#main').inner_text():errs.append('far grounds: sign card missing')
