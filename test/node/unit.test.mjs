@@ -1115,7 +1115,7 @@ test('trade grounds: the map opens at any trade 50, The Tip only at scavenging 5
   assert.ok(g.MON.fridgemimic.hp>g.MON.parcel.hp*0.8&&g.MON.fridgemimic.hp<g.MON.chairstack.hp,'between Gate 3 and the late Hafenost areas');
   /* the signs of the grounds that are not built yet */
   for(const G of g.TRADE_GROUNDS){assert.ok(g.PROF[G.k],`${G.k} is a trade`);if(!G.a)assert.match(g.tradeSignInfo(G.k),/later update/)}
-  g.act('tsign','cook');assert.equal(g.ui?g.ui.tsign:'cook','cook');
+  g.act('tsign','gard');assert.equal(g.ui?g.ui.tsign:'gard','gard');
 });
 test('trade grounds part 2: The Depths opens at fishing 50 and gives fishing XP per foe', ()=>{
   const g=game(),st=g.st,A=g.AR.t_depths1;
@@ -1130,5 +1130,23 @@ test('trade grounds part 2: The Depths opens at fishing 50 and gives fishing XP 
   g.tradeKillXp(A);const x1=st.fish.xp;assert.ok(Math.abs(x1-Math.round(A.fxp*g.fishXpBase()*10)/10)<1e-9,'fxp casts of XP');
   g.tradeKillXp(g.AR.t_tip1);assert.equal(st.fish.xp,x1,'no fishing XP at The Tip');
   /* the sign of a later ground still shows its card */
-  assert.match(g.tradeSignInfo('cook'),/later update/);
+  assert.match(g.tradeSignInfo('gard'),/later update/);
+});
+test('trade grounds part 3: Back of House opens at cooking 50 and drops delivery crates', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_back1;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'cook');assert.equal(A.from,'trades');assert.deepEqual(Array.from(g.areaLv('t_back1')),[220,260]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.crate>0&&A.crate<1);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,240,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.equal(g.isOpen('t_back1'),false);st.fish.lv=50;assert.equal(g.isOpen('t_back1'),false,'fishing does not open it');
+  assert.match(g.tradeMsg(A),/Cooking level 50/);
+  st.cook.lv=50;assert.equal(g.isOpen('t_back1'),true);
+  assert.equal(g.TRADE_GROUNDS.find(x=>x.k==='cook').a,'t_back1');
+  /* crates: only ingredients Morna sells (no herbs, no bait), CRATE_N portions each, about A.crate of the foes */
+  const ks=g.CRATE_ING();assert.ok(ks.length>3);assert.ok(!ks.includes('bait')&&!ks.includes('basil'));
+  const before=ks.reduce((s,k)=>s+(st.stock[k]||0),0);let n=0;const N=4000;
+  for(let i=0;i<N;i++){const got=[];g.tradeCrate(A,got);if(got.length){n++;assert.match(got[0],/delivery crate/)}}
+  const after=ks.reduce((s,k)=>s+(st.stock[k]||0),0);assert.equal(after-before,n*g.CRATE_N);
+  assert.ok(Math.abs(n/N-A.crate)<0.03,`crate rate ${n/N}`);
+  const got=[];g.tradeCrate(g.AR.t_tip1,got);assert.equal(got.length,0,'no crates at The Tip');
 });

@@ -2,15 +2,19 @@
    normal areas with mastery and shifts, their own foes and loot, values from FOE_CURVE (AREA_LV). Stage 1 of each ground is made for 220-260
    (about Big Gaz); stages 2 and 3 follow later, behind gates in the trade trees.
    The map opens once any trade reaches PROF_HALF; a ground opens once its own trade does (area field trade, isOpen: from 'trades').
-   Part 1 (19.12.2026) builds the map and The Tip (scavenging); part 2 The Depths (fishing, area field fxp: fishing XP per foe beaten).
+   Part 1 (19.12.2026) builds the map and The Tip (scavenging); part 2 The Depths (fishing, area field fxp: fishing XP per foe beaten);
+   part 3 Back of House (cooking, area field crate: a delivery crate with ingredients per foe beaten, by chance).
    The other grounds stand on the map as signs until they are built. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
+/* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
+const CRATE_N=2,CRATE_ING=()=>Object.keys(ING).filter(k=>!ING[k].herb&&k!=='bait');
+function tradeCrate(A:Dict,got:string[]){if(!A.crate||R()>=A.crate)return;const ks=CRATE_ING(),id=ks[fl(R()*ks.length)];st.stock[id]=(st.stock[id]||0)+CRATE_N;got.push(`a delivery crate (${CRATE_N} ${ING[id].n.toLowerCase()})`)}
 const TRADE_PT={x:318,y:398}; /* the way in: the lane from the market square at the bottom of the map */
 const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should. Later: the canal and the harbour basin.',a:'t_depths1'},
  {k:'jewel',n:'The Vault',x:300,y:84,d:'The back yard of a bank that closed in a hurry. Something is still switched on behind the vault door.'},
- {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again.'},
+ {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again. Later: the cold store and the big kitchen itself.',a:'t_back1'},
  {k:'gard',n:'The Compost Heap',x:128,y:300,d:'The allotments’ compost heap, warm all year round. Whatever lives in it has been eating very well.'},
  {k:'scav',n:'The Tip',x:430,y:262,d:'The council tip with the bulky waste.',a:'t_tip1'}];
 const tradeZoneOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&Object.keys(PROF).some(k=>PROF[k].s().lv>=PROF_HALF));
