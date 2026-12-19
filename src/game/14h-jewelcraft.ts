@@ -13,7 +13,7 @@ const JC_WHEEL={t:600,grit:2,keep:50};
 const JC_POLISH={lv:10,max:3,grit:[2,5,12],c:[400,1200,3500],up:.35,brk:.25,brkLv:.004 /* less per level above lv */,brkMin:.05,lv30:30,cut30:.75};
 /* milestones shown on the bench: level, text, built yet */
 const JC_MS:[number,string,number][]=[[1,'The polishing wheel grinds Glass Shards into Glitter Grit',1],[10,'Polishing: lift a pouch gem one tier, at a risk',1],
- [10,'Cut by hand: stop the cut in the green',1],[20,'Settings for the shops (coming later)',0],[30,'Break risk a quarter lower',1],[40,'Polish for the shops (coming later)',0],[50,'The vault behind the shop, a pet and a trade trinket (coming later)',0]];
+ [10,'Cut by hand: stop the cut in the green',1],[20,'Settings for the shops (coming later)',0],[30,'Break risk a quarter lower',1],[40,'Polish for the shops (coming later)',0],[50,'The Cracked Loupe, your trade tool (Home tab)',1],[50,'The vault behind the shop and a pet (coming later)',0]];
 PROF.jewel={n:'Jewelcraft',ic:'ic:gem',who:'Krystal’s gem bench',s:()=>st.jc,need:(L:number)=>jcNeed(L),tab:'jeweller',
  main:'Only a specialist jeweller goes past level 50: engraving stones for the laser shop, the vault behind the counter and, at the very top, master cuts with skills nobody else can make.'};
 PROF_SOON.splice(PROF_SOON.indexOf('Jewelcraft'),1);
