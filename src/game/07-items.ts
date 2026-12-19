@@ -189,6 +189,9 @@ Object.assign(ITEMS,{
  /* step 7 stage 3 part 4: loot from The Compost Heap: The Rotting Pit (gardening ground, 400-460) and its end boss, the champion marrow */
  pithat:{n:'Fly-Net Beekeeper’s Hat',sl:'head',st:{hp:72,def:14,acc:12,resL:.12},t:'#e6e0c8'},pitfork:{n:'Muck Fork With a Bent Prong',sl:'main',st:{apen:0.14,dmg:74,acc:28},t:'#7d838d'},
  pitsmock:{n:'Rubberised Muck-Spreader’s Smock',sl:'body',st:{hp:96,def:16,resL:.14},t:'#5a7a3a'},marrowrosette:{n:'The Champion Marrow’s Faded Rosettes',sl:'neck',st:{dmg:18,acc:18,crit:.03,resL:.08},t:'#c8323b'},
+ /* step 7 stage 3 part 5: loot from The Vault: The Strongroom (jewelcraft ground, 400-460) and its end boss, the time lock */
+ srcap:{n:'Vault Engineer’s Headlamp Cap',sl:'head',st:{hp:72,def:14,acc:12,resL:.12},t:'#3b4a6b'},srdrill:{n:'Safecracker’s Hand Drill',sl:'main',st:{apen:0.14,dmg:74,acc:28},t:'#9aa3ad'},
+ srvest:{n:'Armoured Courier’s Vest',sl:'body',st:{hp:96,def:16,resL:.14},t:'#4a5a3a'},timedial:{n:'The Time Lock’s Brass Dial',sl:'neck',st:{dmg:18,acc:18,crit:.03,resL:.08},t:'#c9a53a'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -296,6 +299,9 @@ Object.assign(ITEMS,{
  pitmedal:{n:'The Allotment Show Medal Nobody Claimed',sl:'trinket',uq:'mythic',st:{eva:28,acc:28,hpP:.06,rare:.3},t:'#f2c14e'},
  pitspade:{n:'The Gravedigger’s Spade off the Pit Fence',sl:'main',uq:'legendary',st:{apen:.22,dmg:150,acc:52,accP:.06},t:'#5a5f6b'},
  pitcoat:{n:'The Muck-Spreader’s Waxed Long Coat',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resL:.3,resF:.1},t:'#3e5a2a'},
+ srbar:{n:'The Gold Bar With the Wrong Serial Number',sl:'trinket',uq:'mythic',st:{eva:28,acc:28,crit:.04,rare:.3},t:'#f2c14e'},
+ srlever:{n:'The Strongroom’s Spare Door Lever',sl:'main',uq:'legendary',st:{apen:.22,dmg:150,acc:52,stun:.1},t:'#9aa3ad'},
+ srcoat:{n:'The Bank Manager’s Pinstripe Overcoat',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resL:.3,resC:.1},t:'#2b3040'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
