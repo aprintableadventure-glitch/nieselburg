@@ -1348,3 +1348,30 @@ test('trade grounds stage 3: The Summit on the far grounds opens behind The Sort
   assert.ok(g.MON.binbag.hp>g.MON.tipmagnet.hp,'tougher than stage 2');
   assert.deepEqual(Array.from(g.matGrounds('screws')).filter(x=>x==='The Tip').length,1,'all stages share one name');
 });
+
+/* ---------- step 7, stage 3 part 2: The Depths: The Harbour Basin (fishing, 400-460) on the far grounds map, with Old Ironjaw ---------- */
+test('trade grounds stage 3: The Harbour Basin opens behind The Canal at fishing 75; crab pots; Old Ironjaw gives the gate item', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_depths3;
+  assert.equal(A.zone,'tfar');assert.equal(A.trade,'fish');assert.equal(A.tst,3);assert.equal(A.from,'tfar');assert.equal(A.after,'t_depths2');assert.deepEqual(Array.from(g.areaLv('t_depths3')),[400,460]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.fxp>0,'fishing XP per foe');assert.ok(A.pot>0&&A.pot<1);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,430,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  const B=g.MON[A.boss];assert.ok(B&&B.boss,'end boss');assert.equal(B.lv,460);assert.ok(g.ART.mon[B.s],'boss sprite');assert.ok(B.mech.dark&&B.mech.dark.on,'silt mechanic with its own text');for(const[d]of B.d)assert.ok(g.ITEMS[d],`boss drops ${d}`);
+  assert.equal(g.TRADE_GATE.fish.a,'t_depths3');assert.ok(g.TFAR_GROUNDS.find(G=>G.k==='fish').a==='t_depths3','sign replaced by the ground');
+  /* gate: fishing 75 AND The Canal cleared */
+  st.fish.lv=75;st.ak.t_depths2=0;assert.equal(g.isOpen('t_depths3'),false,'level 75 alone is not enough');
+  assert.match(g.tradeMsg(A),/Defeat 150 foes in The Depths: The Canal/);
+  st.ak.t_depths2=g.AR.t_depths2.goal;st.fish.lv=74;assert.equal(g.isOpen('t_depths3'),false);assert.match(g.tradeMsg(A),/Fishing level 75/);
+  st.fish.lv=75;assert.equal(g.isOpen('t_depths3'),true);
+  /* crab pots: about A.pot per foe, POT_N of one fishing material */
+  let n=0;const N=6000;const reset=()=>{for(const id of g.POT_MATS)st.mats[id]=0};reset();
+  for(let i=0;i<N;i++){const got=[];g.tradePot(A,got);if(got.length){n++;assert.match(got[0],/a crab pot with .* ×2/)}if(i%100===0)reset()}
+  assert.ok(n/N>A.pot*.75&&n/N<A.pot*1.25,`pot rate ${n/N}`);
+  const none=[];for(let i=0;i<300;i++)g.tradePot(g.AR.t_depths2,none);assert.equal(none.length,0,'no crab pots in the canal');
+  /* the gate item: only from its own boss; fishing tool x TRADE_GATE_MUL, scavenging tool unchanged */
+  delete st.tgate;const m0=g.toolMul('fish'),s0=g.toolMul('scav');g.tradeGate(g.AR.t_tip3);assert.equal(g.tradeGateHas('fish'),false);
+  g.tradeGate(A);assert.equal(g.tradeGateHas('fish'),true);assert.ok(Math.abs(g.toolMul('fish')-m0*g.TRADE_GATE_MUL)<1e-9,'tool x1.25');
+  assert.ok(Math.abs(g.toolMul('scav')-s0*g.TRADE_GATE_MUL)<1e-9,'the scav key came from The Summit');
+  assert.ok(g.MON.swimtrolley.hp>g.MON.canalmud.hp,'tougher than stage 2');
+  assert.deepEqual(Array.from(g.matGrounds('fishoil')).filter(x=>x==='The Depths').length,1,'all stages share one name');
+});

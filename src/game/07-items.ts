@@ -180,6 +180,9 @@ Object.assign(ITEMS,{
 /* step 7 stage 3 part 1: loot from The Tip: The Summit (scavenging ground, 400-460) and its end boss, Admiral Squawk */
  gullhelm:{n:'Gull-Proof Hard Hat',sl:'head',st:{hp:72,def:14,acc:14,resF:.12},t:'#e0b030'},tipprod:{n:'Landfill Compactor Spike',sl:'main',st:{apen:0.14,dmg:74,acc:28},t:'#7d838d'},
  methanecoat:{n:'Gas-Monitor Coat',sl:'body',st:{hp:96,def:16,resF:.14},t:'#b6d36a'},admiralhat:{n:'Admiral Squawk’s Bicorne',sl:'head',st:{hp:84,def:16,acc:18,eva:10},t:'#26346a'},
+ /* step 7 stage 3 part 2: loot from The Depths: The Harbour Basin (fishing ground, 400-460) and its end boss, Old Ironjaw */
+ hbhelm:{n:'Harbour Diver’s Brass Helmet',sl:'head',st:{hp:72,def:14,acc:12,resC:.12},t:'#c9a24a'},hbgaff:{n:'Harbour Crane Gaff',sl:'main',st:{apen:0.14,dmg:74,acc:28},t:'#7d838d'},
+ hbcoat:{n:'Quay-Wall Oilskin Coat',sl:'body',st:{hp:96,def:16,resC:.14},t:'#e0b030'},ironjawhooks:{n:'Old Ironjaw’s String of Lost Hooks',sl:'neck',st:{dmg:18,acc:18,crit:.03,resC:.08},t:'#9aa3ad'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -278,6 +281,9 @@ Object.assign(ITEMS,{
  summitflag:{n:'The Flag on Top of the Tip',sl:'trinket',uq:'mythic',st:{eva:28,acc:28,matx:.25,rare:.3},t:'#c8323b'},
  compactorhook:{n:'The Compactor’s Bent Tooth',sl:'main',uq:'legendary',st:{apen:.22,dmg:150,acc:52,stun:.08},t:'#e0b030'},
  gullcoat:{n:'The Landfill Warden’s Gull-Spattered Parka',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resF:.3,resL:.1},t:'#3a5a3a'},
+ hbbuoy:{n:'The Bell Buoy That Rings for Nobody',sl:'trinket',uq:'mythic',st:{eva:28,acc:28,matx:.25,rare:.3},t:'#c8323b'},
+ hbanchor:{n:'The Anchor off the Last Ferry',sl:'main',uq:'legendary',st:{apen:.22,dmg:150,acc:52,accP:.06},t:'#5a5f6b'},
+ hbsuit:{n:'The Harbour Diver’s Canvas Suit',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resC:.3,resL:.1},t:'#8a7a5a'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},

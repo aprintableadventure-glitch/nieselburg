@@ -19,7 +19,8 @@
    once its stage-2 ground (area field after) is cleared and the trade is at TRADE_STAGE_LV[3]. Each has a small end boss that drops the
    ground's gate item on the first win (TRADE_GATE): for now it makes that trade's tool TRADE_GATE_MUL times stronger; later it also opens
    the gate nodes in the trade trees. Stage-3 part 1 (19.12.2026): The Tip: The Summit (area field gull: a gull drops a bin-only material
-   now and then; own bin) with Admiral Squawk. ---------- */
+   now and then; own bin) with Admiral Squawk. Stage-3 part 2: The Depths: The Harbour Basin (fxp as on every Depths stage, plus area
+   field pot: a crab pot off the harbour wall now and then, POT_N of one fishing material) with Old Ironjaw. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -74,7 +75,7 @@ const TFAR_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'cook',n:'The Big Kitchen',x:120,y:104,d:'The big kitchen itself, where the ring road’s restaurants cook for a thousand covers a night and something has started cooking back.'},
  {k:'jewel',n:'The Strongroom',x:320,y:80,d:'Behind the vault door of the old savings bank, standing open since 2009. Something inside is still counting.'},
  {k:'scav',n:'The Summit',x:496,y:128,d:'The top of the landfill, the highest point for miles.',a:'t_tip3'},
- {k:'fish',n:'The Harbour Basin',x:152,y:304,d:'Where the town canal comes out into the old harbour basin, deep, black and full of things that were thrown off the quay.'},
+ {k:'fish',n:'The Harbour Basin',x:152,y:304,d:'Where the town canal comes out into the old harbour basin, deep, black and full of things that were thrown off the quay.',a:'t_depths3'},
  {k:'gard',n:'The Rotting Pit',x:384,y:288,d:'The pit behind the allotments where everything too far gone for the compost heap ends up. It bubbles.'}];
 /* the far grounds open once any stage-2 ground is cleared (or the first stage-3 trade level is reached) */
 const tfarOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&tradeZoneOpen()&&(AREAS.some(A=>A.tst===2&&done(A.id))||Object.keys(PROF).some(k=>PROF[k].s().lv>=TRADE_STAGE_LV[3])));
@@ -87,10 +88,15 @@ function tfarNodes(lab){const soon=TFAR_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=
 /* the gate items: one per trade, from the small end boss of its stage-3 ground (first win). Kept in st.tgate (new field, empty by default) */
 const TRADE_GATE_MUL=1.25;
 const TRADE_GATE:Dict<{n:string;a:string;d:string}>={
- scav:{n:'The Tip Foreman’s Master Key',a:'t_tip3',d:'A brass key on a lanyard the gulls had been keeping under the paint tin. It opens every gate, shed and skip lock at the council tip.'}};
+ scav:{n:'The Tip Foreman’s Master Key',a:'t_tip3',d:'A brass key on a lanyard the gulls had been keeping under the paint tin. It opens every gate, shed and skip lock at the council tip.'},
+ fish:{n:'The Harbourmaster’s Brass Telescope',a:'t_depths3',d:'Old Ironjaw had swallowed it with the harbourmaster’s last cast in 1981. Through it you can see every ripple in the basin, and which ones have a fish under them.'}};
 const tradeGateHas=(k:string)=>!!(st.tgate&&st.tgate[k]);
 function tradeGate(A:Dict){const k=A.trade,G=TRADE_GATE[k];if(!G||G.a!==A.id||tradeGateHas(k))return;(st.tgate||(st.tgate={}))[k]=1;SC=null;
  note(`${G.n}! Your ${TOOLS[k]?TOOLS[k].n:'trade tool'} works ${pct(TRADE_GATE_MUL-1)} better from now on${TOOLS[k]&&!toolSt().own[k]?' (once you have made it)':''}.`,'good',true)}
+/* The Harbour Basin: a foe beaten there knocks into the crab pots on the harbour wall, and with chance A.pot you haul one up:
+   POT_N of one fishing material (seashells, driftwood, fish oil; MATS field fish). Store caps as everywhere (addMat) */
+const POT_N=2,POT_MATS=['seashell','driftwood','fishoil'];
+function tradePot(A:Dict,got:string[]){if(!A.pot||R()>=A.pot)return;const id=POT_MATS[fl(R()*POT_MATS.length)],n=addMat(id,POT_N);if(n)got.push(`a crab pot with ${MATS[id].n}${n>1?` ×${n}`:''}`)}
 /* The Summit: a foe beaten there scares the gulls off something, and with chance A.gull a gull drops a bin-only material (wire, screws, glass) at your feet */
 function tradeGull(A:Dict,got:string[]){if(!A.gull||R()>=A.gull)return;const id=SCAV_NEW[fl(R()*SCAV_NEW.length)][0];if(addMat(id,1))got.push(`${MATS[id].n} a gull dropped`)}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */

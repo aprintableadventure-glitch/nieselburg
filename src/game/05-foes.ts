@@ -202,6 +202,12 @@ const MON={
  binbag:{n:'Bin Bag That Rolls Uphill',tp:'armoured',act:'stun',lv:430,s:'binbag',hp:960,dm:[36,78],arm:17,acc:112,eva:70,sp:2.6,xp:76,c:[44,70],d:[['gullhelm',.03],['tipprod',.02]]},
  gasbubble:{n:'Bubble of Landfill Gas With a Lit Match',el:['fire',.4],tp:'swift',act:'steal',lv:430,s:'gasbubble',hp:800,dm:[34,74],arm:10,acc:118,eva:104,sp:2.4,xp:70,c:[42,68],d:[['methanecoat',.03],['gullhelm',.02]]},
  compactor:{n:'The Compactor That Ate a Car',ap:0.15,tp:'brute',act:'pack',lv:430,s:'compactor',hp:4700,dm:[52,116],arm:19,acc:126,eva:72,sp:3,xp:380,c:[440,600],d:[['tipprod',.5],['methanecoat',.5]]},
+ /* Trade grounds step 7, stage 3 part 2 (19.12.2026): The Depths: The Harbour Basin, the top stage of the fishing ground (400-460), on the far grounds map. Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape */
+ swimtrolley:{n:'Shopping Trolley That Learned to Swim',tp:'armoured',act:'stun',lv:430,s:'swimtrolley',hp:960,dm:[36,78],arm:17,acc:112,eva:68,sp:2.6,xp:76,c:[44,70],d:[['hbhelm',.03],['hbgaff',.02]]},
+ keyshoal:{n:'Shoal of Lost Car Keys',el:['cold',.4],tp:'swift',act:'steal',lv:430,s:'keyshoal',hp:800,dm:[34,74],arm:10,acc:118,eva:106,sp:2.4,xp:70,c:[42,68],d:[['hbcoat',.03],['hbhelm',.02]]},
+ sunkferry:{n:'The Ferry That Sank in 1974',el:['cold',.6],ap:0.15,tp:'brute',act:'pack',lv:430,s:'sunkferry',hp:4700,dm:[52,116],arm:19,acc:126,eva:70,sp:3,xp:380,c:[440,600],d:[['hbgaff',.5],['hbcoat',.5]]},
+ /* step 7 stage 3 part 2: the small end boss of The Harbour Basin; every 18 s he stirs up the silt (mech dark: your Accuracy x.6, he attacks faster for 7 s) */
+ ironjaw:{n:'Old Ironjaw, the Pike Under the Crane',s:'ironjaw',boss:1,mech:{dark:{every:18,dur:7,acc:.6,sp:.8,on:'Old Ironjaw stirs up the silt! You can barely see him',off:'The silt settles'}},ap:0.12,lv:1,hp:8000,regen:.001,dm:[36,68],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[1000,1400],d:[['ironjawhooks',1]]},
  /* step 7 stage 3: the small end boss of The Summit; it drops the ground's gate item on the first win (TRADE_GATE, 14j-tradegrounds.ts) */
  squawk:{n:'Admiral Squawk, Lord of the Landfill',s:'squawk',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.12,lv:1,hp:8000,regen:.001,dm:[36,68],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[1000,1400],d:[['admiralhat',1]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
