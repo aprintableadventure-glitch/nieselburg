@@ -1,0 +1,251 @@
+"""Pinboard rollout part 3 (19.12.2026): 96x96 portraits in the chunky style, four moods each like portraits.py
+(n neutral, h happy/smug, a annoyed, s surprised). Same people and looks as the 32x32 busts, one size up.
+Run: python3 art/bigportraits.py  -> writes ST_PORT into src/game/03a-style-test.ts, preview /tmp/bigportraits.png"""
+import json,re,os
+from px import C,K,dark,light,render
+from chunky import shade3,SK,EYE,WH
+R='#d8343f';Y='#f4c430';MT='#c9ced6';MD='#7d838d'
+
+def bust(top,skin=SK,neck=True):
+    c=C(96,96)
+    c.poly([(4,95),(10,80),(28,72),(68,72),(86,80),(92,95)],top)
+    if neck:c.rect(40,60,56,76,skin)
+    c.ell(48,40,24,26,skin);c.ell(24,44,3,6,skin);c.ell(72,44,3,6,skin)
+    return c
+def face(c,m,ey=40,my=57,skin=SK,brow=K,mouth=True,lips=None):
+    L,Rx=36,56
+    sh=dark(skin,.78);c.noshade.add(sh)
+    if m=='h':
+        for x in(L,Rx):c.rect(x,ey+2,x+4,ey+3,EYE);c.px(x-1,ey+4,EYE);c.px(x+5,ey+4,EYE)
+        c.line(L-2,ey-6,L+6,ey-7,brow);c.line(Rx-2,ey-7,Rx+6,ey-6,brow)
+        if mouth:c.rect(42,my,54,my+1,lips or EYE);c.rect(40,my-2,41,my-1,lips or EYE);c.rect(55,my-2,56,my-1,lips or EYE)
+    elif m=='a':
+        for x in(L,Rx):c.rect(x,ey+2,x+4,ey+5,EYE);c.px(x,ey+2,WH)
+        c.line(L-3,ey-5,L+6,ey-1,brow);c.line(L-3,ey-4,L+6,ey,brow);c.line(Rx-2,ey-1,Rx+7,ey-5,brow);c.line(Rx-2,ey,Rx+7,ey-4,brow)
+        if mouth:c.rect(42,my,54,my+1,lips or EYE);c.rect(40,my+2,41,my+3,lips or EYE);c.rect(55,my+2,56,my+3,lips or EYE)
+    elif m=='s':
+        for x in(L,Rx):c.rect(x-1,ey-1,x+5,ey+7,WH);c.rect(x,ey+1,x+4,ey+6,EYE);c.rect(x+1,ey+1,x+2,ey+2,WH)
+        c.line(L-2,ey-9,L+6,ey-10,brow);c.line(Rx-2,ey-10,Rx+6,ey-9,brow)
+        if mouth:c.ell(48,my+1,3,4,lips or EYE);c.ell(48,my+2,1,2,'#7a2a2a')
+    else:
+        for x in(L,Rx):c.rect(x,ey,x+4,ey+7,EYE);c.rect(x,ey,x+1,ey+1,WH)
+        c.line(L-2,ey-6,L+6,ey-6,brow);c.line(Rx-2,ey-6,Rx+6,ey-6,brow)
+        if mouth:c.rect(42,my,54,my+1,lips or sh)
+    c.rect(46,ey+10,49,ey+11,sh)
+def clear_face(c,skin=SK):
+    # hair never covers the eyes and brows: the face window inside the head goes back to skin
+    for y in range(31,48):
+        for x in range(30,67):
+            if ((x-48)/24)**2+((y-40)/26)**2<=1 and c.g[y][x] is not None:c.g[y][x]=skin
+def make(draw,post,clear=True):
+    out={}
+    for m in 'nhas':
+        c=draw()
+        if clear:clear_face(c)
+        shade3(c);post(c,m);out[m]=c
+    return out
+def specs(c,col,ey=40):
+    for x in(33,53):c.rect(x,ey-3,x+10,ey-3,col);c.rect(x,ey+10,x+10,ey+10,col);c.rect(x,ey-3,x,ey+10,col);c.rect(x+10,ey-3,x+10,ey+10,col)
+    c.rect(44,ey+1,52,ey+1,col)
+
+def dale():
+    HA='#6b5a48';TOP='#9aa3ad'
+    def d():
+        c=bust(TOP);c.ell(48,73,10,4,SK)
+        c.rect(26,28,31,46,HA);c.rect(65,28,70,46,HA)
+        for i,y in enumerate((18,21,24)):c.line(28+i,y+5,66-i*3,y,HA);c.line(28+i,y+6,66-i*3,y+1,HA)
+        c.ell(40,86,4,3,'#c9b36a');c.rect(76,82,86,95,'#2b2f36');c.px(80,86,R);c.px(80,90,'#6fb7ff')
+        return c
+    def p(c,m):
+        face(c,m,brow=dark(HA,.75),my=58)
+        for x,y in((34,55),(38,59),(43,61),(48,62),(53,61),(58,59),(62,55),(36,51),(60,51),(41,64),(55,64),(46,65),(50,65)):c.rect(x,y,x+1,y,'#8b6e58')
+        if m=='n':c.rect(35,40,41,41,dark(SK,.85));c.rect(55,40,61,41,dark(SK,.85))
+    return make(d,p)
+def sharon():
+    HA='#c98a4a';TOP='#e05a9a'
+    def d():
+        c=C(96,96);c.ell(48,40,40,34,HA);c.rect(10,40,26,80,HA);c.rect(70,40,86,80,HA)
+        for x,y in((12,78),(26,82),(70,82),(84,78),(8,50),(88,50),(20,10),(76,10),(48,6)):c.ell(x,y,7,7,HA)
+        b=bust(TOP);[[c.px(x,y,b.g[y][x]) for x in range(96) if b.g[y][x]] for y in range(96)]
+        c.ell(48,20,22,9,HA);c.poly([(26,22),(44,16),(30,36)],HA)
+        c.poly([(40,72),(48,82),(56,72)],SK)
+        c.rect(70,78,86,95,'#e7e2cf');c.rect(72,82,84,86,'#b9bfc8');c.rect(72,89,78,91,Y)
+        return c
+    def p(c,m):
+        face(c,m,brow='#8a5a2a',lips=R)
+        for x in(35,55):c.px(x-1,38,EYE);c.px(x+6,37,EYE)
+        for x in(23,73):c.ell(x,54,4,4,Y);c.ell(x,54,2,2,None) if False else None;c.ell(x,54,2,2,SK)
+        c.rect(30,50,32,51,'#f07a9a');c.rect(64,50,66,51,'#f07a9a')
+    return make(d,p)
+def vance():
+    HB='#d9d2c0';BL='#5a2f4a'
+    def d():
+        c=bust(BL);c.poly([(38,72),(48,90),(58,72)],WH)
+        c.ell(48,28,26,18,HB);c.rect(20,28,28,66,HB);c.rect(68,28,76,66,HB);c.poly([(26,24),(62,14),(36,36)],HB);c.poly([(62,14),(72,20),(70,30)],HB)
+        c.ell(66,84,3,3,Y);c.ell(66,84,1,1,R)
+        return c
+    def p(c,m):
+        face(c,m,brow='#8a7a5a',lips=R)
+        for x in(35,55):c.px(x-1,38,EYE);c.px(x+6,37,EYE)
+        c.ell(23,60,2,2,WH);c.ell(73,60,2,2,WH)
+        if m=='h':c.ell(60,46,1,1,Y)
+    return make(d,p)
+def gloria():
+    HA='#5a3a2a';TOP='#3b6fd1'
+    def d():
+        c=bust(TOP);c.ell(48,26,26,17,HA);c.ell(48,8,10,7,HA);c.rect(22,26,27,52,HA);c.rect(69,26,74,52,HA)
+        c.rect(58,80,74,88,Y);c.rect(60,83,72,85,'#1f3a7a')
+        return c
+    def p(c,m):face(c,m,brow=HA);specs(c,MD)
+    return make(d,p)
+def pulent():
+    def d():
+        c=bust(WH);c.rect(26,0,70,18,WH);c.ell(32,4,9,7,WH);c.ell(48,2,9,7,WH);c.ell(64,4,9,7,WH);c.rect(26,18,70,22,'#d7ded9')
+        c.rect(24,26,28,44,MD);c.rect(68,26,72,44,MD)
+        for y in(78,86,94):c.ell(40,y,1,1,K);c.ell(56,y,1,1,K)
+        return c
+    def p(c,m):
+        face(c,m,ey=38,my=60,brow=MD)
+        c.ell(48,53,14,3,MD);c.ell(34,55,3,2,MD);c.ell(62,55,3,2,MD)
+    return make(d,p)
+def annen():
+    HA='#c9ced6';TOP='#2f6b4a'
+    def d():
+        c=bust(TOP);c.ell(48,26,26,17,HA);c.ell(48,8,10,9,HA);c.rect(22,26,27,48,HA);c.rect(69,26,74,48,HA)
+        c.rect(38,70,58,74,'#e9e3c8')
+        for x in range(38,60,4):c.ell(x,77,1,1,WH)
+        return c
+    def p(c,m):face(c,m,brow=MD);c.rect(33,54,35,55,dark(SK,.85));c.rect(61,54,63,55,dark(SK,.85))
+    return make(d,p)
+def gaz():
+    def d():
+        c=bust(WH);c.rect(8,78,24,95,SK);c.rect(72,78,88,95,SK)
+        c.line(36,72,48,86,Y);c.line(37,72,49,86,Y);c.line(60,72,48,86,Y);c.line(59,72,47,86,Y);c.ell(48,88,2,2,Y)
+        c.ell(48,38,26,28,SK)
+        return c
+    def p(c,m):
+        face(c,m,my=60)
+        for x,y in((34,58),(39,62),(44,64),(48,64),(52,64),(57,62),(62,58),(32,54),(64,54),(40,66),(56,66)):c.rect(x,y,x+1,y,dark(SK,.8))
+        if m=='n':c.rect(33,32,43,34,K);c.rect(53,32,63,34,K)
+    return make(d,p)
+def eileen():
+    HA='#e9ecef';TOP='#8a5ab8'
+    def d():
+        c=bust(TOP);c.ell(48,28,27,20,HA)
+        for x,y in((24,26),(72,26),(34,12),(62,12),(48,9),(22,40),(74,40)):c.ell(x,y,7,7,HA)
+        c.ell(28,82,3,3,Y);c.ell(28,82,1,1,R)
+        return c
+    def p(c,m):face(c,m,brow=MD);specs(c,Y);c.line(33,50,24,70,Y)
+    return make(d,p)
+def tiffani():
+    HA=Y;TOP='#e05a9a'
+    def d():
+        c=bust(TOP);c.ell(48,28,26,18,HA);c.rect(68,28,76,72,HA);c.ell(72,74,5,6,HA);c.rect(20,28,26,50,HA);c.poly([(26,22),(56,16),(34,36)],HA)
+        return c
+    def p(c,m):
+        face(c,m,brow='#b08a2a',lips=R)
+        for x in(35,55):c.px(x-1,38,EYE);c.px(x+6,37,EYE)
+        c.ell(23,54,2,3,'#7ad1d9')
+    return make(d,p)
+def mo():
+    HA='#2b2420';TOP='#3b6fd1'
+    def d():
+        c=bust(TOP);c.ell(48,22,24,12,HA);c.rect(22,22,26,42,HA);c.rect(70,22,74,42,HA)
+        c.rect(26,50,70,62,HA);c.ell(48,62,20,8,HA);c.rect(40,74,56,80,WH)
+        return c
+    def p(c,m):
+        face(c,m,brow=HA,mouth=False)
+        c.rect(40,56,56,58,SK);c.rect(42,57,54,57,EYE if m!='s' else '#7a2a2a')
+    return make(d,p)
+def jess():
+    HA='#8c3a2a';TOP='#c9b29a'
+    def d():
+        c=bust(TOP);c.ell(48,26,27,17,HA);c.rect(18,26,26,62,HA);c.rect(70,26,78,62,HA)
+        c.rect(24,18,72,26,'#3a3f47');c.rect(30,19,42,25,'#9fd3ff');c.rect(54,19,66,25,'#9fd3ff')
+        c.rect(40,78,56,84,'#8c5a34')
+        return c
+    def p(c,m):face(c,m,brow=HA);[c.rect(x,52,x+1,53,dark(SK,.8)) for x in(32,35,38,58,61,64)]
+    return make(d,p)
+def batrick():
+    TOP='#c8323b';CAP='#5a4a3a';BE='#9a6a3a'
+    def d():
+        c=bust(TOP)
+        for x in(26,40,56,70):c.rect(x,72,x+1,95,'#7a1f26')
+        c.rect(4,84,92,85,'#7a1f26')
+        c.rect(22,10,74,24,CAP);c.rect(18,22,78,26,CAP)
+        c.rect(26,48,70,62,BE);c.ell(48,62,20,8,BE);c.rect(72,28,74,38,Y)
+        return c
+    def p(c,m):
+        face(c,m,brow=BE,mouth=False)
+        c.rect(42,57,54,58,EYE if m!='s' else '#7a2a2a')
+    return make(d,p)
+def ray():
+    def d():
+        c=C(96,96);c.poly([(4,95),(10,80),(28,72),(68,72),(86,80),(92,95)],'#2b2f35');c.ell(48,40,22,25,'#1b1f27')
+        c.rect(18,16,78,22,'#2b2f35');c.rect(28,2,68,16,'#2b2f35');c.noshade.add('#1b1f27');return c
+    def p(c,m):
+        e=Y;{'n':lambda:(c.rect(38,40,41,42,e),c.rect(55,40,58,42,e)),
+             'h':lambda:(c.rect(38,40,41,41,e),c.rect(36,42,37,43,e),c.rect(55,40,58,41,e),c.rect(59,42,60,43,e)),
+             'a':lambda:(c.rect(36,42,42,43,e),c.rect(54,42,60,43,e)),
+             's':lambda:(c.rect(37,38,42,43,e),c.rect(54,38,59,43,e))}[m]()
+    return make(d,p,clear=False)
+def krystal():
+    TEAL='#2f8a8a';HA='#3a2a3a';SILV='#c9ced6'
+    def d():
+        c=bust(TEAL);c.ell(48,28,27,19,HA);c.rect(18,28,26,62,HA);c.rect(70,28,78,62,HA)
+        c.line(36,12,30,30,SILV);c.line(38,12,32,30,SILV);c.line(40,12,34,30,SILV)
+        c.rect(38,72,58,76,WH);c.ell(48,82,2,2,Y)
+        return c
+    def p(c,m):
+        face(c,m,brow=HA)
+        c.ell(58,44,7,7,'#8a8f96');c.ell(58,44,5,5,'#9fd3ff');c.rect(55,41,56,42,WH);c.line(64,44,72,36,'#8a8f96')
+        c.ell(23,52,2,2,Y);c.ell(23,57,2,2,'#7ad1d9');c.ell(73,52,2,2,Y);c.ell(73,57,2,2,'#7ad1d9')
+    return make(d,p)
+
+CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal}
+def rle(row):
+    o='';i=0
+    while i<len(row):
+        j=i
+        while j<len(row) and row[j]==row[i]:j+=1
+        o+=row[i]+('{%d}'%(j-i-1) if j-i>3 else row[i]*(j-i-1));i=j
+    return o
+def diff(a,b):
+    out=[]
+    for y,(ra,rb) in enumerate(zip(a,b)):
+        x=0
+        while x<len(ra):
+            if ra[x]!=rb[x]:
+                s=x;t=''
+                while x<len(ra) and ra[x]!=rb[x]:t+=rb[x];x+=1
+                out.append([y,s,t])
+            else:x+=1
+    return out
+def build():
+    out={};cells=[]
+    for n,f in CH.items():
+        for m,c in f().items():
+            for y in range(96):
+                for x in range(96):
+                    pass
+            cells.append((f'{n}_{m}',)+c.export())
+        cs=cells[-4:];base=cs[0]
+        # one palette for the four moods
+        pal={};inv={}
+        for _,r,p in cs:
+            for k,v in p.items():
+                if v not in inv:
+                    ch=next(x for x in 'abcdefghijlmnopqrstuvxyzABCDEFGHIJLMNPRSTUVXZ0123456789!#$%&()*+,-/:;<=>?@^_|' if x not in pal);pal[ch]=v;inv[v]=ch
+        def rr(r,p):return [''.join('.' if x=='.' else inv[p[x]] for x in row) for row in r]
+        R0=rr(base[1],base[2])
+        out[n]={'pal':pal,'n':[rle(x) for x in R0],'d':{nm[-1]:diff(R0,rr(r,p)) for nm,r,p in cs[1:]}}
+    ts=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','game','03a-style-test.ts');t=open(ts).read()
+    js=json.dumps(out,separators=(',',':'))
+    if '/*PORT*/' not in t:t=t.replace('const ST_ART=','const ST_PORT=/*PORT*/{}/*END PORT*/ as Dict;\nconst ST_ART=',1)
+    t=re.sub(r'/\*PORT\*/.*?/\*END PORT\*/',lambda m:'/*PORT*/'+js+'/*END PORT*/',t,flags=re.S);open(ts,'w').write(t)
+    print('portraits',len(js)//1024,'KB',len(out))
+    from PIL import Image
+    S=2;W=96*S+4;cols=8;im=Image.new('RGB',(W*cols,W*((len(cells)+cols-1)//cols)),(40,44,52))
+    for i,(n,r,p) in enumerate(cells):im.paste(render(r,p,S),((i%cols)*W+2,(i//cols)*W+2))
+    im.save('/tmp/bigportraits.png')
+if __name__=='__main__':build()
