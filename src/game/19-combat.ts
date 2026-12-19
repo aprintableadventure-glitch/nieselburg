@@ -197,6 +197,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  if(A.compost&&!a.boss)tradeCompost(A); /* step 7 part 4: turning the heap feeds the garden */
  if(A.vbox&&!a.boss)tradeBox(A,L.il,E.drop,got); /* step 7 part 5: safe-deposit boxes at The Vault */
  if(A.belt&&!a.boss)tradeBelt(A); /* step 7 stage 2: the sorting line runs the bin round on */
+ if(A.line&&!a.boss)tradeLine(A,got); /* step 7 stage 2 part 2: the line left in the canal */
  jobProg('kill',m.id);jobProg('area',A.id);if(m.elite)jobProg('elite');
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');

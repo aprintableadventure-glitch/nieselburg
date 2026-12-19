@@ -9,7 +9,8 @@
    A ground that is not built yet stands on the map as a sign (used again for stages 2 and 3).
    Stage 2 (300-360) stands behind stage 1 of the same ground: it opens once stage 1 is cleared and the trade is at TRADE_STAGE_LV[2], which only
    the trade you master can reach (PROF_HALF caps the others). Stage-2 part 1 (19.12.2026): The Tip: The Sorting Line (area field belt:
-   every foe beaten pushes the bin round on by that many seconds). The gates in the trade trees from the design come with the trees. ---------- */
+   every foe beaten pushes the bin round on by that many seconds). Stage-2 part 2: The Depths: The Canal (fxp as at the well, plus area field line:
+   the line left in the water lands a catch from the fountain table now and then). The gates in the trade trees from the design come with the trees. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -23,7 +24,7 @@ function tradeCompost(A:Dict){if(!A.compost||!gOpen()||!st.gard||!st.gard.plots)
 function tradeBox(A:Dict,il:number,drop:number,got:string[]){if(!A.vbox||R()>=A.vbox*drop)return;got.push('a safe-deposit box: '+dropGem(il))}
 const TRADE_PT={x:318,y:398}; /* the way in: the lane from the market square at the bottom of the map */
 const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
- {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should. Later: the canal and the harbour basin.',a:'t_depths1'},
+ {k:'fish',n:'The Depths',x:112,y:112,d:'An old well shaft behind the allotments that goes much deeper than a well should, down to the bricked-over canal. Later: the harbour basin.',a:'t_depths1'},
  {k:'jewel',n:'The Vault',x:300,y:84,d:'The back yard of a bank that closed in a hurry. Something is still switched on behind the vault door. Later: the vault lobby and the vault itself.',a:'t_vault1'},
  {k:'cook',n:'Back of House',x:532,y:104,d:'The loading bay behind the big kitchens, where the deliveries arrive and some of them walk off again. Later: the cold store and the big kitchen itself.',a:'t_back1'},
  {k:'gard',n:'The Compost Heap',x:128,y:300,d:'The allotments’ compost heap, warm all year round. Whatever lives in it has been eating very well. Later: the worm tunnels and the rotting pit.',a:'t_heap1'},
@@ -37,6 +38,12 @@ const tradeMsg=(A:Dict)=>{const F=AR[A.from],L=tradeStageLv(A),need=PROF[A.trade
  return (need?`Only for people who know the trade: opens at ${PROF[A.trade].n} level ${L}${L>PROF_HALF?` (only the trade you master gets past ${PROF_HALF})`:''}.`:'')+(way?`${need?' ':''}Defeat ${F.goal} foes in ${F.n} to open the way.`:'')||'Locked.'};
 /* The Sorting Line: a foe beaten there runs the line on, and the bin round comes A.belt seconds sooner (scavTick does the rounds; own dice, no R()) */
 function tradeBelt(A:Dict){if(!A.belt||!scavOpen()||st.scav.off||!scavBin())return;st.scav.t+=A.belt}
+/* The Canal: a foe beaten there gives the line in the water a tug, and with chance A.line it lands a catch from the fountain table (fishRoll,
+   fishing level and notebook bonuses count) as an idle cast would (fishGet: casts, fishing XP, log). Foes and Fountain Regular pieces stay
+   in the fountain: a bite like that is a snag here and lands nothing. Needs no bait: the line is baited with whatever the canal foes drop */
+const LINE_KEEP=new Set(['mat','ing','coins']);
+function tradeLine(A:Dict,got:string[]){if(!A.line||!PROF.fish||R()>=A.line)return;const c=fishRoll();if(!LINE_KEEP.has(c.k))return;fishGet(c,false);
+ got.push(c.k==='mat'?`${MATS[c.id].n} on your line`:c.k==='ing'?'a fish on your line':'wishing coins on your line')}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */
 function tradeDecor(){return `<image href="${MAPIMG.trades}" width="640" height="440" style="image-rendering:pixelated"/>`}
 function tradeNodes(lab){const soon=TRADE_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;

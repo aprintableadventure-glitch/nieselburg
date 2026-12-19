@@ -165,6 +165,9 @@ Object.assign(ITEMS,{
 /* step 7 stage 2 part 1: loot from The Tip: The Sorting Line (scavenging ground, 300-360) */
  eardefend:{n:'Sorting-Line Ear Defenders',sl:'head',st:{hp:52,def:11,acc:10,resL:.1},t:'#e0b030'},balerhook:{n:'Baler-Wire Hook',sl:'main',st:{apen:0.12,dmg:56,acc:22},t:'#9aa3ad'},
  sortgloves:{n:'Cut-Proof Sorting Gauntlet',sl:'off',st:{def:12,hp:45,blk:.05,resC:.08},t:'#3b6fd1'},
+/* step 7 stage 2 part 2: loot from The Depths: The Canal (fishing ground, 300-360) */
+ divehood:{n:'Culvert Diver’s Hood',sl:'head',st:{hp:54,def:10,acc:10,resC:.1},t:'#2a3a3e'},windlass:{n:'Lock Windlass',sl:'main',st:{apen:0.12,dmg:56,acc:22},t:'#7d838d'},
+ lockfender:{n:'Rope Fender off a Lock Gate',sl:'off',st:{def:12,hp:48,blk:.05,resC:.08},t:'#b08a5a'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -248,6 +251,9 @@ Object.assign(ITEMS,{
  middlec:{n:'The Middle C of the Piano Nobody Could Lift',sl:'trinket',uq:'mythic',st:{eva:24,acc:24,matx:.2,rare:.3},t:'#f4efe6'},
  magnetarm:{n:'The Overhead Magnet’s Spare Arm',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,accP:.05},t:'#c9ced6'},
  balercoat:{n:'The Baler Operator’s Storm Coat',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resC:.25,resL:.08},t:'#e08a2a'},
+ lockkey:{n:'The Last Key to the Bricked-Up Lock',sl:'trinket',uq:'mythic',st:{eva:24,acc:24,matx:.2,rare:.3},t:'#c9a24a'},
+ keeperhook:{n:'The Lock Keeper’s Boathook',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,accP:.05},t:'#8a6a44'},
+ waxjacket:{n:'The Narrowboat Owner’s Wax Jacket',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resC:.25,resL:.08},t:'#3a5247'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
