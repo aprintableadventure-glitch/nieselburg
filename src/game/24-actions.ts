@@ -13,6 +13,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'optnews':{st.newsSeen='';$('#modal').innerHTML='';break}
  case'newsok':st.newsSeen=NEWS_V;$('#modal').innerHTML='';break;
  case'petpick':{const a=st.pets.pend[0];if(a&&PET_AREA[a].includes(v)){givePet(v);$('#modal').innerHTML=''}break}
+ case'toolmake':if(toolMake(v))note(`You make the ${TOOLS[v].n}.`,'good');break;case'toolwear':if(toolWear(v||null))note(v?`You put on the ${TOOLS[v].n}.`:'You take off your trade tool.');break; /* step 6 */
  case'petact':if(st.pets.own[v]){st.pets.act=v;SC=null;note(`${PETS[v].n} comes along.`)}break;
  case'petshow':showPetChoice();break;
  case'subtab':{const[k,x]=v.split(':');if(['atab','ttab','mtab','wtab','jtab'].includes(k))ui[k]=x;break}

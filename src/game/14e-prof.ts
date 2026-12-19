@@ -20,8 +20,9 @@ const profAtCap=(k:string)=>PROF[k].s().lv>=profCap(k);
 /* the choice is open while no trade is chosen and at least one has reached the half */
 const profAsk=()=>!profMain()&&Object.keys(PROF).some(k=>PROF[k].s().lv>=PROF_HALF);
 /* add trade XP; up(L) is called for each new level. At the cap the XP stops at one full level (overflow). */
-function profXp(k:string,x:number,up:(L:number)=>void){const S=PROF[k].s();S.xp+=x;const cap=profCap(k);
- while(S.lv<cap&&S.xp>=profNeed(k,S.lv)){S.xp-=profNeed(k,S.lv);S.lv++;up(S.lv)}
+function profXp(k:string,x:number,up:(L:number)=>void){const S=PROF[k].s();x=Math.round(x*toolXpMul(k)); /* step 6: worn trade tool */S.xp+=x;const cap=profCap(k);
+ while(S.lv<cap&&S.xp>=profNeed(k,S.lv)){S.xp-=profNeed(k,S.lv);S.lv++;if(st.tool&&st.tool.on===k)SC=null;up(S.lv)}
+ if(S.lv>=TPET_LV)tpetCheck(); /* step 6 part 2: trade pets */
  if(S.lv>=cap){const m=profNeed(k,S.lv);if(S.xp>m)S.xp=m}
  if(S.lv>=PROF_HALF&&!profMain()&&!profSt().told){profSt().told=1;note(`${PROF[k].n} level ${PROF_HALF}: choose the trade you want to master (Home tab).`,'story',true);hint('prof')}}
 /* choose the main trade; final for this journey. Stored overflow turns into levels at once. */

@@ -255,7 +255,12 @@ DIARY.push(...Object.entries({
  luminol:['Luminol','In the dark of the bunker, two eyes lit up and decided I was hers. Her name is Luminol, because she finds everything.','She does not purr. She watches. Dale says she watches him in particular. Dale is right.'],
  purli:['Purlimann','Purlimann used to be one of Big Red’s cats. He left because nobody scratched behind his ears. I do it every evening now.','He purrs so loudly that the neighbours knocked. Food tastes better with him on my lap. I don’t know how. I have stopped asking.'],
  vilma:['Techno Vilma','The gang at the shelter had a dog who danced to their speaker. When they left on the bus, she stayed. With me.','Techno Vilma digs. Bottle tops, bolts, a whole bike chain. Big Gaz sent a message through one of the lads: “Look after her.” I will.'],
- phrodo:['Phrodo','A green parrot landed on my shoulder at the public toilet and has not left since. He says words I did not know existed.','Sharon wants him gone. Phrodo has learned to say “Sharon” in a way that makes Dale laugh. So he stays.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
+ phrodo:['Phrodo','A green parrot landed on my shoulder at the public toilet and has not left since. He says words I did not know existed.','Sharon wants him gone. Phrodo has learned to say “Sharon” in a way that makes Dale laugh. So he stays.'],
+ kipper:['Admiral Kipper','A heron has started following me home from the fountain. Gran calls him Admiral Kipper and salutes him. He does not salute back.','He stands in the bathtub at night, perfectly still. Dale went in for a wee and came out screaming. Sharon says the bird stays if he keeps doing that.'],
+ meatball:['Meatball','Pülent gave me his kitchen pug. “He likes you,” he said, “and he eats too much of the stock.” His name is Meatball, and it fits.','Meatball snores louder than Dale. He also gets half of everything I eat. I don’t mind. Somehow I feel better after we share.'],
+ slugsworth:['Sir Slugsworth','There is a snail in a top hat living on my windowsill. Mrs Annen says he is called Sir Slugsworth and that he chose me. It took him all afternoon.','Sharon put salt next to the window. I moved it. Sir Slugsworth did not notice either way. Nothing hurries him, and in a fight, nothing hurries anyone near him.'],
+ barry:['Binbag Barry','A fox has decided we are a team. He finds the good bins, I open them. Everyone round here calls him Binbag Barry, like he has always been here.','Dale chased him off the balcony with a broom. Barry came back with Dale’s lost lighter in his mouth. Now Dale leaves him the crusts.'],
+ glint:['Glint','A magpie dropped a ring on Krystal’s bench and would not leave until I took it. Krystal says that means we are engaged now. Her name is Glint.','Glint steals everything shiny in the flat. Sharon’s earrings, Dale’s bottle tops, the foil off the butter. She always gives my stuff back. Only mine.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
 const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
@@ -263,8 +268,8 @@ const dKey=e=>e.pet?999:e.bingo?(st.bingo&&st.bingo.at&&st.bingo.at[e.id]!=null?
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));
 /* entries that can still be written: not the other side's entry once one of a pair is written */
 const diaryLeft=e=>!e.ten&&!e.pet&&!e.bingo&&!(e.id==='start'||st.flags[e.id])&&!(e.alt&&st.flags[e.alt]);
-/* all entries one journey can write (a pair counts once) plus the two shops and the pets */
-const diaryTotal=()=>DIARY.filter(e=>!e.ten&&!e.pet&&!(e.alt&&DIARY_ORDER.indexOf(e.alt)<DIARY_ORDER.indexOf(e.id))).length+2+Object.keys(PET_AREA).length;
+/* all entries one journey can write (a pair counts once) plus the two shops and the pets (a trade pet only once it came) */
+const diaryTotal=()=>DIARY.filter(e=>!e.ten&&!e.pet&&!(e.alt&&DIARY_ORDER.indexOf(e.alt)<DIARY_ORDER.indexOf(e.id))).length+2+Object.keys(PET_AREA).length+Object.values(TPET).filter(id=>st.pets.own[id]).length; /* a trade pet counts once it came */
 const bossOfBeat=id=>{const A=AREAS.find(A=>A.bossBeat===id);return A?MON[A.boss].n:''};
 /* once you have a side, of a pair only the boss on the beaten faction's ground can still be fought */
 const diarySide=e=>{if(!e||!e.alt||!facOf())return e;const A=AREAS.find(A=>A.bossBeat===e.id);return A&&A.vs&&A.vs!==facRival(facOf())?DIARY.find(x=>x.id===e.alt)||e:e};

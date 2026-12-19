@@ -1052,4 +1052,43 @@ test('0.132: night shift is for gear, not XP (x1.3, at least +30, range at most 
   assert.deepEqual([...G.areaLv('h_club',2)],[1200,1600]);
   /* a night trait foe carries one trait and is not an elite */
   const id=G.AR.h_club.sp[0][0],m=G.mkFoe(id,1,null,'beefy'),p=G.mkFoe(id,1);assert.equal(m.nmod,'beefy');assert.ok(!m.elite);assert.ok(m.hp>p.hp*1.7);assert.equal(m.xp,p.xp);
+test('trade tools (step 6): slot opens at trade 50, made from trade materials, one worn, values grow above 50, trade XP, saves', ()=>{
+  const G=game();let st=G.st;
+  assert.equal(G.toolOpen(),false,'closed with no trade at 50');assert.equal(G.toolE(),null);assert.equal(G.toolCard(),'');
+  assert.ok(G.toolSlotRow().includes(`level ${G.TOOL_LV}`),'locked slot row');
+  st.scav.lv=49;st.coins=1e6;st.mats.wire=99;st.mats.screws=99;st.mats.glass=99;assert.equal(G.toolCanMake('scav'),false,'needs the trade at 50');
+  st.scav.lv=50;assert.ok(G.toolOpen());assert.ok(G.toolCard().includes('Litter Picker Charm'));
+  assert.equal(G.toolCanMake('fish'),false,'only for a trade at 50');
+  const c0=st.coins,S0=G.stats().loot;assert.ok(G.toolMake('scav'));assert.equal(c0-st.coins,G.TOOLS.scav.c);
+  assert.equal(st.mats.wire,99-G.TOOLS.scav.m.wire);assert.equal(st.tool.on,'scav','first tool is worn at once');assert.equal(G.toolMake('scav'),false,'only one of each');
+  assert.ok(G.stats().loot>S0,'worn tool counts in the stats');
+  /* growth: x1 at 50, +TOOL_GROW per level above */
+  const e50=G.toolEff('scav').loot;st.prof.main='scav';st.scav.lv=100;near(G.toolEff('scav').loot,Math.round(G.TOOLS.scav.b.loot*(1+50*G.TOOL_GROW)*1000)/1000,1e-9,'x2 at 100');assert.ok(G.toolEff('scav').loot>e50);
+  /* trade XP: +TOOL_XP only for the worn tool's trade */
+  assert.equal(G.toolXpMul('scav'),1+G.TOOL_XP);assert.equal(G.toolXpMul('fish'),1);
+  st.scav.lv=60;st.scav.xp=0;G.profXp('scav',100,()=>{});assert.equal(st.scav.xp,Math.round(100*(1+G.TOOL_XP)));
+  G.toolWear(null);assert.equal(G.toolE(),null);st.scav.xp=0;G.profXp('scav',100,()=>{});assert.equal(st.scav.xp,100);
+  assert.equal(G.toolWear('fish'),false,'cannot wear a tool you do not own');
+  /* jewel tool needs grit too */
+  st.jc.lv=50;st.mats.glass=99;st.grit=10;assert.equal(G.toolCanMake('jewel'),false,'needs grit');st.grit=G.TOOLS.jewel.grit;assert.ok(G.toolMake('jewel'));assert.equal(st.grit,0);
+  /* saves: kept; old saves get an empty tool box */
+  G.toolWear('jewel');const sv=JSON.parse(G.saveJson());G.loadSave(clone(sv));st=G.st;assert.equal(st.tool.on,'jewel');assert.equal(st.tool.own.scav,1);
+  delete sv.tool;G.loadSave(clone(sv));assert.deepEqual(clone(G.st.tool),{own:{},on:null});
+});
+test('trade pets (step 6 part 2): the main trade brings its pet at TPET_LV, once, without touching area pets; Kipper helps fishing', ()=>{
+  const G=game();let st=G.st;
+  assert.equal(Object.keys(G.TPET).length,5,'one pet per trade');for(const k in G.TPET){assert.ok(G.PROF[k],k);assert.equal(G.PETS[G.TPET[k]].tr,k);assert.ok(G.ART.mon['pet_'+G.TPET[k]],'sprite '+k)}
+  assert.ok(G.TPET_LV>G.PROF_HALF,'only the main trade can get there');
+  st.scav.lv=G.PROF_HALF;G.profXp('scav',0,()=>{});assert.equal(st.pets.own.barry,undefined,'not at 50');
+  st.prof.main='scav';st.scav.lv=G.TPET_LV-1;st.scav.xp=0;G.profXp('scav',G.profNeed('scav',G.TPET_LV-1),()=>{});
+  assert.equal(st.scav.lv,G.TPET_LV);assert.deepEqual(clone(st.pets.own.barry),{lv:1,xp:0});assert.equal(st.pets.act,'barry','first pet comes along');
+  assert.deepEqual(clone(st.pets.got),{},'no area marked as done');assert.deepEqual(clone(st.pets.pend),[]);
+  st.pets.own.barry.lv=3;G.tpetCheck();assert.equal(st.pets.own.barry.lv,3,'given once');
+  const loot0=G.stats().loot;st.pets.act=null;assert.ok(loot0>G.stats().loot,'Barry adds item drop chance');
+  /* Kipper: fishing values go into the fishing table while he comes along */
+  st.fish.lv=G.TPET_LV;G.tpetCheck();assert.ok(st.pets.own.kipper,'any trade at TPET_LV (old saves)');
+  assert.equal(st.pets.act,'kipper','came along since no pet was out');st.pets.act='barry';const f0=G.FT().frare||0;st.pets.act='kipper';assert.ok((G.FT().frare||0)>f0,'rare bites');assert.ok((G.FT().fdbl||0)>0);
+  assert.ok(G.wikiPets().includes('Admiral Kipper'));assert.ok(G.wikiPets().includes(`Cooking level ${G.TPET_LV}`),'locked pet names its trade');
+  /* saves keep them; diary counts a trade pet once it came */
+  const n=G.diaryTotal();const sv=JSON.parse(G.saveJson());G.loadSave(clone(sv));st=G.st;assert.ok(st.pets.own.kipper&&st.pets.own.barry);assert.equal(G.diaryTotal(),n);
 });
