@@ -121,6 +121,16 @@ with sync_playwright() as p:
         if pg.locator('#main .bcard .bcell').count()!=9:errs.append('bingo: no 3x3 card after taking a seat')
         if 'Call ' not in pg.locator('#main').inner_text():errs.append('bingo: no call shown')
     except Exception as e:errs.append('bingo: '+str(e)[:120])
+    # P1 part 2: rummage by hand on the Home tab: start a bin, use all five grabs, the result shows
+    try:
+        pg.locator('#nav [data-a="tab"][data-v="home"]').click(timeout=2000);pg.wait_for_timeout(300);clear()
+        pg.locator('#main [data-a="scavhand"]').first.click(timeout=2000);pg.wait_for_timeout(200);clear()
+        if pg.locator('#main .sgrid .scell').count()!=16:errs.append('rummage: no 4x4 grid')
+        for _ in range(5):
+            pg.locator('#main [data-a="scavgrab"]').first.click(timeout=2000);pg.wait_for_timeout(120);clear()
+        if 'Last bin:' not in pg.locator('#main').inner_text():errs.append('rummage: no result after five grabs')
+        if os.environ.get('SHOT'):pg.locator('#main .sgrid').first.scroll_into_view_if_needed();pg.screenshot(path=os.environ['SHOT'])
+    except Exception as e:errs.append('rummage: '+str(e)[:120])
     pg.wait_for_timeout(2000)
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
