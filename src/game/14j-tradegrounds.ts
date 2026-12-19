@@ -21,7 +21,8 @@
    the gate nodes in the trade trees. Stage-3 part 1 (19.12.2026): The Tip: The Summit (area field gull: a gull drops a bin-only material
    now and then; own bin) with Admiral Squawk. Stage-3 part 2: The Depths: The Harbour Basin (fxp as on every Depths stage, plus area
    field pot: a crab pot off the harbour wall now and then, POT_N of one fishing material) with Old Ironjaw. Stage-3 part 3: Back of House: The Big Kitchen (area field
-   pass: a plate nobody collected from the pass now and then, one "Before the fight" dish) with Mother Dough. ---------- */
+   pass: a plate nobody collected from the pass now and then, one "Before the fight" dish) with Mother Dough. Stage-3 part 4: The Compost Heap:
+   The Rotting Pit (area field muck: a shovel of black muck for one growing bed now and then, MUCK_T seconds of growth) with the champion marrow. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -77,7 +78,7 @@ const TFAR_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'jewel',n:'The Strongroom',x:320,y:80,d:'Behind the vault door of the old savings bank, standing open since 2009. Something inside is still counting.'},
  {k:'scav',n:'The Summit',x:496,y:128,d:'The top of the landfill, the highest point for miles.',a:'t_tip3'},
  {k:'fish',n:'The Harbour Basin',x:152,y:304,d:'Where the town canal comes out into the old harbour basin, deep, black and full of things that were thrown off the quay.',a:'t_depths3'},
- {k:'gard',n:'The Rotting Pit',x:384,y:288,d:'The pit behind the allotments where everything too far gone for the compost heap ends up. It bubbles.'}];
+ {k:'gard',n:'The Rotting Pit',x:384,y:288,d:'The pit behind the allotments where everything too far gone for the compost heap ends up. It bubbles.',a:'t_heap3'}];
 /* the far grounds open once any stage-2 ground is cleared (or the first stage-3 trade level is reached) */
 const tfarOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&tradeZoneOpen()&&(AREAS.some(A=>A.tst===2&&done(A.id))||Object.keys(PROF).some(k=>PROF[k].s().lv>=TRADE_STAGE_LV[3])));
 const tfarAreaOpen=(A:Dict)=>tradeAreaOpen(A)&&(!A.after||done(A.after));
@@ -91,7 +92,8 @@ const TRADE_GATE_MUL=1.25;
 const TRADE_GATE:Dict<{n:string;a:string;d:string}>={
  scav:{n:'The Tip Foreman’s Master Key',a:'t_tip3',d:'A brass key on a lanyard the gulls had been keeping under the paint tin. It opens every gate, shed and skip lock at the council tip.'},
  fish:{n:'The Harbourmaster’s Brass Telescope',a:'t_depths3',d:'Old Ironjaw had swallowed it with the harbourmaster’s last cast in 1981. Through it you can see every ripple in the basin, and which ones have a fish under them.'},
- cook:{n:'The First Head Chef’s Knife Roll',a:'t_back3',d:'Six knives in a canvas roll, stuck under Mother Dough’s jar with forty years of flour paste. Every one is sharpened to a sliver, and every one still knows its way around a kitchen.'}};
+ cook:{n:'The First Head Chef’s Knife Roll',a:'t_back3',d:'Six knives in a canvas roll, stuck under Mother Dough’s jar with forty years of flour paste. Every one is sharpened to a sliver, and every one still knows its way around a kitchen.'},
+ gard:{n:'The Show Judge’s Golden Trowel',a:'t_heap3',d:'The trophy of the 1987 allotment show, buried inside the champion marrow by a committee that never wanted to see it again. Whatever you plant with it comes up as if it had something to prove.'}};
 const tradeGateHas=(k:string)=>!!(st.tgate&&st.tgate[k]);
 function tradeGate(A:Dict){const k=A.trade,G=TRADE_GATE[k];if(!G||G.a!==A.id||tradeGateHas(k))return;(st.tgate||(st.tgate={}))[k]=1;SC=null;
  note(`${G.n}! Your ${TOOLS[k]?TOOLS[k].n:'trade tool'} works ${pct(TRADE_GATE_MUL-1)} better from now on${TOOLS[k]&&!toolSt().own[k]?' (once you have made it)':''}.`,'good',true)}
@@ -103,6 +105,13 @@ function tradePot(A:Dict,got:string[]){if(!A.pot||R()>=A.pot)return;const id=POT
    of a "Before the fight" dish your cooking level knows, straight into the stock at home. It counts as cooked (cookGive: dish XP and cooking XP) */
 const passDishes=()=>bfDishes().filter(id=>DISH[id].lv<=st.cook.lv);
 function tradePass(A:Dict,got:string[]){if(!A.pass||R()>=A.pass)return;const ks=passDishes();if(!ks.length)return;const id=ks[fl(R()*ks.length)];cookGive(id,1,1);got.push(`${DISH[id].n} nobody collected from the pass`)}
+/* The Rotting Pit: a foe beaten there splashes the pit, and with chance A.muck you bring back a shovel of its black muck for one bed in Mrs Annen's
+   garden that is still growing (random): it grows MUCK_T seconds at once (its planting time moves back, never past ripe; gardTick harvests as usual).
+   Only while the garden is open, like The Compost Heap */
+const MUCK_T=1800;
+const muckBeds=()=>(gOpen()&&st.gard&&st.gard.plots?st.gard.plots.filter(p=>p&&p.s&&p.t0&&p.t0+gDur(p.s)*1000>gNow()):[]);
+function tradeMuck(A:Dict,got:string[]){if(!A.muck||R()>=A.muck)return;const B=muckBeds();if(!B.length)return;const p=B[fl(R()*B.length)],now=gNow();
+ p.t0=Math.max(now-gDur(p.s)*1000,p.t0-MUCK_T*1000);got.push(`black muck for your ${SEEDS[p.s].crop}`)}
 /* The Summit: a foe beaten there scares the gulls off something, and with chance A.gull a gull drops a bin-only material (wire, screws, glass) at your feet */
 function tradeGull(A:Dict,got:string[]){if(!A.gull||R()>=A.gull)return;const id=SCAV_NEW[fl(R()*SCAV_NEW.length)][0];if(addMat(id,1))got.push(`${MATS[id].n} a gull dropped`)}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */
