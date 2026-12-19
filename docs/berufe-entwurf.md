@@ -60,7 +60,7 @@ Befund: Die drei Berufe enden heute bei Level 20–35 inhaltlich, keiner hat Wir
 | Engraving Stone | Jewelcraft | 50 | Kerfuffle Stufe 9–10 |
 | Cut Gems | Jewelcraft | 1 | Sockel (Kampf) |
 
-Läden ab Stufe 6 (ohne Ersatz): Zomaco Plant Fibre; Phone Damage Copper Wire + Fish Oil; Kerfuffle Beeswax + Seashell; Batrick Driftwood + Screws; Vend & Pray Vending Snacks + Glass Shards; Krystal Pearl + Glass Shards. Ab Stufe 8 zusätzlich Settings & Polish. So braucht jeder Laden mindestens zwei Berufe, und jeder Beruf beliefert mindestens zwei Läden. Neue Läden (Lutz wählt noch aus fünf Ideen) bekommen ihre Zeilen, sobald sie feststehen.
+Läden ab Stufe 6 (ohne Ersatz): Zomaco Plant Fibre; Phone Damage Copper Wire + Fish Oil; Kerfuffle Beeswax + Seashell; Batrick Driftwood + Screws; Vend & Pray Vending Snacks + Glass Shards; Krystal Pearl + Glass Shards. Ab Stufe 8 zusätzlich Settings & Polish. So braucht jeder Laden mindestens zwei Berufe, und jeder Beruf beliefert mindestens zwei Läden. Neue Läden (Lutz, 19.12.2026: alle fünf, siehe ROADMAP Abschnitt 0, N8: Zweite Chance, Speiche & Söhne, Display Doktor vor Big Gaz; Kopierfix, Grillhaus Glück in den Regionen) bekommen ihre Zeilen, wenn sie gebaut werden.
 
 ## 5. Meilensteine (alle 10 Level)
 
