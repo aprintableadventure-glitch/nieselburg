@@ -87,6 +87,27 @@ with sync_playwright() as p:
                     pg.locator('#main [data-a="jcstop"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
                     if 'of 1 cuts in the green' not in pg.locator('#main').inner_text():errs.append('cut by hand: no result after the stop')
                 if tab=='bench' and os.environ.get('UI_SHOT_J'):pg.screenshot(path=os.environ['UI_SHOT_J'])
+    # step 7 part 1: scavenging 50 opens the trade grounds map; The Tip is open and fights, a sign of a later ground shows its card
+    for k in range(3):
+        try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+        except Exception:pg.wait_for_timeout(400);clear()
+    pg.wait_for_timeout(300);clear()
+    tz=pg.locator('[data-a="zone"][data-v="trades"]')
+    if not tz.count():errs.append('no Trade grounds map button at scavenging 50')
+    else:
+        tz.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        tp=pg.locator('svg.map [data-a="area"][data-v="t_tip1"]')
+        if not tp.count():errs.append('The Tip missing on the trade grounds map')
+        else:
+            tp.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            pg.locator('#main [data-a="enter"][data-v="t_tip1"]').first.click(timeout=2000);pg.wait_for_timeout(600);clear()
+            if 'Fridge Mimic' not in pg.locator('#main').inner_text():errs.append('The Tip: Fridge Mimic not listed')
+            if os.environ.get('UI_SHOT_TRADES'):pg.screenshot(path=os.environ['UI_SHOT_TRADES'])
+        sg=pg.locator('svg.map [data-a="tsign"][data-v="fish"]')
+        if not sg.count():errs.append('The Depths sign missing on the trade grounds map')
+        else:
+            sg.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            if 'The Depths' not in pg.locator('#main').inner_text():errs.append('The Depths sign card missing')
     # step 6: trade tools. Make the Litter Picker Charm on the Home tab; it is worn at once and shows under Equipment on the Hero tab
     for k in range(3):
         try:pg.locator('#nav [data-a="tab"][data-v="home"]').click(timeout=1500);break

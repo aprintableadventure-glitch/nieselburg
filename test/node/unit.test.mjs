@@ -1081,3 +1081,26 @@ test('trade pets (step 6 part 2): the main trade brings its pet at TPET_LV, once
   /* saves keep them; diary counts a trade pet once it came */
   const n=G.diaryTotal();const sv=JSON.parse(G.saveJson());G.loadSave(clone(sv));st=G.st;assert.ok(st.pets.own.kipper&&st.pets.own.barry);assert.equal(G.diaryTotal(),n);
 });
+
+/* ---------- step 7 part 1: trade grounds (map 'trades', The Tip for scavenging) ---------- */
+test('trade grounds: the map opens at any trade 50, The Tip only at scavenging 50', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_tip1;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'scav');assert.equal(A.from,'trades');assert.deepEqual(Array.from(g.areaLv('t_tip1')),[220,260]);
+  assert.equal(A.sp.length,3,'three foes');
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,240,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.equal(g.tradeZoneOpen(),false);assert.equal(g.isOpen('t_tip1'),false);
+  g.act('zone','trades');assert.notEqual(st.zone,'trades','map closed');
+  st.fish.lv=50;assert.equal(g.tradeZoneOpen(),true,'any trade at 50 opens the map');assert.equal(g.isOpen('t_tip1'),false,'but not The Tip');
+  assert.match(g.tradeMsg(A),/Scavenging level 50/);
+  g.act('zone','trades');assert.equal(st.zone,'trades');
+  st.scav.lv=50;assert.equal(g.isOpen('t_tip1'),true);
+  g.act('enter','t_tip1');assert.equal(st.area,'t_tip1');assert.equal(g.zoneOf('t_tip1'),'trades');
+  assert.equal(g.scavKey(),'t_tip1','The Tip has its own bin');assert.equal(g.scavBin(),g.SCAV_BIN.t_tip1);
+  assert.ok(g.SCAV_BIN.t_tip1.xp>g.SCAV_BIN.hafenost.xp,'richest bin');
+  const T=g.scavTable(),w=Object.fromEntries(T.filter(x=>x[0]));assert.ok(w.glass>0&&w.wire>0,'bin-only materials at level 50');
+  assert.ok(g.MON.fridgemimic.hp>g.MON.parcel.hp*0.8&&g.MON.fridgemimic.hp<g.MON.chairstack.hp,'between Gate 3 and the late Hafenost areas');
+  /* the signs of the grounds that are not built yet */
+  for(const G of g.TRADE_GROUNDS){assert.ok(g.PROF[G.k],`${G.k} is a trade`);if(!G.a)assert.match(g.tradeSignInfo(G.k),/later update/)}
+  g.act('tsign','fish');assert.equal(g.ui?g.ui.tsign:'fish','fish');
+});

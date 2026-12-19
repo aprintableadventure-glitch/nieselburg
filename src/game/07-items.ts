@@ -147,6 +147,9 @@ Object.assign(ITEMS,{
  wrappole:{n:'Stretch-Wrap Pole',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#3b6fd1'},
  bumperrail:{n:'Bowling Alley Bumper Rail',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#d9b45a'},
  serverrail:{n:'Rack-Mount Server Rail',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#9aa3ad'},
+ /* trade grounds step 7 part 1: loot from The Tip, Bulky Waste (scavenging ground, 220-260) */
+ tipcoat:{n:'Skip Hire Overalls',sl:'body',st:{hp:74,def:12,resF:.12},t:'#e08a2a'},grabber:{n:'Litter Picker Deluxe',sl:'main',st:{apen:0.12,dmg:40,acc:18},t:'#5fb86c'},
+ tipwellies:{n:'Tip Wellies',sl:'feet',st:{def:10,hp:32,eva:6,resC:.06},t:'#2f8a4a'},
  needles:{n:'Mer-Gran’s Knitting Needles',sl:'main',st:{apen:0.1,dmg:22,acc:14},t:'#c58cf2'},
  /* 0.85: legends for every area (the rare foe drops them on harder shifts) */
  skiprope:{n:'The Endless Skipping Rope',sl:'off',uq:'mythic',st:{eva:8,acc:4,rip:.15},t:'#c8323b'},
@@ -214,6 +217,9 @@ Object.assign(ITEMS,{
  nomonth:{n:'The Employee of No Month Badge',sl:'trinket',uq:'mythic',st:{acc:40,eva:30,aspd:.06,rare:.3},t:'#5fb86c'},
  overridekey:{n:'The Lights-Out Override Key',sl:'main',uq:'legendary',st:{apen:.2,dmg:146,acc:52,bleedC:.08},t:'#c9ced6'},
  nvhivis:{n:'The Night-Vision Hi-Vis',sl:'body',uq:'divine',st:{hp:230,eva:40,def:13,resC:.25,aspd:.04},t:'#5fb86c'},
+ tippermit:{n:'The Residents-Only Tip Permit',sl:'trinket',uq:'mythic',st:{eva:22,acc:20,matx:.15,rare:.3},t:'#f2c14e'},
+ scrapmagnet:{n:'The Scrap Magnet on a Broom Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:30,loot:.1},t:'#c8323b'},
+ sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
  birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},
  sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},
