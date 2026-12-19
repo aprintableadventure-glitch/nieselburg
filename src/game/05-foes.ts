@@ -178,6 +178,10 @@ const MON={
  nguard:{n:'Night Guard Nobody Told the Bank Closed',tp:'armoured',act:'stun',lv:240,s:'nguard',hp:720,dm:[28,60],arm:14,acc:96,eva:62,sp:2.6,xp:56,c:[32,54],d:[['guardcap',.03],['torchbaton',.02]]},
  cashcounter:{n:'Cash Counter That Counts Anything',el:['light',.3],tp:'swift',act:'steal',lv:240,s:'cashcounter',hp:610,dm:[26,56],arm:8,acc:98,eva:88,sp:2.4,xp:52,c:[32,54],d:[['nightshoes',.03],['guardcap',.02]]},
  lasergrid:{n:'The Laser Grid Guarding the Empty Vault',el:['light',.6],ap:0.15,tp:'brute',act:'pack',lv:240,s:'lasergrid',hp:3400,dm:[40,90],arm:14,acc:106,eva:66,sp:3,xp:280,c:[340,480],d:[['torchbaton',.5],['nightshoes',.5]]},
+ /* Trade grounds step 7, stage 2 part 1 (19.12.2026): The Tip: The Sorting Line, the deeper stage of the scavenging ground (300-360). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape */
+ tipmagnet:{n:'Overhead Magnet With Favourites',el:['light',.4],tp:'armoured',act:'stun',lv:330,s:'tipmagnet',hp:760,dm:[30,66],arm:14,acc:96,eva:62,sp:2.6,xp:60,c:[36,58],d:[['eardefend',.03],['sortgloves',.02]]},
+ baler:{n:'Cardboard Baler That Bales Back',tp:'brute',act:'steal',lv:330,s:'baler',hp:700,dm:[30,64],arm:10,acc:96,eva:76,sp:2.4,xp:56,c:[34,56],d:[['balerhook',.03],['eardefend',.02]]},
+ tippiano:{n:'The Piano Nobody Could Lift',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:330,s:'tippiano',hp:3700,dm:[42,96],arm:16,acc:108,eva:68,sp:3,xp:300,c:[360,500],d:[['balerhook',.5],['sortgloves',.5]]},
  eileen:{n:'Chair Eileen',s:'eileen',boss:1,mech:{carer:{every:25,pct:.12,heal:.004}},ap:0.125,lv:1,hp:5000,regen:.001,dm:[28,50],arm:14,acc:130,eva:120,sp:2.2,xp:2500,c:[800,1200],d:[['cane',1],['cardigan',1]]},
  pidge:{n:'Saint Pidge',s:'pidge',boss:1,mech:{swarm:{every:12,hits:4,mul:.45}},ap:0.1,lv:1,hp:2000,regen:.001,dm:[16,30],arm:8,acc:95,eva:95,sp:2.2,xp:900,c:[300,450],d:[['plunger',1],['feather',1]]},
  gaz:{n:'Big Gaz, Chairman of the Bench',s:'gaz',boss:1,mech:{cans:{every:9,mul:.5}},ap:0.15,lv:1,hp:6500,regen:.001,dm:[32,58],arm:16,acc:140,eva:120,sp:2.4,xp:3500,c:[500,800],d:[['busstop',1],['benchjacket',1]]}};

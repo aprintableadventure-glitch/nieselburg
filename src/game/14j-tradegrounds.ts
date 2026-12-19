@@ -6,7 +6,10 @@
    part 3 Back of House (cooking, area field crate: a delivery crate with ingredients per foe beaten, by chance);
    part 4 The Compost Heap (gardening, area field compost: every planted garden bed grows that many seconds per foe beaten);
    part 5 The Vault (jewelcraft, area field vbox: a safe-deposit box with a gem in it per foe beaten, by chance). That finishes stage 1 of all five.
-   A ground that is not built yet stands on the map as a sign (used again for stages 2 and 3). ---------- */
+   A ground that is not built yet stands on the map as a sign (used again for stages 2 and 3).
+   Stage 2 (300-360) stands behind stage 1 of the same ground: it opens once stage 1 is cleared and the trade is at TRADE_STAGE_LV[2], which only
+   the trade you master can reach (PROF_HALF caps the others). Stage-2 part 1 (19.12.2026): The Tip: The Sorting Line (area field belt:
+   every foe beaten pushes the bin round on by that many seconds). The gates in the trade trees from the design come with the trees. ---------- */
 /* fishing XP for a foe beaten at a ground with fxp (The Depths): fxp idle casts' worth, with the notebook's XP bonus */
 function tradeKillXp(A:Dict){if(!A.fxp||!PROF.fish)return;const F=FT();profXp('fish',Math.round(A.fxp*fishXpBase()*(1+(F.fxp||0))*10)/10,L=>{hint('notebook');note(`Fishing level ${L}!`,'good',true)})}
 /* Back of House: a foe beaten there drops a delivery crate with chance A.crate: CRATE_N portions of one ingredient Morna sells (no herbs, no bait) */
@@ -26,8 +29,14 @@ const TRADE_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'gard',n:'The Compost Heap',x:128,y:300,d:'The allotments’ compost heap, warm all year round. Whatever lives in it has been eating very well. Later: the worm tunnels and the rotting pit.',a:'t_heap1'},
  {k:'scav',n:'The Tip',x:430,y:262,d:'The council tip with the bulky waste.',a:'t_tip1'}];
 const tradeZoneOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&Object.keys(PROF).some(k=>PROF[k].s().lv>=PROF_HALF));
-const tradeAreaOpen=(A:Dict)=>DEV_OPEN||!!(PROF[A.trade]&&PROF[A.trade].s().lv>=PROF_HALF);
-const tradeMsg=(A:Dict)=>`Only for people who know the trade: opens at ${PROF[A.trade].n} level ${PROF_HALF}.`;
+/* trade level a ground's stage (area field tst) needs: stage 1 at PROF_HALF, stage 2 above it (only the main trade gets there), stage 3 later */
+const TRADE_STAGE_LV:Dict<number>={1:PROF_HALF,2:60,3:75};
+const tradeStageLv=(A:Dict)=>TRADE_STAGE_LV[A.tst||1]||PROF_HALF;
+const tradeAreaOpen=(A:Dict)=>DEV_OPEN||!!(PROF[A.trade]&&PROF[A.trade].s().lv>=tradeStageLv(A));
+const tradeMsg=(A:Dict)=>{const F=AR[A.from],L=tradeStageLv(A),need=PROF[A.trade]&&PROF[A.trade].s().lv<L,way=F&&F.goal&&!done(A.from);
+ return (need?`Only for people who know the trade: opens at ${PROF[A.trade].n} level ${L}${L>PROF_HALF?` (only the trade you master gets past ${PROF_HALF})`:''}.`:'')+(way?`${need?' ':''}Defeat ${F.goal} foes in ${F.n} to open the way.`:'')||'Locked.'};
+/* The Sorting Line: a foe beaten there runs the line on, and the bin round comes A.belt seconds sooner (scavTick does the rounds; own dice, no R()) */
+function tradeBelt(A:Dict){if(!A.belt||!scavOpen()||st.scav.off||!scavBin())return;st.scav.t+=A.belt}
 /* the painted map (art/maps.py trades()), a title and the grounds that are not built yet as dim signs */
 function tradeDecor(){return `<image href="${MAPIMG.trades}" width="640" height="440" style="image-rendering:pixelated"/>`}
 function tradeNodes(lab){const soon=TRADE_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;

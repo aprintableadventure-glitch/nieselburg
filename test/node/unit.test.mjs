@@ -1189,3 +1189,29 @@ test('trade grounds part 5: The Vault opens at jewelcraft 50 and springs safe-de
   const got=[];g.tradeBox(A,300,1000,got);assert.equal(got.length,1,'drop bonus raises the chance');assert.equal(st.gems.length,1);assert.equal(st.gems[0].t,2,'item level 300 = tier 2');
   const none=[];g.tradeBox(g.AR.t_heap1,240,1000,none);assert.equal(none.length,0,'no boxes at The Compost Heap');
 });
+
+/* ---------- step 7, stage 2 part 1: The Tip: The Sorting Line (scavenging, 300-360) ---------- */
+test('trade grounds stage 2: The Sorting Line opens behind The Tip at scavenging 60 and runs the bin round on', ()=>{
+  const g=game(),st=g.st,A=g.AR.t_tip2;
+  assert.equal(A.zone,'trades');assert.equal(A.trade,'scav');assert.equal(A.tst,2);assert.equal(A.from,'t_tip1');assert.deepEqual(Array.from(g.areaLv('t_tip2')),[300,360]);
+  assert.equal(A.sp.length,3,'three foes');assert.ok(A.belt>0);
+  for(const[m]of A.sp){const M=g.MON[m];assert.equal(M.lv,330,m);assert.ok(M.mt,`${m} drops materials`);assert.ok(g.ART.mon[M.s],`${m} has a sprite`);for(const[d]of M.d)assert.ok(g.ITEMS[d],`${m} drops ${d}`)}
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  /* gate: the trade level of the stage AND stage 1 cleared */
+  assert.equal(g.tradeStageLv(A),g.TRADE_STAGE_LV[2]);assert.ok(g.TRADE_STAGE_LV[2]>g.PROF_HALF,'only the main trade gets there');
+  st.scav.lv=50;assert.equal(g.isOpen('t_tip1'),true);assert.equal(g.isOpen('t_tip2'),false);
+  assert.match(g.tradeMsg(A),/Scavenging level 60/);assert.match(g.tradeMsg(A),/Defeat 120 foes in The Tip/);
+  st.ak.t_tip1=g.AR.t_tip1.goal;assert.equal(g.isOpen('t_tip2'),false,'cleared stage 1 is not enough');assert.doesNotMatch(g.tradeMsg(A),/Defeat/);
+  st.scav.lv=60;st.ak.t_tip1=0;assert.equal(g.isOpen('t_tip2'),false,'level 60 alone is not enough');assert.doesNotMatch(g.tradeMsg(A),/level 60/);
+  st.ak.t_tip1=g.AR.t_tip1.goal;assert.equal(g.isOpen('t_tip2'),true);
+  /* stage 1 still opens at 50 as before */
+  assert.equal(g.tradeStageLv(g.AR.t_tip1),g.PROF_HALF);
+  /* its own bin, richer than The Tip's */
+  g.act('enter','t_tip2');assert.equal(st.area,'t_tip2');assert.equal(g.scavKey(),'t_tip2');
+  assert.ok(g.SCAV_BIN.t_tip2.xp>g.SCAV_BIN.t_tip1.xp&&g.SCAV_BIN.t_tip2.nx>g.SCAV_BIN.t_tip1.nx);
+  /* the belt: a foe beaten pushes the round on; nothing while rummaging is off or at other grounds */
+  st.flags.boss_bunker=1;st.scav.t=0;g.tradeBelt(A);assert.equal(st.scav.t,A.belt);
+  st.scav.off=1;g.tradeBelt(A);assert.equal(st.scav.t,A.belt,'off: no belt');st.scav.off=0;
+  g.tradeBelt(g.AR.t_tip1);assert.equal(st.scav.t,A.belt,'no belt at The Tip');
+  assert.ok(g.MON.tipmagnet.hp>g.MON.fridgemimic.hp,'tougher than stage 1');
+});
