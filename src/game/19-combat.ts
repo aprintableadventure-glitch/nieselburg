@@ -9,7 +9,7 @@ function spawn(){const S=stats(),c=st.c,A=AR[st.act.a],M=mast(A.id),[id,w]=st.ac
  if(!st.act.boss&&R()<M.elite){hint('elite');const ak=areaKind(A),ks=Object.keys(ETRAIT).filter(t=>!ETRAIT[t].only||ETRAIT[t].only===ak),ts=[];const n=M.elite2&&R()<ELITE_TWO?2:1;while(ts.length<n){const t=ks[fl(R()*ks.length)];if(!ts.includes(t))ts.push(t)}em=mkFoe(id,shiftOf(A.id),ts)}
  {const NM=SHIFTS[shiftOf(A.id)].mod;if(!em&&!st.act.boss&&NM&&R()<NM.ch){const ak=areaKind(A),ks=Object.keys(ETRAIT).filter(t=>!ETRAIT[t].only||ETRAIT[t].only===ak);em=mkFoe(id,shiftOf(A.id),null,ks[fl(R()*ks.length)])}} /* 0.132: night-trait foes (SHIFTS[].mod) */
  if(!em&&!st.act.boss&&(shiftOf(A.id)||lateOf(A.id)))em=mkFoe(id,shiftOf(A.id)); /* 0.130: late areas (AREA_LATE) build their foes too */
- sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,ps:0,pst:[],bacc:0,sh:fightShield(S),nx:null,stole:0,brn:0,brnT:0,chT:0,chS:0});if(foe(c).curHp)hint('grinding');if(foe(c).el)hint('elem');if(S.k_full&&S.resK){st.res=st.res||{};for(const r of S.resK)st.res[r]=RES_MAX}
+ sfx('spawn');const m=em||MON[id];Object.assign(c,{mon:id,em,ehp:m.hp,pt:0,et:0,resp:0,ft:0,pl:'',el:'',fh:0,bl:0,ps:0,pst:[],bacc:0,sh:fightShield(S),nx:null,stole:0,brn:0,brnT:0,chT:0,chS:0});kfHand(!!st.act.boss); /* N8 part 4: a CopyFix sheet for the new foe */if(foe(c).curHp)hint('grinding');if(foe(c).el)hint('elem');if(S.k_full&&S.resK){st.res=st.res||{};for(const r of S.resK)st.res[r]=RES_MAX}
  if(c.mom>0){const d=Math.min(c.mom,c.ehp);c.ehp-=d;c.pl='Momentum '+d;c.mom=0}if(st.act.boss)note(`${m.n} steps out to face you!`,'story',true);else if(em&&em.elite)note(`An elite foe appears: ${m.n}!`,'story');else if(RTY(w)[0]==='Rare')note(`A rare foe appears: ${m.n}!`,'story',true);dirty=true}
 const capS=()=>POCKET+fl(stats().stk)+mornaUp('x');
 const bagCap=()=>BAG+mornaUp('bag'); /* extra pocket */
@@ -66,7 +66,7 @@ function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
  const msp=m.sp*(c.tw&&!(c.twd>0)&&m.mech&&m.mech.twins?m.mech.twins.sp:1)*(c.dk>0&&m.mech&&m.mech.dark?m.mech.dark.sp:1); /* F1 part 4: the second twin attacks faster; F1 part 5: Unit 9 attacks faster in the dark */
- c.et+=dt/(1+(S.eslow||0));while(c.et>=msp&&c.ehp>0){c.et-=msp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
+ c.et+=dt/(1+(S.eslow||0)+kfOn('slow'));while(c.et>=msp&&c.ehp>0){c.et-=msp;eAtk(S,m,c);if(!st.act||st.act.k!=='fight')return}
  if(S.resK.length&&c.ehp>0)skillTick(S,m,c,dt);
  if(c.ehp<=0){kill(S,m,a);return}
  autoEat(S)}
@@ -164,7 +164,7 @@ const foeCrit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],ov=Math.max(0,m.a
    At 50% you rarely miss or land more than 3 in a row, never 5; over many swings you still hit exactly p on average */
 const HIT_SMOOTH=.8,HIT_D={me:0,foe:0};
 const smoothHit=(who,p)=>{if(p>=1)return true;if(p<=0)return false;const q=Math.min(1,Math.max(0,p+HIT_SMOOTH*HIT_D[who])),h=R()<q;HIT_D[who]=Math.max(-2,Math.min(2,HIT_D[who]+p-(h?1:0)));return h};
-function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(c.ry&&m.mech&&m.mech.rally)raw=Math.round(raw*(1+c.ry*m.mech.rally.inc)); /* F1 part 5: Horst's picket */if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const el=m.el&&ELEM[m.el[0]]?m.el[0]:null,tot=raw;let ep=el?Math.round(raw*m.el[1]):0;raw-=ep; /* E8: the elemental share skips Armour */
+function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));if(c.kf&&c.kf.dmg)raw=Math.round(raw*(1-c.kf.dmg)); /* N8 part 4: noise complaint */const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(c.ry&&m.mech&&m.mech.rally)raw=Math.round(raw*(1+c.ry*m.mech.rally.inc)); /* F1 part 5: Horst's picket */if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const el=m.el&&ELEM[m.el[0]]?m.el[0]:null,tot=raw;let ep=el?Math.round(raw*m.el[1]):0;raw-=ep; /* E8: the elemental share skips Armour */
   const bl=S.blk&&R()<S.blk;if(bl){raw=fl(raw*BLOCK_CUT);if(el!=='light')ep=fl(ep*BLOCK_CUT)} /* lightning goes through Block */
   let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(tot*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
   const rs=resOf(S,el),ed=Math.round(ep*(1-rs));if(el==='light')st.hp-=ed;else d+=ed; /* lightning goes through your Shield too */

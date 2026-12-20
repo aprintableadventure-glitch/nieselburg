@@ -238,7 +238,22 @@ def selin():
         face(c,m,brow=HA)
     return make(d,p)
 
-CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin}
+def norbert():
+    # N8 part 4 (20.12.2026): Norbert of CopyFix, same look as his 32x32 bust
+    SHIRT='#9fc3e6';HAIR='#8a7a6a';TIE='#c8323b';GL='#2b2f35'
+    def d():
+        c=bust(SHIRT);c.rect(28,18,68,21,HAIR);c.rect(24,22,28,40,HAIR);c.rect(68,22,72,40,HAIR)
+        c.poly([(44,72),(52,72),(54,95),(42,95)],TIE);c.rect(42,70,54,76,TIE)  # the tie
+        c.line(74,26,80,40,'#3b6fd1');c.line(75,26,81,40,'#3b6fd1')  # a pen behind the ear
+        return c
+    def p(c,m):
+        face(c,m,brow=HAIR)
+        for x in(32,52):
+            c.rect(x,35,x+12,37,GL);c.rect(x,45,x+12,47,GL);c.rect(x,35,x+2,47,GL);c.rect(x+10,35,x+12,47,GL)
+        c.rect(44,40,52,41,GL)  # thick glasses
+    return make(d,p)
+
+CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin,'norbert':norbert}
 def rle(row):
     o='';i=0
     while i<len(row):

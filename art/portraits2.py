@@ -49,7 +49,20 @@ def selin():
     def p(c,m):
         face(c,m,brow=HAIR)
     return make(d,{SK,HAIR,COAT},p)
-CH2={'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin}
+def norbert():
+    # N8 part 4 (20.12.2026): Norbert of CopyFix. Thin comb-over, thick square glasses, pale blue short-sleeved shirt with a red tie, a pen behind the ear
+    SHIRT='#9fc3e6';HAIR='#8a7a6a';TIE='#c8323b';GL='#2b2f35'
+    def d():
+        c=bust(SHIRT);c.ell(16,14,7,7,SK);c.rect(10,7,22,7,HAIR);c.rect(9,8,10,13,HAIR);c.rect(22,8,23,13,HAIR)
+        c.rect(15,23,17,31,TIE);c.rect(14,23,18,24,TIE)  # the tie
+        c.line(24,9,26,13,'#3b6fd1')  # a pen behind the ear
+        return c
+    def p(c,m):
+        face(c,m,brow=HAIR)
+        for x in(10,18):c.rect(x,11,x+4,11,GL);c.rect(x,15,x+4,15,GL);c.rect(x,12,x,14,GL);c.rect(x+4,12,x+4,14,GL)
+        c.line(15,13,17,13,GL)  # thick glasses
+    return make(d,{SK,HAIR,SHIRT},p)
+CH2={'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin,'norbert':norbert}
 P2={}
 for n,f in CH2.items():
     for m,c in f().items():P2[f'p_{n}_{m}']=c

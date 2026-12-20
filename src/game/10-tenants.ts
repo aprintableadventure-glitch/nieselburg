@@ -1,7 +1,8 @@
 /* ---------- tenants: three empty shops on the block's ground floor. Mrs Birzer lets you pick who moves in; the choice is final for this journey.
-   Unit 1 opens when the Bus Shelter is cleared, unit 2 after Big Gaz, unit 3 in V3. Every tenant has 10 levels: a level-up needs a job done
+   Unit 1 opens when the Bus Shelter is cleared, unit 2 after Big Gaz, unit 3 once you ride the bus into a district (V3).
+   Applicants with city:1 come from the city and only take unit 3. Every tenant has 10 levels: a level-up needs a job done
    for them (q), materials handed over (m) and coins (TEN_COST). Higher levels unlock better goods (rec) and better quality ---------- */
-const TEN_SLOT=[{open:()=>done('busstop'),need:'Clear the Bus Shelter'},{open:()=>!!st.flags.boss_busstop,need:'Defeat Big Gaz at the Bus Shelter'},{open:()=>false,need:'Opens in V3'}];
+const TEN_SLOT=[{open:()=>done('busstop'),need:'Clear the Bus Shelter'},{open:()=>!!st.flags.boss_busstop,need:'Defeat Big Gaz at the Bus Shelter'},{open:()=>!!regionOf(),need:'Ride the bus into a district (after Big Gaz)'}]; /* N8 part 4: unit 3 opens with the district you pick */
 const TEN_MAX=10,TEN_COST=[0,0,250,600,1200,2500,4500,7500,12000,18000,26000]; /* coins to move up to level i */
 /* items made by tenants (cr = crafted or won; they do not count as finds in the logbook) */
 Object.assign(ITEMS,{
@@ -164,7 +165,23 @@ const TEN:Dict<Dict>={
    {k:'shift',s:2,n:500,m:{board:90,battery:80,phone:70,cable:80},t:'My masterpiece: a rig that diagnoses anything. It diagnosed me. I need a holiday.'}],
   top:'Selin has written “Dr.” on your jacket too. She says you have earned it, and it is just as legal as hers.',
   rec:[['dpbank',1,{battery:3,cable:2},40],['dtaser',2,{battery:4,phone:2},80],['dpuck',3,{phone:4,battery:3},150],['ddrone',4,{board:3,battery:4,cable:4},250],['dbrick',5,{battery:10,cable:6},400],
-   ['dbaton',6,{battery:10,cable:8,board:4},650],['dspeak',7,{board:8,phone:10,cable:8},1000],['ddrone2',8,{board:14,battery:12,cable:10},1500],['dsolar',9,{battery:20,board:14,phone:10},2200],['ddoc',10,{board:25,battery:25,phone:20,cable:25},3500]]}};
+   ['dbaton',6,{battery:10,cable:8,board:4},650],['dspeak',7,{board:8,phone:10,cable:8},1000],['ddrone2',8,{board:14,battery:12,cable:10},1500],['dsolar',9,{battery:20,board:14,phone:10},2200],['ddoc',10,{board:25,battery:25,phone:20,cable:25},3500]]},
+ /* N8 part 4 (20.12.2026): the fourth of the five new shops, one of two from the city (city:1: unit 3 only, which opens with your district).
+    Norbert prints paperwork (14n-copyshop.ts): stacks of throwaway sheets, one handed to each foe at the start of a fight, that weaken it.
+    Morna's gadgets block one ability of one boss; Norbert's paper works on any foe, but only a little, and is used up fight by fight */
+ copy:{pid:'norbert',n:'CopyFix',full:'CopyFix',who:'Norbert',spr:'norbert',c:'#3b6fd1',ic:'newspaper',kind:'Copy shop',city:1,does:'Prints paperwork: flyers, parking tickets, complaints and notices. One sheet goes to each foe at the start of a fight and weakens it.',
+  pitch:'Norbert ran the copy shop in the harbour office for twenty-two years, until the office went “paperless”. He took the big printer home on a sack truck. He has opinions about fonts and a form for everything, including complaints about his forms.',
+  d:'A huge grey printer that sighs like an old dog, a guillotine, a laminator and a wall of paper in every colour. A sign says SELF-SERVICE IS NOT A SERVICE. Norbert stands behind the counter in a short-sleeved shirt and a tie, stapling something that does not need staples.',
+  q:[{k:'kill',n:300,m:{plank:10,rags:6},t:'Paper is wood. Wood is pallets. You see where this is going. Bring me pallets, and clear some space while you are out there.'},
+   {k:'craft',n:3,m:{battery:10,cable:8},t:'Print three batches. Watch the margins. Everybody forgets the margins.'},
+   {k:'elite',n:25,m:{board:10,plank:20},t:'The big ones never read the small print. That is what the small print is for. Bring me parts for a second tray.'},
+   {k:'kill',n:800,m:{rags:25,battery:20,cable:15},t:'The toner runs on batteries now. Do not ask me how. Do not ask the printer either, it gets defensive.'},
+   {k:'boss',n:3,m:{board:25,plank:40,battery:25},t:'A boss is just a person who has never been sent a proper letter. Beat a few. I will draft the letters.'},
+   {k:'shift',s:1,n:400,m:{rags:40,cable:30,board:20},t:'Night shifts print best. Fewer people asking if I do passport photos. I do not do passport photos.'},
+   {k:'craft',n:20,m:{plank:60,battery:40},t:'Twenty batches. The printer wants to be useful. So do I, apparently.'},
+   {k:'elite',n:120,m:{board:50,cable:50,rags:40},t:'A laminator for the good stuff. Laminated paperwork cannot be ignored. It cannot even be folded.'},
+   {k:'shift',s:1,n:1500,m:{plank:100,board:80,battery:80,cable:60},t:'The last order: a stamp. A real one, with a handle. DENIED. APPROVED. FINAL. I have waited my whole life for this.'}],
+  top:'Norbert has had your name printed on a little brass sign for the counter: “Head of Paperwork”. He has filed a copy of the sign.'}};
 /* P7b part 1 (docs/berufe-entwurf.md, step 4): from level 6 on, a shop's orders also need trade materials that only a trade gives (no substitute).
    Here the three bin-only materials from scavenging; fishing and gardening materials follow. TEN_TRADE[shop][material] = amounts for the
    orders that move the shop up to level 6, 7, 8, 9 and 10 (q[4]..q[8]). Added to the order tables at load, so balancing stays in this one table */
@@ -178,6 +195,7 @@ const TEN_TRADE:Dict<Dict<number[]>>={
  second:{fibre:[6,10,15,25,35],seashell:[5,8,12,20,30]}, /* N8: thread from the garden, shell buttons from the fountain */
  spoke:{fishoil:[6,10,15,25,35],wire:[5,8,12,20,30]}, /* N8 part 2: fish oil for the chains, copper wire from the bins for cables */
  display:{glass:[6,10,15,25,35],screws:[5,8,12,20,30]}, /* N8 part 3: screen glass and tiny screws from the bins */
+ copy:{fibre:[6,10,15,25,35],beeswax:[5,8,12,20,30]}, /* N8 part 4: plant fibre for good paper, beeswax for the seals */
  jeweller:{glass:[10,15,25,35,50]}}; /* P7b part 2 added fibre, fish oil, seashell, beeswax and driftwood; Krystal's pearls come with fishing above 50;
     part 3 added the kitchen's vending snacks */
 for(const[id,M]of Object.entries(TEN_TRADE)){const D:Dict=id==='jeweller'?JEWEL:TEN[id];if(!D)continue;for(const[k,a]of Object.entries(M))a.forEach((n,i)=>{const Q=D.q[TEN_TRADE_FROM-2+i];if(Q&&n>0)Q.m[k]=(Q.m[k]||0)+n})}
@@ -250,9 +268,9 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
  if(!id){if(!S.open())return `<div class="card stackv"><h3>Empty shop · unit ${i+1}</h3><p class="mute">A shop on the ground floor of the block with a FOR RENT sign in the window. ${esc(S.need)} and Mrs Birzer will let you choose a tenant.</p></div>`;
   const taken=new Set(st.ten.slots.filter(Boolean));
   return `<div class="card gold stackv"><div class="row">${portrait('vance',48)}<div style="flex:1"><h3>Choose a tenant · unit ${i+1}</h3><p class="mute">Mrs Birzer fans out the applications like a winning hand. “You pick. You know the street now. Whoever it is, the rent goes up.” Once they sign, they stay for good.</p></div></div>
-  ${Object.entries(TEN).filter(([k])=>!taken.has(k)).map(([k,T])=>`<div class="slot" style="border-left:4px solid ${T.c};align-items:flex-start">${spr(T.spr,48)}<div style="flex:1"><b style="color:${T.c}">${esc(T.full)}</b> <span class="mute small">${esc(T.kind)}</span><p class="small">${esc(T.pitch)}</p><div class="nums">${esc(T.does)}</div>
+  ${Object.entries(TEN).filter(([k,T])=>!taken.has(k)&&(!T.city||i===2)).map(([k,T])=>`<div class="slot" style="border-left:4px solid ${T.c};align-items:flex-start">${spr(T.spr,48)}<div style="flex:1"><b style="color:${T.c}">${esc(T.full)}</b> <span class="mute small">${esc(T.kind)}</span><p class="small">${esc(T.pitch)}</p><div class="nums">${esc(T.does)}</div>
    ${ui.tconf===k?`<div class="row" style="margin-top:6px"><span class="small">Let unit ${i+1} to ${esc(T.n)} for good?</span><button class="go" data-a="tpick2" data-v="${i}:${k}">Yes, sign</button><button data-a="tnope">No</button></div>`:''}</div>${ui.tconf===k?'':`<button class="go" data-a="tpick" data-v="${k}">Choose</button>`}</div>`).join('')}
-  <p class="mute small">Three shops, ${Object.keys(TEN).length} applicants: ${Object.keys(TEN).length-3} of them will not get a unit this time.</p></div>`}
+  <p class="mute small">Three shops, ${Object.keys(TEN).length} applicants: ${Object.keys(TEN).length-3} of them will not get a unit this time.${i===2?' The applicants from the city only want this unit.':' Two applicants from the city only come for unit 3, which opens with your district.'}</p></div>`}
  const T=TEN[id],t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
  const quest=tenJob(id);
  const head=`<div class="card stackv"><div class="row">${portrait(T.pid+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${T.c}">${esc(T.full)}</h3><span class="mute small">${esc(T.kind)} · ${esc(T.who)} · unit ${i+1}</span><p class="mute">${esc(T.d)}</p></div></div>
@@ -275,8 +293,9 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
    ${open?`<button class="go" data-a="tvend" data-v="${VEND.indexOf(V)}" ${can?'':'disabled'}><span class="cost ${st.coins>=V.c?'':'no'}">${money(V.c)} c</span></button>`:''}</div>`}).join('')}
   <h3>Scrap Swap</h3>${swap?`<p class="mute small">Feed it ${SWAP_IN} of one material, get ${swapOut(lv)} random other materials back (more at higher levels). Things from the fountain never come out of it.</p><div class="row" style="flex-wrap:wrap;gap:6px">${mk.length?mk.map(k=>`<button data-a="tswap" data-v="${k}">${matIc(k,18)} ${SWAP_IN} ${esc(MATS[k].n)}</button>`).join(''):'<span class="mute small">You need at least 6 of one kind.</span>'}</div>`:'<p class="mute small">Arrives at level 3.</p>'}</div>`}
  if(id==='second')goods=zcGoods(lv);
+ if(id==='copy')goods=kfGoods(lv);
  const cur=ui.ttab==='goods'?'goods':'job';
- return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':id==='second'?'Workbench':'Made to order']],cur)+(cur==='job'?quest:goods)}
+ return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':id==='second'?'Workbench':id==='copy'?'Print shop':'Made to order']],cur)+(cur==='job'?quest:goods)}
 
 const fishLog=t=>{const L=st.fish.log||(st.fish.log=[]);L.push(t);if(L.length>12)L.shift()};
 function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=(hand?2:1)*fishXpBase();fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));

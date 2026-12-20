@@ -1607,6 +1607,36 @@ test('display doctor: a new applicant with ten levels, ten off-hand gadgets and 
     assert.equal(I.sl,'off',`${iid} goes in the off hand`);assert.ok(I.ga&&['zap','stun','heal','drone'].includes(I.ga.k)&&I.ga.cd>0,`${iid} has an active effect`);assert.ok(g.gaDesc(I.ga).length>10)});
   assert.ok(g.DIARY.some(e=>e.ten==='display'),'a diary entry when it moves in');
 });
+/* ---------- N8 part 4: CopyFix (Norbert), the city applicant for unit 3: paperwork handed to every foe ---------- */
+test('copyfix: a city applicant for unit 3 only, ten levels, five kinds of paperwork, trade materials from level 6', ()=>{
+  const g=game(),st=g.st;const T=g.TEN.copy;assert.ok(T&&T.city);assert.equal(T.q.length,9);
+  assert.ok(T.q[4].m.fibre>0&&T.q[4].m.beeswax>0,'trade materials from level 6');assert.equal(T.q[3].m.fibre,undefined,'none before level 6');
+  assert.ok(g.DIARY.some(e=>e.ten==='copy'),'a diary entry when it moves in');
+  const K=Object.entries(g.KF);assert.equal(K.length,5);K.forEach(([id,P])=>{assert.ok(P.lv>=1&&P.lv<=10&&P.out>0&&P.c>0,id);assert.ok(['acc','slow','dmg','hp','all'].includes(P.k),id)});
+  st.flags.boss_busstop=1;g.act('tpick2','1:copy');assert.equal(st.ten.slots[1],null,'not for unit 2');
+  st.region='';g.act('tpick2','2:copy');assert.equal(st.ten.slots[2],null,'unit 3 is closed before a district');
+  st.region='hafenost';g.act('tpick2','2:copy');assert.equal(st.ten.slots[2],'copy','unit 3 opens with the district');assert.equal(st.ten.t.copy.lv,1);
+});
+test('copyfix: print, load and hand one sheet to each foe; weaker on bosses except parking tickets', ()=>{
+  const g=game(),st=g.st;st.region='hafenost';st.ten.slots[2]='copy';st.ten.t.copy={lv:1,dl:{},q0:0};st.coins=1e6;Object.assign(st.mats,{plank:100,rags:50,battery:50,cable:50,board:50});
+  const c0=st.coins;g.act('kfprint','flyer');assert.equal(g.kfSt().n.flyer,50);assert.equal(c0-st.coins,g.KF.flyer.c);assert.equal(st.mats.plank,98);assert.equal(st.cnt.craft.copy,1);
+  assert.equal(g.kfSt().on,'flyer','the first print goes into the tray');
+  g.act('kfprint','ticket');assert.equal(g.kfSt().n.ticket||0,0,'parking tickets need level 2');
+  /* a fight: one sheet per new foe */
+  st.act=null;g.act('enter','hall');assert.equal(g.kfSt().n.flyer,49);const m=g.MON[st.c.mon];
+  near(st.c.kf.acc,.1,1e-9,'flyer: Accuracy -10% at level 1');const h=g.foeHit(m,g.stats());st.c.kf=null;assert.ok(g.foeHit(m,g.stats())>h,'the foe hits more often without the flyer');
+  st.ten.t.copy.lv=10;near(g.kfV('flyer'),.172,1e-9,'grows like percent values (x1.72 at level 10)');
+  near(g.kfFx('flyer',true).acc,.086,1e-9,'half on bosses');near(g.kfFx('ticket',true).slow,g.kfV('ticket'),1e-9,'parking tickets slow a boss fully');
+  const D=g.kfFx('demand',false);assert.ok(D.acc>0&&D.slow>0&&D.dmg>0&&!D.hp,'final demand: three at once');
+  /* eviction notice: less life at the start */
+  g.kfSt().n.evict=5;g.act('kfload','evict');st.act=null;g.act('enter','hall');const m2=st.c.em||g.MON[st.c.mon];assert.equal(st.c.ehp,Math.max(1,Math.round(m2.hp*(1-g.kfV('evict')))));
+  /* bosses only */
+  g.act('kfmode','1');st.act=null;g.act('enter','hall');assert.equal(g.kfSt().n.evict,4,'no sheet for a normal foe in bosses-only mode');assert.ok(!st.c.kf);
+  g.act('kfmode','0');g.kfSt().n.evict=0;st.act=null;g.act('enter','hall');assert.equal(g.kfSt().on,null,'empty tray unloads');
+  /* without the shop the tray does nothing, and the save keeps everything */
+  const h2=game();h2.loadSave(JSON.parse(g.saveJson()));assert.equal(h2.st.kf.n.flyer,49);assert.equal(h2.st.kf.b,0);
+  st.ten.slots[2]=null;g.kfSt().n.flyer=10;g.kfSt().on='flyer';st.act=null;g.act('enter','hall');assert.equal(g.kfSt().n.flyer,10);
+});
 test('display doctor: gadgets fire on their own, grow with the shop level and need a free off hand', ()=>{
   const g=game(),st=g.st;st.ten.slots[0]='display';st.ten.t.display={lv:4,dl:{},q0:0};st.coins=1e6;Object.assign(st.mats,{battery:50,cable:50,phone:50,board:50});
   for(const iid of ['dtaser','dpuck','dpbank','ddrone'])g.act('tcraft','display:'+iid);
