@@ -1504,3 +1504,38 @@ test('night sets (N6): only on harder shifts, pieces grow with the area', ()=>{
   let day=0,night=0;for(let i=0;i<4000;i++){const a=rollSet('stick',1,0),b=rollSet('stick',1,1);if(SETS_NIGHT.some(X=>X.id===a))day++;if(SETS_NIGHT.some(X=>X.id===b))night++}
   assert.equal(day,0,'no night tags on the day shift');assert.ok(night>900&&night<1500,`night tags ${night}`);
 });
+
+/* ---------- N7 upgrading gear +1 to +10 ---------- */
+test('upgrade: closed before Big Gaz, opens with the Jeweller', ()=>{
+  const g=game();const it=g.mkItem('plunger',{r:5,il:200});g.st.coins=1e9;g.st.grit=1e4;g.st.mats.board=1e4;g.st.mats.cable=1e4;g.st.bag.push(it);
+  assert.equal(g.upOpen(),false,'fresh game');assert.equal(g.upItem(it),false,'nothing happens while closed');assert.equal(it.up,undefined);
+  g.st.flags.boss_busstop=1;assert.equal(g.upOpen(),true,'Big Gaz alone is enough (no district needed)');
+  assert.equal(g.upItem(it),true);assert.equal(it.up,1);
+});
+test('upgrade: +5% of the base values per step, at most +10, gems and legends effects untouched', ()=>{
+  const g=game();g.st.flags.boss_busstop=1;g.st.coins=1e12;g.st.grit=1e4;g.st.mats.board=1e5;g.st.mats.cable=1e5;
+  const it=g.mkItem('plunger',{r:5,il:200});const base={...it.st};
+  for(let i=1;i<=10;i++){assert.equal(g.upItem(it),true,`step ${i}`);assert.equal(it.up,i)}
+  assert.equal(g.upItem(it),false,'no +11');assert.equal(g.upCost(it),null);assert.equal(g.upX(it),1.5);
+  const e=g.tenGrowE(it);for(const[k,v]of Object.entries(base))if(typeof v==='number'&&!g.KS[k])near(e[k],v*1.5,Math.max(.051,Math.abs(v)*1e-3),k);
+  assert.deepEqual(clone(it.st),clone(base),'the stored base values stay, the factor is applied on reading');
+  assert.equal(g.upX({id:'plunger',st:{}}),1,'old items without the field count as +0');
+});
+test('upgrade: price climbs with the step and the item level; coins, mats, grit and XP are booked', ()=>{
+  const g=game();g.st.flags.boss_busstop=1;const a={id:'plunger',r:4,il:100,st:{dmg:5}};
+  const c1=g.upCost(a),c2=g.upCost({...a,up:1}),c6=g.upCost({...a,up:5});
+  assert.equal(c1.c,g.UPG.c*100);assert.equal(c2.c,g.UPG.c*100*4);assert.ok(g.upCost({...a,il:300}).c>c1.c,'item level');
+  assert.equal(c1.grit,0);assert.ok(c6.grit>0,'grit from +6 on');assert.equal(c2.m.board,2*g.UPG.m.board);
+  const it=g.mkItem('plunger',{r:4,il:100});g.st.coins=c1.c;g.st.mats.board=50;g.st.mats.cable=50;
+  const x0=g.jcSt().xp;assert.equal(g.upItem(it),true);
+  assert.equal(g.st.coins,0);assert.equal(g.st.mats.board,50-g.UPG.m.board);assert.equal(g.COIN_LOG.upgrade,-c1.c);
+  assert.ok(g.jcSt().xp>x0||g.jcSt().lv>1,'Jewelcraft XP');
+  assert.equal(g.upItem(it),false,'not enough coins for +2');
+});
+test('upgrade: worn upgraded gear raises the hero values and survives save and load', ()=>{
+  const g=game();g.st.flags.boss_busstop=1;g.st.coins=1e9;g.st.mats.board=1e3;g.st.mats.cable=1e3;
+  const it=g.mkItem('plunger',{r:5,il:200});it.st.dmg=40;g.st.eq.main=it;const d0=g.stats().dmax;
+  for(let i=0;i<4;i++)g.upItem(it);const d1=g.stats().dmax;assert.ok(d1>d0,`damage ${d0} -> ${d1}`);
+  const j=g.saveJson();const h=game();h.loadSave(JSON.parse(j));assert.equal(h.st.eq.main.up,4);assert.equal(h.stats().dmax,d1);
+  assert.match(g.upTag(it),/\+4/);assert.equal(g.upTag({id:'plunger'}),'');
+});

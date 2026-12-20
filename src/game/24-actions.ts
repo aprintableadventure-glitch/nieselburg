@@ -107,6 +107,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
   if(isTh(it)&&st.eq.off){st.bag.push(st.eq.off);st.eq.off=null}else if(sl==='off'&&thMain()){st.bag.push(st.eq.main);st.eq.main=null} /* E7: a two-hander takes both hands */
   SC=null;stats();checkLog();break}
  case'uneq':if(st.eq[v]&&st.bag.length<bagCap()){st.bag.push(st.eq[v]);st.eq[v]=null;SC=null}break;
+ case'upsel':ui.up=ui.up===+v?0:+v;break; /* N7: open or close the upgrade price of an item */
+ case'upgr':{const it=rrFind(+v);if(it){const c=upCost(it);if(c&&upItem(it)){note(`Krystal upgraded your ${it.n} to +${it.up} for ${money(c.c)} coins.`,'good');hint('upgrade')}}break}
  case'rrsel':ui.rr=ui.rr===+v?0:+v;break; /* E3: open or close the reroll panel of a bag item */
  case'aflock':{const[u,k]=v.split(':'),it=rrFind(+u);if(it&&rerollable(it)&&it.af.some(a=>a[0]===k)){const L=it.afl||[];it.afl=L.includes(k)?L.filter(x=>x!==k):[...L,k];if(!it.afl.length)delete it.afl}break}
  case'reroll':{const it=rrFind(+v);if(it){const c=rerollCost(it);if(rerollItem(it)){SC=null;note(`Rerolled ${it.n} for ${money(c)} coins: ${it.af.map(a=>AFFIXES[a[0]].n+' T'+(a[1]+1)).join(', ')}.`,'good');hint('reroll')}}break}

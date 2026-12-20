@@ -72,6 +72,17 @@ with sync_playwright() as p:
             pg.wait_for_timeout(300);clear();txt=pg.locator('#main').inner_text()
             for want in('Krystal Clear Jewellers','Reroll affixes','Take gems out'):
                 if want not in txt:errs.append(f'Jeweller counter lacks “{want}”')
+            # N7: the upgrade tab lists worn gear, shows the price of the next step and upgrades it to +1
+            pg.locator('#main [data-a="subtab"][data-v="jtab:upgrade"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+            if 'Upgrade gear' not in pg.locator('#main').inner_text():errs.append('Jeweller upgrade tab missing')
+            else:
+                pg.locator('#main [data-a="upsel"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear();txt=pg.locator('#main').inner_text()
+                if 'Price:' not in txt or 'At +1:' not in txt:errs.append('upgrade price or new values not shown')
+                ub=pg.locator('#main [data-a="upgr"]').first
+                if ub.is_enabled():
+                    ub.click(timeout=2000);pg.wait_for_timeout(300);clear()
+                    if not pg.locator('#main .upT').count():errs.append('upgraded item shows no +1 tag')
+                if os.environ.get('UI_SHOT_UP'):pg.screenshot(path=os.environ['UI_SHOT_UP'],full_page=True)
             # J1 part 2: her gem bench and her next level-up order
             for tab,wants in(('bench',('Jewelcraft level','Polishing wheel','Upgrade','Cut a new gem','Crack for grit','What Krystal can do')),('job',('Level 2: what Krystal needs','Find 4 gems in the city'))):
                 pg.locator(f'#main [data-a="subtab"][data-v="jtab:{tab}"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear();txt=pg.locator('#main').inner_text()
