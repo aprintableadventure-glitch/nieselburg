@@ -17,6 +17,9 @@ const SLOTS=[['head','Head','cap'],['main','Main hand','sword'],['off','Off hand
    in the set's area (SET_CH per kill). New themed items get their stats from the set's profile */
 const SET_SLOTS=['head','main','off','body','legs','feet','neck','trinket'];
 const SLOT_BUDGET={main:6,body:6,head:4,legs:4,off:4,feet:3,neck:3,trinket:3},STAT_PER_PT={dmg:1,acc:1.5,eva:1.5,def:.7,hp:5,coin:.5};
+/* N2 (19.12.2026): gear drops ~40% rarer so the shops matter more; applies to foe gear lists, set pieces and legends.
+   Materials, gems, food and trade stuff are not touched. Pickpocketing (a talent) is not a drop and keeps its chance */
+const ITEM_DROP=.6;
 const SET_CH=.02,SET_RARE=5,SET_TAG_CH=.3,SET_TAG_BOOST=1.6,SET_HOME=.5,SET_AREA_SCALE={hall:.6,garden:.8,yard:.9,cellar:1,bunker:1.25,fountain:2.2}; /* later areas drop stronger new pieces */
 const SETS=[
  {id:'bouncer',n:'Bouncer',dir:'Muscle',c:'#f08a4b',area:'yard',prof:{dmg:.8,hp:.2},b:{2:{dmg:3,dmgP:.04},4:{pierce:2,apen:.05,dmgP:.04},6:{dmg:4,dmgP:.06,critdmg:4},8:{twice:.15,dmg:5,dmgP:.1}},
