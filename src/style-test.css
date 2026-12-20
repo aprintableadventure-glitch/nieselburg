@@ -20,9 +20,10 @@ body.ui-wood .card .card{box-shadow:none}
 body.ui-wood .card h3{display:table;max-width:max-content;position:relative;color:var(--ink-paper);border:8px solid transparent;border-image:var(--st-paper) 8 fill / 8px repeat;image-rendering:pixelated;padding:0 6px;margin:2px 0 6px -2px;transform:rotate(-1deg);text-shadow:none;font-size:16px}
 body.ui-wood .card h3::before{content:"";position:absolute;width:28px;height:12px;left:-14px;top:-12px;background:var(--st-tape) no-repeat;background-size:100% 100%;transform:rotate(-28deg);image-rendering:pixelated}
 body.ui-wood .card h3 *{color:inherit}
-/* paper titles always use dark ink: shop/area colours from inline styles (light blue, yellow...) were unreadable on the paper strip;
-   the fold arrow (light grey in Classic) gets the same ink */
-body.ui-wood .card h3[style*="color"]{color:var(--ink-paper)!important}
+/* paper titles in a shop/area colour (inline style) keep that colour but get a thin black outline, so light colours
+   (light blue, yellow...) stay readable on the paper strip; the fold arrow (light grey in Classic) uses the paper ink */
+body.ui-wood .card h3[style*="color"]{text-shadow:-1px -1px 0 #111,0 -1px 0 #111,1px -1px 0 #111,1px 0 0 #111,1px 1px 0 #111,0 1px 0 #111,-1px 1px 0 #111,-1px 0 0 #111}
+body.ui-wood .card h3[style*="color"]::after{text-shadow:none}
 body.ui-wood .card .foldh h3::after,body.ui-wood .card h3.foldh::after{color:var(--ink-paper);opacity:.7}
 /* buttons: chunky, square, outlined, light on top, shadow below, cut corners */
 body.ui-wood button{background:#4f6d8f;border:2px solid #1b1b22;border-radius:0;color:#fff;text-shadow:1px 1px 0 #0008;
