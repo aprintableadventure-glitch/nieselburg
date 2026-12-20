@@ -1495,3 +1495,12 @@ test('coin ledger: every coin change goes through coin() and is booked by source
     const src=fs.readFileSync(path.join(dir,f),'utf8').replace(/function coin\(n:number,src:string\)\{st\.coins=r2\(st\.coins\+n\);/,'');
     assert.ok(!/\bst\.coins\s*(=(?!=)|\+=|-=)/.test(src),`${f} changes st.coins without coin()`)}
 });
+test('night sets (N6): only on harder shifts, pieces grow with the area', ()=>{
+  const G=game();const {SETS_NIGHT,NSET_PIECES,nsetPow,rollSet,setPieces,AREAS,ITEMS,SET_OF}=G;
+  assert.equal(SETS_NIGHT.length,3);assert.equal(NSET_PIECES.length,24);
+  for(const id of NSET_PIECES){assert.ok(ITEMS[id],id);assert.ok(SET_OF[id].night,id)}
+  for(const A of AREAS)for(const id of setPieces(A.id))assert.ok(!SET_OF[id].night,`${A.id} day pieces must not hold night pieces`);
+  near(nsetPow('cellar'),1.03*.8,.02,'night pieces at 0.8 of the cellar gear');assert.ok(nsetPow('h_club')>12&&nsetPow('hall')<.5);
+  let day=0,night=0;for(let i=0;i<4000;i++){const a=rollSet('stick',1,0),b=rollSet('stick',1,1);if(SETS_NIGHT.some(X=>X.id===a))day++;if(SETS_NIGHT.some(X=>X.id===b))night++}
+  assert.equal(day,0,'no night tags on the day shift');assert.ok(night>900&&night<1500,`night tags ${night}`);
+});
