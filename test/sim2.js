@@ -141,9 +141,9 @@ function jeweller(){const st=E.st;if(!P.craft||!E.jewelOpen())return;E.jewelInit
 const JC_MAT_KEEP=60;
 function jcBot(){const st=E.st,J=E.jcSt();if(!J.on)J.on=1;
  /* only while a cut gem is of use: an empty socket in worn gear, or a worn gem no better than one tier above a cut (so cuts can be fused up to it) */
- const t0=E.gemCutTier(),use=E.gemWorn().some(([,it])=>E.gemSocks(it).some(g=>!g||(!E.isSkGem(g)&&g.t<=t0+1)));if(!use)return;
+ const t0=E.gemCutTier(),fj=B.farm&&E.st.jc&&E.st.jc.lv<farmTo('jewel'),use=fj||E.gemWorn().some(([,it])=>E.gemSocks(it).some(g=>!g||(!E.isSkGem(g)&&g.t<=t0+1)));if(!use)return;if(fj)farmPolish(); /* N4: the trade farmer cuts and polishes for the XP */
  for(let n=0;n<3;n++){if(st.coins-kitDue()-tenSave()<2*E.GEM_CUT.c)return;const ks=E.gemCutKinds(),t=E.gemCutTier(),P=E.gemBag(),cnt=k=>P.filter(x=>x.g===k&&x.t===t).length;
-  if(Object.entries(E.GEM_CUT.m).some(([m,q])=>(st.mats[m]||0)<JC_MAT_KEEP+q))return; /* leave scrap for shop orders and crafting */
+  if(Object.entries(E.GEM_CUT.m).some(([m,q])=>(st.mats[m]||0)<(fj?FARM_MAT_KEEP:JC_MAT_KEEP)+q))return; /* leave scrap for shop orders and crafting */
   const k=ks.slice().sort((a,b)=>cnt(b)-cnt(a))[0]||'ringpull';if(!E.gemCutOk(k)||!E.gemCut(k))return;B.jcCut=(B.jcCut||0)+1}}
 /* E5 part 2 (18.12.2026): rerolling at the Jeweller's counter (E3), open once the bot has taken a bus line (st.region). strong and medium
    (BOT_NOREROLL=1 leaves it out). Each affix of a worn item gets a value (strong: measured gain of the item with and without it; medium:
@@ -201,7 +201,7 @@ function shop(){const st=E.st;
  if(P.shop&&st.fac&&!B.noKit)for(let i=0;i<5;i++){const c0=st.coins;E.act('fkit');if(st.coins===c0)break;L(`KIT ${(st.fkit||{})[st.fac]}`)} /* F1 part 6: the faction trader's kit, whenever the coins are there (BOT_NOKIT=1 leaves it out) */
  if(P.shop)for(const k of ['m','x','bag','mat'])for(let i=0;i<3;i++){const c0=st.coins;E.act('mlad',k+'');if(st.coins===c0)break} /* pockets and bags, while there is money */
  const kitC=P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0; /* F1 part 6: save up for the next kit step while 20 meals of a kind are at home */
- const meals=P.shop?['mealdeal','kebab','chips']:['chips'];const save=kitC+cookSave()+tenSave(); /* P7: and for a shop level whose order is done */ /* P7a part 2: and for the next cooking session */
+ const meals=P.shop?['mealdeal','kebab','chips']:['chips'];const save=kitC+cookSave()+tenSave()+(B.farm?FARM_SAVE:0); /* N4: the trade farmer keeps coins for bait and ingredients */ /* P7: and for a shop level whose order is done */ /* P7a part 2: and for the next cooking session */
  if(B.foodAll){for(const f of meals){const c0=st.coins;if(c0<200)break;if(save&&(st.stock[f]||0)>=20&&c0<save*2)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}return} /* before N3 part 2: buy 5 meals whenever 200 coins are there */
  /* N3 part 2 (20.12.2026): food as needed, like a player with Morna's standing order: keep FOOD_KEEP of the best meal Morna sells at home,
     top it up when it runs low, never more. The rest of the coins stay for the other shops (or pile up, which is what B7 wants to see). */
@@ -237,14 +237,14 @@ function canMake(id,n){const D=E.DISH[id],st=E.st;let per=0,have=n;for(const[k,q
  const cash=Math.max(0,st.coins-kitDue());let m=have;while(m>0){let c=0;for(const[k,q]of Object.entries(D.ing)){const I=k!=='meat'&&!E.ING[k].herb&&shopIng(k);if(I)c+=Math.max(0,q*m-E.ingHave(k))*E.price(I)}if(c<=cash)break;m=Math.floor(m*.7)}
  return m}
 function buyFor(id,m){const D=E.DISH[id];for(const[k,q]of Object.entries(D.ing)){if(k==='meat'||E.ING[k].herb||!shopIng(k))continue;const miss=q*m-E.ingHave(k);if(miss>0)E.act('mbuy',k+':'+miss)}}
-function cookPick(){const st=E.st,L=st.cook.lv;
- for(const id of E.bfDishes().filter(id=>L>=E.DISH[id].lv).sort((a,b)=>E.DISH[b].lv-E.DISH[a].lv)){const m=canMake(id,Math.min(Math.ceil(COOK_SESS/E.cookT(id)),3*BF_KEEP-(st.stock[id]||0)));if((st.stock[id]||0)<BF_KEEP&&m>0)return [id,m]}
- if(L>=COOK_TO[prof])return null;let best=null,bv=0;
- for(const id in E.DISH){const D=E.DISH[id];if(D.bf||D.mat||D.lv>L)continue; /* P7b part 3: the bot's shops never reach level 6, so it does not cook vending snacks */const n=Math.ceil(COOK_SESS/E.cookT(id)),m=canMake(id,n);if(m<1)continue;const v=(2+D.lv/5)/E.cookT(id)*Math.min(1,m/n);if(v>bv){bv=v;best=[id,m]}}
+function cookPick(){const st=E.st,L=st.cook.lv,CS=B.farm?B.farmSess:COOK_SESS;
+ for(const id of E.bfDishes().filter(id=>L>=E.DISH[id].lv).sort((a,b)=>E.DISH[b].lv-E.DISH[a].lv)){const m=canMake(id,Math.min(Math.ceil(CS/E.cookT(id)),3*BF_KEEP-(st.stock[id]||0)));if((st.stock[id]||0)<BF_KEEP&&m>0)return [id,m]}
+ if(L>=(B.farm?farmTo('cook'):COOK_TO[prof]))return null;let best=null,bv=0;
+ for(const id in E.DISH){const D=E.DISH[id];if(D.bf||D.mat||D.lv>L)continue; /* P7b part 3: the bot's shops never reach level 6, so it does not cook vending snacks */const n=Math.ceil(CS/E.cookT(id)),m=canMake(id,n);if(m<1)continue;const v=(2+D.lv/5)/E.cookT(id)*Math.min(1,m/n);if(v>bv){bv=v;best=[id,m]}}
  return best}
-function cookSession(){const st=E.st;if(!st.flags.boss_toilet||!E.gOpen()|| /* no garden, no herbs: cooking would not lead to a plate */(st.act&&(st.act.k==='rest'||st.act.boss)))return;const c=cookPick();if(!c)return;const[id,n]=c;
+function cookSession(dur=COOK_SESS){const st=E.st;if(!st.flags.boss_toilet||(!E.gOpen()&&!B.farm)|| /* N4: the trade farmer cooks for the XP alone */ /* no garden, no herbs: cooking would not lead to a plate */(st.act&&(st.act.k==='rest'||st.act.boss)))return;const c=cookPick();if(!c)return;const[id,n]=c;
  buyFor(id,n);E.act('stop');E.act('cookw',id);if(!(st.act&&st.act.k==='cookw')){go(B.cur||chooseArea());return}
- let t=0;while(st.act&&st.act.k==='cookw'&&t<COOK_SESS){E.tick(.5);t+=.5}B.t+=t;B.cookT=(B.cookT||0)+t;if(st.act&&st.act.k==='cookw')E.act('stop');go(B.cur||chooseArea())}
+ let t=0;while(st.act&&st.act.k==='cookw'&&t<dur){E.tick(.5);t+=.5}B.t+=t;B.cookT=(B.cookT||0)+t;if(B.farm)farmAdd('cook',t);if(st.act&&st.act.k==='cookw')E.act('stop');go(B.cur||chooseArea())}
 function bfChoose(){const st=E.st;if(!E.bfOpen())return;const L=E.bfDishes().filter(id=>st.cook.lv>=E.DISH[id].lv&&(st.stock[id]||0)>0).sort((a,b)=>E.DISH[b].lv-E.DISH[a].lv);if(!L.length)return;let id=L[0];
  if(P.look&&L.length>1){const bm=bossFoe();if(bm){const F=E.bfSt(),on=F.on,t=F.t,q=x=>{F.on=x;F.t=1;E.resetSC();const d=duel(E.stats(),bm);return Math.min(d.ttd,180)/Math.max(.1,d.ttk)};const v=L.map(x=>[x,q(x)]);F.on=on;F.t=t;E.resetSC();id=v.sort((a,b)=>b[1]-a[1])[0][0]}}
  const F=E.bfSt();F.auto=1;if(F.sel!==id)E.act('bfsel',id)}
@@ -261,11 +261,11 @@ const FISH_EVERY=3600,FISH_SESS=600,FISH_SAVE=300;
 function fishWant(){const st=E.st;if(!st.ten||!E.isOpen('fountain'))return false;
  for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;const Q=E.tenQ(id),t=st.ten.t[id];if(!Q)continue;if(Q.k==='fish'&&E.tenProg(id)<Q.n)return true;
   for(const[k,n]of Object.entries(Q.m)){const M=E.MATS[k];if(M&&M.fish&&(!M.fl||st.fish.lv>=M.fl||st.flags.boss_busstop)&&n-((t.dl||{})[k]||0)-(st.mats[k]||0)>0)return true}}return false}
-function fishSession(){const st=E.st;if(st.act&&(st.act.k==='rest'||st.act.boss))return;
+function fishSession(dur=FISH_SESS){const st=E.st;if(st.act&&(st.act.k==='rest'||st.act.boss))return;
  if(!(E.mornaUp('rod')>0)){if(st.coins<200+FISH_SAVE)return;E.act('mbuy','rod');if(!(E.mornaUp('rod')>0))return}
- const want=Math.ceil(FISH_SESS/E.castT())+5,miss=want-(st.stock.bait||0);if(miss>0)E.act('mbuy','bait:'+miss);if(!(st.stock.bait>0))return;
+ const want=Math.ceil(dur/E.castT())+5,bp=E.price(E.SHOP.find(x=>x.id==='bait')),miss=B.farm?Math.min(want-(st.stock.bait||0),Math.floor(st.coins/bp)):want-(st.stock.bait||0); /* N4: the farmer buys the bait it can pay for */if(miss>0)E.act('mbuy','bait:'+miss);if(!(st.stock.bait>0))return;
  E.act('stop');E.act('fish');if(!(st.act&&st.act.k==='fish')){go(B.cur||chooseArea());return}
- let t=0;const on=()=>st.act&&(st.act.k==='fish'||(st.act.k==='fight'&&st.act.one));while(on()&&t<FISH_SESS){E.tick(.5);t+=.5}B.t+=t;B.fishT=(B.fishT||0)+t;B.fishN=(B.fishN||0)+1;
+ let t=0;const on=()=>st.act&&(st.act.k==='fish'||(st.act.k==='fight'&&st.act.one));while(on()&&t<dur){E.tick(.5);t+=.5}B.t+=t;B.fishT=(B.fishT||0)+t;B.fishN=(B.fishN||0)+1;if(B.farm)farmAdd('fish',t);
  if(on())E.act('stop');if(!(st.act&&st.act.k==='rest'))go(B.cur||chooseArea())}
 /* P7 (19.12.2026): shop orders like "Defeat 250 foes in the Car Park" sit in areas the hero has long left, so the bot never finished them and
    its shops stayed at level 1-4. Strong and medium (craft) now go back for a session of up to ORDER_SESS seconds at most every ORDER_EVERY
@@ -288,7 +288,49 @@ function bossOrder(){const st=E.st;if(!st.ten||st.bossCD>0||(st.act&&(st.act.k==
 function professions(){const sv=E.st.scav;if(sv)sv.off=!P.trade||B.noProf||B.noScav?1:0; /* P1: strong/medium rummage while they fight (BOT_NOSCAV=1 leaves it out) */
  if(sv&&!sv.off&&!B.noSTree&&E.scavOpen())for(const k of ST_ORDER)if(E.stCan(k))E.act('stlearn',k); /* BOT_NOSTREE=1 leaves the notebook alone */
  if(!P.trade||B.noProf)return;if(!B.noTool)toolBot();garden();bfChoose();if(B.t-(B.lastCook||-1e9)>=COOK_EVERY){B.lastCook=B.t;cookSession()}
- if(!B.noFish&&B.t-(B.lastFish||-1e9)>=FISH_EVERY&&fishWant()){B.lastFish=B.t;fishSession()}}
+ if(!B.noFish&&B.t-(B.lastFish||-1e9)>=FISH_EVERY&&fishWant()){B.lastFish=B.t;fishSession()}
+ if(B.farm)farm()}
+/* N4 (20.12.2026): the "trade farmer" profile (BOT_FARM=<fish|cook|gard|scav|jewel>, on top of strong or medium). A player who puts real time
+   into the trades: the farmed trade is the main one (to PROF_MAX), every other trade goes to PROF_HALF. Every FARM_EVERY seconds the bot spends
+   up to FARM_SESS seconds (BOT_FARMSHARE x FARM_EVERY, default a third of its time) on the trade that needs it most: the main trade first, then the lowest
+   one. A trade with an open trade ground (whose bottom level the hero has reached) is farmed there, in a fight; before that fishing goes to the
+   fountain, cooking to the Walentino (the bot cooks the dish with the most XP per second) and gardening to Mrs Annen's Garden until its mastery opens the beds. Scavenging and jewelcraft have no session of
+   their own before their ground opens (nor gardening once the beds are open): bins and beds run on while it fights, and the farmer cuts and polishes gems for the XP whenever grit, scrap
+   and coins allow (jcBot). The summary gets farm.h (hours per trade), farm.tg (hours per trade ground) and farm.lv (trade levels every 10 hours). */
+const FARM_EVERY=3600,FARM_MAT_KEEP=20,FARM_SAVE=400,FARM_K=['fish','cook','gard','scav','jewel'];
+const farmLv=k=>{const s=E.PROF[k]&&E.PROF[k].s();return s?s.lv:1};
+const farmTo=k=>k===B.farm?E.PROF_MAX:E.PROF_HALF;
+function farmAdd(k,t){B.farmT[k]=(B.farmT[k]||0)+t}
+/* the highest open trade ground of trade k whose bottom level the hero has reached (Day shift) */
+function farmGround(k){const st=E.st;let best=null;for(const A of E.AREAS){if(A.trade!==k||!A.sp||!E.isOpen(A.id))continue;const r=E.areaLv(A.id,0);if(!r||r[0]>st.lvl-B.margin||B.ban[A.id+':0']>B.t)continue;if(!best||(A.tst||0)>(best.tst||0))best=A}return best}
+function farmWay(k){const st=E.st,g=farmGround(k);if(g)return{k,g};
+ if(k==='gard'&&!E.gOpen()&&E.isOpen('garden'))return{k,g:E.AR.garden}; /* the garden opens with mastery of Mrs Annen's Garden: the farmer fights there for it */
+ if(k==='fish'&&!B.noFish&&E.isOpen('fountain'))return{k,s:'fish'};
+ if(k==='cook'&&st.flags.boss_toilet&&cookPick())return{k,s:'cook'};return null}
+function farm(){const st=E.st;if(B.t-(B.lastFarm||-1e9)<FARM_EVERY||(st.act&&(st.act.k==='rest'||st.act.boss)))return;B.lastFarm=B.t;
+ if(B.t>=(B.farmNext||0)){B.farmLvs.push([Math.round(B.t/3600),...FARM_K.map(farmLv)]);B.farmNext=(B.farmNext||0)+36000}
+ const ks=FARM_K.filter(k=>E.PROF[k]&&farmLv(k)<farmTo(k)).sort((a,b)=>(b===B.farm)-(a===B.farm)||farmLv(a)-farmLv(b));
+ if(farmBoss())return;
+ for(const k of ks){const w=farmWay(k);if(!w)continue;const t0=B.t;farmGo(w);if(B.t>t0)return} /* a session that could not start (no coins for bait or ingredients) hands over to the next trade */
+}
+function farmGo(w){const st=E.st;
+ if(w.s==='fish'){fishSession(B.farmSess);return}
+ if(w.s==='cook'){cookSession(B.farmSess);return}
+ const a=w.g.id,prev=B.cur;if((st.adiff||{})[a])E.act('shift',a+':0');E.act('stop');E.act('enter',a);if(!(st.act&&st.act.k==='fight'&&st.act.a===a)){go(prev||chooseArea());return}
+ let t=0;while(st.act&&st.act.k==='fight'&&st.act.a===a&&t<B.farmSess){E.tick(.5);t+=.5}
+ B.t+=t;farmAdd(w.k,t);B.farmTg[a]=(B.farmTg[a]||0)+t;if(!(st.act&&st.act.k==='rest'))go(prev||chooseArea())}
+/* the small end boss of the main trade's stage-3 ground (far grounds), once the ground is cleared: tried like a story boss (from P.bossAt of its level,
+   after a loss only FARM_BOSS_GAP seconds and P.bossFarm levels later). Logged as first['Trade boss'] */
+const FARM_BOSS_GAP=7200;
+function farmBoss(){const st=E.st,A=E.AREAS.find(x=>x.trade===B.farm&&x.boss&&x.tst===3);if(!A||st.flags['boss_'+A.id]||!E.isOpen(A.id)||!E.done(A.id)||!E.bossReady(A)||st.bossCD>0)return false;
+ const r=E.areaLv(A.id,0,1),n='Trade boss';if(!r||st.lvl<r[0]*P.bossAt)return false;if(B.open[n]==null)B.open[n]=B.t;if(B.lost[n]&&(B.t-(B.farmBossT||0)<FARM_BOSS_GAP||st.lvl<(B.lostLv[n]||0)+P.bossFarm))return false;
+ B.tries[n]=(B.tries[n]||0)+1;if(B.firstTry[n]==null)B.firstTry[n]=B.t;B.farmBossT=B.t;const prev=B.cur;
+ st.hp=E.stats().maxHp;E.act('stop');E.act('boss',A.id);if(!(st.act&&st.act.boss)){go(prev||chooseArea());return false}let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}B.t+=t;B.inKo=1;
+ if(st.flags['boss_'+A.id]){B.first[n]={boss:A.boss,h:+(B.t/3600).toFixed(1),lvl:st.lvl,tries:B.tries[n],bossLv:r[0],over:+(st.lvl/r[0]-1).toFixed(3),farmH:+((B.t-B.firstTry[n])/3600).toFixed(1),openH:+((B.t-B.open[n])/3600).toFixed(1)};L(`WON ${A.boss} (try ${B.tries[n]})`)}
+ else{B.lost[n]=(B.lost[n]||0)+1;B.lostLv[n]=st.lvl}go(prev||chooseArea());return true}
+/* polish pouch gems with spare grit (a gamble: a gem can break), while the coins are there twice over */
+function farmPolish(){const st=E.st;if(!E.jcPolishOpen||!E.jcPolishOpen())return;for(let n=0;n<5;n++){const g=E.gemBag().find(x=>E.jcPolishOk(x));if(!g)return;const i=g.t-1;
+ if(st.coins-kitDue()-tenSave()<2*E.JC_POLISH.c[i])return;if(!E.jcPolish(g.uid))return;B.jcPol=(B.jcPol||0)+1}}
 /* step 6 (trade tools): strong and medium make the tool of their main trade (else of their highest trade at 50) once the coins are there
    twice over (above the savings for the next kit step and shop level), and wear it. BOT_NOTOOL=1 leaves it out. */
 function toolBot(){const st=E.st;if(!E.toolOpen())return;const S=E.toolSt(),ks=Object.keys(E.TOOLS).filter(k=>E.PROF[k]);
@@ -355,8 +397,8 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
  E.setSim(false);E.resetLast();return B}
 function reset(k,p){for(const k2 in E.COIN_LOG)delete E.COIN_LOG[k2];for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.setClock(1e12);E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,ch:[],nextC:3600,
-  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{},rr:0,cookT:0,lastCook:-1e9,fishT:0,fishN:0,lastFish:-1e9,orderT:0,orderN:0,lastOrder:-1e9});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),cl:Object.fromEntries(Object.entries(E.COIN_LOG).map(([k,v])=>[k,Math.round(v)])),ch:B.ch,trade:{tool:st.tool&&st.tool.on||null,toolAt:B.toolAt,cook:st.cook.lv,gard:st.gard.lv,scav:st.scav?st.scav.lv:1,jc:st.jc?st.jc.lv:1,grit:Math.round(st.grit||0),jcCut:B.jcCut||0,scavN:st.cnt.scav||0,cookH:+((B.cookT||0)/3600).toFixed(1),fish:st.fish.lv,fishH:+((B.fishT||0)/3600).toFixed(1),fishN:B.fishN||0,orderH:+((B.orderT||0)/3600).toFixed(1),orderN:B.orderN||0,bossOrd:B.bossOrd||0,bf:Object.fromEntries(E.bfDishes().map(id=>[id,st.stock[id]||0])),sel:(st.bf||{}).sel||null,main:(st.prof||{}).main||null,ten:Object.fromEntries(Object.entries((st.ten&&st.ten.t)||{}).map(([k,v])=>[k,v.lv])),tm:Object.fromEntries(['wire','screws','glass'].map(k=>[k,st.mats[k]||0]))},...(B.rr?{rr:{n:B.rr,spent:Math.round(st.rrSpent||0)}}:{}),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
+  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{},rr:0,cookT:0,lastCook:-1e9,fishT:0,fishN:0,lastFish:-1e9,orderT:0,orderN:0,lastOrder:-1e9,farm:null,farmSess:1200,farmT:{},farmTg:{},farmLvs:[],farmNext:0,lastFarm:-1e9,jcPol:0});go({a:'hall',d:0})}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,...(B.region?{region:{pick:B.region,at:B.regAt||null,areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),cl:Object.fromEntries(Object.entries(E.COIN_LOG).map(([k,v])=>[k,Math.round(v)])),ch:B.ch,trade:{tool:st.tool&&st.tool.on||null,toolAt:B.toolAt,cook:st.cook.lv,gard:st.gard.lv,scav:st.scav?st.scav.lv:1,jc:st.jc?st.jc.lv:1,grit:Math.round(st.grit||0),jcCut:B.jcCut||0,scavN:st.cnt.scav||0,cookH:+((B.cookT||0)/3600).toFixed(1),fish:st.fish.lv,fishH:+((B.fishT||0)/3600).toFixed(1),fishN:B.fishN||0,orderH:+((B.orderT||0)/3600).toFixed(1),orderN:B.orderN||0,bossOrd:B.bossOrd||0,bf:Object.fromEntries(E.bfDishes().map(id=>[id,st.stock[id]||0])),sel:(st.bf||{}).sel||null,main:(st.prof||{}).main||null,ten:Object.fromEntries(Object.entries((st.ten&&st.ten.t)||{}).map(([k,v])=>[k,v.lv])),tm:Object.fromEntries(['wire','screws','glass'].map(k=>[k,st.mats[k]||0]))},...(B.farm?{farm:{main:B.farm,share:+(B.farmSess/FARM_EVERY).toFixed(2),h:Object.fromEntries(Object.entries(B.farmT).map(([k,v])=>[k,+(v/3600).toFixed(1)])),tg:Object.fromEntries(Object.entries(B.farmTg).map(([k,v])=>[k,+(v/3600).toFixed(1)])),lv:B.farmLvs,end:Object.fromEntries(FARM_K.map(k=>[k,farmLv(k)])),jcPol:B.jcPol||0,pets:Object.keys((E.st.pets||{}).own||{}).filter(x=>E.PETS[x]&&E.PETS[x].tr),gate:Object.keys(E.st.tgate||{})}}:{}),...(B.rr?{rr:{n:B.rr,spent:Math.round(st.rrSpent||0)}}:{}),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null})),
