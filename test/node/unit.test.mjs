@@ -1539,3 +1539,47 @@ test('upgrade: worn upgraded gear raises the hero values and survives save and l
   const j=g.saveJson();const h=game();h.loadSave(JSON.parse(j));assert.equal(h.st.eq.main.up,4);assert.equal(h.stats().dmax,d1);
   assert.match(g.upTag(it),/\+4/);assert.equal(g.upTag({id:'plunger'}),'');
 });
+
+/* ---------- N8 part 1: Second Chance (take apart for price tags, work on affixes) ---------- */
+const zcGame=(lv=1)=>{const g=game();g.st.ten.slots[0]='second';g.st.ten.t.second={lv,dl:{},q0:0};g.st.coins=1e9;return g};
+const afSum=(it,G)=>{const s={};for(const[k,,v]of it.af){const K=G.AFFIXES[k].k;s[K]=(s[K]||0)+v}return s};
+test('second chance: a new applicant with ten levels, own jobs and trade materials from level 6', ()=>{
+  const g=game();const T=g.TEN.second;assert.ok(T);assert.equal(T.q.length,9);assert.ok(T.q[4].m.fibre>0&&T.q[4].m.seashell>0,'trade materials from level 6');
+  assert.equal(T.q[3].m.fibre,undefined,'none before level 6');assert.equal(g.st.zc.tags,0,'fresh game has the counter');
+});
+test('second chance: take apart gives price tags, more for affixes, condition and shop level; legends, locked and worn items stay', ()=>{
+  const g=zcGame(1);const a=g.mkItem('plunger',{r:5,il:200}),b=g.mkItem('plunger',{r:1,il:200});g.st.bag.push(a,b);
+  assert.ok(g.zcApartTags(a,1)>g.zcApartTags(b,1),'better item, more tags');assert.ok(g.zcApartTags(a,10)>g.zcApartTags(a,1),'shop level');
+  const n=g.zcApartTags(a,1),c0=g.st.coins;assert.ok(g.zcDo('apart',a,-1,1));assert.equal(g.st.zc.tags,n);assert.ok(!g.st.bag.includes(a));assert.equal(g.st.coins,c0,'no coins');
+  assert.equal(g.st.cnt.craft.second,1,'counts for the craft jobs');
+  b.lock=1;assert.equal(g.zcDo('apart',b,-1,1),'','locked');delete b.lock;
+  const w=g.mkItem('plunger',{r:4,il:100});g.st.eq.main=w;assert.equal(g.zcDo('apart',w,-1,1),'','worn items are not in the bag');
+});
+test('second chance: mend, alter, unpick and patch change the affix and the item values together', ()=>{
+  const g=zcGame(10);g.st.zc.tags=1e4;let it;for(let i=0;i<50&&!(it&&it.af.length>=2&&it.af.length<g.zcPatchMax(it));i++)it=g.mkItem('plunger',{r:4,il:300});
+  assert.ok(it&&it.af.length>=2);g.st.bag.push(it);const base={...it.st},s0=afSum(it,g);
+  const check=(msg)=>{const s=afSum(it,g);for(const k of new Set([...Object.keys(s),...Object.keys(s0)]))near((it.st[k]||0)-(base[k]||0),(s[k]||0)-(s0[k]||0),1e-3,`${msg} ${k}`)};
+  const t0=it.af[0][1];assert.ok(g.zcDo('mend',it,0,10));assert.equal(it.af[0][1],t0,'mend keeps the tier');check('mend');
+  const [lo,hi]=g.afRange(g.AFFIXES[it.af[0][0]],t0);assert.ok(it.af[0][2]>=Math.min(lo,hi)-1e-9&&it.af[0][2]<=Math.max(lo,hi)+1e-9,'inside the tier');
+  const top=g.afTopTier(300);it.af[1][1]=Math.min(it.af[1][1],top-1);const t1=it.af[1][1];assert.ok(g.zcDo('alter',it,1,10));assert.equal(it.af[1][1],t1+1);check('alter');
+  it.af[1][1]=top;assert.equal(g.zcDo('alter',it,1,10),'','no alter past the item level');
+  const n=it.af.length;assert.ok(g.zcDo('patch',it,-1,10));assert.equal(it.af.length,n+1);check('patch');
+  while(it.af.length<g.zcPatchMax(it)&&g.zcPatchOk(it))g.zcDo('patch',it,-1,10);assert.equal(g.zcDo('patch',it,-1,10),'','condition caps the count');
+  const k=it.af[0][0];assert.ok(g.zcDo('unpick',it,0,10));assert.ok(!it.af.some(a=>a[0]===k));check('unpick');
+  assert.ok(it.af.filter(a=>g.AFFIXES[a[0]].p===1).length<=3&&it.af.filter(a=>g.AFFIXES[a[0]].p===0).length<=3,'at most 3 per side');
+});
+test('second chance: shop level gates the work, prices are paid in tags and coins, legends cannot be worked on', ()=>{
+  const g=zcGame(1);g.st.zc.tags=1e3;const it=g.mkItem('plunger',{r:5,il:200});g.st.bag.push(it);
+  assert.equal(g.zcDo('mend',it,0,1),'','mend from level 2');assert.equal(g.zcDo('patch',it,-1,3),'','patch from level 4');
+  assert.equal(g.zcDo('alter',it,0,5),'','alter from level 6');assert.equal(g.zcDo('unpick',it,0,7),'','unpick from level 8');
+  const c=g.zcCost('mend',it,0),t0=g.st.zc.tags,m0=g.st.coins;assert.ok(g.zcDo('mend',it,0,2));assert.equal(g.st.zc.tags,t0-c.tags);near(m0-g.st.coins,c.c,1e-6,'coins');
+  assert.ok(g.zcCost('alter',it,0).tags>0&&g.zcCost('patch',it).c>g.zcCost('patch',{...it,il:10}).c,'coins grow with the item level');
+  g.st.zc.tags=0;assert.equal(g.zcDo('mend',it,0,2),'','no tags, no work');
+  assert.equal(g.zcWorkable({id:'plunger',u:'mythic',st:{},af:[]}),false,'legends');assert.equal(g.zcWorkable({id:'plunger',st:{}}),false,'finds from before affixes');
+  assert.match(g.zcGoods(10),/price tags/);
+});
+test('second chance: tags and worked items survive save and load', ()=>{
+  const g=zcGame(4);g.st.zc.tags=37;const it=g.mkItem('plunger',{r:5,il:200});g.st.bag.push(it);
+  const h=game();h.loadSave(JSON.parse(g.saveJson()));assert.equal(h.st.zc.tags,37);assert.deepEqual(clone(h.st.bag.at(-1).af),clone(it.af));
+  const old=JSON.parse(g.saveJson());delete old.zc;const k=game();k.loadSave(old);assert.equal(k.st.zc.tags,0,'old saves start at 0');
+});

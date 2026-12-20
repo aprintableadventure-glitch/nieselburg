@@ -201,8 +201,20 @@ def krystal():
         c.ell(58,44,7,7,'#8a8f96');c.ell(58,44,5,5,'#9fd3ff');c.rect(55,41,56,42,WH);c.line(64,44,72,36,'#8a8f96')
         c.ell(23,52,2,2,Y);c.ell(23,57,2,2,'#7ad1d9');c.ell(73,52,2,2,Y);c.ell(73,57,2,2,'#7ad1d9')
     return make(d,p)
+def hedda():
+    # N8 part 1 (20.12.2026): Hedda of Second Chance, same look as her 32x32 bust
+    ROSE='#c87a8a';GREY='#c9ced6';GL='#8a8f96'
+    def d():
+        c=bust(ROSE);c.ell(48,12,12,9,GREY);c.ell(48,28,26,16,GREY);c.rect(22,28,28,52,GREY);c.rect(68,28,74,52,GREY)
+        c.poly([(34,72),(28,95),(32,95),(38,74)],Y);c.poly([(62,72),(68,95),(64,95),(58,74)],Y)
+        for y in(80,88):c.ell(48,y,2,2,WH)
+        return c
+    def p(c,m):
+        face(c,m,brow=GL)
+        specs(c,GL);c.line(66,50,74,70,GL)
+    return make(d,p)
 
-CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal}
+CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda}
 def rle(row):
     o='';i=0
     while i<len(row):
