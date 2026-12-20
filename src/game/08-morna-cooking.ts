@@ -23,7 +23,7 @@ const GADGET_MAX=5;
 const KEEP_STEPS=[0,5,10,20,50];
 function mornaRestock(){if(!st.flags.bigred||!st.restock)return;const L0=loyalLv();let spent=0;
  for(const[id,n]of Object.entries(st.restock)){const I=SHOP.find(x=>x.id===id);if(!I||!FOOD[id]||I.lv>loyalLv()||!(n>0))continue;const need=n-(st.stock[id]||0);if(need<=0)continue;
-  const p=price(I),k=Math.min(need,Math.floor(st.coins/p));if(k<=0)continue;const c=r2(p*k);st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);putStock(id,k);spent+=c}
+  const p=price(I),k=Math.min(need,Math.floor(st.coins/p));if(k<=0)continue;const c=r2(p*k);coin(-(c),'food');st.morna.spent=r2(st.morna.spent+c);putStock(id,k);spent+=c}
  if(spent)note(`Standing order at Morna: ${money(spent)} coins of food delivered.`);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}}
 const loyalLv=()=>{const sp=(st.morna&&st.morna.spent)||0;let i=0;LOYAL.forEach((L,j)=>{if(sp>=L.at)i=j});return i};
 /* bags at Morna: three separate ladders, bought one step at a time (lv = Loyalty level needed for that step).

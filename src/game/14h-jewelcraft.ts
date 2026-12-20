@@ -27,7 +27,7 @@ const jcPolishable=(g:Dict)=>!!(g&&GEMS[g.g]&&g.t>=1&&g.t<=JC_POLISH.max);
 const jcPolishOk=(g:Dict)=>jcPolishOpen()&&jcPolishable(g)&&(st.grit||0)>=JC_POLISH.grit[g.t-1]&&st.coins>=JC_POLISH.c[g.t-1];
 /* one polish: 'up' (one tier higher), 'break' (gone, half its grit back) or 'same' */
 function jcPolish(uid:number):string{const P=gemBag(),g=P.find(x=>x.uid===uid);if(!g||!jcPolishOk(g))return '';const i=g.t-1;
- st.grit-=JC_POLISH.grit[i];st.coins=r2(st.coins-JC_POLISH.c[i]);st.gemSpent=r2((st.gemSpent||0)+JC_POLISH.c[i]);jcXp(JC_XP.polish);jewelCnt();
+ st.grit-=JC_POLISH.grit[i];coin(-(JC_POLISH.c[i]),'gems');st.gemSpent=r2((st.gemSpent||0)+JC_POLISH.c[i]);jcXp(JC_XP.polish);jewelCnt();
  const r=R();if(r<JC_POLISH.up){g.t++;SC=null;return 'up'}
  if(r<JC_POLISH.up+jcBrk()){st.gems=P.filter(x=>x.uid!==uid);st.grit=(st.grit||0)+fl((GEM_GRIT[i]||0)/2);if(ui.gsel===uid)ui.gsel=0;SC=null;return 'break'}
  return 'same'}

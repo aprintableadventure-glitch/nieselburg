@@ -86,7 +86,7 @@ function gXp(x){profXp('gard',x,L=>note(`Gardening level ${L}! A new page in the
 function rollSeed(){const T=GT(),L=Object.entries(SEEDS),w=([,S])=>S.w*(T.grare&&S.lv>=6?2:1),tot=L.reduce((a,e)=>a+w(e),0);let r=R()*tot;for(const e of L){r-=w(e);if(r<0)return e[0]}return 'tomato'}
 function gHarvest(i,quiet?){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;const S=SEEDS[p.s],T=GT(),dbl=R()<(T.gdbl||0)?2:1,got=[];
  for(const[k,[a,b]]of Object.entries(S.out||{})){const n=(a+fl(R()*(b-a+1))+(T.gyield||0))*dbl;putStock(k,n);got.push(`${ING[k].n} ×${n}`)}
- if(S.coins){const c=r2((S.coins[0]+R()*(S.coins[1]-S.coins[0]))*dbl*(1+(T.gprize||0))*LVG(st.lvl)); /* 0.120: prize crops pay more as you grow */st.coins=r2(st.coins+c);got.push(`${money(c)} coins`)}
+ if(S.coins){const c=r2((S.coins[0]+R()*(S.coins[1]-S.coins[0]))*dbl*(1+(T.gprize||0))*LVG(st.lvl)); /* 0.120: prize crops pay more as you grow */coin(c,'garden');got.push(`${money(c)} coins`)}
  for(const[k,lv,n]of GMAT)if(G.lv>=lv){const m=addMat(k,n*dbl);if(m)got.push(`${MATS[k].n} ×${m}`)} /* P7b part 2: no dice, so the garden's luck stays as it was */
  if(R()<SEED_BACK+(T.gsave||0)){G.seeds[p.s]=(G.seeds[p.s]||0)+1;got.push(`${S.n} ×1`)}
  gXp(S.xp*(1+(T.gxp||0)+(T.gprize||0)));st.cnt.harvest=(st.cnt.harvest||0)+1;G.grown=G.grown||{};G.grown[p.s]=(G.grown[p.s]||0)+1;G.plots[i]={s:null};

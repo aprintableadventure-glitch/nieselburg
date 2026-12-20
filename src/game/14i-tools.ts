@@ -27,7 +27,7 @@ function toolE():Dict|null{const k=toolSt().on;return k&&TOOLS[k]&&toolSt().own[
 /* +TOOL_XP trade XP for the trade of the worn tool */
 function toolXpMul(k:string){const S=st.tool;return S&&S.on===k&&S.own[k]?1+TOOL_XP:1}
 const toolCanMake=(k:string)=>{const T=TOOLS[k];return !!T&&!!PROF[k]&&!toolSt().own[k]&&PROF[k].s().lv>=TOOL_LV&&st.coins>=T.c&&hasMats(T.m)&&(st.grit||0)>=(T.grit||0)};
-function toolMake(k:string){if(!toolCanMake(k))return false;const T=TOOLS[k],S=toolSt();st.coins=r2(st.coins-T.c);payMats(T.m);if(T.grit)st.grit-=T.grit;S.own[k]=1;if(!S.on)S.on=k;SC=null;dirty=true;return true}
+function toolMake(k:string){if(!toolCanMake(k))return false;const T=TOOLS[k],S=toolSt();coin(-(T.c),'tools');payMats(T.m);if(T.grit)st.grit-=T.grit;S.own[k]=1;if(!S.on)S.on=k;SC=null;dirty=true;return true}
 function toolWear(k:string|null){const S=toolSt();if(k&&!S.own[k])return false;S.on=k;SC=null;dirty=true;return true}
 const toolLine=(k:string)=>[...effL(toolEff(k)),`+${pct(TOOL_XP)} ${PROF[k].n} XP`].join(', ');
 /* the slot row under Equipment (Hero tab) */

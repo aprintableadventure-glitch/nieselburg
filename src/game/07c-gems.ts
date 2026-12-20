@@ -62,7 +62,7 @@ const gemTier=(il:number)=>{let t=0;for(const x of GEM_IL)if(il>=x)t++;return Ma
 function gemSocks(it:Dict):Dict[]{const n=sockN(it);if(!n)return[];const g=it.gm||[];while(g.length<n)g.push(null);if(g.length>n)g.length=n;it.gm=g;return g}
 const hasGems=(it:Dict)=>!!(it&&it.gm&&it.gm.some(Boolean));
 /* add a gem to the pouch; a full pouch sells the weakest gem (the new one included) */
-function gemAdd(g:Dict):string{const P=gemBag();P.push(g);if(P.length<=GEM_CAP)return '';let w=0;P.forEach((x,i)=>{if(x.t<P[w].t)w=i});const x=P.splice(w,1)[0],c=GEM_SELL[x.t-1];st.coins=r2(st.coins+c);return ` (pouch full, sold ${gemName(x)} for ${fmt(c)} coins)`}
+function gemAdd(g:Dict):string{const P=gemBag();P.push(g);if(P.length<=GEM_CAP)return '';let w=0;P.forEach((x,i)=>{if(x.t<P[w].t)w=i});const x=P.splice(w,1)[0],c=GEM_SELL[x.t-1];coin(c,'sell');return ` (pouch full, sold ${gemName(x)} for ${fmt(c)} coins)`}
 /* a gem drops: random kind, tier from the drop's item level */
 function dropGem(il:number):string{const sk=R()<GEM_SK_CH,ks=Object.keys(GEMS).filter(k=>!!GEMS[k].sk===sk),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};st.cnt.gem=(st.cnt.gem||0)+1;(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');if(sk)hint('gemsk');return gemName(g)+x}
 /* worn items with sockets, in slot order */
@@ -72,10 +72,10 @@ function gemPut(uid:number,sl:string,i:number):boolean{const it=st.eq[sl],P=gemB
 const gemOutCost=(g:Dict)=>GEM_OUT[Math.min(GEM_TMAX,g.t)-1];
 /* take the gem out of socket i of the worn item in slot sl, for coins */
 function gemTake(sl:string,i:number):boolean{const it=st.eq[sl];if(!it)return false;const S=gemSocks(it),g=S[i];if(!g)return false;const c=gemOutCost(g);if(st.coins<c||gemBag().length>=GEM_CAP)return false;
- st.coins=r2(st.coins-c);st.gemSpent=r2((st.gemSpent||0)+c);S[i]=null;gemBag().push(g);SC=null;return true}
+ coin(-(c),'gems');st.gemSpent=r2((st.gemSpent||0)+c);S[i]=null;gemBag().push(g);SC=null;return true}
 /* an item leaves the inventory (sold): its gems go back to the pouch */
 function gemsBack(it:Dict):number{if(!hasGems(it))return 0;let n=0;for(const g of it.gm)if(g){gemAdd(g);n++}it.gm=[];return n}
-function gemSell(uid:number):boolean{const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return false;const c=GEM_SELL[P[j].t-1];P.splice(j,1);st.coins=r2(st.coins+c);return true}
+function gemSell(uid:number):boolean{const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return false;const c=GEM_SELL[P[j].t-1];P.splice(j,1);coin(c,'sell');return true}
 /* the values of all gems in worn items (used by stats()) */
 function gemStats(it:Dict):Dict|null{if(!hasGems(it))return null;const t:Dict={};for(const g of it.gm)if(g)for(const[k,v]of Object.entries(gemE(g)))t[k]=(t[k]||0)+(v as number);return t}
 /* J1 (18.12.2026): the Jeweller. The empty shop between the Walentino and MKD on the street map stays boarded up until Big Gaz is beaten;
@@ -120,12 +120,12 @@ const gemCutTier=(lv=jewelLv())=>lv>=8?2:1;
 const jewelCnt=()=>{st.cnt.craft.jeweller=(st.cnt.craft.jeweller||0)+1};
 function gemCrack(uid:number):number{const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return 0;const n=GEM_GRIT[P[j].t-1]||0;const t=P[j].t;P.splice(j,1);st.grit=(st.grit||0)+n;jewelCnt();jcXp(JC_XP.crack*t);return n}
 const gemCutOk=(k:string)=>!!GEMS[k]&&gemCutKinds().includes(k)&&(st.grit||0)>=GEM_CUT.grit&&hasMats(GEM_CUT.m)&&st.coins>=GEM_CUT.c&&gemBag().length<GEM_CAP;
-function gemCut(k:string):Dict|null{if(!gemCutOk(k))return null;st.grit-=GEM_CUT.grit;payMats(GEM_CUT.m);st.coins=r2(st.coins-GEM_CUT.c);st.gemSpent=r2((st.gemSpent||0)+GEM_CUT.c);
+function gemCut(k:string):Dict|null{if(!gemCutOk(k))return null;st.grit-=GEM_CUT.grit;payMats(GEM_CUT.m);coin(-(GEM_CUT.c),'gems');st.gemSpent=r2((st.gemSpent||0)+GEM_CUT.c);
  const g={uid:st.nid++,g:k,t:gemCutTier()};(st.gemSeen||(st.gemSeen={}))[k]=1;gemBag().push(g);jewelCnt();jcXp(JC_XP.cut);return g}
 /* pouch gems that can be fused: groups of the same kind and tier below the cap, with enough copies */
 function gemUpGroups():{g:string,t:number,n:number}[]{const m:Dict<number>={};for(const x of gemBag())if(x.t<gemUpMax())m[x.g+':'+x.t]=(m[x.g+':'+x.t]||0)+1;
  return Object.entries(m).filter(([,n])=>n>=gemUpNeed()).map(([k,n])=>{const[g,t]=k.split(':');return{g,t:+t,n}}).sort((a,b)=>b.t-a.t||a.g.localeCompare(b.g))}
 function gemUpgrade(k:string,t:number):Dict|null{const need=gemUpNeed(),c=gemUpCost(t),P=gemBag(),L=P.filter(x=>x.g===k&&x.t===t);if(!GEMS[k]||t>=gemUpMax()||L.length<need||st.coins<c)return null;
- const used=new Set(L.slice(0,need).map(x=>x.uid));st.gems=P.filter(x=>!used.has(x.uid));st.coins=r2(st.coins-c);st.gemSpent=r2((st.gemSpent||0)+c);
+ const used=new Set(L.slice(0,need).map(x=>x.uid));st.gems=P.filter(x=>!used.has(x.uid));coin(-(c),'gems');st.gemSpent=r2((st.gemSpent||0)+c);
  const g={uid:st.nid++,g:k,t:t+1};st.gems.push(g);jewelCnt();jcXp(JC_XP.up*t);if(ui.gsel&&used.has(ui.gsel))ui.gsel=0;return g}
 const jewelOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);

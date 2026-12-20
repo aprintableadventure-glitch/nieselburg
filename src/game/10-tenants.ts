@@ -139,8 +139,8 @@ const CRAFT_TOP={lim:.06,col:.01},CRAFT_TOP10={lim:.13,col:.07}; /* shop level 7
 const craftTier=lv=>{if(lv>=10&&R()<CRAFT_UL10)return 7;if(lv>=7){const T=lv>=10?{lim:CRAFT_TOP10.lim/(1-CRAFT_UL10),col:CRAFT_TOP10.col/(1-CRAFT_UL10)}:CRAFT_TOP,x=R();return x<T.col?6:x<T.col+T.lim?5:4}return Math.max(craftMin(lv),rollTier({loot:1+.2*lv,tier:.1*lv,maxT:craftMax(lv)}))};
 /* 0.93 (Ari): when the bag is full and a Limited Edition or better (or a legend) drops, the worst item in the bag is sold to make room.
    Worst = lowest condition, then lowest value; legends are never sold, and only items worse than the new one count */
-const KEEP_RARE_AT=5;function makeRoom(it){if(st.bag.length<bagCap()||!(it.u||it.r>=KEEP_RARE_AT))return null;let w=-1;st.bag.forEach((x,i)=>{if(x.u||x.lock||hasGems(x)||x.r>=it.r&&!it.u)return;if(w<0||x.r<st.bag[w].r||x.r===st.bag[w].r&&x.val<st.bag[w].val)w=i});if(w<0)return null;const x=st.bag.splice(w,1)[0];st.coins=r2(st.coins+x.val);const t=`made room: sold ${RAR[x.r].n} ${x.n} for ${money(x.val)}`;note(`Bag full, ${t}.`,'',true);return t}
-function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);note(`${how}: ${RAR[it.r].n} ${it.n}, but your bag is full. Sold for ${money(it.val)}.`,'bad',true);return}st.bag.push(it);note(`${how}: ${RAR[it.r].n} ${it.n}${it.set&&SET_BY[it.set]?` (${SET_BY[it.set].n} set)`:''}`,'good',true)}
+const KEEP_RARE_AT=5;function makeRoom(it){if(st.bag.length<bagCap()||!(it.u||it.r>=KEEP_RARE_AT))return null;let w=-1;st.bag.forEach((x,i)=>{if(x.u||x.lock||hasGems(x)||x.r>=it.r&&!it.u)return;if(w<0||x.r<st.bag[w].r||x.r===st.bag[w].r&&x.val<st.bag[w].val)w=i});if(w<0)return null;const x=st.bag.splice(w,1)[0];coin(x.val,'sell');const t=`made room: sold ${RAR[x.r].n} ${x.n} for ${money(x.val)}`;note(`Bag full, ${t}.`,'',true);return t}
+function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;makeRoom(it);if(st.bag.length>=bagCap()){coin(it.val,'sell');note(`${how}: ${RAR[it.r].n} ${it.n}, but your bag is full. Sold for ${money(it.val)}.`,'bad',true);return}st.bag.push(it);note(`${how}: ${RAR[it.r].n} ${it.n}${it.set&&SET_BY[it.set]?` (${SET_BY[it.set].n} set)`:''}`,'good',true)}
 const payMats=m=>{for(const[k,n]of Object.entries(m))st.mats[k]-=n},hasMats=m=>Object.entries(m).every(([k,n])=>(st.mats[k]||0)>=n);
 const matCost=m=>Object.entries(m).map(([k,n])=>`<span class="${(st.mats[k]||0)>=n?'':'down'}">${n} ${esc(MATS[k].n)} (${st.mats[k]||0})</span>`).join(' + ');
 /* Kerfuffle: one engraving per item, re-engraving replaces it. Values grow 15% per level; the set emblem changes an item's set */
@@ -167,7 +167,7 @@ const vendPool=()=>[...new Set(AREAS.filter(A=>isOpen(A.id)&&A.zone&&!A.fishing)
 function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
  if(k==='food'){putStock(a,1);note(`${V.n}: a ${FOOD[a].n}. It waits at home.`,'good',true)}
  else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!matTrade(x)),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
- else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
+ else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));coin(c,'vend');note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
  else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
 /* the card with a shop's next level-up job (tenants and the Jeweller) */
 function tenJob(id){const T=tenDef(id),t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
@@ -213,7 +213,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
 const fishLog=t=>{const L=st.fish.log||(st.fish.log=[]);L.push(t);if(L.length>12)L.shift()};
 function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=(hand?2:1)*fishXpBase();fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));
  if(c.k==='mat'){const n=addMat(c.id,m+(MATS[c.id].fish&&R()<(F.fmat||0)?1:0));if(n)note(`You fish out: ${MATS[c.id].n}${n>1?` ×${n}`:''}.`)}
- else if(c.k==='coins'){const n=r2((.05+R()*.3)*m*(1+(F.fcoin||0)));st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
+ else if(c.k==='coins'){const n=r2((.05+R()*.3)*m*(1+(F.fcoin||0)));coin(n,'fish');note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
  else if(c.k==='gear'){const X=SET_BY.fisher,id=X.items[fl(R()*X.items.length)],it=mkItem(id,{r:Math.min(MAX_TIER,rollTier({loot:1+.05*st.fish.lv,tier:.03*st.fish.lv,maxT:MAX_TIER}))});it.set='fisher';giveItem(it,'Out of the fountain')}
  else if(c.k==='ing'){const q=m*(1+(F.ffish||0));st.stock[c.id]=(st.stock[c.id]||0)+q;note(`You catch ${m>1?'two fish':'a fish'}. It looks surprised too.`)}
  else{xp*=3;note(`Something bites hard: ${MON[c.id].n}!`,'story',true);st.act={k:'fight',a:'fountain',one:c.id};st.c={};spawn()}
