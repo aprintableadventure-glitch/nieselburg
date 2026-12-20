@@ -20,7 +20,7 @@ const SLOT_BUDGET={main:6,body:6,head:4,legs:4,off:4,feet:3,neck:3,trinket:3},ST
 /* N2 (19.12.2026): gear drops ~40% rarer so the shops matter more; applies to foe gear lists, set pieces and legends.
    Materials, gems, food and trade stuff are not touched. Pickpocketing (a talent) is not a drop and keeps its chance */
 const ITEM_DROP=.6;
-const SET_CH=.02,SET_RARE=5,SET_TAG_CH=.3,SET_TAG_BOOST=1.6,SET_HOME=.5,SET_AREA_SCALE={hall:.6,garden:.8,yard:.9,cellar:1,bunker:1.25,fountain:2.2}; /* later areas drop stronger new pieces */
+const SET_CH=.02,SET_RARE=5,SET_TAG_CH=.3,SET_TAG_BOOST=1.6,SET_HOME=.5,SET_AREA_SCALE={hall:.6,garden:.8,yard:.9,cellar:1,bunker:1.25,fountain:2.2,night:1}; /* later areas drop stronger new pieces */
 const SETS=[
  {id:'bouncer',n:'Bouncer',dir:'Muscle',c:'#f08a4b',area:'yard',prof:{dmg:.8,hp:.2},b:{2:{dmg:3,dmgP:.04},4:{pierce:2,apen:.05,dmgP:.04},6:{dmg:4,dmgP:.06,critdmg:4},8:{twice:.15,dmg:5,dmgP:.1}},
   items:['Bouncer’s Beanie','Velvet Rope Post','Guest-List Clipboard','vest','Black Suit Trousers','Doc Boots','Gold-Look Chain','Earpiece']},
@@ -59,6 +59,15 @@ const SETS=[
     of the region (zone), and the pieces are hand-made region gear, so the profile below is unused */
  {id:'dock',n:'Dock Crew',dir:'Hafenost',reg:'hafenost',zone:'hafenost',c:'#ff9a1f',area:'h_gate',prof:{hp:.5,def:.25,eva:.25},b:{2:{resA:.06,hpP:.04},4:{dmgP:.06,defP:.05,evaP:.05},6:{eslow:.06,resA:.06},8:{dmgP:.1,aspd:.06,hpP:.06}},
   items:['dockhat','twistkey','containerdoor','dockjacket','docktrousers','quayboots','portpass','shacklepin']},
+ /* N6 (0.132): night sets drop only on the night shift and harder (double and graveyard share them for now). night: their themed pieces drop
+    in every area on a harder shift (NSET_CH per non-boss kill) and NSET_TAG of random set tags there become a night set. Pieces are made with
+    the profile at cellar strength (area 'night', scale 1) and grow with the area's own gear (nsetPow) and the shift's item level when they drop */
+ {id:'owl',n:'Night Owl',dir:'Aim and Hustle',night:1,c:'#9b7cf0',area:'night',prof:{acc:.5,eva:.5},b:{2:{accP:.06,evaP:.06},4:{crit:.04,spd:.06},6:{critdmg:6,accP:.06,evaP:.06},8:{twice:.12,crit:.04,accP:.08,evaP:.08}},
+  items:['Night-Vision Visor','Laser Pen','Phone on Night Mode','Black Puffer Gilet','Dark Joggers','Silent Sneakers','Glow-Stick Necklace','Energy Drink Can']},
+ {id:'kebab',n:'Kebab Queue',dir:'Muscle and Stamina',night:1,c:'#d9503f',area:'night',prof:{dmg:.5,hp:.5},b:{2:{dmgP:.05,hpP:.05},4:{ls:.02,dmgP:.04},6:{regenP:.003,hpP:.06},8:{dmgP:.1,hpP:.08,ls:.03}},
+  items:['Paper Takeaway Hat','Kebab Skewer','Polystyrene Box Lid','Grease-Stained Bomber','Saucy Tracksuit Bottoms','Takeaway Flip-Flops','Garlic-Sauce Tub on a Cord','Loyalty Stamp Card']},
+ {id:'nightbus',n:'Night Bus',dir:'Scrounging and Thick Skin',night:1,c:'#4a7ee8',area:'night',prof:{def:.6,coin:.4},b:{2:{defP:.06,loot:.08},4:{resA:.06,gearx:.05},6:{defP:.06,rare:.3},8:{loot:.2,blk:.06,defP:.08,gearx:.08}},
+  items:['Sleepy Hood','Folded Umbrella','Seat-Back Tray','Charity-Shop Overcoat','Ticket-Stub Corduroys','Wet Shoes','Night Ticket Lanyard','Lost Earbud']},
  /* rare: only RARE_SET_CH of set-tagged items, no themed drops; made for idling and long offline stretches */
  {id:'watch',n:'Night Watch',dir:'Scrounging',rare:1,c:'#7a8ad9',area:'bunker',prof:{hp:.4,eva:.3,coin:.3},b:{2:{offh:1,xp:.03},4:{offh:1,coin:2,loot:.05},6:{offh:2,xp:.05},8:{offh:3,loot:.1,xp:.08}},
   items:['Security Guard Cap','Long Torch','Clipboard of Rounds','Night Watch Parka','Thermal Trousers','Quiet Shoes','Whistle Lanyard','Flask of Tea']}];
@@ -68,13 +77,23 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  for(const[k,w]of Object.entries(X.prof)){const v=Math.round(bud*w*STAT_PER_PT[k]);if(v>0)st[k]=v}
  if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
+Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
-const setPieces=aid=>SETS.filter(X=>(X.zone?AR[aid]&&AR[aid].zone===X.zone:X.area===aid)&&!X.rare&&!X.fishing).flatMap(X=>X.items); /* I4: a region set drops in every area of its zone */
+const setPieces=aid=>SETS.filter(X=>(X.zone?AR[aid]&&AR[aid].zone===X.zone:X.area===aid)&&!X.rare&&!X.fishing&&!X.night).flatMap(X=>X.items); /* I4: a region set drops in every area of its zone */
 const setWorn=S=>Object.values(st.eq).filter(i=>i&&i.set===S.id).length;
 const SET_BY=Object.fromEntries(SETS.map(X=>[X.id,X]));
 /* roll the set tag of a new item: none, its own themed set, or any set */
-const SETS_COMMON=SETS.filter(X=>!X.rare&&!X.fishing&&!X.reg),SETS_RARE=SETS.filter(X=>X.rare),SET_REG_TAG=.3; /* I4: share of random set tags that become the region's set while you fight in that region */
-const rollSet=(id,ch)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const ban=(typeof st!=='undefined'&&st&&st.lf&&st.lf.ban)||{},RG=typeof st!=='undefined'&&st&&AR[st.area]&&AR[st.area].reg&&SETS.find(X=>X.reg===AR[st.area].reg);if(RG&&!ban[RG.id]&&SET_OF[id]!==RG&&R()<SET_REG_TAG)return RG.id;const pool=SETS_COMMON.filter(X=>!ban[X.id]),P=pool.length?pool:SETS_COMMON,H=SET_OF[id];return(H&&!H.rare&&!ban[H.id]&&R()<SET_HOME?H:P[fl(R()*P.length)]).id}; /* 0.117: sets banned in the loot filter never roll */
+const SETS_COMMON=SETS.filter(X=>!X.rare&&!X.fishing&&!X.reg&&!X.night),SETS_RARE=SETS.filter(X=>X.rare),SET_REG_TAG=.3; /* I4: share of random set tags that become the region's set while you fight in that region */
+/* N6: night sets. NSET_CH: chance per non-boss kill on a harder shift for a themed night piece; NSET_TAG: share of random set tags on harder-shift drops that become a night set;
+   NSET_X: night pieces have this share of the area's mean gear strength (bot run 1 at 1.0: they filled 6 of 9 slots and pushed area gear out) */
+const SETS_NIGHT=SETS.filter(X=>X.night),NSET_CH=.02,NSET_TAG=.3,NSET_X=.8,NSET_PIECES=SETS_NIGHT.flatMap(X=>X.items);
+/* gear strength of an area: mean of its foes' gear (stat points per slot budget, see STAT_PER_PT), so a night piece fits the area it drops in;
+   areas without a gear list fall back to their level (about level/18). Worked out on first use, since region gear is added later */
+const NSET_POW:Dict<number>={};
+const nsetPow=(aid:string)=>{if(NSET_POW[aid]!=null)return NSET_POW[aid];const A=AR[aid],ids=new Set<string>();for(const[f]of(A&&A.sp)||[])for(const[d]of(MON[f]&&MON[f].d)||[])if(ITEMS[d]&&!ITEMS[d].uq)ids.add(d);
+ let p=0;for(const d of ids){const B=ITEMS[d];let q=0;for(const[k,v]of Object.entries(B.st as Dict<number>))if(STAT_PER_PT[k])q+=v/STAT_PER_PT[k];p+=q/(SLOT_BUDGET[B.sl]||4)}
+ const r=areaTab(aid);return NSET_POW[aid]=NSET_X*(ids.size?p/ids.size:r?Math.max(.4,(r[0]+r[1])/2/18):1)};
+const rollSet=(id,ch,sh=0)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const ban=(typeof st!=='undefined'&&st&&st.lf&&st.lf.ban)||{},NB=sh?SETS_NIGHT.filter(X=>!ban[X.id]):[];if(NB.length&&SET_OF[id]&&SET_OF[id].night&&!ban[SET_OF[id].id]&&R()<SET_HOME)return SET_OF[id].id;if(NB.length&&R()<NSET_TAG)return NB[fl(R()*NB.length)].id;const RG=typeof st!=='undefined'&&st&&AR[st.area]&&AR[st.area].reg&&SETS.find(X=>X.reg===AR[st.area].reg);if(RG&&!ban[RG.id]&&SET_OF[id]!==RG&&R()<SET_REG_TAG)return RG.id;const pool=SETS_COMMON.filter(X=>!ban[X.id]),P=pool.length?pool:SETS_COMMON,H=SET_OF[id];return(H&&!H.rare&&!ban[H.id]&&R()<SET_HOME?H:P[fl(R()*P.length)]).id}; /* 0.117: sets banned in the loot filter never roll */
 /* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
 Object.assign(ITEMS,{
  bumper:{n:'Roomba Bumper',sl:'off',uq:'mythic',st:{def:4,hp:15,blk:.08},t:'#5a5f6b'},
