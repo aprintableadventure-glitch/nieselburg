@@ -33,12 +33,21 @@ header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px
 .mini{width:110px}
 .rrl{padding:2px 6px;font-size:11px;min-width:54px;flex:none} /* E3: lock buttons in the reroll panel */
 .doing{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}.doing button{min-height:34px;padding:0 10px;font-size:14px}
+.brand .dsm{display:none}
+/* phones: the header keeps two rows (Lutz 20.12.). Row 1: hero, title with what the hero is doing below it, coins, settings gear.
+   Row 2: level, HP and the Stop button. */
+@media(max-width:640px){header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px 10px;padding:6px 12px}
+ .brand{grid-column:1/3;grid-row:1;min-width:0;margin:0}.brand>div{min-width:0}
+ .brand small{display:none}.brand .dsm{display:block;font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hcoin{grid-column:3;grid-row:1}.gearbtn{grid-column:4;grid-row:1}
+ .hlv{grid-column:1;grid-row:2}.hhp{grid-column:2;grid-row:2}.hlv,.hhp{min-width:0}.hlv .mini,.hhp .mini{flex:1;min-width:0;width:auto;max-width:110px}.hlv .nums,.hhp .nums{overflow:hidden;text-overflow:ellipsis}
+ .doing{grid-column:3/5;grid-row:2;justify-self:end}.doing .dtx{display:none}.doing button{min-height:30px}}
 main{padding:16px max(3vw,14px) 96px;max-width:1100px;width:100%}
 nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(7,1fr);background:#0b110e;border-top:2px solid var(--line);z-index:6}
 nav button{border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-height:60px;padding:6px 2px;color:var(--mute);position:relative}
 nav button.on{color:var(--gold);background:var(--panel)}
 nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px;border-radius:50%;background:var(--gold)}
-@media(min-width:900px){.app{grid-template-columns:200px 1fr}header{grid-column:1/-1}nav{position:sticky;top:66px;align-self:start;display:flex;flex-direction:column;border:0;border-right:2px solid var(--line);height:calc(100vh - 66px);padding-top:10px}nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:16px;padding:0 18px}nav .dot{position:static;margin-left:auto}main{padding-bottom:32px}}
+@media(min-width:900px){.app{grid-template-columns:200px 1fr}header{grid-column:1/-1}nav{position:sticky;top:var(--hdrh,66px);align-self:start;display:flex;flex-direction:column;border:0;border-right:2px solid var(--line);height:calc(100vh - var(--hdrh,66px));padding-top:10px}nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:16px;padding:0 18px}nav .dot{position:static;margin-left:auto}main{padding-bottom:32px}}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:14px;box-shadow:inset 0 -3px 0 #0b110e}
 .stackv{display:grid;gap:14px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
@@ -5110,12 +5119,12 @@ const hitsYou=(S,m)=>{const u=(S.untouch?KS.untouch.dmg:1)*(1-graze(S,m));const[
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;
- return `<div class="brand">${heroSpr(36)}<div><h1><img src="${TITLEIMG.logo}" alt="Nieselburg" class="logo"></h1><small><b style="color:#ff6b6b">DEV</b> · prototype 0.131</small></div></div>
- <button class="gearbtn" data-a="opts" aria-label="Settings" title="Settings">⚙</button> <!-- Lutz 19.12.: the gear sits in the top row, between the title and the level -->
- <div class="chip"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
- <div class="chip"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
- <div class="chip">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
- <div class="doing">${doing}${a&&!bossFight()?' <button data-a="stop">Stop</button>':''}</div>`}
+ return `<div class="brand">${heroSpr(36)}<div><h1><img src="${TITLEIMG.logo}" alt="Nieselburg" class="logo"></h1><small><b style="color:#ff6b6b">DEV</b> · prototype 0.131</small><small class="dsm">${doing}</small></div></div>
+ <button class="gearbtn" data-a="opts" aria-label="Settings" title="Settings">⚙</button> <!-- Lutz 19.12.: the gear sits in the top row, between the title and the level. Lutz 20.12.: on phones the header keeps 2 rows (style.css) -->
+ <div class="chip hlv"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>
+ <div class="chip hhp"><span class="pix" style="color:var(--hp)">HP</span><div class="mini"><div class="bar hp"><i id="hhp"></i></div><div class="nums" id="hhpt"></div></div></div>
+ <div class="chip hcoin">${spr('coin',18)}<span id="coins">${money(st.coins)}</span></div>
+ <div class="doing"><span class="dtx">${doing}</span>${a&&!bossFight()?' <button data-a="stop">Stop</button>':''}</div>`}
 
 function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F])=>F.p===p&&foodOpen(id)).map(([id,F])=>`<button class="${(p==='m'?st.pkM:st.pkX)===id?'on':''}" data-a="pocket" data-v="${id}" style="min-height:36px">${spr(F.ic,18,F.c?{y:F.c}:null)} ${F.n}${id==='toast'?'':` · ${id==='burger'?st.pantry:(st.stock[id]||0)} at home`}</button>`).join('');
  const M=FOOD[st.pkM],X=FOOD[st.pkX],E=FOOD.energy;
