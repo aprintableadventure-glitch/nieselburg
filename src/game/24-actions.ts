@@ -47,6 +47,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'tcraft':{const[id,iid]=v.split(':'),t=st.ten.t[id],rc=t&&TEN[id].rec&&TEN[id].rec.find(r=>r[0]===iid);if(!rc||t.lv<rc[1]||!hasMats(rc[2])||st.coins<rc[3])break;hint('crafted');if(st.bag.length>=bagCap()){note('Your bag is full.','bad',true);break}
   payMats(rc[2]);coin(-(rc[3]),'shops');const it=mkItem(iid,{r:craftTier(t.lv)});it.set=rollSet(iid,1);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
  case'teng':ui.eng=v;break;
+ case'zcsel':ui.zcSel=+v||null;break; /* N8: Second Chance */
+ case'zc':{const t=st.ten.t.second,[op,u,i]=v.split(':');if(!t||!ZC[op])break;const it=zcItems().find(x=>x.uid===+u);const msg=it?zcDo(op,it,+i,t.lv):'';if(msg){note(msg,'good',true);if(op==='apart'&&ui.zcSel===+u)ui.zcSel=null}break}
  case'temb':ui.emb=v;break;
  case'tengit':{const t=st.ten.t.laser,E=ENG.find(e=>e.k===(ui.eng||'init'));if(!t||!E||E.lv>t.lv||!hasMats(E.m)||st.coins<E.c||(E.set&&!SET_BY[ui.emb]))break;const it=[...Object.values(st.eq),...st.bag].find(x=>x&&x.uid===+v);if(!it)break;
   payMats(E.m);coin(-(E.c),'shops');engrave(it,E,t.lv,ui.emb);st.cnt.craft.laser=(st.cnt.craft.laser||0)+1;note(E.set?`Jess burns the ${SET_BY[ui.emb].n} emblem into your ${it.n}.`:`Jess engraves your ${it.n}: ${effL(it.eng.b).join(', ')}.`,'good',true);break}

@@ -266,7 +266,12 @@ DIARY.push(
   `The shop downstairs is full of vending machines now. They arrived at night on a lorry. No one saw who drove it.`,
   `There is a sign: NO REFUNDS, NO SHAKING, NO QUESTIONS. I have a lot of questions.`,
   `At three in the morning I heard someone restocking. A man in a flat cap, whistling. He waved at me through the glass as if he knew me. Uncle Ray, I suppose.`,
-  `The claw machine gave me a plushie on the first go. The kid from the second floor says that has never happened to anyone. I gave it to him. He said nothing, which is how you know.`]});
+  `The claw machine gave me a plushie on the first go. The kid from the second floor says that has never happened to anyone. I gave it to him. He said nothing, which is how you know.`]},
+ {id:'ten_second',ten:'second',t:'Second Chance',p:[
+  `The new shop downstairs is Second Chance. Hedda, who runs it, sorted the rails by colour before she unpacked the till.`,
+  `She held my jacket for two seconds and told me what it was worth. Then she told me what I was worth to Sharon. Both numbers were small.`,
+  `She showed me how to unpick a seam. Everything is made of pieces, she says, and most pieces are better than the thing they were in.`,
+  `She sewed a patch onto my sleeve and did not charge me. When I asked why, she said the sleeve had been through enough.`]});
 DIARY.push(...Object.entries({
  bunny:['Bunny','A grey, spotted rabbit followed me out of Mrs Annen’s garden today. Mrs Annen said I could keep her if I stopped “lurking”. I do not lurk. I wait.','Sharon said no animals in the flat. Then Bunny sat on her slippers and Sharon said nothing at all, which is how Sharon says yes.'],
  chris:['Chris P.','I have a hen now. Her name is Chris P. Mrs Annen named her and would not explain.','She lays eggs at the worst possible moments, usually in the middle of a fight. They help. Sharon wants to fry them. Over my dead body, and Chris agrees.'],

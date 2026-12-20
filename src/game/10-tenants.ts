@@ -100,7 +100,21 @@ const TEN:Dict<Dict>={
    {k:'shift',s:1,n:400,m:{bottle:80,can:80,phone:15},t:'Night shift is when the serious gamblers come out. Customers. I mean customers.'},
    {k:'mast',a:'carpark',n:6,m:{can:100,bottle:100,board:40},t:'I am installing the machine that shouldn’t exist. Don’t look directly at it.'},
    {k:'shift',s:2,n:500,m:{can:130,bottle:120,battery:50,board:50},t:'Last machine. After that I go back to restocking at three in the morning, where I belong.'}],
-  top:'A note on the door, in pencil: “Nice one. – R.” Nobody saw him write it.'}};
+  top:'A note on the door, in pencil: “Nice one. – R.” Nobody saw him write it.'},
+ /* N8 part 1 (20.12.2026): the first of the five new shops. Takes old gear apart for price tags and works on affixes with them (14l-secondhand.ts) */
+ second:{pid:'hedda',n:'Second Chance',full:'Second Chance',who:'Hedda',spr:'hedda',c:'#c87a8a',ic:'rags',kind:'Second-hand shop',does:'Takes old gear apart for price tags, then mends, patches and alters affixes with them.',
+  pitch:'Hedda ran the alterations corner in a department store for thirty-eight years, until the store became flats. Now she wants a shop where nothing is thrown away: old gear comes in, gets unpicked, and the good bits go back out on something else.',
+  d:'Rails of clothes sorted by colour, a sewing machine older than the block and a bowl of price tags on the counter. Hedda can tell what anything is worth by holding it for two seconds. She is rarely wrong and never polite about it.',
+  q:[{k:'craft',n:5,m:{rags:15},t:'Bring me five things you were going to throw away. Then take them apart here. Nothing leaves this shop in one piece except the customers.'},
+   {k:'area',a:'bottlebank',n:200,m:{rags:25,yarn:5},t:'The clothes bins. Tiffani’s people empty them every Tuesday. You go on Monday.'},
+   {k:'elite',n:20,m:{rags:30,stuffing:15,spoon:10},t:'The big ones always wear something decent. Ask them nicely. Then not nicely.'},
+   {k:'area',a:'toilet',n:300,m:{feather:20,yarn:20},t:'Feathers for the hat rail. I do not want to know how, and I do not want them to have been on a pigeon this morning.'},
+   {k:'craft',n:15,m:{yarn:30,rags:40,silk:10},t:'Mend things. Patch things. A shop like this lives on repeat customers, and you are the only one.'},
+   {k:'area',a:'home1',n:400,m:{yarn:40,spoon:25,rags:50},t:'When someone at Sunny Days moves on, their cardigans come to me. It is the circle of life. Go and keep the circle moving.'},
+   {k:'shift',s:1,n:300,m:{silk:40,stuffing:50,wellie:20},t:'Night-shift clothes are better made. People who work nights cannot afford to buy twice.'},
+   {k:'mast',a:'home2',n:5,m:{rags:80,yarn:60,feather:50},t:'I am putting in a changing room. It is a curtain. It is a very good curtain.'},
+   {k:'shift',s:2,n:500,m:{silk:60,yarn:80,rags:100,stuffing:80},t:'One last thing: my good scissors. They are in a drawer at the old store, behind three floors of flats. You know the way in. You always know the way in.'}],
+  top:'Hedda has put a price tag on you. It says “not for sale”. She says it is the highest price in the shop.'}};
 /* P7b part 1 (docs/berufe-entwurf.md, step 4): from level 6 on, a shop's orders also need trade materials that only a trade gives (no substitute).
    Here the three bin-only materials from scavenging; fishing and gardening materials follow. TEN_TRADE[shop][material] = amounts for the
    orders that move the shop up to level 6, 7, 8, 9 and 10 (q[4]..q[8]). Added to the order tables at load, so balancing stays in this one table */
@@ -111,6 +125,7 @@ const TEN_TRADE:Dict<Dict<number[]>>={
  laser:{seashell:[8,12,20,30,40],beeswax:[4,6,10,15,25]},
  batrick:{screws:[8,12,20,30,40],driftwood:[5,8,12,20,30]},
  vend:{glass:[6,10,15,25,35],snacks:[5,8,12,20,30]},
+ second:{fibre:[6,10,15,25,35],seashell:[5,8,12,20,30]}, /* N8: thread from the garden, shell buttons from the fountain */
  jeweller:{glass:[10,15,25,35,50]}}; /* P7b part 2 added fibre, fish oil, seashell, beeswax and driftwood; Krystal's pearls come with fishing above 50;
     part 3 added the kitchen's vending snacks */
 for(const[id,M]of Object.entries(TEN_TRADE)){const D:Dict=id==='jeweller'?JEWEL:TEN[id];if(!D)continue;for(const[k,a]of Object.entries(M))a.forEach((n,i)=>{const Q=D.q[TEN_TRADE_FROM-2+i];if(Q&&n>0)Q.m[k]=(Q.m[k]||0)+n})}
@@ -119,7 +134,7 @@ const matSrc=(k:string)=>{let s=matSrc0(k);const gr=matGrounds(k);if(s&&gr.lengt
  /* step 7: trade grounds whose foes drop a trade material (e.g. fibre at The Compost Heap) */
  matGrounds=(k:string)=>AREAS.filter(A=>(A.zone==='trades'||A.zone==='tfar')&&A.sp.some(([m])=>(MON[m].mt||[]).some(([id])=>id===k))).map(A=>A.n.split(':')[0]).filter((n,i,L)=>L.indexOf(n)===i) /* stage 1 and 2 of a ground share its name */,matSrc0=(k:string)=>{const M=MATS[k];if(!M)return '';if(M.fish)return M.fl?`fountain only from Fishing ${M.fl}`:'fountain only';if(M.scav)return `bins only from Scavenging ${scavFrom(k)}`;if(M.gard)return `garden only from Gardening ${M.gl}`;if(M.cook)return `kitchen only from Cooking ${M.cl}`;return ''};
 const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T.n} foes anywhere`,elite:T=>`Defeat ${T.n} elite foes, anywhere`,fish:T=>`Cast ${T.n} times at the fountain`,cook:T=>`Cook ${T.n} portions at the Walentino`,
- boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:id==='jeweller'?`Do ${T.n} jobs at the gem bench (crack, cut or upgrade)`:`Make ${T.n} things here`,
+ boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='second'?`Take apart or work on ${T.n} things here`:id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:id==='jeweller'?`Do ${T.n} jobs at the gem bench (crack, cut or upgrade)`:`Make ${T.n} things here`,
  gem:T=>`Find ${T.n} gems in the city`};
 const tenCnt=(T,id)=>T.k==='area'?st.ak[T.a]||0:T.k==='mast'?mast(T.a).lvl:T.k==='craft'?st.cnt.craft[id]||0:T.k==='shift'?st.cnt['s'+T.s]||0:st.cnt[T.k]||0;
 /* J1 part 2: the Jeweller runs on the same job code (st.ten.t.jeweller), with her own orders and prices in JEWEL */
@@ -185,7 +200,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
   return `<div class="card gold stackv"><div class="row">${portrait('vance',48)}<div style="flex:1"><h3>Choose a tenant · unit ${i+1}</h3><p class="mute">Mrs Birzer fans out the applications like a winning hand. “You pick. You know the street now. Whoever it is, the rent goes up.” Once they sign, they stay for good.</p></div></div>
   ${Object.entries(TEN).filter(([k])=>!taken.has(k)).map(([k,T])=>`<div class="slot" style="border-left:4px solid ${T.c};align-items:flex-start">${spr(T.spr,48)}<div style="flex:1"><b style="color:${T.c}">${esc(T.full)}</b> <span class="mute small">${esc(T.kind)}</span><p class="small">${esc(T.pitch)}</p><div class="nums">${esc(T.does)}</div>
    ${ui.tconf===k?`<div class="row" style="margin-top:6px"><span class="small">Let unit ${i+1} to ${esc(T.n)} for good?</span><button class="go" data-a="tpick2" data-v="${i}:${k}">Yes, sign</button><button data-a="tnope">No</button></div>`:''}</div>${ui.tconf===k?'':`<button class="go" data-a="tpick" data-v="${k}">Choose</button>`}</div>`).join('')}
-  <p class="mute small">Three shops, five applicants: two of them will not get a unit this time.</p></div>`}
+  <p class="mute small">Three shops, ${Object.keys(TEN).length} applicants: ${Object.keys(TEN).length-3} of them will not get a unit this time.</p></div>`}
  const T=TEN[id],t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
  const quest=tenJob(id);
  const head=`<div class="card stackv"><div class="row">${portrait(T.pid+(lv>=TEN_MAX?':h':''),48)}<div style="flex:1"><h3 style="color:${T.c}">${esc(T.full)}</h3><span class="mute small">${esc(T.kind)} · ${esc(T.who)} · unit ${i+1}</span><p class="mute">${esc(T.d)}</p></div></div>
@@ -207,8 +222,9 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
    return `<div class="slot">${spr('vend',32,open?null:SIL)}<div style="flex:1"><b>${open?esc(V.n):'???'}</b> <span class="mute small">${open?'':'from level '+V.lv}</span>${open?`<div class="nums">${V.p.map(p=>`${Math.round(p[0]/tot*100)}% ${p[1]==='food'?FOOD[p[2]].n:p[1]==='mat'?`${p[2]} random materials`:p[1]==='coins'?'coins':p[1]==='vitem'?ITEMS[p[2]].n:`an item, ${RAR[Math.max(p[2],lv>=8?3:lv>=5?2:1)].n} or better${p[3]?`, ${pct(p[3])} with a set`:''}`}`).join(' · ')}</div><div class="nums">${matCost(V.m)}</div>`:''}</div>
    ${open?`<button class="go" data-a="tvend" data-v="${VEND.indexOf(V)}" ${can?'':'disabled'}><span class="cost ${st.coins>=V.c?'':'no'}">${money(V.c)} c</span></button>`:''}</div>`}).join('')}
   <h3>Scrap Swap</h3>${swap?`<p class="mute small">Feed it ${SWAP_IN} of one material, get ${swapOut(lv)} random other materials back (more at higher levels). Things from the fountain never come out of it.</p><div class="row" style="flex-wrap:wrap;gap:6px">${mk.length?mk.map(k=>`<button data-a="tswap" data-v="${k}">${matIc(k,18)} ${SWAP_IN} ${esc(MATS[k].n)}</button>`).join(''):'<span class="mute small">You need at least 6 of one kind.</span>'}</div>`:'<p class="mute small">Arrives at level 3.</p>'}</div>`}
+ if(id==='second')goods=zcGoods(lv);
  const cur=ui.ttab==='goods'?'goods':'job';
- return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':'Made to order']],cur)+(cur==='job'?quest:goods)}
+ return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':id==='second'?'Workbench':'Made to order']],cur)+(cur==='job'?quest:goods)}
 
 const fishLog=t=>{const L=st.fish.log||(st.fish.log=[]);L.push(t);if(L.length>12)L.shift()};
 function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=(hand?2:1)*fishXpBase();fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));

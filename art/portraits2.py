@@ -13,7 +13,20 @@ def krystal():
         c.ell(20,13,2,2,'#8a8f96');c.rect(19,12,21,14,'#9fd3ff');c.px(19,12,W);c.line(22,13,24,11,'#8a8f96')  # the loupe in her right eye
         c.px(8,16,Y);c.px(8,17,'#7ad1d9');c.px(24,16,Y);c.px(24,17,'#7ad1d9')  # earrings
     return make(d,{SK,HAIR,TEAL},p)
-CH2={'krystal':krystal}
+def hedda():
+    # N8 part 1 (20.12.2026): Hedda of Second Chance. Grey bun, rose cardigan with buttons, tape measure, glasses on a chain
+    ROSE='#c87a8a';GREY='#c9ced6';GL='#8a8f96'
+    def d():
+        c=bust(ROSE);c.ell(16,4,4,3,GREY);c.ell(16,10,8,5,GREY);c.rect(8,9,9,15,GREY);c.rect(23,9,24,15,GREY);c.ell(16,14,7,7,SK)
+        c.line(10,22,8,31,Y);c.line(22,22,24,31,Y)  # the tape measure
+        c.px(16,26,W);c.px(16,29,W)  # cardigan buttons
+        return c
+    def p(c,m):
+        face(c,m,brow='#8a8f96')
+        for x in(10,18):c.rect(x,12,x+4,12,GL);c.rect(x,15,x+4,15,GL);c.px(x,13,GL);c.px(x,14,GL);c.px(x+4,13,GL);c.px(x+4,14,GL)
+        c.line(15,13,17,13,GL);c.line(22,15,25,23,GL)  # glasses and their chain
+    return make(d,{SK,GREY,ROSE},p)
+CH2={'krystal':krystal,'hedda':hedda}
 P2={}
 for n,f in CH2.items():
     for m,c in f().items():P2[f'p_{n}_{m}']=c
