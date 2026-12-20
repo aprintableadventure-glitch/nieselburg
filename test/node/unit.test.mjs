@@ -1049,7 +1049,7 @@ test('0.132: night shift is for gear, not XP (x1.3, at least +30, range at most 
   assert.deepEqual([...G.areaLv('h_club',1)],[480,520]);assert.deepEqual([...G.areaLv('busstop',1)],[68,90]);assert.deepEqual([...G.areaLv('hall',1)],[15,20]);
   for(const A of G.AREAS){const r=G.areaLv(A.id,1);if(r&&A.sp&&!A.fishing)assert.ok(r[1]-r[0]<=40,'range '+A.id)}
   /* N5: double = 1.5 x night top, graveyard = 2 x double top (Hafenost end: 572 / 858 / 1716), at least +30 each, never above the old x4/x8; half XP */
-  assert.deepEqual([...G.areaLv('h_darkstore',1)],[532,572]);assert.deepEqual([...G.areaLv('h_darkstore',2)],[818,858]);assert.deepEqual([...G.areaLv('h_darkstore',3)],[1636,1716]);
+  assert.deepEqual([...G.areaLv('h_darkstore',1)],[532,572]);assert.deepEqual([...G.areaLv('h_darkstore',2)],[813,858]);assert.deepEqual([...G.areaLv('h_darkstore',3)],[1666,1716]);assert.equal(G.SHIFTS[2].span,45);assert.equal(G.SHIFTS[3].span,50);
   assert.deepEqual([...G.areaLv('cellar',2)],[53,70],'+30 beats x1.5');assert.deepEqual([...G.areaLv('hall',2)],[50,80],'the block keeps its own steps');
   for(const d of [2,3]){const D=G.SHIFTS[d];assert.equal(D.xp,.5);assert.ok(D.mod.ch>G.SHIFTS[d-1].mod.ch&&D.nmat>G.SHIFTS[d-1].nmat&&D.gem>G.SHIFTS[d-1].gem,'rewards rise per shift');
    for(const A of G.AREAS){const r=G.areaLv(A.id,d),p=G.areaLv(A.id,d-1);if(r&&A.sp&&!A.fishing){assert.ok(r[1]-r[0]<=D.span,'range '+A.id);assert.ok(r[1]>p[1],'higher than the shift before '+A.id)}}}
