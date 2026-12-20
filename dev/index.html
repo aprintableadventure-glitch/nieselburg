@@ -1913,7 +1913,7 @@ const gemTier=(il       )=>{let t=0;for(const x of GEM_IL)if(il>=x)t++;return Ma
 function gemSocks(it     )       {const n=sockN(it);if(!n)return[];const g=it.gm||[];while(g.length<n)g.push(null);if(g.length>n)g.length=n;it.gm=g;return g}
 const hasGems=(it     )=>!!(it&&it.gm&&it.gm.some(Boolean));
 /* add a gem to the pouch; a full pouch sells the weakest gem (the new one included) */
-function gemAdd(g     )       {const P=gemBag();P.push(g);if(P.length<=GEM_CAP)return '';let w=0;P.forEach((x,i)=>{if(x.t<P[w].t)w=i});const x=P.splice(w,1)[0],c=GEM_SELL[x.t-1];st.coins=r2(st.coins+c);return ` (pouch full, sold ${gemName(x)} for ${fmt(c)} coins)`}
+function gemAdd(g     )       {const P=gemBag();P.push(g);if(P.length<=GEM_CAP)return '';let w=0;P.forEach((x,i)=>{if(x.t<P[w].t)w=i});const x=P.splice(w,1)[0],c=GEM_SELL[x.t-1];coin(c,'sell');return ` (pouch full, sold ${gemName(x)} for ${fmt(c)} coins)`}
 /* a gem drops: random kind, tier from the drop's item level */
 function dropGem(il       )       {const sk=R()<GEM_SK_CH,ks=Object.keys(GEMS).filter(k=>!!GEMS[k].sk===sk),g={uid:st.nid++,g:ks[fl(R()*ks.length)],t:gemTier(il)};st.cnt.gem=(st.cnt.gem||0)+1;(st.gemSeen||(st.gemSeen={}))[g.g]=1;const x=gemAdd(g);hint('gems');if(sk)hint('gemsk');return gemName(g)+x}
 /* worn items with sockets, in slot order */
@@ -1923,10 +1923,10 @@ function gemPut(uid       ,sl       ,i       )        {const it=st.eq[sl],P=gemB
 const gemOutCost=(g     )=>GEM_OUT[Math.min(GEM_TMAX,g.t)-1];
 /* take the gem out of socket i of the worn item in slot sl, for coins */
 function gemTake(sl       ,i       )        {const it=st.eq[sl];if(!it)return false;const S=gemSocks(it),g=S[i];if(!g)return false;const c=gemOutCost(g);if(st.coins<c||gemBag().length>=GEM_CAP)return false;
- st.coins=r2(st.coins-c);st.gemSpent=r2((st.gemSpent||0)+c);S[i]=null;gemBag().push(g);SC=null;return true}
+ coin(-(c),'gems');st.gemSpent=r2((st.gemSpent||0)+c);S[i]=null;gemBag().push(g);SC=null;return true}
 /* an item leaves the inventory (sold): its gems go back to the pouch */
 function gemsBack(it     )       {if(!hasGems(it))return 0;let n=0;for(const g of it.gm)if(g){gemAdd(g);n++}it.gm=[];return n}
-function gemSell(uid       )        {const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return false;const c=GEM_SELL[P[j].t-1];P.splice(j,1);st.coins=r2(st.coins+c);return true}
+function gemSell(uid       )        {const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return false;const c=GEM_SELL[P[j].t-1];P.splice(j,1);coin(c,'sell');return true}
 /* the values of all gems in worn items (used by stats()) */
 function gemStats(it     )          {if(!hasGems(it))return null;const t     ={};for(const g of it.gm)if(g)for(const[k,v]of Object.entries(gemE(g)))t[k]=(t[k]||0)+(v          );return t}
 /* J1 (18.12.2026): the Jeweller. The empty shop between the Walentino and MKD on the street map stays boarded up until Big Gaz is beaten;
@@ -1971,13 +1971,13 @@ const gemCutTier=(lv=jewelLv())=>lv>=8?2:1;
 const jewelCnt=()=>{st.cnt.craft.jeweller=(st.cnt.craft.jeweller||0)+1};
 function gemCrack(uid       )       {const P=gemBag(),j=P.findIndex(g=>g.uid===uid);if(j<0)return 0;const n=GEM_GRIT[P[j].t-1]||0;const t=P[j].t;P.splice(j,1);st.grit=(st.grit||0)+n;jewelCnt();jcXp(JC_XP.crack*t);return n}
 const gemCutOk=(k       )=>!!GEMS[k]&&gemCutKinds().includes(k)&&(st.grit||0)>=GEM_CUT.grit&&hasMats(GEM_CUT.m)&&st.coins>=GEM_CUT.c&&gemBag().length<GEM_CAP;
-function gemCut(k       )          {if(!gemCutOk(k))return null;st.grit-=GEM_CUT.grit;payMats(GEM_CUT.m);st.coins=r2(st.coins-GEM_CUT.c);st.gemSpent=r2((st.gemSpent||0)+GEM_CUT.c);
+function gemCut(k       )          {if(!gemCutOk(k))return null;st.grit-=GEM_CUT.grit;payMats(GEM_CUT.m);coin(-(GEM_CUT.c),'gems');st.gemSpent=r2((st.gemSpent||0)+GEM_CUT.c);
  const g={uid:st.nid++,g:k,t:gemCutTier()};(st.gemSeen||(st.gemSeen={}))[k]=1;gemBag().push(g);jewelCnt();jcXp(JC_XP.cut);return g}
 /* pouch gems that can be fused: groups of the same kind and tier below the cap, with enough copies */
 function gemUpGroups()                               {const m             ={};for(const x of gemBag())if(x.t<gemUpMax())m[x.g+':'+x.t]=(m[x.g+':'+x.t]||0)+1;
  return Object.entries(m).filter(([,n])=>n>=gemUpNeed()).map(([k,n])=>{const[g,t]=k.split(':');return{g,t:+t,n}}).sort((a,b)=>b.t-a.t||a.g.localeCompare(b.g))}
 function gemUpgrade(k       ,t       )          {const need=gemUpNeed(),c=gemUpCost(t),P=gemBag(),L=P.filter(x=>x.g===k&&x.t===t);if(!GEMS[k]||t>=gemUpMax()||L.length<need||st.coins<c)return null;
- const used=new Set(L.slice(0,need).map(x=>x.uid));st.gems=P.filter(x=>!used.has(x.uid));st.coins=r2(st.coins-c);st.gemSpent=r2((st.gemSpent||0)+c);
+ const used=new Set(L.slice(0,need).map(x=>x.uid));st.gems=P.filter(x=>!used.has(x.uid));coin(-(c),'gems');st.gemSpent=r2((st.gemSpent||0)+c);
  const g={uid:st.nid++,g:k,t:t+1};st.gems.push(g);jewelCnt();jcXp(JC_XP.up*t);if(ui.gsel&&used.has(ui.gsel))ui.gsel=0;return g}
 const jewelOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);
 /* ---------- Morna: an independent discounter across the road. Every coin spent there counts towards your standing with Gloria at the till (LOYAL),
@@ -2005,7 +2005,7 @@ const GADGET_MAX=5;
 const KEEP_STEPS=[0,5,10,20,50];
 function mornaRestock(){if(!st.flags.bigred||!st.restock)return;const L0=loyalLv();let spent=0;
  for(const[id,n]of Object.entries(st.restock)){const I=SHOP.find(x=>x.id===id);if(!I||!FOOD[id]||I.lv>loyalLv()||!(n>0))continue;const need=n-(st.stock[id]||0);if(need<=0)continue;
-  const p=price(I),k=Math.min(need,Math.floor(st.coins/p));if(k<=0)continue;const c=r2(p*k);st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);putStock(id,k);spent+=c}
+  const p=price(I),k=Math.min(need,Math.floor(st.coins/p));if(k<=0)continue;const c=r2(p*k);coin(-(c),'food');st.morna.spent=r2(st.morna.spent+c);putStock(id,k);spent+=c}
  if(spent)note(`Standing order at Morna: ${money(spent)} coins of food delivered.`);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}}
 const loyalLv=()=>{const sp=(st.morna&&st.morna.spent)||0;let i=0;LOYAL.forEach((L,j)=>{if(sp>=L.at)i=j});return i};
 /* bags at Morna: three separate ladders, bought one step at a time (lv = Loyalty level needed for that step).
@@ -2335,8 +2335,8 @@ const CRAFT_TOP={lim:.06,col:.01},CRAFT_TOP10={lim:.13,col:.07}; /* shop level 7
 const craftTier=lv=>{if(lv>=10&&R()<CRAFT_UL10)return 7;if(lv>=7){const T=lv>=10?{lim:CRAFT_TOP10.lim/(1-CRAFT_UL10),col:CRAFT_TOP10.col/(1-CRAFT_UL10)}:CRAFT_TOP,x=R();return x<T.col?6:x<T.col+T.lim?5:4}return Math.max(craftMin(lv),rollTier({loot:1+.2*lv,tier:.1*lv,maxT:craftMax(lv)}))};
 /* 0.93 (Ari): when the bag is full and a Limited Edition or better (or a legend) drops, the worst item in the bag is sold to make room.
    Worst = lowest condition, then lowest value; legends are never sold, and only items worse than the new one count */
-const KEEP_RARE_AT=5;function makeRoom(it){if(st.bag.length<bagCap()||!(it.u||it.r>=KEEP_RARE_AT))return null;let w=-1;st.bag.forEach((x,i)=>{if(x.u||x.lock||hasGems(x)||x.r>=it.r&&!it.u)return;if(w<0||x.r<st.bag[w].r||x.r===st.bag[w].r&&x.val<st.bag[w].val)w=i});if(w<0)return null;const x=st.bag.splice(w,1)[0];st.coins=r2(st.coins+x.val);const t=`made room: sold ${RAR[x.r].n} ${x.n} for ${money(x.val)}`;note(`Bag full, ${t}.`,'',true);return t}
-function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);note(`${how}: ${RAR[it.r].n} ${it.n}, but your bag is full. Sold for ${money(it.val)}.`,'bad',true);return}st.bag.push(it);note(`${how}: ${RAR[it.r].n} ${it.n}${it.set&&SET_BY[it.set]?` (${SET_BY[it.set].n} set)`:''}`,'good',true)}
+const KEEP_RARE_AT=5;function makeRoom(it){if(st.bag.length<bagCap()||!(it.u||it.r>=KEEP_RARE_AT))return null;let w=-1;st.bag.forEach((x,i)=>{if(x.u||x.lock||hasGems(x)||x.r>=it.r&&!it.u)return;if(w<0||x.r<st.bag[w].r||x.r===st.bag[w].r&&x.val<st.bag[w].val)w=i});if(w<0)return null;const x=st.bag.splice(w,1)[0];coin(x.val,'sell');const t=`made room: sold ${RAR[x.r].n} ${x.n} for ${money(x.val)}`;note(`Bag full, ${t}.`,'',true);return t}
+function giveItem(it,how){st.found[it.id+':'+it.r]=1;SC=null;makeRoom(it);if(st.bag.length>=bagCap()){coin(it.val,'sell');note(`${how}: ${RAR[it.r].n} ${it.n}, but your bag is full. Sold for ${money(it.val)}.`,'bad',true);return}st.bag.push(it);note(`${how}: ${RAR[it.r].n} ${it.n}${it.set&&SET_BY[it.set]?` (${SET_BY[it.set].n} set)`:''}`,'good',true)}
 const payMats=m=>{for(const[k,n]of Object.entries(m))st.mats[k]-=n},hasMats=m=>Object.entries(m).every(([k,n])=>(st.mats[k]||0)>=n);
 const matCost=m=>Object.entries(m).map(([k,n])=>`<span class="${(st.mats[k]||0)>=n?'':'down'}">${n} ${esc(MATS[k].n)} (${st.mats[k]||0})</span>`).join(' + ');
 /* Kerfuffle: one engraving per item, re-engraving replaces it. Values grow 15% per level; the set emblem changes an item's set */
@@ -2363,7 +2363,7 @@ const vendPool=()=>[...new Set(AREAS.filter(A=>isOpen(A.id)&&A.zone&&!A.fishing)
 function vendPull(V,lv){const [,k,a,b]=pick(V.p.map(p=>[p,p[0]]))[0];
  if(k==='food'){putStock(a,1);note(`${V.n}: a ${FOOD[a].n}. It waits at home.`,'good',true)}
  else if(k==='mat'){const ks=Object.keys(MATS).filter(x=>!matTrade(x)),id=ks[fl(R()*ks.length)],n=addMat(id,a);note(`${V.n}: ${MATS[id].n} ×${a}${n<a?` (only ${n} fit)`:''}.`,'good',true)}
- else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));st.coins=r2(st.coins+c);note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
+ else if(k==='coins'){const c=r2(a[0]+R()*(a[1]-a[0]));coin(c,'vend');note(`${V.n}: a pile of coins, ${money(c)}!`,'good',true)}
  else{const id=k==='vitem'?a:(P=>P[fl(R()*P.length)])(vendPool()),r=k==='item'?Math.max(a,tenTier(lv)):tenTier(lv),it=mkItem(id,{r});it.set=rollSet(id,k==='item'&&b!=null?b:SET_TAG_CH);giveItem(it,V.n)}}
 /* the card with a shop's next level-up job (tenants and the Jeweller) */
 function tenJob(id){const T=tenDef(id),t=st.ten.t[id],Q=tenQ(id),lv=t.lv;
@@ -2409,7 +2409,7 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
 const fishLog=t=>{const L=st.fish.log||(st.fish.log=[]);L.push(t);if(L.length>12)L.shift()};
 function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=(hand?2:1)*fishXpBase();fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));
  if(c.k==='mat'){const n=addMat(c.id,m+(MATS[c.id].fish&&R()<(F.fmat||0)?1:0));if(n)note(`You fish out: ${MATS[c.id].n}${n>1?` ×${n}`:''}.`)}
- else if(c.k==='coins'){const n=r2((.05+R()*.3)*m*(1+(F.fcoin||0)));st.coins=r2(st.coins+n);note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
+ else if(c.k==='coins'){const n=r2((.05+R()*.3)*m*(1+(F.fcoin||0)));coin(n,'fish');note(`Wishing coins: +${money(n)}. Somebody’s wish, your rent.`)}
  else if(c.k==='gear'){const X=SET_BY.fisher,id=X.items[fl(R()*X.items.length)],it=mkItem(id,{r:Math.min(MAX_TIER,rollTier({loot:1+.05*st.fish.lv,tier:.03*st.fish.lv,maxT:MAX_TIER}))});it.set='fisher';giveItem(it,'Out of the fountain')}
  else if(c.k==='ing'){const q=m*(1+(F.ffish||0));st.stock[c.id]=(st.stock[c.id]||0)+q;note(`You catch ${m>1?'two fish':'a fish'}. It looks surprised too.`)}
  else{xp*=3;note(`Something bites hard: ${MON[c.id].n}!`,'story',true);st.act={k:'fight',a:'fountain',one:c.id};st.c={};spawn()}
@@ -2503,7 +2503,7 @@ function gXp(x){profXp('gard',x,L=>note(`Gardening level ${L}! A new page in the
 function rollSeed(){const T=GT(),L=Object.entries(SEEDS),w=([,S])=>S.w*(T.grare&&S.lv>=6?2:1),tot=L.reduce((a,e)=>a+w(e),0);let r=R()*tot;for(const e of L){r-=w(e);if(r<0)return e[0]}return 'tomato'}
 function gHarvest(i,quiet ){const G=st.gard,p=G.plots[i];if(!p||!p.s)return null;const S=SEEDS[p.s],T=GT(),dbl=R()<(T.gdbl||0)?2:1,got=[];
  for(const[k,[a,b]]of Object.entries(S.out||{})){const n=(a+fl(R()*(b-a+1))+(T.gyield||0))*dbl;putStock(k,n);got.push(`${ING[k].n} ×${n}`)}
- if(S.coins){const c=r2((S.coins[0]+R()*(S.coins[1]-S.coins[0]))*dbl*(1+(T.gprize||0))*LVG(st.lvl)); /* 0.120: prize crops pay more as you grow */st.coins=r2(st.coins+c);got.push(`${money(c)} coins`)}
+ if(S.coins){const c=r2((S.coins[0]+R()*(S.coins[1]-S.coins[0]))*dbl*(1+(T.gprize||0))*LVG(st.lvl)); /* 0.120: prize crops pay more as you grow */coin(c,'garden');got.push(`${money(c)} coins`)}
  for(const[k,lv,n]of GMAT)if(G.lv>=lv){const m=addMat(k,n*dbl);if(m)got.push(`${MATS[k].n} ×${m}`)} /* P7b part 2: no dice, so the garden's luck stays as it was */
  if(R()<SEED_BACK+(T.gsave||0)){G.seeds[p.s]=(G.seeds[p.s]||0)+1;got.push(`${S.n} ×1`)}
  gXp(S.xp*(1+(T.gxp||0)+(T.gprize||0)));st.cnt.harvest=(st.cnt.harvest||0)+1;G.grown=G.grown||{};G.grown[p.s]=(G.grown[p.s]||0)+1;G.plots[i]={s:null};
@@ -3434,9 +3434,9 @@ const flatFx=(k       ,lv       )=>{const e=flatEff(k,lv),L         =[];
  if(e.gplot)L.push(`+${e.gplot} garden bed${e.gplot>1?'s':''}`);if(e.gxp)L.push(`+${pct(e.gxp)} gardening XP`);if(e.cxp)L.push(`+${pct(e.cxp)} cooking XP`);if(e.feed)L.push(incT(e.feed,'food healing'));
  if(FLAT[k].e.troph)L.push(`+${+(FLAT[k].e.troph*lv*100).toFixed(2)}% Damage and Max HP per boss beaten (${flatTroph()} trophies: +${pct(e.dmgP||0)} each)`);else if(e.hpP)L.push(incT(e.hpP,'Max HP'));return L};
 function flatBuild(s       ,k       ){const T=flatSt(),c=FLAT_COST[0];if(!flatOpen(s)||T[s]||!FLAT[k]||flatIn(k)||st.coins<c)return false;
- st.coins=r2(st.coins-c);T[s]={k,lv:1};SC=null;dirty=true;note(`${FLAT[k].n} built. ${FLAT[k].r[0]}`,'good',true);return true}
+ coin(-(c),'flat');T[s]={k,lv:1};SC=null;dirty=true;note(`${FLAT[k].n} built. ${FLAT[k].r[0]}`,'good',true);return true}
 function flatUp(s       ){const x=flatSt()[s];if(!x||!FLAT[x.k]||x.lv>=FLAT_MAX)return false;const c=FLAT_COST[x.lv],m=flatMats(x.k,x.lv+1);if(st.coins<c||!hasMats(m))return false;
- st.coins=r2(st.coins-c);payMats(m);x.lv++;SC=null;dirty=true;note(`${FLAT[x.k].n} step ${x.lv}. ${FLAT[x.k].r[x.lv-1]}`,'good',true);return true}
+ coin(-(c),'flat');payMats(m);x.lv++;SC=null;dirty=true;note(`${FLAT[x.k].n} step ${x.lv}. ${FLAT[x.k].r[x.lv-1]}`,'good',true);return true}
 function flatTear(s       ){const T=flatSt();if(!T[s])return false;const n=FLAT[T[s].k]?FLAT[T[s].k].n:'It';delete T[s];SC=null;dirty=true;
  note(`${n} is torn out. Dale puts the bits on the pavement with a sign: FREE, GOOD CONDITION.`,'',true);return true}
 /* Home tab card */
@@ -3835,7 +3835,7 @@ const jcPolishable=(g     )=>!!(g&&GEMS[g.g]&&g.t>=1&&g.t<=JC_POLISH.max);
 const jcPolishOk=(g     )=>jcPolishOpen()&&jcPolishable(g)&&(st.grit||0)>=JC_POLISH.grit[g.t-1]&&st.coins>=JC_POLISH.c[g.t-1];
 /* one polish: 'up' (one tier higher), 'break' (gone, half its grit back) or 'same' */
 function jcPolish(uid       )       {const P=gemBag(),g=P.find(x=>x.uid===uid);if(!g||!jcPolishOk(g))return '';const i=g.t-1;
- st.grit-=JC_POLISH.grit[i];st.coins=r2(st.coins-JC_POLISH.c[i]);st.gemSpent=r2((st.gemSpent||0)+JC_POLISH.c[i]);jcXp(JC_XP.polish);jewelCnt();
+ st.grit-=JC_POLISH.grit[i];coin(-(JC_POLISH.c[i]),'gems');st.gemSpent=r2((st.gemSpent||0)+JC_POLISH.c[i]);jcXp(JC_XP.polish);jewelCnt();
  const r=R();if(r<JC_POLISH.up){g.t++;SC=null;return 'up'}
  if(r<JC_POLISH.up+jcBrk()){st.gems=P.filter(x=>x.uid!==uid);st.grit=(st.grit||0)+fl((GEM_GRIT[i]||0)/2);if(ui.gsel===uid)ui.gsel=0;SC=null;return 'break'}
  return 'same'}
@@ -3917,7 +3917,7 @@ function toolE()          {const k=toolSt().on;return k&&TOOLS[k]&&toolSt().own[
 /* +TOOL_XP trade XP for the trade of the worn tool */
 function toolXpMul(k       ){const S=st.tool;return S&&S.on===k&&S.own[k]?1+TOOL_XP:1}
 const toolCanMake=(k       )=>{const T=TOOLS[k];return !!T&&!!PROF[k]&&!toolSt().own[k]&&PROF[k].s().lv>=TOOL_LV&&st.coins>=T.c&&hasMats(T.m)&&(st.grit||0)>=(T.grit||0)};
-function toolMake(k       ){if(!toolCanMake(k))return false;const T=TOOLS[k],S=toolSt();st.coins=r2(st.coins-T.c);payMats(T.m);if(T.grit)st.grit-=T.grit;S.own[k]=1;if(!S.on)S.on=k;SC=null;dirty=true;return true}
+function toolMake(k       ){if(!toolCanMake(k))return false;const T=TOOLS[k],S=toolSt();coin(-(T.c),'tools');payMats(T.m);if(T.grit)st.grit-=T.grit;S.own[k]=1;if(!S.on)S.on=k;SC=null;dirty=true;return true}
 function toolWear(k            ){const S=toolSt();if(k&&!S.own[k])return false;S.on=k;SC=null;dirty=true;return true}
 const toolLine=(k       )=>[...effL(toolEff(k)),`+${pct(TOOL_XP)} ${PROF[k].n} XP`].join(', ');
 /* the slot row under Equipment (Hero tab) */
@@ -4106,6 +4106,10 @@ function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:
 const fresh=()=>({prof:({main:null}                                   ),round:ROUND,ctree:({}        ),cls:null,cend:0,tset:0,talt:null,freeRe:0,treeRev:TREE_REV,eq2:({}        ),eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({}        ),buffT:0,buffId:null,bf:({sel:null,on:null,t:0,auto:1}                                                         ),morna:{spent:0,up:({}        ),lad:({}        )},zone:'block',fish:withX                      ()({lv:1,xp:0}),cook:{lv:1,xp:0,d:({}        )},gard:withX              ()({lv:1,xp:0,plots:[],tree:({}        ),seeds:({}        )}),scav:({lv:1,xp:0,t:0,off:0,sd:0,log:[],tree:{}}                                                                                           ),jc:({lv:1,xp:0,t:0,on:0}                                            ),tool:({own:{},on:null}                                     ),mats:({}        ),matSeen:({}        ),hints:({}        ),ten:{slots:[null,null,null],t:({}        )},cnt:withX                                         ()({kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({}        )}),pets:{own:({}        ),act:null,got:({}        ),pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:({}        ),act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:({}        ),t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},restock:({}        ),autoBoss:(null               ),autoBack:(null               ),xpWarned:({}        ),gad:({}        ),choice:({}        ),jobs:[],jobsDone:0,jobDay:'',jobsToday:0,bingo:({day:'',n:0,gos:0,g:null,last:null,at:{},best:0}        )});
 let st          =fresh();
+/* B7 (N3, 20.12.2026): every coin that comes in or goes out passes through coin(), which books it by source
+   (fight, boss, sell, jobs, ... positive; food, shops, reroll, ... negative). The ledger is not saved; the bot reads it. */
+const COIN_LOG             ={};
+function coin(n       ,src       ){st.coins=r2(st.coins+n);COIN_LOG[src]=r2((COIN_LOG[src]||0)+n)}
 /* v2 saves had a monster list instead of areas: credit the areas the old story had already passed */
 function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fantasy prototype.');
  if(o.v===4){const map=[1,2,3];for(const it of [...(o.bag||[]),...Object.values(o.eq||{})])if(it)it.r=map[it.r]??1;o.v=5} /* 3 old tiers -> 8 new tiers */
@@ -4651,10 +4655,10 @@ function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P
  if(a&&a.k==='fight'){bfTick(dt);scavTick(dt)}
  if(st.bossCD>0){st.bossCD=Math.max(0,st.bossCD-dt);if(!st.bossCD)dirty=true}
  autoBossTry();
- if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;st.coins=r2(st.coins+n)}}
+ if(S.intr&&st.coins>0){st.intAcc=(st.intAcc||0)+Math.min(st.coins*S.intr,INT_CAP*COIN_SCALE*S.intr/.01)*dt/3600;const n=fl(st.intAcc*100)/100;if(n>0){st.intAcc-=n;coin(n,'interest')}}
  if(!a||a.k!=='fight')st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);
  if(!a)return;
- if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){mornaRestock();if(st.pkM==='toast')st.bread=Math.max(st.bread,cap());else packMeal();if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));st.coins=r2(st.coins-t);if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
+ if(a.k==='rest'){st.hp=Math.min(S.maxHp,st.hp+S.maxHp*.1*dt);if(st.hp>=S.maxHp){mornaRestock();if(st.pkM==='toast')st.bread=Math.max(st.bread,cap());else packMeal();if(S.cut&&st.tripC>0){const t=Math.min(st.coins,r2(st.tripC*S.cut));coin(-(t),'sharon');if(t)note(`Sharon takes ${money(t)} coins “for the household”.`,'bad')}st.tripC=0;
   if(st.autocook&&st.meat>0){st.act={k:'cook',back:a.back,t:0};note(`Sharon fries ${st.meat} mystery meat. You decide not to ask.`)}else goBack(a.back,`Fully rested. Sharon left you ${cap()} slices of toast.`);dirty=true}return}
  if(a.k==='cook'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;while(a.t>=COOK_TIME&&st.meat>0){a.t-=COOK_TIME;st.meat--;st.pantry++;dirty=true}
   if(st.meat<=0){goBack(a.back,`Burgers are ready. You carry ${Math.min(capS(),st.steak+st.pantry)}.`);dirty=true}return}
@@ -4766,7 +4770,7 @@ function foeAct(S,m,c){if(m.mech&&m.mech.bleed&&R()<m.mech.bleed.ch){c.hbl=m.mec
  if(!m.act||R()>=ACT_CH)return;
  if(m.act==='steal'&&st.pets.act==='chris'&&R()<guardCh(petLv('chris'))){c.el+=' · Chris P. pecks the thief';sfx('steal',{n:'pecked!'});return}
  if(m.act==='steal'){const k=st.steak>0?'steak':st.bread>0?'bread':null;if(k){st[k]--;const f=FOOD[k==='steak'?st.pkX:st.pkM].n.toLowerCase();c.el+=` · stole your ${f}`;sfx('steal',{n:f})}}
- else if(m.act==='ticket'&&st.coins>0){const f=r2(Math.min(st.coins,Math.max(.05,st.coins*.02)));st.coins=r2(st.coins-f);c.el+=` · ticket −${money(f)}`;sfx('steal',{n:'−'+money(f)})}
+ else if(m.act==='ticket'&&st.coins>0){const f=r2(Math.min(st.coins,Math.max(.05,st.coins*.02)));coin(-(f),'ticket');c.el+=` · ticket −${money(f)}`;sfx('steal',{n:'−'+money(f)})}
  else if(m.act==='stun'&&!S.k_iron){c.pt-=S.int*.5;c.el+=' · stunned';sfx('steal',{n:'stunned'})}
  else if(m.act==='pack'&&!c.packing){c.packing=1;c.el+=' · the pack piles in';eAtk(S,m,c);c.packing=0}}
 /* 0.129 (Ari): foes and bosses land critical hits too, like you: a base 5% for 50% more, and more the further their Accuracy
@@ -4795,7 +4799,7 @@ function autoEat(S){const X=FOOD[st.pkX];if(X.buff&&st.steak>0&&!(st.buffT>0)&&s
  if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(!X.buff&&st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
 function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&&X.buff){st.steak--;st.buffT=X.dur;st.buffId=st.pkX;SC=null;dirty=true;sfx('drink',{n:X.n});return}st[k]--;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}!`,'bad',true);SC=null;dirty=true}}
 function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),NM=m.nmod&&SHIFTS[m.shift||0].mod,E0=m.elite?ELITE_REW:NM?{xp:1,coin:1,drop:NM.drop,loot:NM.loot}:{xp:1,coin:1,drop:1,loot:0},E=awayRun?{...E0,xp:E0.xp*OFFLINE.xp,drop:E0.drop*OFFLINE.drop}:E0,D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),il:dropIl(A.id,!!a.boss,m.shift||0,FOE_AREA[m.id]),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
- const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
+ const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);coin(coins,m.boss?'boss':'fight');st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
  for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*ITEM_DROP*L.loot*E.drop)got.push(drop(id,L,sb));
  if(SP.length&&R()<SET_CH*ITEM_DROP*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L,sb));
@@ -4864,22 +4868,22 @@ function rerollItem(it     )        {if(!rerollOpen()||!rerollable(it))return fa
  const[a0,a1]=RAR[it.r].af||[0,0],n=Math.max(keep.length,a0+fl(R()*(a1-a0+1))),add=rollAffixes(it.id,n-keep.length,it.il||1,keep);
  for(const[k,,v]of add){const K=AFFIXES[k].k;s[K]=K==='regen'?Math.round(((s[K]||0)+v)*10)/10:Math.round(((s[K]||0)+v)*1e4)/1e4}
  it.af=[...keep,...add];it.afl=keep.map(a=>a[0]);if(!it.afl.length)delete it.afl;it.val=itemVal(s,it.r);it.rr=(it.rr||0)+1;
- st.coins=r2(st.coins-c);st.rrSpent=r2((st.rrSpent||0)+c);SC=null;return true}
+ coin(-(c),'reroll');st.rrSpent=r2((st.rrSpent||0)+c);SC=null;return true}
 /* 0.98 (Ari): legends grow with the shift they drop on, like shift gear (flat values × shift factor, HP ×ITEM_HP_X) */
 /* 0.98: legends get the condition growth of the top tiers on their flat values (mythic and legendary like Mint Condition, divine like Limited Edition) so they beat normal drops of their shift */
 const LEG_GROW={mythic:{r:4,x:1},legendary:{r:4,x:1},divine:{r:5,x:1}};
 function dropU(id,sh=0,aid=null){const B=ITEMS[id],U=UNQ[B.uq],s={...B.st},G=LEG_GROW[B.uq],T=RAR[G.r];for(const k of ITEM_LV_KEYS)if(s[k]&&s[k]>=1)s[k]=Math.round((Math.ceil(s[k]*(1+LEG_RAR_GROW*G.r))+(T.f||0)*(k==='hp'?5:1))*G.x);if(s.hp)s.hp=Math.round(s.hp*ITEM_HP_X);const ilv=sh&&aid?shiftIlv(aid,sh):1;if(ilv>1)for(const k of ITEM_LV_KEYS)if(s[k])s[k]=k==='regen'?Math.round(s[k]*ilv*10)/10:Math.round(s[k]*ilv);
  const it={uid:st.nid++,id,r:MAX_TIER,u:B.uq,st:s,n:B.n,val:U.val,...(sh?{sh}:{})},nm=`${U.n} ${B.n}`+(sh?`, ${SHIFTS[sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':u']=1;jobProg('find',id);
- note(`${nm}! One of a kind.`,'story',true);makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
+ note(`${nm}! One of a kind.`,'story',true);makeRoom(it);if(st.bag.length>=bagCap()){coin(it.val,'sell');return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);return nm}
 /* every gear drop on a foe's list gets +1 percentage point (materials and food not included) */
 const DROP_FLAT=.01;
 const iconUrl=it=>{const B=ITEMS[it.id],t=B.t||'#c9ced6';return sprUrl('ic:'+iconOf(it.id),{a:t,b:dk(t),c:lt(t)})};
 /* compare an item with what you wear: gains in green, losses in red */
 function diffL(a,b){const ks=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>EFF[k]&&!KS[k]);return ks.map(k=>{const d=Math.round(((a[k]||0)-(b[k]||0))*1000)/1000;if(!d)return '';let t=effShort(k,Math.abs(d));if(d<0){t=t.replace(/^\+/,'−').replace(/^−(?=[\d.]+s attack)/,'+');const K=STAT[k]&&STAT[k].k;if(K==='inc')t=t.replace(' increased ',' reduced ');else if(K==='more')t=t.replace(' more ',' less ')}return `<span style="color:${d>0?'var(--xp)':'#ff8a8a'}">${d>0?'▲':'▼'} ${t}</span>`}).filter(Boolean)}
-function drop(id,S,boost=1){const it=mkItem(id,S);it.set=rollSet(id,SET_TAG_CH*boost);if(it.r>=3)sfx('loot',{c:RAR[it.r].c,u:iconUrl(it),big:it.r>=5});const SX=it.set&&SET_BY[it.set];if(SX)hint('sets');else hint('gear');if(isTh(it))hint('twoh');const nm=RAR[it.r].n+' '+it.n+(SX?` (${SX.n} set)`:'')+(it.sh?`, ${SHIFTS[it.sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(it.sh&&!it.uq&&it.r<=SHIFT_SELL[it.sh]){st.coins=r2(st.coins+it.val);return `${nm} (sold for ${money(it.val)})`}if(lfSell(it)){st.coins=r2(st.coins+it.val);return `${nm} (filtered, sold for ${money(it.val)})`}if(st.bag.length>=15)hint('lfilter');if(it.st&&(it.st.bleedC||it.st.psn))hint('dots');makeRoom(it);if(st.bag.length>=bagCap()){st.coins=r2(st.coins+it.val);return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
+function drop(id,S,boost=1){const it=mkItem(id,S);it.set=rollSet(id,SET_TAG_CH*boost);if(it.r>=3)sfx('loot',{c:RAR[it.r].c,u:iconUrl(it),big:it.r>=5});const SX=it.set&&SET_BY[it.set];if(SX)hint('sets');else hint('gear');if(isTh(it))hint('twoh');const nm=RAR[it.r].n+' '+it.n+(SX?` (${SX.n} set)`:'')+(it.sh?`, ${SHIFTS[it.sh].n.toLowerCase()} quality`:'');SC=null;st.found[id+':'+it.r]=1;jobProg('find',id);if(it.sh&&!it.uq&&it.r<=SHIFT_SELL[it.sh]){coin(it.val,'sell');return `${nm} (sold for ${money(it.val)})`}if(lfSell(it)){coin(it.val,'sell');return `${nm} (filtered, sold for ${money(it.val)})`}if(st.bag.length>=15)hint('lfilter');if(it.st&&(it.st.bleedC||it.st.psn))hint('dots');makeRoom(it);if(st.bag.length>=bagCap()){coin(it.val,'sell');return `${nm} (bag full, sold for ${money(it.val)})`}st.bag.push(it);note(`Found: ${nm}`,'good',true);return nm}
 const DEATH_COIN_LOSS=.33,SELL_UPTO=2; /* "Sell all" in the bag: every item up to this tier (2 = Decent) */
 /* knocked out: lose a third of your coins, wake up at home and stay there until you head out again yourself */
-function die(m){hint('ko');if(bossFight())st.bossCD=DEV_OPEN?0:BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));st.coins=r2(st.coins-lost);st.act={k:'rest',back:bossFight()?bossBack():null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
+function die(m){hint('ko');if(bossFight())st.bossCD=DEV_OPEN?0:BOSS_CD;st.hp=1;const lost=r2(st.coins*(stats().hoard?KS.hoard.loss:DEATH_COIN_LOSS));coin(-(lost),'death');st.act={k:'rest',back:bossFight()?bossBack():null};st.c=null;note(`Knocked out by ${m.n}.${lost?` You lost ${money(lost)} coins.`:''} You stay home until you head out again.`,'bad',true);if(!st.flags.death)story('death');dirty=true}
 
 /* ---------- time away: a closed or locked tab, or a background tab the browser slows down. The time is simulated in one go
    (up to the offline limit) and summed up; the summary shows once the game is visible again ---------- */
@@ -5877,14 +5881,14 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
   const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
  case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${tenDef(v).who} ${n} materials.`);break}
- case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=tenDef(v);st.coins=r2(st.coins-tenCost(v,t.lv+1));t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
+ case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=tenDef(v);coin(-(tenCost(v,t.lv+1)),'shops');t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
  case'tcraft':{const[id,iid]=v.split(':'),t=st.ten.t[id],rc=t&&TEN[id].rec&&TEN[id].rec.find(r=>r[0]===iid);if(!rc||t.lv<rc[1]||!hasMats(rc[2])||st.coins<rc[3])break;hint('crafted');if(st.bag.length>=bagCap()){note('Your bag is full.','bad',true);break}
-  payMats(rc[2]);st.coins=r2(st.coins-rc[3]);const it=mkItem(iid,{r:craftTier(t.lv)});it.set=rollSet(iid,1);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
+  payMats(rc[2]);coin(-(rc[3]),'shops');const it=mkItem(iid,{r:craftTier(t.lv)});it.set=rollSet(iid,1);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
  case'teng':ui.eng=v;break;
  case'temb':ui.emb=v;break;
  case'tengit':{const t=st.ten.t.laser,E=ENG.find(e=>e.k===(ui.eng||'init'));if(!t||!E||E.lv>t.lv||!hasMats(E.m)||st.coins<E.c||(E.set&&!SET_BY[ui.emb]))break;const it=[...Object.values(st.eq),...st.bag].find(x=>x&&x.uid===+v);if(!it)break;
-  payMats(E.m);st.coins=r2(st.coins-E.c);engrave(it,E,t.lv,ui.emb);st.cnt.craft.laser=(st.cnt.craft.laser||0)+1;note(E.set?`Jess burns the ${SET_BY[ui.emb].n} emblem into your ${it.n}.`:`Jess engraves your ${it.n}: ${effL(it.eng.b).join(', ')}.`,'good',true);break}
- case'tvend':{const t=st.ten.t.vend,V=VEND[+v];if(!t||!V||V.swap||V.lv>t.lv||!hasMats(V.m)||st.coins<V.c)break;payMats(V.m);st.coins=r2(st.coins-V.c);st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;vendPull(V,t.lv);break}
+  payMats(E.m);coin(-(E.c),'shops');engrave(it,E,t.lv,ui.emb);st.cnt.craft.laser=(st.cnt.craft.laser||0)+1;note(E.set?`Jess burns the ${SET_BY[ui.emb].n} emblem into your ${it.n}.`:`Jess engraves your ${it.n}: ${effL(it.eng.b).join(', ')}.`,'good',true);break}
+ case'tvend':{const t=st.ten.t.vend,V=VEND[+v];if(!t||!V||V.swap||V.lv>t.lv||!hasMats(V.m)||st.coins<V.c)break;payMats(V.m);coin(-(V.c),'shops');st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;vendPull(V,t.lv);break}
  case'tswap':{const t=st.ten.t.vend;if(!t||t.lv<3||!MATS[v]||(st.mats[v]||0)<SWAP_IN)break;st.mats[v]-=SWAP_IN;const ks=Object.keys(MATS).filter(k=>k!==v&&!matTrade(k)),got={};for(let i=0;i<swapOut(t.lv);i++){const k=ks[fl(R()*ks.length)];got[k]=(got[k]||0)+addMat(k,1)}st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;note(`Scrap Swap: ${Object.entries(got).filter(([,n])=>n).map(([k,n])=>`${MATS[k].n} ×${n}`).join(', ')||'nothing fits in your store'}.`,'good',true);break}
  case'tab':if(st.tab!==v)scrollTo(0,0);st.tab=v;ui.reset=false;if(v==='diary')st.diarySeen=diaryOpen().length;if(v==='hero'&&st.flags.bigred)hint('loadout');if(v==='talents'&&st.lvl>=TSET_LV)hint('tsets');break;
  case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb=ui.tview==='class'?{x:-1450,y:-1450,w:2900}:{x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb=ui.tview==='class'?{...CVB0}:{...VB0};applyVB();return;
@@ -5901,7 +5905,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'fish':if(mornaUp('rod')>0&&(st.stock.bait||0)>0){st.area='fountain';st.act={k:'fish',t:0};st.c=null}break;
  case'cookw':{const D=DISH[v];if(D&&st.cook.lv>=D.lv&&Object.entries(D.ing).every(([k,n])=>ingHave(k)>=n)){st.area='walentino';st.act={k:'cookw',d:v,t:0};st.c=null}break}
  case'mlad':{const Ld=LADDER[v];if(!Ld)break;const n=st.morna.lad[v]||0;if(n>=Ld.cost.length||Ld.lv[n]>loyalLv())break;const c=r2(Ld.cost[n]*(1-LOYAL[loyalLv()].disc)),L0=loyalLv();if(st.coins<c)break;
-  st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.morna.lad[v]=n+1;SC=null;note(`Bought: ${Ld.names[n]}.`,'good',true);if(!(st.act&&st.act.k==='fight')){packSteaks();packMeal()}
+  coin(-(c),'morna');st.morna.spent=r2(st.morna.spent+c);st.morna.lad[v]=n+1;SC=null;note(`Bought: ${Ld.names[n]}.`,'good',true);if(!(st.act&&st.act.k==='fight')){packSteaks();packMeal()}
   if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'fghand':fishHand();return;
  case'cookhand':cookHand(v);return;
@@ -5915,17 +5919,17 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'fgquit':if(FG)fgEnd(false);return;
  case'fgclose':$('#modal').innerHTML='';break;
  case'mkeep':{if(!FOOD[v])break;st.restock=st.restock||{};const i=KEEP_STEPS.indexOf(st.restock[v]||0);st.restock[v]=KEEP_STEPS[(i+1)%KEEP_STEPS.length];if(!st.restock[v])delete st.restock[v];break}
- case'fkit':{const k=facOf(),T=FTRADE[k];if(!T)break;const n=fkitLv(k),c=T.kit.cost[n];if(c==null||st.coins<c)break;st.coins=r2(st.coins-c);st.fkit={...(st.fkit||{}),[k]:n+1};SC=null;note(`${T.who} hands you: ${T.kit.names[n]}. ${T.kit.n} ${n+1} / ${T.kit.cost.length}.`,'good',true);break}
- case'xbuy':{const G=GADGET[v];if(G&&G.fac){st.gad=st.gad||{};const c=G.cost;if(facOf()!==G.fac||(st.gad[v]||0)>=GADGET_MAX||st.coins<c)break;st.coins=r2(st.coins-c);st.gad[v]=(st.gad[v]||0)+1;note(`Bought: ${G.n}.`,'good',true);break}
+ case'fkit':{const k=facOf(),T=FTRADE[k];if(!T)break;const n=fkitLv(k),c=T.kit.cost[n];if(c==null||st.coins<c)break;coin(-(c),'faction');st.fkit={...(st.fkit||{}),[k]:n+1};SC=null;note(`${T.who} hands you: ${T.kit.names[n]}. ${T.kit.n} ${n+1} / ${T.kit.cost.length}.`,'good',true);break}
+ case'xbuy':{const G=GADGET[v];if(G&&G.fac){st.gad=st.gad||{};const c=G.cost;if(facOf()!==G.fac||(st.gad[v]||0)>=GADGET_MAX||st.coins<c)break;coin(-(c),'faction');st.gad[v]=(st.gad[v]||0)+1;note(`Bought: ${G.n}.`,'good',true);break}
   if(!G||G.lv>loyalLv())break;st.gad=st.gad||{};if((st.gad[v]||0)>=GADGET_MAX)break;const c=r2(G.cost*(1-LOYAL[loyalLv()].disc)),L0=loyalLv();if(st.coins<c)break;
-  st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.gad[v]=(st.gad[v]||0)+1;note(`Bought: ${G.n}.`,'good',true);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
+  coin(-(c),'gadget');st.morna.spent=r2(st.morna.spent+c);st.gad[v]=(st.gad[v]||0)+1;note(`Bought: ${G.n}.`,'good',true);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'mbuy':{const[id,nn]=String(v).split(':'),I=SHOP.find(x=>x.id===id),n=+nn||1;if(!I||I.lv>loyalLv()||(I.up&&st.morna.up[id]))break;const c=r2(price(I)*n),L0=loyalLv();if(st.coins<c)break;
-  st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);if(I.up){st.morna.up[id]=1;SC=null;note(`Bought: ${I.n}.`,'good',true)}else{putStock(id,n);if(!(st.act&&st.act.k==='fight')&&FOOD[id]){packSteaks();packMeal()}}
+  coin(-(c),I.up?'morna':'food');st.morna.spent=r2(st.morna.spent+c);if(I.up){st.morna.up[id]=1;SC=null;note(`Bought: ${I.n}.`,'good',true)}else{putStock(id,n);if(!(st.act&&st.act.k==='fight')&&FOOD[id]){packSteaks();packMeal()}}
   if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'pocket':{const F=FOOD[v];if(!F||!foodOpen(v))break;const k=F.p==='m'?'pkM':'pkX',n=F.p==='m'?'bread':'steak';if(st[k]===v)break;putStock(st[k],st[n]);st[n]=0;st[k]=v;
   if(!(st.act&&st.act.k==='fight')){if(F.p==='x')packSteaks();else if(v==='toast')st.bread=cap();else packMeal()}note(`${F.p==='m'?'Meal':'Extra'} pocket: ${F.n}${st.act&&st.act.k==='fight'?'. It gets packed the next time you rest':''}.`);break}
- case'buyfood':{const F=FOOD[String(v).split(':')[0]];if(!F||!foodOpen(String(v).split(':')[0]))break;const n=+String(v).split(':')[1]||1,c=F&&F.cost?r2(F.cost*n):0;if(c&&st.coins>=c){st.coins=r2(st.coins-c);putStock(String(v).split(':')[0],n);if(!(st.act&&st.act.k==='fight'))packSteaks()}break}
- case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){st.coins=r2(st.coins-c);st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
+ case'buyfood':{const F=FOOD[String(v).split(':')[0]];if(!F||!foodOpen(String(v).split(':')[0]))break;const n=+String(v).split(':')[1]||1,c=F&&F.cost?r2(F.cost*n):0;if(c&&st.coins>=c){coin(-(c),'food');putStock(String(v).split(':')[0],n);if(!(st.act&&st.act.k==='fight'))packSteaks()}break}
+ case'buy':{const h=HOME[v],c=h.c[st.home[v]];if(c&&st.coins>=c){coin(-(c),'home');st.home[v]++;SC=null;note(`${h.n}: done.`,'good',true)}break}
  case'ftlearn':{if(ftCan(v)){ftOwn()[v]=1;note(`Angler’s notebook: ${FNODES[v].n}.`,'good')}break}
  case'ftreset':{st.fish.tree={};break}
  case'gtlearn':{if(gtCan(v)){gtOwn()[v]=1;note(`Gardening journal: ${GNODES[v].n}.`,'good')}break}
@@ -5935,7 +5939,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'bingoshout':bingoShout();break;
  case'gharvest':{const p=st.gard.plots[+v];if(p&&p.s&&p.t0+gDur(p.s)*1000<=gNow())gHarvest(+v);break}
  case'gharvestall':{st.gard.plots.forEach((p,i)=>{if(p&&p.s&&p.t0+gDur(p.s)*1000<=gNow())gHarvest(i)});break}
- case'gbuy':{const[id,nn]=String(v).split(':'),S=SEEDS[id],n=+nn||1;if(!S||!gOpen()||!herbSeedOk(S))break;const c=r2(S.cost*n*(1-LOYAL[loyalLv()].disc)*(1-(GT().gcheap||0))),L0=loyalLv();if(st.coins<c)break;st.coins=r2(st.coins-c);st.morna.spent=r2(st.morna.spent+c);st.gard.seeds[id]=(st.gard.seeds[id]||0)+n;note(`Bought ${S.n} ×${n}.`);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
+ case'gbuy':{const[id,nn]=String(v).split(':'),S=SEEDS[id],n=+nn||1;if(!S||!gOpen()||!herbSeedOk(S))break;const c=r2(S.cost*n*(1-LOYAL[loyalLv()].disc)*(1-(GT().gcheap||0))),L0=loyalLv();if(st.coins<c)break;coin(-(c),'seeds');st.morna.spent=r2(st.morna.spent+c);st.gard.seeds[id]=(st.gard.seeds[id]||0)+n;note(`Bought ${S.n} ×${n}.`);if(loyalLv()>L0){const L=LOYAL[loyalLv()];note(`Morna: you are now “${L.n}”. ${L.g}`,'story',true)}break}
  case'loadout':{const i=+v?1:0;if(i===(st.eqi||0)||(st.act&&st.act.boss))break;const o=st.eq;st.eq=(st.eq2||{})       ;st.eq2=o;for(const[k]of SLOTS)if(!(k in st.eq))st.eq[k]=null;st.eqi=i;SC=null;const S=stats();st.hp=Math.min(st.hp,S.maxHp);note(`Switched to gear ${i+1}.`);break} /* 0.83: two loadouts, one shared bag */
  case'equip':{const[u,want]=String(v).split(':'),i=st.bag.findIndex(x=>x.uid===+u);if(i<0)break;const it=st.bag[i],sl=want&&slotsFor(ITEMS[it.id].sl,it.id).includes(want)?want:targetSlot(it),old=st.eq[sl];st.bag.splice(i,1);st.eq[sl]=it;if(old)st.bag.push(old);
   if(isTh(it)&&st.eq.off){st.bag.push(st.eq.off);st.eq.off=null}else if(sl==='off'&&thMain()){st.bag.push(st.eq.main);st.eq.main=null} /* E7: a two-hander takes both hands */
@@ -5945,7 +5949,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'aflock':{const[u,k]=v.split(':'),it=rrFind(+u);if(it&&rerollable(it)&&it.af.some(a=>a[0]===k)){const L=it.afl||[];it.afl=L.includes(k)?L.filter(x=>x!==k):[...L,k];if(!it.afl.length)delete it.afl}break}
  case'reroll':{const it=rrFind(+v);if(it){const c=rerollCost(it);if(rerollItem(it)){SC=null;note(`Rerolled ${it.n} for ${money(c)} coins: ${it.af.map(a=>AFFIXES[a[0]].n+' T'+(a[1]+1)).join(', ')}.`,'good');hint('reroll')}}break}
  case'lock':{const it=st.bag.find(x=>x.uid===+v);if(it){if(it.lock)delete it.lock;else it.lock=1}break} /* 0.127 (Ari): a locked item is never sold by the bag buttons, the loot filter or a full bag */
-  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0&&!st.bag[i].lock){SC=null;st.coins=r2(st.coins+st.bag[i].val);const n=gemsBack(st.bag[i]);if(n)note(`${n} gem${n===1?'':'s'} from ${st.bag[i].n} went back into your pouch.`);st.bag.splice(i,1)}break}
+  case'sell':{const i=st.bag.findIndex(x=>x.uid===+v);if(i>=0&&!st.bag[i].lock){SC=null;coin(st.bag[i].val,'sell');const n=gemsBack(st.bag[i]);if(n)note(`${n} gem${n===1?'':'s'} from ${st.bag[i].n} went back into your pouch.`);st.bag.splice(i,1)}break}
  case'gemsel':ui.gsel=ui.gsel===+v?0:+v;break; /* E6: pick a pouch gem, then a socket */
  case'gemput':{const[sl,i]=v.split(':'),g=gemBag().find(x=>x.uid===ui.gsel);if(g&&gemPut(g.uid,sl,+i)){note(`${gemName(g)} is now in your ${st.eq[sl].n}.`,'good');ui.gsel=0}break}
  case'gemout':{const[sl,i]=v.split(':'),it=st.eq[sl],g=it&&gemSocks(it)[+i],c=g?gemOutCost(g):0;if(g&&gemTake(sl,+i))note(`Took ${gemName(g)} out of your ${it.n} for ${fmt(c)} coins.`);break}
@@ -5957,7 +5961,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gemcrack':{const n=gemCrack(+v);if(n){note(`Ground into ${n} Glitter Grit.`);if(ui.gsel===+v)ui.gsel=0}break}
  case'gemsell':{const g=gemBag().find(x=>x.uid===+v);if(g&&gemSell(g.uid)){note(`Sold ${gemName(g)} for ${fmt(GEM_SELL[g.t-1])} coins.`);if(ui.gsel===g.uid)ui.gsel=0}break}
  case'sella':ui.sellAll=true;break;case'sellano':ui.sellAll=false;break;
- case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&!hasGems(it)&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}
+ case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&!hasGems(it)&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);coin(g,'sell');note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}
  case'sktog':{if(!SKILLS[v])break;st.skOff=st.skOff||{};if(st.skOff[v])delete st.skOff[v];else st.skOff[v]=1;break}
  case'lfopen':ui.lfOpen=!ui.lfOpen;break;
  case'lfup':lfOf().upto=Math.max(-1,Math.min(LF_MAX,+v));break;
@@ -5968,8 +5972,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'lftop':lfOf().topT=!lfOf().topT;break;
  case'lfset':{const f=lfOf();if(SET_BY[v]){if(f.sets[v])delete f.sets[v];else f.sets[v]=1}break}
  case'lfkeep':{const f=lfOf();if(LF_KEYS.some(([ks])=>ks[0]===v)){if(f.keep[v])delete f.keep[v];else f.keep[v]=1}break}
- case'lfapply':{let g=0,n=0;st.bag=st.bag.filter(it=>{if(!it.lock&&!hasGems(it)&&lfSell(it)){g+=it.val;n++;return false}return true});g=r2(g);st.coins=r2(st.coins+g);SC=null;note(`Loot filter: sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
- case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r&&!it.set&&!it.lock&&!hasGems(it)){g+=it.val;return false}return true});g=r2(g);st.coins=r2(st.coins+g);note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
+ case'lfapply':{let g=0,n=0;st.bag=st.bag.filter(it=>{if(!it.lock&&!hasGems(it)&&lfSell(it)){g+=it.val;n++;return false}return true});g=r2(g);coin(g,'sell');SC=null;note(`Loot filter: sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
+ case'sellc':{let g=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.r&&!it.set&&!it.lock&&!hasGems(it)){g+=it.val;return false}return true});g=r2(g);coin(g,'sell');note(`Threw out the junk. Somebody gave you ${money(g)} coins for it.`);break}
  case'sel':ui.sel=v||null;break;
  case'shift':{const[aid,d]=String(v).split(':');if(AR[aid]&&+d>=0&&+d<=shiftsOpen(aid)){st.adiff=st.adiff||{};st.adiff[aid]=+d;note(`${AR[aid].n}: ${SHIFTS[+d].n}. The next foe already knows.`)}break}
  case'lpick':{const[at,i]=String(v).split(':').map(Number),r=LOG_REW.find(r=>r.at===at);if(r&&r.at<=(st.logN||0)&&st.logPick[at]==null&&(i===0||i===1)){st.logPick[at]=i;SC=null;note(`Logbook reward: ${effL(logE(r.o[i])).join(', ')}`,'good',true)}break}
@@ -5979,12 +5983,12 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'dspeed':if(ui.D){ui.D.speed=+v||1;document.querySelectorAll('[data-a="dspeed"]').forEach((b            )=>b.classList.toggle('on',b.dataset.v===String(v)))}return;
  case'dskip':if(ui.D){while(!ui.D.done)duelStep(ui.D,1);dliveUpdate()}return;
  case'dclose':ui.D=null;$('#modal').innerHTML='';ui.duelV++;break;
- case'claim':{const j=st.jobs[+v];if(j&&j.p>=j.n){const x=need(st.lvl)*JOB_XP;st.coins=r2(st.coins+j.c);st.jobsDone=(st.jobsDone||0)+1;st.jobs.splice(+v,1);ensureJobs();note(`Job done: +${money(j.c)} coins, +${fx(x)} XP. ${JOB_PAY[fl(R()*JOB_PAY.length)]}`,'good',true);addXp(x)}break}
+ case'claim':{const j=st.jobs[+v];if(j&&j.p>=j.n){const x=need(st.lvl)*JOB_XP;coin(j.c,'jobs');st.jobsDone=(st.jobsDone||0)+1;st.jobs.splice(+v,1);ensureJobs();note(`Job done: +${money(j.c)} coins, +${fx(x)} XP. ${JOB_PAY[fl(R()*JOB_PAY.length)]}`,'good',true);addXp(x)}break}
  case'skip':if(st.jobs[+v]&&(st.jobsToday||0)<JOB_DAY){st.jobs.splice(+v,1);ensureJobs()}break;
  case'learn':if(canAlloc(v,S)){st.tree[v]=1;SC=null;ui.flash=[v];ui.flashT=Date.now();capCheck()}break;
  case'learnpath':{const p=pathTo(v),n=Math.min(p.length,S.pts);if(n>0){for(const id of p.slice(0,n))st.tree[id]=1;SC=null;ui.flash=p.slice(0,n);ui.flashT=Date.now();capCheck();if(n<p.length)note(`Learned ${n} of ${p.length} talents on the way. ${p.length-n} to go.`)}break}
- case'respec':{const c=respecCost();if(!(baseSpent()>0||st.cls))break;if((st.freeRe||0)>0)st.freeRe--;else if(st.coins>=c)st.coins=r2(st.coins-c);else break;st.tree={S:1};st.cls=null;st.ctree={};st.cend=0;ui.ask=null;SC=null;note('Talent web, class and class tree reset. All points refunded.');break}
- case'crespec':{const c=respecCost();if(!(cSpent()+(st.cend||0)>0))break;if((st.freeRe||0)>0)st.freeRe--;else if(st.coins>=c)st.coins=r2(st.coins-c);else break;st.ctree={};st.cend=0;ui.ask=null;SC=null;note('Class tree reset. Class points refunded.');break}
+ case'respec':{const c=respecCost();if(!(baseSpent()>0||st.cls))break;if((st.freeRe||0)>0)st.freeRe--;else if(st.coins>=c)coin(-(c),'respec');else break;st.tree={S:1};st.cls=null;st.ctree={};st.cend=0;ui.ask=null;SC=null;note('Talent web, class and class tree reset. All points refunded.');break}
+ case'crespec':{const c=respecCost();if(!(cSpent()+(st.cend||0)>0))break;if((st.freeRe||0)>0)st.freeRe--;else if(st.coins>=c)coin(-(c),'respec');else break;st.ctree={};st.cend=0;ui.ask=null;SC=null;note('Class tree reset. Class points refunded.');break}
  case'ask':ui.ask=v||null;break;
  case'tview':{ui.vbs=ui.vbs||{};ui.vbs[ui.tview==='class'?'class':'web']=ui.vb;ui.tview=v;ui.vb=ui.vbs[v]||(v==='class'?{...CVB0}:{...VB0});break}
  case'pickcls':if(baseSpent()>=TREE_CAP&&clsOpts().includes(v)){if(st.cls!==v){st.ctree={};st.cend=0}st.cls=v;SC=null;ui.tview='class';note(`You are now a ${clsName(v)}.`,'story',true);story('cls');hint('clstree')}break;
@@ -5993,7 +5997,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'clearnpath':if(clsActive()){const p=cPathTo(v),n=Math.min(p.length,cPts());for(const id of p.slice(0,n))st.ctree[id]=1;if(n)SC=null;if(p.slice(0,n).some(id=>clsTree(st.cls).N[id].sk))hint('skills')}break;
  case'cend':if(clsActive()&&cSpent()>=clsTree(st.cls).n){const n=v==='all'?cPts():Math.min(+v||0,cPts());if(n>0){st.cend=(st.cend||0)+n;SC=null}}break;
  case'tset':{const i=+v?1:0;if(st.lvl<TSET_LV||i===(st.tset||0)||(st.act&&st.act.boss))break;const cur={tree:st.tree,ctree:st.ctree,cls:st.cls,cend:st.cend||0},o=st.talt||{tree:{S:1},ctree:{},cls:null,cend:0};Object.assign(st,{tree:o.tree,ctree:o.ctree,cls:o.cls,cend:o.cend});st.talt=cur;st.tset=i;ui.sel=null;ui.csel=null;SC=null;{const S2=stats();st.hp=Math.min(st.hp,S2.maxHp)}note(`Switched to talents ${i+1}.`);break}
- case'unlearn':if(canUnlearn(v)&&st.coins>=unlearnCost()){st.coins=r2(st.coins-unlearnCost());delete st.tree[v];SC=null}break;
+ case'unlearn':if(canUnlearn(v)&&st.coins>=unlearnCost()){coin(-(unlearnCost()),'respec');delete st.tree[v];SC=null}break;
  case'export':ui.exp=enc();break;
  case'copy':ui.exp=enc();try{navigator.clipboard.writeText(ui.exp).then(()=>note('Save code copied.','good',true),()=>{})}catch(e){}break;
  case'import':importCode($('#imp').value||'');break;

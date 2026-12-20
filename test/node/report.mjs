@@ -15,6 +15,7 @@ const TARGETS={
   b4:{boss:'Big Gaz',minOver:-.15},                          // no class wins Big Gaz more than 15% below boss level (strong median)
   b5:{l100:20,gaz:[60,120]},                                 // strong: level 100 within 20 h, Big Gaz after 60-120 h
   b6:{win:['Big Red'],lose:['Chair Eileen','Big Gaz']},      // naked run: Big Red yes, late bosses no
+  b7:{boss:'Big Gaz',spend:.7,hoardH:3},                     // strong: spends >=70% of its income up to Big Gaz; balance never above ~3 h of income
 };
 const BOSS=Object.keys(TARGETS.bossLv);
 const NAME={'0':'Slugger','1':'Sharpshooter','2':'Runner','3':'Scavenger','4':'Doorman','5':'Survivor','0-1':'Big Hitter','0-2':'Brawler','0-3':'Scrapper','0-4':'Bulldozer','0-5':'Prizefighter','1-2':'Skirmisher','1-3':'Bounty Hunter','1-4':'Sentry','1-5':'Watchman','2-3':'Hustler','2-4':'Bodyguard','2-5':'Courier','3-4':'Squatter','3-5':'Forager','4-5':'Juggernaut'};
@@ -42,6 +43,7 @@ if(sets.length===2){
 // ---- helpers ----
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const pc=x=>x==null?'-':(x>=0?'+':'')+(x*100).toFixed(1)+'%';
+const sh=x=>x==null?'-':(x*100).toFixed(1)+'%'; // share, no sign
 const r2=x=>x==null?'-':(+x).toFixed(2);
 const r0=x=>x==null?'-':String(Math.round(x));
 const ok=b=>b==null?'?':b?'✓':'✗';
@@ -74,6 +76,14 @@ function metrics(R){
   // B5 pace (strong)
   const S=prof('strong');
   M.b5={l100:med(S.map(r=>hAt(r,100))),gaz:med(S.map(r=>r.first?.['Big Gaz']?.h)),n:S.length};
+  // B7 coins (bot lines since N3: first[boss].coins/inc/out, cl = ledger by source, ch = hourly [h, balance, income, spend])
+  M.b7={};
+  for(const p of ['strong','medium','weak']){const P=prof(p).filter(r=>r.cl);if(!P.length)continue;const g=P.map(r=>r.first?.[TARGETS.b7.boss]).filter(x=>x&&x.inc!=null);
+    const hoard=r=>{const end=r.first?.[TARGETS.b7.boss]?.h??r.h,c=(r.ch||[]).filter(x=>x[0]<=end),k=TARGETS.b7.hoardH;let m=0;for(let i=k;i<c.length;i++){const inc=c[i][2]-c[i-k][2];if(inc>0)m=Math.max(m,c[i][1]/inc*k)}return m};
+    const src={};for(const r of P){const inc=Object.values(r.cl).filter(v=>v>0).reduce((a,b)=>a+b,0)||1,out=-Object.values(r.cl).filter(v=>v<0).reduce((a,b)=>a+b,0)||1;
+      for(const[k,v]of Object.entries(r.cl))(src[k]=src[k]||[]).push(v>0?v/inc:-v/out)}
+    M.b7[p]={n:P.length,won:g.length,spend:med(g.map(x=>x.out/Math.max(1,x.inc))),inc:med(g.map(x=>x.inc)),bal:med(g.map(x=>x.coins)),perH:med(g.map(x=>x.inc/Math.max(.1,x.h))),hoard:med(P.map(hoard)),
+      src:Object.fromEntries(Object.entries(src).map(([k,a])=>[k,{share:med([...a,...Array(P.length-a.length).fill(0)]),sign:Math.sign(P.find(r=>r.cl[k])?.cl[k]||0)}]))}}
   // B6 naked runs
   M.b6=naked.length?{n:naked.length,won:Object.fromEntries(BOSS.map(b=>[b,naked.filter(r=>r.first?.[b]).length]))}:null;
   return M;
@@ -104,7 +114,8 @@ sum.push(['B3 Eileen for Squatter/Forager/Bulldozer',b3.length?T.b3.classes.map(
 sum.push(['B4 No outlier below Big Gaz',B.b4?`lowest ${NAME[B.b4.cls]} ${pc(B.b4.over)} (limit ${pc(T.b4.minOver)})`:'no strong wins',B.b4?ok(B.b4.over>=T.b4.minOver):'?']);
 sum.push(['B5 Pace (strong)',B.b5.n?`L100 after ${r2(B.b5.l100)} h (≤${T.b5.l100}), Big Gaz after ${r2(B.b5.gaz)} h (${T.b5.gaz.join('-')})`:'no strong runs',B.b5.n?ok(B.b5.l100!=null&&B.b5.l100<=T.b5.l100&&B.b5.gaz!=null&&dist(B.b5.gaz,...T.b5.gaz)===0):'?']);
 sum.push(['B6 Naked run',B.b6?BOSS.map(b=>`${b} ${B.b6.won[b]}/${B.b6.n}`).join(', '):'no naked runs (BOT_NAKED=1)',B.b6?ok(T.b6.win.every(b=>B.b6.won[b]===B.b6.n)&&T.b6.lose.every(b=>B.b6.won[b]===0)):'?']);
-sum.push(['B7 Coin income','not measured yet (the bot logs only the end balance)','?']);
+const b7s=B.b7.strong;
+sum.push(['B7 Coin income (strong)',b7s?`spends ${sh(b7s.spend)} of its income up to ${T.b7.boss} (≥${T.b7.spend*100}%), balance peaks at ${r2(b7s.hoard)} h of income (≤${T.b7.hoardH})`:'no coin ledger in these runs (bot before N3)',b7s&&b7s.spend!=null?ok(b7s.spend>=T.b7.spend&&b7s.hoard<=T.b7.hoardH):'?']);
 out.push('### Targets'+(two?' (status after)':''),'','| target | value | met |','|---|---|---|',...sum.map(r=>`| ${r.join(' | ')} |`),'');
 
 // B1 detail
@@ -123,6 +134,18 @@ if(Object.keys(B.cls).length){
   for(const c of CLS){const a=A.cls[c],x=B.cls[c];if(!x)continue;
     out.push(`| ${NAME[c]} (${c}) | ${vv(a,x,y=>y?.strong?`${y.strong.gaz}/${y.strong.n}`:'-')} | ${vv(a,x,y=>y?.medium?`${y.medium.gaz}/${y.medium.n}`:'-')} | ${vv(a,x,y=>r0(y?.strong?.gazLvl))} | ${vv(a,x,y=>pc(y?.strong?.gazOver))} | ${vv(a,x,y=>y?.strong?`${y.strong.eil}/${y.strong.n}`:'-')} |`)}
   out.push('',`Spread of strong median win levels: ${vv(A,B,m=>r0(m.spread))} (goal ≤${T.b2.spread}).`,'')}
+
+// B7
+if(Object.keys(B.b7).length){
+  out.push(`### B7: coins up to ${T.b7.boss}`,'',`Per profile (medians): income and balance at the first ${T.b7.boss} win, share spent, income per hour, highest balance in hours of income (balance / income of the last ${T.b7.hoardH} h).`,'',
+    '| profile | won | income | spent | balance | income/h | peak balance (h of income) |','|---|---|---|---|---|---|---|');
+  for(const p of ['strong','medium','weak']){const a=A.b7[p],x=B.b7[p];if(!x)continue;
+    out.push(`| ${p} | ${vv(a,x,y=>y?`${y.won}/${y.n}`:'-')} | ${vv(a,x,y=>r0(y?.inc))} | ${vv(a,x,y=>sh(y?.spend))} | ${vv(a,x,y=>r0(y?.bal))} | ${vv(a,x,y=>r0(y?.perH))} | ${vv(a,x,y=>r2(y?.hoard))} |`)}
+  const ks=[...new Set(Object.values(B.b7).flatMap(x=>Object.keys(x.src)))],P=Object.keys(B.b7);
+  for(const sg of [1,-1]){const K=ks.filter(k=>Object.values(B.b7).some(x=>x.src[k]?.sign===sg)).sort((a,b)=>(B.b7.strong?.src[b]?.share||0)-(B.b7.strong?.src[a]?.share||0));if(!K.length)continue;
+    out.push('',sg>0?'Income by source (median share of all income):':'Spending by purpose (median share of all spending):','','| source | '+P.join(' | ')+' |','|---|'+P.map(()=>'---|').join(''),
+      ...K.map(k=>`| ${k} | `+P.map(p=>vv(A.b7[p],B.b7[p],y=>y?.src[k]?sh(y.src[k].share):'-')).join(' | ')+' |'))}
+  out.push('')}
 
 // B5
 out.push('### B5: pace (strong)','',`Median hours to level 100: ${vv(A.b5,B.b5,m=>r2(m.l100))} (goal ≤${T.b5.l100}); median hours to first Big Gaz win: ${vv(A.b5,B.b5,m=>r2(m.gaz))} (goal ${T.b5.gaz.join('-')}).`,'');

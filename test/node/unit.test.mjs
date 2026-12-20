@@ -1479,3 +1479,16 @@ test('trade grounds stage 3: The Strongroom opens behind The Lobby at jewelcraft
   g.tradeGate(A);assert.equal(g.tradeGateHas('jewel'),true);assert.ok(Math.abs(g.toolMul('jewel')-m0*g.TRADE_GATE_MUL)<1e-9,'tool x1.25');
   assert.ok(g.MON.depositbox.hp>g.MON.revdoor.hp,'tougher than stage 2');
 });
+
+/* ---------- B7 coin ledger (N3) ---------- */
+test('coin ledger: every coin change goes through coin() and is booked by source', ()=>{
+  const G=game(),st=G.st;st.coins=0;
+  st.bag.push({uid:9901,id:'stick',r:1,st:{dmg:1},n:'Test Stick',val:5});
+  G.act('sell',9901);
+  near(st.coins,5,1e-9,'sold for 5');near(G.COIN_LOG.sell,5,1e-9,'booked as sell');
+  /* no other code may write st.coins directly (the save migration in 15-state-logbook.ts uses o.coins) */
+  const dir=path.join(here,'../../src/game');
+  for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.ts'))){
+    const src=fs.readFileSync(path.join(dir,f),'utf8').replace(/function coin\(n:number,src:string\)\{st\.coins=r2\(st\.coins\+n\);/,'');
+    assert.ok(!/\bst\.coins\s*(=(?!=)|\+=|-=)/.test(src),`${f} changes st.coins without coin()`)}
+});

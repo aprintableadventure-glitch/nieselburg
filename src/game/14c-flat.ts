@@ -69,9 +69,9 @@ const flatFx=(k:string,lv:number)=>{const e=flatEff(k,lv),L:string[]=[];
  if(e.gplot)L.push(`+${e.gplot} garden bed${e.gplot>1?'s':''}`);if(e.gxp)L.push(`+${pct(e.gxp)} gardening XP`);if(e.cxp)L.push(`+${pct(e.cxp)} cooking XP`);if(e.feed)L.push(incT(e.feed,'food healing'));
  if(FLAT[k].e.troph)L.push(`+${+(FLAT[k].e.troph*lv*100).toFixed(2)}% Damage and Max HP per boss beaten (${flatTroph()} trophies: +${pct(e.dmgP||0)} each)`);else if(e.hpP)L.push(incT(e.hpP,'Max HP'));return L};
 function flatBuild(s:string,k:string){const T=flatSt(),c=FLAT_COST[0];if(!flatOpen(s)||T[s]||!FLAT[k]||flatIn(k)||st.coins<c)return false;
- st.coins=r2(st.coins-c);T[s]={k,lv:1};SC=null;dirty=true;note(`${FLAT[k].n} built. ${FLAT[k].r[0]}`,'good',true);return true}
+ coin(-(c),'flat');T[s]={k,lv:1};SC=null;dirty=true;note(`${FLAT[k].n} built. ${FLAT[k].r[0]}`,'good',true);return true}
 function flatUp(s:string){const x=flatSt()[s];if(!x||!FLAT[x.k]||x.lv>=FLAT_MAX)return false;const c=FLAT_COST[x.lv],m=flatMats(x.k,x.lv+1);if(st.coins<c||!hasMats(m))return false;
- st.coins=r2(st.coins-c);payMats(m);x.lv++;SC=null;dirty=true;note(`${FLAT[x.k].n} step ${x.lv}. ${FLAT[x.k].r[x.lv-1]}`,'good',true);return true}
+ coin(-(c),'flat');payMats(m);x.lv++;SC=null;dirty=true;note(`${FLAT[x.k].n} step ${x.lv}. ${FLAT[x.k].r[x.lv-1]}`,'good',true);return true}
 function flatTear(s:string){const T=flatSt();if(!T[s])return false;const n=FLAT[T[s].k]?FLAT[T[s].k].n:'It';delete T[s];SC=null;dirty=true;
  note(`${n} is torn out. Dale puts the bits on the pavement with a sign: FREE, GOOD CONDITION.`,'',true);return true}
 /* Home tab card */
