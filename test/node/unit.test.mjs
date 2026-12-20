@@ -1637,6 +1637,31 @@ test('copyfix: print, load and hand one sheet to each foe; weaker on bosses exce
   const h2=game();h2.loadSave(JSON.parse(g.saveJson()));assert.equal(h2.st.kf.n.flyer,49);assert.equal(h2.st.kf.b,0);
   st.ten.slots[2]=null;g.kfSt().n.flyer=10;g.kfSt().on='flyer';st.act=null;g.act('enter','hall');assert.equal(g.kfSt().n.flyer,10);
 });
+/* ---------- N8 part 5: Glück's Grill (Uwe Glück), the second city applicant for unit 3: boxed meals with several small bonuses ---------- */
+test('glücks grill: a city applicant for unit 3 only, ten levels, five boxes, trade materials from level 6', ()=>{
+  const g=game(),st=g.st;const T=g.TEN.grill;assert.ok(T&&T.city);assert.equal(T.q.length,9);
+  assert.ok(T.q[4].m.driftwood>0&&T.q[4].m.fishoil>0,'trade materials from level 6');assert.equal(T.q[3].m.driftwood,undefined,'none before level 6');
+  assert.ok(g.DIARY.some(e=>e.ten==='grill'),'a diary entry when it moves in');
+  const K=Object.entries(g.GL);assert.equal(K.length,5);K.forEach(([id,P])=>{assert.ok(P.lv>=1&&P.lv<=10&&P.out>0&&P.c>0,id);assert.ok(Object.keys(P.b).length>=3,id+' gives several bonuses')});
+  st.flags.boss_busstop=1;g.act('tpick2','1:grill');assert.equal(st.ten.slots[1],null,'not for unit 2');
+  st.region='hafenost';g.act('tpick2','2:grill');assert.equal(st.ten.slots[2],'grill','unit 3 opens with the district');assert.equal(st.ten.t.grill.lv,1);
+});
+test('glücks grill: grill a batch, one box open for 40 fights, then the next opens; bonuses grow with the shop level', ()=>{
+  const g=game(),st=g.st;st.region='hafenost';st.ten.slots[2]='grill';st.ten.t.grill={lv:1,dl:{},q0:0};st.coins=1e6;Object.assign(st.stock,{fish:20,basil:5,prawns:10,chilli:5});
+  const c0=st.coins,hp0=g.stats().maxHp;g.act('glcook','wrap');assert.equal(g.glSt().n.wrap,5);assert.equal(c0-st.coins,g.GL.wrap.c);assert.equal(st.stock.fish,18);assert.equal(st.stock.basil,4);assert.equal(st.cnt.craft.grill,1);
+  assert.equal(g.glSt().sel,'wrap','the first batch is chosen');assert.equal(g.glE(),null,'no box open before a fight');
+  g.act('glcook','skewer');assert.equal(g.glSt().n.skewer||0,0,'skewers need level 2');
+  st.act=null;g.act('enter','hall');const G=g.glSt();assert.equal(G.on,'wrap');assert.equal(G.n.wrap,4);assert.equal(G.left,g.GL_FIGHTS-1);
+  assert.ok(g.stats().maxHp>hp0,'the open box raises Max HP');near(g.glE().accP,.03,1e-9);
+  for(let i=0;i<g.GL_FIGHTS-1;i++)g.glFight();assert.equal(G.on,'wrap');assert.equal(G.left,0);assert.equal(G.n.wrap,4,'still the first box in its last fight');
+  g.glFight();assert.equal(G.n.wrap,3,'the next box opens on its own');assert.equal(G.left,g.GL_FIGHTS-1);
+  st.ten.t.grill.lv=10;near(g.glB('wrap').accP,.0516,1e-9,'grows like percent values (x1.72 at level 10)');
+  /* running out: the choice is cleared */
+  G.n.wrap=0;G.left=0;g.glFight();assert.equal(G.on,null);assert.equal(G.sel,null);assert.equal(g.glE(),null);
+  /* the save keeps everything; without the shop in a unit nothing counts */
+  G.n.wrap=7;g.act('glsel','wrap');assert.equal(G.sel,'wrap');const h2=game();h2.loadSave(JSON.parse(g.saveJson()));assert.equal(h2.st.gl.n.wrap,7);assert.equal(h2.st.gl.sel,'wrap');
+  st.ten.slots[2]=null;g.glFight();assert.equal(G.n.wrap,7);assert.equal(g.glE(),null);
+});
 test('display doctor: gadgets fire on their own, grow with the shop level and need a free off hand', ()=>{
   const g=game(),st=g.st;st.ten.slots[0]='display';st.ten.t.display={lv:4,dl:{},q0:0};st.coins=1e6;Object.assign(st.mats,{battery:50,cable:50,phone:50,board:50});
   for(const iid of ['dtaser','dpuck','dpbank','ddrone'])g.act('tcraft','display:'+iid);

@@ -181,7 +181,23 @@ const TEN:Dict<Dict>={
    {k:'craft',n:20,m:{plank:60,battery:40},t:'Twenty batches. The printer wants to be useful. So do I, apparently.'},
    {k:'elite',n:120,m:{board:50,cable:50,rags:40},t:'A laminator for the good stuff. Laminated paperwork cannot be ignored. It cannot even be folded.'},
    {k:'shift',s:1,n:1500,m:{plank:100,board:80,battery:80,cable:60},t:'The last order: a stamp. A real one, with a handle. DENIED. APPROVED. FINAL. I have waited my whole life for this.'}],
-  top:'Norbert has had your name printed on a little brass sign for the counter: “Head of Paperwork”. He has filed a copy of the sign.'}};
+  top:'Norbert has had your name printed on a little brass sign for the counter: “Head of Paperwork”. He has filed a copy of the sign.'},
+ /* N8 part 5 (20.12.2026): the last of the five new shops, the second from the city (city:1: unit 3 only).
+    Uwe grills boxed meals from fish, prawns, mystery meat and garden herbs (14o-grill.ts): several small bonuses for a number of fights.
+    Walentino teaches you to cook (pocket meals, the plate); Uwe cooks for you, in batches, and his boxes keep */
+ grill:{pid:'uwe',n:'Glück’s Grill',full:'Glück’s Grill',who:'Uwe Glück',spr:'uwe',c:'#e0782a',ic:'fish',kind:'Grill house',city:1,does:'Grills boxed meals from fish, prawns and garden herbs. One box is open at a time and gives several small bonuses for 40 fights.',
+  pitch:'Uwe Glück ran a grill stand at the harbour market for nineteen years, until the market became a “food hall” with a waiting list and a mission statement. Glück means luck. Uwe says he has used all of his up on the grill, which has never once let him down.',
+  d:'A charcoal grill the length of a sofa, a fridge humming the same note since 1996 and a menu board with prices crossed out and written higher, three times. Uwe stands in the smoke in a vest and an apron that says KISS THE COOK, which nobody has.',
+  q:[{k:'kill',n:300,m:{plank:12,rags:6},t:'A grill needs wood, and wood is pallets. Bring me some, and work up an appetite while you are out there.'},
+   {k:'craft',n:3,m:{can:10,bottle:8},t:'Grill three batches. The first one is for the smoke alarm. It has to learn who is boss.'},
+   {k:'elite',n:25,m:{plank:25,wheel:4},t:'The big ones come for the smell. Beat them, and bring me wheels for a proper grill trolley.'},
+   {k:'kill',n:800,m:{can:30,rags:20,plank:30},t:'Foil trays. Hundreds of them. You would not believe how many foil trays a grill eats.'},
+   {k:'boss',n:3,m:{plank:50,bottle:30,battery:15},t:'A boss is just a customer who has not eaten yet. Beat a few. I will have a box ready.'},
+   {k:'shift',s:1,n:400,m:{rags:40,can:40,plank:40},t:'The night crowd is the best crowd. They tip in coins and compliments, mostly compliments.'},
+   {k:'craft',n:20,m:{plank:80,bottle:40},t:'Twenty batches. A grill that stands still goes cold. A cold grill is just a table.'},
+   {k:'elite',n:120,m:{board:30,can:60,plank:60},t:'A second grill, for the fish only. The meat grill gets jealous, but the fish deserve better.'},
+   {k:'shift',s:1,n:1500,m:{plank:120,battery:60,board:50,can:80},t:'The last order: a neon sign. GLÜCK’S GRILL, with the umlaut lit up. The umlaut is the most important part. It always flickers first.'}],
+  top:'Uwe has named a box after you: “The Caretaker”, a bit of everything, extra chilli. He says it is the first thing on his menu that has ever sold out.'}};
 /* P7b part 1 (docs/berufe-entwurf.md, step 4): from level 6 on, a shop's orders also need trade materials that only a trade gives (no substitute).
    Here the three bin-only materials from scavenging; fishing and gardening materials follow. TEN_TRADE[shop][material] = amounts for the
    orders that move the shop up to level 6, 7, 8, 9 and 10 (q[4]..q[8]). Added to the order tables at load, so balancing stays in this one table */
@@ -196,6 +212,7 @@ const TEN_TRADE:Dict<Dict<number[]>>={
  spoke:{fishoil:[6,10,15,25,35],wire:[5,8,12,20,30]}, /* N8 part 2: fish oil for the chains, copper wire from the bins for cables */
  display:{glass:[6,10,15,25,35],screws:[5,8,12,20,30]}, /* N8 part 3: screen glass and tiny screws from the bins */
  copy:{fibre:[6,10,15,25,35],beeswax:[5,8,12,20,30]}, /* N8 part 4: plant fibre for good paper, beeswax for the seals */
+ grill:{driftwood:[6,10,15,25,35],fishoil:[5,8,12,20,30]}, /* N8 part 5: driftwood for the charcoal, fish oil for the grill plates */
  jeweller:{glass:[10,15,25,35,50]}}; /* P7b part 2 added fibre, fish oil, seashell, beeswax and driftwood; Krystal's pearls come with fishing above 50;
     part 3 added the kitchen's vending snacks */
 for(const[id,M]of Object.entries(TEN_TRADE)){const D:Dict=id==='jeweller'?JEWEL:TEN[id];if(!D)continue;for(const[k,a]of Object.entries(M))a.forEach((n,i)=>{const Q=D.q[TEN_TRADE_FROM-2+i];if(Q&&n>0)Q.m[k]=(Q.m[k]||0)+n})}
@@ -294,8 +311,9 @@ function tenInfo(i){const id=st.ten.slots[i],S=TEN_SLOT[i];
   <h3>Scrap Swap</h3>${swap?`<p class="mute small">Feed it ${SWAP_IN} of one material, get ${swapOut(lv)} random other materials back (more at higher levels). Things from the fountain never come out of it.</p><div class="row" style="flex-wrap:wrap;gap:6px">${mk.length?mk.map(k=>`<button data-a="tswap" data-v="${k}">${matIc(k,18)} ${SWAP_IN} ${esc(MATS[k].n)}</button>`).join(''):'<span class="mute small">You need at least 6 of one kind.</span>'}</div>`:'<p class="mute small">Arrives at level 3.</p>'}</div>`}
  if(id==='second')goods=zcGoods(lv);
  if(id==='copy')goods=kfGoods(lv);
+ if(id==='grill')goods=glGoods(lv);
  const cur=ui.ttab==='goods'?'goods':'job';
- return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':id==='second'?'Workbench':id==='copy'?'Print shop':'Made to order']],cur)+(cur==='job'?quest:goods)}
+ return head+subTabs('ttab',[['job',Q?`Level ${lv+1}`:'Done'],['goods',id==='laser'?'Engraving':id==='vend'?'Machines':id==='second'?'Workbench':id==='copy'?'Print shop':id==='grill'?'The grill':'Made to order']],cur)+(cur==='job'?quest:goods)}
 
 const fishLog=t=>{const L=st.fish.log||(st.fish.log=[]);L.push(t);if(L.length>12)L.shift()};
 function fishGet(c,hand){const m=hand?2:1,F=FT();st.cnt.fish++;let xp=(hand?2:1)*fishXpBase();fishLog((hand?'By hand: ':'')+(c.k==='mat'?MATS[c.id].n+(m>1?' ×'+m:''):c.k==='coins'?'Wishing coins':c.k==='ing'?'Fish':c.k==='gear'?'A Fountain Regular piece!':MON[c.id].n+' on the line'));

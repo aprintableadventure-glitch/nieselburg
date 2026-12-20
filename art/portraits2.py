@@ -62,7 +62,19 @@ def norbert():
         for x in(10,18):c.rect(x,11,x+4,11,GL);c.rect(x,15,x+4,15,GL);c.rect(x,12,x,14,GL);c.rect(x+4,12,x+4,14,GL)
         c.line(15,13,17,13,GL)  # thick glasses
     return make(d,{SK,HAIR,SHIRT},p)
-CH2={'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin,'norbert':norbert}
+def uwe():
+    # N8 part 5 (20.12.2026): Uwe Glück of Glück's Grill. Bald with a grey fringe, a big moustache, white vest under an orange apron, a sweat towel on the shoulder
+    APRON='#e0782a';FR='#9aa3ad';VEST='#f4efe6'
+    def d():
+        c=bust(VEST);c.ell(16,14,7,8,SK);c.rect(8,10,10,15,FR);c.rect(22,10,24,15,FR)
+        c.poly([(10,24),(22,24),(23,31),(9,31)],APRON);c.rect(12,22,13,24,APRON);c.rect(19,22,20,24,APRON)  # apron and its straps
+        c.rect(23,22,27,25,'#c8323b')  # towel on the shoulder
+        return c
+    def p(c,m):
+        face(c,m,brow=FR,mouth=m in 'as')
+        c.rect(12,17,20,17,'#5a4a3a');c.px(11,18,'#5a4a3a');c.px(21,18,'#5a4a3a')  # the moustache
+    return make(d,{SK,FR,VEST,APRON},p)
+CH2={'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin,'norbert':norbert,'uwe':uwe}
 P2={}
 for n,f in CH2.items():
     for m,c in f().items():P2[f'p_{n}_{m}']=c
