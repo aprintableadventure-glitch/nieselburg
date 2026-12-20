@@ -226,8 +226,19 @@ def volker():
         face(c,m,brow=GREY,mouth=False)
         c.rect(42,58,54,59,EYE if m!='s' else '#7a2a2a');c.rect(64,46,68,48,'#3a3f47')  # mouth in the beard, grease smudge
     return make(d,p)
+def selin():
+    # N8 part 3 (20.12.2026): Selin of Display Doctor, same look as her 32x32 bust
+    COAT='#f4efe6';HA='#2a1f2a';TEAL='#2fa3a3'
+    def d():
+        c=bust(COAT);c.ell(48,28,26,18,HA);c.rect(22,28,28,56,HA);c.rect(68,28,74,56,HA);c.ell(78,48,6,12,HA)
+        c.rect(24,20,72,24,TEAL);c.ell(48,16,7,5,'#9fd3ff');c.rect(45,13,47,14,WH)  # magnifier band
+        c.rect(36,72,60,76,TEAL);c.rect(60,82,70,86,'#3b6fd1')  # collar, "Dr." on the pocket
+        return c
+    def p(c,m):
+        face(c,m,brow=HA)
+    return make(d,p)
 
-CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker}
+CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin}
 def rle(row):
     o='';i=0
     while i<len(row):

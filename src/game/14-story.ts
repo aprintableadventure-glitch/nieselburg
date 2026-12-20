@@ -276,7 +276,12 @@ DIARY.push(
   `The new shop downstairs is Spoke & Sons, a bike workshop. Volker hung six bikes from the ceiling before he plugged in the kettle.`,
   `I asked where his sons are. He said on tour, and looked at the door as if they might come through it.`,
   `He showed me how to put a chain back on. Then how to take one off a padlocked bike. He said the second one is “for emergencies”.`,
-  `He made me a helmet out of a child seat. It fits. I am not sure what that says about my head or about the child.`]});
+  `He made me a helmet out of a child seat. It fits. I am not sure what that says about my head or about the child.`]},
+ {id:'ten_display',ten:'display',t:'Display Doctor',p:[
+  `The new shop downstairs is Display Doctor. Selin fixes screens. She wrote “Dr.” on her lab coat with a marker and dares people to ask.`,
+  `I asked. She said she has a doctorate in “not giving up on things”. Then she fixed Sharon’s old phone, which Sharon had given up on years ago.`,
+  `She opened a power bank, swapped two wires and closed it again. Now it also stings. She called that an improvement.`,
+  `She let me hold the drone remote. The drone went into the fountain. She said that was “field testing” and wrote it down.`]});
 DIARY.push(...Object.entries({
  bunny:['Bunny','A grey, spotted rabbit followed me out of Mrs Annen’s garden today. Mrs Annen said I could keep her if I stopped “lurking”. I do not lurk. I wait.','Sharon said no animals in the flat. Then Bunny sat on her slippers and Sharon said nothing at all, which is how Sharon says yes.'],
  chris:['Chris P.','I have a hen now. Her name is Chris P. Mrs Annen named her and would not explain.','She lays eggs at the worst possible moments, usually in the middle of a fight. They help. Sharon wants to fry them. Over my dead body, and Chris agrees.'],

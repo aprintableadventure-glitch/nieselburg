@@ -38,7 +38,18 @@ def volker():
         face(c,m,brow=GREY,mouth=False)
         c.rect(14,19,18,19,K if m!='s' else '#7a2a2a');c.px(22,15,'#3a3f47');c.px(23,16,'#3a3f47')  # mouth in the beard, a grease smudge
     return make(d,{SK,GREY,ORG},p)
-CH2={'krystal':krystal,'hedda':hedda,'volker':volker}
+def selin():
+    # N8 part 3 (20.12.2026): Selin of Display Doctor. Dark hair in a ponytail, a magnifier band on the forehead, white lab coat with "Dr." on the pocket
+    COAT='#f4efe6';HAIR='#2a1f2a';TEAL='#2fa3a3'
+    def d():
+        c=bust(COAT);c.ell(16,10,8,6,HAIR);c.rect(8,10,9,18,HAIR);c.rect(23,10,24,18,HAIR);c.ell(25,16,2,4,HAIR);c.ell(16,14,7,7,SK)
+        c.rect(9,7,23,8,TEAL);c.rect(14,5,18,7,'#9fd3ff');c.px(14,5,W)  # magnifier band
+        c.rect(13,24,19,25,TEAL);c.rect(20,27,23,28,'#3b6fd1')  # teal collar, "Dr." pocket
+        return c
+    def p(c,m):
+        face(c,m,brow=HAIR)
+    return make(d,{SK,HAIR,COAT},p)
+CH2={'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin}
 P2={}
 for n,f in CH2.items():
     for m,c in f().items():P2[f'p_{n}_{m}']=c
