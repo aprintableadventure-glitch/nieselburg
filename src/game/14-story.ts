@@ -73,6 +73,7 @@ fish:'You cast a line into the fountain. A pensioner on the bench says nobody ha
 mergran:'The thing on the end of your line is an old woman with a fish tail, reading glasses and a cardigan. She tells you that you are holding the rod wrong, that young people never write, and that the fountain was nicer before the pigeons left. Then she sinks back down, still talking.',
 tenant1:'A van pulls up at the block and the first empty shop gets a new sign. Mrs Birzer raises the rent on the flats above “in line with the new commercial character of the street”. The Pruitts do not notice. The woman on the first floor does, and starts looking at small ads.',
 tenant2:'The second shop opens with balloons and a ribbon. The launderette two doors down closes the same week. Nobody puts up balloons for that.',
+ tenant3:'The third shop opens without balloons. Mrs Birzer says the block is “part of the city now” and puts the rent of all three units up, to city prices. The bus timetable goes up on the noticeboard next to the new rent table. Both are in very small print.',
 death:'You wake up on the Pruitts’ sofa. Dale moves his feet so you fit. Sharon has “borrowed” some coins from your jacket for the electricity meter.'};
 
 /* ---------- diary: one longer entry at the start and for every cleared area (unlocked by the story flag of the same id) ---------- */
@@ -281,7 +282,12 @@ DIARY.push(
   `The new shop downstairs is Display Doctor. Selin fixes screens. She wrote “Dr.” on her lab coat with a marker and dares people to ask.`,
   `I asked. She said she has a doctorate in “not giving up on things”. Then she fixed Sharon’s old phone, which Sharon had given up on years ago.`,
   `She opened a power bank, swapped two wires and closed it again. Now it also stings. She called that an improvement.`,
-  `She let me hold the drone remote. The drone went into the fountain. She said that was “field testing” and wrote it down.`]});
+  `She let me hold the drone remote. The drone went into the fountain. She said that was “field testing” and wrote it down.`]},
+ {id:'ten_copy',ten:'copy',t:'CopyFix',p:[
+  `The third shop is CopyFix. Norbert brought a printer the size of a car on a sack truck, from the harbour office that went “paperless”.`,
+  `He printed me a parking ticket as a sample. I gave it to a parcel robot. It stood there reading it for ages and then tried to appeal.`,
+  `He has a form for everything. There is a form to ask for a form. I filled it in wrong and he looked genuinely happy for the first time.`,
+  `Sharon asked if he does passport photos. He does not do passport photos. He said it twice, the second time to the printer.`]});
 DIARY.push(...Object.entries({
  bunny:['Bunny','A grey, spotted rabbit followed me out of Mrs Annen’s garden today. Mrs Annen said I could keep her if I stopped “lurking”. I do not lurk. I wait.','Sharon said no animals in the flat. Then Bunny sat on her slippers and Sharon said nothing at all, which is how Sharon says yes.'],
  chris:['Chris P.','I have a hen now. Her name is Chris P. Mrs Annen named her and would not explain.','She lays eggs at the worst possible moments, usually in the middle of a fight. They help. Sharon wants to fry them. Over my dead body, and Chris agrees.'],
@@ -298,7 +304,7 @@ DIARY.push(...Object.entries({
 /* diary entries in story order (they were added in several places) */
 const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
-const dKey=e=>e.pet?999:e.bingo?(st.bingo&&st.bingo.at&&st.bingo.at[e.id]!=null?st.bingo.at[e.id]:DIARY_ORDER.indexOf('eileen'))+.6+DIARY_ORDER.indexOf(e.id)/1000:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
+const dKey=e=>e.pet?999:e.bingo?(st.bingo&&st.bingo.at&&st.bingo.at[e.id]!=null?st.bingo.at[e.id]:DIARY_ORDER.indexOf('eileen'))+.6+DIARY_ORDER.indexOf(e.id)/1000:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':st.ten.slots.indexOf(e.ten)===2?'h_gate':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));
 /* entries that can still be written: not the other side's entry once one of a pair is written */
 const diaryLeft=e=>!e.ten&&!e.pet&&!e.bingo&&!(e.id==='start'||st.flags[e.id])&&!(e.alt&&st.flags[e.alt]);

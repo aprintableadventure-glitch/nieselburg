@@ -40,14 +40,17 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'flno':ui.ftear=null;break;
  case'fltear':if(flatTear(v))ui.ftear=null;break;
  case'lodge':{const[z,id]=String(v).split(':');if(lodgePick(z,id))ui.lconf=null;break}
- case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
-  const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':'tenant2');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
+ case'tpick2':{const[i,id]=v.split(':'),k=+i;if(!TEN[id]||TEN[id].city&&k!==2||st.ten.slots[k]||!TEN_SLOT[k].open()||st.ten.slots.includes(id))break;st.ten.slots[k]=id;st.ten.t[id]={lv:1};tenStart(id);ui.tconf=null;
+  const T=TEN[id];st.flags['ten_'+id]=1;note(`${T.full} moves into unit ${k+1}.`,'good');sayToast(T.q[0].t,T.pid+':h');story(k===0?'tenant1':k===1?'tenant2':'tenant3');note(`New diary entry: ${DIARY.find(e=>e.ten===id).t}`,'story',true);hint('crafting');break}
  case'tgive':{const Q=tenQ(v),t=st.ten.t[v];if(!Q)break;let n=0;for(const[k,need]of Object.entries(Q.m)){const g=Math.min(need-(t.dl[k]||0),st.mats[k]||0);if(g>0){t.dl[k]=(t.dl[k]||0)+g;st.mats[k]-=g;n+=g}}if(n)note(`You hand ${tenDef(v).who} ${n} materials.`);break}
  case'tlvl':{if(!tenReady(v))break;const t=st.ten.t[v],T=tenDef(v);coin(-(tenCost(v,t.lv+1)),'shops');t.lv++;tenStart(v);note(`${T.full} is now level ${t.lv}!`,'good');sayToast(t.lv>=TEN_MAX?T.top:`${T.full} is now level ${t.lv}. ${T.q[t.lv-1]?'Next: '+T.q[t.lv-1].t:''}`,T.pid+':h');break}
  case'tcraft':{const[id,iid]=v.split(':'),t=st.ten.t[id],rc=t&&TEN[id].rec&&TEN[id].rec.find(r=>r[0]===iid);if(!rc||t.lv<rc[1]||!hasMats(rc[2])||st.coins<rc[3])break;hint('crafted');if(st.bag.length>=bagCap()){note('Your bag is full.','bad',true);break}
   payMats(rc[2]);coin(-(rc[3]),'shops');const it=mkItem(iid,{r:craftTier(t.lv)});it.set=rollSet(iid,1);st.cnt.craft[id]=(st.cnt.craft[id]||0)+1;giveItem(it,`${TEN[id].who} made you`);break}
  case'teng':ui.eng=v;break;
  case'zcsel':ui.zcSel=+v||null;break; /* N8: Second Chance */
+ case'kfprint':{if(!st.ten.t.copy)break;const msg=kfPrint(v);if(msg)note(msg,'good',true);break} /* N8 part 4: CopyFix */
+ case'kfload':{if(!st.ten.t.copy)break;const K=kfSt();K.on=v&&KF[v]&&K.n[v]>0?v:null;break}
+ case'kfmode':kfSt().b=v==='1'?1:0;break;
  case'zc':{const t=st.ten.t.second,[op,u,i]=v.split(':');if(!t||!ZC[op])break;const it=zcItems().find(x=>x.uid===+u);const msg=it?zcDo(op,it,+i,t.lv):'';if(msg){note(msg,'good',true);if(op==='apart'&&ui.zcSel===+u)ui.zcSel=null}break}
  case'temb':ui.emb=v;break;
  case'tengit':{const t=st.ten.t.laser,E=ENG.find(e=>e.k===(ui.eng||'init'));if(!t||!E||E.lv>t.lv||!hasMats(E.m)||st.coins<E.c||(E.set&&!SET_BY[ui.emb]))break;const it=[...Object.values(st.eq),...st.bag].find(x=>x&&x.uid===+v);if(!it)break;
