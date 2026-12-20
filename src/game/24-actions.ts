@@ -51,6 +51,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'kfprint':{if(!st.ten.t.copy)break;const msg=kfPrint(v);if(msg)note(msg,'good',true);break} /* N8 part 4: CopyFix */
  case'kfload':{if(!st.ten.t.copy)break;const K=kfSt();K.on=v&&KF[v]&&K.n[v]>0?v:null;break}
  case'kfmode':kfSt().b=v==='1'?1:0;break;
+ case'glcook':{if(!st.ten.t.grill)break;const msg=glCook(v);if(msg)note(msg,'good',true);break} /* N8 part 5: Glück's Grill */
+ case'glsel':{if(!st.ten.t.grill)break;const G=glSt();G.sel=v&&GL[v]&&(G.n[v]>0||G.on===v)?v:null;break}
  case'zc':{const t=st.ten.t.second,[op,u,i]=v.split(':');if(!t||!ZC[op])break;const it=zcItems().find(x=>x.uid===+u);const msg=it?zcDo(op,it,+i,t.lv):'';if(msg){note(msg,'good',true);if(op==='apart'&&ui.zcSel===+u)ui.zcSel=null}break}
  case'temb':ui.emb=v;break;
  case'tengit':{const t=st.ten.t.laser,E=ENG.find(e=>e.k===(ui.eng||'init'));if(!t||!E||E.lv>t.lv||!hasMats(E.m)||st.coins<E.c||(E.set&&!SET_BY[ui.emb]))break;const it=[...Object.values(st.eq),...st.bag].find(x=>x&&x.uid===+v);if(!it)break;

@@ -253,7 +253,20 @@ def norbert():
         c.rect(44,40,52,41,GL)  # thick glasses
     return make(d,p)
 
-CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin,'norbert':norbert}
+def uwe():
+    # N8 part 5 (20.12.2026): Uwe Glück of Glück's Grill, same look as his 32x32 bust
+    APRON='#e0782a';FR='#9aa3ad';VEST='#f4efe6'
+    def d():
+        c=bust(VEST);c.rect(22,30,28,50,FR);c.rect(68,30,74,50,FR)
+        c.poly([(30,72),(66,72),(70,95),(26,95)],APRON);c.rect(34,64,38,72,APRON);c.rect(58,64,62,72,APRON)
+        c.rect(68,66,82,74,'#c8323b')  # towel on the shoulder
+        return c
+    def p(c,m):
+        face(c,m,brow=FR)
+        c.rect(36,54,60,57,'#5a4a3a');c.rect(33,56,36,60,'#5a4a3a');c.rect(60,56,63,60,'#5a4a3a')  # the moustache
+    return make(d,p)
+
+CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin,'norbert':norbert,'uwe':uwe}
 def rle(row):
     o='';i=0
     while i<len(row):

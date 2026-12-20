@@ -287,7 +287,12 @@ DIARY.push(
   `The third shop is CopyFix. Norbert brought a printer the size of a car on a sack truck, from the harbour office that went “paperless”.`,
   `He printed me a parking ticket as a sample. I gave it to a parcel robot. It stood there reading it for ages and then tried to appeal.`,
   `He has a form for everything. There is a form to ask for a form. I filled it in wrong and he looked genuinely happy for the first time.`,
-  `Sharon asked if he does passport photos. He does not do passport photos. He said it twice, the second time to the printer.`]});
+  `Sharon asked if he does passport photos. He does not do passport photos. He said it twice, the second time to the printer.`]},
+ {id:'ten_grill',ten:'grill',t:'Glück’s Grill',p:[
+  `The third shop is Glück’s Grill. Uwe Glück rolled a charcoal grill the size of a sofa down the street on his own. It took him all morning.`,
+  `He says Glück means luck. Then he told me about his van, his knee and the food hall. I do not think the name is working.`,
+  `The grill is, though. He gave me a box of fish wrap for nothing. I won four fights in a row and did not get hungry once.`,
+  `Dale came down because of the smell. Uwe made him pay full price. I have never liked Uwe more.`]});
 DIARY.push(...Object.entries({
  bunny:['Bunny','A grey, spotted rabbit followed me out of Mrs Annen’s garden today. Mrs Annen said I could keep her if I stopped “lurking”. I do not lurk. I wait.','Sharon said no animals in the flat. Then Bunny sat on her slippers and Sharon said nothing at all, which is how Sharon says yes.'],
  chris:['Chris P.','I have a hen now. Her name is Chris P. Mrs Annen named her and would not explain.','She lays eggs at the worst possible moments, usually in the middle of a fight. They help. Sharon wants to fry them. Over my dead body, and Chris agrees.'],

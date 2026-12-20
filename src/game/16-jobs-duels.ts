@@ -32,6 +32,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  {const fe=facE();if(fe)add(fe)} /* F1: your faction's perks in its region */
  {const he=flatE();if(he)add(he)} /* H1: the builds in the Pruitt flat */
  {const be=bfE();if(be)add(be)} /* P7a: the "Before the fight" dish */
+ {const ge=glE();if(ge)add(ge)} /* N8 part 5: the open box from Glück's Grill */
  {const te=toolE();if(te)add(te)} /* step 6: the worn trade tool */
  st.setBest=st.setBest||{};for(const X of SETS){const n=setWorn(X);if(n>(st.setBest[X.id]||0))st.setBest[X.id]=n;if(!t.duct)for(const[k,e]of Object.entries(X.b))if(n>=+k)addG(e)}{const pb=petB();if(pb)add(pb)}const g=k=>t[k]||0,sh=st.home.sharp;
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */

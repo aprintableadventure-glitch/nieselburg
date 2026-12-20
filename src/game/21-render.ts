@@ -172,6 +172,7 @@ const SHOPDECO={
  spoke:()=>shopScene('spoke','Spoke & Sons: bikes hanging from the ceiling and Volker at the stand',`<div class="bikes"></div>${bust('volker:n',70,44,26)}`),
  display:()=>shopScene('display','Display Doctor: a white counter under a magnifying lamp and Selin with a screwdriver',`<div class="lamp"></div>${bust('selin:n',70,52,26)}`),
  copy:()=>shopScene('copy','CopyFix: a huge grey printer pushing out a sheet, a wall of coloured paper and Norbert behind the counter',`<div class="reams"></div><div class="printer"><i></i></div>${bust('norbert:n',70,60,26)}`),
+ grill:()=>shopScene('grill','Glück’s Grill: a long charcoal grill with rising smoke, a menu board and Uwe in an apron',`<div class="menu"></div><div class="bbq"><i></i><i></i><i></i></div>${bust('uwe:n',70,58,26)}`),
  vend:()=>shopScene('vend','Vend & Pray: rows of humming machines',`${[8,30,52,74].map((x,i)=>`<img class="px vm" src="${sprUrl('vend')}" style="left:${x}%;animation-delay:${i*.4}s" alt="">`).join('')}`)};
 function fountainScene(){const on=st.act&&st.act.k==='fish';return `<div class="scene2 fount" role="img" aria-label="The fountain: dark water with fish shadows${on?' and your float bobbing':''}"><div class="water"></div><i class="fish"></i><i class="fish f2"></i><i class="fish f3"></i><div class="ripple"></div><div class="ripple r2"></div><div class="pillar"></div>${on?'<div class="float"></div>':''}</div>`}
 const _shopInfo=shopInfo,_cookInfo=cookInfo,_fishInfo=fishInfo,_tenInfo=tenInfo;
