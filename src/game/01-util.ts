@@ -10,4 +10,7 @@ const fx=v=>v<100?(Math.round(v*10)/10).toFixed(1):fmt(v);
 const pct=n=>{const v=n*100,a=Math.abs(v);return (a<1&&v!==0?+v.toFixed(2):a<10?+v.toFixed(1):Math.round(v))+'%'}; /* 0.109: small shares keep their decimals (1.5%, 0.05%) */
 /* money: Mrs Birzer pays in small change. Coin values in the data (foe coins, +coin bonuses, item worth, job pay) are multiplied by COIN_SCALE; amounts keep two decimals */
 const COIN_SCALE=.05,r2=v=>Math.round(v*100)/100,money=n=>n>=1e4?fmt(n):n.toFixed(2);
+/* B7 / N3 part 2 (20.12.2026): fewer coins. FIGHT_COIN scales what Mrs Birzer pays per foe (bosses too), SELL_COIN the sell value of new items
+   (items already in a save keep their value) */
+const FIGHT_COIN=.7,SELL_COIN=.7;
 
