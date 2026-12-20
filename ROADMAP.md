@@ -2,7 +2,7 @@
 
 Zielvorgaben für die Weiterentwicklung, auch für einen Agenten, der selbständig daran arbeitet. Hier stehen **Ziele und Grenzen**, nicht der Weg: Wie ein Ziel erreicht wird (Inhalte, Werte, Grafik, Texte), entscheidet der Bearbeiter selbst, solange er die Grenzen einhält.
 
-Stand: 19.12.2026 (neue Punkte N1–N8 in Abschnitt 0; Vorgaben zu Regionen, Fraktionen, Gems und Grafik vom 16.12. eingetragen), live und Testfassung 0.131 (Paket 1 abgeschlossen, PR 6–13). Lutz pflegt diese Datei; Ziele werden abgehakt, wenn der Nachweis in einem gemergten PR steht.
+Stand: 20.12.2026 (neue Reihenfolge N8 → Grafik → Stadtteile oben in Abschnitt 0; Punkte N1–N8 vom 19.12.; Vorgaben zu Regionen, Fraktionen, Gems und Grafik vom 16.12. eingetragen), live und Testfassung 0.131 (Paket 1 abgeschlossen, PR 6–13). Lutz pflegt diese Datei; Ziele werden abgehakt, wenn der Nachweis in einem gemergten PR steht.
 
 Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Projektdateien, Abschnitt „Aktueller Stand“ gilt vor älteren Abschnitten). Widersprüche zwischen Code und GDD im PR benennen, nicht stillschweigend auflösen.
 
@@ -12,7 +12,12 @@ Quellen, in dieser Reihenfolge: diese Datei → Code in `src/game/` → GDD (Pro
 
 Hier steuert Lutz den regelmäßigen Agenten (läuft zweimal täglich, etwa 6 und 18 Uhr). Der Agent liest diesen Abschnitt bei jedem Lauf zuerst und neu. Was hier steht, geht vor der Reihenfolge in Abschnitt 3.
 
-**Neu von Lutz (19.12.2026, nachmittags), geht vor den Punkten darunter (oben = zuerst):** Der Agent darf die gerade laufende Arbeit (Trade grounds Stufe 2/3) erst sauber abschließen. Danach diese Reihenfolge, je Punkt ein oder mehrere kleine PRs:
+**Neu von Lutz (20.12.2026 abends), geht vor allem darunter, oben = zuerst:** Erst N8 fertig, dann die komplette Grafik, dann die restlichen Stadtteile. Nichts aus Schritt 2 oder 3 vorziehen, solange der Schritt davor offen ist (Bugfixes und kleine Aufräumarbeiten bleiben erlaubt).
+1. **N8 abschließen:** Der Bot wählt und nutzt auch **Second Chance, Spoke & Sons und Display Doctor** auf den Laden-Plätzen 1–2 (bisher feste Liste Batrick/Laser bzw. Batrick/Zomaco, siehe N8 Teil 6). Bot vorher/nachher; danach N8 als ganz erledigt abhaken.
+2. **Grafik komplett in der höheren Auflösung (Paket 5, G0–G4, plus alles, was der Pinboard-Umbau aus PR 115/120/121 offen ließ):** feste Palette (G0) und alle Sprites darauf, kleine Leerlauf-Animationen, alle Figuren, Portraits, Gegner, Bosse und Pets in den neuen Größen, Bühne 256×144, Szenenbilder für Läden, Fischen und Kochen, UI vereinheitlichen. **Größen gelten nach Lutz' Entscheidung vom 19.12.2026:** Menschen 64×96, Tiere und Gegenstände 64×64, Bosse 128×128, Portraits 96×96 (die alte Tabelle in Paket 5 mit 48/80/64 ist überholt und dort angepasst). Erledigt ist der Schritt, wenn keine Figur, kein Gegner und kein Portrait mehr in der alten kleinen Größe gezeigt wird und G0–G4 abgehakt sind.
+3. **Danach die restlichen Stadtteile:** Stadtalt, Hofamstadt, Berggalgen und Weinburging nach dem Muster von Hafenost (Gebiete, Gegner, Fraktionen, Bosse; Vorgaben unter „V3 – Die Stadt“ in Abschnitt 4 und Abschnitt 6). Reihenfolge der vier entscheidet der Bearbeiter, je Stadtteil mehrere kleine PRs. Damit sind R2–R5 freigegeben (vorher „Vorrat“ in Paket 5).
+
+**Älter, von Lutz (19.12.2026, nachmittags), geht vor den Punkten darunter (oben = zuerst):** Der Agent darf die gerade laufende Arbeit (Trade grounds Stufe 2/3) erst sauber abschließen. Danach diese Reihenfolge, je Punkt ein oder mehrere kleine PRs:
 - ~~**N1 Aufräum-Lauf und Testfassung für Lutz:**~~ (erledigt 19.12.2026, Agent-Kette: „region“ → „district“ in allen Spieltexten, Logbuch-Meilensteine bis 1.800 Stamps, Anzeige-Bug „Opening shot“ im Hero-Tab; Durchklick-Suche ohne weitere Funde) Ein Lauf baut keine neuen Inhalte, sondern räumt auf: Wiki, Tooltips, Erklärungen beim ersten Mal und Stamps auf den Stand bringen, in Spieltexten „region“ durch „district“ ersetzen (Stadtteile, siehe Abschnitt 6), Bugs suchen (Tests, Bot, durchklicken) und beheben. Am Ende steht eine spielbare Testfassung in `/dev/`, und die Zusammenfassung sagt Lutz kurz, was er dort ausprobieren soll.
 - ~~**N2 Weniger Item-Drops (−40 %):**~~ (erledigt 19.12.2026, Agent-Kette: gemeinsamer Faktor `ITEM_DROP` 0,6 in `07-items.ts` auf Gear-Listen der Gegner und Bosse, Set-Stücke und Legenden; Materialien, Gems, Essen und Berufs-Stoffe unverändert, Taschendiebstahl auch; Bot-Ergebnis im PR und im GDD) Gegenstände droppen allgemein etwa 40 % seltener (normale Gegner, Elites, seltene Gegner und Bosse), damit Craften wichtiger wird. Materialien, Gems und Berufs-Stoffe bleiben, wie sie sind. Weg (z. B. ein gemeinsamer Faktor auf die Drop-Chancen in den Datentabellen) entscheidet der Bearbeiter. Bot vorher/nachher prüfen: Bosse dürfen nicht unschaffbar werden; wenn die Profile dadurch zu weit zurückfallen, sollen die Läden (Crafting) die Lücke füllen, nicht höhere Drop-Chancen. Die Drop-Chancen der Bosse dürfen dabei mitgesenkt werden; das zählt nicht als verbotene Änderung an Bosswerten (Abschnitt 1), ihre Kampfwerte bleiben.
 - ~~**N3 B7 Münzen: erst messen, dann kürzen:**~~ (erledigt 20.12.2026, Agent-Kette: Teil 2 kürzt Kampf-Münzen und Verkaufswerte um 30 % und lässt den Bot Essen nur nach Bedarf kaufen; Rest siehe B7) Der Bot schreibt Einnahmen und Ausgaben je Quelle mit (siehe B7). Danach zuerst bei den Münz-Belohnungen der Bosse kürzen (Lutz hat dem zugestimmt; die Kampfwerte der Bosse bleiben unberührt), dann Kämpfe, Aufträge und Verkäufe. *Teil 1 (Messen) erledigt 20.12.2026, Agent-Kette, siehe B7: Boss-Münzen sind nur 0,1 % der Einnahmen, Kämpfe 70–80 %, Verkäufe 20–30 %; der Bot gibt bis Big Gaz fast alles aus, vor allem für Essen bei Morna.*
@@ -285,18 +290,19 @@ V3 ist eine **Entscheidung** (Lutz, 15.12.2026), siehe „V3 – Die Stadt“ un
 - [x] **M3 Bingo im Seniorenheim:** einmal am Tag, ohne Einsatz, nach Chair Eileen; Kekse und Tratsch, der Tagebuchseiten freischaltet.
   - Stand 18.12.2026 erledigt (Agent): neue Datei `src/game/14d-bingo.ts` (Tabelle `BINGO`, `GOSSIP`, `BINGO_CALL`). Knoten „Bingo“ im Sunny-Days-Haus auf der Straßenkarte, offen nach Chair Eileen, einmal am Kalendertag ohne Einsatz. Chair Eileen ruft 20 Zahlen aus 1–45 (alle 1,4 s), die 3×3-Karte füllt sich selbst; „BINGO!“ drücken ist freiwillig (+1 Keks je Linie). Lohn: Committee Biscuits (neues Gratis-Essen fürs Mahlzeit-Fach, 45 % Heilung), 3 je Spiel, +2 je Linie, +8 volles Haus. 12 Tratsch-Stücke in fester Reihenfolge, jedes dritte schreibt eine von 4 neuen Tagebuchseiten. Erklärung beim ersten Mal, Wiki-Eintrag, Unit-Test, Browser-Test. **Entscheidungen des Agenten:** automatische Karte (idle-tauglich), Kekse statt Kampf-Buff, Tratsch auch ohne Linie. Bot spielt kein Bingo, Läufe vorher/nachher identisch (`test/results-0131-m3-bingo.jsonl`).
 
-### Paket 5 – Grafik-Update (nach der ersten Region Hafenost, Lutz, 15.12.2026; Vorgaben 16.12.2026)
+### Paket 5 – Grafik-Update (nach der ersten Region Hafenost, Lutz, 15.12.2026; Vorgaben 16.12.2026; seit 20.12.2026 direkt nach N8 und vor den restlichen Stadtteilen, siehe Abschnitt 0)
 
 **Vorgaben (Lutz, 16.12.2026):** Farbpalette angelehnt an Earthbound (kräftige, leicht pastellige Flächen, freche Kontraste) und an das Sonnen-und-Meer-Gefühl der Pokémon-Teile Ultrasonne/Ultramond (warm, gesättigt, viel Türkis, Orange, Grün). Pixel-Stil angelehnt an Pokémon Schwarz/Weiß 2 (klare Umrisse, wenige Schattenstufen, leicht animierte Figuren). Nur Anlehnung: eigene Palette, eigene Figuren, nichts abgepaust oder ausgelesen. Jede wichtige Figur bekommt ein Portrait. Betritt man einen Laden, wechselt das Bild auf eine Ladenszene; ebenso beim Fischen und Kochen.
 
-**Größen (Vorschlag Claude, von Lutz bestätigt am 16.12.2026):**
+**Größen (16.12.2026 bestätigt, Figuren, Bosse und Portraits am 19.12.2026 von Lutz geändert):** Die erste Fassung (Figuren 48×48, Bosse 80×80, Portraits 64×64) ist überholt; seit dem Pinboard-Umbau gilt die Spalte „neu“. Der Stand aus PR 120/121: Held (88 Ausrüstungs-Looks), alle Gegner und die Bosse sind groß, 14 Portraits in 96×96 mit vier Stimmungen; Bühne, Szenen, Palette und Animationen fehlen noch.
 
-| Was | jetzt | neu | Anzeige |
+| Was | alt | neu | Anzeige |
 | --- | --- | --- | --- |
 | Item- und Gem-Icons | 16×16 | 16×16 (bleibt) | ×2 bzw. ×3 |
-| Held, normale Gegner, Pets auf der Bühne | 24×24 | 48×48, 2–4 Bilder Leerlauf-Animation | ×2 |
-| Bosse und Minibosse | 24×24 (größer skaliert) | 80×80, 4 Bilder | ×2 |
-| Portraits wichtiger Figuren | 32×32 | 64×64, je 3 Stimmungen (neutral, froh, sauer) | ×2 |
+| Held, Menschen als Gegner und Figuren | 24×24 | 64×96, 2–4 Bilder Leerlauf-Animation | ganzzahlig |
+| Tiere, Gegenstände als Gegner, Pets | 24×24 | 64×64, 2–4 Bilder Leerlauf-Animation | ganzzahlig |
+| Bosse und Minibosse | 24×24 (größer skaliert) | 128×128, 4 Bilder | ganzzahlig |
+| Portraits wichtiger Figuren | 32×32 | 96×96, je 3–4 Stimmungen (neutral, froh, sauer) | ganzzahlig |
 | Bühne und Szenenbilder (Gebiet, Laden, Fischen, Kochen) | 200×72 | 256×144 (16:9) | ×2 bis ×4, ganzzahlig |
 | Figuren auf der Karte | klein | 16×24 auf 16er-Kacheln | ×2 bis ×3 |
 
@@ -304,12 +310,12 @@ Immer ganzzahlig und ohne Glätten skalieren (`image-rendering: pixelated`), dam
 
 - [ ] **G0 Palette:** eine feste Palette (etwa 48 Farben, Rampen zu je 4–5 Tönen) als Daten in `art/px.py`; alle Skripte zeichnen nur mit ihr. Bestehende Sprites auf die Palette umstellen.
 - [ ] **G1 Sprites:** Gegner, Held und Pets in den neuen Größen mit kleiner Leerlauf-Animation; Bosse größer; Items und Gems als Icons.
-- [ ] **G2 Portraits:** jede wichtige Figur (Story-Figuren, Ladeninhaber mit Juwelier, kleine Mieter, Morna, Walentino, Fraktionsanführer und Bosse der Regionen) mit Portrait in 64×64.
+- [ ] **G2 Portraits:** jede wichtige Figur (Story-Figuren, Ladeninhaber mit Juwelier und den fünf neuen Läden, kleine Mieter, Morna, Walentino, Fraktionsanführer und Bosse der Stadtteile) mit Portrait in 96×96.
 - [ ] **G3 Pixelrahmen und UI:** Pixelrahmen, Karten und Bühnen im 16-Bit-Stil vereinheitlichen, Bühne auf 256×144.
 - [ ] **G4 Szenenbilder:** eigenes Bild für jeden Laden (Morna, Walentino, jeder Crafting-Laden), fürs Fischen und fürs Kochen; es ersetzt die Bühne, solange man dort ist.
 - Kleine UI-Verbesserungen sind jederzeit nebenbei erlaubt, wenn sie in einen PR zum jeweiligen Thema passen.
 
-Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): weitere Regionen R2–R5, G5, G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
+Vorrat für spätere Pakete (nicht ohne Lutz' Auswahl beginnen): G5, G6, P2, P3, P5, P6, M1, M2, M4, M5, S3–S5, I1, I3, I5, K2, K4, K5, A3–A5, T4, T5.
 
 ---
 
