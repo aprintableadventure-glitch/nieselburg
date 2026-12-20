@@ -1329,9 +1329,9 @@ test('trade grounds stage 3: The Summit on the far grounds opens behind The Sort
   /* the end boss: level 460, own sprite, a drop, a gate item */
   const B=g.MON[A.boss];assert.ok(B&&B.boss,'end boss');assert.equal(B.lv,460);assert.ok(g.ART.mon[B.s],'boss sprite');for(const[d]of B.d)assert.ok(g.ITEMS[d],`boss drops ${d}`);
   assert.equal(g.TRADE_GATE.scav.a,'t_tip3');
-  /* the far grounds map: closed until a stage-2 ground is cleared */
-  st.scav.lv=50;assert.equal(g.tfarOpen(),false,'far grounds closed');g.act('zone','tfar');assert.notEqual(st.zone,'tfar');
-  st.ak.t_tip2=g.AR.t_tip2.goal;assert.equal(g.tfarOpen(),true,'open after a cleared stage-2 ground');g.act('zone','tfar');assert.equal(st.zone,'tfar');
+  /* the far grounds map: hidden until a trade reaches level 75 (a cleared stage-2 ground alone is not enough) */
+  st.scav.lv=74;st.ak.t_tip2=g.AR.t_tip2.goal;assert.equal(g.tfarOpen(),false,'far grounds hidden below 75');g.act('zone','tfar');assert.notEqual(st.zone,'tfar');
+  st.scav.lv=75;assert.equal(g.tfarOpen(),true,'open at trade level 75');g.act('zone','tfar');assert.equal(st.zone,'tfar');
   /* gate: scavenging 75 AND The Sorting Line cleared */
   st.ak.t_tip2=0;st.scav.lv=75;assert.equal(g.isOpen('t_tip3'),false,'level 75 alone is not enough');
   assert.match(g.tradeMsg(A),/Defeat 150 foes in The Tip: The Sorting Line/);

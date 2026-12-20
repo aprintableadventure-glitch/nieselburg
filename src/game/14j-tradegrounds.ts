@@ -81,8 +81,8 @@ const TFAR_GROUNDS:{k:string;n:string;x:number;y:number;d:string;a?:string}[]=[
  {k:'scav',n:'The Summit',x:496,y:128,d:'The top of the landfill, the highest point for miles.',a:'t_tip3'},
  {k:'fish',n:'The Harbour Basin',x:152,y:304,d:'Where the town canal comes out into the old harbour basin, deep, black and full of things that were thrown off the quay.',a:'t_depths3'},
  {k:'gard',n:'The Rotting Pit',x:384,y:288,d:'The pit behind the allotments where everything too far gone for the compost heap ends up. It bubbles.',a:'t_heap3'}];
-/* the far grounds open once any stage-2 ground is cleared (or the first stage-3 trade level is reached) */
-const tfarOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&tradeZoneOpen()&&(AREAS.some(A=>A.tst===2&&done(A.id))||Object.keys(PROF).some(k=>PROF[k].s().lv>=TRADE_STAGE_LV[3])));
+/* the far grounds map (and its button) only appears once a trade reaches the stage-3 level (Lutz 20.12.2026: maps show up when the hero is ready) */
+const tfarOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&Object.keys(PROF).some(k=>PROF[k].s().lv>=TRADE_STAGE_LV[3]));
 const tfarAreaOpen=(A:Dict)=>tradeAreaOpen(A)&&(!A.after||done(A.after));
 function tfarDecor(){return `<image href="${MAPIMG.tfar}" width="640" height="440" style="image-rendering:pixelated"/>`}
 function tfarNodes(lab){const soon=TFAR_GROUNDS.filter(G=>!G.a||!AR[G.a]).map(G=>{const P=PROF[G.k],lv=P?P.s().lv:1;

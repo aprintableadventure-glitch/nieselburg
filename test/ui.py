@@ -178,16 +178,28 @@ with sync_playwright() as p:
         else:
             ch.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
             if 'Gardening level 50' not in pg.locator('#main').inner_text():errs.append('Compost Heap: locked text missing')
-        # step 7 stage 3 part 1: a cleared stage-2 ground opens the far grounds map; The Summit is locked (scavenging 50 here) and names the level, the other four grounds are signs
+        # Lutz 20.12.2026: the far grounds button stays hidden until a trade reaches 75 (a cleared stage-2 ground alone is not enough)
+        if pg.locator('[data-a="zone"][data-v="tfar"]').count():errs.append('Far grounds map button shown below trade level 75')
+        # reload with scavenging 75 but The Sorting Line not cleared: the button appears, The Summit is locked and names the missing stage-2 ground
+        sv['scav']=dict(sv['scav'],lv=75);sv['ak']=dict(sv['ak'],t_tip2=0);sv['zone']='trades'
+        pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
+        pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(1000);clear()
+        for k in range(4):
+            try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+            except Exception:
+                if k==3:raise
+                pg.wait_for_timeout(400);clear()
+        pg.wait_for_timeout(300);clear()
         fz=pg.locator('[data-a="zone"][data-v="tfar"]')
-        if not fz.count():errs.append('no Far grounds map button after a cleared stage-2 ground')
+        if not fz.count():errs.append('no Far grounds map button at trade level 75')
         else:
             fz.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
             sm=pg.locator('svg.map [data-a="area"][data-v="t_tip3"]')
             if not sm.count():errs.append('The Summit missing on the far grounds map')
             else:
                 sm.first.click(timeout=2000);pg.wait_for_timeout(300);clear()
-                if 'Scavenging level 75' not in pg.locator('#main').inner_text():errs.append('The Summit: locked text missing')
+                if 'The Sorting Line' not in pg.locator('#main').inner_text():errs.append('The Summit: locked text missing')
                 if os.environ.get('UI_SHOT_FAR'):pg.screenshot(path=os.environ['UI_SHOT_FAR'])
             hb=pg.locator('svg.map [data-a="area"][data-v="t_depths3"]')  # stage 3 part 2: The Harbour Basin, locked (fishing below 75)
             if not hb.count():errs.append('The Harbour Basin missing on the far grounds map')
