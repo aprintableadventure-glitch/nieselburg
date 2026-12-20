@@ -26,7 +26,19 @@ def hedda():
         for x in(10,18):c.rect(x,12,x+4,12,GL);c.rect(x,15,x+4,15,GL);c.px(x,13,GL);c.px(x,14,GL);c.px(x+4,13,GL);c.px(x+4,14,GL)
         c.line(15,13,17,13,GL);c.line(22,15,25,23,GL)  # glasses and their chain
     return make(d,{SK,GREY,ROSE},p)
-CH2={'krystal':krystal,'hedda':hedda}
+def volker():
+    # N8 part 2 (20.12.2026): Volker of Spoke & Sons. Flat cycling cap, grey beard, orange overall with a spanner in the pocket, grease on the cheek
+    ORG='#e07a2e';GREY='#9aa3ad';CAP='#2b6a8a'
+    def d():
+        c=bust(ORG);c.ell(16,14,7,7,SK);c.rect(9,4,23,7,CAP);c.rect(20,7,26,8,CAP)
+        c.ell(16,20,6,3,GREY);c.rect(10,15,11,19,GREY);c.rect(21,15,22,19,GREY)
+        c.rect(8,26,9,31,'#c9ced6');c.px(7,25,'#c9ced6');c.px(10,25,'#c9ced6')  # the spanner in his pocket
+        return c
+    def p(c,m):
+        face(c,m,brow=GREY,mouth=False)
+        c.rect(14,19,18,19,K if m!='s' else '#7a2a2a');c.px(22,15,'#3a3f47');c.px(23,16,'#3a3f47')  # mouth in the beard, a grease smudge
+    return make(d,{SK,GREY,ORG},p)
+CH2={'krystal':krystal,'hedda':hedda,'volker':volker}
 P2={}
 for n,f in CH2.items():
     for m,c in f().items():P2[f'p_{n}_{m}']=c

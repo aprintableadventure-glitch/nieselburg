@@ -169,6 +169,7 @@ const SHOPDECO={
  laser:()=>shopScene('laser','Kerfuffle Laserworks: Jess at the laser',`<div class="laserbox"><i></i></div>${bust('jess:n',70,58,26)}`),
  batrick:()=>shopScene('batrick','Batrick’s Joinery: Batrick at the workbench',`<div class="tools"></div>${bust('batrick:n',70,40,26)}<div class="dust"></div>`),
  second:()=>shopScene('second','Second Chance: clothes rails sorted by colour and Hedda at the sewing machine',`<div class="rail"></div>${bust('hedda:h',70,56,26)}`),
+ spoke:()=>shopScene('spoke','Spoke & Sons: bikes hanging from the ceiling and Volker at the stand',`<div class="bikes"></div>${bust('volker:n',70,44,26)}`),
  vend:()=>shopScene('vend','Vend & Pray: rows of humming machines',`${[8,30,52,74].map((x,i)=>`<img class="px vm" src="${sprUrl('vend')}" style="left:${x}%;animation-delay:${i*.4}s" alt="">`).join('')}`)};
 function fountainScene(){const on=st.act&&st.act.k==='fish';return `<div class="scene2 fount" role="img" aria-label="The fountain: dark water with fish shadows${on?' and your float bobbing':''}"><div class="water"></div><i class="fish"></i><i class="fish f2"></i><i class="fish f3"></i><div class="ripple"></div><div class="ripple r2"></div><div class="pillar"></div>${on?'<div class="float"></div>':''}</div>`}
 const _shopInfo=shopInfo,_cookInfo=cookInfo,_fishInfo=fishInfo,_tenInfo=tenInfo;

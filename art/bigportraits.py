@@ -213,8 +213,21 @@ def hedda():
         face(c,m,brow=GL)
         specs(c,GL);c.line(66,50,74,70,GL)
     return make(d,p)
+def volker():
+    # N8 part 2 (20.12.2026): Volker of Spoke & Sons, same look as his 32x32 bust
+    ORG='#e07a2e';GREY='#9aa3ad';CAP='#2b6a8a';MTL='#c9ced6'
+    def d():
+        c=bust(ORG);c.rect(22,10,74,22,CAP);c.rect(60,20,84,26,CAP)
+        c.ell(48,60,20,10,GREY);c.rect(24,44,30,58,GREY);c.rect(66,44,72,58,GREY)
+        c.rect(22,80,26,95,MTL);c.rect(19,76,29,80,MTL);c.rect(23,76,25,78,ORG)  # spanner in the chest pocket
+        for x in(40,56):c.rect(x,72,x+2,95,dark(ORG,.8))  # overall straps
+        return c
+    def p(c,m):
+        face(c,m,brow=GREY,mouth=False)
+        c.rect(42,58,54,59,EYE if m!='s' else '#7a2a2a');c.rect(64,46,68,48,'#3a3f47')  # mouth in the beard, grease smudge
+    return make(d,p)
 
-CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda}
+CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker}
 def rle(row):
     o='';i=0
     while i<len(row):

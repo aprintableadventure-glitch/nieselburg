@@ -1583,3 +1583,18 @@ test('second chance: tags and worked items survive save and load', ()=>{
   const h=game();h.loadSave(JSON.parse(g.saveJson()));assert.equal(h.st.zc.tags,37);assert.deepEqual(clone(h.st.bag.at(-1).af),clone(it.af));
   const old=JSON.parse(g.saveJson());delete old.zc;const k=game();k.loadSave(old);assert.equal(k.st.zc.tags,0,'old saves start at 0');
 });
+
+/* ---------- N8 part 2: Spoke & Sons (heavy armour from bike parts) ---------- */
+test('spoke & sons: a new applicant with ten levels, ten recipes and trade materials from level 6', ()=>{
+  const g=game();const T=g.TEN.spoke;assert.ok(T);assert.equal(T.q.length,9);assert.equal(T.rec.length,10);
+  assert.ok(T.q[4].m.fishoil>0&&T.q[4].m.wire>0,'trade materials from level 6');assert.equal(T.q[3].m.fishoil,undefined,'none before level 6');
+  T.rec.forEach(([iid,lv],i)=>{const I=g.ITEMS[iid];assert.ok(I&&I.cr,`${iid} is a crafted item`);assert.equal(lv,i+1,'one recipe per level')});
+  const def=T.rec.map(([iid])=>g.ITEMS[iid].st.def||0);assert.ok(def.filter(x=>x>0).length>=8,'mostly Armour pieces');
+  assert.ok(g.DIARY.some(e=>e.ten==='spoke'),'a diary entry when it moves in');
+});
+test('spoke & sons: a made piece grows with the shop level and keeps its values through save and load', ()=>{
+  const g=game();g.st.ten.slots[0]='spoke';g.st.ten.t.spoke={lv:1,dl:{},q0:0};g.st.coins=1e6;g.st.mats.wheel=10;g.st.mats.rags=10;
+  g.act('tcraft','spoke:skhelm');const it=g.st.bag.find(x=>x.id==='skhelm');assert.ok(it,'made the helmet');assert.equal(g.st.cnt.craft.spoke,1);
+  const d1=g.tenGrowE(it).def;g.st.ten.t.spoke.lv=10;assert.ok(g.tenGrowE(it).def>d1*5,'flat values grow with the shop level');
+  const h=game();h.loadSave(JSON.parse(g.saveJson()));assert.equal(h.st.ten.t.spoke.lv,10);assert.ok(h.st.bag.some(x=>x.id==='skhelm'));
+});
