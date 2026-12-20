@@ -56,7 +56,8 @@ const TIER=r=>r<7?1:r<13?3:r<17?5:7,FLATK=new Set(['dmg','acc','eva','def','hp',
 const TEN_ITEM={};for(const[tid,T]of Object.entries(TEN))for(const r of T.rec||[])TEN_ITEM[r[0]]=tid;for(const V of VEND)for(const p of V.p||[])if(p[1]==='vitem')TEN_ITEM[p[2]]='vend';
 const TEN_GROW={flat:.6,pct:.08}; /* per shop level above 1: flat values +60%, chances and percents +8% (level 10: ×6.4 and ×1.72) */
 const tenShopLv=it=>{const t=TEN_ITEM[it.id];return t&&st.ten&&st.ten.t&&st.ten.t[t]?st.ten.t[t].lv||1:1};
-function tenGrowE(it){const lv=tenShopLv(it);if(lv<=1||!TEN_ITEM[it.id])return it.st;const ff=1+TEN_GROW.flat*(lv-1),pf=1+TEN_GROW.pct*(lv-1);return Object.fromEntries(Object.entries(it.st).map(([k,v])=>[k,typeof v!=='number'||KS[k]?v:FLATK.has(k)?Math.round(v*ff*10)/10:Math.round(v*pf*1e4)/1e4]))}
+/* N7: the Jeweller's upgrade (+5% per step, upX) multiplies every numeric value on top of the shop growth */
+function tenGrowE(it){const lv=TEN_ITEM[it.id]?tenShopLv(it):1,u=upX(it);if(lv<=1&&u===1)return it.st;const ff=(1+TEN_GROW.flat*(lv-1))*u,pf=(1+TEN_GROW.pct*(lv-1))*u;return Object.fromEntries(Object.entries(it.st).map(([k,v])=>[k,typeof v!=='number'||KS[k]?v:FLATK.has(k)?Math.round(v*ff*10)/10:Math.round(v*pf*1e4)/1e4]))}
 const LVG=L=>1+(Math.max(1,L)-1)/25,PCT_OF={dmg:['dmgP',.01],acc:['accP',.005],eva:['evaP',.005],def:['defP',.01],hp:['hpP',.002],regen:['regenP',.002]};
 /* flats × LVG(hero level); every flat stat also gives a small percent of its kind, times pf */
 function growE(e,L,pf){const o={};for(const[k,v]of Object.entries(e)){if(typeof v!=='number'){o[k]=v;continue}if(FLATK.has(k)&&k!=='coin'){o[k]=Math.round(v*LVG(L)*10)/10;const P=PCT_OF[k];if(P)o[P[0]]=Math.round(((o[P[0]]||0)+v*P[1]*pf)*1e4)/1e4}else o[k]=(o[k]||0)+v}return o}
