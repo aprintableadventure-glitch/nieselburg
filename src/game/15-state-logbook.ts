@@ -74,7 +74,7 @@ const bossReady=A=>DEV_OPEN||done(A.id)&&!(A.bossLoyal&&loyalLv()<A.bossLoyal)&&
 /* ---------- caretaker's logbook: stamps for foes, items and story; stamp milestones give small permanent bonuses ---------- */
 /* pest diary: a foe's drops show up one by one (most likely first) after DIARY_AT[i] defeats; chances show from DIARY_PCT defeats on. Bosses show everything after one */
 const DIARY_AT=[3,10,25,50,100,200],DIARY_PCT=100;
-function foeDrops(id){const m=MON[id],k=st.kills[m.n]||0,L=[...m.d.map(([i,c])=>({n:ITEMS[i].n,c:Math.min(1,c+DROP_FLAT),i})),...(m.meat?[{n:'Mystery meat',c:m.meat}]:[]),...(m.mt||[]).map(([i,c,q])=>({n:MATS[i].n+(q>1?' ×'+q:''),c:Math.min(1,c)}))].sort((a,b)=>b.c-a.c);
+function foeDrops(id){const m=MON[id],k=st.kills[m.n]||0,L=[...m.d.map(([i,c])=>({n:ITEMS[i].n,c:Math.min(1,(c+DROP_FLAT)*ITEM_DROP),i})),...(m.meat?[{n:'Mystery meat',c:m.meat}]:[]),...(m.mt||[]).map(([i,c,q])=>({n:MATS[i].n+(q>1?' ×'+q:''),c:Math.min(1,c)}))].sort((a,b)=>b.c-a.c);
  return L.map((e,j)=>{const at=m.boss?1:DIARY_AT[Math.min(j,DIARY_AT.length-1)];return{...e,at,open:k>=at,pct:m.boss?k>=1:k>=DIARY_PCT}})}
 const dropsLine=id=>{const L=foeDrops(id);if(!L.length)return '';const next=L.find(e=>!e.open);
  return `Drops: ${L.filter(e=>e.open).map(e=>`${esc(e.n)}${e.pct?' '+(Math.round(e.c*1000)/10)+'%':''}`).join(' · ')||'<span class="mute">nothing noted yet</span>'}${next?` <span class="mute">· ${L.filter(e=>!e.open).length} more ??? (next after ${next.at} defeated)</span>`:''}`};

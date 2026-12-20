@@ -182,11 +182,11 @@ function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&
 function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),NM=m.nmod&&SHIFTS[m.shift||0].mod,E0=m.elite?ELITE_REW:NM?{xp:1,coin:1,drop:NM.drop,loot:NM.loot}:{xp:1,coin:1,drop:1,loot:0},E=awayRun?{...E0,xp:E0.xp*OFFLINE.xp,drop:E0.drop*OFFLINE.drop}:E0,D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),il:dropIl(A.id,!!a.boss,m.shift||0,FOE_AREA[m.id]),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);st.coins=r2(st.coins+coins);st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
- for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*L.loot*E.drop)got.push(drop(id,L,sb));
- if(SP.length&&R()<SET_CH*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L,sb));
+ for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*ITEM_DROP*L.loot*E.drop)got.push(drop(id,L,sb));
+ if(SP.length&&R()<SET_CH*ITEM_DROP*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L,sb));
  if(A.reg&&R()<(a.boss?GEM_BOSS:GEM_CH*(rareF?GEM_RARE:1))*L.loot*E.drop*(a.boss?1:D.gem||1))got.push(dropGem(L.il));
  if(D.nmat&&!a.boss&&R()<D.nmat*E.drop){const k=NIGHT_MATS[fl(R()*NIGHT_MATS.length)],g=addMat(k,1+fl(R()*2));if(g)got.push(MATS[k].n+(g>1?' ×'+g:''))} /* 0.132: night-only trade materials */ /* E6: gems drop only in the regions */
-if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH)got.push(dropU(A.uq[i],m.shift,A.id));
+if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH*ITEM_DROP)got.push(dropU(A.uq[i],m.shift,A.id));
  for(const[id,ch,q=1]of MON[m.id].mt||[]){const ex=ch*E.drop*(D.loot||1)*q*(1+(S.matx||0));let n=fl(ex);if(R()<ex-n)n++;if(n){const g=addMat(id,n);if(g)got.push(MATS[id].n+(g>1?' ×'+g:''))}}
  st.cnt.kill++;{const p=petOwn();if(p&&p.lv<PET_MAX&&++p.xp>=petNeed(p.lv)){p.xp=0;p.lv++;SC=null;note(`${PETS[st.pets.act].n} is now level ${p.lv}!`,'good',true)}}
  if(PET_AREA[A.id]&&!a.boss&&M.lvl>=PET_MAST&&R()<PET_CH)petFound(A.id);if(m.elite)st.cnt.elite++;if(a.boss)st.cnt.boss++;for(let k=1;k<=(m.shift||0);k++)st.cnt['s'+k]++;
