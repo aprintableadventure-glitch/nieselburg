@@ -202,7 +202,12 @@ function shop(){const st=E.st;
  if(P.shop)for(const k of ['m','x','bag','mat'])for(let i=0;i<3;i++){const c0=st.coins;E.act('mlad',k+'');if(st.coins===c0)break} /* pockets and bags, while there is money */
  const kitC=P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0; /* F1 part 6: save up for the next kit step while 20 meals of a kind are at home */
  const meals=P.shop?['mealdeal','kebab','chips']:['chips'];const save=kitC+cookSave()+tenSave(); /* P7: and for a shop level whose order is done */ /* P7a part 2: and for the next cooking session */
- for(const f of meals){const c0=st.coins;if(c0<200)break;if(save&&(st.stock[f]||0)>=20&&c0<save*2)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}}
+ if(B.foodAll){for(const f of meals){const c0=st.coins;if(c0<200)break;if(save&&(st.stock[f]||0)>=20&&c0<save*2)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}return} /* before N3 part 2: buy 5 meals whenever 200 coins are there */
+ /* N3 part 2 (20.12.2026): food as needed, like a player with Morna's standing order: keep FOOD_KEEP of the best meal Morna sells at home,
+    top it up when it runs low, never more. The rest of the coins stay for the other shops (or pile up, which is what B7 wants to see). */
+ for(const f of meals){const I=E.SHOP.find(x=>x.id===f);if(!I||I.lv>E.loyalLv())continue;const n=FOOD_KEEP-(st.stock[f]||0);if(n<=0){E.act('pocket',f);break}
+  const k=Math.min(n,Math.floor(Math.max(0,st.coins-save)/E.price(I)));if(k>0){E.act('mbuy',f+':'+k);E.act('pocket',f);break}if((st.stock[f]||0)>0){E.act('pocket',f);break}}}
+const FOOD_KEEP=20;
 /* ---------- P7a part 2 (18.12.2026): garden and Walentino for the "Before the fight" plate ----------
    strong and medium play the two trades, weak plays none (BOT_NOPROF=1 leaves them out for everyone). The garden runs on the bot clock
    (E.setClock in reset): learn the gardening journal in a fixed order, harvest what is ripe, plant herbs from Morna once the herb bed is
