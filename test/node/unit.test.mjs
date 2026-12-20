@@ -1598,3 +1598,27 @@ test('spoke & sons: a made piece grows with the shop level and keeps its values 
   const d1=g.tenGrowE(it).def;g.st.ten.t.spoke.lv=10;assert.ok(g.tenGrowE(it).def>d1*5,'flat values grow with the shop level');
   const h=game();h.loadSave(JSON.parse(g.saveJson()));assert.equal(h.st.ten.t.spoke.lv,10);assert.ok(h.st.bag.some(x=>x.id==='skhelm'));
 });
+
+/* ---------- N8 part 3: Display Doctor (off-hand gadgets with an active effect) ---------- */
+test('display doctor: a new applicant with ten levels, ten off-hand gadgets and trade materials from level 6', ()=>{
+  const g=game();const T=g.TEN.display;assert.ok(T);assert.equal(T.q.length,9);assert.equal(T.rec.length,10);
+  assert.ok(T.q[4].m.glass>0&&T.q[4].m.screws>0,'trade materials from level 6');assert.equal(T.q[3].m.glass,undefined,'none before level 6');
+  T.rec.forEach(([iid,lv],i)=>{const I=g.ITEMS[iid];assert.ok(I&&I.cr,`${iid} is a crafted item`);assert.equal(lv,i+1,'one recipe per level');
+    assert.equal(I.sl,'off',`${iid} goes in the off hand`);assert.ok(I.ga&&['zap','stun','heal','drone'].includes(I.ga.k)&&I.ga.cd>0,`${iid} has an active effect`);assert.ok(g.gaDesc(I.ga).length>10)});
+  assert.ok(g.DIARY.some(e=>e.ten==='display'),'a diary entry when it moves in');
+});
+test('display doctor: gadgets fire on their own, grow with the shop level and need a free off hand', ()=>{
+  const g=game(),st=g.st;st.ten.slots[0]='display';st.ten.t.display={lv:4,dl:{},q0:0};st.coins=1e6;Object.assign(st.mats,{battery:50,cable:50,phone:50,board:50});
+  for(const iid of ['dtaser','dpuck','dpbank','ddrone'])g.act('tcraft','display:'+iid);
+  const it=id=>st.bag.find(x=>x.id===id);for(const id of ['dtaser','dpuck','dpbank','ddrone'])assert.ok(it(id),'made '+id);
+  st.ten.t.display.lv=1;st.eq.main=null;st.eq.off=it('dtaser');let S=g.stats();assert.equal(g.gadNow(S).k,'zap');
+  let c={ehp:1e6,et:0};g.gadTick(S,{boss:0},c,11);assert.equal(c.ehp,1e6,'nothing before the cooldown');g.gadTick(S,{boss:0},c,1);
+  assert.equal(1e6-c.ehp,Math.max(1,Math.round(S.dmax*S.dmul*1)),'zap = top hit through Armour');assert.equal(c.gaN,1);
+  st.eq.off=it('dpuck');c={ehp:100,et:0};g.gadTick(S,{boss:0},c,12);assert.equal(c.et,-1,'stun holds the next attack back');
+  c={ehp:100,et:0};g.gadTick(S,{boss:1},c,12);assert.equal(c.et,-.5,'half on bosses');
+  st.eq.off=it('dpbank');st.hp=1;c={ehp:100,et:0};g.gadTick(S,{boss:0},c,12);assert.equal(st.hp,1+Math.round(S.maxHp*.03),'heals a share of Max HP');
+  const v1=g.gaOf(it('dpbank')).v;st.ten.t.display.lv=10;assert.ok(Math.abs(g.gaOf(it('dpbank')).v-v1*1.72)<.001,'grows like percent values with the shop level');
+  assert.equal(g.gadNow({...S,k_twoh:1}),null,'Two-Hander keystone blocks the off hand');
+  st.eq.off=it('ddrone');assert.ok(/drone/.test(g.gaLine(st.eq.off)));
+  const h=game();h.loadSave(JSON.parse(g.saveJson()));assert.equal(h.st.eq.off.id,'ddrone');assert.equal(h.gadNow(h.stats()).k,'drone');
+});

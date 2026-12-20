@@ -7,7 +7,7 @@ const SH_TAG=['','NIGHT SHIFT','DOUBLE SHIFT','GRAVEYARD'],shTag=it=>it.sh?`<spa
 /* E2: a unique's effect and flavour text under its name */
 const uqLine=id=>{const U=UQ_FX[id];return U?`<div class="small uqfx">${effL(U.e).join('<br>')}</div><div class="mute small uqfl">${esc(U.fl)}</div>`:''};
 const iname=it=>inameB(it)+(isTh(it)?'<span class="tag" title="Takes the main hand and the off hand">TWO-HANDED</span>':''); /* E7 */
-const inameB=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b>${upTag(it)}<span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>${uqLine(it.id)}`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${upTag(it)}${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}${shTag(it)}${afLine(it)}`;
+const inameB=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b>${upTag(it)}<span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>${uqLine(it.id)}`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${upTag(it)}${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}${shTag(it)}${afLine(it)}${gaLine(it)}`;
 /* shortest chain of unlearned talents from what you already have to id (including id) */
 function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
  for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}
@@ -170,6 +170,7 @@ const SHOPDECO={
  batrick:()=>shopScene('batrick','Batrick’s Joinery: Batrick at the workbench',`<div class="tools"></div>${bust('batrick:n',70,40,26)}<div class="dust"></div>`),
  second:()=>shopScene('second','Second Chance: clothes rails sorted by colour and Hedda at the sewing machine',`<div class="rail"></div>${bust('hedda:h',70,56,26)}`),
  spoke:()=>shopScene('spoke','Spoke & Sons: bikes hanging from the ceiling and Volker at the stand',`<div class="bikes"></div>${bust('volker:n',70,44,26)}`),
+ display:()=>shopScene('display','Display Doctor: a white counter under a magnifying lamp and Selin with a screwdriver',`<div class="lamp"></div>${bust('selin:n',70,52,26)}`),
  vend:()=>shopScene('vend','Vend & Pray: rows of humming machines',`${[8,30,52,74].map((x,i)=>`<img class="px vm" src="${sprUrl('vend')}" style="left:${x}%;animation-delay:${i*.4}s" alt="">`).join('')}`)};
 function fountainScene(){const on=st.act&&st.act.k==='fish';return `<div class="scene2 fount" role="img" aria-label="The fountain: dark water with fish shadows${on?' and your float bobbing':''}"><div class="water"></div><i class="fish"></i><i class="fish f2"></i><i class="fish f3"></i><div class="ripple"></div><div class="ripple r2"></div><div class="pillar"></div>${on?'<div class="float"></div>':''}</div>`}
 const _shopInfo=shopInfo,_cookInfo=cookInfo,_fishInfo=fishInfo,_tenInfo=tenInfo;

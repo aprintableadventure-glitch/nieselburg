@@ -61,6 +61,7 @@ function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P
  if(c.pst&&c.pst.length){let pd=0;c.pst=c.pst.filter(x=>typeof x==='object'&&(()=>{const t2=Math.min(dt,x.t);pd+=x.d*t2;x.t-=t2;return x.t>0})());c.ps=c.pst.length;if(c.bsh>0&&pd>0){const ab=Math.min(c.bsh,pd);c.bsh=Math.max(0,Math.round((c.bsh-ab)*100)/100);pd-=ab;if(c.bsh<1){c.bsh=0;note('The poison gets to the carer. She steps back, exhausted.')}}/* 0.105 (Ari): poison eats Chair Eileen's carer shield first, also below 50% */if(pd>0&&!(m.boss&&c.ehp<=m.hp*POISON.bossFloor)){c.bacc=(c.bacc||0)+pd;c.dotP=(c.dotP||0)+pd}const n=Math.min(fl(c.bacc),c.ehp);if(n){c.bacc-=n;c.ehp-=n}if(c.ehp<=0){kill(S,m,a);return}}
  if(sim){c.dotB=c.dotP=0}else if((c.dotB||c.dotP)&&(c.dotT=(c.dotT||0)+dt)>=1){c.dotT=0;sfx('dot',{b:Math.round(c.dotB||0),p:Math.round(c.dotP||0)});c.dotB=c.dotP=0} /* 0.127: Tetanus and poison damage shows on the stage once a second */
  if(c.brn>0){const x=c.brnT>dt?c.brn*dt/c.brnT:c.brn;c.brn-=x;c.brnT-=dt;st.hp-=x;if(st.hp<=0){die(m);return}} /* E8: fire burns on */
+ gadTick(S,m,c,dt);if(c.ehp<=0){kill(S,m,a);return} /* N8 part 3: the Display Doctor gadget in the off hand */
  c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}

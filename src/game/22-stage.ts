@@ -317,6 +317,7 @@ function stageSync(){const sg=$('#stage');if(!sg){FXQ.length=0;return}const c=st
   case'ea':re(fo,'atk');strike(fo);if(e.d>0){re(me,'hit');fnum(sg,'me',e.cr?e.d+'!':String(e.d),'hurt');if(e.cr)re(sg,'shake')}else fnum(sg,'me',e.bl?'block':'0','miss');break;
   case'em':re(fo,'atk');strike(fo);fnum(sg,'me','dodge','miss');break;
   case'heal':fnum(sg,'me','+'+e.n,'heal');break;
+  case'gad':fnum(sg,e.w||'foe',e.s,'crit');break;
   case'drink':fnum(sg,'me','gulp!','heal');break;
   case'steal':fnum(sg,'me',e.n,'miss');break;
   case'ko':fo.classList.add('ko');if(e.c)fnum(sg,'foe','+'+e.c,'coin');if(performance.now()-(ui.critT||0)<600)burst(sg,fo,'ovk',8,700);break;
