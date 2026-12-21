@@ -1804,6 +1804,41 @@ def winefridge():
     for x,y in((6,8),(56,12),(8,20),(59,23)):c.line(x-1,y,x+1,y,'#a8d6ff');c.line(x,y-1,x,y+1,'#a8d6ff')
     return c
 FOES.update({'beerbarrel':beerbarrel,'depositcrate':depositcrate,'iceblock':iceblock,'brewkettle':brewkettle,'whitenoise':whitenoise,'massagechair':massagechair,'decibelmeter':decibelmeter,'winefridge':winefridge})
+# ---------------- Hofamstadt (R3 part 7, 22.12.2026): the second minibosses (~360), 128x128 ----------------
+def lastbell():
+    c=C(128,128);BR='#f2c14e';BR2='#c49a22';RP='#cc9450'
+    c.rect(60,0,67,14,RP);c.rect(50,12,77,20,BR2)
+    c.poly([(44,18),(84,18),(96,40),(100,84),(28,84),(32,40)],BR);c.poly([(28,82),(101,82),(115,102),(13,102)],BR);c.rect(12,98,116,106,BR2)
+    c.poly([(32,60),(10,50),(8,58),(30,72)],BR2);c.poly([(96,60),(116,44),(121,50),(98,72)],BR2)
+    c.rect(0,20,18,52,BR);c.rect(0,12,18,21,WH);c.ell(119,40,7,7,BR2)
+    c.rect(60,106,67,116,'#474d58');c.ell(64,118,9,8,R)
+    shade3(c)
+    for y in(4,9):c.line(60,y+3,67,y,'#8a6142')
+    c.rect(34,76,94,78,BR2);c.rect(3,26,5,46,'#faea9c');c.rect(9,26,11,46,'#faea9c')
+    for x0,y0,y1 in((40,34,70),(43,28,46)):c.rect(x0,y0,x0+1,y1,'#faea9c')
+    c.ell(54,46,6,6,WH);c.ell(78,46,6,6,WH);c.rect(53,46,57,50,K);c.rect(75,46,79,50,K)
+    for d in range(4):c.line(44,34+d,60,41+d,K);c.line(88,34+d,72,41+d,K)
+    c.rect(54,62,78,65,K);c.rect(51,65,54,68,K);c.rect(78,65,81,68,K)
+    for f in(lambda x:x,lambda x:127-x):
+        for x0,y0,y1 in((3,82,96),(8,78,88)):c.rect(min(f(x0),f(x0+1)),y0,max(f(x0),f(x0+1)),y1,'#c9ced6')
+    return c
+def noiseletter():
+    c=C(128,128);T='#2db3a6';BD='#474d58';INK='#2c4ba6';LN='#a99b8b'
+    c.rect(44,102,50,120,BD);c.rect(78,102,84,120,BD);c.rect(36,118,52,125,'#2b2f36');c.rect(76,118,92,125,'#2b2f36')
+    c.poly([(28,4),(88,4),(102,18),(102,104),(28,104)],'#f4efe6');c.rect(28,8,86,19,T);c.poly([(88,4),(102,18),(88,18)],'#d8ccbf')
+    c.poly([(28,56),(18,60),(20,68),(28,66)],BD);c.poly([(102,56),(116,40),(121,45),(102,68)],BD)
+    c.poly([(0,40),(16,54),(16,72),(0,86)],R);c.rect(16,56,23,70,'#c9ced6');c.ell(119,38,6,6,BD)
+    shade3(c)
+    c.rect(34,11,42,16,WH);c.rect(46,12,72,13,WH);c.rect(46,15,64,16,WH)
+    eye(c,46,34,EYE,8,9);eye(c,74,34,EYE,8,9)
+    for d in range(3):c.line(42,25+d,56,31+d,K);c.line(86,25+d,72,31+d,K)
+    c.rect(53,52,75,54,K);c.rect(50,54,53,57,K);c.rect(75,54,78,57,K)
+    for y,x1 in((64,94),(70,90),(76,95),(82,72)):c.rect(36,y,x1,y+1,LN)
+    c.rect(36,70,58,71,R)
+    for x in(36,52,68):c.line(x,96,x+4,90,INK);c.line(x+4,90,x+6,97,INK);c.line(x+6,97,x+12,92,INK)
+    c.ell(91,94,7,7,R);c.ell(91,94,3,3,'#97242c')
+    return c
+FOES.update({'lastbell':lastbell,'noiseletter':noiseletter})
 def rle(row):
     o='';i=0
     while i<len(row):

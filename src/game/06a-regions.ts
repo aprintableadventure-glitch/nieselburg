@@ -173,7 +173,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_boat',t:'The boathouse, “four berths, one of them dry”. The boats have been given until Friday'},
  {at:'o_pool',t:'Forty-one pool loungers and the strip of roof they stand on, to be let by the hour, towel extra'},
  {at:'o_brew',t:'The ice cellar under the Old Brewery, “naturally cooled living”, forty units, no windows, one ghost of a smell'},
- {at:'o_lounge',t:'The Quiet Lounge, silence included. She has already raised the rent for it, in a whisper'}]};
+ {at:'o_lounge',t:'The Quiet Lounge, silence included. She has already raised the rent for it, in a whisper'},
+ {at:'lastbell',t:'The whole Old Brewery, “The Brewhouse Residences”, forty-one units. The bell stays as a feature and will be rung when rent is due'},
+ {at:'noiseletter',t:'The riverside path in front of the Quiet Lounge, from a faction that could no longer pay its own solicitor'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -216,7 +218,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_boat',t:'THE BOATHOUSE: now a concept space. Anglers are welcome to come and look at where they used to stand.'},
  {at:'o_pool',t:'INFINITY POOL: free swimming on Sundays, by order of the Pub Regulars. Please return the flamingo to its queue.'},
  {at:'o_brew',t:'OLD BREWERY: viewings daily. Please bring a coat. The barrels have been asked to stay where they are.'},
- {at:'o_lounge',t:'QUIET LOUNGE: brass band practice, Thursdays at eight. Earplugs are for sale at the door, by the pair or as a season ticket.'}]};
+ {at:'o_lounge',t:'QUIET LOUNGE: brass band practice, Thursdays at eight. Earplugs are for sale at the door, by the pair or as a season ticket.'},
+ {at:'lastbell',t:'THE BREWHOUSE RESIDENCES: forty-one units with original vats. One unit is a vat. Bell rings on the first of the month.'},
+ {at:'noiseletter',t:'RIVERSIDE PATH: now with an entrance. Please have your ticket ready. Walking quietly is ten per cent cheaper.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

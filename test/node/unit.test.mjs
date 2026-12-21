@@ -614,6 +614,32 @@ test('Hofamstadt part 6: the Old Brewery and the Quiet Lounge follow the boathou
   st.ak.o_pool=g.AR.o_pool.goal;g.story('o_pool');assert.equal(g.isOpen('o_lounge'),true);assert.equal(g.isOpen('o_brew'),false);
 });
 
+/* ---------- R3 Hofamstadt part 7: the second minibosses (~360) ---------- */
+test('Hofamstadt part 7: the Last-Orders Bell and the Noise Complaint guard the second grounds like the twins and the optimiser', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.o_brew.boss,'lastbell');assert.equal(g.AR.o_lounge.boss,'noiseletter');
+  for(const[k,h]of[['lastbell','twins'],['noiseletter','optimiser']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,360,`${k} shows level 360`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`)}
+  assert.deepEqual(Array.from(g.areaLv('o_brew',0,1)),[360,370]);assert.deepEqual(Array.from(g.areaLv('o_lounge',0,1)),[360,370]);
+  /* the mechanics speak in their own words */
+  const st=g.st,S=g.stats(),bell=M.lastbell,nl=M.noiseletter;
+  st.hp=1e9;const c={ehp:nl.hp,et:0,mr:nl.mech.route.every};g.bossMech(S,nl,c,.1);const d1=1e9-st.hp;
+  assert.ok(d1>0);assert.match(c.el,/Read out loud/);
+  st.hp=1e9;const c2={ehp:nl.hp,et:0,mr:nl.mech.route.every};g.bossMech({...S,resL:.75},nl,c2,.1);assert.ok(1e9-st.hp<d1,'lightning resistance helps');
+  const c3={ehp:Math.floor(bell.hp*.49),et:0};g.bossMech(S,bell,c3,.1);assert.equal(c3.tw,1);assert.match(c3.el,/Last orders/);
+  /* a gadget that held the speed-up back ends in the boss's own words, not the twins' */
+  for(const[k,re]of[['lastbell',/bell/],['cleaningcrew',/night crew/],['twins',/second twin/]]){const x={ehp:1,et:0,tw:1,twd:.05};g.bossMech(S,M[k],x,.1);assert.equal(x.twd,0);assert.match(x.el,re)}
+  /* beat Xaver -> Riverside Lofts: the bell (Regulars' ground) is your fight; beat Clarissa -> Pub Regulars: the complaint */
+  st.flags.boss_busstop=1;g.act('region','hofamstadt');
+  for(const a of ['o_swan','o_beer','o_flat','o_street','o_phase','o_boat','o_pool'])st.ak[a]=g.AR[a].goal;
+  g.factionJoin(g.AR.o_street);assert.equal(st.fac,'lofts');
+  assert.equal(g.bossReady(g.AR.o_brew),false,'brewery not cleared yet');st.ak.o_brew=g.AR.o_brew.goal;st.bossCD=0;
+  assert.equal(g.bossReady(g.AR.o_brew),true,'the bell is ready');assert.equal(g.facAlly(g.AR.o_brew),false);
+  st.flags.lastbell=1;assert.ok(g.birzerBuys('hofamstadt').some(b=>b.at==='lastbell'),'Mrs Birzer buys the brewery');
+  assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='lastbell')).id,'lastbell');
+});
+
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');
@@ -868,9 +894,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,14); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,16); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-7);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-8);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
