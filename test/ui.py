@@ -356,6 +356,11 @@ with sync_playwright() as p:
         for v,foe in(('o_beer','Beer Mat With Your Tab'),('o_flat','Paint Chart in Forty Whites'),('o_street','Gumball Machine'),('o_phase','Video Doorbell')):  # R3 parts 2 and 3
             pg.locator(f'svg.map [data-a="area"][data-v="{v}"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if foe not in pg.locator('#main').inner_text():errs.append(f'{v} foes not listed')
+        for v,boss in(('o_street','Head Regular Xaver'),('o_phase','Loft Curator Clarissa')):  # R3 part 4: the first minibosses
+            pg.locator(f'svg.map [data-a="area"][data-v="{v}"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+            pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+            if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')
+            pg.locator('#main [data-a="subtab"][data-v="atab:foes"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
     except Exception as e:errs.append('hofamstadt: '+str(e)[:120])
     # W1 for districts (R2 part 13): Stadtalt is finished, a flat is free there; pick a lodger, his window is on the district map
     sv['flags'].update(boss_s_crypt=1,founder=1,rclear_stadtalt=1);sv['ak']['s_crypt']=180;sv['lodg']={'pick':{'block':'uwe','square':'bodo','street':'gernot'},'offer':{'stadtalt':['traugott','rosi','ottilie']}}

@@ -552,6 +552,25 @@ test('Hofamstadt part 3: the Old High Street and Phase One Lofts open behind eac
   assert.equal(g.isOpen('h_picket'),false,'Hafenost stays shut');assert.equal(g.isOpen('s_bridge'),false,'Stadtalt stays shut');
 });
 
+/* ---------- R3 Hofamstadt part 4: the first minibosses decide the side ---------- */
+test('Hofamstadt part 4: Xaver and Clarissa guard the second faction areas like Brunhilde and Kevin, beating one joins the other side', ()=>{
+  const start=()=>{const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hofamstadt');
+   for(const id of['o_swan','o_beer','o_flat','o_street','o_phase']){st.ak[id]=g.AR[id].goal;g.story(id)}st.bossCD=0;return g};
+  const g=start(),st=g.st,M=g.MON;
+  assert.equal(g.AR.o_street.boss,'xaver');assert.equal(g.AR.o_phase.boss,'clarissa');
+  for(const[k,h]of[['xaver','brunhilde'],['clarissa','kevin']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,290);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.equal(m.acc,o.acc);assert.equal(m.eva,o.eva);
+   for(const x of Object.values(m.mech))assert.ok(x.d,`${k} explains its own mechanic on the boss card`);
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`)}
+  assert.ok(g.bossReady(g.AR.o_street)&&g.bossReady(g.AR.o_phase),'both ready before the choice');
+  g.factionJoin(g.AR.o_street);assert.equal(st.fac,'lofts','beat Xaver: Riverside Lofts takes you on');
+  assert.equal(g.bossReady(g.AR.o_phase),false,'Clarissa is on your side now');assert.equal(g.bossReady(g.AR.o_street),true,'Xaver can be fought again');
+  st.flags.headregular=1;assert.ok(g.birzerBuys('hofamstadt').some(b=>b.at==='headregular'),'Mrs Birzer buys the button shop');
+  assert.equal(g.regionCleared(),false,'a miniboss does not clear the district');
+  const g2=start();g2.factionJoin(g2.AR.o_phase);assert.equal(g2.st.fac,'regulars','beat Clarissa: the Pub Regulars take you on');
+  assert.equal(g2.bossReady(g2.AR.o_street),false,'Xaver is on your side now');
+});
+
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');
@@ -806,9 +825,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,12); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,14); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-6);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-7);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });

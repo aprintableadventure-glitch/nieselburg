@@ -72,7 +72,7 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'Young men in quilted gilets with forty flats each, every one of them called “Charming Old Town Loft”. They want a key box on every door, a cleaning fee on every bed and the last residents gone by the next check-in. Mrs Birzer finds them inspiring.',
   perks:['Crits from five-star reviews','More coins from every job','Gadgets from the key-box supplier'],e:{crit:.03,mc:.15},
   bosses:['Superhost Jonas','The Cleaning Crew','The Algorithm']},
- /* R3 part 2 (21.12.2026): the two Hofamstadt factions. Their bosses come with the next parts (names here are the plan) */
+ /* R3 part 2 (21.12.2026): the two Hofamstadt factions. First minibosses since part 4; the second and end bosses come with the next parts (names here are the plan) */
  regulars:{n:'Pub Regulars',reg:'hofamstadt',s:'xaver',lead:'Head Regular Xaver',c:'#c49a22',area:'o_beer',
   d:'Anglers, retired tram drivers and one former goalkeeper, all at the same table every evening. They have survived four floods, six landlords and a smoking ban. They want the river, the beer garden and the noise to stay exactly where they are, and they are happy to explain why, from the beginning.',
   perks:['A strong stomach and a recovery that never hurries','Food that heals more, eaten at a proper table','Gear from the regulars’ fishing shed'],e:{hpP:.06,regenI:.2,feed:.25},soon:[2],
@@ -167,7 +167,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_beer',t:'The gravel under the beer garden, but not the tables, not the trees and, she was told at length, not the end table'},
  {at:'o_flat',t:'The show flat’s guest bathroom, bought off-plan. There is no plan for the pipes'},
  {at:'o_street',t:'Three empty shops on the old high street, to become “flagship living”. The closing-down sale is included and cannot be closed'},
- {at:'o_phase',t:'One parking space under Phase One, wider than the flat above it and only slightly cheaper'}]};
+ {at:'o_phase',t:'One parking space under Phase One, wider than the flat above it and only slightly cheaper'},
+ {at:'headregular',t:'The button shop and the outfitter next door, from Riverside Lofts, who had owned them for about an hour'},
+ {at:'curator',t:'Six finished lofts in Phase One, “at a very discreet price”, from an investor who would rather not be named'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -204,7 +206,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_beer',t:'BEER GARDEN: benches back in service and no longer folding by themselves. The end table is still reserved.'},
  {at:'o_flat',t:'RIVERSIDE LOFTS: viewings daily at the show flat. White shoes requested. Please do not ask about the noise.'},
  {at:'o_street',t:'OLD HIGH STREET: fresh bread again from six. The gumball machine is out of order and has been told so.'},
- {at:'o_phase',t:'PHASE ONE LOFTS: parcels may now be collected at the front desk. Please bring proof of address, income and taste.'}]};
+ {at:'o_phase',t:'PHASE ONE LOFTS: parcels may now be collected at the front desk. Please bring proof of address, income and taste.'},
+ {at:'headregular',t:'RIVERSIDE LOFTS: quiet neighbours wanted. Quiet is defined on pages four to nineteen.'},
+ {at:'curator',t:'PUB REGULARS: one chair free at the end table. Applicants must know at least one flood personally.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
