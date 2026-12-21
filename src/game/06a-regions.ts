@@ -42,7 +42,7 @@ const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf(
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
-REGION_SIGNS.hofamstadt=[[288,394,'ALLOTMENTS','#d7ded9',10]]; /* R3 parts 2, 3 and 5: the earlier signs are areas now, their names stand on the map; the allotments south of the road are still free */
+REGION_SIGNS.hofamstadt=[[288,394,'ALLOTMENTS','#d7ded9',10]]; /* R3 parts 2, 3 and 5: the earlier signs are areas now, their names stand on the map; the allotments south of the road are still free (part 6 put the brewery and the lounge to their right) */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -171,7 +171,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'headregular',t:'The button shop and the outfitter next door, from Riverside Lofts, who had owned them for about an hour'},
  {at:'curator',t:'Six finished lofts in Phase One, “at a very discreet price”, from an investor who would rather not be named'},
  {at:'o_boat',t:'The boathouse, “four berths, one of them dry”. The boats have been given until Friday'},
- {at:'o_pool',t:'Forty-one pool loungers and the strip of roof they stand on, to be let by the hour, towel extra'}]};
+ {at:'o_pool',t:'Forty-one pool loungers and the strip of roof they stand on, to be let by the hour, towel extra'},
+ {at:'o_brew',t:'The ice cellar under the Old Brewery, “naturally cooled living”, forty units, no windows, one ghost of a smell'},
+ {at:'o_lounge',t:'The Quiet Lounge, silence included. She has already raised the rent for it, in a whisper'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -212,7 +214,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'headregular',t:'RIVERSIDE LOFTS: quiet neighbours wanted. Quiet is defined on pages four to nineteen.'},
  {at:'curator',t:'PUB REGULARS: one chair free at the end table. Applicants must know at least one flood personally.'},
  {at:'o_boat',t:'THE BOATHOUSE: now a concept space. Anglers are welcome to come and look at where they used to stand.'},
- {at:'o_pool',t:'INFINITY POOL: free swimming on Sundays, by order of the Pub Regulars. Please return the flamingo to its queue.'}]};
+ {at:'o_pool',t:'INFINITY POOL: free swimming on Sundays, by order of the Pub Regulars. Please return the flamingo to its queue.'},
+ {at:'o_brew',t:'OLD BREWERY: viewings daily. Please bring a coat. The barrels have been asked to stay where they are.'},
+ {at:'o_lounge',t:'QUIET LOUNGE: brass band practice, Thursdays at eight. Earplugs are for sale at the door, by the pair or as a season ticket.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

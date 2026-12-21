@@ -149,8 +149,8 @@ const STAGE_CLEAN:{a:string[],at:string,pre?:number,d:(string|number)[][]}[]=[
  {a:['h_picket','h_quay','h_ship','h_club','h_unionhall'],at:'fac:mgmt',d:[['lamp',150,10],['lamp',160,10]]},
  {a:['s_saltstore','s_tower','s_lodge','s_crypt'],at:'fac:syndicate',d:[['lamp',150,10],['lamp',160,10]]}, /* R2 part 5: the Stadtalt rival grounds */
  {a:['s_stag','s_laundry','s_backoffice','s_hq'],at:'fac:heritage',d:[['lamp',150,10],['lamp',160,10]]},
- {a:['o_boat'],at:'fac:lofts',d:[['lamp',150,10],['lamp',160,10]]}, /* R3 part 5: the Hofamstadt rival grounds */
- {a:['o_pool'],at:'fac:regulars',d:[['lamp',150,10],['lamp',160,10]]}];
+ {a:['o_boat','o_brew'],at:'fac:lofts',d:[['lamp',150,10],['lamp',160,10]]}, /* R3 part 5: the Hofamstadt rival grounds */
+ {a:['o_pool','o_lounge'],at:'fac:regulars',d:[['lamp',150,10],['lamp',160,10]]}];
 const stageCleanFor=(aid:string)=>{const z='zone:'+zoneOf(aid);return STAGE_CLEAN.filter(c=>(c.a.includes(aid)||c.a.includes(z))&&cleanOn(c))};
 /* key part for the stage cache: which of the area's entries are drawn now */
 const stageCleanKey=(aid:string)=>STAGE_CLEAN.map((c,i)=>(c.a.includes(aid)||c.a.includes('zone:'+zoneOf(aid)))&&cleanOn(c)?i:'').filter(x=>x!=='').join('.');

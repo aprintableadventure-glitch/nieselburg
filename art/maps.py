@@ -413,6 +413,11 @@ def hofamstadt():
     for i,x0 in enumerate((52,64,76,88)):
         R(c,x0,87,x0+10,95,['#4a4a2a','#3e4a2a'][i%2]);R(c,x0+1,88,x0+4,91,cols[i]);tall(x0+1,88,x0+4,91,1)
         for y in(89,91,93):c.line(x0+5,y,x0+8,y,'#5a8a44')
+    # part 6: on the south bank the old brewery (red brick, a round chimney, barrels in the yard) and the lofts' quiet lounge (a glass pavilion)
+    R(c,97,88,113,97,'#9a4a32');tall(97,88,113,97,4);R(c,97,88,113,90,'#7a3a2a');R(c,99,82,102,90,'#8a3a2a');tall(99,82,102,90,5);c.px(100,81,'#c9ced6');c.px(101,80,'#c9ced6')
+    for x in(104,107,110):R(c,x,92,x+1,94,'#f2c14e')
+    R(c,132,88,147,97,'#c9ced6');tall(132,88,147,97,3);R(c,133,90,146,96,'#7fb0d0')
+    for x in(136,140,143):c.line(x,90,x,95,'#d8ccbf')
     # the next building site on the right of the island: a pit, a crane, a very big sign
     R(c,118,62,154,73,'#7a6a4a');noise(c,118,62,154,73,['#6a5a3e','#8a7a56'],90);R(c,122,64,138,71,'#4f463e')
     c.line(144,60,144,72,'#f2c14e');c.line(134,60,152,60,'#f2c14e');c.line(136,60,136,65,'#9aa3ad');R(c,146,66,153,70,'#f4efe6')
@@ -425,7 +430,7 @@ def hofamstadt():
     for y in range(85,H,3):c.line(36,y,45,y,'#a09888')
     # the bus stop of the 12 at the bottom left: a shelter and a blue sign
     R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#3b6fd1')
-    for x,y in((6,64),(14,68),(22,63),(84,66),(112,68),(6,92),(104,91),(116,93),(134,90),(150,94),(126,4),(4,5)):tree(c,x,y,2)
+    for x,y in((6,64),(14,68),(22,63),(84,66),(112,68),(6,92),(118,93),(126,91),(152,93),(126,4),(4,5)):tree(c,x,y,2)
     return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c

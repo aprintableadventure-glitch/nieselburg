@@ -122,6 +122,17 @@ const MON={
  flamingo:{n:'Inflatable Flamingo With a Waiting List',tp:'swift',lv:305,s:'flamingo',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['skimmerpole',.03],['monorobe',.02]]},
  patioheater:{n:'Patio Heater Warming the Whole Sky',el:['fire',.4],act:'stun',lv:305,s:'patioheater',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['monorobe',.04],['cocktailtray',.02],['lanerope2h',.015]]},
  smartmirror:{n:'The Smart Mirror That Sells You a Better You',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'smartmirror',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['skimmerpole',.5],['monorobe',.5],['lanerope2h',.3]]},
+ /* R3 part 6 (21.12.2026): the second grounds against the beaten faction (320-360), the same shapes as MV Next Day Delivery and the Last-Mile Van Depot.
+    Pub Regulars ground, the Old Brewery: shut since 1987, but the Regulars kept the key and the cellar kept its temper */
+ beerbarrel:{n:'Beer Barrel That Rolls Where It Likes',tp:'brute',lv:340,s:'beerbarrel',hp:700,dm:[30,66],arm:10,acc:96,eva:72,sp:2.4,xp:54,c:[32,54],d:[['bungmallet',.03],['brewapron',.02]]},
+ depositcrate:{n:'Bottle Crate Collecting Deposits',tp:'swift',act:'steal',lv:340,s:'depositcrate',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['cellarclogs',.03],['bungmallet',.02]]},
+ iceblock:{n:'Ice Block From the Winter of 1962',el:['cold',.4],act:'stun',lv:340,s:'iceblock',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['brewapron',.04],['cellarclogs',.02]]},
+ brewkettle:{n:'The Brew Kettle That Enforces the Purity Law',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:340,s:'brewkettle',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['bungmallet',.5],['brewapron',.5]]},
+ /* Riverside Lofts ground, the Quiet Lounge: a members' room for silence, and everything in it that is very loud about it */
+ whitenoise:{n:'White Noise Machine With a Lot to Say',tp:'swift',lv:340,s:'whitenoise',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['yogamat',.03],['loungecardi',.02]]},
+ massagechair:{n:'Massage Chair That Will Not Let Go',tp:'armoured',lv:340,s:'massagechair',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['quietsign',.03],['yogamat',.02]]},
+ decibelmeter:{n:'Decibel Meter on a Hair Trigger',el:['light',.4],act:'stun',lv:340,s:'decibelmeter',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['loungecardi',.04],['quietsign',.02]]},
+ winefridge:{n:'The Wine Fridge With a Door Policy',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'winefridge',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['yogamat',.5],['loungecardi',.5]]},
  /* V3 Stadtalt (R2 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost ones (values from FOE_CURVE).
     Old Town Heritage Society, the Old Town Museum courtyard: the exhibits have heard about the key boxes and left their cases */
  audioguide:{n:'Audio Guide That Will Not Stop',lv:260,s:'audioguide',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['heritagebrooch',.03],['attendcardi',.02]]},
