@@ -21,7 +21,7 @@ const foeArm=(S,m)=>fl(S.def*(1-(m.apen||0))*(1-foeAP(m))); /* your Armour again
 const hitsYou=(S,m)=>{const u=(S.untouch?KS.untouch.dmg:1)*(1-graze(S,m));const[lo,hi]=[0,1].map(i=>{const h=Math.round(m.dm[i]*u);return foeDmg(S,m,h)+(m.trueP?Math.round(h*m.trueP):0)});return range(lo,hi)};
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
- if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;
+ if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;else if(a&&a.k==='jcw')doing='Sorting Krystal’s scrap tray';
  return `<div class="brand">${heroSpr(36)}<div><h1><img src="${TITLEIMG.logo}" alt="Nieselburg" class="logo"></h1><small>working title · prototype 0.131</small><small class="dsm">${doing}</small></div></div>
  <button class="gearbtn" data-a="opts" aria-label="Settings" title="Settings">⚙</button> <!-- Lutz 19.12.: the gear sits in the top row, between the title and the level. Lutz 20.12.: on phones the header keeps 2 rows (style.css) -->
  <div class="chip hlv"><span class="pix" style="color:var(--blue)">Lv ${st.lvl}</span><div class="mini"><div class="bar ex"><i id="hxp"></i></div><div class="nums" id="hxpt"></div></div></div>

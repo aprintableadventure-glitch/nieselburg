@@ -353,10 +353,12 @@ const farmTo=k=>k===B.farm?E.PROF_MAX:E.PROF_HALF;
 function farmAdd(k,t){B.farmT[k]=(B.farmT[k]||0)+t}
 /* the highest open trade ground of trade k whose bottom level the hero has reached (Day shift) */
 function farmGround(k){const st=E.st;let best=null;for(const A of E.AREAS){if(A.trade!==k||!A.sp||!E.isOpen(A.id))continue;const r=E.areaLv(A.id,0);if(!r||r[0]>st.lvl-B.margin||B.ban[A.id+':0']>B.t)continue;if(!best||(A.tst||0)>(best.tst||0))best=A}return best}
-function farmWay(k){const st=E.st,g=farmGround(k);if(g)return{k,g};
+function farmWay(k){const st=E.st;if(k==='jewel'&&E.jewelOpen()&&!B.noTray&&st.coins>=50)return{k,s:'tray'}; /* 21.12.2026: the Vault grounds give hardly any jewelcraft XP (only the boxes), so the farmer sorts the tray first */
+ const g=farmGround(k);if(g)return{k,g};
  if(k==='gard'&&!E.gOpen()&&E.isOpen('garden'))return{k,g:E.AR.garden}; /* the garden opens with mastery of Mrs Annen's Garden: the farmer fights there for it */
  if(k==='fish'&&!B.noFish&&E.isOpen('fountain'))return{k,s:'fish'};
- if(k==='cook'&&st.flags.boss_toilet&&cookPick())return{k,s:'cook'};return null}
+ if(k==='cook'&&st.flags.boss_toilet&&cookPick())return{k,s:'cook'};
+ return null}
 function farm(){const st=E.st;if(B.t-(B.lastFarm||-1e9)<FARM_EVERY||(st.act&&(st.act.k==='rest'||st.act.boss)))return;B.lastFarm=B.t;
  if(B.t>=(B.farmNext||0)){B.farmLvs.push([Math.round(B.t/3600),...FARM_K.map(farmLv)]);B.farmNext=(B.farmNext||0)+36000}
  const ks=FARM_K.filter(k=>E.PROF[k]&&farmLv(k)<farmTo(k)).sort((a,b)=>(b===B.farm)-(a===B.farm)||farmLv(a)-farmLv(b));
@@ -366,9 +368,13 @@ function farm(){const st=E.st;if(B.t-(B.lastFarm||-1e9)<FARM_EVERY||(st.act&&(st
 function farmGo(w){const st=E.st;
  if(w.s==='fish'){fishSession(B.farmSess);return}
  if(w.s==='cook'){cookSession(B.farmSess);return}
+ if(w.s==='tray'){traySession(B.farmSess);return}
  const a=w.g.id,prev=B.cur;if((st.adiff||{})[a])E.act('shift',a+':0');E.act('stop');E.act('enter',a);if(!(st.act&&st.act.k==='fight'&&st.act.a===a)){go(prev||chooseArea());return}
  let t=0;while(st.act&&st.act.k==='fight'&&st.act.a===a&&t<B.farmSess){E.tick(.5);t+=.5}
  B.t+=t;farmAdd(w.k,t);B.farmTg[a]=(B.farmTg[a]||0)+t;if(!(st.act&&st.act.k==='rest'))go(prev||chooseArea())}
+/* sort Krystal's scrap tray for jewelcraft XP until the session ends or the coins run out (the farmer pays what it can, like bait) */
+function traySession(dur){const st=E.st;E.act('stop');E.act('jcw');if(!(st.act&&st.act.k==='jcw')){go(B.cur||chooseArea());return}
+ let t=0;while(st.act&&st.act.k==='jcw'&&t<dur){E.tick(.5);t+=.5}B.t+=t;B.trayT=(B.trayT||0)+t;farmAdd('jewel',t);if(st.act&&st.act.k==='jcw')E.act('stop');go(B.cur||chooseArea())}
 /* the small end boss of the main trade's stage-3 ground (far grounds), once the ground is cleared: tried like a story boss (from P.bossAt of its level,
    after a loss only FARM_BOSS_GAP seconds and P.bossFarm levels later). Logged as first['Trade boss'] */
 const FARM_BOSS_GAP=7200;
