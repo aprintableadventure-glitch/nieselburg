@@ -29,6 +29,8 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'hafenost',at:'fac:mgmt',d:[['flag',600,70,'#3b6fd1','#9fd3ff','SYNERGY'],['flag',548,42,'#3b6fd1','#9fd3ff','SYNERGY']]},
  {z:'stadtalt',at:'fac:heritage',d:[['flag',150,112,'#2e7a3e','#f4efe6','LISTED'],['flag',362,36,'#2e7a3e','#f4efe6','LISTED']]}, /* R2 part 4 */
  {z:'stadtalt',at:'fac:syndicate',d:[['flag',562,276,'#8a5aa8','#f4efe6','5 STARS'],['flag',588,166,'#8a5aa8','#f4efe6','5 STARS']]},
+ {z:'hofamstadt',at:'fac:regulars',d:[['flag',102,96,'#c49a22','#1b1b22','CHEERS'],['flag',332,58,'#c49a22','#1b1b22','CHEERS']]}, /* R3 part 4 */
+ {z:'hofamstadt',at:'fac:lofts',d:[['flag',572,204,'#2db3a6','#1b1b22','QUIET'],['flag',588,54,'#2db3a6','#1b1b22','QUIET']]},
  {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]},
  {z:'hafenost',at:'lodge:hafenost',d:[['hut',317,24],['win',324,28]]},
  {z:'stadtalt',at:'clear',d:[['sign',250,6,142,14,'B. BIRZER HISTORIC HOMES','#f2c14e','#1f3a7a']]},
@@ -94,6 +96,11 @@ const PAPER:{id:string,at:string,head:()=>string,sub:()=>string,t:()=>string}[]=
   t:()=>'Since the superhost lost his fight, the caretaker has a laminated membership card and a seat at the Tuesday meeting. Chairwoman Adelheid calls him “not entirely hopeless”. Mrs Birzer has no view on the row, only on the market hall.'},
  {id:'fac_syndicate',at:'fac:syndicate',head:()=>'Kumpfmühl caretaker co-hosts for Holiday Let Syndicate',sub:()=>'Heritage Society: “We have written to the council”',
   t:()=>'Since the chairwoman lost her fight, the caretaker has a key-box code for half the old town. Superhost Jonas calls him “a total asset, bro”. Mrs Birzer has no view on the row, only on the bridge tower.'},
+ /* R3 Hofamstadt part 4: whose side the caretaker took on the riverbank */
+ {id:'fac_regulars',at:'fac:regulars',head:()=>'Kumpfmühl caretaker gets a chair at the end table',sub:()=>'First new regular since 1974. Riverside Lofts “saddened by the volume”',
+  t:()=>'Since the loft curator lost her fight, the caretaker drinks with the Pub Regulars. Head Regular Xaver calls him “a good listener, so far”. Mrs Birzer has no view on the noise, only on the balconies.'},
+ {id:'fac_lofts',at:'fac:lofts',head:()=>'Kumpfmühl caretaker joins Riverside Lofts in noise dispute',sub:()=>'Pub Regulars reply with a song. It has eleven verses',
+  t:()=>'Since the head regular lost his fight, the caretaker has a chip for the front door of Phase One. Loft Curator Clarissa calls him “a very authentic addition”. Mrs Birzer has no view on the noise, only on the button shop.'},
  /* 21.12.2026: the flat of a finished district is let */
  {id:'lodge_hafenost',at:'lodge:hafenost',head:()=>`Harbour master’s hut let to ${lodgerIn('hafenost')?.n||'a new tenant'}`,sub:()=>'“Waterside loft”, says Mrs Birzer. “Foghorn”, says the tenancy agreement',
   t:()=>`There is a light on at the end of the pier again, and curtains where the tide tables used to hang. ${lodgerIn('hafenost')?.d||''} The foghorn sounds at five. Mrs Birzer lists it as an alarm clock.`},
@@ -134,6 +141,8 @@ const STAGE_CLEAN:{a:string[],at:string,pre?:number,d:(string|number)[][]}[]=[
  {a:['zone:hafenost'],at:'fac:mgmt',d:[['flag',4,2,...MGMT_C]]},
  {a:['zone:stadtalt'],at:'fac:heritage',d:[['flag',4,2,'#2e7a3e','#f4efe6']]},
  {a:['zone:stadtalt'],at:'fac:syndicate',d:[['flag',4,2,'#8a5aa8','#f4efe6']]},
+ {a:['zone:hofamstadt'],at:'fac:regulars',d:[['flag',4,2,'#c49a22','#1b1b22']]},
+ {a:['zone:hofamstadt'],at:'fac:lofts',d:[['flag',4,2,'#2db3a6','#1b1b22']]},
  {a:['zone:hafenost'],at:'clear',d:[['bunting',0,1,200],['plate',172,6,22,7,...BIRZER_C]]},
  /* the rival's ground: dark until you beat its boss, then the lights come back on (people are allowed in again) */
  {a:['h_coldstore','h_sort','h_depot','h_cloud','h_darkstore'],at:'fac:union',d:[['lamp',150,10],['lamp',160,10]]},
