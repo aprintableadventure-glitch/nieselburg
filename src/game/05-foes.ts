@@ -83,6 +83,12 @@ const MON={
  cobble:{n:'Cobblestone That Trips Back',tp:'armoured',lv:240,s:'cobble',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['citymap',.03],['walksandal',.02]]},
  sausagestand:{n:'Haunted Sausage Stand',el:['fire',.4],tp:'brute',act:'stun',lv:240,s:'sausagestand',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['guidebrolly',.04],['souvtee',.02],['flagpole2h',.015]]},
  gargoyle:{n:'The Souvenir Gargoyle',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'gargoyle',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['tourhat',.5],['guidebrolly',.5],['flagpole2h',.3]]},
+ /* V3 Hofamstadt (R3 part 1, 21.12.2026): the arrival area on the swan meadow, where the 12 stops. Things of the riverbank that lost their patience.
+    Values come from FOE_CURVE (AREA_LV), lv/hp/dm here are only the shape (the same as Gate 3 in Hafenost) */
+ grudgeswan:{n:'Swan With a Grudge',tp:'swift',lv:240,s:'grudgeswan',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['floodtee',.03],['floodboots',.02]]},
+ floodgolem:{n:'Flood Barrier Golem',tp:'armoured',lv:240,s:'floodgolem',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['floodboard',.03],['floodboots',.02]]},
+ icequeue:{n:'The Ice Cream Queue',el:['cold',.4],tp:'brute',act:'stun',lv:240,s:'icequeue',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['mooringpin',.04],['floodtee',.02],['puntpole2h',.015]]},
+ bikehydra:{n:'The Bicycle Rack Hydra',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'bikehydra',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['lostbikehelmet',.5],['mooringpin',.5],['puntpole2h',.3]]},
  /* V3 Stadtalt (R2 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost ones (values from FOE_CURVE).
     Old Town Heritage Society, the Old Town Museum courtyard: the exhibits have heard about the key boxes and left their cases */
  audioguide:{n:'Audio Guide That Will Not Stop',lv:260,s:'audioguide',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['heritagebrooch',.03],['attendcardi',.02]]},

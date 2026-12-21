@@ -31,6 +31,7 @@ roof:'On the roof garden the Residents’ Committee waits behind a barricade of 
 eileen:'Chair Eileen lowers her walking stick. “You took my pigeons,” she says. “Now you can explain it to my grandson.” Down on the square, a bus pulls up at the shelter. Big Gaz gets off, followed by the whole Bench Council.',
 h_gate:'The last parcel gives up and lies down at your feet. Its label says RETURN TO SENDER. There is no sender. A man in the Gate 3 hut slides the window open and hands you a leaflet: ONE HARBOUR, TWO SIDES. Down the road, Mrs Birzer is photographing an empty warehouse from three angles.',
 s_dom:'The last selfie stick folds itself up and lies down on the cobbles. A guide with a red umbrella steps over it without looking and leads forty people into the cathedral. Behind the stone bridge two groups are watching you: old ladies in sensible shoes with a clipboard, and young men in quilted gilets with a bag of key boxes. Mrs Birzer is already photographing a doorway.',
+o_swan:'The last swan folds its wings, hisses once for the record and slides back onto the water. The ice cream van starts playing its tune again, half a tone too low. Two groups have been watching from the footbridge: old men with beer mats who nod at you, and a couple in white trainers with a rolled-up plan who photograph the view over your shoulder. Mrs Birzer has taken her shoes off and is pacing out the meadow. She is counting.',
 s_museum:'The audio guide finally says “end of tour” and switches itself off. Chairwoman Adelheid ticks something on her clipboard. “Your shoes are not sensible,” she says, “but your heart may be. We shall see whose side you are on.”',
 s_keybox:'The last key box beeps three times and opens on its own. Superhost Jonas leans out of a window, takes a photo of you for the listing and gives you five stars. “Super responsive,” he says. “Let’s talk once you have picked a side, yeah?”',
 s_bridge:'The little stone man at the top of the bridge sighs, sits back down and goes back to staring at the cathedral. The love locks hang still. Chairwoman Adelheid comes over the bridge with her measuring tape. “Jonas has been asking about you,” she says. “I would like to know what you told him.” She does not wait for an answer.',
@@ -211,6 +212,12 @@ DIARY.push(
   `I did not get on straight away. Next morning the photographer finally came. The photo was on the front page: Mrs Birzer in a new coat in front of the empty bench, MARKET SQUARE CLEANED UP AT LAST. Rents on the square went up the same week. Nobody asked where the lads went. Nobody asked me anything.`,
   `When the bus pulled away, all of them watched. Nobody waved. That is how I knew they meant it.`,
   `I don’t know where it goes. That is the point.`]},
+ {id:'o_swan',t:'Line 12',p:[
+  `The 12 goes over the old bridge so slowly that you can read every sign on it. All of them say how high the water was. The highest one is above the bus.`,
+  `The driver told the whole bus about the big flood. A man at the back told it again, with more water in it. By the time we got to the island I was the only one still sitting down.`,
+  `The swans own the meadow. There is no paper about it, but nobody has ever asked them for one. One looked at me the way Sharon looks at the letter from the council.`,
+  `The flood barriers have stood in the grass since last time, in case. I think in case got bored.`,
+  `Mrs Birzer rang and asked if the river could be moved a little to the left. I said I would look into it.`]},
  {id:'s_dom',t:'Line 1',p:[
   `The 1 is the shortest line in the city and the slowest. It stops at every corner so that someone with a suitcase on wheels can get on, and at the next corner so that they can get off again.`,
   `Cathedral Square is very old and very full. Every group has a guide, every guide has an umbrella and every umbrella is a different colour, so that nobody gets lost. Everybody gets lost.`,
@@ -365,7 +372,7 @@ DIARY.push(...Object.entries({
  barry:['Binbag Barry','A fox has decided we are a team. He finds the good bins, I open them. Everyone round here calls him Binbag Barry, like he has always been here.','Dale chased him off the balcony with a broom. Barry came back with Dale’s lost lighter in his mouth. Now Dale leaves him the crusts.'],
  glint:['Glint','A magpie dropped a ring on Krystal’s bench and would not leave until I took it. Krystal says that means we are engaged now. Her name is Glint.','Glint steals everything shiny in the flat. Sharon’s earrings, Dale’s bottle tops, the foil off the butter. She always gives my stuff back. Only mine.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
-const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9','s_dom','chairwoman','superhost','inspector','cleaningcrew','founder','algorithm'];
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9','s_dom','chairwoman','superhost','inspector','cleaningcrew','founder','algorithm','o_swan'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
 const dKey=e=>e.pet?999:e.bingo?(st.bingo&&st.bingo.at&&st.bingo.at[e.id]!=null?st.bingo.at[e.id]:DIARY_ORDER.indexOf('eileen'))+.6+DIARY_ORDER.indexOf(e.id)/1000:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':st.ten.slots.indexOf(e.ten)===2?'h_gate':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));

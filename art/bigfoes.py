@@ -1388,6 +1388,52 @@ def algorithm():
     c.rect(24,120,104,126,'#474d58')
     shade3(c);mood(c,48,72,40,'smug',col=K,w=4,h=4,my=56,mw=12);return c
 FOES.update({'founder':founder,'algorithm':algorithm})
+# ---------------- Hofamstadt (R3 part 1, 21.12.2026): the swan meadow, where the 12 stops ----------------
+def grudgeswan():
+    c=C(64,64);DW='#d8ccbf'
+    c.poly([(34,36),(60,6),(62,24),(58,42)],DW);c.poly([(28,38),(46,2),(52,16),(48,38)],WH)
+    for x0,y0,x1,y1 in((36,30,47,8),(42,32,51,18),(50,32,60,14)):c.line(x0,y0,x1,y1,'#a99b8b')
+    c.ell(38,44,20,12,WH);c.poly([(52,42),(63,38),(58,50)],WH)
+    c.rect(16,20,22,46,WH);c.ell(19,46,6,6,WH);c.ell(17,14,8,7,WH)
+    c.rect(32,56,34,61,K);c.rect(44,56,46,61,K);c.rect(27,61,35,62,K);c.rect(39,61,47,62,K)
+    shade3(c);c.rect(9,12,13,17,K);c.poly([(10,13),(0,17),(1,20),(10,19)],'#f09440');c.line(1,18,9,17,'#8a3d16')
+    c.rect(14,11,17,14,R);c.px(14,11,WH);c.line(12,8,18,10,K);return c
+def floodgolem():
+    c=C(64,64);A1='#c9ced6';A2='#9aa3ad';SB='#b58a62'
+    for i,y in enumerate((8,18,28,38)):c.rect(14,y,49,y+9,A1 if i%2 else A2);c.line(14,y+9,49,y+9,'#6c7380')
+    c.rect(9,4,14,50,'#474d58');c.rect(49,4,54,50,'#474d58')
+    c.ell(5,34,5,9,SB);c.ell(58,34,5,9,SB);c.ell(18,55,11,6,SB);c.ell(45,55,11,6,SB)
+    shade3(c);c.line(15,40,48,40,'#4a7ea6');c.line(15,41,48,41,'#4a7ea6')
+    for x in(18,26,37,44):c.line(x,42,x,45,'#4a7ea6')
+    for y in(10,46):c.px(11,y,WH);c.px(52,y,WH)
+    c.rect(16,53,20,54,'#5e3f28');c.rect(43,53,47,54,'#5e3f28')
+    mood(c,24,39,17,'angry',col=Y,w=5,h=4,my=29,mw=12);return c
+def icequeue():
+    c=C(64,64);WF='#cc9450'
+    for x,col in((50,'#94d26a'),(32,'#f6d8bc'),(14,'#ee7ab4')):
+        c.poly([(x-10,32),(x+11,32),(x+1,62)],WF);c.ell(x,24,11,10,col);c.ell(x,13,8,6,light(col,.35));c.ell(x,6,2,2,R)
+        for k in(-7,0,7):c.ell(x+k,32,3,3,col)
+        for k in(0,6):c.line(x-7+k,38,x+1+k//2,54-k,'#a0703a');c.line(x+8-k,38,x+1-k//2,54-k,'#a0703a')
+    shade3(c)
+    for x in(50,32,14):eye(c,x-6,20,EYE,3,4);eye(c,x+3,20,EYE,3,4);c.rect(x-3,28,x+3,28,K);c.line(x-7,17,x-4,18,K);c.line(x+4,18,x+7,17,K)
+    c.rect(0,34,9,45,WH);c.rect(0,34,9,34,'#a99b8b');c.rect(2,37,3,42,R);c.rect(5,37,7,37,R);c.rect(7,37,7,42,R)
+    return c
+def bikehydra():
+    c=C(64,64);T='#2db3a6';B3='#3b6fd1';ST='#9aa3ad'
+    for x in(15,48):
+        c.ell(x,47,14,14,'#34373c');c.ell(x,47,10,10,None)
+        for dx,dy in((10,0),(0,10),(7,7),(7,-7)):c.line(x-dx,47-dy,x+dx,47+dy,'#c9ced6')
+        c.ell(x,47,2,2,ST)
+    for d in(0,1,2):
+        c.line(15+d,47,32+d,34,R);c.line(48+d,47,32+d,34,R);c.line(32+d,36,12+d,16,T);c.line(32+d,36,32+d,12,R);c.line(32+d,36,51+d,16,B3)
+    c.rect(20,33,44,36,ST)
+    for x,y in((12,13),(32,8),(52,13)):
+        c.rect(x-9,y-6,x+9,y-4,'#474d58');c.rect(x-10,y-5,x-8,y-1,K);c.rect(x+8,y-5,x+10,y-1,K);c.ell(x,y,5,5,'#6c7380');c.ell(x,y,4,4,Y)
+    shade3(c)
+    for x,y in((12,13),(32,8),(52,13)):c.rect(x-3,y-2,x-2,y,K);c.rect(x+2,y-2,x+3,y,K);c.rect(x-2,y+2,x+2,y+2,K);c.px(x-1,y+3,WH);c.px(x+1,y+3,WH)
+    for x,y in((3,24),(22,20),(43,22),(60,26)):c.px(x,y,'#faea9c');c.px(x+1,y+1,'#faea9c');c.px(x,y+2,'#faea9c')
+    return c
+FOES.update({'grudgeswan':grudgeswan,'floodgolem':floodgolem,'icequeue':icequeue,'bikehydra':bikehydra})
 def rle(row):
     o='';i=0
     while i<len(row):

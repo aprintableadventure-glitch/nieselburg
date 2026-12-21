@@ -369,6 +369,64 @@ def stadtalt():
     # trees on the little squares
     for x,y in((34,52),(110,70),(90,84),(150,92),(6,46)):tree(c,x,y,2)
     return c
+def hofamstadt():
+    """Hofamstadt (V3, R3): across the stone bridge. The main river along the bottom with the bridge from the old town, the island with the
+    swan meadow, the riverside road and the building site of the lofts in the middle, the narrow north arm with a footbridge and a weir,
+    and the old high street with its beer garden on the north bank. Later areas go up from the meadow into the north bank."""
+    import math
+    c=C(W,H);R(c,0,0,W,H,'#3d5a32');noise(c,0,0,W,H,['#45663a','#36502c','#4a6b3a'],2600)
+    # north bank: the old quarter, paved, with the high street across it and lanes down to the water
+    R(c,30,4,122,46,'#6a6258');noise(c,30,4,122,46,['#71695e','#635b52','#7a7266'],700)
+    cols=['#9a4a32','#a85a3a','#8a3a2a','#b06a44','#7a3a2a','#c07a4a']
+    for x0,y0,x1,y1 in((32,5,70,18),(78,5,120,18),(32,27,68,40),(80,27,104,40)):roofs(c,x0,y0,x1,y1,cols,int((x1-x0)*(y1-y0)/8))
+    R(c,22,20,138,25,'#b0a493');noise(c,22,20,138,25,['#bfb3a2','#a2967f'],90)
+    for x0,y0,x1,y1 in((71,0,76,46),(106,24,110,46)):R(c,x0,y0,x1,y1,'#b0a493')
+    # a little church at the end of the high street
+    R(c,112,30,122,38,'#d8ccbf');tall(112,30,122,38,3);R(c,112,30,122,32,'#8a3a2a');R(c,108,28,112,34,'#f4efe6');tall(108,28,112,34,6);c.px(109,29,'#2db3a6')
+    # the beer garden on the left: gravel, chestnut trees in rows, long tables, a string of lamps
+    R(c,2,12,28,42,'#a2967f');noise(c,2,12,28,42,['#b0a493','#8e8378'],120)
+    for y in(20,28,36):
+        for x in(6,14,22):R(c,x-2,y+2,x+3,y+3,'#8a6142')
+    for y in(15,24,33):
+        for x in(5,14,23):tree(c,x,y,2)
+    # the lofts on the right of the north bank: two white cubes with glass fronts, a third still in scaffolding
+    for x0,y0 in((126,8),(142,14)):R(c,x0,y0,x0+13,y0+12,'#d8ccbf');tall(x0,y0,x0+13,y0+12,5);R(c,x0+1,y0+2,x0+12,y0+10,'#7fb0d0');c.line(x0+1,y0+6,x0+11,y0+6,'#d8ccbf');c.line(x0+6,y0+2,x0+6,y0+9,'#d8ccbf')
+    R(c,130,30,152,42,'#8a8070');noise(c,130,30,152,42,['#7a7060','#9a9080'],60)
+    for x in range(131,152,4):c.line(x,31,x,41,'#c49a22')
+    for y in(31,36,41):c.line(130,y,151,y,'#c49a22')
+    # the north arm of the river, with the weir and the footbridge
+    for x in range(W):
+        yc=52+round(2*math.sin(x/20))
+        R(c,x,yc-5,x+1,yc+5,'#2f5a7a');c.px(x,yc-6,'#4a6a5a');c.px(x,yc+5,'#4a6a5a')
+        if x%6==0:c.px(x,yc-2+(x//6)%4,'#5f8fb0')
+    for y in range(46,58):c.px(120,y,'#8a8070');c.px(121,y,'#f4efe6');c.px(122,y,'#a8d6ff' if y%2 else '#7fb0d0')
+    R(c,72,44,76,60,'#8a6142');tall(72,44,76,60,1)
+    for y in range(44,60,2):c.line(72,y,75,y,'#5e3f28')
+    # the island: the swan meadow (lighter grass, a pond, swans), paths, the riverside road where the cars drive
+    R(c,28,60,68,73,'#52803e');noise(c,28,60,68,73,['#5a8a44','#4a7438','#6a9a50'],160)
+    c.ell(36,66,5,2,'#2f5a7a');c.px(35,66,'#f4efe6');c.px(38,65,'#f4efe6');c.px(50,63,'#f4efe6');c.px(62,69,'#f4efe6')
+    R(c,0,75,W,84,'#34373c');noise(c,0,75,W,84,['#3a3e44','#2f3237'],220)
+    for x in range(0,W,7):c.line(x,79,x+3,79,'#c9b27a')
+    R(c,0,74,W,75,'#a2967f');R(c,0,84,W,85,'#a2967f');R(c,72,59,76,75,'#b0a493')
+    # the boathouse and its slipway, allotments on the south side of the road
+    R(c,92,62,108,71,'#8a6142');tall(92,62,108,71,3);R(c,92,62,108,64,'#5e3f28');R(c,95,57,99,62,'#a99b8b');c.line(101,58,106,58,'#c8323b')
+    for i,x0 in enumerate((52,64,76,88)):
+        R(c,x0,87,x0+10,95,['#4a4a2a','#3e4a2a'][i%2]);R(c,x0+1,88,x0+4,91,cols[i]);tall(x0+1,88,x0+4,91,1)
+        for y in(89,91,93):c.line(x0+5,y,x0+8,y,'#5a8a44')
+    # the next building site on the right of the island: a pit, a crane, a very big sign
+    R(c,118,62,154,73,'#7a6a4a');noise(c,118,62,154,73,['#6a5a3e','#8a7a56'],90);R(c,122,64,138,71,'#4f463e')
+    c.line(144,60,144,72,'#f2c14e');c.line(134,60,152,60,'#f2c14e');c.line(136,60,136,65,'#9aa3ad');R(c,146,66,153,70,'#f4efe6')
+    # the main river along the bottom and the stone bridge from the old town
+    for x in range(W):
+        yb=99+round(1.5*math.sin(x/15+1))
+        R(c,x,yb,x+1,H,'#2f5a7a');c.px(x,yb-1,'#4a6a5a')
+        if x%5==0:c.px(x,yb+3+(x//5)%5,'#5f8fb0')
+    R(c,36,84,46,H,'#8a8070');tall(36,96,46,H,2)
+    for y in range(85,H,3):c.line(36,y,45,y,'#a09888')
+    # the bus stop of the 12 at the bottom left: a shelter and a blue sign
+    R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#3b6fd1')
+    for x,y in((6,64),(14,68),(22,63),(84,66),(112,68),(6,92),(104,91),(116,93),(134,90),(150,94),(126,4),(4,5)):tree(c,x,y,2)
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -377,10 +435,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(depth(block()))),'square':uri(img(depth(square()))),'street':uri(img(depth(street()))),
- 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far()))),'stadtalt':uri(img(depth(stadtalt())))}
+ 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far()))),'stadtalt':uri(img(depth(stadtalt()))),'hofamstadt':uri(img(depth(hofamstadt())))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street','city','hafenost','trades','tfar','stadtalt'):
+    for n in('block','square','street','city','hafenost','trades','tfar','stadtalt','hofamstadt'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})

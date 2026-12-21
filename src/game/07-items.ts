@@ -90,6 +90,7 @@ Object.assign(ICON_OF,{vergercassock:'cloak',vergerstaff:'poker',cryptslippers:'
 Object.assign(ICON_OF,{foundersceptre:'poker',foundercrown:'crown',pricingstylus:'wrappole',greenlight:'battery',wardencloak:'fleece',towerkeys:'keyring',stairsocks:'socks',towerbell:'bell',pikestaff:'poker',patriciangown:'cloak',laundrytabard:'apron',pushbar:'rail',lintfilter:'pad',superhostbadge:'medal',steamwand:'pipe',hotelrobe:'labcoat'}); /* R2 Stadtalt part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{attendcardi:'fleece',heritagebrooch:'pendant',donttouch:'chalkboard',halberd2h:'poker',cityreplica:'bigkey',founderstick:'broom',twinset:'fleece',superhostcap:'cap',keybunch:'key',hotelslip:'socks',suitcase2h:'bag',mastercode:'card',feemop:'broom',passivegilet:'waistcoat'}); /* R2 Stadtalt part 2: the two faction areas */
 Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
+Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
@@ -147,6 +148,10 @@ Object.assign(ITEMS,{
  souvtee:{n:'I Love Stadtalt T-Shirt',sl:'body',st:{hp:70,eva:12,resF:.12},t:'#c8323b'},guidebrolly:{n:'Tour Guide’s Umbrella',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#3b6fd1'},
  walksandal:{n:'Sensible Walking Sandals',sl:'feet',st:{def:10,hp:30,eva:6},t:'#8a6142'},citymap:{n:'Laminated City Map',sl:'off',st:{def:16,hp:30},t:'#f4efe6'},
  tourhat:{n:'Tour Group Sun Hat',sl:'head',st:{hp:40,eva:14,resL:.15},t:'#f2c14e'},
+ /* V3 Hofamstadt (R3 part 1): loot from the Swan Meadow Stop, as strong as Gate 3's */
+ floodtee:{n:'I Survived the Flood T-Shirt',sl:'body',st:{hp:70,eva:12,resC:.12},t:'#3b6fd1'},mooringpin:{n:'Bent Mooring Spike',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#9aa3ad'},
+ floodboots:{n:'Wellies From the Last Flood',sl:'feet',st:{def:10,hp:30,eva:6},t:'#2f8a4a'},floodboard:{n:'One Plank of Flood Barrier',sl:'off',st:{def:16,hp:30},t:'#c9ced6'},
+ lostbikehelmet:{n:'Bicycle Helmet Somebody Will Miss',sl:'head',st:{hp:40,eva:14,resL:.15},t:'#2db3a6'},
  reeferhat:{n:'Reefer Beanie',sl:'head',st:{hp:40,eva:14,resC:.15},t:'#3b6fd1'},
  /* F1/R1 part 2: loot from the two faction areas (Canteen Yard: Night Shift Union, Glass Office Car Park: Logistics Management) */
  unionfleece:{n:'Union Fleece',sl:'body',st:{hp:80,def:12,resF:.12},t:'#c8323b'},lockerkey:{n:'Locker Key on a Lanyard',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c8323b'},
@@ -220,6 +225,7 @@ Object.assign(ITEMS,{
  halberd2h:{n:'Museum Halberd (Do Not Remove)',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
  suitcase2h:{n:'Overpacked Suitcase on a Handle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5aa8'},
  flagpole2h:{n:'Tour Guide’s Flag Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
+ puntpole2h:{n:'Five-Metre Punt Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#b58a62'},
  crowbar2h:{n:'Two-Metre Crowbar',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
  soupaddle:{n:'Industrial Soup Paddle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
  flipchart:{n:'Flip-Chart Easel',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5a34'},
@@ -309,6 +315,8 @@ Object.assign(ITEMS,{
  hourscrubs:{n:'Scrubs of the Fourteenth Hour',sl:'body',uq:'divine',st:{hp:140,eva:20,regenP:.006,ls:.05,resL:.2},t:'#6fb7ff'},
  pilgrimbadge:{n:'The Badge From Every Pilgrimage',sl:'trinket',uq:'mythic',st:{eva:24,acc:22,coin:5,rare:.3},t:'#f4efe6'},
  goldbrolly:{n:'The Golden Tour Umbrella',sl:'main',uq:'legendary',st:{apen:.2,dmg:90,acc:34,twice:.08},t:'#f2c14e'},
+ swantruce:{n:'The Swans’ Feather of Truce',sl:'trinket',uq:'mythic',st:{eva:25,acc:21,coin:5,rare:.3},t:'#f4efe6'},
+ goldscoop:{n:'The Golden Ice Cream Scoop',sl:'main',uq:'legendary',st:{apen:.2,dmg:91,acc:33,twice:.08},t:'#f2c14e'},
  trackno:{n:'Tracking Number That Updates Itself',sl:'trinket',uq:'mythic',st:{eva:26,acc:20,coin:5,rare:.3},t:'#f4efe6'},
  goldjack:{n:'The Golden Pallet Jack Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:92,acc:32,twice:.08},t:'#f2c14e'},
  cityreplica:{n:'The Key to the City (Replica)',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c49a22'},
@@ -429,6 +437,7 @@ Object.assign(ITEMS,{
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
  stonecardi:{n:'The Gargoyle’s Stone Cardigan',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resL:.25,resF:.1},t:'#9aa3ad'},
+ hydrajersey:{n:'The Three-Headed Cycling Jersey',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resL:.25,resC:.1},t:'#2db3a6'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
  birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},
  sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},

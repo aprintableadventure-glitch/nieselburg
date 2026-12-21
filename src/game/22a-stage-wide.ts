@@ -550,3 +550,28 @@ Object.assign(BGW,{
   box(r,190,24,44,72,'#2b2f35');for(let y=30;y<92;y+=8){r(194,y,36,5,'#474d58');r(197,y+2,2,1,rnd()<.5?'#52a84a':'#6fb7ff');r(201,y+2,2,1,rnd()<.3?'#c8323b':'#52a84a')}
   box(r,14,52,60,6,'#8a6142');r(20,58,3,38,'#9aa3ad');r(66,58,3,38,'#9aa3ad');box(r,24,30,40,22,'#2b2f35');r(28,34,32,14,'#6fb7ff');
   floorP(r,'#8a6142','#5e3f28',false,128,40,14);box(r,100,BGW_FL+6,40,18,'#8a5aa8');r(104,BGW_FL+4,32,4,'#a87ac8')}});
+/* ---------------- Hofamstadt (R3, 21.12.2026) ---------------- */
+Object.assign(BGW,{
+ /* the Swan Meadow: the old bridge and the north bank's little houses across the river, swans on the water, an ice cream van, flood barriers left standing in the grass */
+ o_swan(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#bdf2e6'],0,48);for(const[cx,cy]of[[30,8],[150,14]] as [number,number][]){r(cx,cy,30,5,'#fbf7ee');r(cx+7,cy-4,15,4,'#fbf7ee')}
+  /* the far bank: small plaster houses with red roofs, a church tower with a green cap, chestnut trees of the beer garden */
+  for(let i=0;i<11;i++){const hx=66+i*17,top=30+fl(rnd()*7);box(r,hx,top,17,54-top,['#faea9c','#f9c486','#f6a5a8','#bdf2e6','#d8ccbf'][i%5]);for(let k=0;k<3;k++)r(hx+k*2,top-2-k*2,17-k*4,2,k%2?'#c8323b':'#97242c');r(hx+4,top+5,3,4,'#2c4ba6');r(hx+10,top+5,3,4,'#2c4ba6');r(hx+4,top+13,3,4,'#2c4ba6')}
+  box(r,150,14,12,40,'#f4efe6');r(149,10,14,4,'#177d7d');r(152,5,8,5,'#2db3a6');r(155,0,2,5,'#c49a22');r(154,20,4,6,'#2b2f36');
+  for(let i=0;i<5;i++){const tx=i*13;r(tx+5,44,3,10,'#5e3f28');r(tx,32,13,13,'#2e4a2b');r(tx+2,29,9,5,'#3d6b34');r(tx+3,30,4,2,'#5a8a44')}
+  for(let i=2;i<66;i+=8)r(i,48+(i/8%2),2,2,'#f2c14e');
+  /* the river with ripples and the old bridge coming in from the right */
+  r(0,54,256,42,'#2f5a7a');r(0,54,256,2,'#1f3a52');for(let i=0;i<110;i++){const y=57+fl(rnd()*36);r(fl(rnd()*256),y,3+fl((y-54)/5),1,i%3?'#4a7ea6':'#7fb0d0')}
+  for(let k=0;k<3;k++){const bx=190+k*24;box(r,bx,56,24,14,'#a99b8b');r(bx+5,62,14,8,'#1f3a52');r(bx+7,60,10,2,'#1f3a52')}r(188,53,68,4,'#d8ccbf');for(let i=190;i<256;i+=6)r(i,57,1,3,'#7d7267');
+  /* swans on the water, keeping an eye on you */
+  for(const[sx,sy,f]of[[84,72,1],[116,80,-1],[150,74,1]] as [number,number,number][]){r(sx,sy,16,6,'#fbf7ee');r(sx+2,sy-2,10,2,'#f4efe6');r(sx,sy+5,16,2,'#d8ccbf');const nx=f>0?sx+14:sx-1;r(nx,sy-9,3,11,'#fbf7ee');r(nx+(f>0?1:-2),sy-10,4,4,'#fbf7ee');r(nx+(f>0?5:-4),sy-8,3,2,'#f09440');r(nx+(f>0?3:-1),sy-9,1,1,'#1b1b22');r(sx-3,sy+8,22,1,'#a8d6ff')}
+  /* the meadow: a reed edge, grass in tufts, daisies */
+  r(0,BGW_FL-3,256,3,'#2e4a2b');for(let i=0;i<256;i+=5)r(i,BGW_FL-5-fl(rnd()*5),1,8,i%2?'#3d6b34':'#5a8a44');
+  r(0,BGW_FL,256,48,'#52a84a');for(let i=0;i<150;i++){const y=BGW_FL+2+fl(rnd()*44);r(fl(rnd()*256),y,2+fl((y-BGW_FL)/16),1,i%3?'#3d6b34':'#94d26a')}for(let i=0;i<22;i++){const dx=fl(rnd()*254),dy=BGW_FL+6+fl(rnd()*38);r(dx,dy,2,2,'#fbf7ee');r(dx,dy,1,1,'#f2c14e')}
+  r(0,128,256,16,'#a99b8b');r(0,128,256,1,'#d8ccbf');speckle(r,rnd,0,130,256,14,['#7d7267','#d8ccbf'],60);
+  /* a section of flood barrier nobody came back for */
+  for(let k=0;k<4;k++)box(r,8,72+k*7,54,7,k%2?'#c9ced6':'#9aa3ad');box(r,4,68,5,34,'#474d58');box(r,61,68,5,34,'#474d58');r(10,95,50,1,'#4a7ea6');for(const bx of[0,14,28,44,58]){r(bx,99,14,6,'#b58a62');r(bx+2,98,10,1,'#e8c088');r(bx,104,14,1,'#6e4a24')}
+  /* the ice cream van with its striped awning and a giant cone on the roof */
+  box(r,186,68,60,34,'#fbf7ee');r(186,90,60,5,'#ee7ab4');box(r,194,74,32,13,'#34373c');r(196,76,28,9,'#6e4a24');for(const[k,c]of[[0,'#ee7ab4'],[1,'#94d26a'],[2,'#faea9c'],[3,'#a8d6ff']] as [number,string][])r(198+k*7,81,5,4,c);
+  for(let i=190;i<230;i+=8){r(i,69,4,5,'#ee7ab4');r(i+4,69,4,5,'#fbf7ee')}r(232,74,11,10,'#a8d6ff');r(233,75,4,2,'#fbf7ee');
+  for(const wx of[194,230]){r(wx,98,10,9,'#1b1b22');r(wx+3,101,4,3,'#9aa3ad')}
+  for(let k=0;k<4;k++)r(208+k,58+k*3,10-k*2,3,'#cc9450');r(206,52,14,6,'#ee7ab4');r(208,48,10,4,'#f9c2dc');r(212,46,3,2,'#c8323b')}});
