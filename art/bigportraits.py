@@ -378,6 +378,10 @@ CH.update(LODGE_P);CH.update({'gran':_gran,'brunhilde':_brunhilde,'fkevin':_fkev
 def _adelheid():return person('#2e7a3e','perm','#f4efe6',glasses='#c49a22',lips=R,moods='nhas',draw=lambda c:(c.rect(30,74,66,78,'#d2efa6'),[c.ell(x,80,2,2,WH) for x in range(34,64,5)],c.rect(70,72,92,95,'#c9a070'),c.rect(74,78,88,79,K),c.rect(74,83,88,84,K),c.rect(78,68,84,73,'#9aa3ad')),look='stern')
 def _jonas():return person('#fbf7ee','short','#6e4a24',moods='nhas',draw=lambda c:(c.rect(4,74,30,95,'#8a5aa8'),c.rect(66,74,92,95,'#8a5aa8'),[c.rect(6,y,28,y,'#673c92') for y in(80,86,92)],[c.rect(68,y,90,y,'#673c92') for y in(80,86,92)],c.rect(30,12,66,17,'#1b1b22'),c.rect(34,13,44,16,'#454b54'),c.rect(52,13,62,16,'#454b54')),look='smug')
 CH.update({'adelheid':_adelheid,'jonas':_jonas})
+# faction traders in Stadtalt (R2 part 11, 21.12.2026): Archivist Irmgard (Society Archive) and Wholesaler Marvin (Key Box Supplier)
+def _irmgard():return person('#6e4a24','bun','#d8ccbf',glasses='#474d58',lips=R,draw=lambda c:(c.rect(36,74,60,80,'#2e7a3e'),c.rect(4,72,26,95,'#fbf7ee'),c.rect(6,76,24,77,'#9aa3ad'),c.rect(68,78,92,95,'#2e7a3e'),c.rect(70,82,90,83,'#d2efa6'),c.rect(70,88,90,89,'#d2efa6')),look='stern')
+def _marvin():return person('#8a5aa8','short','#c49a22',beard='#a0703a',draw=lambda c:(c.rect(26,72,32,95,'#673c92'),c.rect(64,72,70,95,'#673c92'),c.rect(70,76,94,95,'#cc9450'),c.rect(72,82,92,84,'#a0703a'),c.rect(76,86,88,92,'#fbf7ee'),c.rect(6,80,20,95,'#9aa3ad'),c.ell(13,78,4,4,'#c49a22')),look='smug')
+CH.update({'irmgard':_irmgard,'marvin':_marvin})
 def rle(row):
     o='';i=0
     while i<len(row):

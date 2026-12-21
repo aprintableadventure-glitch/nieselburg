@@ -9,14 +9,19 @@ const SHOP=[{id:'energy',lv:0,cost:20},{id:'chips',lv:0,cost:30},{id:'kebab',lv:
  {id:'rod',lv:0,cost:200,n:'Fishing Rod',up:{rod:1},ic:'rod',fishing:1},{id:'bait',lv:0,cost:1.4,fishing:1},{id:'float1',lv:1,cost:600,n:'Bright Float',up:{float:1},ic:'rod',fishing:1},{id:'float2',lv:2,cost:2500,n:'Lucky Float',up:{float:1},ic:'rod',fishing:1}];
 /* gadgets against boss abilities (roadmap I2, 14.12.2026): bought at Morna, one is used up automatically when you challenge its boss.
    k = the boss ability it blocks (MECH), n2 = how many times in that fight; boss values stay as they are */
-const GADGET:Dict<{n:string,ic:string,boss:string,k:string,n2:number,cost:number,lv:number,d:string,fac?:string}>={picker:{n:'Long Litter Picker',ic:'picker',boss:'pidge',k:'swarm',n2:2,cost:120,lv:1,d:'Wave it at the flock: the first 2 swoops hit nothing.'},
+const GADGET:Dict<{n:string,ic:string,boss:string,k:string,n2:number,cost:number,lv:number,d:string,fac?:string,g?:string}>={picker:{n:'Long Litter Picker',ic:'picker',boss:'pidge',k:'swarm',n2:2,cost:120,lv:1,d:'Wave it at the flock: the first 2 swoops hit nothing.'},
  whistle:{n:'Referee’s Whistle',ic:'whistle',boss:'eileen',k:'carer',n2:2,cost:400,lv:2,d:'One blast and the first 2 carers turn back at the door.'},
  umbrella:{n:'Golf Umbrella',ic:'umbrella',boss:'gaz',k:'cans',n2:3,cost:400,lv:2,d:'Catches the first 3 cans from the gang.'},
  /* F1 part 6: sold by your faction's trader in the region (fac), against the rival faction's later bosses; no Morna loyalty */
  cones:{n:'Stack of Traffic Cones',ic:'lollysign',boss:'optimiser',k:'route',n2:1,cost:2000,lv:0,fac:'union',d:'The first van brakes for the cones and misses you.'},
  headtorch:{n:'Union Head Torch',ic:'torch',boss:'unit9',k:'dark',n2:1,cost:2000,lv:0,fac:'union',d:'The first time the lights go out, you can still see Unit 9.'},
  chock:{n:'Wheel Chock',ic:'pad',boss:'twins',k:'twins',n2:1,cost:2000,lv:0,fac:'mgmt',d:'Jams the pallet jack when the second twin takes over: no speed-up for the first 15 seconds.'},
- awayday:{n:'Mandatory Away-Day Invite',ic:'clipboard',boss:'horst',k:'rally',n2:1,cost:2000,lv:0,fac:'mgmt',d:'The first member who comes to join the picket gets sent to a team-building day instead.'}};
+ awayday:{n:'Mandatory Away-Day Invite',ic:'clipboard',boss:'horst',k:'rally',n2:1,cost:2000,lv:0,fac:'mgmt',d:'The first member who comes to join the picket gets sent to a team-building day instead.'},
+ /* R2 Stadtalt part 11: the Stadtalt traders' gadgets. g = the fight line when the gadget blocks the ability (default: the Hafenost line) */
+ permit:{n:'Pre-Approved Planning Permit',ic:'card',boss:'inspector',k:'route',n2:1,cost:2000,lv:0,fac:'syndicate',d:'Hold it up to the first preservation order: it does not freeze you.',g:'The inspector reaches for a preservation order, reads your permit and puts it back'},
+ ringlight:{n:'Battery Ring Light',ic:'torch',boss:'founder',k:'dark',n2:1,cost:2000,lv:0,fac:'syndicate',d:'The first time the candles go out, the ring light keeps the founder lit.',g:'The candles gutter out, but your ring light keeps the founder lit like a listing photo'},
+ dndsign:{n:'Do Not Disturb Sign',ic:'chalkboard',boss:'cleaningcrew',k:'twins',n2:1,cost:2000,lv:0,fac:'heritage',d:'Hang it on the door when the night crew clocks in: no speed-up for the first 15 seconds.',g:'The night crew clocks in, sees the Do Not Disturb Sign and waits outside for a while'},
+ petition:{n:'Rent Control Petition',ic:'newspaper',boss:'algorithm',k:'rally',n2:1,cost:2000,lv:0,fac:'heritage',d:'The first price surge stops at your petition with four hundred signatures.',g:'The Algorithm tries a price surge, finds four hundred signatures in the way and recalculates'}};
 const GADGET_CHOCK=15; /* seconds the Wheel Chock holds the second twin back */
 const GADGET_MAX=5;
 /* roadmap P4: a standing order at Morna. st.restock[id] = how many to keep at home; topped up whenever you finish resting, if the coins are there */

@@ -65,11 +65,11 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
  /* R2 part 2 (21.12.2026): the two Stadtalt factions. Their bosses come with the next parts (names here are the plan) */
  heritage:{n:'Old Town Heritage Society',reg:'stadtalt',s:'adelheid',lead:'Chairwoman Adelheid',c:'#2e7a3e',area:'s_museum',
   d:'Retired teachers, a former town archivist and a great many sensible shoes. They have measured every window in the old town and want each one to stay the size it was in 1480. A key box, they say, is vandalism with a PIN.',
-  perks:['Life and armour like an old town wall','More XP on night shifts','Restored antiques from the Society’s archive'],e:{hpP:.06,defP:.1},night:{xp:.15},soon:[2],
+  perks:['Life and armour like an old town wall','More XP on night shifts','Restored antiques from the Society’s archive'],e:{hpP:.06,defP:.1},night:{xp:.15},
   bosses:['Chairwoman Adelheid','The Listed Building Inspector','The Town Founder’s Statue']},
  syndicate:{n:'Holiday Let Syndicate',reg:'stadtalt',s:'jonas',lead:'Superhost Jonas',c:'#8a5aa8',area:'s_keybox',
   d:'Young men in quilted gilets with forty flats each, every one of them called “Charming Old Town Loft”. They want a key box on every door, a cleaning fee on every bed and the last residents gone by the next check-in. Mrs Birzer finds them inspiring.',
-  perks:['Crits from five-star reviews','More coins from every job','Gadgets from the key-box supplier'],e:{crit:.03,mc:.15},soon:[2],
+  perks:['Crits from five-star reviews','More coins from every job','Gadgets from the key-box supplier'],e:{crit:.03,mc:.15},
   bosses:['Superhost Jonas','The Cleaning Crew','The Algorithm']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
@@ -81,7 +81,14 @@ const FTRADE:Dict<{n:string,who:string,pid:string,ic:string,x:number,y:number,up
   kit:{n:'Workshop tools',names:['A Proper Spanner','Torque Wrench','Riveting Set','Welding Rig','The Branch Toolbox'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,defP:.04}}},
  mgmt:{n:'Management Store',who:'Procurement Officer Tamsin',pid:'tamsin',ic:'clipboard',x:486,y:334,up:1,
   d:'A glass cupboard in the office lobby full of parts from robots that were “sunset”. Tamsin hands them out against a purchase order, a cost centre and your coins.',
-  kit:{n:'Robot parts',names:['Spare Servo','Lidar Puck','Gripper Upgrade','Neural Co-Processor','Prototype Exo-Arm'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,accP:.04}}}};
+  kit:{n:'Robot parts',names:['Spare Servo','Lidar Puck','Gripper Upgrade','Neural Co-Processor','Prototype Exo-Arm'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,accP:.04}}},
+ /* R2 Stadtalt part 11 (21.12.2026): the Stadtalt traders, same prices as in Hafenost (both districts cover the same levels) */
+ heritage:{n:'Society Archive',who:'Archivist Irmgard',pid:'irmgard',ic:'newspaper',x:66,y:290,up:1,
+  d:'A back room of the museum with green filing cabinets, white cotton gloves and a kettle older than most of the exhibits. Irmgard lends members the restored pieces against a deposit she calls a donation, and she writes every one of them down twice.',
+  kit:{n:'Restored antiques',names:['Brass Doorknob From 1702','Cast-Iron Boot Scraper','Guild Hall Key','Plaster Cast of a Gargoyle','The Founder’s Walking Stick'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,hpP:.04}}},
+ syndicate:{n:'Key Box Supplier',who:'Wholesaler Marvin',pid:'marvin',ic:'keyring',x:570,y:395,
+  d:'A van in the loading bay behind the market hall, its doors open, full of boxes that all say SMART on the side. Marvin sells to members in bulk only, and to everyone else not at all. Receipts are “available on request”.',
+  kit:{n:'Smart-home kit',names:['Bulk Pack of Key Boxes','Smart Doorbell','Keyless Entry Fob','Noise Sensor Hub','The Master Code'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,crit:.01}}}};
 const fkitLv=(k:string)=>((st.fkit||{})[k]||0);
 const fkitE=(k:string)=>{const T=FTRADE[k],n=fkitLv(k),o:Dict={};if(T&&n)for(const[s,v]of Object.entries(T.kit.e))o[s]=v*n;return o};
 const ftradeOpen=()=>!!FTRADE[facOf()];

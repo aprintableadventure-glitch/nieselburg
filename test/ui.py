@@ -332,6 +332,9 @@ with sync_playwright() as p:
         if 'Salt Sack' not in pg.locator('#main').inner_text():errs.append('Old Salt Store foes not listed')
         pg.locator('svg.map [data-a="area"][data-v="s_markthall"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Pop-Up Stall' not in pg.locator('#main').inner_text():errs.append('Old Market Hall foes not listed')
+        pg.locator('svg.map [data-a="area"][data-v="ftrade"]').first.dispatch_event('click');pg.wait_for_timeout(250);clear()  # R2 part 11: the Syndicate's trader and its gadgets
+        t=pg.locator('#main').inner_text()
+        if 'Key Box Supplier' not in t or 'Pre-Approved Planning Permit' not in t:errs.append('Key Box Supplier (R2 part 11) not shown')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
