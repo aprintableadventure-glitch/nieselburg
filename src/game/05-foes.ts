@@ -111,6 +111,17 @@ const MON={
  rowerg:{n:'Rowing Machine Facing the Actual River',tp:'swift armoured',lv:280,s:'rowerg',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['doorchip',.03],['grilltongs',.02]]},
  outdoorkitchen:{n:'Outdoor Kitchen That Has Never Cooked',el:['light',.4],act:'stun',lv:280,s:'outdoorkitchen',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['rowingtop',.04],['doorchip',.02]]},
  concierge:{n:'The Concierge Desk That Keeps Your Parcels',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'concierge',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['grilltongs',.5],['rowingtop',.5]]},
+ /* R3 part 5 (21.12.2026): the grounds you fight on against the beaten faction (290-320), the same shapes as Berth 4 Night Quay and Hall B.
+    Pub Regulars ground, the Boathouse: the angling club's shed on the island, full of gear that has been "nearly repaired" for decades */
+ outboard:{n:'Outboard Motor That Will Start Any Minute',tp:'brute',lv:305,s:'outboard',hp:640,dm:[28,62],arm:10,acc:96,eva:72,sp:2.4,xp:50,c:[30,50],d:[['rowlock',.03],['anglervest',.02]]},
+ landnet:{n:'Landing Net Still Waiting for the Big One',tp:'swift',lv:305,s:'landnet',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['decklineshoes',.03],['rowlock',.02]]},
+ fishfinder:{n:'Fish Finder That Has Found You',el:['light',.4],act:'stun',lv:305,s:'fishfinder',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['anglervest',.04],['decklineshoes',.02],['iceauger2h',.015]]},
+ clubsmoker:{n:'The Club Smoker That Bills You for the Smell',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:305,s:'clubsmoker',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['rowlock',.5],['anglervest',.5],['iceauger2h',.3]]},
+ /* Riverside Lofts ground, the Infinity Pool: a rooftop pool with a view of the river that everybody used to swim in for free */
+ lounger:{n:'Sun Lounger Reserved Since Six',tp:'swift armoured',lv:305,s:'lounger',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['cocktailtray',.03],['skimmerpole',.02]]},
+ flamingo:{n:'Inflatable Flamingo With a Waiting List',tp:'swift',lv:305,s:'flamingo',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['skimmerpole',.03],['monorobe',.02]]},
+ patioheater:{n:'Patio Heater Warming the Whole Sky',el:['fire',.4],act:'stun',lv:305,s:'patioheater',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['monorobe',.04],['cocktailtray',.02],['lanerope2h',.015]]},
+ smartmirror:{n:'The Smart Mirror That Sells You a Better You',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'smartmirror',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['skimmerpole',.5],['monorobe',.5],['lanerope2h',.3]]},
  /* V3 Stadtalt (R2 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost ones (values from FOE_CURVE).
     Old Town Heritage Society, the Old Town Museum courtyard: the exhibits have heard about the key boxes and left their cases */
  audioguide:{n:'Audio Guide That Will Not Stop',lv:260,s:'audioguide',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['heritagebrooch',.03],['attendcardi',.02]]},

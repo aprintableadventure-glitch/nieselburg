@@ -650,3 +650,48 @@ Object.assign(BGW,{
   for(const hx of[4,46,176,218]){box(r,hx,92,34,10,'#f4efe6');r(hx+1,83,32,9,'#2e7a3e');r(hx+1,83,32,2,'#52a84a');for(let i=0;i<8;i++)r(hx+3+i*4,86+(i%2)*3,2,1,'#94d26a')}
   /* the one shared kayak on its stand, with a booking calendar */
   r(98,108,3,10,'#474d58');r(154,108,3,10,'#474d58');r(92,103,72,6,'#f09440');r(86,104,84,3,'#f09440');r(92,108,72,1,'#cc6526');r(94,103,68,1,'#f9c486');box(r,118,102,20,4,'#34373c');box(r,122,110,13,11,'#fbf7ee');r(122,110,13,3,'#c8323b');for(let i=0;i<6;i++)r(124+(i%3)*4,115+fl(i/3)*3,2,1,'#6c7380')}});
+/* R3 part 5 (21.12.2026): the Hofamstadt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Boathouse from inside: black timber, the big doors open to the river and the far bank, two rowing boats on racks, oars, nets, the smoker's corner and a workbench of things nearly repaired */
+ o_boat(r,x,rnd){plankWall(r,0,0,256,96,'#5e3f28','#3e2a1f',12);r(0,0,256,7,'#3e2a1f');
+  for(let k=0;k<4;k++){r(20+k*70,7,6,89,'#3e2a1f');r(20+k*70,7,1,89,'#8a6142')}for(let k=0;k<16;k++){r(26+k,22-k,3,3,'#3e2a1f');r(246-k,22-k,3,3,'#3e2a1f')}
+  /* the open doors: sky, far bank, river with light on it, a jetty */
+  box(r,82,14,92,82,'#2e7a3e');r(86,18,84,78,'#a8d6ff');r(86,18,84,10,'#7fb0d0');r(100,24,20,3,'#fbf7ee');r(106,22,9,2,'#fbf7ee');
+  for(let i=0;i<7;i++){const h=6+(i*5)%6;r(86+i*12,46-h,12,h,['#3d6b34','#5a8a44','#2e4a2b'][i%3])}r(130,34,10,12,'#f4efe6');r(129,31,12,3,'#9a4a32');r(133,38,3,4,'#2c4ba6');
+  r(86,46,84,50,'#2f5a7a');for(let i=0;i<46;i++){const y=48+fl(rnd()*44),w=3+fl((y-46)/8);r(86+fl(rnd()*(84-w)),y,w,1,i%3?'#4a7ea6':'#7fb0d0')}
+  r(118,60,22,36,'#8a6142');r(118,60,1,36,'#b58a62');for(let y=63;y<96;y+=5)r(118,y,22,1,'#5e3f28');for(const px of[116,140]){r(px,56,3,12,'#3e2a1f');r(px,78,3,16,'#3e2a1f')}
+  box(r,74,14,8,82,'#1d4a30');box(r,174,14,8,82,'#1d4a30');
+  /* two boats on the rack to the left, one of them without a bottom */
+  for(const[y,c]of[[24,'#c8323b'],[50,'#3b6fd1']] as [number,string][]){r(2,y,68,3,lit(c));r(4,y+3,64,5,c);r(9,y+8,54,3,shd(c));r(16,y+11,40,1,shd(c));r(8,y+5,30,1,'#fbf7ee');r(8,y+12,3,6,'#8a6142');r(60,y+12,3,6,'#8a6142');r(0,y+17,72,3,'#8a6142');r(0,y+17,72,1,'#b58a62')}
+  r(40,56,9,4,'#1b1b22');
+  /* the workbench under the boats */
+  box(r,2,80,66,5,'#a0703a');r(6,85,4,11,'#5e3f28');r(60,85,4,11,'#5e3f28');r(12,74,9,6,'#474d58');r(26,76,5,4,'#c8323b');r(36,73,3,7,'#2e7a3e');r(44,77,12,3,'#9aa3ad');
+  /* oars, a net and the smoker with its red corner on the right */
+  for(const ox of[188,196]){r(ox,16,2,60,'#b58a62');r(ox-2,64,6,16,'#e8c088');r(ox-2,64,6,3,'#c8323b')}
+  for(let k=0;k<6;k++){r(206+k*6,12,1,20-(k%3)*3,'#94d26a');r(204,14+k*3,38-k*3,1,'#94d26a')}for(const[cx,cy]of[[206,33],[222,29],[238,25]] as [number,number][])r(cx,cy,4,4,'#f09440');
+  r(230,0,8,46,'#474d58');r(230,0,1,46,'#6c7380');box(r,214,46,38,46,'#474d58');box(r,219,66,28,18,'#2b2f36');r(221,74,24,8,'#8a3d16');for(let i=0;i<6;i++)r(222+i*4,72-(i%2)*3,2,9,'#f09440');glow(x,233,76,26,'rgba(240,148,64,.10)');r(222,52,22,3,'#9aa3ad');
+  floorP(r,'#8a6142','#5e3f28',false,128,40,20);for(let y=BGW_FL+3,k=0;y<144;y+=8,k++)for(let i=(k%2)*20;i<256;i+=46)r(i,y,1,7,'#5e3f28');
+  x.fillStyle='rgba(168,214,255,.14)';x.beginPath();x.moveTo(86,96);x.lineTo(170,96);x.lineTo(206,144);x.lineTo(50,144);x.fill();
+  /* a coil of rope, a bait bucket and the puddle that has been reported */
+  r(20,118,20,3,'#e8c088');r(18,121,24,3,'#cc9450');r(20,124,20,2,'#a0703a');box(r,214,112,14,14,'#6c7380');r(215,112,12,3,'#94d26a');r(98,132,34,3,'#4a7ea6');r(104,131,20,1,'#a8d6ff')},
+ /* the Infinity Pool at sunset: the church tower, the roofs and the river behind an edge of water, loungers with towels in a row, a small bar, string lights */
+ o_pool(r,x,rnd){bands(r,['#673c92','#bf3f85','#e8636d','#f09440','#f9c486'],0,54);r(176,34,20,20,'#faea9c');r(180,31,12,3,'#faea9c');glow(x,186,44,40,'rgba(250,234,156,.10)');
+  for(const[cx,cy,w]of[[60,12,34],[120,22,26],[214,14,30]] as [number,number,number][]){r(cx,cy,w,2,'#f6a5a8');r(cx+5,cy-2,w-14,2,'#f9c2dc')}
+  /* old roofs and the church right next door */
+  for(let i=0;i<20;i++){const h=5+(i*7)%9;r(i*13,56-h,13,h,['#4f463e','#38215a','#5c1a24'][i%3]);if(i%2)r(i*13+4,56-h+3,2,2,'#f2c14e')}
+  box(r,22,18,18,40,'#7d7267');for(let k=0;k<5;k++)r(22+k*2,16-k*3,18-k*4,3,k%2?'#2db3a6':'#177d7d');r(30,0,2,4,'#c49a22');box(r,27,26,8,8,'#f4efe6');r(30,28,1,4,'#1b1b22');r(30,31,3,1,'#1b1b22');
+  /* the river, then the edge of the pool that pretends to run into it */
+  r(0,55,256,9,'#2f5a7a');for(let i=0;i<26;i++)r(fl(rnd()*250),56+fl(rnd()*7),5,1,i%2?'#f09440':'#f9c486');
+  r(0,64,256,32,'#177d7d');r(0,66,256,30,'#2db3a6');r(0,64,256,1,'#bdf2e6');for(let i=0;i<60;i++){const y=67+fl(rnd()*27),w=6+fl((y-64)/3);r(fl(rnd()*(256-w)),y,w,1,i%4?'#70dcc9':'#f9c486')}
+  /* a no-swimming sign in the swimming pool, steps with a steel rail */
+  r(104,58,2,26,'#c9ced6');box(r,95,46,20,14,'#fbf7ee');r(98,49,14,2,'#c8323b');r(98,53,10,1,'#6c7380');r(98,56,12,1,'#6c7380');
+  for(const px of[150,162]){r(px,76,2,20,'#c9ced6');r(px,74,6,2,'#c9ced6')}
+  /* the bar under a straw roof on the right, with bottles and two stools */
+  box(r,204,60,50,36,'#8a6142');for(let i=206;i<252;i+=6)r(i,64,1,30,'#5e3f28');r(201,57,55,4,'#e8c088');r(206,24,3,34,'#b58a62');r(248,24,3,34,'#b58a62');for(let k=0;k<5;k++)r(196+k*3,24-k*3,64-k*4,4,k%2?'#cc9450':'#e8c088');
+  for(let i=0;i<5;i++){r(212+i*7,48,4,9,['#52a84a','#c8323b','#3b6fd1','#f2c14e','#ee7ab4'][i]);r(213+i*7,45,2,3,'#c9ced6')}
+  /* string lights from the church to the bar */
+  for(let i=40;i<200;i+=10){const y=16+Math.round(Math.sin((i-40)/160*Math.PI)*12);r(i,y-1,10,1,'#38215a');r(i+4,y,3,3,(i/10)%2?'#faea9c':'#f9c486')}
+  floorP(r,'#d8ccbf','#a99b8b',true,128,40,24);r(0,BGW_FL,256,3,'#fbf7ee');r(0,BGW_FL+3,256,1,'#7d7267');
+  /* loungers with a towel each and nobody on them */
+  for(const lx of[6,50,192]){r(lx,108,38,3,'#b58a62');r(lx+2,111,2,7,'#8a6142');r(lx+32,111,2,7,'#8a6142');for(let k=0;k<7;k++)r(lx+30+k,107-k*2,6,3,'#b58a62');r(lx+3,106,26,2,'#fbf7ee');for(let k=0;k<4;k++)r(lx+5+k*6,106,3,2,['#2db3a6','#c8323b','#3b6fd1'][lx%3])}
+  r(112,120,12,4,'#ee7ab4');r(110,118,3,3,'#f9c2dc');r(128,134,16,1,'#a8d6ff')}});
