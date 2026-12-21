@@ -153,3 +153,17 @@ body.ui-wood .sa-twinkle{background:#fbf7ee;animation:sa-twinkle 2.6s steps(1) i
 @keyframes sa-twinkle{0%,70%{opacity:0;transform:scale(1)}78%{opacity:1;transform:scale(2)}86%{opacity:1;transform:scale(1)}94%{opacity:0}}
 body.lite .sanim{display:none!important}
 @media(prefers-reduced-motion:reduce){body.ui-wood .sanim{display:none}body.ui-wood .sa-fish{display:block;animation:none!important}}
+/* Paket 5: the Pruitt flat as a pixel scene (homeScene). Figures in 96 px boxes of the 256 px scene (37.5 %); the kitchen table
+   and the sofa seat lie in front of Sharon and Dale, so they sit; asleep, you lie on the mattress */
+body.ui-wood .stage.scene.flat .hf-sharon{left:-4%;bottom:18%}
+body.ui-wood .stage.scene.flat .hf-dale{right:-1%;bottom:22%}
+body.ui-wood .stage.scene.flat .hf-me{left:25%;bottom:13%}
+body.ui-wood .stage.scene.flat .hf-pet{left:42%;bottom:0;z-index:4}
+body.ui-wood .stage.scene.flat .hf-sleep~.hf-pet,body.ui-wood .stage.scene.flat .hf-pet.rest{left:56%}
+body.ui-wood .stage.scene.flat .hf-sleep{left:29.7%;bottom:-24%;transform:rotate(-90deg);z-index:2}
+body.ui-wood .stage.scene.flat .hf-sleep .spr{animation:none}
+body.ui-wood .stage.scene.flat .hf-sleep::after{display:none}
+body.ui-wood .stage.scene.flat .zzz{left:42%;bottom:26%}
+body.ui-wood .hf-table{position:absolute;left:0;width:27%;bottom:20%;height:16%;z-index:3;background:linear-gradient(#e8c088 0 14%,#b58a62 14% 60%,#8a6142 60%);border-top:2px solid #f4efe6;box-shadow:0 3px 0 rgba(16,10,20,.4)}
+body.ui-wood .hf-table::before,body.ui-wood .hf-table::after{content:'';position:absolute;left:10%;width:7%;top:100%;height:110%;background:#5e3f28}body.ui-wood .hf-table::after{left:auto;right:10%}
+body.ui-wood .hf-sofa{position:absolute;right:0;width:31%;bottom:16%;height:15%;z-index:3;background:linear-gradient(#c8323b 0 18%,#97242c 18% 75%,#5c1a24 75%);border-radius:3px 3px 0 0;box-shadow:0 3px 0 rgba(16,10,20,.4)}

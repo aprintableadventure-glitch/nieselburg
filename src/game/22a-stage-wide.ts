@@ -401,3 +401,37 @@ Object.assign(BGW,{
  t_vault3(r,x,rnd,boss){depositWall(r,0,256,0,96);box(r,16,24,40,32,'#f6a5a8');r(20,28,32,8,'#1d4a30');r(22,30,4,4,'#52a84a');for(let i=0;i<3;i++)r(22+i*10,42,6,6,['#c8323b','#f2c14e','#3b6fd1'][i]);
   if(boss){box(r,170,22,30,24,'#4a7ea6');r(170,22,30,3,'#7fb0d0');r(180,30,8,4,'#c8323b');box(r,174,46,22,40,'#2f5a7a')}
   floorP(r,'#34373c','#262a30',true);for(let i=0;i<7;i++){const gx=20+fl(rnd()*210),gy=BGW_FL+6+fl(rnd()*36);box(r,gx,gy,12,5,'#f2c14e')}}});
+
+/* ---------------- the Pruitt flat (Kumpfmühler Base) in full size (Paket 5: the last scene still drawn in CSS) ----------------
+   Tired wallpaper, a kitchen corner with the balcony door on the left (satellite dishes outside), the TV in the middle, Dale's
+   sofa on the right, your mattress on the floor. Sharon sits behind the kitchen table and Dale on the sofa: homeScene() lays
+   the table top and the sofa seat in front of them, like the shop counter */
+Object.assign(BGW,{
+ flat(r,x,rnd){r(0,0,256,96,'#d8ccbf');for(let i=0;i<256;i+=12){r(i,0,4,96,'#c9b8a4');r(i+5,0,1,96,'#e8dccb')}   /* faded stripes */
+  for(let i=0;i<14;i++)r(fl(rnd()*250),10+fl(rnd()*60),5+fl(rnd()*6),3+fl(rnd()*4),'#c4b29c');   /* damp spots */
+  r(0,0,256,5,'#a99b8b');r(0,88,256,8,'#8a6142');r(0,88,256,1,'#b58a62');   /* ceiling edge, skirting board */
+  /* kitchen corner: wall cupboards, cooker with a pan, the balcony door with the dishes outside */
+  box(r,0,14,58,20,'#f4efe6');r(28,16,1,16,'#c9ced6');r(24,22,2,4,'#7d7267');r(32,22,2,4,'#7d7267');
+  box(r,0,56,58,32,'#f4efe6');r(0,56,58,3,'#9aa3ad');r(28,60,1,26,'#c9ced6');box(r,6,48,16,8,'#474d58');r(8,46,12,2,'#2b2f36');
+  box(r,64,12,38,74,'#fbf7ee');r(68,16,30,46,'#6fa0f0');r(68,16,30,14,'#a8d6ff');r(82,16,2,46,'#fbf7ee');
+  r(68,52,30,10,'#9aa3ad');for(let i=68;i<98;i+=4)r(i,52,1,10,'#6c7380');   /* balcony rail */
+  for(const[dx,dy]of[[71,34],[88,40]] as [number,number][]){r(dx,dy,8,8,'#c9ced6');r(dx+1,dy+1,6,6,'#fbf7ee');r(dx+3,dy+3,2,2,'#474d58');r(dx+4,dy+8,1,6,'#6c7380')}
+  r(97,48,2,4,'#c49a22');
+  /* the wall: a calendar from the council, a clock, the lanyard on its nail, a framed photo of Dale and Sharon (no third person) */
+  box(r,112,14,18,22,'#fbf7ee');r(112,14,18,6,'#c8323b');for(let k=24;k<34;k+=3)for(let i=114;i<128;i+=4)r(i,k,2,1,'#a99b8b');
+  clockW(r,146,22);
+  r(166,16,1,2,'#474d58');r(162,18,9,1,'#3b6fd1');r(162,18,1,12,'#3b6fd1');r(170,18,1,12,'#3b6fd1');box(r,162,30,9,6,'#fbf7ee');
+  box(r,186,12,28,22,'#c49a22');r(189,15,22,16,'#a8d6ff');r(193,20,5,11,'#cc9450');r(201,19,5,12,'#9a6a4c');r(194,17,3,3,'#f6d8bc');r(202,16,3,3,'#f6d8bc');
+  /* the TV on a cabinet, screen glowing (its picture flickers as a scene animation) */
+  box(r,126,66,46,22,'#5e3f28');r(130,72,16,1,'#3e2a1f');r(152,72,16,1,'#3e2a1f');
+  box(r,128,38,42,28,'#1b1b22');r(131,41,36,22,'#2c4ba6');r(133,43,8,2,'#6fa0f0');r(146,66,6,2,'#2b2f36');r(162,64,4,2,'#c8323b');
+  glow(x,149,52,30,'rgba(111,160,240,.07)');
+  /* Dale's sofa: back and armrests (the seat is laid over him), a standard lamp, a pile of satellite catalogues */
+  box(r,178,62,74,30,'#97242c');for(let i=182;i<250;i+=12)r(i,66,1,22,'#5c1a24');box(r,174,72,10,24,'#97242c');box(r,246,72,10,24,'#97242c');
+  r(240,8,2,54,'#474d58');box(r,232,4,18,10,'#f2c14e');glow(x,241,16,24,'rgba(250,234,156,.08)');
+  for(let k=0;k<4;k++)box(r,104+k%2,80-k*3,12,3,['#fbf7ee','#f2c14e','#6fa0f0','#fbf7ee'][k]);
+  /* the floor: worn laminate, a rug, your mattress with a crumpled blanket, the broom against the wall */
+  floorP(r,'#a0703a','#6e4a24',true);speckle(r,rnd,0,BGW_FL+4,256,44,['#b58a62'],30);
+  r(112,106,62,18,'#2e7a3e');r(114,108,58,14,'#52a84a');for(let i=116;i<170;i+=6)r(i,110,3,10,'#2e7a3e');
+  box(r,86,124,76,14,'#f4efe6');r(88,126,30,8,'#fbf7ee');r(120,126,40,10,'#3b6fd1');r(122,127,36,1,'#6fa0f0');for(let i=124;i<158;i+=7)r(i,130,4,4,'#2c4ba6');
+  r(60,50,2,42,'#a0703a');for(let i=0;i<6;i++)r(56+i,92,2,4,'#f2c14e')}});
