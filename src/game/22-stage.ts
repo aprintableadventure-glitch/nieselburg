@@ -247,12 +247,75 @@ Object.assign(BG,{
   for(const mx of[20,60])r(mx,8,26,16,'#9fb8c2'),r(mx+2,10,6,2,'#e9ecef'),r(mx+4,34,18,5,'#f4efe6'),r(mx+12,32,2,2,'#9aa3ad');
   for(const dx of[110,140,170])r(dx,6,26,44,'#2f7a7a'),r(dx+2,8,22,40,'#3a9090'),r(dx+18,26,3,3,'#c9ced6');r(146,10,14,4,'#c8323b');
   r(0,50,200,22,'#e9ecef');for(let i=0;i<200;i+=8)for(let y=50;y<72;y+=8)if((i+y)/8%2<1)r(i,y,8,8,'#2b2f35')}});
-function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?'|'+ck:'');if(bgC[key])return bgC[key];const c=document.createElement('canvas');c.width=BG_W;c.height=BG_H;
- const x=c.getContext('2d'),r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)};let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
- (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
+function bgUrl(aid,boss){const wide=stWood(),ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?'|'+ck:'')+(wide?'|w':'');if(bgC[key])return bgC[key];const c=document.createElement('canvas');c.width=wide?256:BG_W;c.height=wide?144:BG_H;
+ const x=c.getContext('2d');let r=(a,b,w,h,col)=>{x.fillStyle=palSnap(col);x.fillRect(Math.round(a),Math.round(b),w,h)};let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ /* G3 (Paket 5): the Pinboard stage is 256x144. The area painters still think in 200x72: they fill the back 256x92 (x1.28, edges
+    rounded so their blocks still meet), then stageDepth() lays a near floor in perspective in front and shades for depth */
+ if(wide){const S=256/200,m=(v:number)=>Math.round(v*S);x.setTransform(S,0,0,S,0,0);
+  r=(a,b,w,h,col)=>{x.setTransform(1,0,0,1,0,0);x.fillStyle=palSnap(col);const X0=m(Math.round(a)),Y0=m(Math.round(b));x.fillRect(X0,Y0,Math.max(1,m(Math.round(a)+w)-X0),Math.max(1,m(Math.round(b)+h)-Y0));x.setTransform(S,0,0,S,0,0)}}
+ if(wide&&BGW[aid]){const r0=r;x.setTransform(1,0,0,1,0,0);const flat=(a,b,w,h,col)=>{x.fillStyle=palSnap(col);x.fillRect(Math.round(a),Math.round(b),w,h)};
+  /* cleanup decorations still use the old 200x72 places: x stretched, wall rows into 0-96, floor rows into 96-144 */
+  const my=(v:number)=>v<48?v*2:BGW_FL+(v-48)*2,old=(a,b,w,h,col)=>{const X0=Math.round(a*1.28),Y0=my(b);flat(X0,Y0,Math.max(1,Math.round((a+w)*1.28)-X0),Math.max(1,my(b+h)-Y0),col)};void r0;
+  BGW[aid](flat,x,rnd,boss);stageClean(aid,old);stageDepth(x,OUTDOOR.has(aid),true);return bgC[key]=c.toDataURL()}
+ (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);if(wide){x.setTransform(1,0,0,1,0,0);stageDepth(x,OUTDOOR.has(aid))}return bgC[key]=c.toDataURL()}
+/* depth for the 256x144 stage, all in palette tones (darker = the next tone down the same ramp): the painted floor
+   (rows 61-91) becomes the far floor, a near floor (rows 92-143) continues it in perspective toward the viewer with seams
+   running to a vanishing point, the top of the scene and the floor along the back wall sink into shade */
+function stageDepth(x:CanvasRenderingContext2D,out:boolean,full=false){const W=256,H=144,F=92,img=x.getImageData(0,0,W,H),d=img.data,src=new Uint8ClampedArray(d);
+ const hex=(i:number)=>'#'+((1<<24)|(src[i]<<16)|(src[i+1]<<8)|src[i+2]).toString(16).slice(1),dkC:Dict<number[]>={};
+ const dark=(i:number,n:number)=>{let h=hex(i);for(let k=0;k<n;k++)h=palStep(h,'#000000',-1);const c=dkC[h]||(dkC[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);return c};
+ /* painters drawn directly in 256x144 (BGW, 22a-stage-wide.ts) bring their own floor: only the shade bands */
+ if(full){const sk=(y0:number,y1:number)=>{for(let y=y0;y<y1;y++)for(let X=0;X<W;X++){const o=(y*W+X)*4,c=dark(o,1);d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}};sk(0,out?2:4);sk(BGW_FL,BGW_FL+3);sk(H-3,H);x.putImageData(img,0,0);return}
+ /* near floor: each row samples a row of the painted floor band (66-91) and widens it around the middle, more toward the front */
+ for(let y=F;y<H;y++){const t=(y-F)/(H-F),sy=66+Math.floor((t*26*1.6)%26),sc=1+t*.9;
+  for(let X=0;X<W;X++){const sx=Math.max(0,Math.min(W-1,Math.round(128+(X-128)/sc))),i=(sy*W+sx)*4,o=(y*W+X)*4;d[o]=src[i];d[o+1]=src[i+1];d[o+2]=src[i+2];d[o+3]=255}}
+ src.set(d);
+ /* shade: whole palette tones, no dither (dots read as dirt at this size). sink(y0,y1,n): rows one (or n) tones darker */
+ const sink=(y0:number,y1:number,n=1,x0=0,x1=W)=>{for(let y=y0;y<y1;y++)for(let X=x0;X<x1;X++){const o=(y*W+X)*4,c=dark(o,n);d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}};
+ sink(0,out?2:4);                       /* the top of the scene in shade (ceiling, or the edge of the sky) */
+ sink(61,66);                           /* the far floor along the back wall */
+ sink(F,F+1,2);                         /* a seam where the near floor starts */
+ sink(H-3,H);                           /* the front edge */
+ /* the near floor reads as a plane: seams in perspective toward a vanishing point above the middle (indoors: tiles,
+    outdoors only the rows), one tone darker */
+ const vy=30,rows=[F+5,F+12,F+21,F+33,F+48];for(const y of rows)if(y<H)sink(y,y+1);
+ if(!out)for(let k=-7;k<=7;k++){const bx=128+k*44;for(let y=F+1;y<H;y++){const X=Math.round(128+(bx-128)*(y-vy)/(H-vy));if(X>=0&&X<W)sink(y,y+1,1,X,X+1)}}
+ x.putImageData(img,0,0)}
+
+/* ---------- G4 (Paket 5): scene pictures for the shops, the fountain (fishing) and Walentino's kitchen (cooking). Painted like
+   the area backgrounds (200x72, back wall 0-48, floor 48-72) so stageDepth() gives them the same near floor and shade in 256x144;
+   the owner stands behind a counter that sceneHtml() lays in front ---------- */
+const room=(r,wall,trim,floor,seam)=>{r(0,0,200,48,wall);r(0,0,200,3,trim);r(0,46,200,2,trim);r(0,48,200,24,floor);for(let i=0;i<200;i+=16)r(i,48,1,24,seam);r(0,58,200,1,seam)};
+const shelf=(r,rnd,x0,y,w,cols)=>{r(x0,y,w,2,'#5e3f28');for(let i=x0+1;i<x0+w-4;i+=5){const h=4+fl(rnd()*4);r(i,y-h,4,h,cols[fl(rnd()*cols.length)]);r(i,y-h,4,1,'#fbf7ee')}};
+const SCENE_BG={
+ shop_morna(r,x,rnd){room(r,'#2c4ba6','#f2c14e','#d8ccbf','#a99b8b');for(const y of[14,26,38])shelf(r,rnd,6,y,90,['#c8323b','#f2c14e','#52a84a','#f09440','#3b6fd1']);r(120,6,70,10,'#f2c14e');r(124,9,62,4,'#2c4ba6');for(let i=0;i<5;i++)r(4+i*40,1,24,2,'#fbf7ee')},
+ shop_walentino(r,x,rnd){room(r,'#e8c088','#97242c','#7d7267','#4f463e');for(let i=0;i<200;i+=8)for(let y=4;y<46;y+=8)if((i+y)/8%2<1)r(i,y,8,8,'#f4efe6');r(20,12,60,4,'#474d58');for(const px of[26,44,62])r(px,16,10,6,'#6c7380');r(130,8,40,24,'#5e3f28');r(132,10,36,20,'#faea9c');r(140,14,20,2,'#97242c');r(140,20,16,2,'#97242c')},
+ shop_jeweller(r,x,rnd){room(r,'#38215a','#c49a22','#2b2f36','#1b1b22');for(let i=0;i<5;i++){const bx=10+i*38;r(bx,10,26,22,'#1b1b22');r(bx+1,11,24,20,'#474d58');for(let k=0;k<3;k++)r(bx+4+k*7,20,3,3,['#ee7ab4','#70dcc9','#f2c14e'][(i+k)%3])}x.fillStyle='rgba(250,234,156,.12)';x.fillRect(0,0,200,48)},
+ shop_bingo(r,x,rnd){room(r,'#94d26a','#2e7a3e','#c9ced6','#9aa3ad');r(20,8,40,26,'#fbf7ee');for(let i=0;i<5;i++)for(let k=0;k<4;k++)r(23+i*7,11+k*6,5,4,(i+k)%3?'#d8ccbf':'#c8323b');r(140,10,40,4,'#bf3f85');for(let i=0;i<9;i++)r(142+i*4,14,2,3,['#f2c14e','#3b6fd1','#c8323b'][i%3])},
+ shop_zomaco(r,x,rnd){room(r,'#fbf7ee','#bf3f85','#c9ced6','#9aa3ad');for(const bx of[8,108]){r(bx,10,84,2,'#6c7380');for(let i=0;i<12;i++)r(bx+2+i*7,12,6,22,['#bf3f85','#1b1b22','#fbf7ee','#f2c14e','#6fa0f0'][i%5])}r(80,4,40,6,'#bf3f85')},
+ shop_phone(r,x,rnd){room(r,'#1b2550','#3b6fd1','#474d58','#2b2f36');for(let y=6;y<40;y+=9)for(let i=6;i<190;i+=10){r(i,y,7,8,'#1b1b22');r(i+1,y+1,5,6,rnd()<.2?'#6fa0f0':'#2b2f36')}},
+ shop_laser(r,x,rnd){room(r,'#a0703a','#5e3f28','#8a6142','#5e3f28');for(let y=8;y<44;y+=12){r(6,y,70,2,'#5e3f28');for(let i=8;i<72;i+=9)r(i,y-7,7,7,'#cc9450')}r(120,14,60,28,'#474d58');r(124,18,52,16,'#2b2f36');r(150,24,2,8,'#e8636d');x.fillStyle='rgba(232,99,109,.25)';x.fillRect(146,22,10,12)},
+ shop_batrick(r,x,rnd){room(r,'#8a6142','#5e3f28','#b58a62','#8a6142');r(10,8,80,30,'#5e3f28');for(const[tx,th]of[[16,18],[26,14],[36,22],[48,12],[60,20],[72,16]] as [number,number][]){r(tx,10,2,th,'#9aa3ad');r(tx-2,10,6,3,'#6c7380')}r(120,10,60,14,'#fbf7ee');r(124,14,52,2,'#1b1b22');r(124,18,40,2,'#1b1b22')},
+ shop_second(r,x,rnd){room(r,'#f6a5a8','#bf3f85','#b58a62','#8a6142');r(6,10,120,2,'#6c7380');const cs=['#c8323b','#f09440','#f2c14e','#52a84a','#3b6fd1','#9a6dcf'];for(let i=0;i<18;i++)r(8+i*6.5,12,6,24,cs[fl(i/3)]);r(150,20,30,16,'#474d58');r(156,14,16,6,'#2b2f36')},
+ shop_spoke(r,x,rnd){room(r,'#6c7380','#f2c14e','#474d58','#2b2f36');for(const bx of[20,80,140]){x.strokeStyle='#1b1b22';x.lineWidth=2;for(const wx of[bx,bx+26]){x.beginPath();x.arc(wx,22,9,0,7);x.stroke()}r(bx,20,26,2,'#c8323b');r(bx+8,4,1,12,'#9aa3ad')}},
+ shop_display(r,x,rnd){room(r,'#fbf7ee','#2db3a6','#c9ced6','#9aa3ad');for(let i=0;i<6;i++){r(10+i*30,10,22,16,'#1b1b22');r(12+i*30,12,18,12,i%2?'#2b2f36':'#6fa0f0');r(14+i*30,15,6,1,'#fbf7ee')}r(150,0,2,20,'#474d58');r(140,20,22,4,'#9aa3ad')},
+ shop_copy(r,x,rnd){room(r,'#c9ced6','#474d58','#9aa3ad','#6c7380');const cs=['#c8323b','#f2c14e','#52a84a','#3b6fd1','#ee7ab4','#f09440'];for(let y=8;y<44;y+=6)for(let i=0;i<6;i++)r(8+i*12,y,10,4,cs[(i+y)%6]);r(110,10,70,36,'#6c7380');r(114,14,62,8,'#474d58');r(120,26,50,4,'#fbf7ee')},
+ shop_grill(r,x,rnd){room(r,'#2b2f36','#f09440','#7d7267','#4f463e');r(20,6,60,30,'#1b1b22');r(22,8,56,26,'#3e2a1f');for(let y=12;y<32;y+=6)r(26,y,44,2,'#faea9c');r(110,22,80,8,'#474d58');for(let i=0;i<8;i++)r(114+i*9,18,6,4,['#97242c','#cc6526'][i%2]);x.fillStyle='rgba(240,148,64,.15)';x.fillRect(110,0,80,30)},
+ shop_vend(r,x,rnd){room(r,'#38215a','#ee7ab4','#2b2f36','#1b1b22');for(let i=0;i<200;i+=20)r(i,4,10,40,'#2c4ba6')},
+ fish(r,x,rnd){const sky=['#6fa0f0','#a8d6ff','#bdf2e6'];sky.forEach((c,i)=>r(0,i*5,200,5,c));r(0,15,200,9,'#d8ccbf');for(let i=0;i<200;i+=14)r(i,15,8,6,'#a99b8b');
+  r(0,24,200,24,'#2c4ba6');for(let i=0;i<26;i++)r(fl(rnd()*196),26+fl(rnd()*20),4,1,'#6fa0f0');r(90,0,20,30,'#a99b8b');r(94,0,12,4,'#d8ccbf');r(98,4,4,22,'#6fa0f0');
+  r(0,46,200,4,'#d8ccbf');r(0,46,200,1,'#fbf7ee');r(0,50,200,22,'#a99b8b');for(let i=0;i<200;i+=12)r(i,50,1,22,'#7d7267');r(0,61,200,1,'#7d7267')},
+ cook(r,x,rnd){room(r,'#e8c088','#97242c','#7d7267','#4f463e');for(let i=0;i<200;i+=8)for(let y=4;y<46;y+=8)if((i+y)/8%2<1)r(i,y,8,8,'#f4efe6');r(10,26,180,20,'#6c7380');r(10,26,180,2,'#9aa3ad');for(const px of[24,64,104,144])r(px,22,24,4,'#474d58');x.fillStyle='rgba(240,148,64,.2)';x.fillRect(10,10,180,16)}};
+Object.assign(BG,SCENE_BG);
+/* the owner of each scene (a 64x96 figure) and who stands there; scenes without an owner show only the room */
+const SCENE_WHO:Dict<string>={shop_morna:'gloria',shop_walentino:'pulent',shop_jeweller:'krystal',shop_bingo:'eileen',shop_zomaco:'tiffani',shop_phone:'mo',shop_laser:'jess',shop_batrick:'batrick',shop_second:'hedda',shop_spoke:'volker',shop_display:'selin',shop_copy:'norbert',shop_grill:'uwe',shop_vend:'vend',cook:'pulent'};
+/* small life in the scenes: the same weather and light layers the fight stage uses */
+const SCENE_FX:Dict<string[]>={shop_grill:['steam'],cook:['steam'],shop_walentino:['steam'],fish:['shimmer'],shop_phone:['flicker'],shop_laser:['neon'],shop_vend:['neon'],shop_bingo:['dust'],shop_batrick:['dust'],shop_copy:['dust']};
+function sceneHtml(k:string,label:string,hero=false,raw=false){const who=SCENE_WHO[k],h=heroImg();
+ return `<div class="stage scene" role="img" aria-label="${raw?label:esc(label)}" style="background-image:url(${bgUrl(k,false)})">${(SCENE_FX[k]||[]).map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${who?`<div class="actor foe sowner"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(who)})"></div></div></div>`:''}${hero?`<div class="actor me"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(h.name,h.ov,1)})"></div></div></div>`:''}${who&&k!=='shop_vend'?'<div class="scounter"></div>':''}</div>`}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
- mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_heap3:['leaves'],t_vault3:['flicker'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
+ mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_heap3:['leaves'],t_vault3:['flicker'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['fish','t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
 const stageHtml=(A,boss)=>{const d=boss?0:shiftOf(A.id),out=OUTDOOR.has(A.id),w=out?weatherNow():'',ph=out&&!d?dayPhase():'day';
  let fx=[...(STAGE_FX[A.id]||[]),...(boss&&A.id==='toilet'?['clouds']:[]),...(d&&out?['stars']:[]),...(d===3?['fog']:[])];
  /* 0.127: outdoors the stage follows the real weather and, on the day shift, the real time of day (dusk, night with street lamps) */

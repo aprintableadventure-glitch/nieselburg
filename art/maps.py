@@ -13,6 +13,35 @@ def img(c):
     return im
 def uri(im):b=io.BytesIO();im.save(b,'PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
 rnd=random.Random(7)
+# ---- depth (Paket 5, Lutz 21.12.2026 "plastischer, etwas Tiefe"): tall things are registered with a height in map pixels;
+# depth() then lets them cast a shadow toward the bottom right (light from the top left), gives their top and left edge
+# a lighter edge, and the whole map snaps onto the G0 palette.
+TALL=[]
+def tall(x0,y0,x1,y1,h):TALL.append((int(x0),int(y0),int(x1),int(y1),h))
+def _step(col,d):
+    # one tone along the colour's ramp (light from the top left)
+    col=snap(col)
+    for r in RAMPS.values():
+        if col in r:i=r.index(col);return r[max(0,min(len(r)-1,i+d))]
+    return col
+def depth(c):
+    hmap={}
+    for x0,y0,x1,y1,h in TALL:
+        for y in range(max(0,y0),min(c.h,y1)):
+            for x in range(max(0,x0),min(c.w,x1)):hmap[(x,y)]=max(hmap.get((x,y),0),h)
+    shadow=set()
+    for (x,y),h in hmap.items():
+        for k in range(1,h+1):
+            t=(x+k,y+k)
+            if hmap.get(t,0)<h-k+1 and 0<=t[0]<c.w and 0<=t[1]<c.h:shadow.add(t)
+    # G0: the whole map onto the palette (nearest tone; slate, sea and moss ramps carry the muted map colours)
+    g=[[snap(v) if v else v for v in r] for r in c.g]
+    for (x,y) in shadow:
+        if g[y][x] and (x,y) not in hmap:g[y][x]=_step(g[y][x],-1)
+        elif g[y][x]:g[y][x]=_step(g[y][x],-1)
+    for (x,y),h in hmap.items():
+        if g[y][x] and ((x,y-1) not in hmap or (x-1,y) not in hmap) and (x,y) not in shadow:g[y][x]=_step(g[y][x],1)
+    c.g=g;TALL.clear();return c
 def R(c,x0,y0,x1,y1,col):c.rect(int(x0),int(y0),int(x1)-1,int(y1)-1,col)
 def noise(c,x0,y0,x1,y1,cols,n):
     for _ in range(n):c.px(rnd.randrange(int(x0),int(x1)),rnd.randrange(int(y0),int(y1)),rnd.choice(cols))
@@ -30,13 +59,14 @@ def asphalt(c,y0,y1,dash_y):
     R(c,0,y0,W,y1,'#2b2f35');noise(c,0,y0,W,y1,['#30353b','#262a30'],int(W*(y1-y0)*.12))
     for x in range(0,W,7):c.line(x,dash_y,x+3,dash_y,'#c9b27a')
 def tree(c,x,y,r=3):
+    tall(x-r,y-r,x+r,y+r,max(2,r))
     c.ell(x,y+1,r,r,'#1f3a1d');c.ell(x,y,r,r,'#2e4a2b');c.ell(x-1,y-1,r-1,r-1,'#3d6b34');c.px(x-1,y-2,'#5a8a44')
 def bush(c,x,y):
     c.ell(x,y,2,1,'#2e4a2b');c.px(x-1,y-1,'#36572f');c.px(x,y,'#c8323b');c.px(x+1,y-1,'#c8323b')
 # ---------------- the block ----------------
 def block():
     c=C(W,H);R(c,0,0,W,H,'#191c20')
-    for x0 in(0,140):brick(c,x0,0,x0+20,96,'#3a3530','#2c2824');windows(c,x0+3,3,x0+18,94,lit=.35)
+    for x0 in(0,140):brick(c,x0,0,x0+20,96,'#3a3530','#2c2824');windows(c,x0+3,3,x0+18,94,lit=.35);tall(x0,0,x0+20,96,6)
     R(c,0,96,W,99,'#30353c');c.line(0,96,W-1,96,'#454b54');asphalt(c,99,110,104)
     R(c,22,1,138,96,'#25292e')
     for y in range(2,96,4):c.line(22,y,137,y,'#202428')
@@ -46,7 +76,7 @@ def block():
     for x in range(22,138,2):c.px(x,1,'#8a6a44');c.px(x,95,'#8a6a44')
     for y in range(1,96,2):c.px(22,y,'#8a6a44');c.px(137,y,'#8a6a44')
     # the old boxing club behind the block
-    R(c,26,5,75,38,'#3a3f47');R(c,26,5,75,21,'#2f343b')
+    R(c,26,5,75,38,'#3a3f47');R(c,26,5,75,21,'#2f343b');tall(26,5,75,38,4)
     for y in range(6,21,2):c.line(26,y,74,y,'#353a42')
     c.line(26,21,74,21,'#4a515b');c.line(26,22,74,22,'#4a515b')
     R(c,59,7,73,12,'#1b1f27');windows(c,29,25,72,36,w=4,h=4,gx=7,gy=6,lit=.1);R(c,46,30,52,38,'#2b2420');c.px(51,34,'#c9b27a')
@@ -56,12 +86,12 @@ def block():
     for y in range(5,50,2):c.px(79,y,'#8a6a44');c.px(134,y,'#8a6a44')
     for x,y in((84,10),(130,10),(85,45),(117,46),(96,12),(110,9)):bush(c,x,y)
     R(c,98,30,118,40,'#6b5434');noise(c,98,30,118,40,['#5b452c','#7a6a4a'],60)
-    R(c,122,38,131,45,'#6b5434');c.poly([(121,38),(126.5,33),(132,38)],'#8a6a44');R(c,125,41,128,45,'#2b2420')
+    R(c,122,38,131,45,'#6b5434');tall(121,34,132,45,3);c.poly([(121,38),(126.5,33),(132,38)],'#8a6a44');R(c,125,41,128,45,'#2b2420')
     # bins
-    R(c,57,40,73,56,'#2a2e34')
+    R(c,57,40,73,56,'#2a2e34');tall(59,43,74,54,2)
     for i,col in enumerate(('#2f6b4a','#5a5f6b','#3b6fd1')):x=59+i*5;R(c,x,44,x+4,53,col);R(c,x,43,x+4,45,dark(col));c.px(x+1,53,K);c.px(x+3,53,K)
     # the front block with the Pruitt flat, the basement and three shops
-    brick(c,24,57,137,95,'#2c3138','#262a30');R(c,24,57,137,59,'#3f4650')
+    brick(c,24,57,137,95,'#2c3138','#262a30');R(c,24,57,137,59,'#3f4650');tall(24,57,137,96,5)
     windows(c,27,60,135,72,w=3,h=4,gx=6,gy=6,lit=.3)
     R(c,75,62,135,85,'#15181c');R(c,75,62,135,63,'#5c6155')
     for i in range(6):R(c,78+i*3,80-i*3,82+i*3,81-i*3,'#3a3f47')
@@ -78,17 +108,17 @@ def square():
             else:c.px(x+4 if x+4<W else x,y,'#34373c')
     asphalt(c,0,15,7);R(c,0,15,W,16,'#454b54')
     R(c,15,2,27,8,'#5b3d22');R(c,16,3,26,7,'#6b4a2a')
-    R(c,46,16,72,18,'#7d838d');R(c,47,18,71,25,'#4f6a7d');c.line(47,18,70,18,'#9fd3ff');R(c,48,22,70,23,'#8a6a44')
+    R(c,46,16,72,18,'#7d838d');tall(46,16,72,25,2);R(c,47,18,71,25,'#4f6a7d');c.line(47,18,70,18,'#9fd3ff');R(c,48,22,70,23,'#8a6a44')
     for x in(47,59,70):c.line(x,18,x,24,'#9aa3ad')
     c.line(75,16,75,25,'#9aa3ad');c.ell(75,16,1,1,'#c8323b')
     R(c,35,37,119,88,'#2a2d31');c.rect(35,37,118,37,'#45494f');c.rect(35,87,118,87,'#45494f');c.rect(35,37,35,87,'#45494f');c.rect(118,37,118,87,'#45494f')
     for i in range(9):x=39+i*9;c.line(x,39,x,46,'#b8c0bb');c.line(x,79,x,86,'#b8c0bb')
     noise(c,36,38,118,87,['#2f3237','#26292d'],500)
     c.ell(77,62,12,12,'#5a5f6b');c.ell(77,62,10,10,'#3b6fa1');c.ell(77,62,8,8,'#4a80b4');c.ell(74,59,2,1,'#9fd3ff');c.ell(77,62,2,2,'#9aa3ad');c.px(77,61,'#9fd3ff')
-    for x,col in((110,'#2f6b4a'),(118,'#6b4a2a'),(127,'#d7ded9')):R(c,x,22,x+7,30,col);R(c,x,22,x+7,23,dark(col));c.ell(x+3,26,1,1,K)
-    R(c,139,19,149,30,'#2f5a3a');R(c,141,21,147,23,K)
-    R(c,122,53,153,73,'#3a5a5a');R(c,122,53,153,55,'#4f7a7a');R(c,131,62,137,73,'#2b3f3f');R(c,141,58,148,64,'#9fd3ff')
-    R(c,37,90,123,110,'#2c3138');R(c,37,90,123,91,'#4a515b')
+    for x,col in((110,'#2f6b4a'),(118,'#6b4a2a'),(127,'#d7ded9')):R(c,x,22,x+7,30,col);tall(x,22,x+7,30,3);R(c,x,22,x+7,23,dark(col));c.ell(x+3,26,1,1,K)
+    R(c,139,19,149,30,'#2f5a3a');tall(139,19,149,30,3);R(c,141,21,147,23,K)
+    R(c,122,53,153,73,'#3a5a5a');tall(122,53,153,73,4);R(c,122,53,153,55,'#4f7a7a');R(c,131,62,137,73,'#2b3f3f');R(c,141,58,148,64,'#9fd3ff')
+    R(c,37,90,123,110,'#2c3138');tall(37,90,123,110,4);R(c,37,90,123,91,'#4a515b')
     for i in range(6):R(c,40+i*13,99,50+i*13,104,'#4a5a6a');c.line(40+i*13,99,49+i*13,99,'#9fd3ff')
     for x,y in((15,30),(10,62),(22,82),(150,90),(140,102),(27,50)):tree(c,x,y)
     return c
@@ -97,7 +127,7 @@ def street():
     c=C(W,H);R(c,0,0,W,H,'#3a3d42')
     for y in range(0,H,5):c.line(0,y,W-1,y,'#34373c')
     asphalt(c,37,55,46);R(c,0,36,W,37,'#454b54');R(c,0,55,W,56,'#454b54')
-    R(c,15,5,70,35,'#3a2a2a');brick(c,15,5,70,35,'#4a2e2a','#3a2420');R(c,20,7,65,13,'#2f5a3a')
+    R(c,15,5,70,35,'#3a2a2a');tall(15,5,70,35,5);tall(73,7,88,35,5);tall(90,5,148,35,5);tall(20,57,145,108,5);tall(5,56,15,64,2);brick(c,15,5,70,35,'#4a2e2a','#3a2420');R(c,20,7,65,13,'#2f5a3a')
     for x in range(15,70,4):R(c,x,13,x+2,15,'#c8323b');R(c,x+2,13,x+4,15,'#f4efe6')
     for i in range(3):R(c,21+i*15,17,31+i*15,25,'#f2c14e');c.line(21+i*15,17,30+i*15,17,'#fff1b0')
     R(c,40,27,46,35,'#2b2420')
@@ -125,7 +155,7 @@ def street():
 def roofs(c,x0,y0,x1,y1,cols,n,w=(3,5),h=(2,4)):
     for _ in range(n):
         x=rnd.randrange(int(x0),int(x1));y=rnd.randrange(int(y0),int(y1));ww=rnd.randint(*w);hh=rnd.randint(*h);col=rnd.choice(cols)
-        R(c,x,y,min(x+ww,x1),min(y+hh,y1),col);c.line(x,y,min(x+ww,x1)-1,y,light(col,.25))
+        R(c,x,y,min(x+ww,x1),min(y+hh,y1),col);c.line(x,y,min(x+ww,x1)-1,y,light(col,.25));tall(x,y,min(x+ww,x1),min(y+hh,y1),1)
 def city():
     c=C(W,H);R(c,0,0,W,H,'#2c3a2a');noise(c,0,0,W,H,['#304030','#283626','#34472f'],2600)
     # fields in the south and east
@@ -146,23 +176,23 @@ def city():
     R(c,69,22,72,40,'#8a8070');c.line(69,22,69,39,'#a09888');c.line(71,22,71,39,'#6a6050')
     # Stadtalt: south bank, dense red roofs, the cathedral with two spires
     roofs(c,48,40,104,62,['#9a4a32','#a85a3a','#8a3a2a','#b06a44','#7a3a2a'],150)
-    R(c,74,44,84,56,'#8a8a92');R(c,74,44,84,46,'#a0a0aa');R(c,75,38,78,44,'#9a9aa2');R(c,80,38,83,44,'#9a9aa2');c.px(76,37,'#c0c0c8');c.px(81,37,'#c0c0c8');c.line(76,36,76,36,'#d0d0d8');c.line(81,36,81,36,'#d0d0d8')
+    R(c,74,44,84,56,'#8a8a92');tall(74,44,84,56,3);tall(75,38,83,44,4);R(c,74,44,84,46,'#a0a0aa');R(c,75,38,78,44,'#9a9aa2');R(c,80,38,83,44,'#9a9aa2');c.px(76,37,'#c0c0c8');c.px(81,37,'#c0c0c8');c.line(76,36,76,36,'#d0d0d8');c.line(81,36,81,36,'#d0d0d8')
     # Hafenost: east, harbour basins cut into the bank, warehouses, cranes, containers
     R(c,112,36,160,62,'#4a4e54');noise(c,112,36,160,62,['#44484e','#50545a'],200)
     for x0,x1 in((118,124),(132,138),(146,152)):R(c,x0,36,x1,52,'#2f5a7a');c.line(x0,52,x1-1,52,'#24485f')
-    for x0 in(112,126,140,154):R(c,x0,40,x0+5,50,'#6a6e74');c.line(x0,40,x0+4,40,'#8a8e94')
+    for x0 in(112,126,140,154):R(c,x0,40,x0+5,50,'#6a6e74');tall(x0,40,x0+5,50,2);c.line(x0,40,x0+4,40,'#8a8e94')
     for x0 in(114,128,142):c.line(x0+6,33,x0+6,42,'#f2c14e');c.line(x0+3,33,x0+11,33,'#f2c14e');c.px(x0+10,34,'#f2c14e')
     for i in range(14):R(c,112+i*3,55,114+i*3,58,rnd.choice(['#c8323b','#3b6fd1','#2f8a4a','#e08a2a','#9aa3ad']))
     R(c,112,58,160,62,'#5a5e64')
     # Berggalgen: south-east hill with the university blocks and the canteen
     c.ell(122,82,22,11,'#3d5a32');c.ell(122,82,18,9,'#45663a');c.ell(122,82,12,6,'#4e7040')
-    for x0,y0 in((108,76),(116,74),(126,76),(134,80),(118,84)):R(c,x0,y0,x0+7,y0+4,'#9aa0a6');c.line(x0,y0,x0+6,y0,'#c0c6cc');c.line(x0+1,y0+2,x0+5,y0+2,'#5a6a7a')
+    for x0,y0 in((108,76),(116,74),(126,76),(134,80),(118,84)):R(c,x0,y0,x0+7,y0+4,'#9aa0a6');tall(x0,y0,x0+7,y0+4,1);c.line(x0,y0,x0+6,y0,'#c0c6cc');c.line(x0+1,y0+2,x0+5,y0+2,'#5a6a7a')
     # Weinburging: far south-east, rows of the same little house with the same red roof, a crane for the next ones
     for y0 in(90,96,102):
-        for x0 in range(132,158,5):R(c,x0,y0,x0+3,y0+3,'#d7d0c0');R(c,x0,y0,x0+3,y0+1,'#c8323b');c.px(x0+3,y0+2,'#6aa04a')
+        for x0 in range(132,158,5):R(c,x0,y0,x0+3,y0+3,'#d7d0c0');tall(x0,y0,x0+3,y0+3,1);R(c,x0,y0,x0+3,y0+1,'#c8323b');c.px(x0+3,y0+2,'#6aa04a')
     c.line(156,84,156,92,'#f2c14e');c.line(150,84,158,84,'#f2c14e')
     # Kumpfmuehl: south-west, the block, the market square, the street
-    for x0,y0 in((10,72),(18,70),(28,74),(12,82),(36,80),(22,88),(40,90)):R(c,x0,y0,x0+6,y0+7,'#5a5048');windows(c,x0+1,y0+1,x0+6,y0+7,w=1,h=1,gx=2,gy=2,lit=.35)
+    for x0,y0 in((10,72),(18,70),(28,74),(12,82),(36,80),(22,88),(40,90)):R(c,x0,y0,x0+6,y0+7,'#5a5048');tall(x0,y0,x0+6,y0+7,2);windows(c,x0+1,y0+1,x0+6,y0+7,w=1,h=1,gx=2,gy=2,lit=.35)
     R(c,26,80,34,86,'#6a6a6a');c.ell(30,83,1,1,'#3b6fa1')
     # main roads: Kumpfmuehl to each region (the bus lines are drawn on top in the game)
     for pts in(((30,84),(50,70),(70,60)),((70,60),(70,40)),((30,84),(70,78),(110,62),(130,50)),((70,78),(104,82)),((104,82),(140,96))):
@@ -185,7 +215,7 @@ def hafenost():
         R(c,x0,10,x0+2,30,'#f2c14e');c.line(x0-6,10,x0+14,10,'#f2c14e');c.line(x0-6,9,x0+14,9,'#c99a2e');R(c,x0-1,30,x0+3,32,'#c99a2e');c.line(x0+12,11,x0+12,16,'#9aa3ad');R(c,x0+10,16,x0+14,18,'#3b6fd1')
     # warehouses with corrugated roofs and loading doors
     for x0,y0,x1,y1,col in((4,28,46,52,'#6a7a8a'),(128,26,158,58,'#7a6a5a'),(52,30,88,44,'#5a6a7a')):
-        R(c,x0,y0,x1,y1,col)
+        R(c,x0,y0,x1,y1,col);tall(x0,y0,x1,y1,4)
         for x in range(x0,x1,2):c.line(x,y0,x,y1-1,dark(col,.88))
         c.line(x0,y0,x1-1,y0,light(col,.3))
         for dx in range(x0+3,x1-6,9):R(c,dx,y1-6,dx+6,y1,'#2b2f35');c.line(dx,y1-6,dx+5,y1-6,'#f2c14e')
@@ -194,12 +224,12 @@ def hafenost():
         for j in range(3):
             if (i*7+j*3)%5==0:continue
             x0=52+i*7;y0=50+j*4;col=rnd.choice(['#c8323b','#3b6fd1','#2f8a4a','#e08a2a','#9aa3ad','#8a5aa8'])
-            R(c,x0,y0,x0+6,y0+3,col);c.line(x0,y0,x0+5,y0,light(col,.3));c.px(x0+5,y0+2,dark(col,.6))
+            R(c,x0,y0,x0+6,y0+3,col);c.line(x0,y0,x0+5,y0,light(col,.3));tall(x0,y0,x0+6,y0+3,2);c.px(x0+5,y0+2,dark(col,.6))
     # the parcel hub's fence with Gate 3 and a barrier
     for x in range(0,W,2):c.px(x,68,'#9aa3ad')
     for x in range(0,W,6):c.line(x,66,x,68,'#7d838d')
     R(c,64,66,76,69,'#3e4248');c.line(64,67,75,67,'#c8323b');c.px(66,67,'#f4efe6');c.px(70,67,'#f4efe6');c.px(74,67,'#f4efe6')
-    R(c,78,62,84,68,'#d7ded9');c.px(80,64,'#2b3440');c.px(82,64,'#2b3440')
+    R(c,78,62,84,68,'#d7ded9');tall(78,62,84,68,3);c.px(80,64,'#2b3440');c.px(82,64,'#2b3440')
     # the road along the fence and the bus loop at the bottom left
     asphalt(c,74,84,79)
     c.ell(22,94,14,10,'#2b2f35');c.ell(22,94,7,4,'#4a6a3a');noise(c,16,91,28,97,['#3d5a32','#5a8a44'],10)
@@ -310,8 +340,8 @@ def pigeon(f):
     if f:c.px(2,5,'#c8323b');c.px(4,5,'#c8323b')
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
-out={'block':uri(img(block())),'square':uri(img(square())),'street':uri(img(street())),
- 'car1':uri(img(car('#3b6fd1'))),'car2':uri(img(car('#c8323b'))),'car3':uri(img(car('#e9e3c8'))),'pg0':uri(img(pigeon(0))),'pg1':uri(img(pigeon(1))),'city':uri(img(city())),'hafenost':uri(img(hafenost())),'trades':uri(img(trades())),'tfar':uri(img(far()))}
+out={'block':uri(img(depth(block()))),'square':uri(img(depth(square()))),'street':uri(img(depth(street()))),
+ 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far())))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':

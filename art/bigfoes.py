@@ -868,6 +868,146 @@ def timelock():
     shade3(c);mood(c,44,76,40,'angry',col=Y,w=8,h=6,mouth=False);c.rect(46,96,50,102,Y);c.rect(56,96,60,102,Y);c.rect(70,96,74,102,Y);c.rect(80,96,84,102,Y);return c
 TRADE_FOES={n:globals()[n] for n in 'fridgemimic sortbot bulkysofa bucketcrab wisheel wellkeeper starter runcrate stockpot wormball heaprat badger nguard cashcounter lasergrid tipmagnet baler tippiano canalmud lockpike narrowboat icebag rogueice freezerdoor tunnelworm helmetmole rootball revdoor qticket nightsafe binbag gasbubble compactor swimtrolley keyshoal sunkferry dishwasher flambe deepfryer rotpumpkin fruitflies slurrytank depositbox coinsorter goldtrolley squawk ironjaw motherdough champmarrow timelock'.split()}
 FOES.update(TRADE_FOES)
+
+# ---------------- pets (Paket 5 G1, 21.12.2026): 64x64 like the other animals; drawn facing left like the foes, then
+# flipped, because pets walk beside the hero and face right. Stored as pet_<id>, so spr('pet_'+id) shows them big ----------------
+def _pet(f):
+    def g():return f().flip()
+    return g
+def p_bunny():
+    c=C(64,64);F='#a8aeb6';SP='#6c7380'
+    c.ell(38,46,18,14,F);c.ell(20,34,10,10,F);c.ell(18,12,3,11,F);c.ell(26,12,3,11,F);c.ell(18,12,1,8,PINK);c.ell(26,12,1,8,PINK)
+    c.ell(56,46,4,4,'#f4efe6');c.rect(22,56,30,59,F);c.rect(40,56,48,59,F)
+    for x,y,r in((34,40,3),(44,48,4),(30,52,2),(48,38,2),(24,28,2)):c.ell(x,y,r,r-1 if r>2 else r,SP)
+    shade3(c);eye(c,14,31,EYE,3,4);c.rect(10,38,12,39,PINK);return c
+def p_chris():
+    c=C(64,64);B='#2b2f36';bird(c,B,Y,comb=R,tail='#177d7d',legs=Y);c.ell(42,40,9,5,'#474d58')
+    c.ell(54,52,5,4,'#f4efe6')   # the egg she just laid
+    shade3(c);eye(c,17,25,Y,3,3);return c
+def p_shinken():return cat_(C(64,64),'#7d838d',belly='#c9ced6',eyec='#f2c14e')
+def p_luminol():return cat_(C(64,64),'#9aa3ad',belly='#d8ccbf',stripes='#6c7380',eyec='#94d26a')
+def p_purli():
+    c=C(64,64);F='#7d6450'
+    c.ell(38,44,22,17,F);c.poly([(54,48),(62,24),(64,30),(58,54)],F)
+    c.ell(20,26,13,12,F);c.poly([(9,20),(9,7),(18,15)],F);c.poly([(22,14),(31,5),(31,20)],F);c.ell(32,48,10,11,'#a99b8b')
+    for x in(38,45,52):c.rect(x,30,x+2,46,'#4f463e')
+    c.rect(26,57,33,61,F);c.rect(42,57,49,61,F)
+    shade3(c);catface(c,20,26,12,'#f2c14e');return c
+def p_vilma():
+    c=C(64,64);F='#8a5a34'
+    c.ell(36,44,22,9,F);c.ell(14,34,9,8,F);c.poly([(4,36),(10,32),(10,40)],F);c.ell(18,40,4,8,'#5e3f28')   # long body, snout, floppy ear
+    c.line(56,40,62,32,F);c.line(56,41,62,33,F)
+    for x in(18,26,44,52):c.rect(x,50,x+3,58,F)
+    c.rect(12,22,16,25,'#2b2f36');c.ell(14,27,3,4,'#e8636d');c.line(14,22,24,20,'#2b2f36');c.ell(24,24,3,4,'#e8636d')   # headphones
+    shade3(c);eye(c,9,31,EYE,3,3);c.rect(3,35,5,37,EYE);return c
+def p_phrodo():
+    c=C(64,64);G='#52a84a'
+    c.ell(34,34,12,15,G);c.ell(24,18,9,9,G);c.ell(34,40,7,9,Y)
+    c.poly([(16,16),(8,20),(12,26),(17,23)],'#faea9c');c.poly([(10,22),(12,27),(16,24)],K)
+    c.poly([(38,46),(48,62),(42,62),(34,48)],'#c8323b');c.poly([(42,46),(54,60),(50,62),(38,48)],'#3b6fd1')
+    c.ell(40,32,6,10,'#2e7a3e');c.rect(30,48,32,54,'#9aa3ad');c.rect(36,48,38,54,'#9aa3ad')
+    shade3(c);eye(c,20,15,EYE,3,3);c.ell(21,16,4,4,None) if False else None;return c
+def p_kipper():
+    c=C(64,64);G='#9aa3ad'
+    c.ell(38,30,14,9,G);c.rect(20,10,24,30,G);c.ell(20,10,6,5,G);c.poly([(14,9),(1,12),(14,13)],'#f2c14e')
+    c.ell(44,30,10,6,'#6c7380');c.line(34,38,32,62,'#c49a22');c.line(42,38,44,62,'#c49a22')
+    c.rect(14,2,28,5,'#1b2550');c.rect(17,0,25,2,'#1b2550');c.rect(19,3,23,3,'#f2c14e')   # admiral's hat
+    shade3(c);eye(c,17,8,EYE,2,2);return c
+def p_meatball():
+    c=C(64,64);F='#e8c088';M='#4f463e'
+    c.ell(36,42,20,15,F);c.ell(18,32,13,12,F);c.ell(14,36,7,6,M);c.ell(8,22,4,5,M);c.ell(28,22,4,5,M)
+    c.ell(52,34,4,3,F);c.rect(22,54,28,60,F);c.rect(42,54,48,60,F)
+    shade3(c);c.ell(13,29,3,3,WH);c.ell(22,29,3,3,WH);eye(c,12,28,EYE,3,3);eye(c,21,28,EYE,3,3);c.rect(12,40,14,41,K);c.rect(14,42,16,44,'#e8636d');return c
+def p_slugsworth():
+    c=C(64,64);B='#c9a06a'
+    c.ell(30,54,24,6,B);c.rect(10,38,16,54,B);c.line(10,38,6,28,B);c.line(15,38,18,28,B);c.px(6,27,K);c.px(18,27,K)
+    c.ell(38,40,14,14,'#a0703a');c.ell(38,40,9,9,'#cc9450');c.ell(38,40,4,4,'#a0703a')
+    c.rect(6,16,16,26,'#1b1b22');c.rect(3,26,19,28,'#1b1b22');c.rect(6,23,16,24,'#c8323b')   # top hat
+    shade3(c);eye(c,11,32,EYE,2,2);return c
+def p_barry():
+    c=C(64,64);O='#cc6526';W='#f4efe6'
+    c.ell(34,42,18,11,O);c.ell(14,30,10,9,O);c.poly([(6,32),(0,36),(8,38)],O);c.poly([(8,24),(8,12),(16,20)],O);c.poly([(16,20),(22,10),(24,24)],O)
+    c.ell(14,38,6,4,W);c.ell(34,48,10,4,W);c.ell(56,34,8,10,O);c.ell(60,28,4,5,W)
+    for x in(22,28,42,48):c.rect(x,50,x+3,59,O);c.rect(x,58,x+3,59,K)
+    c.rect(0,40,8,50,'#3b6fd1');c.rect(2,42,6,44,'#f2c14e')   # a crisp packet
+    shade3(c);eye(c,10,28,EYE,3,3);c.rect(0,35,1,36,K);return c
+def p_glint():
+    c=C(64,64);BK='#2b2f36';W='#f4efe6';BL='#177d7d'
+    c.ell(34,32,14,11,BK);c.ell(18,22,8,8,BK);c.poly([(12,20),(2,23),(12,26)],'#474d58')
+    c.ell(34,36,8,6,W);c.ell(40,28,8,5,BL);c.poly([(46,32),(62,48),(60,52),(44,38)],BL)
+    c.rect(30,42,32,54,'#6c7380');c.rect(38,42,40,54,'#6c7380')
+    shade3(c);eye(c,16,19,EYE,3,3);c.ell(3,28,3,3,'#f2c14e');c.ell(3,28,1,1,None) if False else None;c.px(3,28,'#70dcc9');return c
+PETS={'pet_'+n[2:]:_pet(globals()[n]) for n in 'p_bunny p_chris p_shinken p_luminol p_purli p_vilma p_phrodo p_kipper p_meatball p_slugsworth p_barry p_glint'.split()}
+FOES.update(PETS)
+
+# ---------------- shop owners and tenants as figures (Paket 5 G1, 21.12.2026): 64x96, facing left like the small ones ----------------
+def longhair(c,col,low=48):c.ell(32,15,17,9,col);c.rect(14,14,20,low,col);c.rect(44,14,50,low,col)
+def norbert():
+    c=C(64,96);man(c,'#a8d6ff','#2b2f36','#9aa3ad');c.rect(30,43,33,62,'#c8323b');c.rect(29,42,34,44,'#97242c')
+    c.rect(4,54,16,68,'#fbf7ee');c.rect(6,57,14,57,'#9aa3ad');c.rect(6,60,14,60,'#9aa3ad');c.rect(6,63,12,63,'#9aa3ad')   # papers
+    shade3(c);face_(c,'flat','#6c7380');c.rect(20,25,27,31,None) if False else None;return c
+def tiffani():
+    c=C(64,96);longhair(c,'#f2c14e',50);man(c,'#bf3f85','#2b2f36','#f2c14e',shoes='#fbf7ee');longhair(c,'#f2c14e',50);c.ell(32,25,13,13,SK);c.ell(32,15,16,8,'#f2c14e')
+    c.rect(19,52,45,55,'#fbf7ee');c.rect(10,30,13,33,'#f2c14e')
+    shade3(c);eyes(c,27,22,35,lash=True);nose(c,29,33);c.rect(27,36,33,37,'#c8323b');return c
+def mo():
+    c=C(64,96);man(c,'#3b6fd1','#2b2f36','#3e2a1f');c.rect(36,46,41,51,'#fbf7ee')
+    c.rect(2,52,14,70,'#1b1b22');c.rect(4,55,12,66,'#474d58');c.rect(6,57,10,62,'#6fa0f0')   # a cracked phone, held up
+    c.line(5,56,11,64,'#c9ced6')
+    shade3(c);face_(c,'grin');return c
+def jess():
+    c=C(64,96);man(c,'#52a84a','#474d58','#97242c',shoes='#fbf7ee');longhair(c,'#97242c',40);c.ell(32,25,13,13,SK);c.ell(32,15,16,8,'#97242c')
+    c.rect(22,44,42,80,'#a99b8b');c.rect(28,54,36,58,'#5e3f28')   # apron with a burnt-in logo
+    shade3(c);eyes(c,27,22,35,glasses=True);nose(c,29,33);c.rect(27,36,33,36,K);return c
+def batrick():
+    c=C(64,96);man(c,'#c8323b','#474d58','#cc6526',shoes='#5e3f28')
+    for x in range(19,46,5):c.rect(x,42,x+1,66,'#5c1a24')
+    for y in range(46,66,6):c.rect(19,y,45,y,'#5c1a24')
+    c.ell(32,36,11,6,'#cc6526');c.rect(46,8,50,9,'#f2c14e')   # beard, pencil behind the ear
+    c.rect(0,60,14,64,'#9aa3ad');[c.px(x,65,'#6c7380') for x in range(0,14,2)];c.rect(12,58,16,66,'#8a6142')   # saw
+    shade3(c);eyes(c,27,22,35);nose(c,29,31);c.rect(27,34,33,34,K);return c
+def vend():
+    c=C(64,96);c.rect(6,4,58,92,'#c8323b');c.rect(10,8,40,70,'#1b2550')
+    for i,(x,y) in enumerate((x,y) for y in range(12,64,12) for x in (13,22,31)):c.rect(x,y,x+5,y+7,['#f2c14e','#52a84a','#3b6fd1','#ee7ab4','#f09440'][i%5])
+    c.rect(44,10,54,22,'#a8d6ff');[c.rect(44,y,54,y+2,'#c9ced6') for y in (28,34,40)];c.rect(44,48,54,54,'#1b1b22')
+    c.rect(10,76,40,86,'#1b1b22');c.rect(6,88,58,92,'#5c1a24')
+    shade3(c);mood(c,15,30,20,'tired',col=Y,w=4,h=3,mouth=False);return c
+def hedda():
+    c=C(64,96);man(c,'#f6a5a8','#474d58','#d8ccbf',shoes='#5e3f28');c.ell(32,17,18,11,'#d8ccbf');c.rect(14,16,20,34,'#d8ccbf');c.rect(44,16,50,34,'#d8ccbf');c.ell(32,27,12,11,SK)
+    c.rect(24,42,26,66,'#f2c14e');c.rect(38,42,40,66,'#f2c14e')   # tape measure over the shoulders
+    for y in range(44,66,4):c.px(25,y,K);c.px(39,y,K)
+    c.rect(30,48,33,50,'#fbf7ee');c.rect(30,56,33,58,'#fbf7ee')
+    shade3(c);eyes(c,28,22,35,glasses=True);nose(c,29,34);c.rect(27,37,33,37,K);return c
+def volker():
+    c=C(64,96);man(c,'#cc6526','#2b2f36','#6c7380',cap='#6c7380');c.ell(32,36,11,6,'#9aa3ad');c.rect(27,34,37,34,'#6c7380')
+    c.rect(19,52,45,54,'#f2c14e');c.rect(4,46,7,72,'#474d58');c.line(4,46,10,42,'#474d58')   # hi-vis band, crowbar
+    shade3(c);eyes(c,27,22,35);nose(c,29,31);c.rect(27,35,33,35,K);return c
+def selin():
+    c=C(64,96);man(c,'#fbf7ee','#1b2550','#1b1b22',shoes='#177d7d');c.ell(32,6,7,5,'#1b1b22')
+    c.rect(16,18,48,20,'#2db3a6');c.ell(42,22,4,4,'#a8d6ff');c.rect(28,42,36,64,'#c9ced6');c.rect(22,48,25,52,'#2db3a6')   # loupe headband, coat
+    c.rect(2,58,14,62,'#9aa3ad');c.rect(12,57,16,63,'#c8323b')   # a screwdriver
+    shade3(c);eyes(c,27,22,35,lash=True);nose(c,29,33);c.rect(27,36,33,36,K);return c
+def uwe():
+    c=C(64,96);man(c,'#fbf7ee','#474d58','#d8ccbf',bald=True,shoes='#2b2f36');c.rect(14,22,17,30,'#a99b8b');c.rect(47,22,50,30,'#a99b8b')
+    c.rect(21,46,43,84,'#f09440');c.rect(25,42,28,46,'#f09440');c.rect(36,42,39,46,'#f09440')   # apron
+    c.rect(26,33,38,35,'#5e3f28')   # moustache
+    for i in range(6):c.rect(2+i*2,48+i*3,5+i*2,50+i*3,'#c9ced6' if i%2 else '#474d58')   # a chain
+    shade3(c);eyes(c,27,22,35);nose(c,29,30);c.rect(28,37,32,37,K);return c
+def gloria():
+    c=C(64,96);man(c,'#3b6fd1','#2b2f36','#5e3f28',shoes='#2b2f36');c.ell(32,6,7,5,'#5e3f28');c.rect(34,46,42,50,'#f2c14e')
+    shade3(c);eyes(c,27,22,35,glasses=True);nose(c,29,33);c.rect(27,36,33,36,K);return c
+def pulent():
+    c=C(64,96);man(c,WH,'#2b2f36','#6c7380',shoes='#1b1b22');c.rect(18,0,46,12,WH);c.ell(22,3,6,5,WH);c.ell(32,1,6,5,WH);c.ell(42,3,6,5,WH);c.rect(18,10,46,13,'#c9ced6')
+    for y in(48,56,64):c.rect(26,y,27,y+1,K);c.rect(37,y,38,y+1,K)
+    c.rect(4,50,14,53,'#6c7380');c.ell(9,52,6,2,'#474d58')   # a pan
+    shade3(c);eyes(c,27,22,35);nose(c,29,31);c.rect(25,33,39,35,'#2b2f36');return c
+def krystal():
+    c=C(64,96);man(c,'#177d7d','#1b1b22','#38215a',shoes='#1b1b22');c.rect(14,14,20,46,'#38215a');c.rect(44,14,50,46,'#38215a')
+    c.ell(39,28,4,4,'#c9ced6');c.ell(39,28,2,2,'#a8d6ff')   # loupe in one eye
+    c.px(16,34,'#f2c14e');c.px(48,34,'#f2c14e');c.rect(30,44,34,48,'#ee7ab4')
+    shade3(c);eyes(c,27,22,35,lash=True);c.ell(39,28,3,3,'#c9ced6');c.ell(39,28,1,1,'#6fa0f0');nose(c,29,33);c.rect(27,36,33,36,'#bf3f85');return c
+FOLK={n:globals()[n] for n in 'norbert tiffani mo jess batrick vend hedda volker selin uwe gloria pulent krystal'.split()}
+FOES.update(FOLK)
 def rle(row):
     o='';i=0
     while i<len(row):
