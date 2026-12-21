@@ -475,3 +475,23 @@ Object.assign(BGW,{
   for(let i=0;i<6;i++){const hx=i*43,c=cols[i],top=18+(i%3)*6;gableHouse(r,hx,43,top,c,'#5c1a24');box(r,hx+29,84,6,7,'#34373c');r(hx+30,86,4,3,i%2?'#52a84a':'#c8323b');if(i%2)glow(x,hx+12,top+12,10,'rgba(250,234,156,.05)')}
   floorP(r,'#5e544c','#3e3832',true,128,40,18);for(let i=0;i<160;i++){const y=BGW_FL+2+fl(rnd()*46),w=2+fl((y-BGW_FL)/10);r(fl(rnd()*256),y,w,1,i%3?'#6e6258':'#3e3832')}
   for(const[cx,cy,c]of[[60,108,'#8a5aa8'],[150,114,'#c8323b'],[200,104,'#2c4ba6']] as [number,number,string][]){box(r,cx,cy,16,20,c);r(cx+6,cy-6,4,6,'#34373c');r(cx+2,cy+20,3,2,'#1b1b22');r(cx+11,cy+20,3,2,'#1b1b22')}}});
+/* R2 part 3 (21.12.2026): the two Stadtalt faction second areas */
+Object.assign(BGW,{
+ /* the Stone Bridge on a bright morning: the cathedral spires and red roofs over the far bank, the river, the bridge's stone parapet hung with love locks, scaffolding on the bridge tower */
+ s_bridge(r,x,rnd){bands(r,['#9fc8e8','#b0d4ee','#c4e0f2','#d8ecf6'],0,30);
+  for(let i=0;i<14;i++){const hx=i*19,top=24+fl(rnd()*8);box(r,hx,top,19,46-top,['#e8dcc0','#d8c8a8','#f0e0c8'][i%3]);r(hx,top-4,19,4,'#9a4a32')}
+  box(r,176,2,12,44,'#8a8a92');box(r,196,2,12,44,'#8a8a92');r(179,0,6,2,'#a0a0aa');r(199,0,6,2,'#a0a0aa');for(const sx of[180,200])r(sx,10,4,6,'#5a5a62');
+  r(0,46,256,16,'#2f5a7a');for(let i=0;i<60;i++)r(fl(rnd()*256),48+fl(rnd()*12),4+fl(rnd()*6),1,i%2?'#5f8fb0':'#3d6a8a');
+  box(r,20,30,24,34,'#8a8070');for(let y=32;y<64;y+=6)r(20,y,24,1,'#a09888');for(let y=30;y<64;y+=8){r(16,y,1,8,'#c49a22');r(46,y,1,8,'#c49a22')}r(16,30,31,1,'#c49a22');
+  box(r,0,62,256,34,'#8a8070');r(0,62,256,4,'#a09888');for(let i=0;i<256;i+=16)r(i,66,1,30,'#6e6258');
+  for(let i=4;i<256;i+=6){const c=['#c49a22','#c8323b','#9aa3ad','#3b6fd1'][fl(rnd()*4)];r(i,64,1,4,'#5e544c');r(i-1,68,3,3,c)}
+  floorP(r,'#8e8378','#5e544c',true,128,40,20);speckle(r,rnd,0,BGW_FL+3,256,44,['#a99b8b'],60);
+  box(r,200,104,30,18,'#3e2a1f');r(204,108,4,2,'#f2c14e');r(212,108,4,2,'#f2c14e');r(220,110,4,2,'#f2c14e')},
+ /* the Old Market Hall: an iron and glass roof, a big price board over the middle, striped pop-up stalls along the back and a long communal table */
+ s_markthall(r,x,rnd){bands(r,['#3a4a5a','#4a5a6a','#5a6a7a'],0,30);
+  for(let i=0;i<256;i+=32){r(i,0,3,44,'#2b3440');for(let y=4;y<26;y+=10)r(i+5,y,22,8,'#9fd3ff')}r(0,26,256,3,'#2b3440');r(0,42,256,3,'#2b3440');
+  box(r,0,44,256,52,'#7d6a5a');
+  box(r,92,8,72,30,'#1b1b22');for(let y=12;y<26;y+=8)for(let i=98;i<158;i+=14)r(i,y,10,5,'#f2c14e');r(98,30,58,2,'#52a84a');glow(x,128,22,30,'rgba(242,193,78,.05)');
+  for(const[sx,c]of[[4,'#c8323b'],[66,'#52a84a'],[134,'#8a5aa8'],[196,'#f09440']] as [number,string][]){r(sx,52,56,8,c);for(let i=sx;i<sx+56;i+=10)r(i,52,5,8,'#f4efe6');box(r,sx+3,60,50,18,'#b58a62');box(r,sx+6,78,44,18,'#8a6142');for(let i=sx+8;i<sx+48;i+=9)r(i,72,6,5,['#f2c14e','#e9e3c8','#c8323b','#52a84a'][fl(rnd()*4)])}
+  floorP(r,'#a8a090','#8e8378',true,128,40,22);
+  box(r,50,112,156,8,'#8a6142');r(56,120,3,10,'#5e3f28');r(196,120,3,10,'#5e3f28');for(const cx of[70,110,150,186])r(cx,108,6,4,'#fbf7ee')}});

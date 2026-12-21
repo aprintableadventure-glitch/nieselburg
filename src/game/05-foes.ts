@@ -94,6 +94,17 @@ const MON={
  wheelcase:{n:'Wheelie Case at Five in the Morning',tp:'swift',lv:260,s:'wheelcase',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['hotelslip',.03],['keybunch',.02]]},
  checkintab:{n:'Self Check-In Tablet',el:['light',.4],act:'stun',lv:260,s:'checkintab',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['keybunch',.04],['superhostcap',.02],['suitcase2h',.015]]},
  fakereview:{n:'The Five-Star Review Nobody Wrote',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'fakereview',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['superhostcap',.5],['keybunch',.5],['suitcase2h',.3]]},
+ /* R2 part 3 (21.12.2026): the two factions' second areas (270-290), the same shapes as The Picket Line and the Automated Cold Store.
+    Old Town Heritage Society, the Stone Bridge: the bridge is listed, and so, it turns out, is everything on it */
+ lovelock:{n:'Love Lock That Will Not Let Go',tp:'armoured',lv:280,s:'lovelock',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['masoncap',.03],['tweedtrousers',.02]]},
+ busker:{n:'Bridge Busker With One Song',tp:'brute',lv:280,s:'busker',hp:620,dm:[28,60],arm:8,acc:96,eva:76,sp:2.4,xp:50,c:[30,50],d:[['boltcutter',.03],['masoncap',.02]]},
+ floodlight:{n:'Floodlight That Lights the Facade Too Hard',el:['fire',.4],tp:'brute',lv:280,s:'floodlight',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['tweedtrousers',.04],['boltcutter',.02]]},
+ stoneman:{n:'The Little Stone Man on the Bridge',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:280,s:'stoneman',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['masoncap',.5],['boltcutter',.5]]},
+ /* Holiday Let Syndicate, the Old Market Hall: the stalls are gone, the street food is "curated" and the prices change while you look */
+ popup:{n:'Pop-Up Stall That Keeps Popping Up',tp:'swift',lv:280,s:'popup',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['cardreader',.03],['artisanapron',.02]]},
+ baristabot:{n:'Oat Milk Barista Robot',tp:'swift armoured',lv:280,s:'baristabot',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['keyfob',.03],['cardreader',.02]]},
+ ringlight:{n:'Ring Light for the Listing Photos',el:['light',.4],act:'stun',lv:280,s:'ringlight',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['artisanapron',.04],['keyfob',.02]]},
+ pricingboard:{n:'The Dynamic Pricing Board',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'pricingboard',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['cardreader',.5],['artisanapron',.5]]},
  /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
     Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
  clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},

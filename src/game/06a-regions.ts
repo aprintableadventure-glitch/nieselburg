@@ -41,7 +41,7 @@ const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf(
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
-REGION_SIGNS.stadtalt=[[328,114,'CATHEDRAL','#f4efe6',11],[410,64,'STONE BRIDGE','#d7ded9',10],[572,256,'MARKET HALL','#d7ded9',10]];
+REGION_SIGNS.stadtalt=[[336,178,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -128,7 +128,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  stadtalt:[
  {at:'s_dom',t:'A narrow house on Cathedral Square with a key box by the door, “a holiday let in waiting”'},
  {at:'s_museum',t:'The museum’s old caretaker flat, “with original features and original damp”'},
- {at:'s_keybox',t:'Two flats in Key Box Alley, bought from a superhost who needed cash for a third'}]};
+ {at:'s_keybox',t:'Two flats in Key Box Alley, bought from a superhost who needed cash for a third'},
+ {at:'s_bridge',t:'The bridge tower’s upper floor, “a once-in-nine-hundred-years opportunity”, scaffolding included'},
+ {at:'s_markthall',t:'A stall in the Old Market Hall, to be let as a “micro-loft with food court access”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -142,7 +144,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Stadtalt. Listed buildings, unlisted prices. Key boxes fitted free.'},
  {at:'s_dom',t:'HOLIDAY LET: charming old-town flat, cathedral view (from the bathroom, standing on the bath). Ask Mrs Birzer.'},
  {at:'s_museum',t:'HERITAGE SOCIETY: Tuesday meeting moved to the café, the courtyard is “being cleaned up”. Bring your own biscuits.'},
- {at:'s_keybox',t:'KEY BOX ALLEY: two lofts free from tonight. Self check-in. The code is on the box. So is the last guest.'}]};
+ {at:'s_keybox',t:'KEY BOX ALLEY: two lofts free from tonight. Self check-in. The code is on the box. So is the last guest.'},
+ {at:'s_bridge',t:'STONE BRIDGE: love locks removed free of charge by a helpful young person. Heritage Society “not consulted”.'},
+ {at:'s_markthall',t:'OLD MARKET HALL: now open again. Prices on request. Prices on a second request may differ.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
