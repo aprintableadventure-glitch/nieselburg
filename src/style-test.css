@@ -112,3 +112,8 @@ body.ui-wood .bar{box-shadow:inset 0 2px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,236,
 body.ui-wood .bar>i{box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.25)}
 body.ui-wood .portrait{box-shadow:inset 2px 2px 0 rgba(0,0,0,.5),inset -2px -2px 0 rgba(255,236,200,.12)}
 body.ui-wood .slot{box-shadow:inset 3px 3px 0 #1f150f,inset -2px -2px 0 #6d4b31,2px 2px 0 rgba(0,0,0,.25)}
+/* G4 scenes: same 256x144 stage, the owner stands behind a counter laid in front (wood, lit top edge, shade below) */
+body.ui-wood .stage.scene{background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+body.ui-wood .stage.scene .sowner{right:30%;bottom:16%}
+body.ui-wood .stage.scene .actor.me{left:6%}
+body.ui-wood .scounter{position:absolute;left:18%;right:18%;bottom:6%;height:24%;z-index:3;background:linear-gradient(#b58a62 0 8%,#8a6142 8% 70%,#5e3f28 70%);box-shadow:0 4px 0 rgba(16,10,20,.45);border-top:2px solid #e8c088}

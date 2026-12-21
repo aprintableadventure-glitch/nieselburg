@@ -993,7 +993,20 @@ def uwe():
     c.rect(26,33,38,35,'#5e3f28')   # moustache
     for i in range(6):c.rect(2+i*2,48+i*3,5+i*2,50+i*3,'#c9ced6' if i%2 else '#474d58')   # a chain
     shade3(c);eyes(c,27,22,35);nose(c,29,30);c.rect(28,37,32,37,K);return c
-FOLK={n:globals()[n] for n in 'norbert tiffani mo jess batrick vend hedda volker selin uwe'.split()}
+def gloria():
+    c=C(64,96);man(c,'#3b6fd1','#2b2f36','#5e3f28',shoes='#2b2f36');c.ell(32,6,7,5,'#5e3f28');c.rect(34,46,42,50,'#f2c14e')
+    shade3(c);eyes(c,27,22,35,glasses=True);nose(c,29,33);c.rect(27,36,33,36,K);return c
+def pulent():
+    c=C(64,96);man(c,WH,'#2b2f36','#6c7380',shoes='#1b1b22');c.rect(18,0,46,12,WH);c.ell(22,3,6,5,WH);c.ell(32,1,6,5,WH);c.ell(42,3,6,5,WH);c.rect(18,10,46,13,'#c9ced6')
+    for y in(48,56,64):c.rect(26,y,27,y+1,K);c.rect(37,y,38,y+1,K)
+    c.rect(4,50,14,53,'#6c7380');c.ell(9,52,6,2,'#474d58')   # a pan
+    shade3(c);eyes(c,27,22,35);nose(c,29,31);c.rect(25,33,39,35,'#2b2f36');return c
+def krystal():
+    c=C(64,96);man(c,'#177d7d','#1b1b22','#38215a',shoes='#1b1b22');c.rect(14,14,20,46,'#38215a');c.rect(44,14,50,46,'#38215a')
+    c.ell(39,28,4,4,'#c9ced6');c.ell(39,28,2,2,'#a8d6ff')   # loupe in one eye
+    c.px(16,34,'#f2c14e');c.px(48,34,'#f2c14e');c.rect(30,44,34,48,'#ee7ab4')
+    shade3(c);eyes(c,27,22,35,lash=True);c.ell(39,28,3,3,'#c9ced6');c.ell(39,28,1,1,'#6fa0f0');nose(c,29,33);c.rect(27,36,33,36,'#bf3f85');return c
+FOLK={n:globals()[n] for n in 'norbert tiffani mo jess batrick vend hedda volker selin uwe gloria pulent krystal'.split()}
 FOES.update(FOLK)
 def rle(row):
     o='';i=0

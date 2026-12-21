@@ -174,7 +174,11 @@ const SHOPDECO={
  copy:()=>shopScene('copy','CopyFix: a huge grey printer pushing out a sheet, a wall of coloured paper and Norbert behind the counter',`<div class="reams"></div><div class="printer"><i></i></div>${bust('norbert:n',70,60,26)}`),
  grill:()=>shopScene('grill','Glück’s Grill: a long charcoal grill with rising smoke, a menu board and Uwe in an apron',`<div class="menu"></div><div class="bbq"><i></i><i></i><i></i></div>${bust('uwe:n',70,58,26)}`),
  vend:()=>shopScene('vend','Vend & Pray: rows of humming machines',`${[8,30,52,74].map((x,i)=>`<img class="px vm" src="${sprUrl('vend')}" style="left:${x}%;animation-delay:${i*.4}s" alt="">`).join('')}`)};
-function fountainScene(){const on=st.act&&st.act.k==='fish';return `<div class="scene2 fount" role="img" aria-label="The fountain: dark water with fish shadows${on?' and your float bobbing':''}"><div class="water"></div><i class="fish"></i><i class="fish f2"></i><i class="fish f3"></i><div class="ripple"></div><div class="ripple r2"></div><div class="pillar"></div>${on?'<div class="float"></div>':''}</div>`}
+/* G4 (Paket 5): in Pinboard every shop shows a 256x144 pixel scene with its owner behind the counter (22-stage.ts SCENE_BG);
+   Walentino switches to the kitchen while you cook. Classic keeps the drawn rooms above */
+for(const k of Object.keys(SHOPDECO)){const f=SHOPDECO[k];SHOPDECO[k]=()=>{if(!stWood()||!BG['shop_'+k])return f();const lab=(f().match(/aria-label="([^"]*)"/)||[])[1]||'';
+ return sceneHtml(k==='walentino'&&st.act&&st.act.k==='cook'?'cook':'shop_'+k,lab,false,true)}}
+function fountainScene(){const on=st.act&&st.act.k==='fish';if(stWood())return sceneHtml('fish','The fountain: you'+(on?' fishing, your float bobbing on the water':' at the edge of the water'),true);return `<div class="scene2 fount" role="img" aria-label="The fountain: dark water with fish shadows${on?' and your float bobbing':''}"><div class="water"></div><i class="fish"></i><i class="fish f2"></i><i class="fish f3"></i><div class="ripple"></div><div class="ripple r2"></div><div class="pillar"></div>${on?'<div class="float"></div>':''}</div>`}
 const _shopInfo=shopInfo,_cookInfo=cookInfo,_fishInfo=fishInfo,_tenInfo=tenInfo;
 // @ts-ignore: the scene view wraps the function defined earlier on purpose
 shopInfo=()=>`<div class="card">${SHOPDECO.morna()}</div>`+_shopInfo();
