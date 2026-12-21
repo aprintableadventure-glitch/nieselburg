@@ -692,9 +692,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,8); /* R2 part 4: chairwoman/superhost */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,10); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-4);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-5);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
@@ -1820,7 +1820,7 @@ test('Stadtalt part 6: the Patrician Tower and the Turnover Laundry follow the s
   for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall']){st.ak[id]=g.AR[id].goal;g.story(id)}
   for(const[id,vs,from,h]of[['s_tower','heritage','s_saltstore','h_ship'],['s_laundry','syndicate','s_stag','h_depot']]){const A=g.AR[id],H=g.AR[h];
    assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'stadtalt');assert.deepEqual(Array.from(g.areaLv(id)),[320,360]);
-   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'miniboss 2 comes in the next part');
+   assert.equal(A.goal,H.goal);assert.ok(A.boss,'miniboss 2 at the end (part 7)');
    assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
    A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,340);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
     assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
@@ -1836,4 +1836,28 @@ test('Stadtalt part 6: the Patrician Tower and the Turnover Laundry follow the s
   delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
   st.ak.s_stag=g.AR.s_stag.goal;g.story('s_stag');
   assert.equal(g.isOpen('s_laundry'),true);assert.equal(g.isOpen('s_tower'),false);
+});
+
+/* ---------- R2 Stadtalt part 7: the second minibosses (~360) ---------- */
+test('Stadtalt part 7: the Listed Building Inspector and the Cleaning Crew guard the second grounds like the optimiser and the twins', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.s_tower.boss,'inspector');assert.equal(g.AR.s_laundry.boss,'cleaningcrew');
+  for(const[k,h]of[['inspector','optimiser'],['cleaningcrew','twins']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,360,`${k} shows level 360`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`)}
+  assert.deepEqual(Array.from(g.areaLv('s_tower',0,1)),[360,370]);assert.deepEqual(Array.from(g.areaLv('s_laundry',0,1)),[360,370]);
+  /* the mechanics speak in their own words */
+  const st=g.st,S=g.stats(),ins=M.inspector,cc=M.cleaningcrew;
+  st.hp=1e9;const c={ehp:ins.hp,et:0,mr:ins.mech.route.every};g.bossMech(S,ins,c,.1);const d1=1e9-st.hp;
+  assert.ok(d1>0);assert.match(c.el,/Building freeze/);
+  st.hp=1e9;const c2={ehp:ins.hp,et:0,mr:ins.mech.route.every};g.bossMech({...S,resC:.75},ins,c2,.1);assert.ok(1e9-st.hp<d1,'cold resistance helps');
+  const c3={ehp:Math.floor(cc.hp*.49),et:0};g.bossMech(S,cc,c3,.1);assert.equal(c3.tw,1);assert.match(c3.el,/night crew/);
+  /* beat Adelheid -> Syndicate: the inspector (Heritage ground) is your fight; beat Jonas -> Heritage: the crew */
+  st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const a of ['s_dom','s_museum','s_keybox','s_bridge','s_markthall','s_saltstore','s_stag'])st.ak[a]=g.AR[a].goal;
+  g.factionJoin(g.AR.s_bridge);assert.equal(st.fac,'syndicate');
+  assert.equal(g.bossReady(g.AR.s_tower),false,'tower not cleared yet');st.ak.s_tower=g.AR.s_tower.goal;st.bossCD=0;
+  assert.equal(g.bossReady(g.AR.s_tower),true,'the inspector is ready');assert.equal(g.facAlly(g.AR.s_tower),false);
+  st.flags.inspector=1;assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='inspector'),'Mrs Birzer buys the top floors');
+  assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='inspector')).id,'inspector');
 });

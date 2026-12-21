@@ -136,7 +136,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_saltstore',t:'The salt store’s loft, “eleven lofts in one”, bought while the Heritage Society was still writing its objection'},
  {at:'s_stag',t:'Three flats on Stag Party Lane, sold cheap by a Syndicate tired of the neighbours’ complaints'},
  {at:'s_tower',t:'The fifth floor of the Patrician Tower, “a penthouse in the making”, with no lift and a jackdaw as sitting tenant'},
- {at:'s_laundry',t:'A cellar vault next to the Turnover Laundry, “ideal as a wine bar or a very small flat”'}]};
+ {at:'s_laundry',t:'A cellar vault next to the Turnover Laundry, “ideal as a wine bar or a very small flat”'},
+ {at:'inspector',t:'The top three floors of the Patrician Tower, “The Patrician Lofts, Phase Two”, from a Syndicate that owes the bank for the rest'},
+ {at:'cleaningcrew',t:'The vaults under the old town with their fourteenth-century arch, from a Syndicate that needed cash again'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -158,7 +160,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_saltstore',t:'SALT STORE LOFTS: river views, exposed beams, original salt. Visitor centre relocated to a leaflet.'},
  {at:'s_stag',t:'STAG PARTY LANE: quiet hours now from 10 pm. Hot tubs by appointment. Inflatable hammers at reception.'},
  {at:'s_tower',t:'PATRICIAN TOWER: guided climbs every second Sunday. 182 steps. Jackdaws not included, they come anyway.'},
- {at:'s_laundry',t:'TURNOVER LAUNDRY: now accepting outside linen. Same-day service. Minibar charges remain at your own risk.'}]};
+ {at:'s_laundry',t:'TURNOVER LAUNDRY: now accepting outside linen. Same-day service. Minibar charges remain at your own risk.'},
+ {at:'inspector',t:'THE PATRICIAN LOFTS: nine units, one staircase, no lift. “Fitness included.” Listed status under review. By us.'},
+ {at:'cleaningcrew',t:'WINE BAR TO LET: vaulted cellar, fourteenth-century arch, faint smell of fabric softener. Ask Mrs Birzer.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
