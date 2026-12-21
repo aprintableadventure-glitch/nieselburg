@@ -2,7 +2,7 @@
    changes where you can see it, and the next morning Gazette runs an article about it, so cleaning up feels like it really happens.
    CLEANUP: drawn on the V1/V2 maps (640×440 map units). at = condition (paperAt), pre:1 = drawn only BEFORE it is true (the mess),
    otherwise only after (paint, flowers, lights, the new lodger at the window). Shapes: tag (graffiti), bag (rubbish bag), paint (fresh
-   paint patch), sign (small board with text), tub (flower tub), drop (pigeon droppings), win (the zone's lodger at a lit window), box (window box), flag (faction flag with a word on it), lights (red crane light).
+   paint patch), sign (small board with text), tub (flower tub), drop (pigeon droppings), win (the zone's lodger at a lit window), hut (the harbour master's hut on its pier), box (window box), flag (faction flag with a word on it), lights (red crane light).
    FOLK: extra people on the map layer (mapLife), same at/pre rule; FOLK_GONE: people who leave once at is true.
    PAPER: one article per step. The next morning Gazette prints the first one that is due and not printed yet as its headline (st.paper.done);
    saves from before W2 count everything that already happened as printed, so they do not get a pile of old news ---------- */
@@ -29,7 +29,10 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'hafenost',at:'fac:mgmt',d:[['flag',600,70,'#3b6fd1','#9fd3ff','SYNERGY'],['flag',548,42,'#3b6fd1','#9fd3ff','SYNERGY']]},
  {z:'stadtalt',at:'fac:heritage',d:[['flag',150,112,'#2e7a3e','#f4efe6','LISTED'],['flag',362,36,'#2e7a3e','#f4efe6','LISTED']]}, /* R2 part 4 */
  {z:'stadtalt',at:'fac:syndicate',d:[['flag',562,276,'#8a5aa8','#f4efe6','5 STARS'],['flag',588,166,'#8a5aa8','#f4efe6','5 STARS']]},
- {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]}];
+ {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]},
+ {z:'hafenost',at:'lodge:hafenost',d:[['hut',317,24],['win',324,28]]},
+ {z:'stadtalt',at:'clear',d:[['sign',250,6,142,14,'B. BIRZER HISTORIC HOMES','#f2c14e','#1f3a7a']]},
+ {z:'stadtalt',at:'lodge:stadtalt',d:[['win',444,242]]}];
 /* people who turn up once a place is cleaned up (sprite, x, y, size, animation class), and the Bench Council, which leaves the shelter after Big Gaz */
 const FOLK:{z:string,at:string,f:(string|number)[]}[]=[
  {z:'block',at:'boss:bunker',f:['cat',312,180,24,'sway']},
@@ -54,7 +57,8 @@ function cleanShape(z:string,s:CleanShape){const [k,x,y]=s as [string,number,num
   case'box':return `<rect x="${x}" y="${y}" width="16" height="4" fill="#7a5230"/><rect x="${x+1}" y="${y-3}" width="14" height="3" fill="#3f7d3a"/><rect x="${x+3}" y="${y-5}" width="2" height="2" fill="#e5484d"/><rect x="${x+10}" y="${y-5}" width="2" height="2" fill="#f2c14e"/>`;
   case'flag':return `<rect x="${x}" y="${y}" width="2" height="34" fill="#9aa3ad" stroke="#0b110e" stroke-width=".5"/><rect x="${x+2}" y="${y}" width="34" height="14" fill="${s[3]}" stroke="#0b110e" stroke-width="1.5"/><text x="${x+19}" y="${y+10}" text-anchor="middle" fill="${s[4]}" font-size="${(s[5] as string).length>5?6:8}" font-family="Rubik,sans-serif" font-weight="700">${esc(s[5] as string)}</text>`;
   case'lights':return `<rect class="clight" x="${x-3}" y="${y-3}" width="6" height="6" fill="#e5484d" stroke="#0b110e" stroke-width="1"/><circle cx="${x}" cy="${y}" r="7" fill="#e5484d" opacity=".25"/>`;
-  case'win':{const P=lodgerIn(z);if(!P)return '';const nm=P.n.split(' ')[0]==='Mrs'||P.n.split(' ')[0]==='Aunt'||P.n.split(' ')[0]==='Sister'||P.n.split(' ')[0]==='Haggling'?P.n.split(' ').slice(0,2).join(' '):P.n.split(' ')[0];
+  case'hut':return `<rect x="${x+10}" y="${y+28}" width="10" height="28" fill="#8a6142" stroke="#0b110e" stroke-width="1"/><rect x="${x}" y="${y}" width="30" height="28" fill="#d7ded9" stroke="#0b110e" stroke-width="2"/><rect x="${x-3}" y="${y-4}" width="36" height="6" fill="#c8323b" stroke="#0b110e" stroke-width="1"/>`;
+  case'win':{const P=lodgerIn(z);if(!P)return '';const nm=P.n.split(' ').slice(0,/^(Mrs|Aunt|Sister|Haggling|Captain|Dr) /.test(P.n)?2:1).join(' ');
    return `<rect x="${x}" y="${y}" width="16" height="20" fill="#f2c14e" stroke="#0b110e" stroke-width="2"/><rect x="${x+5}" y="${y+6}" width="6" height="5" fill="#3a2a1a"/><rect x="${x+4}" y="${y+11}" width="8" height="9" fill="#3a2a1a"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#fff1b0"/><text x="${x+8}" y="${y+31}" text-anchor="middle" fill="#f2c14e" font-size="9" font-family="Rubik,sans-serif" font-weight="600" stroke="#0b110e" stroke-width="3" paint-order="stroke">${esc(nm)}</text>`}}
  return ''}
 /* Mrs Birzer buys what you clean up: a small SOLD board next to every boss you have beaten, on every map */
@@ -89,7 +93,12 @@ const PAPER:{id:string,at:string,head:()=>string,sub:()=>string,t:()=>string}[]=
  {id:'fac_heritage',at:'fac:heritage',head:()=>'Kumpfmühl caretaker joins Heritage Society in old town row',sub:()=>'Holiday Let Syndicate gives him “one star, would not host again”',
   t:()=>'Since the superhost lost his fight, the caretaker has a laminated membership card and a seat at the Tuesday meeting. Chairwoman Adelheid calls him “not entirely hopeless”. Mrs Birzer has no view on the row, only on the market hall.'},
  {id:'fac_syndicate',at:'fac:syndicate',head:()=>'Kumpfmühl caretaker co-hosts for Holiday Let Syndicate',sub:()=>'Heritage Society: “We have written to the council”',
-  t:()=>'Since the chairwoman lost her fight, the caretaker has a key-box code for half the old town. Superhost Jonas calls him “a total asset, bro”. Mrs Birzer has no view on the row, only on the bridge tower.'}];
+  t:()=>'Since the chairwoman lost her fight, the caretaker has a key-box code for half the old town. Superhost Jonas calls him “a total asset, bro”. Mrs Birzer has no view on the row, only on the bridge tower.'},
+ /* 21.12.2026: the flat of a finished district is let */
+ {id:'lodge_hafenost',at:'lodge:hafenost',head:()=>`Harbour master’s hut let to ${lodgerIn('hafenost')?.n||'a new tenant'}`,sub:()=>'“Waterside loft”, says Mrs Birzer. “Foghorn”, says the tenancy agreement',
+  t:()=>`There is a light on at the end of the pier again, and curtains where the tide tables used to hang. ${lodgerIn('hafenost')?.d||''} The foghorn sounds at five. Mrs Birzer lists it as an alarm clock.`},
+ {id:'lodge_stadtalt',at:'lodge:stadtalt',head:()=>`Somebody lives in Stadtalt: ${lodgerIn('stadtalt')?.n||'a new tenant'} moves in for good`,sub:()=>'First tenant behind the cathedral in years to stay longer than two nights',
+  t:()=>`Neighbours brought bread and salt and then asked for the wifi password, out of habit. ${lodgerIn('stadtalt')?.d||''} Mrs Birzer calls the attic “medieval charm”. The rent is from this century.`}];
 const paperSt=()=>st.paper||(st.paper={done:[]});
 const paperDue=()=>PAPER.filter(P=>paperAt(P.at)&&!paperSt().done.includes(P.id));
 /* the next article: printed (and marked) when the morning Gazette shows; null when nothing new happened */

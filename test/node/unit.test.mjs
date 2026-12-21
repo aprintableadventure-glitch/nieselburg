@@ -337,6 +337,18 @@ test('lodgers: the combat bonus only counts on the lodger’s map', ()=>{
   assert.ok(on.dmax>off.dmax,'Bodo Bizeps: more damage on the market square');
   st.lodg.pick={square:'fredi'};assert.ok(Math.abs(g.lodgeG('morna')-.08)<1e-9,'Haggling Fredi: cheaper at Morna everywhere');
 });
+test('lodgers: a finished district frees a flat, whichever side’s end boss fell', ()=>{
+  for(const[reg,bosses]of[['hafenost',['h_unionhall','h_darkstore']],['stadtalt',['s_crypt','s_hq']]])for(const b of bosses){
+    const g=game(),st=g.st;st.lvl=440;st.flags.boss_busstop=1;st.region=reg;
+    assert.ok(!g.lodgePending().some(M=>M.z===reg),`${reg}: no flat before the end boss`);
+    st.flags['boss_'+b]=1;assert.ok(g.lodgePending().some(M=>M.z===reg),`${reg}: flat after ${b}`);
+    const off=g.lodgeOffer(reg);assert.equal(off.length,3);for(const id of off)assert.equal(g.LODGERS[id].z,reg);
+    g.act('lodge',reg+':'+off[0]);assert.equal(st.lodg.pick[reg],off[0]);assert.ok(!g.lodgePending().some(M=>M.z===reg));
+    const N=g.PAPER.find(P=>P.id==='lodge_'+reg);assert.ok(N.head().includes(g.LODGERS[off[0]].n)&&N.t().includes(g.LODGERS[off[0]].d),'article names the lodger');
+    assert.ok(g.cleanDecor(reg).includes('fill="#fff1b0"'),'lit window on the district map')}
+  const g=game(),st=g.st;st.lvl=440;st.flags.boss_busstop=1;st.region='hafenost';st.flags.boss_h_unionhall=1;st.lodg={pick:{hafenost:'ruediger'},offer:{}};
+  st.area='h_gate';const on=g.stats();st.area='hall';assert.ok(on.dmax>g.stats().dmax,'Rüdiger only helps in Hafenost');
+});
 
 /* ---------- A1 city map and bus lines ---------- */
 test('city: regions table, only built lines can be picked, after Big Gaz only', ()=>{

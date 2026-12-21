@@ -382,6 +382,20 @@ CH.update({'adelheid':_adelheid,'jonas':_jonas})
 def _irmgard():return person('#6e4a24','bun','#d8ccbf',glasses='#474d58',lips=R,draw=lambda c:(c.rect(36,74,60,80,'#2e7a3e'),c.rect(4,72,26,95,'#fbf7ee'),c.rect(6,76,24,77,'#9aa3ad'),c.rect(68,78,92,95,'#2e7a3e'),c.rect(70,82,90,83,'#d2efa6'),c.rect(70,88,90,89,'#d2efa6')),look='stern')
 def _marvin():return person('#8a5aa8','short','#c49a22',beard='#a0703a',draw=lambda c:(c.rect(26,72,32,95,'#673c92'),c.rect(64,72,70,95,'#673c92'),c.rect(70,76,94,95,'#cc9450'),c.rect(72,82,92,84,'#a0703a'),c.rect(76,86,88,92,'#fbf7ee'),c.rect(6,80,20,95,'#9aa3ad'),c.ell(13,78,4,4,'#c49a22')),look='smug')
 CH.update({'irmgard':_irmgard,'marvin':_marvin})
+# small lodgers of the finished districts (21.12.2026): six for Hafenost, six for Stadtalt
+def _ruediger():return person('#e0782a','buzz','#5e3f28',beard='#5e3f28',draw=lambda c:(c.ell(48,18,27,13,'#f2c14e'),c.rect(20,20,76,25,'#f2c14e'),c.rect(24,72,32,95,'#faea9c'),c.rect(64,72,72,95,'#faea9c')),look='cheery')
+def _hinnerk():return person('#1f3a7a','short','#fbf7ee',beard='#fbf7ee',draw=lambda c:(c.ell(48,16,28,11,'#fbf7ee'),c.rect(22,20,74,26,'#1b2550'),c.rect(44,17,52,24,'#f2c14e'),[c.rect(x,y,x+3,y+3,'#f2c14e') for x in(38,56) for y in(78,88)]),look='dreamy')
+def _petra():return person('#4a7ea6','ponytail','#cc6526',draw=lambda c:(c.rect(22,20,74,25,R),[c.rect(26,y,70,y+5,'#cc9450') for y in(76,84,92)],c.rect(32,74,36,95,'#a0703a'),c.rect(60,74,64,95,'#a0703a')),look='smug')
+def _nico():return person('#2b2f36','spiky','#3e2a1f',skin=SKD,draw=lambda c:(c.rect(4,82,92,86,'#faea9c'),c.rect(68,66,86,80,'#f4efe6'),c.rect(70,70,84,71,'#7d7267'),c.rect(70,74,80,75,'#7d7267')),look='tired')
+def _baerbel():return person('#177d7d','bob','#a99b8b',glasses='#c8323b',lips=R,draw=lambda c:(c.rect(62,72,88,95,'#8a6142'),c.rect(65,76,85,95,'#fbf7ee'),c.rect(70,70,80,75,'#9aa3ad'),[c.rect(67,y,82,y,'#7d7267') for y in(81,85,89)]),look='stern')
+def _mareike():return person('#f2c14e','long','#f4c430',draw=lambda c:(c.ell(48,18,27,12,'#f2c14e'),c.rect(18,22,78,26,'#c49a22'),c.rect(76,66,80,95,'#8a6142'),c.line(78,68,70,58,'#8a6142'),c.line(78,68,88,58,'#8a6142'),c.line(70,58,88,58,R)),look='grumpy')
+def _gerlinde():return person('#2c4ba6','bun','#7d7267',lips=R,draw=lambda c:(c.rect(82,20,85,95,'#8a6142'),c.poly([(84,20),(66,8),(66,30)],'#e0782a'),c.rect(34,74,62,79,'#e0782a')),look='cheery')
+def _rosi():return person('#bf3f85','curly','#6e4632',skin=SKB,lips=R,draw=lambda c:(c.rect(4,70,28,95,'#2db3a6'),c.rect(8,74,10,95,'#177d7d'),c.rect(20,74,22,95,'#177d7d'),c.rect(10,58,12,70,'#9aa3ad'),c.rect(20,58,22,70,'#9aa3ad'),c.rect(10,56,22,58,'#1b1b22')),look='smug')
+def _traugott():return person('#6e4a24','side','#d8ccbf',glasses='#1b1b22',beard='#d8ccbf',draw=lambda c:(c.poly([(40,72),(48,80),(56,72)],'#fbf7ee'),c.rect(42,78,54,83,'#97242c'),c.rect(66,72,92,95,'#97242c'),c.rect(69,76,89,78,'#c49a22'),c.rect(69,88,89,90,'#c49a22')),look='nosy')
+def _mechthild():return person('#9a6dcf','perm','#fbf7ee',draw=lambda c:(c.rect(12,72,30,90,'#c49a22'),c.ell(21,80,7,7,'#fbf7ee'),c.line(21,80,21,75,'#1b1b22'),c.line(21,80,25,80,'#1b1b22'),c.rect(38,76,58,79,'#e9e3f8')),look='stern')
+def _valentin():return person('#474d58','slick','#7d7267',draw=lambda c:(c.poly([(40,72),(48,92),(56,72)],'#fbf7ee'),c.rect(46,74,50,92,'#2e7a3e'),c.rect(66,74,90,95,'#fbf7ee'),[c.rect(69,y,86,y,'#7d7267') for y in(78,82,86)],c.ell(83,90,4,4,R)),look='sly')
+def _ottilie():return person('#1b1b22','long','#97242c',lips=R,draw=lambda c:([c.rect(x,h,x+4,95,'#c9ced6') for x,h in((0,40),(7,30),(84,30),(91,40))],c.rect(36,74,60,79,'#fbf7ee')),look='shout')
+CH.update({'lg_'+n[1:]:globals()[n] for n in '_ruediger _hinnerk _petra _nico _baerbel _mareike _gerlinde _rosi _traugott _mechthild _valentin _ottilie'.split()})
 def rle(row):
     o='';i=0
     while i<len(row):

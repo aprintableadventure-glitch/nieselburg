@@ -336,5 +336,25 @@ with sync_playwright() as p:
         t=pg.locator('#main').inner_text()
         if 'Key Box Supplier' not in t or 'Pre-Approved Planning Permit' not in t:errs.append('Key Box Supplier (R2 part 11) not shown')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
+    # W1 for districts (R2 part 13): Stadtalt is finished, a flat is free there; pick a lodger, his window is on the district map
+    sv['flags'].update(boss_s_crypt=1,founder=1,rclear_stadtalt=1);sv['ak']['s_crypt']=180;sv['lodg']={'pick':{'block':'uwe','square':'bodo','street':'gernot'},'offer':{'stadtalt':['traugott','rosi','ottilie']}}
+    pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
+    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
+    try:
+        for k in range(4):
+            try:pg.locator('#nav [data-a="tab"][data-v="home"]').click(timeout=1500);break
+            except Exception:
+                if k==3:raise
+                pg.wait_for_timeout(400);clear()
+        pg.wait_for_timeout(300);clear()
+        pg.locator('#main [data-a="lsel"][data-v="stadtalt:rosi"]').first.click(timeout=2000);pg.wait_for_timeout(200)
+        pg.locator('#main [data-a="lodge"][data-v="stadtalt:rosi"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        t=pg.locator('#main').inner_text()
+        if 'A flat is free' in t or 'Rosi Rollkoffer' not in t:errs.append('district lodger did not move in')
+        pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=2000);pg.wait_for_timeout(300);clear()
+        pg.locator('[data-a="zone"][data-v="stadtalt"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        if 'Rosi' not in pg.locator('#main svg.map').first.inner_html():errs.append('Stadtalt map lacks the lodger window')
+    except Exception as e:errs.append('district lodger: '+str(e)[:120])
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
