@@ -62,13 +62,14 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],e:{aspd:.08,mc:.15},
   bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
+   pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
    kit = the third perk, a ladder bought one step at a time with coins; every step adds e while you fight in the region (facE).
    The trader also sells gadgets against the rival faction's later bosses (GADGET entries with fac, 08-morna-cooking.ts) */
-const FTRADE:Dict<{n:string,who:string,ic:string,x:number,y:number,up?:number,d:string,kit:{n:string,names:string[],cost:number[],e:Dict}}>={
- union:{n:'Union Workshop',who:'Fitter Dot',ic:'wrench',x:72,y:250,
+const FTRADE:Dict<{n:string,who:string,pid:string,ic:string,x:number,y:number,up?:number,d:string,kit:{n:string,names:string[],cost:number[],e:Dict}}>={
+ union:{n:'Union Workshop',who:'Fitter Dot',pid:'dot',ic:'wrench',x:72,y:250,
   d:'A container behind the canteen with a vice, a radio and forty years of tools nobody is allowed to borrow. Fitter Dot makes you the real thing, for members only, at members’ prices that are still prices.',
   kit:{n:'Workshop tools',names:['A Proper Spanner','Torque Wrench','Riveting Set','Welding Rig','The Branch Toolbox'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,defP:.04}}},
- mgmt:{n:'Management Store',who:'Procurement Officer Tamsin',ic:'clipboard',x:486,y:334,up:1,
+ mgmt:{n:'Management Store',who:'Procurement Officer Tamsin',pid:'tamsin',ic:'clipboard',x:486,y:334,up:1,
   d:'A glass cupboard in the office lobby full of parts from robots that were “sunset”. Tamsin hands them out against a purchase order, a cost centre and your coins.',
   kit:{n:'Robot parts',names:['Spare Servo','Lidar Puck','Gripper Upgrade','Neural Co-Processor','Prototype Exo-Arm'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,accP:.04}}}};
 const fkitLv=(k:string)=>((st.fkit||{})[k]||0);
