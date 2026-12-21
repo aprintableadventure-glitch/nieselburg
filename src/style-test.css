@@ -182,3 +182,15 @@ body.ui-wood .fightbox .fight .vs{color:#f2c14e;text-shadow:2px 2px 0 #1b1b22;fo
 /* G3 part 4: foes in the area panel at their real pixel size (big sprites, 1:1), bosses at 128 px */
 body.ui-wood img.foeic{width:96px;height:96px;margin:-8px -10px -8px -12px;flex:none}
 body.ui-wood .slot[style*="#7a3a3a"]>img.foeic{width:128px;height:128px;margin:-14px -14px -14px -18px}
+/* G3 part 5 (Paket 5): one frame language across the tabs. Only top-level panels carry the wood frame; a card inside a card
+   (the trade notebooks, "What grows here") becomes a sunk board with a dark outline and a lit lower edge, like the other
+   boxes inside panels, and keeps its colour accent (inline border-color) as a thin line */
+body.ui-wood .card .card{border:2px solid #1b1b22;border-image:none;padding:8px;box-shadow:inset 2px 2px 0 #1f150f,inset -2px -2px 0 #6d4b31}
+/* "Load save file" is a label around a file input: same chunky button as every other button */
+body.ui-wood .btnlike{font-family:var(--pf);letter-spacing:.02em;background:#4f6d8f;border:2px solid #1b1b22;border-radius:0;color:#fff;text-shadow:1px 1px 0 #0008;
+ box-shadow:inset 2px 2px 0 #ffffff55,inset -2px -3px 0 #00000055;clip-path:polygon(2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px),0 2px)}
+body.ui-wood .btnlike:hover{filter:brightness(1.12);border-color:#1b1b22}
+/* small status tags with a Classic border (fishing: rod, bait, floats...): square, dark outline, on the board */
+body.ui-wood .tag[style*="border:"]{border-color:#1b1b22!important;border-radius:0!important;background:#2a1d14;box-shadow:inset -1px -1px 0 #6d4b31}
+/* the hero picture on the Equipment card: shown 1:1 (96 px), on a sunk board instead of the round green Classic box */
+body.ui-wood .hpic{background:#2a1d14!important;border:2px solid #1b1b22;border-radius:0!important;box-shadow:inset 2px 2px 0 #1f150f,inset -2px -2px 0 #6d4b31;line-height:0}

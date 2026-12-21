@@ -133,7 +133,7 @@ function duelRun(A,B){const D=duelInit(A,B);while(!D.done)duelStep(D,1);return D
 /* the duel window: built once, then live() moves the bars */
 function duelOpen(opp){ui.D=duelInit(duelSnap(),opp);const A=ui.D.A,B=opp,side=(i,S,img)=>`<div class="fighter">${img}<b>${esc(i?B.n:'You')} <span class="mute">Lv ${i?B.lvl:st.lvl}</span></b><div class="bar hp"><i id="d${i}hp"></i></div><div class="nums" id="d${i}hpt"></div><div class="bar sw thin"><i id="d${i}at"></i></div><div class="hitline" id="d${i}l"></div><div class="nums">${S.maxHp} HP · ${S.int.toFixed(2)}s per attack</div></div>`;
  $('#modal').innerHTML=`<div class="modal"><div class="card stackv" style="max-width:620px"><h2>Duel</h2>
-  <div class="fight">${side(0,A,heroSpr(80))}<div class="vs">VS</div>${side(1,B,`<span style="display:inline-block;transform:scaleX(-1)">${heroSpr(80,B.look,B.cls)}</span>`)}</div>
+  <div class="fight">${side(0,A,heroSpr(stWood()?96:80))}<div class="vs">VS</div>${side(1,B,`<span style="display:inline-block;transform:scaleX(-1)">${heroSpr(stWood()?96:80,B.look,B.cls)}</span>`)}</div>
   <div class="row" id="dctl"><span class="mute small">Speed</span><button data-a="dspeed" data-v="1" class="on">1×</button><button data-a="dspeed" data-v="4">4×</button><button data-a="dskip">Skip to the end</button></div>
   <div id="dres"></div><div class="log" id="dlog" style="max-height:180px"></div></div></div>`;ui.dShown=false;dliveUpdate()}
 function dliveUpdate(){const D=ui.D;if(!D||!$('#dlog'))return;D.F.forEach((f,i)=>{setW(`#d${i}hp`,Math.max(0,f.hp)/f.S.maxHp);setT(`#d${i}hpt`,`${Math.max(0,Math.ceil(f.hp))} / ${f.S.maxHp}${f.sh>0?` · shield ${f.sh}`:''}`);setW(`#d${i}at`,D.done?0:f.t/f.S.int);setT(`#d${i}l`,D.line[i])});
