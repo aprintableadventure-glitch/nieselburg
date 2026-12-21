@@ -213,7 +213,7 @@ if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_C
  note(`${m.n} defeated: ${got.join(', ')}`);addXp(xp);if(S.killheal)st.hp=Math.min(S.maxHp,st.hp+S.killheal);if(S.killhealP)st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*S.killhealP));if(S.blood)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blood);
  if(!st.flags.first)story('first');if(m.id==='roomba')story('roomba');if(m.id==='mergran')story('mergran');
  if(!was&&done(A.id)){hint(A.boss?'boss':'cleared');note(`${A.n} cleared!`,'good',true);for(const B of AREAS)if(B.from===A.id||B.after===A.id)note(`New area: ${B.n}`,'good',true);if(A.beat)story(A.beat)}
- if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);factionJoin(A);tradeGate(A);if(A.bossBeat)story(A.bossBeat);regionWin(A);if(LODGE_MAP.some(M=>M.boss===A.id&&!(lodgSt().pick||{})[M.z]))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
+ if(a.boss){st.bossCD=DEV_OPEN?0:BOSS_CD;st.flags['boss_'+A.id]=1;note(`You defeated ${m.n}!`,'good',true);factionJoin(A);tradeGate(A);if(A.bossBeat)story(A.bossBeat);regionWin(A);if(lodgeFreedBy(A.id))note('A flat is free. Pick a lodger on the Home tab.','good',true);st.act={k:'fight',a:A.id}}
  if(st.ak[A.id]===SHIFTS[1].k)hint('shifts');
  const T=MASTERY.find(T=>T.k===st.ak[A.id]);if(T)note(`${A.n} mastery ${MASTERY.indexOf(T)+1}: ${T.t}`,'good',true);
  checkLog();sfx('ko',{c:coins?money(coins):''});c.resp=respT(S,A.id);c.ehp=0;dirty=true;if(a.one){st.act={k:'fish',t:0};st.c=null}}
