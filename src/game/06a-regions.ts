@@ -61,7 +61,16 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
  mgmt:{n:'Logistics Management',reg:'hafenost',s:'kevin',lead:'Synergy Coach Kevin',c:'#3b6fd1',area:'h_office',
   d:'The glass office, the shift supervisors and their parcel robots. Faster, leaner, more synergy. They want the hub fully automated, and they would love to sell the quay to Mrs Birzer.',
   perks:['Attack speed and tempo','More coins from every job','Robot parts from the management store'],e:{aspd:.08,mc:.15},
-  bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']}};
+  bosses:['Synergy Coach Kevin','Route Optimiser 3000','Shift Supervisor Unit 9']},
+ /* R2 part 2 (21.12.2026): the two Stadtalt factions. Their bosses come with the next parts (names here are the plan) */
+ heritage:{n:'Old Town Heritage Society',reg:'stadtalt',s:'adelheid',lead:'Chairwoman Adelheid',c:'#2e7a3e',area:'s_museum',
+  d:'Retired teachers, a former town archivist and a great many sensible shoes. They have measured every window in the old town and want each one to stay the size it was in 1480. A key box, they say, is vandalism with a PIN.',
+  perks:['Life and armour like an old town wall','More XP on night shifts','Restored antiques from the Society’s archive'],e:{hpP:.06,defP:.1},night:{xp:.15},soon:[2],
+  bosses:['Chairwoman Adelheid','The Listed Building Inspector','The Town Founder’s Statue']},
+ syndicate:{n:'Holiday Let Syndicate',reg:'stadtalt',s:'jonas',lead:'Superhost Jonas',c:'#8a5aa8',area:'s_keybox',
+  d:'Young men in quilted gilets with forty flats each, every one of them called “Charming Old Town Loft”. They want a key box on every door, a cleaning fee on every bed and the last residents gone by the next check-in. Mrs Birzer finds them inspiring.',
+  perks:['Crits from five-star reviews','More coins from every job','Gadgets from the key-box supplier'],e:{crit:.03,mc:.15},soon:[2],
+  bosses:['Superhost Jonas','The Cleaning Crew','The Algorithm']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
    kit = the third perk, a ladder bought one step at a time with coins; every step adds e while you fight in the region (facE).
@@ -117,7 +126,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'horst',t:'Union Hall, Branch 7, signed on the bonnet of Kevin’s car (now HUB 7)'},
  {at:'unit9',t:'The empty quay next to the dark store, measured with her own tape'}],
  stadtalt:[
- {at:'s_dom',t:'A narrow house on Cathedral Square with a key box by the door, “a holiday let in waiting”'}]};
+ {at:'s_dom',t:'A narrow house on Cathedral Square with a key box by the door, “a holiday let in waiting”'},
+ {at:'s_museum',t:'The museum’s old caretaker flat, “with original features and original damp”'},
+ {at:'s_keybox',t:'Two flats in Key Box Alley, bought from a superhost who needed cash for a third'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -129,7 +140,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'unit9',t:'COMING SOON: a quay with character, previously supervised. Lights now working. Enquiries to Mrs Birzer.'}],
  stadtalt:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Stadtalt. Listed buildings, unlisted prices. Key boxes fitted free.'},
- {at:'s_dom',t:'HOLIDAY LET: charming old-town flat, cathedral view (from the bathroom, standing on the bath). Ask Mrs Birzer.'}]};
+ {at:'s_dom',t:'HOLIDAY LET: charming old-town flat, cathedral view (from the bathroom, standing on the bath). Ask Mrs Birzer.'},
+ {at:'s_museum',t:'HERITAGE SOCIETY: Tuesday meeting moved to the café, the courtyard is “being cleaned up”. Bring your own biscuits.'},
+ {at:'s_keybox',t:'KEY BOX ALLEY: two lofts free from tonight. Self check-in. The code is on the box. So is the last guest.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

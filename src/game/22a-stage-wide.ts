@@ -458,3 +458,20 @@ Object.assign(BGW,{
   floorP(r,'#7d7267','#4f463e',true,128,40,18);for(let i=0;i<180;i++){const y=BGW_FL+2+fl(rnd()*46),w=2+fl((y-BGW_FL)/10);r(fl(rnd()*256),y,w,1,i%3?'#a99b8b':'#5e544c')}
   r(124,120,12,4,'#34373c');for(let i=125;i<136;i+=3)r(i,121,1,2,'#7d7267');
   for(const[ux,uc]of[[24,'#c8323b'],[60,'#2c4ba6']] as [number,string][]){r(ux+7,70,2,30,'#34373c');r(ux,64,16,4,uc);r(ux+3,61,10,3,lit(uc));r(ux+7,58,2,3,'#34373c')}}});
+/* R2 part 2 (21.12.2026): the two Stadtalt faction areas */
+Object.assign(BGW,{
+ /* the Old Town Museum courtyard in late afternoon: a sandstone arcade, banners of the Heritage Society, an empty glass case, a gas lamp, a hedge and a bench */
+ s_museum(r,x,rnd){bands(r,['#e8a868','#f0c080','#f4d8a0','#f8e8c0'],0,40);
+  box(r,0,22,256,74,'#d8c8a8');r(0,22,256,4,'#b8a888');for(let i=0;i<256;i+=8)r(i,26,1,4,'#a89878');
+  for(let i=0;i<6;i++){const ax=6+i*42;box(r,ax,40,30,56,'#5e544c');r(ax+2,38,26,4,'#5e544c');r(ax+5,35,20,3,'#5e544c');r(ax+4,44,22,52,'#4f463e');box(r,ax+30,34,12,62,'#e8dcc0')}
+  for(const bx of[52,178]){box(r,bx,8,18,28,'#2e7a3e');r(bx+3,12,12,2,'#f2c14e');r(bx+6,16,6,6,'#fbf7ee');r(bx,36,18,3,'#1f5a2a')}
+  box(r,100,58,44,34,'#5e3f28');r(103,60,38,26,'#a8d6ff');r(105,62,10,20,'#bdf2e6');r(118,70,10,14,'#9aa3ad');r(116,84,14,2,'#c49a22');r(104,88,36,4,'#3e2a1f');
+  box(r,214,40,4,56,'#34373c');box(r,208,34,16,8,'#34373c');r(210,36,12,5,'#faea9c');glow(x,216,40,22,'rgba(250,234,156,.06)');
+  floorP(r,'#8e8378','#5e544c',true,128,40,20);speckle(r,rnd,0,BGW_FL+3,256,44,['#a99b8b'],60);
+  r(0,98,256,10,'#2e4a2b');for(let i=0;i<256;i+=12)r(i,96,10,4,'#3d6b3a');box(r,24,112,48,5,'#8a6142');r(28,117,3,10,'#5e3f28');r(65,117,3,10,'#5e3f28');box(r,22,104,52,3,'#5e3f28')},
+ /* Key Box Alley at night: narrow pastel holiday-let houses, a key box beside every door, lit windows with ring lights, wheelie cases left on the cobbles */
+ s_keybox(r,x,rnd){bands(r,['#1b1b2e','#2c2a48','#3a3a60'],0,40);for(let i=0;i<12;i++)r(fl(rnd()*256),fl(rnd()*24),1,1,'#fbf7ee');
+  const cols=['#f29aa8','#faea9c','#bdf2e6','#f09440','#d9b8f0','#a8d6ff'];
+  for(let i=0;i<6;i++){const hx=i*43,c=cols[i],top=18+(i%3)*6;gableHouse(r,hx,43,top,c,'#5c1a24');box(r,hx+29,84,6,7,'#34373c');r(hx+30,86,4,3,i%2?'#52a84a':'#c8323b');if(i%2)glow(x,hx+12,top+12,10,'rgba(250,234,156,.05)')}
+  floorP(r,'#5e544c','#3e3832',true,128,40,18);for(let i=0;i<160;i++){const y=BGW_FL+2+fl(rnd()*46),w=2+fl((y-BGW_FL)/10);r(fl(rnd()*256),y,w,1,i%3?'#6e6258':'#3e3832')}
+  for(const[cx,cy,c]of[[60,108,'#8a5aa8'],[150,114,'#c8323b'],[200,104,'#2c4ba6']] as [number,number,string][]){box(r,cx,cy,16,20,c);r(cx+6,cy-6,4,6,'#34373c');r(cx+2,cy+20,3,2,'#1b1b22');r(cx+11,cy+20,3,2,'#1b1b22')}}});
