@@ -170,3 +170,15 @@ body.ui-wood .hf-sofa{position:absolute;right:0;width:31%;bottom:16%;height:15%;
 /* G3 part 3: the "Do up the flat" picture as a 256x144 pixel picture, at a whole multiple of 256 px where there is room */
 body.ui-wood img.flatw{display:block;width:100%;max-width:512px;height:auto;aspect-ratio:256/144;image-rendering:pixelated;border:2px solid #1b1b22;box-shadow:3px 4px 0 #0006}
 @supports (width:round(down,100%,256px)){@media(min-width:641px){body.ui-wood img.flatw{width:max(round(down,100%,256px),min(100%,512px))}}}
+/* G3 part 4 (Paket 5): the fight panel joins the stage in one wooden frame. The stage sits flush at the top, the bars and
+   numbers below it on the same dark board as every card (no more rounded green box), split by a dark beam with a lit edge */
+body.ui-wood .fightbox{border:16px solid transparent;border-image:var(--st-frame) 16 / 16px repeat;image-rendering:pixelated;background:#2b1e15;background-clip:padding-box;box-shadow:4px 6px 0 #0006;display:flex;flex-direction:column;gap:0}
+body.ui-wood .fightbox .stage{border:0;border-radius:0;box-shadow:none}
+body.ui-wood .fightbox .fight{border:0;border-radius:0;border-top:4px solid #1b1b22;box-shadow:inset 0 2px 0 #6d4b31;padding:10px 10px 8px;gap:10px;
+ background:linear-gradient(160deg,#3b2a1e 0 22%,#33241a 22% 78%,#2b1e15 78%)}
+body.ui-wood .fightbox .fight .fighter b{font-family:var(--pf);color:#ffe7a8;text-shadow:2px 2px 0 #1b1b22;font-weight:600}
+body.ui-wood .fightbox .fight .fighter b .mute{color:var(--mute);text-shadow:none}
+body.ui-wood .fightbox .fight .vs{color:#f2c14e;text-shadow:2px 2px 0 #1b1b22;font-size:24px}
+/* G3 part 4: foes in the area panel at their real pixel size (big sprites, 1:1), bosses at 128 px */
+body.ui-wood img.foeic{width:96px;height:96px;margin:-8px -10px -8px -12px;flex:none}
+body.ui-wood .slot[style*="#7a3a3a"]>img.foeic{width:128px;height:128px;margin:-14px -14px -14px -18px}
