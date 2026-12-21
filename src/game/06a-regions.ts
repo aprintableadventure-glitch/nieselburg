@@ -130,7 +130,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_museum',t:'The museum’s old caretaker flat, “with original features and original damp”'},
  {at:'s_keybox',t:'Two flats in Key Box Alley, bought from a superhost who needed cash for a third'},
  {at:'s_bridge',t:'The bridge tower’s upper floor, “a once-in-nine-hundred-years opportunity”, scaffolding included'},
- {at:'s_markthall',t:'A stall in the Old Market Hall, to be let as a “micro-loft with food court access”'}]};
+ {at:'s_markthall',t:'A stall in the Old Market Hall, to be let as a “micro-loft with food court access”'},
+ {at:'chairwoman',t:'The floor above the bridge tower, from a Syndicate that took it off the Society the same afternoon'},
+ {at:'superhost',t:'A row of market stalls, “only temporarily”, from a Syndicate that suddenly needs cash'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -146,7 +148,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_museum',t:'HERITAGE SOCIETY: Tuesday meeting moved to the café, the courtyard is “being cleaned up”. Bring your own biscuits.'},
  {at:'s_keybox',t:'KEY BOX ALLEY: two lofts free from tonight. Self check-in. The code is on the box. So is the last guest.'},
  {at:'s_bridge',t:'STONE BRIDGE: love locks removed free of charge by a helpful young person. Heritage Society “not consulted”.'},
- {at:'s_markthall',t:'OLD MARKET HALL: now open again. Prices on request. Prices on a second request may differ.'}]};
+ {at:'s_markthall',t:'OLD MARKET HALL: now open again. Prices on request. Prices on a second request may differ.'},
+ {at:'chairwoman',t:'HOLIDAY LET SYNDICATE: co-hosts wanted. No experience needed. No conscience needed either.'},
+ {at:'superhost',t:'OLD TOWN HERITAGE SOCIETY: new members welcome. Meetings Tuesdays. Sensible shoes not optional.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

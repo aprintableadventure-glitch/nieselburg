@@ -27,6 +27,8 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'hafenost',at:'clear',pre:1,d:[['tag',250,226,'NO 12-HOUR SHIFTS','#f4efe6',-3]]},
  {z:'hafenost',at:'fac:union',d:[['flag',226,140,'#c8323b','#f4efe6','UNION'],['flag',96,42,'#c8323b','#f4efe6','UNION']]},
  {z:'hafenost',at:'fac:mgmt',d:[['flag',600,70,'#3b6fd1','#9fd3ff','SYNERGY'],['flag',548,42,'#3b6fd1','#9fd3ff','SYNERGY']]},
+ {z:'stadtalt',at:'fac:heritage',d:[['flag',150,112,'#2e7a3e','#f4efe6','LISTED'],['flag',362,36,'#2e7a3e','#f4efe6','LISTED']]}, /* R2 part 4 */
+ {z:'stadtalt',at:'fac:syndicate',d:[['flag',562,276,'#8a5aa8','#f4efe6','5 STARS'],['flag',588,166,'#8a5aa8','#f4efe6','5 STARS']]},
  {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]}];
 /* people who turn up once a place is cleaned up (sprite, x, y, size, animation class), and the Bench Council, which leaves the shelter after Big Gaz */
 const FOLK:{z:string,at:string,f:(string|number)[]}[]=[
@@ -82,7 +84,12 @@ const PAPER:{id:string,at:string,head:()=>string,sub:()=>string,t:()=>string}[]=
  {id:'fac_union',at:'fac:union',head:()=>'Kumpfmühl caretaker sides with the night shift in harbour dispute',sub:()=>'Management issues a statement in four colours',
   t:()=>'Since the synergy coach lost his fight, the caretaker drinks the union’s tea. Shop Steward Brunhilde calls him “a lad who turns up”. Mrs Birzer has no view on the dispute, only on the quay.'},
  {id:'fac_mgmt',at:'fac:mgmt',head:()=>'Kumpfmühl caretaker joins management in harbour dispute',sub:()=>'Union calls it “a lanyard with legs”',
-  t:()=>'Since the shop steward lost her fight, the caretaker has a visitor badge for the glass office. Synergy Coach Kevin calls him “a high-potential resource”. Mrs Birzer has no view on the dispute, only on the quay.'}];
+  t:()=>'Since the shop steward lost her fight, the caretaker has a visitor badge for the glass office. Synergy Coach Kevin calls him “a high-potential resource”. Mrs Birzer has no view on the dispute, only on the quay.'},
+ /* R2 Stadtalt part 4: whose side the caretaker took in the old town */
+ {id:'fac_heritage',at:'fac:heritage',head:()=>'Kumpfmühl caretaker joins Heritage Society in old town row',sub:()=>'Holiday Let Syndicate gives him “one star, would not host again”',
+  t:()=>'Since the superhost lost his fight, the caretaker has a laminated membership card and a seat at the Tuesday meeting. Chairwoman Adelheid calls him “not entirely hopeless”. Mrs Birzer has no view on the row, only on the market hall.'},
+ {id:'fac_syndicate',at:'fac:syndicate',head:()=>'Kumpfmühl caretaker co-hosts for Holiday Let Syndicate',sub:()=>'Heritage Society: “We have written to the council”',
+  t:()=>'Since the chairwoman lost her fight, the caretaker has a key-box code for half the old town. Superhost Jonas calls him “a total asset, bro”. Mrs Birzer has no view on the row, only on the bridge tower.'}];
 const paperSt=()=>st.paper||(st.paper={done:[]});
 const paperDue=()=>PAPER.filter(P=>paperAt(P.at)&&!paperSt().done.includes(P.id));
 /* the next article: printed (and marked) when the morning Gazette shows; null when nothing new happened */
@@ -116,6 +123,8 @@ const STAGE_CLEAN:{a:string[],at:string,pre?:number,d:(string|number)[][]}[]=[
  /* Hafenost: your side's flag flies over the whole harbour once you have joined; after the region is cleaned up, bunting and her plate */
  {a:['zone:hafenost'],at:'fac:union',d:[['flag',4,2,...UNION_C]]},
  {a:['zone:hafenost'],at:'fac:mgmt',d:[['flag',4,2,...MGMT_C]]},
+ {a:['zone:stadtalt'],at:'fac:heritage',d:[['flag',4,2,'#2e7a3e','#f4efe6']]},
+ {a:['zone:stadtalt'],at:'fac:syndicate',d:[['flag',4,2,'#8a5aa8','#f4efe6']]},
  {a:['zone:hafenost'],at:'clear',d:[['bunting',0,1,200],['plate',172,6,22,7,...BIRZER_C]]},
  /* the rival's ground: dark until you beat its boss, then the lights come back on (people are allowed in again) */
  {a:['h_coldstore','h_sort','h_depot','h_cloud','h_darkstore'],at:'fac:union',d:[['lamp',150,10],['lamp',160,10]]},

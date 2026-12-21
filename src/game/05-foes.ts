@@ -131,6 +131,11 @@ const MON={
     Values come from FOE_CURVE at BOSS_LV like every boss (06-areas.ts); the numbers here are only placeholders */
  brunhilde:{n:'Shop Steward Brunhilde',s:'brunhilde',boss:1,mech:{tea:{every:20,heal:.05}},ap:0.15,lv:1,hp:7000,regen:.001,dm:[34,62],arm:16,acc:140,eva:110,sp:2.6,xp:4000,c:[700,1000],d:[['strikebeanie',1],['picketpole',1]]},
  kevin:{n:'Synergy Coach Kevin',s:'kevin',boss:1,mech:{kpi:{every:12,hits:3,mul:.4}},ap:0.1,lv:1,hp:6000,regen:.001,dm:[28,54],arm:12,acc:150,eva:140,sp:2.2,xp:4000,c:[700,1000],d:[['handterminal',1],['brandedgilet',1]]},
+ /* R2 Stadtalt part 4 (21.12.2026): the first minibosses of Stadtalt (~290), shaped like Brunhilde and Kevin. Beat one and you join the OTHER faction.
+    Chairwoman Adelheid has herself listed now and then (a preservation order restores her), Superhost Jonas charges cleaning fees in bursts.
+    Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders. They drop their area's own gear */
+ adelheid:{n:'Chairwoman Adelheid',s:'adelheid',boss:1,mech:{tea:{every:20,heal:.05,t:'Preservation order',n:'listed!'}},ap:0.15,lv:1,hp:7000,regen:.001,dm:[34,62],arm:16,acc:140,eva:110,sp:2.6,xp:4000,c:[700,1000],d:[['masoncap',1],['boltcutter',1]]},
+ jonas:{n:'Superhost Jonas',s:'jonas',boss:1,mech:{kpi:{every:12,hits:3,mul:.4,t:'Cleaning fee'}},ap:0.1,lv:1,hp:6000,regen:.001,dm:[28,54],arm:12,acc:150,eva:140,sp:2.2,xp:4000,c:[700,1000],d:[['cardreader',1],['artisanapron',1]]},
  /* F1 part 4 (18.12.2026): the second minibosses of Hafenost (~360), at the end of the second area on the beaten faction's ground.
     The Pallet Jack Twins guard the union's ship (for heroes who joined management), the Route Optimiser 3000 runs management's van depot
     (for heroes who joined the union). Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders */
