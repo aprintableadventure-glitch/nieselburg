@@ -450,6 +450,22 @@ body.ui-wood .actor::after{content:'';position:absolute;left:22%;right:22%;botto
 body.ui-wood .actor.boss::after{left:24%;right:24%}
 body.ui-wood .actor.petA::after{left:30%;right:30%}
 body.ui-wood .gphoto,body.ui-wood .cphoto2{aspect-ratio:256/144}
+/* comic pages for cutscenes (Paket 5): a paper page with black-bordered panels; empty panels wait as faint frames, each Next
+   drops the next panel in with a small pop, narration sits in a yellow caption box under the picture */
+body.ui-wood .cbook{width:min(980px,100%);max-height:calc(100vh - 24px);background:#f4efe6;border:3px solid #1b1b22;box-shadow:6px 6px 0 #1b1b22;padding:12px;gap:10px;border-radius:2px;overflow:auto}
+body.ui-wood .cbook.csolo{width:min(680px,100%)}
+body.ui-wood .cpage{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+body.ui-wood .cpage.n1{grid-template-columns:1fr}
+body.ui-wood .cpanel{background:#fbf7ee;border:3px solid #1b1b22;box-shadow:3px 3px 0 #1b1b2266;display:flex;flex-direction:column;min-height:120px}
+body.ui-wood .cpanel.empty{border:2px dashed #a99b8b;box-shadow:none;background:repeating-linear-gradient(45deg,#ece4d6 0 6px,#f4efe6 6px 12px);aspect-ratio:16/12}
+body.ui-wood .cpanel.pop{animation:cpop .38s cubic-bezier(.3,1.5,.6,1)}@keyframes cpop{from{opacity:0;transform:scale(.9) rotate(-1.5deg)}}
+body.ui-wood .cpanel:nth-child(even).pop{animation-name:cpop2}@keyframes cpop2{from{opacity:0;transform:scale(.9) rotate(1.5deg)}}
+body.ui-wood .cpanel .cstage{border:0;border-bottom:3px solid #1b1b22;border-radius:0}
+body.ui-wood .cpanel .ccap{min-height:0;padding:8px 10px;background:#faea9c;color:#1b1b22;font-size:14px;align-items:center}
+body.ui-wood .cpanel .ccap p{line-height:1.4}
+body.ui-wood .cbook .cfoot .mute{color:#5e3f28}
+@media(max-width:640px){body.ui-wood .cpage{grid-template-columns:1fr}body.ui-wood .cpanel .ccap{font-size:13px}}
+@media(prefers-reduced-motion:reduce){body.ui-wood .cpanel.pop{animation:none}}
 </style>
 </head>
 <body>
@@ -5011,15 +5027,28 @@ function endAds(){const lo=(lodgSt().pick||{}).street,L=lo&&LODGERS[lo]?[END_ADS
 function cutQueue(k){if(!CUTS[k]||st.flags['cs_'+k])return;st.flags['cs_'+k]=1;(st.csq=st.csq||[]).push(k)}
 let CUT=null;
 function cutShow(){if(ROUND_OLD)return;if(st.intro&&!st.flags.cs_intro)cutQueue('intro');if(CUT||sim||!st.csq||!st.csq.length||(typeof away!=='undefined'&&away)||document.querySelector('#title')||(st.csq[0]!=='intro'&&$('#modal').innerHTML.trim()))return;CUT={k:st.csq.shift(),i:0};cutDraw()}
-function cutDraw(){const P=CUTS[CUT.k][CUT.i];let d=$('#cut');if(!d){d=document.createElement('div');d.id='cut';d.className='cut';document.body.append(d)}
- const bg=P.bg==='paper'?'':`<img class="cbg" src="${MAPIMG[P.bg]||MAPIMG.square}" alt="">`,h=heroImg();
+function cutPanel(P){const bg=P.bg==='paper'?'':`<img class="cbg" src="${MAPIMG[P.bg]||MAPIMG.square}" alt="">`,h=heroImg();
  const act=(P.a||[]).map(A=>{const src=A.s==='@hero'?sprUrl(h.name,h.ov):sprUrl(A.s);return `<img class="cact ${A.anim||''}" src="${src}" alt="" style="left:${A.x}%;top:${A.y}%;${A.flip?'transform:scaleX(-1)':''}">`}).join('');
  const sub=typeof P.sub==='function'?P.sub():P.sub,ads=typeof P.ads==='function'?P.ads():null;
  const photo=P.photo?`<div class="cphoto cphoto2" style="background-image:url(${bgUrl(P.photo,false)})">${portrait('vance',56)}</div>`:`<div class="cphoto">${portrait('vance',72)}</div>`;
  const paper=P.bg==='paper'?`<div class="cpaper"><div class="cmast">The Nieselburg Gazette</div><div class="chead">${esc(P.head)}</div><div class="crow">${photo}<div class="csub">${esc(sub)}</div></div>${ads&&ads.length?`<div class="cads"><b>Classifieds</b>${ads.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`:'<div class="clines"></div>'}</div>`:'';
- d.innerHTML=`<div class="cbox"><div class="cstage ${P.tint||''}">${bg}${paper}${act}${P.tint==='night'?'<div class="sfx fx-rain"></div>':''}</div>
- <div class="ccap">${P.who?`<div class="cwho">${portrait(P.who,48)}</div>`:''}<p>${esc(P.t)}</p></div>
- <div class="row" style="justify-content:flex-end;gap:8px"><span class="mute small" style="flex:1">${CUT.i+1} / ${CUTS[CUT.k].length}</span><button data-a="cutskip">Skip</button><button class="go" data-a="cutnext">${CUT.i+1<CUTS[CUT.k].length?'Next':'Done'}</button></div></div>`}
+ return{stage:`<div class="cstage ${P.tint||''}">${bg}${paper}${act}${P.tint==='night'?'<div class="sfx fx-rain"></div>':''}</div>`,cap:`<div class="ccap">${P.who?`<div class="cwho">${portrait(P.who,48)}</div>`:''}<p>${esc(P.t)}</p></div>`}}
+/* Comic pages (Paket 5, Lutz 21.12.2026: "cutscenes as a comic, the pictures come one after another to complete the page"):
+   in Pinboard a scene is laid out as pages of up to 4 panels (2 on phones); each Next adds the next panel to the page,
+   a full page turns over. A newspaper panel gets a page of its own. Classic keeps one picture at a time */
+const comicOn=()=>stWood();
+function comicPages(k){const L=CUTS[k],per=typeof matchMedia!=='undefined'&&matchMedia('(max-width:640px)').matches?2:4,pages           =[];let cur         =[];
+ L.forEach((P,i)=>{if(P.bg==='paper'){if(cur.length)pages.push(cur);pages.push([i]);cur=[];return}cur.push(i);if(cur.length>=per){pages.push(cur);cur=[]}});if(cur.length)pages.push(cur);return pages}
+function cutDraw(){const P=CUTS[CUT.k][CUT.i];let d=$('#cut');if(!d){d=document.createElement('div');d.id='cut';d.className='cut';document.body.append(d)}
+ const foot=`<div class="row cfoot" style="justify-content:flex-end;gap:8px"><span class="mute small" style="flex:1">${CUT.i+1} / ${CUTS[CUT.k].length}</span><button data-a="cutskip">Skip</button><button class="go" data-a="cutnext">${CUT.i+1<CUTS[CUT.k].length?'Next':'Done'}</button></div>`;
+ if(!comicOn()){const X=cutPanel(P);d.innerHTML=`<div class="cbox">${X.stage}${X.cap}${foot}</div>`;return}
+ const pages=comicPages(CUT.k),pg=pages.findIndex(p=>p.includes(CUT.i)),page=pages[pg];
+ let book=d.querySelector('.cbook')               ;
+ if(!book||book.dataset.pg!==CUT.k+':'+pg){const solo=page.length===1&&CUTS[CUT.k][page[0]].bg==='paper';
+  d.innerHTML=`<div class="cbox cbook${solo?' csolo':''}" data-pg="${CUT.k}:${pg}"><div class="cpage n${page.length}">${page.map(i=>`<div class="cpanel empty" data-i="${i}"></div>`).join('')}</div><div class="cfootw"></div></div>`;book=d.querySelector('.cbook')               }
+ /* fill every panel up to this one that is still empty (also after a reload in the middle of a page) */
+ for(const i of page){if(i>CUT.i)break;const el=book.querySelector(`.cpanel[data-i="${i}"]`)               ;if(el&&el.classList.contains('empty')){const X=cutPanel(CUTS[CUT.k][i]);el.classList.remove('empty');el.classList.add('pop');el.innerHTML=X.stage+X.cap}}
+ (book.querySelector('.cfootw')               ).innerHTML=foot}
 function cutNext(skip){if(!CUT)return;if(!skip&&CUT.i+1<CUTS[CUT.k].length){CUT.i++;cutDraw();return}const was=CUT.k;CUT=null;const d=$('#cut');if(d)d.remove();if(was==='intro')$('#modal').innerHTML='';dirty=true}
 /* level-up: a golden banner and a flash on the hero (at most one every 3 s) */
 let lvlT=0;function lvlFx(L){if(sim||typeof away!=='undefined'&&away||Date.now()-lvlT<3000)return;lvlT=Date.now();const d=document.createElement('div');d.className='lvlup';d.innerHTML=`<b>LEVEL UP</b><span>Level ${L} · +1 talent point</span>`;document.body.append(d);setTimeout(()=>d.remove(),2600);sfx('lvl')}

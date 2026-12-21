@@ -80,3 +80,19 @@ body.ui-wood .actor::after{content:'';position:absolute;left:22%;right:22%;botto
 body.ui-wood .actor.boss::after{left:24%;right:24%}
 body.ui-wood .actor.petA::after{left:30%;right:30%}
 body.ui-wood .gphoto,body.ui-wood .cphoto2{aspect-ratio:256/144}
+/* comic pages for cutscenes (Paket 5): a paper page with black-bordered panels; empty panels wait as faint frames, each Next
+   drops the next panel in with a small pop, narration sits in a yellow caption box under the picture */
+body.ui-wood .cbook{width:min(980px,100%);max-height:calc(100vh - 24px);background:#f4efe6;border:3px solid #1b1b22;box-shadow:6px 6px 0 #1b1b22;padding:12px;gap:10px;border-radius:2px;overflow:auto}
+body.ui-wood .cbook.csolo{width:min(680px,100%)}
+body.ui-wood .cpage{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+body.ui-wood .cpage.n1{grid-template-columns:1fr}
+body.ui-wood .cpanel{background:#fbf7ee;border:3px solid #1b1b22;box-shadow:3px 3px 0 #1b1b2266;display:flex;flex-direction:column;min-height:120px}
+body.ui-wood .cpanel.empty{border:2px dashed #a99b8b;box-shadow:none;background:repeating-linear-gradient(45deg,#ece4d6 0 6px,#f4efe6 6px 12px);aspect-ratio:16/12}
+body.ui-wood .cpanel.pop{animation:cpop .38s cubic-bezier(.3,1.5,.6,1)}@keyframes cpop{from{opacity:0;transform:scale(.9) rotate(-1.5deg)}}
+body.ui-wood .cpanel:nth-child(even).pop{animation-name:cpop2}@keyframes cpop2{from{opacity:0;transform:scale(.9) rotate(1.5deg)}}
+body.ui-wood .cpanel .cstage{border:0;border-bottom:3px solid #1b1b22;border-radius:0}
+body.ui-wood .cpanel .ccap{min-height:0;padding:8px 10px;background:#faea9c;color:#1b1b22;font-size:14px;align-items:center}
+body.ui-wood .cpanel .ccap p{line-height:1.4}
+body.ui-wood .cbook .cfoot .mute{color:#5e3f28}
+@media(max-width:640px){body.ui-wood .cpage{grid-template-columns:1fr}body.ui-wood .cpanel .ccap{font-size:13px}}
+@media(prefers-reduced-motion:reduce){body.ui-wood .cpanel.pop{animation:none}}
