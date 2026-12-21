@@ -321,6 +321,9 @@ with sync_playwright() as p:
             if not n.count():errs.append(f'Stadtalt area {a} missing on the map')
             else:n.first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Tomb Lid' not in pg.locator('#main').inner_text():errs.append('Founder’s Crypt foes not listed')
+        pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()  # R2 part 10: the end boss waits in the crypt
+        if 'Town Founder' not in pg.locator('#main').inner_text():errs.append('Founder’s Statue (R2 part 10) not shown in the crypt')
+        pg.locator('#main [data-a="subtab"][data-v="atab:foes"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         pg.locator('svg.map [data-a="area"][data-v="s_lodge"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Scaffolding Up' not in pg.locator('#main').inner_text():errs.append('Masons’ Lodge foes not listed')
         pg.locator('svg.map [data-a="area"][data-v="s_tower"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()

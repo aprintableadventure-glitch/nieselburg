@@ -193,6 +193,14 @@ const MON={
   d:'Every few seconds a building freeze is served on you: it cannot be dodged and most of it is cold (skips Armour and Block, your cold resistance cuts it)'}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['towerkeys',1],['wardencloak',1]]},
  cleaningcrew:{n:'The Cleaning Crew',s:'cleaningcrew',boss:1,mech:{twins:{at:.5,sp:.8,t:'The night crew clocks in!',n:'The day crew runs out of puff and hands over the trolley. The night crew clocks in and works faster.',
   d:'When the day crew is worn down to half, the night crew clocks in: from then on they attack a quarter faster'}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['pushbar',1],['laundrytabard',1]]},
+ /* R2 Stadtalt part 10 (21.12.2026): the end bosses of Stadtalt (~440), at the end of the fourth area on the beaten faction's ground, shaped like
+    Shift Supervisor Unit 9 and Strike Captain Horst. Beating yours cleans up the district (REGIONS.stadtalt.boss). The Town Founder's Statue stands up in
+    the Heritage Society's crypt (for Syndicate co-hosts): now and then the candles go out and you can barely see him. The Algorithm runs the Syndicate's
+    Listing HQ (for Society members): every few seconds demand "surges" and its hits cost more. Values from FOE_CURVE at BOSS_LV like every boss; numbers here are placeholders */
+ founder:{n:'The Town Founder’s Statue',s:'founder',boss:1,mech:{dark:{every:20,dur:8,acc:.5,sp:.75,on:'The candles gutter out! In the dark the founder is only a shape',off:'Somebody at the back relights the candles',
+  d:'Every few seconds the candles in the crypt go out: for a while your Accuracy is halved and the founder swings faster'}},ap:0.12,lv:1,hp:9000,regen:.001,dm:[38,72],arm:16,acc:180,eva:160,sp:2.4,xp:8000,c:[1200,1600],d:[['foundersceptre',1],['foundercrown',1]]},
+ algorithm:{n:'The Algorithm',s:'algorithm',boss:1,mech:{rally:{every:20,inc:.1,max:8,t:'Surge pricing',n:'surge',
+  d:'Every few seconds demand “surges”: each time its hits get harder, up to eight times. The longer the fight, the more it costs'}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['pricingstylus',1],['greenlight',1]]},
  /* F1 part 5 (18.12.2026): the end bosses of Hafenost (~440), at the end of the fourth area on the beaten faction's ground. Beating yours cleans up
     the region (REGIONS.hafenost.boss). Strike Captain Horst holds the union hall (for heroes who joined management), Shift Supervisor Unit 9 runs
     management's dark store (for heroes who joined the union). Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders */
