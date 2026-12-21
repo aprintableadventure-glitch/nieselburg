@@ -45,6 +45,7 @@ function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P
   if(st.meat<=0){goBack(a.back,`Burgers are ready. You carry ${Math.min(capS(),st.steak+st.pantry)}.`);dirty=true}return}
  if(a.k==='fish'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;const T=castT();if(a.t>=T){a.t-=T;fishCast(S)}return}
  if(a.k==='cookw'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;const T=cookT(a.d);if(a.t>=T){a.t-=T;cookOne(a.d)}return}
+ if(a.k==='jcw'){st.hp=Math.min(S.maxHp,st.hp+S.regen*5*dt);a.t+=dt;const T=jcTrayT();if(a.t>=T){a.t-=T;jcTrayOne()}return} /* jewelcraft scrap tray */
  const c=st.c;
  if(c.resp>0){c.resp-=dt;if(c.resp>0)return;spawn()}
  const m=foe(c);

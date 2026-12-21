@@ -12,8 +12,8 @@ const JC_WHEEL={t:600,grit:2,keep:50};
 /* polishing a pouch gem of tier 1..max (index = tier-1): grit and coins per try, chance to go up, chance to break */
 const JC_POLISH={lv:10,max:3,grit:[2,5,12],c:[400,1200,3500],up:.35,brk:.25,brkLv:.004 /* less per level above lv */,brkMin:.05,lv30:30,cut30:.75};
 /* milestones shown on the bench: level, text, built yet */
-const JC_MS:[number,string,number][]=[[1,'The polishing wheel grinds Glass Shards into Glitter Grit',1],[10,'Polishing: lift a pouch gem one tier, at a risk',1],
- [10,'Cut by hand: stop the cut in the green',1],[20,'Settings for the shops (coming later)',0],[30,'Break risk a quarter lower',1],[40,'Polish for the shops (coming later)',0],[50,'The Cracked Loupe, your trade tool (Home tab)',1],[50,'The vault behind the shop and a pet (coming later)',0]];
+const JC_MS:[number,string,number][]=[[1,'The polishing wheel grinds Glass Shards into Glitter Grit',1],[1,'Sort the scrap tray for XP, instead of fighting',1],[10,'Polishing: lift a pouch gem one tier, at a risk',1],
+ [10,'Cut by hand: stop the cut in the green',1],[20,'Settings for the shops (coming later)',0],[30,'Break risk a quarter lower',1],[40,'Polish for the shops (coming later)',0],[50,'The Cracked Loupe, your trade tool (Home tab)',1],[50,'The Vault: The Back Yard opens on the trade grounds map',1]];
 PROF.jewel={n:'Jewelcraft',ic:'ic:gem',who:'Krystal’s gem bench',s:()=>st.jc,need:(L:number)=>jcNeed(L),tab:'jeweller',
  main:'Only a specialist jeweller goes past level 50: engraving stones for the laser shop, the vault behind the counter and, at the very top, master cuts with skills nobody else can make.'};
 PROF_SOON.splice(PROF_SOON.indexOf('Jewelcraft'),1);
@@ -69,14 +69,27 @@ function jcHandCard(){const H=jcHandSync(),g:JcCut|null=H.g,x=g?gemBag().find(q=
  <div class="row small"><span style="flex:1">Steady hands: <b>${H.n} / ${JC_HAND.max}</b>${next}</span>${H.games?`<span class="mute">${H.green||0} of ${H.games} cuts in the green</span>`:''}</div>
  ${g&&x?`<div class="stackv"><div class="row">${gemIcon(x,24)}<b style="flex:1">${esc(gemName(x))}</b></div>${jcBar(g)}<button class="go" data-a="jcstop">Stop the cut</button></div>`
  :L.length?`<div class="grid">${L.map(q=>`<div class="slot">${gemIcon(q,24)}<div style="flex:1"><b>${esc(gemName(q))}</b><div class="nums small">${esc(gemShortTxt(q))}</div></div><button data-a="jchand" data-v="${q.uid}" ${H.n>=1&&jcHandOk(q)?'':'disabled'}>Cut by hand · <span class="cost ${(st.grit||0)>=JC_POLISH.grit[q.t-1]?'':'no'}">${JC_POLISH.grit[q.t-1]} grit</span></button></div>`).join('')}</div>`:''}</div>`}
+/* scrap tray (21.12.2026, N4 finding: jewelcraft had no session, so nobody reached 50 and The Vault stayed shut): an activity like cooking at the
+   Walentino. Krystal sells you her tray of broken costume jewellery from house clearances, piece by piece; you sort the glass from the real stones.
+   One piece every jcTrayT() seconds (faster with the level), coins per piece c0+c1*L, XP x0+x1*L, a grit chance per piece. Stops when the coins run out. */
+const JC_TRAY={t:12,tLv:.008 /* faster per level */,tMin:5,c0:2,c1:.1,x0:4,x1:.12,grit:.1};
+const jcTrayT=(L=jcSt().lv)=>Math.max(JC_TRAY.tMin,JC_TRAY.t*(1-JC_TRAY.tLv*(L-1)));
+const jcTrayC=(L=jcSt().lv)=>r2(JC_TRAY.c0+JC_TRAY.c1*L);
+const jcTrayX=(L=jcSt().lv)=>JC_TRAY.x0+JC_TRAY.x1*L;
+/* one sorted piece; false (and the session ends) without the coins */
+function jcTrayOne():boolean{const c=jcTrayC();if(st.coins<c){st.act=null;note('Out of coins for the scrap tray. Krystal pulls it back across the counter: “Pay as you sort, darling.”','bad',true);dirty=true;return false}
+ coin(-c,'gems');const J=jcSt() as any;J.tray=(J.tray||0)+1;if(R()<JC_TRAY.grit)st.grit=(st.grit||0)+1;jcXp(jcTrayX());dirty=true;return true}
+function jcTrayCard(){const on=st.act&&st.act.k==='jcw',J=jcSt() as any;
+ return `<div class="row"><span style="flex:1"><b>Scrap tray</b> <span class="mute small">· Krystal’s tray of broken costume jewellery from house clearances. Sort the glass from the stones: one piece every ${r2(jcTrayT())} s for ${money(jcTrayC())} coins, ${r2(jcTrayX())} Jewelcraft XP each, ${pct(JC_TRAY.grit)} chance of 1 grit. Faster and better paid with your level. Instead of fighting.${J.tray?` ${fmt(J.tray)} ${J.tray===1?'piece':'pieces'} sorted.`:''}</span></span><button class="${on?'on':'go'}" data-a="${on?'stop':'jcw'}" ${on||st.coins>=jcTrayC()?'':'disabled'}>${on?'Stop sorting':'Sort the tray'}</button></div>`}
 /* the wheel, from tick(): any activity, also while away; stops at JC_WHEEL.keep shards */
 function jcTick(dt:number){if(!jewelOpen())return;const J=jcSt();if(!J.on)return;J.t+=dt;
  while(J.t>=JC_WHEEL.t){if((st.mats.glass||0)<=JC_WHEEL.keep){J.t=JC_WHEEL.t;return}J.t-=JC_WHEEL.t;st.mats.glass--;st.grit=(st.grit||0)+JC_WHEEL.grit;jcXp(JC_XP.wheel);dirty=true}}
 /* bench card: level, wheel, polishing, milestones */
 function jcCard(){const J=jcSt(),g=st.mats.glass||0,run=J.on&&g>JC_WHEEL.keep,L=gemBag().filter(jcPolishable).sort((a,b)=>b.t-a.t||a.g.localeCompare(b.g));
  return `<div class="card stackv"><h3>${spr('ic:gem',20,{a:JEWEL.c,b:dk(JEWEL.c),c:lt(JEWEL.c)})} Jewelcraft</h3>${profBar('jewel')}
- <p class="mute small">Your own skill at the bench. Every job here (cracking, cutting, fusing, polishing) gives Jewelcraft XP: ${JC_XP.crack} per tier for a crack, ${JC_XP.cut} for a cut, ${JC_XP.up} per tier for a fuse, ${JC_XP.polish} for a polish.</p>
+ <p class="mute small">Your own skill at the bench. Every job here (sorting, cracking, cutting, fusing, polishing) gives Jewelcraft XP: ${JC_XP.crack} per tier for a crack, ${JC_XP.cut} for a cut, ${JC_XP.up} per tier for a fuse, ${JC_XP.polish} for a polish.</p>
  <div class="row"><span style="flex:1">Polishing wheel: ${J.on?run?`<b>running</b>, next shard in ${Math.max(0,Math.ceil((JC_WHEEL.t-J.t)/60))} min`:`<span class="down">waiting for Glass Shards</span>`:'<span class="mute">off</span>'} <span class="mute small">· 1 Glass Shard → ${JC_WHEEL.grit} grit and ${JC_XP.wheel} XP every ${JC_WHEEL.t/60} minutes, also while you are away; keeps ${JC_WHEEL.keep} shards back for shop orders (you have ${fmt(g)})</span></span><button data-a="jcwheel" aria-pressed="${!!J.on}">${J.on?'Stop the wheel':'Start the wheel'}</button></div>
+ ${jcTrayCard()}
  ${jcPolishOpen()?`<div class="stackv"><b>Polish a gem</b><p class="mute small">${pct(JC_POLISH.up)} chance it comes out one tier higher (up to ${GEM_TN[JC_POLISH.max]}), ${pct(jcBrk())} chance it breaks into half its grit, otherwise nothing happens. Fusing at Krystal’s is safe but needs ${gemUpNeed()} equal gems.</p>
   ${L.length?`<div class="grid">${L.map(x=>{const i=x.t-1,ok=jcPolishOk(x);return `<div class="slot">${gemIcon(x,24)}<div style="flex:1"><b>${esc(gemName(x))}</b><div class="nums small">${esc(gemShortTxt(x))}</div></div><button class="go" data-a="jcpolish" data-v="${x.uid}" ${ok?'':'disabled'}>Polish · <span class="cost ${(st.grit||0)>=JC_POLISH.grit[i]?'':'no'}">${JC_POLISH.grit[i]} grit</span> <span class="cost ${st.coins>=JC_POLISH.c[i]?'':'no'}">${fmt(JC_POLISH.c[i])} c</span></button></div>`}).join('')}</div>`:`<p class="mute">No pouch gem up to ${GEM_TN[JC_POLISH.max-1]} to polish.</p>`}</div>`:`<p class="mute small">Level ${JC_POLISH.lv}: you may polish or cut gems yourself.</p>`}${jcHandOpen()?jcHandCard():''}
  <div class="stackv">${JC_MS.map(([lv,t,b])=>`<div class="small ${J.lv>=lv&&b?'':'mute'}">${J.lv>=lv&&b?'✓':'○'} Level ${lv}: ${esc(t)}</div>`).join('')}</div></div>`}

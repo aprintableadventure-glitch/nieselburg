@@ -1,6 +1,6 @@
 /* ---------- actions ---------- */
 function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms=v;document.querySelectorAll('[data-a="msec"]').forEach((b:HTMLElement)=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))});return}const S=stats();
- if(bossFight()&&['stop','rest','enter','boss','cook','fish','cookw'].includes(a)){note('There is no running from this fight.','bad',true);dirty=true;return}
+ if(bossFight()&&['stop','rest','enter','boss','cook','fish','cookw','jcw'].includes(a)){note('There is no running from this fight.','bad',true);dirty=true;return}
  switch(a){
  case'begin':st.intro=false;st.newsSeen=NEWS_V;st.tab='adventure';$('#modal').innerHTML='';hint('fight');break;
  case'hintok':$('#modal').innerHTML='';break;
@@ -125,6 +125,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gemput':{const[sl,i]=v.split(':'),g=gemBag().find(x=>x.uid===ui.gsel);if(g&&gemPut(g.uid,sl,+i)){note(`${gemName(g)} is now in your ${st.eq[sl].n}.`,'good');ui.gsel=0}break}
  case'gemout':{const[sl,i]=v.split(':'),it=st.eq[sl],g=it&&gemSocks(it)[+i],c=g?gemOutCost(g):0;if(g&&gemTake(sl,+i))note(`Took ${gemName(g)} out of your ${it.n} for ${fmt(c)} coins.`);break}
  case'gemup':{const[k,t]=v.split(':'),g=gemUpgrade(k,+t);if(g){note(`Krystal fuses ${gemUpNeed()} gems into a ${gemName(g)}.`,'good');SC=null}break}
+ case'jcw':if(jewelOpen()&&st.coins>=jcTrayC()){st.area='jeweller';st.act={k:'jcw',t:0};st.c=null}break; /* jewelcraft scrap tray */
  case'jcwheel':if(jewelOpen()){const J=jcSt();J.on=J.on?0:1;if(J.on)J.t=0;note(J.on?'Krystal switches the polishing wheel on for you.':'The polishing wheel winds down.')}break; /* jewelcraft level */
  case'jchand':jcHandStart(+v);break;case'jcstop':{const H=jcHand(),x=H.g?gemBag().find(q=>q.uid===H.g.uid):null,nm=x?gemName(x):'',r=jcHandStop();if(r==='up')note(`Clean cut! ${nm} comes out a ${gemName(x)}.`,'good');else if(r==='break')note(`Too far. The ${nm} splits; you sweep up the grit.`,'bad');else if(r)note(`Not quite. The ${nm} looks the same as before.`);break} /* jewelcraft part 2 */
  case'jcpolish':{const g=gemBag().find(x=>x.uid===+v),nm=g?gemName(g):'',r=jcPolish(+v);if(r==='up')note(`Polished: ${nm} comes out a ${gemName(g)}.`,'good');else if(r==='break')note(`Crack. The ${nm} breaks; you sweep up the grit.`,'bad');else if(r)note(`You polish the ${nm}. It looks exactly the same.`);break}
