@@ -42,7 +42,7 @@ const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf(
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
-REGION_SIGNS.hofamstadt=[[62,42,'BEER GARDEN','#f4efe6',10],[290,86,'OLD HIGH STREET','#f4efe6',11],[560,26,'RIVERSIDE LOFTS','#d7ded9',10],[540,236,'SHOW FLAT 2','#d7ded9',10]]; /* R3 part 1: later areas replace these signs */
+REGION_SIGNS.hofamstadt=[[290,86,'OLD HIGH STREET','#f4efe6',11],[560,26,'RIVERSIDE LOFTS','#d7ded9',10]]; /* R3 part 1: later areas replace these signs; part 2: the beer garden and the show flat are areas now */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -71,7 +71,16 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
  syndicate:{n:'Holiday Let Syndicate',reg:'stadtalt',s:'jonas',lead:'Superhost Jonas',c:'#8a5aa8',area:'s_keybox',
   d:'Young men in quilted gilets with forty flats each, every one of them called “Charming Old Town Loft”. They want a key box on every door, a cleaning fee on every bed and the last residents gone by the next check-in. Mrs Birzer finds them inspiring.',
   perks:['Crits from five-star reviews','More coins from every job','Gadgets from the key-box supplier'],e:{crit:.03,mc:.15},
-  bosses:['Superhost Jonas','The Cleaning Crew','The Algorithm']}};
+  bosses:['Superhost Jonas','The Cleaning Crew','The Algorithm']},
+ /* R3 part 2 (21.12.2026): the two Hofamstadt factions. Their bosses come with the next parts (names here are the plan) */
+ regulars:{n:'Pub Regulars',reg:'hofamstadt',s:'xaver',lead:'Head Regular Xaver',c:'#c49a22',area:'o_beer',
+  d:'Anglers, retired tram drivers and one former goalkeeper, all at the same table every evening. They have survived four floods, six landlords and a smoking ban. They want the river, the beer garden and the noise to stay exactly where they are, and they are happy to explain why, from the beginning.',
+  perks:['A strong stomach and a recovery that never hurries','Food that heals more, eaten at a proper table','Gear from the regulars’ fishing shed'],e:{hpP:.06,regenI:.2,feed:.25},soon:[2],
+  bosses:['Head Regular Xaver','The Last-Orders Bell','The High-Water Mark']},
+ lofts:{n:'Riverside Lofts',reg:'hofamstadt',s:'clarissa',lead:'Loft Curator Clarissa',c:'#2db3a6',area:'o_flat',
+  d:'Investors who fell in love with the lively riverside and would now like it to be quiet. Forty units, floor-to-ceiling glass, one shared kayak. They have complained about the beer garden eleven times, and the first loft is not even finished. Mrs Birzer has asked for their brochure twice.',
+  perks:['The accuracy and evasion of somebody with a personal trainer','More coins from every job','Designer fittings from the show-flat catalogue'],e:{accP:.06,evaP:.06,mc:.15},soon:[2],
+  bosses:['Loft Curator Clarissa','The Noise Complaint','The Show Home of the Future']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
    kit = the third perk, a ladder bought one step at a time with coins; every step adds e while you fight in the region (facE).
@@ -154,7 +163,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'founder',t:'The founder’s empty plinth in the crypt and the vault around it, “a statement space”, from a Syndicate that wanted it for a wine bar'},
  {at:'algorithm',t:'Listing HQ and all four hundred listings in it, for one pound and the beanbag, from a Syndicate that could no longer set its own prices'}],
  hofamstadt:[
- {at:'o_swan',t:'The strip of grass between the swan meadow and the river, “building land with established wildlife”'}]};
+ {at:'o_swan',t:'The strip of grass between the swan meadow and the river, “building land with established wildlife”'},
+ {at:'o_beer',t:'The gravel under the beer garden, but not the tables, not the trees and, she was told at length, not the end table'},
+ {at:'o_flat',t:'The show flat’s guest bathroom, bought off-plan. There is no plan for the pipes'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -187,7 +198,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'algorithm',t:'FOUR HUNDRED HOLIDAY LETS UNDER NEW MANAGEMENT: prices now set by hand, by Mrs Birzer. They went up.'}],
  hofamstadt:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hofamstadt. River views, any height. Water damage is a feature.'},
- {at:'o_swan',t:'PLOT FOR SALE: swan meadow, waterfront. Occasionally waterfront on all four sides. Ask Mrs Birzer.'}]};
+ {at:'o_swan',t:'PLOT FOR SALE: swan meadow, waterfront. Occasionally waterfront on all four sides. Ask Mrs Birzer.'},
+ {at:'o_beer',t:'BEER GARDEN: benches back in service and no longer folding by themselves. The end table is still reserved.'},
+ {at:'o_flat',t:'RIVERSIDE LOFTS: viewings daily at the show flat. White shoes requested. Please do not ask about the noise.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
