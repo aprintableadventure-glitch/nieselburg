@@ -29,6 +29,16 @@ for(const[n,o]of Object.entries(ST_PORT) as any){const base=o.n.map(stRle);(SPR 
    so the stage, logbook and map can show them in the boxes they already use */
 for(const[n,o]of Object.entries(ST_FOES) as any){let r=o.r.map(stRle);const w=r[0].length,h=r.length,S=Math.max(96,w,h),pl=(S-w)>>1;
  r=[...Array(S-h).fill('.'.repeat(S)),...r.map((x:string)=>'.'.repeat(pl)+x+'.'.repeat(S-w-pl))];(SPR as Dict)['bf_'+n]=r;SPAL['bf_'+n]=o.pal}
+/* map figures (Paket 5): 16x24 people / 16x16 animals made from the big sprite, 4 big pixels -> 1 (the outline wins a block
+   where it is strong, else the most common colour), so the maps get figures at their own pixel size instead of a shrunk 64x96 */
+function mapFig(n:string){const big=(SPR as Dict)['bf_'+n];if(!big||!stWood())return n;const key='mf_'+n;
+ if(!(SPR as Dict)[key]){const P=SPAL['bf_'+n],K='#1b1b22',out:string[]=[];
+  for(let by=0;by<big.length;by+=4){let o='';for(let bx=0;bx<big[0].length;bx+=4){const cs:string[]=[];for(let y=by;y<by+4;y++)for(let x=bx;x<bx+4;x++)cs.push(big[y][x]);
+   const op=cs.filter(c=>c!=='.');if(op.length<cs.length*.4){o+='.';continue}const ks=op.filter(c=>P[c]===K);
+   if(ks.length>=cs.length*.3&&ks.length<op.length){o+=ks[0];continue}const pool=op.filter(c=>P[c]!==K),L=pool.length?pool:op,cnt:Dict<number>={};let best=L[0];
+   for(const c of L){cnt[c]=(cnt[c]||0)+1;if(cnt[c]>cnt[best])best=c}o+=best}out.push(o)}
+  (SPR as Dict)[key]=out;SPAL[key]=P}
+ return key}
 /* sprUrl and sheetUrl ask this for every sprite: with Pinboard on, a foe or person with a big version gets it */
 var ST_READY=false;
 function stBig(n:string){return ST_READY&&stWood()&&(SPR as Dict)['bf_'+n]?'bf_'+n:n}

@@ -643,6 +643,16 @@ for(const[n,o]of Object.entries(ST_PORT)       ){const base=o.n.map(stRle);(SPR 
    so the stage, logbook and map can show them in the boxes they already use */
 for(const[n,o]of Object.entries(ST_FOES)       ){let r=o.r.map(stRle);const w=r[0].length,h=r.length,S=Math.max(96,w,h),pl=(S-w)>>1;
  r=[...Array(S-h).fill('.'.repeat(S)),...r.map((x       )=>'.'.repeat(pl)+x+'.'.repeat(S-w-pl))];(SPR        )['bf_'+n]=r;SPAL['bf_'+n]=o.pal}
+/* map figures (Paket 5): 16x24 people / 16x16 animals made from the big sprite, 4 big pixels -> 1 (the outline wins a block
+   where it is strong, else the most common colour), so the maps get figures at their own pixel size instead of a shrunk 64x96 */
+function mapFig(n       ){const big=(SPR        )['bf_'+n];if(!big||!stWood())return n;const key='mf_'+n;
+ if(!(SPR        )[key]){const P=SPAL['bf_'+n],K='#1b1b22',out         =[];
+  for(let by=0;by<big.length;by+=4){let o='';for(let bx=0;bx<big[0].length;bx+=4){const cs         =[];for(let y=by;y<by+4;y++)for(let x=bx;x<bx+4;x++)cs.push(big[y][x]);
+   const op=cs.filter(c=>c!=='.');if(op.length<cs.length*.4){o+='.';continue}const ks=op.filter(c=>P[c]===K);
+   if(ks.length>=cs.length*.3&&ks.length<op.length){o+=ks[0];continue}const pool=op.filter(c=>P[c]!==K),L=pool.length?pool:op,cnt             ={};let best=L[0];
+   for(const c of L){cnt[c]=(cnt[c]||0)+1;if(cnt[c]>cnt[best])best=c}o+=best}out.push(o)}
+  (SPR        )[key]=out;SPAL[key]=P}
+ return key}
 /* sprUrl and sheetUrl ask this for every sprite: with Pinboard on, a foe or person with a big version gets it */
 var ST_READY=false;
 function stBig(n       ){return ST_READY&&stWood()&&(SPR        )['bf_'+n]?'bf_'+n:n}
@@ -5488,7 +5498,7 @@ function mapLife(Z){if(Z==='city'||Z==='trades'||Z==='tfar')return '';if(REGIONS
  const win=(x,y,d)=>`<i class="ml-win" style="${P(x,y,12,16)};animation-duration:${d}s"></i>`;
  const pig=(cx,cy,rx,ry,d)=>`<div class="ml-px" style="${P(cx-14,cy-12,28,24)};--rx:${(rx/28*100).toFixed(1)}%;animation-duration:${d/2}s"><div class="ml-py" style="--ry:${(ry/24*100).toFixed(1)}%;animation-duration:${d/2}s;animation-delay:${-d/4}s"><img class="ml-pg" src="${MAPIMG.pg0}" alt=""><img class="ml-pg b" src="${MAPIMG.pg1}" alt=""></div></div>`;
  /* 0.127 (Ari): people standing about: the tenants outside their shops, the Bench Council at the bus shelter, Patty outside MKD … */
- const fig=(k,x,y,sz=26,cls='')=>`<img class="ml-fig ${cls}" src="${sprUrl(k)}" alt="" style="${P(x,y,sz,sz)};animation-delay:${-((x*7+y)%20)/10}s">`;
+ const fig=(k,x,y,sz=26,cls='')=>`<img class="ml-fig ${cls}" src="${sprUrl(mapFig(k))}" alt="" style="${P(x,y,sz,sz)};animation-delay:${-((x*7+y)%20)/10}s">`;
  const folk=Z==='block'?fig('hen',470,150,28,'peck')+(isOpen('yard')?fig('ropekid',360,196,30,'hop'):'')+st.ten.slots.map((id,i)=>id&&TEN[id]&&TEN[id].spr?fig(TEN[id].spr,110+i*146+92,304,34):'').join('')
   :Z==='square'?(folkHere('lad')?fig('lad',268,100,32):'')+(folkHere('smoker')?fig('smoker',298,102,32,'sway'):'')+fig('kid',520,164,28,'hop')+fig('commando',356,206,30,'sway')
   :fig('mascot',500,98,36,'sway')+fig('relative',190,366,30)+fig('customer',432,122,28);

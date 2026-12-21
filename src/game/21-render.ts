@@ -104,7 +104,7 @@ function mapLife(Z){if(Z==='city'||Z==='trades'||Z==='tfar')return '';if(REGIONS
  const win=(x,y,d)=>`<i class="ml-win" style="${P(x,y,12,16)};animation-duration:${d}s"></i>`;
  const pig=(cx,cy,rx,ry,d)=>`<div class="ml-px" style="${P(cx-14,cy-12,28,24)};--rx:${(rx/28*100).toFixed(1)}%;animation-duration:${d/2}s"><div class="ml-py" style="--ry:${(ry/24*100).toFixed(1)}%;animation-duration:${d/2}s;animation-delay:${-d/4}s"><img class="ml-pg" src="${MAPIMG.pg0}" alt=""><img class="ml-pg b" src="${MAPIMG.pg1}" alt=""></div></div>`;
  /* 0.127 (Ari): people standing about: the tenants outside their shops, the Bench Council at the bus shelter, Patty outside MKD … */
- const fig=(k,x,y,sz=26,cls='')=>`<img class="ml-fig ${cls}" src="${sprUrl(k)}" alt="" style="${P(x,y,sz,sz)};animation-delay:${-((x*7+y)%20)/10}s">`;
+ const fig=(k,x,y,sz=26,cls='')=>`<img class="ml-fig ${cls}" src="${sprUrl(mapFig(k))}" alt="" style="${P(x,y,sz,sz)};animation-delay:${-((x*7+y)%20)/10}s">`;
  const folk=Z==='block'?fig('hen',470,150,28,'peck')+(isOpen('yard')?fig('ropekid',360,196,30,'hop'):'')+st.ten.slots.map((id,i)=>id&&TEN[id]&&TEN[id].spr?fig(TEN[id].spr,110+i*146+92,304,34):'').join('')
   :Z==='square'?(folkHere('lad')?fig('lad',268,100,32):'')+(folkHere('smoker')?fig('smoker',298,102,32,'sway'):'')+fig('kid',520,164,28,'hop')+fig('commando',356,206,30,'sway')
   :fig('mascot',500,98,36,'sway')+fig('relative',190,366,30)+fig('customer',432,122,28);
