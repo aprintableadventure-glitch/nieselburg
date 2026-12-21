@@ -695,3 +695,42 @@ Object.assign(BGW,{
   /* loungers with a towel each and nobody on them */
   for(const lx of[6,50,192]){r(lx,108,38,3,'#b58a62');r(lx+2,111,2,7,'#8a6142');r(lx+32,111,2,7,'#8a6142');for(let k=0;k<7;k++)r(lx+30+k,107-k*2,6,3,'#b58a62');r(lx+3,106,26,2,'#fbf7ee');for(let k=0;k<4;k++)r(lx+5+k*6,106,3,2,['#2db3a6','#c8323b','#3b6fd1'][lx%3])}
   r(112,120,12,4,'#ee7ab4');r(110,118,3,3,'#f9c2dc');r(128,134,16,1,'#a8d6ff')}});
+/* R3 part 6 (21.12.2026): the second Hofamstadt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Old Brewery: a brick ice cellar with vaults, barrels stacked on the left, the copper kettle in the middle, river ice under straw on the right and the bell at the far end */
+ o_brew(r,x,rnd){r(0,0,256,96,'#5e3f28');for(let y=0;y<96;y+=6)for(let i=-((y/6)%2)*7;i<256;i+=14)r(i,y,13,5,['#6e4632','#6e4a24','#7a4030'][fl(rnd()*3)]);
+  /* two arches: darkness further in, the bell on its rope in the left one */
+  for(const ax of[86,172]){r(ax,24,40,72,'#191c20');r(ax+4,18,32,6,'#191c20');r(ax+10,14,20,4,'#191c20');for(let k=0;k<9;k++){r(ax-5,26+k*8,5,7,k%2?'#a99b8b':'#7d7267');r(ax+40,26+k*8,5,7,k%2?'#7d7267':'#a99b8b')}r(ax-3,18,7,7,'#a99b8b');r(ax+36,18,7,7,'#7d7267');r(ax+4,12,8,6,'#7d7267');r(ax+28,12,8,6,'#a99b8b');r(ax+12,9,16,5,'#d8ccbf')}
+  /* barrels, three below and two on top */
+  const barrel=(px:number,py:number)=>{box(r,px,py,24,24,'#a0703a');r(px-1,py+4,26,16,'#a0703a');r(px+2,py+2,20,20,'#8a6142');for(let k=5;k<20;k+=5)r(px+k,py+2,1,20,'#5e3f28');r(px,py+5,24,2,'#9aa3ad');r(px,py+17,24,2,'#6c7380');r(px+9,py+10,6,5,'#3e2a1f');r(px+11,py+11,2,2,'#c49a22')};
+  for(const px of[0,26,52])barrel(px,72);for(const px of[13,39])barrel(px,47);barrel(26,22);r(0,95,80,1,'#3e2a1f');
+  /* the copper kettle with its chimney and the fire door */
+  r(146,0,8,34,'#cc6526');r(147,0,2,34,'#f09440');for(let k=0;k<10;k++)r(144-k*2,32+k*2,12+k*4,2,'#cc6526');r(124,52,52,28,'#cc6526');r(126,52,3,28,'#f09440');r(172,52,4,28,'#8a3d16');r(122,54,56,3,'#f2c14e');for(let k=126;k<176;k+=8)r(k,55,1,1,'#806418');box(r,126,80,48,16,'#474d58');r(138,84,24,9,'#8a3d16');for(let k=0;k<6;k++)r(139+k*4,88-(k%2)*3,2,5+(k%2)*3,k%2?'#f2c14e':'#f09440');glow(x,150,88,26,'rgba(240,148,64,.10)');
+  /* the bell */
+  r(105,14,2,20,'#e8c088');r(100,34,12,3,'#f2c14e');r(98,37,16,9,'#c49a22');r(96,46,20,4,'#f2c14e');r(104,50,4,3,'#806418');r(100,37,2,9,'#faea9c');
+  /* river ice under straw */
+  for(const[px,py]of[[196,74],[220,74],[208,54],[232,56]] as [number,number][]){box(r,px,py,23,21,'#a8d6ff');r(px,py,23,4,'#bdf2e6');r(px+4,py+8,1,7,'#f4efe6');r(px+16,py+10,4,1,'#6fa0f0')}
+  for(let i=0;i<26;i++)r(194+fl(rnd()*58),50+fl(rnd()*45),5,1,i%2?'#e8c088':'#cc9450');glow(x,224,72,32,'rgba(168,214,255,.08)');
+  /* a lamp on a chain */
+  r(63,0,1,12,'#474d58');r(59,12,9,3,'#474d58');r(61,15,5,3,'#faea9c');glow(x,63,18,24,'rgba(250,234,156,.09)');
+  floorP(r,'#4f463e','#2b2f36',true,128,40,24);for(let i=0;i<30;i++)r(fl(rnd()*250),BGW_FL+3+fl(rnd()*40),6,1,i%3?'#5e544c':'#e8c088');
+  /* the drain, a puddle and two caps nobody picked up */
+  box(r,112,124,32,6,'#34373c');for(let k=0;k<7;k++)r(115+k*4,125,2,4,'#1b1b22');r(196,112,40,4,'#4a7ea6');r(202,111,24,1,'#a8d6ff');r(40,118,3,2,'#f2c14e');r(74,132,3,2,'#c8323b')},
+ /* the Quiet Lounge: a glass pavilion on the river, linen curtains, a teal wall that says nothing at length, pale sofas, a paper lamp, a rug and a gong */
+ o_lounge(r,x,rnd){bands(r,['#a8d6ff','#bdf2e6','#fbf7ee'],0,44);for(let i=0;i<22;i++){const h=5+(i*5)%8;r(i*12,46-h,12,h,['#5a8a44','#3d6b34','#7fb0d0'][i%3])}
+  r(0,46,256,22,'#4a7ea6');for(let i=0;i<34;i++)r(fl(rnd()*246),48+fl(rnd()*18),7,1,i%3?'#7fb0d0':'#a8d6ff');r(0,68,256,28,'#5a8a44');for(let i=0;i<40;i++)r(fl(rnd()*254),70+fl(rnd()*24),2,1,'#94d26a');
+  /* the steel frame and light on the glass */
+  r(0,0,256,7,'#474d58');r(0,7,256,1,'#9aa3ad');for(let i=0;i<=256;i+=51){r(i-2,0,4,96,'#474d58');r(i-2,0,1,96,'#9aa3ad')}for(const gx of[62,164])for(let k=0;k<26;k++){r(gx+k,40-k,3,1,'#fbf7ee');r(gx+k+6,42-k,1,1,'#fbf7ee')}
+  /* curtains */
+  for(const px of[0,228]){r(px,7,28,89,'#fbf7ee');for(let k=4;k<28;k+=6){r(px+k,7,2,89,'#d8ccbf');r(px+k+2,7,1,89,'#f4efe6')}r(px,60,28,3,'#2db3a6')}
+  /* the sign: a mouth, crossed out, and three lines of rules */
+  box(r,98,14,60,24,'#177d7d');r(104,20,14,12,'#fbf7ee');r(107,25,8,2,'#1b1b22');for(let k=0;k<12;k++)r(105+k,20+k,2,1,'#c8323b');for(let k=0;k<3;k++)r(123,20+k*5,[28,22,26][k],2,'#bdf2e6');
+  /* sofas left and right, cushions, a low table */
+  for(const[sx,d]of[[34,1],[174,-1]] as [number,number][]){box(r,sx,72,48,16,'#d8ccbf');box(r,sx,58,48,16,'#f4efe6');r(sx+23,59,1,14,'#d8ccbf');box(r,d>0?sx-5:sx+45,66,8,24,'#d8ccbf');r(sx+3,90,4,5,'#8a6142');r(sx+41,90,4,5,'#8a6142');box(r,sx+(d>0?6:30),63,12,10,d>0?'#2db3a6':'#cdb2f0')}
+  /* the gong nobody may ring */
+  r(108,48,3,48,'#8a6142');r(145,48,3,48,'#8a6142');r(105,46,46,3,'#a0703a');r(118,49,1,6,'#e8c088');r(137,49,1,6,'#e8c088');x.fillStyle='#c49a22';x.beginPath();x.arc(128,66,13,0,7);x.fill();x.fillStyle='#f2c14e';x.beginPath();x.arc(127,65,10,0,7);x.fill();x.fillStyle='#c49a22';x.beginPath();x.arc(128,66,4,0,7);x.fill();
+  /* paper lamps */
+  for(const lx of[56,216]){r(lx,8,1,14,'#474d58');r(lx-8,22,17,13,'#faea9c');r(lx-6,20,13,17,'#faea9c');for(let k=0;k<4;k++)r(lx-8,23+k*3,17,1,'#e8c088');glow(x,lx,28,24,'rgba(250,234,156,.12)')}
+  floorP(r,'#b58a62','#8a6142',false,128,40,20);
+  /* a rug in quiet lilac, and slippers in a row by the door */
+  r(64,108,128,24,'#9a6dcf');r(67,110,122,20,'#cdb2f0');r(74,114,108,12,'#9a6dcf');r(77,116,102,8,'#cdb2f0');for(let k=0;k<4;k++){r(12+k*11,104,4,7,['#fbf7ee','#2db3a6','#fbf7ee','#ee7ab4'][k]);r(17+k*11,104,4,7,['#fbf7ee','#2db3a6','#fbf7ee','#ee7ab4'][k])}}});

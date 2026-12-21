@@ -93,6 +93,7 @@ Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',c
 Object.assign(ICON_OF,{regwaistcoat:'waistcoat',bottleopener:'opener',beertray:'lid',parasol2h:'umbrella',reservedsign:'chalkboard',foundermug:'thermos',fishwaders:'waders',sitehelmet:'hardhat',copperpipe:'pipe',whitetrainers:'trainers',floorlamp2h:'torch',penthousekey:'key',ribbonscissors:'shears',linenblazer:'jacket'}); /* R3 Hofamstadt part 2: the two faction areas */
 Object.assign(ICON_OF,{felthat:'buckethat',shutterpole:'wrappole',bakertrousers:'trousers',luckygum:'sweet',bakerpeel:'paddle',lastcoat:'cloak',rowingtop:'tracktop',grilltongs:'picker',doorchip:'keyring',doorbelleye:'phone',parcelknife:'knife',cashhoodie:'hoodie'}); /* R3 Hofamstadt part 3: the two faction second areas */
 Object.assign(ICON_OF,{anglervest:'waistcoat',rowlock:'chain',decklineshoes:'shoes',iceauger2h:'wrappole',goldlicence:'card',regattaoar:'oar',smokecoat:'cloak',monorobe:'labcoat',skimmerpole:'rake',cocktailtray:'lid',lanerope2h:'ropepost',allfloors:'watch',icepick:'knife',poolkimono:'smock'}); /* R3 Hofamstadt part 5: the grounds against the beaten faction */
+Object.assign(ICON_OF,{brewapron:'apron',bungmallet:'mallet',cellarclogs:'shoes',goldcap:'bottlecap',mashpaddle:'paddle',feastcoat:'cloak',loungecardi:'fleece',yogamat:'wrappole',quietsign:'chalkboard',goldearplugs:'earbuds',corksabre:'knife',silencerobe:'smock'}); /* R3 Hofamstadt part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
@@ -244,6 +245,11 @@ Object.assign(ITEMS,{
  floorlamp2h:{n:'Designer Floor Lamp',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#2db3a6'},
  iceauger2h:{n:'Ice-Fishing Auger',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c8323b'},
  lanerope2h:{n:'Swimming Lane Rope, Rolled Up',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#3b6fd1'},
+ /* R3 part 6: loot from the second grounds against the beaten faction (The Old Brewery: Pub Regulars ground, The Quiet Lounge: Riverside Lofts ground), as strong as the Patrician Tower's and the Turnover Laundry's */
+ brewapron:{n:'Brewer’s Leather Apron',sl:'body',st:{hp:90,def:16,resC:.12},t:'#8a6142'},bungmallet:{n:'Cooper’s Bung Mallet',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#b58a62'},
+ cellarclogs:{n:'Non-Slip Cellar Clogs',sl:'feet',st:{hp:45,eva:11,def:9,resF:.1},t:'#3d6b34'},
+ loungecardi:{n:'Cashmere Lounge Cardigan',sl:'body',st:{hp:84,eva:22,resL:.12},t:'#d8ccbf'},yogamat:{n:'Yoga Mat, Rolled Very Tight',sl:'main',st:{apen:0.12,dmg:54,acc:26},t:'#9a6dcf'},
+ quietsign:{n:'“Quiet, Please” Sign',sl:'off',st:{def:18,hp:34,acc:14},t:'#2db3a6'},
  halberd2h:{n:'Museum Halberd (Do Not Remove)',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
  suitcase2h:{n:'Overpacked Suitcase on a Handle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5aa8'},
  flagpole2h:{n:'Tour Guide’s Flag Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
@@ -359,6 +365,12 @@ Object.assign(ITEMS,{
  allfloors:{n:'The Wristband for All Floors',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#2db3a6'},
  icepick:{n:'The Mixologist’s Ice Pick',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#c9ced6'},
  poolkimono:{n:'The Penthouse Pool Kimono',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#ee7ab4'},
+ goldcap:{n:'The Golden Bottle Cap of 1962',sl:'trinket',uq:'mythic',st:{hp:110,def:22,resF:.1},t:'#f2c14e'},
+ mashpaddle:{n:'The Master Brewer’s Mash Paddle',sl:'main',uq:'legendary',st:{apen:.2,dmg:124,acc:40,stun:.1},t:'#a0703a'},
+ feastcoat:{n:'The Brewmaster’s Feast-Day Coat',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resC:.25,resA:.05},t:'#97242c'},
+ goldearplugs:{n:'The Golden Earplugs',sl:'trinket',uq:'mythic',st:{acc:33,eva:26,aspd:.06,rare:.3},t:'#f2c14e'},
+ corksabre:{n:'The Sommelier’s Champagne Sabre',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,bleedC:.08},t:'#c9ced6'},
+ silencerobe:{n:'The Silk Robe of Total Silence',sl:'body',uq:'divine',st:{hp:190,eva:36,def:11,resL:.25,aspd:.04},t:'#2db3a6'},
  cityreplica:{n:'The Key to the City (Replica)',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c49a22'},
  founderstick:{n:'The Founder’s Walking Stick',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#8a6142'},
  twinset:{n:'The Chairwoman’s Twinset',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},

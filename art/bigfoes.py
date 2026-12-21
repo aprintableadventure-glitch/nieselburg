@@ -1709,6 +1709,101 @@ def smartmirror():
     for x,y in((5,8),(58,12),(4,34),(59,38),(8,52),(56,54)):c.line(x-2,y,x+2,y,Y);c.line(x,y-2,x,y+2,Y);c.px(x,y,WH)
     return c
 FOES.update({'outboard':outboard,'landnet':landnet,'fishfinder':fishfinder,'clubsmoker':clubsmoker,'lounger':lounger,'flamingo':flamingo,'patioheater':patioheater,'smartmirror':smartmirror})
+# ---------------- Hofamstadt (R3 part 6, 21.12.2026): the second grounds against the beaten faction (320-360) ----------------
+def beerbarrel():
+    c=C(64,64);W2='#a0703a';ST='#9aa3ad';BD='#474d58'
+    c.ell(32,32,28,26,W2);c.rect(16,6,48,58,W2)
+    shade3(c)
+    for x in(22,29,36,43):c.line(x,8,x,56,'#6e4a24')
+    for y in(15,45):c.rect(8,y,56,y+3,ST);c.rect(8,y+4,56,y+4,BD);c.rect(14,y+1,15,y+2,BD);c.rect(48,y+1,49,y+2,BD)
+    mood(c,17,38,25,'angry',col=WH,w=7,h=7,mouth=False);c.rect(17,29,19,31,K);c.rect(38,29,40,31,K)
+    c.rect(26,34,34,37,Y);c.rect(29,30,31,34,Y);c.rect(27,29,33,30,'#c49a22');c.rect(26,38,28,41,Y);c.rect(26,45,27,50,'#faea9c');c.line(34,41,46,41,K);c.line(33,42,33,43,K);c.line(47,42,47,43,K)
+    for x,y in((1,52),(4,57),(0,61),(59,56),(62,60)):c.rect(x,y,x+2,y+1,'#c9ced6')
+    c.rect(20,10,30,11,'#e8c088');return c
+def depositcrate():
+    c=C(64,64);BR='#a0703a';G='#2e7a3e'
+    c.rect(8,26,56,53,R)
+    for i,x in enumerate((10,22,34,46)):
+        b=(G,BR)[i%2];c.rect(x,14,x+8,26,b);c.rect(x+2,5,x+6,14,b);c.rect(x+2,3,x+6,5,Y)
+    c.rect(16,54,21,62,G);c.rect(42,54,47,62,BR);c.poly([(8,34),(0,40),(2,45),(8,41)],'#97242c')
+    shade3(c)
+    for x in(12,24,36,48):c.rect(x,16,x,23,'#d2efa6' if x in(12,36) else '#e8c088')
+    c.rect(8,26,56,27,'#e8636d');c.rect(12,48,52,50,'#97242c')
+    mood(c,18,39,31,'angry',col=WH,w=7,h=6,mouth=False);c.rect(18,34,20,36,K);c.rect(39,34,41,36,K);c.rect(25,41,38,45,K)
+    for x in(26,30,34):c.rect(x,41,x+2,42,WH)
+    c.ell(3,35,3,3,Y);c.rect(2,33,3,37,'#806418');c.px(1,35,'#faea9c');return c
+def iceblock():
+    c=C(64,64);I='#a8d6ff';BD='#474d58'
+    c.poly([(5,18),(16,6),(59,6),(59,46),(48,58),(5,58)],I)
+    shade3(c);c.poly([(6,18),(17,7),(58,7),(48,18)],'#bdf2e6');c.poly([(48,19),(58,8),(58,45),(48,57)],'#6fa0f0')
+    c.line(9,24,17,24,WH);c.line(9,25,9,33,WH);c.line(38,52,44,46,WH);c.line(41,53,45,49,WH);c.line(24,20,30,27,'#6fa0f0');c.line(30,27,27,31,'#6fa0f0')
+    mood(c,13,33,28,'angry',col=WH,w=7,h=6,mouth=False);c.rect(13,31,15,33,K);c.rect(33,31,35,33,K);c.line(21,39,32,39,K);c.line(20,40,20,41,K);c.line(33,40,33,41,K)
+    c.ell(25,49,8,3,'#f09440');c.poly([(33,49),(39,44),(39,54)],'#f09440');c.rect(19,48,20,49,K);c.line(24,47,28,47,'#f9c486')
+    c.line(30,8,24,0,BD);c.line(31,8,25,0,BD);c.line(38,8,44,0,BD);c.line(39,8,45,0,BD);c.rect(22,0,47,1,BD)
+    for x,y in((2,60),(9,62),(18,60),(27,62),(36,60),(46,62),(55,59),(61,61)):c.rect(x,y,x+2,y,'#e8c088')
+    return c
+def brewkettle():
+    c=C(64,64);CU='#cc6526';BD='#474d58'
+    c.poly([(13,26),(43,26),(31,9),(25,9)],CU);c.rect(24,0,32,10,CU);c.ell(28,36,24,16,CU);c.rect(9,50,47,53,BD);c.rect(9,54,12,62,BD);c.rect(44,54,47,62,BD)
+    shade3(c);c.rect(5,29,51,31,Y);c.rect(5,32,51,32,'#806418');c.rect(23,8,33,9,Y);c.line(14,24,22,12,'#f9c486')
+    for x in range(9,50,8):c.px(x,30,'#806418')
+    mood(c,15,33,36,'angry',col=WH,w=7,h=6,mouth=False);c.rect(15,39,17,41,K);c.rect(33,39,35,41,K);c.line(20,47,34,47,K);c.line(19,48,19,48,K);c.line(35,48,35,48,K)
+    for x,h in((17,6),(23,8),(29,6),(35,8),(40,5)):c.poly([(x-3,62),(x,62-h),(x+3,62)],'#f09440');c.poly([(x-1,62),(x,64-h),(x+1,62)],Y)
+    c.rect(48,20,62,47,WH);c.rect(46,18,63,20,'#d8ccbf');c.rect(46,47,63,49,'#d8ccbf')
+    for y,x1 in((24,59),(28,60),(32,58),(36,60)):c.line(50,y,x1,y,'#7d7267')
+    c.ell(57,42,3,3,R);c.px(56,41,'#f6a5a8')
+    for x,y in((37,3),(41,6),(18,4),(14,1)):c.ell(x,y,1,1,'#c9ced6')
+    return c
+def whitenoise():
+    c=C(64,64);T='#2db3a6';BD='#474d58'
+    c.ell(32,40,23,18,WH);c.rect(9,40,55,56,WH);c.ell(32,25,20,8,'#c9ced6');c.rect(14,57,20,60,BD);c.rect(44,57,50,60,BD)
+    shade3(c)
+    for y,x0,x1 in((21,24,40),(24,18,46),(27,16,48),(30,22,42)):
+        for x in range(x0,x1+1,4):c.rect(x,y,x+1,y,BD)
+    c.rect(9,46,55,47,T);mood(c,18,40,37,'angry',w=6,h=6,mouth=False);c.ell(32,51,7,3,K);c.rect(29,53,35,54,R)
+    for x0,x1,y in((0,6,30),(2,9,22),(0,5,14),(57,63,30),(54,61,22),(58,63,14),(24,40,12),(18,46,7),(12,52,2)):
+        for x in range(x0,x1+1):c.px(x,y+(1 if x%4<2 else 0),'#9aa3ad')
+    return c
+def massagechair():
+    c=C(64,64);B='#474d58';A='#6c7380';T='#2db3a6'
+    c.poly([(16,3),(46,3),(50,42),(12,42)],B);c.rect(12,38,51,51,B);c.rect(2,27,13,52,A);c.rect(50,27,61,52,A);c.ell(7,27,6,5,A);c.ell(56,27,6,5,A);c.rect(14,52,49,61,'#2b2f36')
+    shade3(c);c.line(31,24,31,37,'#2b2f36');c.rect(14,44,49,44,'#2b2f36')
+    mood(c,20,36,11,'angry',col=Y,w=7,h=6,mouth=False);c.rect(24,14,26,16,K);c.rect(36,14,38,16,K);c.line(24,22,39,22,K);c.px(23,21,K);c.px(40,21,K)
+    for x in(22,40):c.ell(x,31,4,4,T);c.ell(x,31,2,2,'#0e4650');c.px(x-2,29,'#bdf2e6')
+    c.rect(53,31,59,41,'#2b2f36');c.rect(55,33,56,34,R);c.rect(55,37,57,38,T)
+    for x in(0,63):
+        for y in(16,20,24):c.px(x,y,'#9aa3ad');c.px(abs(x-1),y+1,'#9aa3ad')
+    c.rect(18,54,45,55,'#454b54');return c
+def decibelmeter():
+    c=C(64,64);BD='#474d58'
+    for x1 in(12,31,50):c.line(31,46,x1,63,BD);c.line(32,46,x1+1,63,BD);c.line(33,46,x1+2,63,BD)
+    c.rect(15,16,48,49,Y);c.ell(32,8,8,8,BD)
+    shade3(c)
+    for x,y in((28,5),(33,4),(37,8),(30,10),(35,12)):c.px(x,y,'#9aa3ad')
+    c.rect(18,20,45,36,WH);c.poly([(36,20),(45,20),(45,29)],R)
+    for x,y in((20,30),(22,25),(26,22),(31,21)):c.rect(x,y,x+1,y+1,'#52a84a')
+    c.line(31,36,42,23,K);c.line(32,36,43,23,K);mood(c,23,34,27,'angry',w=4,h=5,mouth=False)
+    c.rect(21,41,42,46,K)
+    for x in(22,26,30,34,38):c.rect(x,41,x+2,43,WH)
+    for s in(0,1):
+        f=(lambda x:63-x) if s else (lambda x:x)
+        for a,b,d,e in((6,8,11,17),(11,17,4,22),(4,22,10,33)):c.line(f(a),b,f(d),e,Y);c.line(f(a+1),b,f(d+1),e,'#faea9c')
+    return c
+def winefridge():
+    c=C(64,64);BD='#474d58';B='#2b2f36'
+    c.rect(14,1,49,56,B);c.rect(17,57,22,62,BD);c.rect(41,57,46,62,BD)
+    shade3(c);c.rect(18,5,45,44,'#2c4ba6');c.rect(20,7,43,42,'#3b6fd1');c.line(22,18,31,8,'#6fa0f0');c.line(22,21,34,8,'#6fa0f0')
+    for y in(28,37):
+        for x in(23,31,39):c.ell(x,y,2,2,'#97242c');c.px(x-1,y-1,'#e8636d')
+        c.rect(20,y+3,43,y+3,'#c9ced6')
+    mood(c,23,35,13,'smug',col=WH,w=6,h=5,mouth=False);c.rect(23,14,25,16,K);c.rect(35,14,37,16,K);c.line(26,22,38,22,WH);c.px(39,21,WH)
+    c.poly([(21,46),(31,50),(21,54)],R);c.poly([(42,46),(32,50),(42,54)],R);c.rect(30,48,33,52,'#97242c');c.rect(46,22,47,30,'#c9ced6')
+    for x in(3,58):c.rect(x,34,x+2,62,Y);c.ell(x+1,32,2,2,Y);c.px(x,31,'#faea9c')
+    for x in range(6,14):c.rect(x,38+int((x-6)*.9),x,40+int((x-6)*.9),R)
+    for x in range(50,58):c.rect(x,45-int((x-50)*.9),x,47-int((x-50)*.9),R)
+    for x,y in((6,8),(56,12),(8,20),(59,23)):c.line(x-1,y,x+1,y,'#a8d6ff');c.line(x,y-1,x,y+1,'#a8d6ff')
+    return c
+FOES.update({'beerbarrel':beerbarrel,'depositcrate':depositcrate,'iceblock':iceblock,'brewkettle':brewkettle,'whitenoise':whitenoise,'massagechair':massagechair,'decibelmeter':decibelmeter,'winefridge':winefridge})
 def rle(row):
     o='';i=0
     while i<len(row):
