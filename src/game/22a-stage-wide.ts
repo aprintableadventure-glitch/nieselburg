@@ -510,3 +510,16 @@ Object.assign(BGW,{
   box(r,92,4,40,8,'#8a6142');r(94,2,36,3,'#6fb7ff');for(let k=0;k<6;k++)r(96+k*6,fl(rnd()*2),1,1,'#e9ecef');
   for(let i=0;i<256;i+=8)r(i,20+Math.round(Math.sin(i/20)*3),2,2,['#f2c14e','#f29aa8','#6fb7ff'][(i/8)%3]);
   floorP(r,'#5e544c','#3e3630',true,128,40,20);r(60,BGW_FL+10,12,8,'#f29aa8');r(180,BGW_FL+16,14,5,'#c49a22');r(120,BGW_FL+20,6,6,'#2e7a3e')}});
+/* R2 part 6 (21.12.2026): the second Stadtalt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Patrician Tower: a stone room high up, a spiral stair winding up on the left, cold light through an arrow slit, the listed fireplace that may not be lit */
+ s_tower(r,x,rnd){r(0,0,256,96,'#a89c8a');for(let y=0;y<96;y+=12)for(let i=(y/12%2)*16;i<256;i+=32)r(i,y,1,12,'#7d7267');for(let y=12;y<96;y+=12)r(0,y,256,1,'#7d7267');
+  box(r,18,6,40,90,'#c8bca8');for(let y=10;y<92;y+=12)r(22+((y/12)%2?16:0),y,18,6,'#a89c8a');
+  r(84,14,8,46,'#3e3630');r(76,30,24,8,'#3e3630');r(86,16,4,42,'#9fd3ff');glow(x,88,40,26,'rgba(159,211,255,.10)');
+  box(r,140,20,96,8,'#7d7267');box(r,146,28,84,68,'#a89c8a');r(162,46,52,50,'#2b2f35');box(r,176,32,24,12,'#2e7a3e');r(186,36,4,4,'#f2c14e');box(r,208,32,16,8,'#c8323b');
+  floorP(r,'#5e3f28','#3e2a1f',false,128,40,20);r(170,BGW_FL+10,40,14,'#c8323b');r(174,BGW_FL+12,32,10,'#a0262f')},
+ /* the Turnover Laundry: a vaulted cellar under the old town, a row of washing machines going full spin, steam and stacks of folded sheets */
+ s_laundry(r,x,rnd){r(0,0,256,96,'#6e6258');for(let i=0;i<256;i+=64){for(let k=0;k<8;k++)r(i+k*4,0,64-k*8,3,'#5e544c');r(i,0,4,96,'#3e3630')}
+  for(let i=10;i<256;i+=48){box(r,i,46,40,50,'#f4efe6');r(i,46,40,6,'#d8ccbf');r(i+10,58,20,20,'#6c7380');r(i+13,61,14,14,'#9fd3ff');r(i+32,48,3,3,'#c8323b')}
+  speckle(r,rnd,0,0,256,40,['#e9ecef','#d7ded9'],40,3,2);
+  floorP(r,'#8a8070','#6e6258',true,128,40,24);box(r,30,BGW_FL+8,40,10,'#f4efe6');box(r,34,BGW_FL+2,32,6,'#e9e3c8');box(r,180,BGW_FL+16,36,10,'#f4efe6')}});

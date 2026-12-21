@@ -134,7 +134,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'chairwoman',t:'The floor above the bridge tower, from a Syndicate that took it off the Society the same afternoon'},
  {at:'superhost',t:'A row of market stalls, “only temporarily”, from a Syndicate that suddenly needs cash'},
  {at:'s_saltstore',t:'The salt store’s loft, “eleven lofts in one”, bought while the Heritage Society was still writing its objection'},
- {at:'s_stag',t:'Three flats on Stag Party Lane, sold cheap by a Syndicate tired of the neighbours’ complaints'}]};
+ {at:'s_stag',t:'Three flats on Stag Party Lane, sold cheap by a Syndicate tired of the neighbours’ complaints'},
+ {at:'s_tower',t:'The fifth floor of the Patrician Tower, “a penthouse in the making”, with no lift and a jackdaw as sitting tenant'},
+ {at:'s_laundry',t:'A cellar vault next to the Turnover Laundry, “ideal as a wine bar or a very small flat”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -154,7 +156,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'chairwoman',t:'HOLIDAY LET SYNDICATE: co-hosts wanted. No experience needed. No conscience needed either.'},
  {at:'superhost',t:'OLD TOWN HERITAGE SOCIETY: new members welcome. Meetings Tuesdays. Sensible shoes not optional.'},
  {at:'s_saltstore',t:'SALT STORE LOFTS: river views, exposed beams, original salt. Visitor centre relocated to a leaflet.'},
- {at:'s_stag',t:'STAG PARTY LANE: quiet hours now from 10 pm. Hot tubs by appointment. Inflatable hammers at reception.'}]};
+ {at:'s_stag',t:'STAG PARTY LANE: quiet hours now from 10 pm. Hot tubs by appointment. Inflatable hammers at reception.'},
+ {at:'s_tower',t:'PATRICIAN TOWER: guided climbs every second Sunday. 182 steps. Jackdaws not included, they come anyway.'},
+ {at:'s_laundry',t:'TURNOVER LAUNDRY: now accepting outside linen. Same-day service. Minibar charges remain at your own risk.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

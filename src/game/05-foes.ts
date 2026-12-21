@@ -116,6 +116,17 @@ const MON={
  linencart:{n:'Laundry Trolley on a Tight Turnover',tp:'swift',lv:305,s:'linencart',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['proseccosaber',.03],['hentee',.02]]},
  hottub:{n:'Rooftop Hot Tub Nobody Asked For',el:['fire',.4],act:'stun',lv:305,s:'hottub',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['hentee',.04],['keypadpanel',.02],['blowuphammer2h',.015]]},
  guestbook:{n:'The Guest Book of Glowing Reviews',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'guestbook',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['proseccosaber',.5],['hentee',.5],['blowuphammer2h',.3]]},
+ /* R2 part 6 (21.12.2026): the second grounds against the beaten faction (320-360), the same shapes as MV Next Day Delivery and the Last-Mile Van Depot.
+    Old Town Heritage Society ground, the Patrician Tower: a medieval merchant family's tower, listed down to the last draught */
+ spiralstair:{n:'Spiral Staircase That Adds a Step',tp:'brute',lv:340,s:'spiralstair',hp:700,dm:[30,66],arm:10,acc:96,eva:72,sp:2.4,xp:54,c:[32,54],d:[['towerkeys',.03],['wardencloak',.02]]},
+ towerjackdaw:{n:'Tower Jackdaw With a Pension',tp:'swift',act:'steal',lv:340,s:'towerjackdaw',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['stairsocks',.03],['towerkeys',.02]]},
+ arrowslit:{n:'Draught Through the Arrow Slit',el:['cold',.4],act:'stun',lv:340,s:'arrowslit',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['wardencloak',.04],['stairsocks',.02]]},
+ listedhearth:{n:'The Listed Fireplace Nobody May Light',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:340,s:'listedhearth',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['towerkeys',.5],['wardencloak',.5]]},
+ /* Holiday Let Syndicate ground, the Turnover Laundry: a vaulted cellar that washes the sheets of four hundred holiday lets between eleven and three */
+ robovac:{n:'Robot Vacuum on Its Third Lap',tp:'swift',lv:340,s:'robovac',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['pushbar',.03],['laundrytabard',.02]]},
+ tumbledryer:{n:'Tumble Dryer With No Patience',tp:'armoured',lv:340,s:'tumbledryer',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['lintfilter',.03],['pushbar',.02]]},
+ mangle:{n:'Steam Mangle With a Short Fuse',el:['light',.4],act:'stun',lv:340,s:'mangle',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['laundrytabard',.04],['lintfilter',.02]]},
+ minibar:{n:'The Minibar That Charges You Anyway',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'minibar',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['pushbar',.5],['laundrytabard',.5]]},
  /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
     Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
  clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},
