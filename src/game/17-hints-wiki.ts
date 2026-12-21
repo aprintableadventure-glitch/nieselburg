@@ -230,8 +230,8 @@ const PSPR_FALL:Dict<string>={gran:'mergran',fkevin:'kevin',brunhilde:'brunhilde
 const pSpr=w=>{const[id,m='n']=w.split(':');if(stWood()&&SPR['bp_'+id+'_'+m])return 'bp_'+id+'_'+m;return SPR[`p_${id}_${m}`]?`p_${id}_${m}`:PSPR_FALL[id]||'vance'},whoName=w=>WHO[w.split(':')[0]];
 /* who speaks in a story moment (shown with a portrait); moments without a speaker are narration */
 const BEAT_WHO={cls:'dale:h',first:'vance:h',l5:'vance:h',l10:'vance:h',l15:'sharon:h',l20:'dale:n',hall:'vance:h',garden:'annen:a',yard:'vance:a',bigred:'vance:h',death:'sharon:h',morna:'gloria:a',walentino:'pulent:a',tenant1:'vance:h',tenant3:'vance:h',carpark:'vance:a',busstop:'gaz:a',roof:'eileen:a',eileen:'eileen:a',gaz:'gaz:h',fish:'gran'};
-/* G2: lodgers have a 96x96 bust in Pinboard (neutral only) */
-const lodgePort=(id,px=56)=>stWood()&&SPR['bp_lg_'+id+'_n']?`<span class="portrait">${spr('bp_lg_'+id+'_n',px)}</span>`:'';
+/* G2: lodgers have a 96x96 bust in Pinboard, each with an own face and four moods (applicants neutral, your lodgers happy) */
+const lodgePort=(id,px=56,m='n')=>stWood()&&SPR['bp_lg_'+id+'_'+m]?`<span class="portrait">${spr('bp_lg_'+id+'_'+m,px)}</span>`:'';
 const portrait=(who,px=56)=>`<span class="portrait">${spr(pSpr(who),px)}</span>`;
 function hint(id){if(!HINTS[id]||st.hints[id]||(ui.hq||[]).includes(id))return;(ui.hq=ui.hq||[]).push(id)}
 function flatHint(){if(!st.hints.flat&&FLAT_SLOTS.some(S=>flatOpen(S.k))&&!Object.keys(flatSt()).length)hint('flat')}
