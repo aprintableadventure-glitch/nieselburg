@@ -396,6 +396,10 @@ def _mechthild():return person('#9a6dcf','perm','#fbf7ee',draw=lambda c:(c.rect(
 def _valentin():return person('#474d58','slick','#7d7267',draw=lambda c:(c.poly([(40,72),(48,92),(56,72)],'#fbf7ee'),c.rect(46,74,50,92,'#2e7a3e'),c.rect(66,74,90,95,'#fbf7ee'),[c.rect(69,y,86,y,'#7d7267') for y in(78,82,86)],c.ell(83,90,4,4,R)),look='sly')
 def _ottilie():return person('#1b1b22','long','#97242c',lips=R,draw=lambda c:([c.rect(x,h,x+4,95,'#c9ced6') for x,h in((0,40),(7,30),(84,30),(91,40))],c.rect(36,74,60,79,'#fbf7ee')),look='shout')
 CH.update({'lg_'+n[1:]:globals()[n] for n in '_ruediger _hinnerk _petra _nico _baerbel _mareike _gerlinde _rosi _traugott _mechthild _valentin _ottilie'.split()})
+# Hofamstadt faction leaders (R3 part 2, 21.12.2026): Head Regular Xaver (Pub Regulars) and Loft Curator Clarissa (Riverside Lofts)
+def _xaver():return person('#6c7380','side','#f4efe6',skin='#e8b48c',beard='#f4efe6',moods='nhas',draw=lambda c:(c.ell(48,13,22,12,'#2e7a3e'),c.rect(16,20,80,26,'#2e7a3e'),c.rect(26,16,70,20,'#5e3f28'),c.poly([(66,18),(84,-2),(78,20)],'#fbf7ee'),c.rect(38,74,58,95,'#fbf7ee'),[c.ell(x,y,3,3,v) for x,y,v in((26,80,'#f2c14e'),(20,89,R),(30,91,'#c9ced6'))],c.rect(70,76,90,95,'#f2c14e'),c.ell(74,74,5,4,WH),c.ell(82,72,6,4,WH),c.ell(89,75,4,3,WH),[c.rect(x,81,x+1,95,'#c49a22') for x in(75,81,86)]),look='grumpy')
+def _clarissa():return person('#fbf7ee','bob','#f4c430',lips=R,moods='nhas',draw=lambda c:(c.poly([(40,74),(48,95),(56,74)],'#2b2f36'),c.rect(34,70,62,77,'#2db3a6'),c.rect(56,76,64,94,'#2db3a6'),c.rect(24,52,26,57,'#2db3a6'),c.rect(70,52,72,57,'#2db3a6'),c.poly([(2,86),(24,72),(29,79),(6,95)],'#a8d6ff'),c.ell(4,91,4,4,WH)),look='smug')
+CH.update({'xaver':_xaver,'clarissa':_clarissa})
 def rle(row):
     o='';i=0
     while i<len(row):

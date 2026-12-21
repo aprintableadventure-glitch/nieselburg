@@ -507,6 +507,34 @@ test('Hofamstadt: Swan Meadow foes, loot and legends match Gate 3 in shape', ()=
   assert.equal(g.ITEMS.puntpole2h.th,1,'a real two-hander');
 });
 
+/* ---------- R3 Hofamstadt part 2: the two riverside factions and their first areas ---------- */
+test('Hofamstadt factions: Pub Regulars and Riverside Lofts, each with leader, perks, three bosses and its own first area', ()=>{
+  const g=game(),F=g.FACTIONS,ids=g.factionsOf('hofamstadt');
+  assert.deepEqual(ids.sort(),['lofts','regulars']);
+  assert.equal(g.facRival('regulars'),'lofts');assert.equal(g.facRival('lofts'),'regulars');assert.equal(g.facRival('heritage'),'syndicate','Stadtalt pairs unchanged');
+  for(const k of ids){const f=F[k];assert.ok(f.n&&f.lead&&f.d&&f.perks.length>=3,`${k} complete`);assert.equal(f.bosses.length,3);
+   const A=g.AR[f.area];assert.ok(A&&A.zone==='hofamstadt'&&A.reg==='hofamstadt'&&A.fac===k,`${k} has its area`);assert.equal(A.from,'o_swan');assert.deepEqual(Array.from(g.areaLv(A.id)),[250,270]);
+   assert.ok(g.BG[A.id]&&g.BGW[A.id],`${A.id}: a stage in both sizes`);
+   assert.ok(g.WHO[f.s],`${f.s} has a name for portraits`);assert.ok(g.facFx(k).length>=3,'perk lines for the wiki')}
+  const C=g.CUTS.o_swan;assert.ok(C&&C.length>=4,'intro cutscene for both factions');
+  assert.ok(C.some(p=>p.t.includes(F.regulars.lead))&&C.some(p=>p.t.includes(F.lofts.lead)),'both leaders speak');
+});
+test('Hofamstadt factions: both first areas open once the swan meadow is cleared; foes match the Hafenost faction areas in shape', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','hofamstadt');
+  assert.equal(g.isOpen('o_beer'),false);assert.equal(g.isOpen('o_flat'),false);
+  st.ak.o_swan=g.AR.o_swan.goal;g.story('o_swan');
+  assert.equal(g.isOpen('o_beer'),true);assert.equal(g.isOpen('o_flat'),true);assert.equal(g.isOpen('s_museum'),false,'Stadtalt stays shut');
+  assert.ok((st.csq||[]).includes('o_swan'),'faction intro queued');
+  for(const[id,h]of [['o_beer','h_canteen'],['o_flat','h_office']]){const A=g.AR[id],H=g.AR[h];
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,260);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=250,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+   st.ak[id]=A.goal;g.story(id)}
+  assert.equal(g.ITEMS.parasol2h.th,1);assert.equal(g.ITEMS.floorlamp2h.th,1);
+  assert.deepEqual([...g.birzerBuys('hofamstadt').map(b=>b.at)],['o_swan','o_beer','o_flat'],'Mrs Birzer buys in both faction areas');
+});
+
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');
@@ -583,9 +611,12 @@ test('faction trader: kit steps cost coins and add region perks, gadgets only fo
   g.act('xbuy','chock');assert.ok(!(st.gad||{}).chock,'management gadget not sold to union members');
   g.act('xbuy','cones');assert.equal(st.gad.cones,1,'union gadget bought');
 });
-test('faction traders: every faction has one, with two gadgets against the rival faction\'s later bosses (R2 part 11)', ()=>{
+test('faction traders: every faction of a finished district has one, with two gadgets against the rival faction\'s later bosses (R2 part 11)', ()=>{
   const g=game();
-  for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
+  for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];
+   /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later" */
+   if(g.REGIONS[g.FACTIONS[k].reg].wip&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
+   assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
    assert.ok(!(g.FACTIONS[k].soon||[]).length,`${k}: no perk left for later`);
    const R=g.FACTIONS[k].bosses,riv=Object.keys(g.FACTIONS).find(x=>x!==k&&g.FACTIONS[x].reg===g.FACTIONS[k].reg),gads=Object.values(g.GADGET).filter(G=>G.fac===k);
    assert.equal(gads.length,2,`${k} sells two gadgets`);

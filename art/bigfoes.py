@@ -1434,6 +1434,106 @@ def bikehydra():
     for x,y in((3,24),(22,20),(43,22),(60,26)):c.px(x,y,'#faea9c');c.px(x+1,y+1,'#faea9c');c.px(x,y+2,'#faea9c')
     return c
 FOES.update({'grudgeswan':grudgeswan,'floodgolem':floodgolem,'icequeue':icequeue,'bikehydra':bikehydra})
+# ---------------- Hofamstadt (R3 part 2, 21.12.2026): the two faction areas and their leaders ----------------
+def beermat():
+    c=C(64,64);c.ell(32,31,27,27,'#e8d4a0');c.ell(32,31,23,23,WH);c.ell(38,38,13,13,'#d8ccbf');c.ell(38,38,10,10,WH)
+    shade3(c)
+    for x in(20,25,30,35):c.rect(x,12,x+1,20,R)
+    c.line(17,20,39,12,R);c.line(17,21,39,13,R);c.rect(44,14,45,21,R)
+    for x,y in((2,50),(6,56),(58,52),(54,58)):c.rect(x,y,x+2,y+1,Y)
+    mood(c,20,37,28,'angry',w=5,h=5,my=43,mw=12);return c
+def beerbench():
+    c=C(64,64);WD='#cc9450';G='#2e7a3e'
+    c.poly([(4,14),(56,3),(58,14),(6,25)],WD);c.poly([(6,36),(58,30),(58,41),(6,47)],WD);c.rect(46,14,54,32,'#a0703a')
+    for a,b,d,e in((14,46,6,62),(17,46,24,62),(46,41,40,62),(49,41,57,62)):
+        for k in(0,1,2):c.line(a+k,b,d+k,e,G)
+    c.rect(9,56,22,57,G);c.rect(42,54,54,55,G)
+    shade3(c)
+    for x in range(10,44,7):c.poly([(x,25-(x-10)//6),(x+5,24-(x-10)//6),(x+2,31-(x-10)//6)],WH);c.poly([(x+3,36-(x-10)//9),(x+8,35-(x-10)//9),(x+5,30-(x-10)//9)],'#c9ced6')
+    c.line(8,19,54,9,'#a0703a');c.line(10,41,56,36,'#a0703a')
+    mood(c,17,33,12,'angry',col=K,w=5,h=5,mouth=False);return c
+def stickfish():
+    c=C(64,64)
+    for k in(0,1,2):c.line(6+k,62,56+k,4,'#8a6142')
+    c.ell(30,33,20,12,'#cc6526');c.poly([(46,30),(63,18),(60,50)],'#a0703a');c.poly([(24,22),(38,13),(40,24)],'#a0703a');c.poly([(26,44),(38,52),(38,42)],'#a0703a')
+    shade3(c)
+    for x in(28,35,42):c.line(x,24,x-4,42,'#5e3f28');c.line(x+1,24,x-3,42,'#5e3f28')
+    c.line(22,24,20,42,'#8a3d16');eye(c,14,27,Y,5,5);c.rect(16,29,17,31,K);c.line(11,23,20,27,K);c.line(11,24,20,28,K)
+    c.poly([(9,37),(22,35),(20,42),(12,41)],K)
+    for x in(12,16):c.poly([(x,37),(x+3,37),(x+1,40)],WH)
+    for x,y in((18,8),(28,4),(8,16),(46,56),(56,58),(34,58)):c.ell(x,y+2,2,3,'#f09440');c.rect(x,y+2,x+1,y+4,Y)
+    return c
+def floodstory():
+    c=C(64,64);GL='#4a7ea6';WV='#7fb0d0'
+    c.rect(44,33,56,37,WV);c.rect(53,35,58,52,WV);c.rect(44,49,56,53,WV);c.rect(12,28,45,62,GL)
+    c.poly([(12,28),(15,8),(26,1),(42,2),(47,9),(38,8),(33,13),(35,20),(45,28)],WV);c.ell(16,27,6,4,WH);c.ell(27,28,6,4,WH);c.ell(39,27,7,4,WH)
+    shade3(c)
+    for x,y in((26,2),(34,2),(41,4),(46,9),(37,9),(20,5)):c.rect(x,y,x+2,y+1,WH)
+    for x in(17,40):c.rect(x,34,x+1,58,WV)
+    for y,n in((38,6),(46,4),(54,6)):c.rect(38,y,38+n,y+1,R)
+    for x,y in((4,18),(56,14),(6,44),(60,24),(52,4)):c.rect(x,y,x+1,y+3,'#a8d6ff')
+    mood(c,18,30,36,'shout',w=5,h=5,my=49);return c
+def paintchart():
+    c=C(64,64);T='#2db3a6'
+    for i,(x,y,col) in enumerate(((0,18,'#d8ccbf'),(52,18,'#c9ced6'),(11,8,'#f6d8bc'),(41,8,'#fbf7ee'),(26,2,'#f4efe6'))):c.poly([(x,y),(x+12,y),(36,54),(28,54)],col)
+    shade3(c)
+    for a,b in((12,18),(23,8),(26,2),(38,2),(41,8),(52,18)):c.line(a,b,32,50,'#a99b8b')
+    for x,y in((3,23),(15,13),(30,8),(45,13),(55,23)):c.rect(x,y,x+4,y+1,'#6c7380')
+    c.ell(32,46,13,12,T);c.ell(32,58,3,3,'#c49a22');c.line(20,50,24,55,dark(T,.75));c.line(44,50,40,55,dark(T,.75))
+    c.rect(29,13,36,14,R);c.line(29,17,35,20,R);c.line(35,17,29,20,R)
+    mood(c,24,36,42,'smug',w=4,h=5,my=51,mw=8);return c
+def lawnbot():
+    c=C(64,64);G='#52a84a';BD='#474d58'
+    c.ell(33,32,27,15,BD);c.rect(6,33,60,46,'#2b2f36');c.ell(38,24,14,6,'#2db3a6')
+    c.ell(48,48,10,10,'#1b1b22');c.ell(15,51,7,7,'#1b1b22')
+    shade3(c);c.ell(48,48,5,5,'#9aa3ad');c.ell(48,48,2,2,'#474d58');c.ell(15,51,3,3,'#9aa3ad')
+    c.rect(8,30,28,37,K);c.rect(11,32,15,35,R);c.rect(20,32,24,35,R);c.px(11,32,WH);c.px(20,32,WH);c.line(9,27,17,31,K);c.line(27,27,19,31,K)
+    c.rect(33,22,43,23,WH)
+    for x in(0,4,8):c.poly([(x,46),(x+4,46),(x+1,54)],'#c9ced6')
+    for x in range(0,64,4):c.line(x,63,x+(x//4)%3-1,58-(x//4)%2*2,G);c.line(x+1,63,x+1+(x//4)%3-1,59,G)
+    for x,y in((58,18),(62,10),(54,8),(60,26)):c.line(x,y,x+1,y+3,'#94d26a')
+    return c
+def moodshower():
+    c=C(64,64);ST='#9aa3ad'
+    c.rect(50,4,55,62,ST);c.rect(24,4,52,8,ST);c.rect(4,10,46,22,'#c9ced6');c.rect(22,6,28,11,ST);c.rect(43,60,62,62,ST);c.rect(43,34,60,46,'#2b2f36')
+    shade3(c)
+    for i,col in enumerate(('#ee7ab4','#9a6dcf','#3b6fd1','#2db3a6','#94d26a',Y,'#f09440')):c.rect(4+i*6,23,9+i*6,25,col)
+    c.rect(46,37,49,40,'#2db3a6');c.rect(52,37,55,40,R);c.rect(46,42,57,43,WH)
+    for x,y in((7,29),(14,35),(22,29),(38,31),(9,44),(18,50),(36,48),(5,56),(26,58),(39,57)):c.rect(x,y,x+1,y+4,'#7fb0d0');c.px(x,y+4,'#4a7ea6')
+    for x0,y0,x1,y1 in((30,28,24,38),(24,38,32,41),(32,41,26,53)):c.line(x0,y0,x1,y1,Y);c.line(x0+1,y0,x1+1,y1,'#faea9c')
+    mood(c,15,30,13,'angry',w=4,h=4,my=20,mw=8);return c
+def archmodel():
+    c=C(64,64);GLS='#a8d6ff'
+    c.rect(2,52,61,59,'#b58a62');c.rect(5,20,23,52,'#d8ccbf');c.rect(26,4,47,52,WH);c.rect(49,30,60,52,'#d8ccbf');c.rect(6,60,9,63,'#8a6142');c.rect(54,60,57,63,'#8a6142')
+    shade3(c)
+    for y in(25,32,39,46):c.rect(8,y,20,y+3,GLS);c.rect(14,y,14,y+3,'#d8ccbf')
+    for y in(29,36,43):c.rect(29,y,44,y+3,GLS);c.rect(36,y,37,y+3,WH)
+    for y in(34,41):c.rect(51,y,58,y+3,GLS)
+    for x,y in((25,48),(48,46),(6,49),(56,49)):c.rect(x,y+3,x,y+4,'#5e3f28');c.ell(x,y,3,3,'#52a84a')
+    for x,col in((16,R),(34,'#2db3a6'),(41,Y)):c.rect(x,53,x+1,56,col);c.px(x,52,SK)
+    for x,y in((1,8),(12,10),(56,12),(60,22)):c.px(x,y,'#7fb0d0');c.rect(x,y+1,x+1,y+2,GLS)
+    mood(c,30,40,11,'smug',w=4,h=5,my=22,mw=8);return c
+def xaver():
+    c=C(128,128);G='#2e7a3e';V='#6c7380'
+    bigman(c,WH,'#5e3f28','#f4efe6',skin='#e8b48c');c.rect(32,52,56,92,V);c.rect(72,52,96,92,V);c.rect(32,84,96,92,'#474d58')
+    c.ell(64,9,20,9,G);c.rect(34,14,94,20,G);c.rect(44,10,84,13,'#5e3f28');c.poly([(82,12),(96,-2),(92,14)],WH)
+    c.rect(98,64,122,94,Y);c.rect(120,70,126,74,'#c9ced6');c.rect(124,70,127,88,'#c9ced6');c.rect(120,86,126,90,'#c9ced6');c.ell(103,62,6,5,WH);c.ell(111,60,7,5,WH);c.ell(119,63,5,4,WH)
+    shade3(c)
+    for x,y,col in((38,58,Y),(46,64,R),(38,72,'#c9ced6'),(80,58,'#c9ced6'),(88,66,Y),(80,74,G)):c.ell(x,y,3,3,col);c.px(x-1,y-1,WH)
+    for y in(60,68,76):c.rect(62,y,64,y+1,'#8a6142')
+    for x in(104,111,118):c.rect(x,70,x+1,90,'#c49a22')
+    bigface(c,'angry',skin='#e8b48c');c.ell(56,42,9,4,WH);c.ell(73,42,9,4,WH);c.rect(44,42,48,46,WH);c.rect(81,42,85,46,WH);c.ell(64,37,3,3,'#e8636d');c.rect(61,47,68,48,K);return c
+def clarissa():
+    c=C(128,128);T='#2db3a6';H='#f4c430'
+    bigman(c,'#fbf7ee','#474d58',H,shoes=WH);c.rect(38,14,47,50,H);c.rect(81,14,90,50,H);c.ell(64,12,25,11,H);c.poly([(54,52),(64,80),(74,52)],'#2b2f36')
+    c.rect(48,48,80,56,T);c.rect(74,54,84,78,T)
+    c.poly([(0,92),(44,68),(48,76),(4,101)],'#a8d6ff');c.ell(3,96,4,5,WH)
+    c.rect(106,58,124,84,'#2b2f36')
+    shade3(c);c.rect(108,61,122,80,'#a8d6ff');c.rect(110,70,114,80,WH);c.rect(116,65,120,80,WH);c.ell(3,96,2,3,'#7fb0d0')
+    for k in(8,18,28):c.line(8+k,92-k//2,12+k,98-k//2,'#4a7ea6')
+    c.rect(32,122,58,124,'#a99b8b');c.rect(70,122,96,124,'#a99b8b')
+    bigface(c,'smug');c.rect(57,42,71,43,R);c.px(72,41,R);c.px(73,40,R);c.rect(44,38,45,41,T);c.rect(83,38,84,41,T);return c
+FOES.update({'beermat':beermat,'beerbench':beerbench,'stickfish':stickfish,'floodstory':floodstory,'paintchart':paintchart,'lawnbot':lawnbot,'moodshower':moodshower,'archmodel':archmodel,'xaver':xaver,'clarissa':clarissa})
 def rle(row):
     o='';i=0
     while i<len(row):

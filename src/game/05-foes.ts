@@ -89,6 +89,17 @@ const MON={
  floodgolem:{n:'Flood Barrier Golem',tp:'armoured',lv:240,s:'floodgolem',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['floodboard',.03],['floodboots',.02]]},
  icequeue:{n:'The Ice Cream Queue',el:['cold',.4],tp:'brute',act:'stun',lv:240,s:'icequeue',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['mooringpin',.04],['floodtee',.02],['puntpole2h',.015]]},
  bikehydra:{n:'The Bicycle Rack Hydra',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'bikehydra',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['lostbikehelmet',.5],['mooringpin',.5],['puntpole2h',.3]]},
+ /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
+    Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
+ beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},
+ beerbench:{n:'Folding Bench That Folds You',tp:'armoured',lv:260,s:'beerbench',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['beertray',.03],['bottleopener',.02]]},
+ stickfish:{n:'Grilled Fish That Is Not Done Yet',el:['fire',.4],tp:'brute',lv:260,s:'stickfish',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['regwaistcoat',.04],['beertray',.02],['parasol2h',.015]]},
+ floodstory:{n:'The Flood Story That Grows Every Round',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:260,s:'floodstory',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['regwaistcoat',.5],['bottleopener',.5],['parasol2h',.3]]},
+ /* Riverside Lofts, the Show Flat on the building site: fittings that sell themselves, to you, now */
+ paintchart:{n:'Paint Chart in Forty Whites',tp:'slippery',lv:260,s:'paintchart',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['sitehelmet',.03],['whitetrainers',.02]]},
+ lawnbot:{n:'Robot Lawnmower on Plastic Grass',tp:'swift',lv:260,s:'lawnbot',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['whitetrainers',.03],['copperpipe',.02]]},
+ moodshower:{n:'Rain Shower With Mood Lighting',el:['light',.4],act:'stun',lv:260,s:'moodshower',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['copperpipe',.04],['sitehelmet',.02],['floorlamp2h',.015]]},
+ archmodel:{n:'The Architect’s Model That Looks Down on You',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'archmodel',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['sitehelmet',.5],['copperpipe',.5],['floorlamp2h',.3]]},
  /* V3 Stadtalt (R2 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost ones (values from FOE_CURVE).
     Old Town Heritage Society, the Old Town Museum courtyard: the exhibits have heard about the key boxes and left their cases */
  audioguide:{n:'Audio Guide That Will Not Stop',lv:260,s:'audioguide',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['heritagebrooch',.03],['attendcardi',.02]]},
