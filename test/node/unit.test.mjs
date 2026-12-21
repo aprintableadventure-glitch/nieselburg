@@ -436,6 +436,21 @@ test('Stadtalt factions: both first areas open once Cathedral Square is cleared;
   assert.equal(g.ITEMS.halberd2h.th,1);assert.equal(g.ITEMS.suitcase2h.th,1);
   assert.deepEqual([...g.birzerBuys('stadtalt').map(b=>b.at)],['s_dom','s_museum','s_keybox'],'Mrs Birzer buys in both faction areas');
 });
+/* ---------- R2 Stadtalt part 3: the factions' second areas (270-290) ---------- */
+test('Stadtalt part 3: the Stone Bridge and the Old Market Hall open behind each faction area and match The Picket Line / Cold Store', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const id of['s_dom','s_museum','s_keybox']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,prev,h,fac]of [['s_bridge','s_museum','h_picket','heritage'],['s_markthall','s_keybox','h_coldstore','syndicate']]){const A=g.AR[id],H=g.AR[h];
+   assert.ok(A.zone==='stadtalt'&&A.reg==='stadtalt'&&A.fac===fac,`${id} belongs to ${fac}`);assert.equal(A.from,prev);
+   assert.deepEqual(Array.from(g.areaLv(id)),[270,290]);assert.equal(g.isOpen(id),true,`${id} open after ${prev}`);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,280);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=270,`${d} has a district item level`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+   st.ak[id]=A.goal;g.story(id)}
+  assert.deepEqual([...g.birzerBuys('stadtalt').map(b=>b.at)],['s_dom','s_museum','s_keybox','s_bridge','s_markthall']);
+  assert.equal(g.isOpen('h_picket'),false,'Hafenost stays shut');
+});
 
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{

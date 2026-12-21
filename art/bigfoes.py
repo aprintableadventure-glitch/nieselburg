@@ -1103,6 +1103,54 @@ def jonas():
     c.rect(104,24,124,58,'#2b2f35');c.rect(107,28,121,52,'#6fb7ff');c.rect(2,84,24,112,'#6c7380');c.rect(6,90,10,94,'#52a84a');c.rect(14,90,18,94,R)
     shade3(c);bigface(c,'smug');c.rect(54,42,74,43,K);c.px(53,41,K);c.px(75,41,K);c.rect(56,44,72,45,WH);return c
 FOES.update({'audioguide':audioguide,'loanarmour':loanarmour,'gaslamp':gaslamp,'charter':charter,'keybox':keybox,'wheelcase':wheelcase,'checkintab':checkintab,'fakereview':fakereview,'adelheid':adelheid,'jonas':jonas})
+# ---------------- Stadtalt (R2 part 3, 21.12.2026): the two factions' second areas ----------------
+BSTONE='#8a8070';LSTONE='#a09888'
+def lovelock():
+    c=C(64,64);col='#c49a22';c.rect(10,26,54,58,col);c.rect(18,6,22,26,MT);c.rect(42,6,46,26,MT);c.rect(18,4,46,8,MT)
+    c.rect(0,12,63,14,'#34373c');c.rect(28,40,36,46,R);c.rect(26,38,30,42,R);c.rect(34,38,38,42,R);c.rect(30,46,34,49,R)
+    c.rect(30,52,33,56,K);shade3(c);mood(c,20,44,32,'smug',w=3,h=3,mouth=False);return c
+def busker():
+    c=C(64,64);skin='#e8c4a0';c.ell(32,14,8,8,skin);c.rect(22,2,42,8,R);c.rect(24,24,40,48,'#5e544c')
+    c.rect(8,26,56,40,'#a8323b')
+    for x in range(12,54,6):c.rect(x,26,x+1,40,WH)
+    c.rect(24,48,30,58,'#34373c');c.rect(34,48,40,58,'#34373c');c.rect(2,56,24,62,'#3e2a1f');c.rect(6,58,8,59,Y);c.rect(12,58,14,59,Y);c.rect(18,58,20,59,Y)
+    shade3(c);mood(c,28,36,13,'happy',w=2,h=3,my=18,mw=6);return c
+def floodlight():
+    c=C(64,64);c.rect(8,6,56,40,'#34373c');c.rect(12,10,52,36,'#fbf7ee');c.ell(32,22,10,7,'#faea9c')
+    c.rect(29,40,35,56,'#34373c');c.rect(18,56,46,60,'#34373c')
+    for x,y in((2,4),(60,6),(2,24),(60,28),(6,44),(56,46)):c.rect(x,y,x+1,y+2,'#f09440')
+    shade3(c);mood(c,24,40,18,'angry',w=3,h=3,mouth=False);c.line(26,30,38,30,R);return c
+def stoneman():
+    c=C(64,64);c.rect(8,40,56,62,BSTONE)
+    for y in(48,54):c.line(10,y,54,y,dark(BSTONE,.8))
+    c.ell(32,14,8,8,LSTONE);c.rect(24,22,40,40,LSTONE);c.rect(40,10,52,13,LSTONE);c.rect(46,13,50,24,LSTONE);c.rect(22,34,28,46,LSTONE);c.rect(36,34,42,46,LSTONE)
+    for x,y in((4,10),(58,4),(2,30)):c.px(x,y,'#9fd3ff');c.px(x+1,y,'#bdf2e6')
+    shade3(c);mood(c,28,36,13,'smug',w=2,h=2,my=18,mw=6);return c
+def popup():
+    c=C(64,64);c.rect(6,8,58,20,R)
+    for x in range(6,58,10):c.rect(x,8,x+4,20,WH)
+    c.rect(10,20,14,46,'#8a6142');c.rect(50,20,54,46,'#8a6142');c.rect(6,36,58,46,'#b58a62');c.rect(22,24,42,33,'#2b2f35');c.rect(25,27,39,28,WH)
+    for y in(48,52,56,60):c.line(24,y,40,y-2,MT)
+    shade3(c);mood(c,22,42,40,'angry',w=3,h=3,mouth=False);return c
+def baristabot():
+    c=C(64,64);c.rect(2,48,62,60,'#8a6142');c.rect(8,30,28,48,WH);c.rect(11,33,25,43,'#6fb7ff')
+    c.line(26,28,42,12,MT);c.line(27,28,43,12,MT);c.line(28,28,44,12,MT);c.rect(40,8,56,26,'#c9ced6');c.rect(56,10,60,12,'#c9ced6')
+    c.rect(36,36,48,48,'#e9e3c8');c.rect(36,34,48,36,'#52a84a')
+    shade3(c);mood(c,14,22,37,'smug',col=K,w=2,h=2,my=41,mw=6);return c
+def ringlight():
+    c=C(64,64);c.ell(32,22,20,20,'#fbf7ee');c.ell(32,22,12,12,'#2b2f36');c.rect(25,13,39,31,'#2b2f35');c.rect(27,15,37,29,'#6fb7ff')
+    c.line(32,42,32,50,'#34373c');c.line(32,50,18,62,'#34373c');c.line(32,50,46,62,'#34373c');c.line(32,50,32,62,'#34373c')
+    for x,y in((2,4),(58,6),(1,24),(60,28)):c.rect(x,y,x+1,y+1,Y)
+    shade3(c);mood(c,29,35,20,'angry',col=K,w=2,h=2,mouth=False);return c
+def pricingboard():
+    c=C(64,64);c.rect(4,6,60,46,'#1b1b22');c.rect(7,9,57,43,'#2b2f36')
+    for y in(12,20):
+        for x in(10,21,32,43):c.rect(x,y,x+7,y+5,Y)
+    c.line(10,40,24,32,'#52a84a');c.line(24,32,34,35,'#52a84a');c.line(34,35,52,28,'#52a84a');c.rect(51,26,53,28,'#52a84a')
+    c.rect(16,46,20,62,MT);c.rect(44,46,48,62,MT)
+    for x,y in((1,2),(60,4),(58,54)):c.px(x,y,'#9fd3ff');c.px(x+1,y,'#bdf2e6')
+    shade3(c);mood(c,18,46,30,'smug',col=WH,w=3,h=3,my=39,mw=16);return c
+FOES.update({'lovelock':lovelock,'busker':busker,'floodlight':floodlight,'stoneman':stoneman,'popup':popup,'baristabot':baristabot,'ringlight':ringlight,'pricingboard':pricingboard})
 def rle(row):
     o='';i=0
     while i<len(row):
