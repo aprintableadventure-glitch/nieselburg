@@ -487,6 +487,42 @@ body.ui-wood .stage.scene{background-size:100% 100%;background-repeat:no-repeat;
 body.ui-wood .stage.scene .sowner{right:30%;bottom:16%}
 body.ui-wood .stage.scene .actor.me{left:6%}
 body.ui-wood .scounter{position:absolute;left:18%;right:18%;bottom:6%;height:24%;z-index:3;background:linear-gradient(#b58a62 0 8%,#8a6142 8% 70%,#5e3f28 70%);box-shadow:0 4px 0 rgba(16,10,20,.45);border-top:2px solid #e8c088}
+
+/* G4 part 3: small animations placed on the scene pictures (SCENE_ANIM in 22-stage.ts). Sizes and moves are in % of the element,
+   so they scale with the scene; stepped timing keeps whole pixels */
+body.ui-wood .sanim{position:absolute;display:block;z-index:1;pointer-events:none}
+body.ui-wood .sa-smoke{background:#c9ced6;animation:sa-smoke 3.2s steps(16) infinite}
+@keyframes sa-smoke{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}60%{opacity:.45}100%{transform:translate(80%,-600%);opacity:0}}
+body.ui-wood .sa-ember{background:#f09440;animation:sa-blink .9s steps(1) infinite}
+body.ui-wood .sa-flame{background:#f2c14e;transform-origin:50% 100%;animation:sa-flame .6s steps(1) infinite}
+@keyframes sa-flame{50%{transform:scaleY(.5);background:#f09440}}
+body.ui-wood .sa-laser{background:#e8636d;--d:5600%;animation:sa-scan 4.2s steps(28) infinite}
+body.ui-wood .sa-spark{background:#faea9c;--d:1866.67%;animation:sa-scan 4.2s steps(28) infinite,sa-blink .3s steps(1) infinite}
+@keyframes sa-scan{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--d))}}
+body.ui-wood .sa-blink{background:#fbf7ee;animation:sa-blink 1.6s steps(1) infinite}
+@keyframes sa-blink{0%{opacity:0}50%{opacity:.7}}
+body.ui-wood .sa-fish{background:#1f3a52;--d:500%;animation:sa-swim 12s steps(96) infinite}
+body.ui-wood .sa-fish::after{content:'';position:absolute;left:-25%;top:25%;width:25%;height:50%;background:#1f3a52}
+@keyframes sa-swim{0%{transform:translateX(0) scaleX(-1)}48%{transform:translateX(var(--d)) scaleX(-1)}50%{transform:translateX(var(--d)) scaleX(1)}98%{transform:translateX(0) scaleX(1)}100%{transform:translateX(0) scaleX(-1)}}
+body.ui-wood .sa-ripple{background:#7fb0d0;animation:sa-ripple 2.2s steps(6) infinite}
+@keyframes sa-ripple{0%{transform:scaleX(.4);opacity:1}100%{transform:scaleX(2.2);opacity:0}}
+body.ui-wood .sa-jet{background:linear-gradient(#a8d6ff 0 20%,transparent 20% 50%,#a8d6ff 50% 70%,transparent 70%);animation:sa-jet .5s steps(1) infinite}
+@keyframes sa-jet{50%{background:linear-gradient(transparent 0 25%,#a8d6ff 25% 45%,transparent 45% 75%,#a8d6ff 75% 95%,transparent 95%)}}
+body.ui-wood .sa-float{background:linear-gradient(#fbf7ee 0 50%,#c8323b 50%);animation:sa-bob 1.4s steps(1) infinite}
+@keyframes sa-bob{50%{transform:translateY(25%)}}
+body.ui-wood .sa-sheet{background:#fbf7ee;box-shadow:inset 0 -1px 0 #9aa3ad;animation:sa-sheet 3.6s steps(14) infinite}
+@keyframes sa-sheet{0%{transform:translateY(-100%);opacity:0}10%{opacity:1}70%{transform:translateY(160%);opacity:1}100%{transform:translateY(160%);opacity:0}}
+body.ui-wood .sa-ball{background:#c8323b;animation:sa-tumble 1.2s steps(1) infinite}body.ui-wood .sa-ball2{background:#3b6fd1;animation:sa-tumble 1.2s steps(1) infinite}body.ui-wood .sa-ball3{background:#f2c14e;animation:sa-tumble 1.2s steps(1) infinite}
+@keyframes sa-tumble{25%{transform:translate(100%,-100%)}50%{transform:translate(-50%,-150%)}75%{transform:translate(-100%,25%)}}
+body.ui-wood .sa-needle{background:#9aa3ad;animation:sa-needle .3s steps(1) infinite}
+@keyframes sa-needle{50%{transform:translateY(40%)}}
+body.ui-wood .sa-screen{background:#6fa0f0;animation:sa-screen 3s steps(1) infinite}
+@keyframes sa-screen{0%{opacity:0}40%{opacity:.8}46%{opacity:0}52%{opacity:.8}}
+body.ui-wood .sa-cursor{background:#6fa0f0;animation:sa-blink 1.4s steps(1) infinite}
+body.ui-wood .sa-twinkle{background:#fbf7ee;animation:sa-twinkle 2.6s steps(1) infinite}
+@keyframes sa-twinkle{0%,70%{opacity:0;transform:scale(1)}78%{opacity:1;transform:scale(2)}86%{opacity:1;transform:scale(1)}94%{opacity:0}}
+body.lite .sanim{display:none!important}
+@media(prefers-reduced-motion:reduce){body.ui-wood .sanim{display:none}body.ui-wood .sa-fish{display:block;animation:none!important}}
 </style>
 </head>
 <body>
@@ -5586,7 +5622,7 @@ const SHOPDECO={
    Walentino switches to the kitchen while you cook. Classic keeps the drawn rooms above */
 for(const k of Object.keys(SHOPDECO)){const f=SHOPDECO[k];SHOPDECO[k]=()=>{if(!stWood()||!BG['shop_'+k])return f();const lab=(f().match(/aria-label="([^"]*)"/)||[])[1]||'';
  return sceneHtml(k==='walentino'&&st.act&&st.act.k==='cook'?'cook':'shop_'+k,lab,false,true)}}
-function fountainScene(){const on=st.act&&st.act.k==='fish';if(stWood())return sceneHtml('fish','The fountain: you'+(on?' fishing, your float bobbing on the water':' at the edge of the water'),true);return `<div class="scene2 fount" role="img" aria-label="The fountain: dark water with fish shadows${on?' and your float bobbing':''}"><div class="water"></div><i class="fish"></i><i class="fish f2"></i><i class="fish f3"></i><div class="ripple"></div><div class="ripple r2"></div><div class="pillar"></div>${on?'<div class="float"></div>':''}</div>`}
+function fountainScene(){const on=st.act&&st.act.k==='fish';if(stWood())return sceneHtml('fish','The fountain: you'+(on?' fishing, your float bobbing on the water':' at the edge of the water'),true,false,on?'fish_on':'');return `<div class="scene2 fount" role="img" aria-label="The fountain: dark water with fish shadows${on?' and your float bobbing':''}"><div class="water"></div><i class="fish"></i><i class="fish f2"></i><i class="fish f3"></i><div class="ripple"></div><div class="ripple r2"></div><div class="pillar"></div>${on?'<div class="float"></div>':''}</div>`}
 const _shopInfo=shopInfo,_cookInfo=cookInfo,_fishInfo=fishInfo,_tenInfo=tenInfo;
 // @ts-ignore: the scene view wraps the function defined earlier on purpose
 shopInfo=()=>`<div class="card">${SHOPDECO.morna()}</div>`+_shopInfo();
@@ -6003,8 +6039,29 @@ Object.assign(BG,SCENE_BG);
 const SCENE_WHO             ={shop_morna:'gloria',shop_walentino:'pulent',shop_jeweller:'krystal',shop_bingo:'eileen',shop_zomaco:'tiffani',shop_phone:'mo',shop_laser:'jess',shop_batrick:'batrick',shop_second:'hedda',shop_spoke:'volker',shop_display:'selin',shop_copy:'norbert',shop_grill:'uwe',shop_vend:'vend',cook:'pulent'};
 /* small life in the scenes: the same weather and light layers the fight stage uses */
 const SCENE_FX               ={shop_grill:['steam'],cook:['steam'],shop_walentino:['steam'],fish:['shimmer'],shop_phone:['flicker'],shop_laser:['neon'],shop_vend:['neon'],shop_bingo:['dust'],shop_batrick:['dust'],shop_copy:['dust']};
-function sceneHtml(k       ,label       ,hero=false,raw=false){const who=SCENE_WHO[k],h=heroImg();
- return `<div class="stage scene" role="img" aria-label="${raw?label:esc(label)}" style="background-image:url(${bgUrl(k,false)})">${(SCENE_FX[k]||[]).map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${who?`<div class="actor foe sowner"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(who)})"></div></div></div>`:''}${hero?`<div class="actor me"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(h.name,h.ov,1)})"></div></div></div>`:''}${who&&k!=='shop_vend'?'<div class="scounter"></div>':''}</div>`}
+/* G4 part 3 (Paket 5): small moving things placed in each scene, in scene pixels (x,y,w,h of 256x144) so they sit on the painted
+   machines at any display size: smoke over the grill, the laser head running over the engraver, fish shadows in the fountain,
+   paper coming out of the printer, balls tumbling in the bingo cage, the sewing needle, blinking screens, phones and lights. Pure CSS (sa-* in
+   style-test.css), stepped so they move in whole pixels; off with reduced motion and the lite setting */
+                                                        
+const SCENE_ANIM              ={
+ shop_grill:[['smoke',150,36,7,7,0],['smoke',176,38,6,6,1.3],['smoke',204,36,7,7,2.1],['smoke',230,37,6,6,.7],['ember',140,46,2,2,0],['ember',188,45,2,2,.9],['ember',222,46,2,2,1.7]],
+ cook:[['smoke',36,40,5,5,0],['smoke',96,40,5,5,1.1],['smoke',156,40,5,5,2],['smoke',216,40,5,5,.6]],
+ shop_walentino:[['flame',54,55,2,4,0],['flame',194,55,2,4,.5]],
+ shop_laser:[['laser',178,28,1,20,0],['spark',177,46,3,3,0],['blink',238,60,4,4,.4]],
+ fish:[['fish',150,62,12,4,0],['fish',200,78,10,3,3.5],['fish',96,72,11,4,7],['ripple',150,46,10,2,0],['jet',126,34,4,10,0]],
+ fish_on:[['float',100,70,3,4,0],['ripple',97,74,9,2,.6]],
+ shop_copy:[['sheet',184,50,48,6,0],['blink',240,30,4,4,0]],
+ shop_bingo:[['ball',204,40,4,4,0],['ball2',214,46,4,4,.4],['ball3',220,38,4,4,.8]],
+ shop_second:[['needle',160,52,2,5,0]],
+ shop_display:[['screen',10,16,24,16,0],['screen',115,16,24,16,1.4],['screen',220,16,24,16,2.6]],
+ shop_phone:[['cursor',29,37,7,8,0],['cursor',205,49,7,8,.4],['cursor',62,73,7,8,.7]],
+ shop_jeweller:[['twinkle',14,36,2,2,0],['twinkle',86,36,2,2,1.1],['twinkle',158,36,2,2,.5],['twinkle',230,36,2,2,1.7]],
+ shop_vend:[['blink',44,26,8,8,0],['blink',106,26,8,8,.7],['blink',168,26,8,8,1.4],['blink',230,26,8,8,2.1]],
+ shop_morna:[['blink',88,72,26,6,0]]};
+const sanimHtml=(k       )=>(SCENE_ANIM[k]||[]).map(([c,x,y,w,h,d])=>`<i class="sanim sa-${c}" style="left:${(x/2.56).toFixed(2)}%;top:${(y/1.44).toFixed(2)}%;width:${(w/2.56).toFixed(2)}%;height:${(h/1.44).toFixed(2)}%${d?`;animation-delay:-${d}s`:''}"></i>`).join('');
+function sceneHtml(k       ,label       ,hero=false,raw=false,extra=''){const who=SCENE_WHO[k],h=heroImg();
+ return `<div class="stage scene" data-k="${esc(k+'|'+extra+'|'+(hero?h.name+'|'+JSON.stringify(h.ov||''):''))}" role="img" aria-label="${raw?label:esc(label)}" style="background-image:url(${bgUrl(k,false)})">${(SCENE_FX[k]||[]).map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${sanimHtml(k)}${extra?sanimHtml(extra):''}${who?`<div class="actor foe sowner"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(who)})"></div></div></div>`:''}${hero?`<div class="actor me"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(h.name,h.ov,1)})"></div></div></div>`:''}${who&&k!=='shop_vend'?'<div class="scounter"></div>':''}</div>`}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
  mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_heap3:['leaves'],t_vault3:['flicker'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['fish','t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
@@ -6256,7 +6313,7 @@ Object.assign(BGW,{
   lamp(r,x,128,14,'#6c7380','rgba(112,220,201,.06)');shopFloor(r,rnd,'#474d58','#2b2f36')},
  shop_laser(r,x,rnd){plankWall(r,0,0,256,96,'#cc9450','#a0703a',12);r(0,0,256,4,'#6e4a24');
   for(let y=16;y<80;y+=16){box(r,6,y,80,3,'#6e4a24');for(let i=8;i<82;i+=10)box(r,i,y-9,8,9,['#b58a62','#e8c088','#8a6142'][fl(i/10)%3])}
-  box(r,170,20,80,52,'#474d58');r(174,24,72,30,'#2b2f36');r(206,30,2,18,'#e8636d');glow(x,207,40,22,'rgba(232,99,109,.12)');r(174,58,72,10,'#6c7380');for(let i=178;i<242;i+=8)r(i,60,4,4,'#94d26a');
+  box(r,170,20,80,52,'#474d58');r(174,24,72,30,'#2b2f36');glow(x,207,40,22,'rgba(232,99,109,.12)');   /* the beam itself moves (SCENE_ANIM) */r(174,58,72,10,'#6c7380');for(let i=178;i<242;i+=8)r(i,60,4,4,'#94d26a');
   box(r,110,8,40,30,'#fbf7ee');r(114,12,32,20,'#faea9c');r(122,16,16,12,'#ee7ab4');   /* the ring light */
   for(let i=0;i<5;i++)box(r,96+i*14,80,12,16,'#b58a62');shopFloor(r,rnd,'#8a6142','#5e3f28',false)},
  shop_batrick(r,x,rnd){plankWall(r,0,0,256,96,'#8a6142','#5e3f28',14);
@@ -6298,7 +6355,7 @@ Object.assign(BGW,{
   for(let i=0;i<4;i++)box(r,30+i*60,70,30,20,'#474d58');shopFloor(r,rnd,'#7d7267','#4f463e')},
  fish(r,x,rnd){bands(r,['#6fa0f0','#a8d6ff','#bdf2e6'],0,26);for(let i=0;i<9;i++){const h=10+fl(rnd()*14);box(r,i*30,26-h+8,26,h,['#7d7267','#a99b8b','#d8ccbf'][i%3]);for(let k=0;k<3;k++)r(i*30+4+k*7,30-h+8,4,4,'#faea9c')}
   r(0,34,256,62,'#2f5a7a');for(let i=0;i<40;i++)r(fl(rnd()*250),40+fl(rnd()*52),6,1,'#4a7ea6');box(r,110,0,36,50,'#a99b8b');r(116,0,24,6,'#d8ccbf');r(126,6,4,30,'#7fb0d0');speckle(r,rnd,112,40,32,14,['#7fb0d0'],20,2,1);
-  for(const[fx,fy]of[[60,70],[180,64],[210,84]]                     )r(fx,fy,12,4,'#1f3a52');
+  /* the fish shadows swim as SCENE_ANIM overlays */
   box(r,0,86,256,10,'#d8ccbf');floorP(r,'#a99b8b','#7d7267',true,128,40,32)}});
 
 /* ---------------- market square and the street ---------------- */
@@ -6779,7 +6836,9 @@ function render0(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML
   :st.tab==='wiki'?wikiKey()
   :st.tab==='log'?['l',logbook().have,JSON.stringify(st.logPick),fl(Date.now()/10000)].join('|')
   :st.tab==='hero'?['h',heroClass().n,Object.keys(st.tree).length,ui.duelV||0,ui.duel?ui.duel.win+ui.duel.n:'',ui.dcode.length,st.lvl,S.maxHp,S.dmax,S.acc,S.eva,S.def,st.bag.map(i=>i.uid).join(),Object.values(st.eq).map(i=>i&&i.uid).join(),ui.exp.length,ui.reset,ui.sellAll,canStore,JSON.stringify(st.mats),mornaUp('mat'),JSON.stringify(st.ten),JSON.stringify(st.pets),JSON.stringify(st.jobs),st.jobsToday,gemKey()].join('|'):null;
- const oldStage=$('#stage'),oldLife=$('.maplife'),oldLife2=$('.maplife2'),oldMap=$('svg.map');if(!(key&&key===ui.mainKey&&$('#main').firstElementChild)){$('#main').innerHTML={home:tabHome,adventure:tabAdventure,talents:tabTalents,hero:tabHero,log:tabLog,wiki:tabWiki,diary:tabDiary}[st.tab]();logShown=-1;ui.mainKey=key;ui.foldDirty=1;if(st.tab==='talents'&&ui.tq)tsearchApply();const ns=$('#stage');if(oldStage&&ns&&oldStage.dataset.k===ns.dataset.k)ns.replaceWith(oldStage);const nl=$('.maplife');if(oldLife&&nl&&oldLife.dataset.k===nl.dataset.k)nl.replaceWith(oldLife);const nl2=$('.maplife2');if(oldLife2&&nl2&&oldLife2.dataset.k===nl2.dataset.k)nl2.replaceWith(oldLife2);const mk=$('#mapkeep');if(mk){if(oldMap)mk.replaceWith(oldMap);else{ui.mapS=null;dirty=true}}}
+ const oldScenes=[...document.querySelectorAll('#main .stage.scene')]                 ,oldStage=$('#stage'),oldLife=$('.maplife'),oldLife2=$('.maplife2'),oldMap=$('svg.map');if(!(key&&key===ui.mainKey&&$('#main').firstElementChild)){$('#main').innerHTML={home:tabHome,adventure:tabAdventure,talents:tabTalents,hero:tabHero,log:tabLog,wiki:tabWiki,diary:tabDiary}[st.tab]();logShown=-1;ui.mainKey=key;ui.foldDirty=1;if(st.tab==='talents'&&ui.tq)tsearchApply();const ns=$('#stage');if(oldStage&&ns&&oldStage.dataset.k===ns.dataset.k)ns.replaceWith(oldStage);
+  /* G4: shop and fountain scenes keep their node while nothing in them changed, so their small animations run on instead of restarting */
+  for(const sc of document.querySelectorAll('#main .stage.scene')       ){const o=oldScenes.find(e=>e.dataset.k===sc.dataset.k&&!e.isConnected);if(o){sc.replaceWith(o);oldScenes.splice(oldScenes.indexOf(o),1)}}const nl=$('.maplife');if(oldLife&&nl&&oldLife.dataset.k===nl.dataset.k)nl.replaceWith(oldLife);const nl2=$('.maplife2');if(oldLife2&&nl2&&oldLife2.dataset.k===nl2.dataset.k)nl2.replaceWith(oldLife2);const mk=$('#mapkeep');if(mk){if(oldMap)mk.replaceWith(oldMap);else{ui.mapS=null;dirty=true}}}
  const warn=!canStore?'This browser is not saving your progress.':EPHEMERAL&&!ui.hideEph?'Safari forgets your progress when it closes while the game runs inside this page. Open the game in its own tab to keep it.':'';
  let wb=$('#main > .warnbar');if(wb&&wb.dataset.t!==warn){wb.remove();wb=null}
  if(warn&&!wb&&(st.tab!=='hero'||EPHEMERAL)){const d=document.createElement('div');d.className='warnbar';d.dataset.t=warn;d.style.marginBottom='14px';

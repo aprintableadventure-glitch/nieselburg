@@ -311,8 +311,29 @@ Object.assign(BG,SCENE_BG);
 const SCENE_WHO:Dict<string>={shop_morna:'gloria',shop_walentino:'pulent',shop_jeweller:'krystal',shop_bingo:'eileen',shop_zomaco:'tiffani',shop_phone:'mo',shop_laser:'jess',shop_batrick:'batrick',shop_second:'hedda',shop_spoke:'volker',shop_display:'selin',shop_copy:'norbert',shop_grill:'uwe',shop_vend:'vend',cook:'pulent'};
 /* small life in the scenes: the same weather and light layers the fight stage uses */
 const SCENE_FX:Dict<string[]>={shop_grill:['steam'],cook:['steam'],shop_walentino:['steam'],fish:['shimmer'],shop_phone:['flicker'],shop_laser:['neon'],shop_vend:['neon'],shop_bingo:['dust'],shop_batrick:['dust'],shop_copy:['dust']};
-function sceneHtml(k:string,label:string,hero=false,raw=false){const who=SCENE_WHO[k],h=heroImg();
- return `<div class="stage scene" role="img" aria-label="${raw?label:esc(label)}" style="background-image:url(${bgUrl(k,false)})">${(SCENE_FX[k]||[]).map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${who?`<div class="actor foe sowner"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(who)})"></div></div></div>`:''}${hero?`<div class="actor me"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(h.name,h.ov,1)})"></div></div></div>`:''}${who&&k!=='shop_vend'?'<div class="scounter"></div>':''}</div>`}
+/* G4 part 3 (Paket 5): small moving things placed in each scene, in scene pixels (x,y,w,h of 256x144) so they sit on the painted
+   machines at any display size: smoke over the grill, the laser head running over the engraver, fish shadows in the fountain,
+   paper coming out of the printer, balls tumbling in the bingo cage, the sewing needle, blinking screens, phones and lights. Pure CSS (sa-* in
+   style-test.css), stepped so they move in whole pixels; off with reduced motion and the lite setting */
+type SAnim=[string,number,number,number,number,number?];
+const SCENE_ANIM:Dict<SAnim[]>={
+ shop_grill:[['smoke',150,36,7,7,0],['smoke',176,38,6,6,1.3],['smoke',204,36,7,7,2.1],['smoke',230,37,6,6,.7],['ember',140,46,2,2,0],['ember',188,45,2,2,.9],['ember',222,46,2,2,1.7]],
+ cook:[['smoke',36,40,5,5,0],['smoke',96,40,5,5,1.1],['smoke',156,40,5,5,2],['smoke',216,40,5,5,.6]],
+ shop_walentino:[['flame',54,55,2,4,0],['flame',194,55,2,4,.5]],
+ shop_laser:[['laser',178,28,1,20,0],['spark',177,46,3,3,0],['blink',238,60,4,4,.4]],
+ fish:[['fish',150,62,12,4,0],['fish',200,78,10,3,3.5],['fish',96,72,11,4,7],['ripple',150,46,10,2,0],['jet',126,34,4,10,0]],
+ fish_on:[['float',100,70,3,4,0],['ripple',97,74,9,2,.6]],
+ shop_copy:[['sheet',184,50,48,6,0],['blink',240,30,4,4,0]],
+ shop_bingo:[['ball',204,40,4,4,0],['ball2',214,46,4,4,.4],['ball3',220,38,4,4,.8]],
+ shop_second:[['needle',160,52,2,5,0]],
+ shop_display:[['screen',10,16,24,16,0],['screen',115,16,24,16,1.4],['screen',220,16,24,16,2.6]],
+ shop_phone:[['cursor',29,37,7,8,0],['cursor',205,49,7,8,.4],['cursor',62,73,7,8,.7]],
+ shop_jeweller:[['twinkle',14,36,2,2,0],['twinkle',86,36,2,2,1.1],['twinkle',158,36,2,2,.5],['twinkle',230,36,2,2,1.7]],
+ shop_vend:[['blink',44,26,8,8,0],['blink',106,26,8,8,.7],['blink',168,26,8,8,1.4],['blink',230,26,8,8,2.1]],
+ shop_morna:[['blink',88,72,26,6,0]]};
+const sanimHtml=(k:string)=>(SCENE_ANIM[k]||[]).map(([c,x,y,w,h,d])=>`<i class="sanim sa-${c}" style="left:${(x/2.56).toFixed(2)}%;top:${(y/1.44).toFixed(2)}%;width:${(w/2.56).toFixed(2)}%;height:${(h/1.44).toFixed(2)}%${d?`;animation-delay:-${d}s`:''}"></i>`).join('');
+function sceneHtml(k:string,label:string,hero=false,raw=false,extra=''){const who=SCENE_WHO[k],h=heroImg();
+ return `<div class="stage scene" data-k="${esc(k+'|'+extra+'|'+(hero?h.name+'|'+JSON.stringify(h.ov||''):''))}" role="img" aria-label="${raw?label:esc(label)}" style="background-image:url(${bgUrl(k,false)})">${(SCENE_FX[k]||[]).map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${sanimHtml(k)}${extra?sanimHtml(extra):''}${who?`<div class="actor foe sowner"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(who)})"></div></div></div>`:''}${hero?`<div class="actor me"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(h.name,h.ov,1)})"></div></div></div>`:''}${who&&k!=='shop_vend'?'<div class="scounter"></div>':''}</div>`}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
  mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_heap3:['leaves'],t_vault3:['flicker'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['fish','t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
