@@ -59,6 +59,10 @@ const SETS=[
     of the region (zone), and the pieces are hand-made region gear, so the profile below is unused */
  {id:'dock',n:'Dock Crew',dir:'Hafenost',reg:'hafenost',zone:'hafenost',c:'#ff9a1f',area:'h_gate',prof:{hp:.5,def:.25,eva:.25},b:{2:{resA:.06,hpP:.04},4:{dmgP:.06,defP:.05,evaP:.05},6:{eslow:.06,resA:.06},8:{dmgP:.1,aspd:.06,hpP:.06}},
   items:['dockhat','twistkey','containerdoor','dockjacket','docktrousers','quayboots','portpass','shacklepin']},
+ /* R2 Stadtalt: the second district set, neutral between Heritage Society and Holiday Let Syndicate (both live off the tour groups).
+    Same build as Dock Crew (district gear between the faction items), but the bonuses lean on Aim and Hustle instead of Thick Skin */
+ {id:'guided',n:'Guided Tour',dir:'Stadtalt',reg:'stadtalt',zone:'stadtalt',c:'#2f9e8f',area:'s_dom',prof:{acc:.4,eva:.4,hp:.2},b:{2:{resA:.06,evaP:.04},4:{dmgP:.06,accP:.05,evaP:.05},6:{crit:.03,resA:.06},8:{dmgP:.1,aspd:.06,evaP:.06}},
+  items:['tourcap','tourpennant','tourclip','touranorak','zipoffs','cobbleshoes','groupwhistle','fridgemagnet']},
  /* N6 (0.132): night sets drop only on the night shift and harder (double and graveyard share them for now). night: their themed pieces drop
     in every area on a harder shift (NSET_CH per non-boss kill) and NSET_TAG of random set tags there become a night set. Pieces are made with
     the profile at cellar strength (area 'night', scale 1) and grow with the area's own gear (nsetPow) and the shift's item level when they drop */
@@ -73,7 +77,9 @@ const SETS=[
   items:['Security Guard Cap','Long Torch','Clipboard of Rounds','Night Watch Parka','Thermal Trousers','Quiet Shoes','Whistle Lanyard','Flask of Tea']}];
 const RARE_SET_CH=.01;
 /* turn new piece names into items */
-for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SET_SLOTS[i],id=X.id+'_'+sl,st={},bud=SLOT_BUDGET[sl]*SET_AREA_SCALE[X.area];
+/* district sets (reg) list hand-made item ids that are only added further down (Dock Crew, Guided Tour), so keep their ids as they are;
+   before 0.132 this loop turned them into generated pieces named after the id with 1 point of a stat */
+for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p]||X.reg)return p;const sl=SET_SLOTS[i],id=X.id+'_'+sl,st={},bud=SLOT_BUDGET[sl]*SET_AREA_SCALE[X.area];
  for(const[k,w]of Object.entries(X.prof)){const v=Math.round(bud*w*STAT_PER_PT[k]);if(v>0)st[k]=v}
  if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
@@ -84,6 +90,7 @@ Object.assign(ICON_OF,{vergercassock:'cloak',vergerstaff:'poker',cryptslippers:'
 Object.assign(ICON_OF,{foundersceptre:'poker',foundercrown:'crown',pricingstylus:'wrappole',greenlight:'battery',wardencloak:'fleece',towerkeys:'keyring',stairsocks:'socks',towerbell:'bell',pikestaff:'poker',patriciangown:'cloak',laundrytabard:'apron',pushbar:'rail',lintfilter:'pad',superhostbadge:'medal',steamwand:'pipe',hotelrobe:'labcoat'}); /* R2 Stadtalt part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{attendcardi:'fleece',heritagebrooch:'pendant',donttouch:'chalkboard',halberd2h:'poker',cityreplica:'bigkey',founderstick:'broom',twinset:'fleece',superhostcap:'cap',keybunch:'key',hotelslip:'socks',suitcase2h:'bag',mastercode:'card',feemop:'broom',passivegilet:'waistcoat'}); /* R2 Stadtalt part 2: the two faction areas */
 Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
+Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
 const setPieces=aid=>SETS.filter(X=>(X.zone?AR[aid]&&AR[aid].zone===X.zone:X.area===aid)&&!X.rare&&!X.fishing&&!X.night).flatMap(X=>X.items); /* I4: a region set drops in every area of its zone */
@@ -129,6 +136,11 @@ Object.assign(ITEMS,{
  containerdoor:{n:'Container Door Panel',sl:'off',st:{def:16,hp:34,acc:8},t:'#c8323b'},dockjacket:{n:'Dock Crew Hi-Vis Jacket',sl:'body',st:{hp:80,def:12,eva:12},t:'#ff9a1f'},
  docktrousers:{n:'Cargo Work Trousers',sl:'legs',st:{hp:55,def:10,eva:8},t:'#2b3440'},quayboots:{n:'Quay Safety Boots',sl:'feet',st:{hp:40,eva:10,def:8},t:'#5a5f6b'},
  portpass:{n:'Port Pass on a Lanyard',sl:'neck',st:{dmg:10,acc:10,resA:.04},t:'#ff9a1f'},shacklepin:{n:'Lucky Shackle Pin',sl:'trinket',st:{dmg:8,acc:8,eva:6},t:'#d9b45a'},
+ /* R2 Stadtalt: the Guided Tour set (themed drops in all Stadtalt areas, same strength as Dock Crew) */
+ tourcap:{n:'Tour Guide’s Peaked Cap',sl:'head',st:{hp:46,eva:10,acc:8},t:'#2f9e8f'},tourpennant:{n:'Tour Group Pennant on a Pole',sl:'main',st:{apen:0.12,dmg:48,acc:22},t:'#2f9e8f'},
+ tourclip:{n:'Clipboard of Who Is Missing',sl:'off',st:{def:14,hp:32,acc:10},t:'#8a6142'},touranorak:{n:'Rain-Proof Guide Anorak',sl:'body',st:{hp:76,def:10,eva:16},t:'#2f9e8f'},
+ zipoffs:{n:'Zip-Off Hiking Trousers',sl:'legs',st:{hp:52,def:8,eva:12},t:'#8f8a6a'},cobbleshoes:{n:'Cobblestone-Proof Shoes',sl:'feet',st:{hp:38,eva:12,def:8},t:'#5b3d22'},
+ groupwhistle:{n:'Head-Count Whistle',sl:'neck',st:{dmg:10,acc:10,resA:.04},t:'#c9ced6'},fridgemagnet:{n:'Cathedral Fridge Magnet',sl:'trinket',st:{dmg:8,acc:10,eva:6},t:'#f2c14e'},
  /* V3 Hafenost (R1): loot from Gate 3 (items after Big Gaz get sockets with E6) */
  hivis:{n:'Hi-Vis Vest',sl:'body',st:{hp:70,eva:12,resL:.12},t:'#e08a2a'},scangun:{n:'Barcode Scanner Gun',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#2b2f35'},
  steelcaps:{n:'Steel-Toe Boots',sl:'feet',st:{def:10,hp:30,eva:6},t:'#5a5f6b'},palletboard:{n:'Pallet Board',sl:'off',st:{def:16,hp:30},t:'#b08a5a'},

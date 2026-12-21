@@ -410,6 +410,25 @@ test('Stadtalt: Cathedral Square foes, loot and legends match Gate 3 in shape', 
   assert.equal(g.ITEMS.flagpole2h.th,1,'a real two-hander');
 });
 
+/* ---------- R2 Stadtalt part 12: the Guided Tour district set ---------- */
+test('Stadtalt: the Guided Tour set drops in every Stadtalt area, nowhere else, and gets sockets', ()=>{
+  const g=game(),S=g.SET_BY.guided;assert.ok(S,'set exists');assert.equal(S.reg,'stadtalt');assert.equal(S.items.length,8);
+  const slots=Array.from(S.items,i=>g.ITEMS[i].sl).sort();assert.deepEqual(slots,['body','feet','head','legs','main','neck','off','trinket']);
+  for(const A of g.AREAS.filter(A=>A.zone==='stadtalt'))for(const i of S.items)assert.ok(g.setPieces(A.id).includes(i),`${i} drops in ${A.id}`);
+  for(const A of g.AREAS.filter(A=>A.zone!=='stadtalt'))assert.ok(!S.items.some(i=>g.setPieces(A.id).includes(i)),`not in ${A.id}`);
+  for(const i of S.items){assert.ok(g.GEM_SOCK_ITEM[i],`${i} has a socket`);assert.equal(g.SET_OF[i].id,'guided')}
+  /* same strength as Dock Crew: stat points per slot within 10% */
+  const D=g.SET_BY.dock,sum=id=>{const o=g.ITEMS[id].st;return(o.hp||0)/5+(o.def||0)+(o.eva||0)+(o.acc||0)+(o.dmg||0)};
+  for(let k=0;k<8;k++){const a=sum(S.items[k]),b=sum(D.items[k]);assert.ok(Math.abs(a-b)<=b*.1,`${S.items[k]} ${a} vs ${D.items[k]} ${b}`)}
+});
+
+test('Dock Crew: pieces saved under the old generated ids load as the real items', ()=>{
+  const g=game(),S=g.SET_BY.dock;assert.deepEqual(Array.from(S.items),['dockhat','twistkey','containerdoor','dockjacket','docktrousers','quayboots','portpass','shacklepin']);
+  assert.ok(g.ITEMS.dockjacket.st.hp>=50,'real values, not 1 point');
+  const o=JSON.parse(g.saveJson());o.bag=[{uid:7,id:'dock_body',r:0,st:{hp:1},n:'dockjacket',il:240,af:[],val:.03,set:'dock'}];o.found={'dock_body:0':1};
+  g.loadSave(o);const it=g.st.bag.find(i=>i.uid===7);assert.ok(it,'kept');assert.equal(it.id,'dockjacket');assert.equal(it.n,'Dock Crew Hi-Vis Jacket');assert.ok(g.st.found['dockjacket:0']);
+});
+
 /* ---------- R2 Stadtalt part 2: the two old-town factions and their first areas ---------- */
 test('Stadtalt factions: Heritage Society and Holiday Let Syndicate, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('stadtalt');
