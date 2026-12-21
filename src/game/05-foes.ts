@@ -105,6 +105,17 @@ const MON={
  baristabot:{n:'Oat Milk Barista Robot',tp:'swift armoured',lv:280,s:'baristabot',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['keyfob',.03],['cardreader',.02]]},
  ringlight:{n:'Ring Light for the Listing Photos',el:['light',.4],act:'stun',lv:280,s:'ringlight',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['artisanapron',.04],['keyfob',.02]]},
  pricingboard:{n:'The Dynamic Pricing Board',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'pricingboard',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['cardreader',.5],['artisanapron',.5]]},
+ /* R2 part 5 (21.12.2026): the grounds you fight on against the beaten faction (290-320), the same shapes as Berth 4 Night Quay and Hall B.
+    Old Town Heritage Society ground, the Old Salt Store: the listed salt warehouse by the bridge, now the World Heritage Visitor Centre */
+ saltsack:{n:'Salt Sack From 1620',tp:'brute',lv:305,s:'saltsack',hp:640,dm:[28,62],arm:10,acc:96,eva:72,sp:2.4,xp:50,c:[30,50],d:[['saltrake',.03],['docentjacket',.02]]},
+ vcturnstile:{n:'Visitor Centre Turnstile',tp:'swift',lv:305,s:'vcturnstile',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['feltslippers',.03],['saltrake',.02]]},
+ slideprojector:{n:'Slide Projector of the Town’s Long History',el:['light',.4],act:'stun',lv:305,s:'slideprojector',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['docentjacket',.04],['feltslippers',.02],['saltshovel2h',.015]]},
+ objection:{n:'The Forty-Page Planning Objection',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:305,s:'objection',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['saltrake',.5],['docentjacket',.5],['saltshovel2h',.3]]},
+ /* Holiday Let Syndicate ground, Stag Party Lane: a lane of holiday lets booked by stag and hen parties every weekend, cleaned in between by machines */
+ smartlock:{n:'Smart Lock That Has Changed the Code',tp:'swift armoured',lv:305,s:'smartlock',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['keypadpanel',.03],['proseccosaber',.02]]},
+ linencart:{n:'Laundry Trolley on a Tight Turnover',tp:'swift',lv:305,s:'linencart',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['proseccosaber',.03],['hentee',.02]]},
+ hottub:{n:'Rooftop Hot Tub Nobody Asked For',el:['fire',.4],act:'stun',lv:305,s:'hottub',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['hentee',.04],['keypadpanel',.02],['blowuphammer2h',.015]]},
+ guestbook:{n:'The Guest Book of Glowing Reviews',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'guestbook',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['proseccosaber',.5],['hentee',.5],['blowuphammer2h',.3]]},
  /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
     Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
  clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},

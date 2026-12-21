@@ -78,6 +78,7 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
 Object.assign(ICON_OF,{masoncap:'cap',boltcutter:'shears',tweedtrousers:'trousers',bridgetoll:'token',masonmallet:'mallet',restorerloden:'cloak',artisanapron:'apron',cardreader:'tablet',keyfob:'keyring',occupancy:'card',cheesewire:'twine',terracepuffer:'anorak'}); /* R2 Stadtalt part 3: the two faction second areas */
+Object.assign(ICON_OF,{saltrake:'rake',docentjacket:'jacket',feltslippers:'socks',saltshovel2h:'paddle',firstgrain:'gemround',bargepole:'oar',saltcoat:'cloak',keypadpanel:'tablet',proseccosaber:'knife',hentee:'tee',blowuphammer2h:'mallet',nrdeposit:'token',corkscrew:'opener',stagonesie:'hoodie'}); /* R2 Stadtalt part 5: the grounds against the beaten faction */
 Object.assign(ICON_OF,{attendcardi:'fleece',heritagebrooch:'pendant',donttouch:'chalkboard',halberd2h:'poker',cityreplica:'bigkey',founderstick:'broom',twinset:'fleece',superhostcap:'cap',keybunch:'key',hotelslip:'socks',suitcase2h:'bag',mastercode:'card',feemop:'broom',passivegilet:'waistcoat'}); /* R2 Stadtalt part 2: the two faction areas */
 Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
@@ -147,6 +148,11 @@ Object.assign(ITEMS,{
  tweedtrousers:{n:'Sensible Tweed Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#7a6a4a'},
  artisanapron:{n:'Artisan Leather Apron',sl:'body',st:{hp:70,eva:18,resC:.12},t:'#8a6142'},cardreader:{n:'Contactless Card Reader',sl:'main',st:{apen:0.12,dmg:44,acc:22},t:'#2b2f35'},
  keyfob:{n:'Smart Lock Key Fob',sl:'neck',st:{dmg:12,acc:12,resA:.05},t:'#8a5aa8'},
+ /* R2 part 5: loot from the grounds against the beaten faction (The Old Salt Store: Heritage Society ground, Stag Party Lane: Syndicate ground) */
+ docentjacket:{n:'Museum Docent’s Blazer',sl:'body',st:{hp:80,def:14,resC:.12},t:'#2e7a3e'},saltrake:{n:'Salt Merchant’s Rake',sl:'main',st:{apen:0.12,dmg:50,acc:18},t:'#8a6142'},
+ feltslippers:{n:'Museum Felt Overshoes',sl:'feet',st:{hp:40,eva:10,def:8,resL:.1},t:'#7a6a4a'},
+ hentee:{n:'Matching Hen Party T-Shirt',sl:'body',st:{hp:75,eva:20,resF:.12},t:'#f29aa8'},proseccosaber:{n:'Prosecco Saber',sl:'main',st:{apen:0.12,dmg:48,acc:24},t:'#c9ced6'},
+ keypadpanel:{n:'Keypad Door Panel',sl:'off',st:{def:16,hp:30,acc:12},t:'#2b2f35'},
  /* R1 part 2b: loot from the two faction second areas (The Picket Line at Hall A: Union, Automated Cold Store: Management) */
  strikebeanie:{n:'Picket Line Beanie',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#c8323b'},picketpole:{n:'Picket Sign Pole',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#b07a3a'},
  unionworkwear:{n:'Union Work Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#2b3440'},
@@ -186,6 +192,8 @@ Object.assign(ITEMS,{
  flipchart:{n:'Flip-Chart Easel',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5a34'},
  sweepoar:{n:'Lifeboat Sweep Oar',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#e08a2a'},
  wrappole:{n:'Stretch-Wrap Pole',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#3b6fd1'},
+ saltshovel2h:{n:'Salt Barge Shovel',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#8a6142'},
+ blowuphammer2h:{n:'Giant Inflatable Hammer',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#f29aa8'},
  bumperrail:{n:'Bowling Alley Bumper Rail',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#d9b45a'},
  serverrail:{n:'Rack-Mount Server Rail',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#9aa3ad'},
  /* trade grounds step 7 part 1: loot from The Tip, Bulky Waste (scavenging ground, 220-260) */
@@ -278,6 +286,12 @@ Object.assign(ITEMS,{
  occupancy:{n:'The Hundred Percent Occupancy Rate',sl:'trinket',uq:'mythic',st:{acc:28,eva:22,aspd:.06,rare:.3},t:'#6fb7ff'},
  cheesewire:{n:'The Artisan Cheese Wire',sl:'main',uq:'legendary',st:{apen:.2,dmg:100,acc:38,bleedC:.08},t:'#c9ced6'},
  terracepuffer:{n:'The Rooftop Terrace Puffer',sl:'body',uq:'divine',st:{hp:160,eva:32,def:10,resC:.25,aspd:.04},t:'#8a5aa8'},
+ firstgrain:{n:'The First Grain of Salt',sl:'trinket',uq:'mythic',st:{hp:100,def:20,resL:.1},t:'#f4efe6'},
+ bargepole:{n:'The Salt Barge Pole',sl:'main',uq:'legendary',st:{apen:.2,dmg:112,acc:36,stun:.1},t:'#8a6142'},
+ saltcoat:{n:'The Salt Merchant’s Fur-Trimmed Coat',sl:'body',uq:'divine',st:{hp:190,def:20,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},
+ nrdeposit:{n:'The Non-Refundable Deposit',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#c49a22'},
+ corkscrew:{n:'The Sommelier’s Corkscrew',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#c9ced6'},
+ stagonesie:{n:'The Stag Do Onesie',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#8a5aa8'},
  unionbadge:{n:'Fifty-Year Union Badge',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#f2c14e'},
  urntap:{n:'The Urn Tap That Never Closes',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,psn:.08},t:'#c9ced6'},
  nightapron:{n:'The Night Canteen Apron',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#c8323b'},

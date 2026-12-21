@@ -495,3 +495,18 @@ Object.assign(BGW,{
   for(const[sx,c]of[[4,'#c8323b'],[66,'#52a84a'],[134,'#8a5aa8'],[196,'#f09440']] as [number,string][]){r(sx,52,56,8,c);for(let i=sx;i<sx+56;i+=10)r(i,52,5,8,'#f4efe6');box(r,sx+3,60,50,18,'#b58a62');box(r,sx+6,78,44,18,'#8a6142');for(let i=sx+8;i<sx+48;i+=9)r(i,72,6,5,['#f2c14e','#e9e3c8','#c8323b','#52a84a'][fl(rnd()*4)])}
   floorP(r,'#a8a090','#8e8378',true,128,40,22);
   box(r,50,112,156,8,'#8a6142');r(56,120,3,10,'#5e3f28');r(196,120,3,10,'#5e3f28');for(const cx of[70,110,150,186])r(cx,108,6,4,'#fbf7ee')}});
+/* R2 part 5 (21.12.2026): the Stadtalt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Old Salt Store: a long timber loft under the roof, a slide show on a white screen, salt sacks from 1620 stacked along the wall */
+ s_saltstore(r,x,rnd){r(0,0,256,96,'#5e3f28');for(let i=0;i<256;i+=32){r(i,0,5,70,'#3e2a1f');r(i+5,12,4,4,'#3e2a1f')}r(0,10,256,4,'#3e2a1f');r(0,40,256,4,'#3e2a1f');
+  for(let i=0;i<256;i+=64){r(i+6,14,26,2,'#3e2a1f');r(i+32,14,26,2,'#3e2a1f')}
+  box(r,150,18,80,42,'#f4efe6');r(156,24,68,30,'#faea9c');r(164,30,22,16,'#c49a22');r(192,34,16,12,'#2e7a3e');glow(x,190,40,46,'rgba(250,234,156,.08)');
+  for(const[sx,sy]of[[8,50],[34,50],[60,50],[86,50],[20,32],[48,32],[74,32]] as [number,number][]){box(r,sx,sy,24,20,'#c8a878');r(sx+8,sy-3,8,4,'#5e3f28');r(sx+3,sy+12,18,2,'#c8323b')}
+  box(r,0,70,256,26,'#8a6142');floorP(r,'#8a6142','#5e3f28',false,128,40,20);speckle(r,rnd,0,BGW_FL,256,48,['#f4efe6'],80)},
+ /* Stag Party Lane at night: tall narrow houses with a key box at every door, fairy lights across the lane, a hot tub steaming on a roof */
+ s_stag(r,x,rnd){bands(r,['#141a32','#1a213c','#212a48'],0,30);for(let i=0;i<24;i++)r(fl(rnd()*256),fl(rnd()*24),1,1,'#d7ded9');
+  for(let i=0;i<256;i+=43){const c=['#e8dcc0','#d8c8a8','#c8b090','#e0c8b0'][fl(i/43)%4],top=14+fl(rnd()*10);box(r,i,top,42,84-top,c);r(i,top-5,42,5,'#9a4a32');
+   for(let y=top+6;y<70;y+=16){r(i+6,y,10,10,(fl(rnd()*3)?'#f2c14e':'#2b3440'));r(i+26,y,10,10,(fl(rnd()*3)?'#2b3440':'#f2c14e'))}r(i+16,74,10,22,'#5e3f28');box(r,i+28,78,6,7,'#2b2f35');r(i+30,80,2,1,'#6fb7ff')}
+  box(r,92,4,40,8,'#8a6142');r(94,2,36,3,'#6fb7ff');for(let k=0;k<6;k++)r(96+k*6,fl(rnd()*2),1,1,'#e9ecef');
+  for(let i=0;i<256;i+=8)r(i,20+Math.round(Math.sin(i/20)*3),2,2,['#f2c14e','#f29aa8','#6fb7ff'][(i/8)%3]);
+  floorP(r,'#5e544c','#3e3630',true,128,40,20);r(60,BGW_FL+10,12,8,'#f29aa8');r(180,BGW_FL+16,14,5,'#c49a22');r(120,BGW_FL+20,6,6,'#2e7a3e')}});

@@ -1793,3 +1793,23 @@ test('Stadtalt part 4: Adelheid and Jonas guard the second faction areas like Br
   st.flags.chairwoman=1;assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='chairwoman'),'Mrs Birzer buys the tower floor');
   const g2=game(),st2=g2.st;st2.flags.boss_busstop=1;g2.act('region','stadtalt');g2.factionJoin(g2.AR.s_markthall);assert.equal(st2.fac,'heritage','beat Jonas: the Heritage Society takes you on');
 });
+
+/* ---------- R2 Stadtalt part 5: the grounds against the beaten faction (290-320) ---------- */
+test('Stadtalt part 5: the Old Salt Store and Stag Party Lane open only for the side that beat their miniboss, shaped like the quay and Hall B', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['s_saltstore','heritage','s_bridge','h_quay'],['s_stag','syndicate','s_markthall','h_sort']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'stadtalt');assert.deepEqual(Array.from(g.areaLv(id)),[290,320]);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,305);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=290,`${d} has a district item level`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  assert.equal(g.isOpen('s_saltstore'),false,'closed before any miniboss');assert.equal(g.isOpen('s_stag'),false);
+  /* beat Adelheid -> Syndicate -> the Heritage Society's salt store opens, the Syndicate's lane stays shut */
+  st.flags.boss_s_bridge=1;g.factionJoin(g.AR.s_bridge);assert.equal(st.fac,'syndicate');
+  assert.equal(g.isOpen('s_saltstore'),true);assert.equal(g.isOpen('s_stag'),false);
+  st.ak.s_saltstore=g.AR.s_saltstore.goal;g.story('s_saltstore');assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='s_saltstore'),'Mrs Birzer buys the loft');
+  /* the other way round */
+  delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
+  assert.equal(g.isOpen('s_stag'),true);assert.equal(g.isOpen('s_saltstore'),false);
+});
