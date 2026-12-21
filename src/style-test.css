@@ -96,3 +96,8 @@ body.ui-wood .cpanel .ccap p{line-height:1.4}
 body.ui-wood .cbook .cfoot .mute{color:#5e3f28}
 @media(max-width:640px){body.ui-wood .cpage{grid-template-columns:1fr}body.ui-wood .cpanel .ccap{font-size:13px}}
 @media(prefers-reduced-motion:reduce){body.ui-wood .cpanel.pop{animation:none}}
+/* overworld depth (Paket 5): map art casts shadows itself (art/maps.py depth()); the nodes float a little above it with a
+   hard pixel shadow, and the edges of the map sink into shade */
+body.ui-wood .mapwrap .node:not(.hit){filter:drop-shadow(3px 4px 0 rgba(16,10,20,.5))}
+body.ui-wood .mapwrap{position:relative}
+body.ui-wood .mapwrap::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 28px rgba(10,6,14,.55);z-index:1}
