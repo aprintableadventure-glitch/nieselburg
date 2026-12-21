@@ -528,6 +528,17 @@ test('faction trader: kit steps cost coins and add region perks, gadgets only fo
   g.act('xbuy','chock');assert.ok(!(st.gad||{}).chock,'management gadget not sold to union members');
   g.act('xbuy','cones');assert.equal(st.gad.cones,1,'union gadget bought');
 });
+test('faction traders: every faction has one, with two gadgets against the rival faction\'s later bosses (R2 part 11)', ()=>{
+  const g=game();
+  for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
+   assert.ok(!(g.FACTIONS[k].soon||[]).length,`${k}: no perk left for later`);
+   const R=g.FACTIONS[k].bosses,riv=Object.keys(g.FACTIONS).find(x=>x!==k&&g.FACTIONS[x].reg===g.FACTIONS[k].reg),gads=Object.values(g.GADGET).filter(G=>G.fac===k);
+   assert.equal(gads.length,2,`${k} sells two gadgets`);
+   for(const G of gads){assert.ok(g.MON[G.boss]&&g.MON[G.boss].mech&&g.MON[G.boss].mech[G.k],`${G.n} blocks a real ability of ${G.boss}`);
+    assert.ok(g.FACTIONS[riv].bosses.slice(1).includes(g.MON[G.boss].n),`${G.n} is against the rival's later bosses`)}
+   assert.ok(!R.some(n=>gads.some(G=>g.MON[G.boss].n===n)),`${k} sells nothing against its own bosses`)}
+  const L=g.facFx('heritage');assert.ok(L.some(s=>s.includes(g.FTRADE.heritage.kit.n)),'heritage perk lines name the kit');
+});
 test('minibosses: a real fight against Kevin runs his review volleys and a win sets the side', ()=>{
   const g=game(),st=facReady(g);g.setSim(true);g.MON.kevin.dm=[1,1];g.MON.kevin.regen=0;g.act('boss','h_coldstore');assert.ok(st.act&&st.act.boss,'fight started'); /* a level-1 hero: Kevin's hits made harmless */
   let t=0,seen=false;while(st.act&&st.act.boss&&t<170){g.tick(.25);t+=.25;if(st.c&&/Performance review/.test(st.c.el||'')){seen=true;st.c.ehp=1}}
