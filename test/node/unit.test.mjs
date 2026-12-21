@@ -571,6 +571,27 @@ test('Hofamstadt part 4: Xaver and Clarissa guard the second faction areas like 
   assert.equal(g2.bossReady(g2.AR.o_street),false,'Xaver is on your side now');
 });
 
+/* ---------- R3 Hofamstadt part 5: the grounds against the beaten faction (290-320) ---------- */
+test('Hofamstadt part 5: the Boathouse and the Infinity Pool open only for the side that beat their miniboss, shaped like the quay and Hall B', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','hofamstadt');
+  for(const id of['o_swan','o_beer','o_flat','o_street','o_phase']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['o_boat','regulars','o_street','h_quay'],['o_pool','lofts','o_phase','h_sort']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'hofamstadt');assert.deepEqual(Array.from(g.areaLv(id)),[290,320]);
+   assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,305);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=290,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  assert.equal(g.isOpen('o_boat'),false,'closed before any miniboss');assert.equal(g.isOpen('o_pool'),false);
+  /* beat Xaver -> Riverside Lofts -> the regulars' boathouse opens, the lofts' pool stays shut */
+  st.flags.boss_o_street=1;g.factionJoin(g.AR.o_street);assert.equal(st.fac,'lofts');
+  assert.equal(g.isOpen('o_boat'),true);assert.equal(g.isOpen('o_pool'),false);
+  st.ak.o_boat=g.AR.o_boat.goal;g.story('o_boat');assert.ok(g.birzerBuys('hofamstadt').some(b=>b.at==='o_boat'),'Mrs Birzer buys the boathouse');
+  /* the other way round */
+  delete st.flags.boss_o_street;st.fac=null;st.flags.boss_o_phase=1;g.factionJoin(g.AR.o_phase);assert.equal(st.fac,'regulars');
+  assert.equal(g.isOpen('o_pool'),true);assert.equal(g.isOpen('o_boat'),false);
+});
+
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');
