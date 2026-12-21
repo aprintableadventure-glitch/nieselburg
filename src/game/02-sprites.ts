@@ -40,12 +40,14 @@ function sprCanvas(name,ov){const m=SPR[name],c=document.createElement('canvas')
 function sprUrl(name,ov?){name=stBig(name);const key=name+(ov?JSON.stringify(ov):'');let u=sprC[key];if(!u)u=sprC[key]=sprCanvas(name,ov).toDataURL();return u}
 /* animation sheets for the fight stage, made from one sprite: 4 frames side by side. 0-1 idle (breathing, flapping or rolling), 2 wind-up, 3 strike.
    dir = +1 when the figure faces right (the hero), -1 for foes. kind: walk (upper body moves), fly (whole body bobs), roll (jiggles), still */
-const ANIM_KIND={pet_phrodo:'fly',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',wetrat:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still'};
-function sheetUrl(name,ov?,dir=-1){name=stBig(name);const key='sh:'+name+(ov?JSON.stringify(ov):'')+dir;if(sprC[key])return sprC[key];const src=sprCanvas(name,ov),w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');
- const kind=ANIM_KIND[name]||'walk',cut=Math.round(h*.58),band=(f,y0,y1,dx,dy)=>x.drawImage(src,0,y0,w,y1-y0,f*w+dx,y0+dy,w,y1-y0);
+const ANIM_KIND={pet_phrodo:'fly',pet_glint:'fly',pet_slugsworth:'still',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',wetrat:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still'};
+function sheetUrl(name,ov?,dir=-1){const base=name;name=stBig(name);const key='sh:'+name+(ov?JSON.stringify(ov):'')+dir;if(sprC[key])return sprC[key];const src=sprCanvas(name,ov),w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');
+ const kind=ANIM_KIND[base]||'walk',cut=Math.round(h*.58),band=(f,y0,y1,dx,dy)=>x.drawImage(src,0,y0,w,y1-y0,f*w+dx,y0+dy,w,y1-y0);
  const frame=(f,top,low,whole=[0,0])=>{if(kind==='walk'){band(f,0,cut,top[0]+whole[0],top[1]+whole[1]);band(f,cut,h,low[0]+whole[0],low[1]+whole[1])}else band(f,0,h,top[0]+whole[0],top[1]+whole[1])};
+ /* G1 (Paket 5): offsets grow with the sprite, so big 64x96 / 128x128 figures move as visibly as the small ones did (u = 1 per 48 px) */
+ const u=Math.max(1,Math.round(h/48));
  frame(0,[0,0],[0,0]);
- frame(1,kind==='fly'?[0,-2]:kind==='roll'?[1,0]:kind==='still'?[0,0]:[0,1],[0,0]);
- frame(2,[-dir*(kind==='walk'?2:1),0],[0,0],kind==='fly'?[0,-1]:[0,0]);
- frame(3,[dir*(kind==='walk'?3:2),0],[dir,0],kind==='fly'?[dir*2,1]:[0,0]);
+ frame(1,kind==='fly'?[0,-2*u]:kind==='roll'?[u,0]:kind==='still'?[0,0]:[0,u],[0,0]);
+ frame(2,[-dir*(kind==='walk'?2:1)*u,0],[0,0],kind==='fly'?[0,-u]:[0,0]);
+ frame(3,[dir*(kind==='walk'?3:2)*u,0],[dir*u,0],kind==='fly'?[dir*2*u,u]:[0,0]);
  return sprC[key]=c.toDataURL()}
