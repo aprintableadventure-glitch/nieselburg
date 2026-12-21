@@ -68,3 +68,15 @@ body.ui-wood .gazette .mast,body.ui-wood .gazette .gline,body.ui-wood .gazette .
 .stnote{color:var(--ink-paper);border:16px solid transparent;border-image:var(--st-paper2) 16 fill / 16px repeat;image-rendering:pixelated;padding:2px 6px;transform:rotate(.6deg)}
 .stnote b{color:#a3322b}.stnote .mute{color:#6e5a42}
 @media(max-width:600px){body.ui-wood nav button{font-size:10px;letter-spacing:0}}
+/* G3 (Paket 5): 256x144 stage, shown at a whole multiple of 256 px where there is room (pixels stay square and sharp);
+   fighters drawn at the stage's own pixel size (96 px box = 96 stage pixels), soft pixel shadow on the floor */
+body.ui-wood .stage{aspect-ratio:256/144;width:100%;margin:0 auto;border-radius:2px}
+@supports (width:round(down,100%,256px)){@media(min-width:641px){body.ui-wood .stage{width:max(round(down,100%,256px),min(100%,512px))}}}
+body.ui-wood .actor{width:37.5%;max-width:none;bottom:2.5%}
+body.ui-wood .actor.me{left:4%}body.ui-wood .actor.foe{right:4%}
+body.ui-wood .actor.foe.boss{width:50%;max-width:none;right:1%;bottom:1.5%}
+body.ui-wood .actor.petA{width:25%;left:-6%;bottom:1%}
+body.ui-wood .actor::after{content:'';position:absolute;left:22%;right:22%;bottom:-3.5%;height:8%;z-index:-1;background:radial-gradient(closest-side,rgba(16,10,20,.55) 0 60%,rgba(16,10,20,.28) 61% 85%,transparent 86%)}
+body.ui-wood .actor.boss::after{left:24%;right:24%}
+body.ui-wood .actor.petA::after{left:30%;right:30%}
+body.ui-wood .gphoto,body.ui-wood .cphoto2{aspect-ratio:256/144}

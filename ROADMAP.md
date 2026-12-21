@@ -317,6 +317,7 @@ Immer ganzzahlig und ohne Glätten skalieren (`image-rendering: pixelated`), dam
 - [ ] **G1 Sprites:** Gegner, Held und Pets in den neuen Größen mit kleiner Leerlauf-Animation; Bosse größer; Items und Gems als Icons.
 - [ ] **G2 Portraits:** jede wichtige Figur (Story-Figuren, Ladeninhaber mit Juwelier und den fünf neuen Läden, kleine Mieter, Morna, Walentino, Fraktionsanführer und Bosse der Stadtteile) mit Portrait in 96×96.
 - [ ] **G3 Pixelrahmen und UI:** Pixelrahmen, Karten und Bühnen im 16-Bit-Stil vereinheitlichen, Bühne auf 256×144.
+  - *Teil 1 erledigt 21.12.2026 (Thread Grafik-Update, Lutz: „plastischer, etwas Tiefe andeuten“):* Pinboard-Bühne 256×144, angezeigt in ganzen Vielfachen von 256 px, wo Platz ist (Desktop 512 px). Die Gebietsbilder malen weiter in 200×72 und füllen die hinteren 256×92; davor legt `stageDepth()` einen nahen Boden in Perspektive (Fugen zum Fluchtpunkt drinnen, Reihen draußen), Schatten oben und an der Rückwand, alles in Paletten-Tönen. Kämpfer in der Pixelgröße der Bühne (96er-Box = 37,5 % Breite, Bosse 50 %), Schatten unter jeder Figur. Classic behält die alte Bühne. Offen: Gebietsbilder direkt in 256×144 zeichnen, Rahmen und Karten vereinheitlichen.
 - [ ] **G4 Szenenbilder:** eigenes Bild für jeden Laden (Morna, Walentino, jeder Crafting-Laden), fürs Fischen und fürs Kochen; es ersetzt die Bühne, solange man dort ist.
 - Kleine UI-Verbesserungen sind jederzeit nebenbei erlaubt, wenn sie in einen PR zum jeweiligen Thema passen.
 

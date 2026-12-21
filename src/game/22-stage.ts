@@ -247,9 +247,34 @@ Object.assign(BG,{
   for(const mx of[20,60])r(mx,8,26,16,'#9fb8c2'),r(mx+2,10,6,2,'#e9ecef'),r(mx+4,34,18,5,'#f4efe6'),r(mx+12,32,2,2,'#9aa3ad');
   for(const dx of[110,140,170])r(dx,6,26,44,'#2f7a7a'),r(dx+2,8,22,40,'#3a9090'),r(dx+18,26,3,3,'#c9ced6');r(146,10,14,4,'#c8323b');
   r(0,50,200,22,'#e9ecef');for(let i=0;i<200;i+=8)for(let y=50;y<72;y+=8)if((i+y)/8%2<1)r(i,y,8,8,'#2b2f35')}});
-function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?'|'+ck:'');if(bgC[key])return bgC[key];const c=document.createElement('canvas');c.width=BG_W;c.height=BG_H;
- const x=c.getContext('2d'),r=(a,b,w,h,col)=>{x.fillStyle=palSnap(col);x.fillRect(Math.round(a),Math.round(b),w,h)};let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
- (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
+function bgUrl(aid,boss){const wide=stWood(),ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?'|'+ck:'')+(wide?'|w':'');if(bgC[key])return bgC[key];const c=document.createElement('canvas');c.width=wide?256:BG_W;c.height=wide?144:BG_H;
+ const x=c.getContext('2d');let r=(a,b,w,h,col)=>{x.fillStyle=palSnap(col);x.fillRect(Math.round(a),Math.round(b),w,h)};let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ /* G3 (Paket 5): the Pinboard stage is 256x144. The area painters still think in 200x72: they fill the back 256x92 (x1.28, edges
+    rounded so their blocks still meet), then stageDepth() lays a near floor in perspective in front and shades for depth */
+ if(wide){const S=256/200,m=(v:number)=>Math.round(v*S);x.setTransform(S,0,0,S,0,0);
+  r=(a,b,w,h,col)=>{x.setTransform(1,0,0,1,0,0);x.fillStyle=palSnap(col);const X0=m(Math.round(a)),Y0=m(Math.round(b));x.fillRect(X0,Y0,Math.max(1,m(Math.round(a)+w)-X0),Math.max(1,m(Math.round(b)+h)-Y0));x.setTransform(S,0,0,S,0,0)}}
+ (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);if(wide){x.setTransform(1,0,0,1,0,0);stageDepth(x,OUTDOOR.has(aid))}return bgC[key]=c.toDataURL()}
+/* depth for the 256x144 stage, all in palette tones (darker = the next tone down the same ramp): the painted floor
+   (rows 61-91) becomes the far floor, a near floor (rows 92-143) continues it in perspective toward the viewer with seams
+   running to a vanishing point, the top of the scene and the floor along the back wall sink into shade */
+function stageDepth(x:CanvasRenderingContext2D,out:boolean){const W=256,H=144,F=92,img=x.getImageData(0,0,W,H),d=img.data,src=new Uint8ClampedArray(d);
+ const hex=(i:number)=>'#'+((1<<24)|(src[i]<<16)|(src[i+1]<<8)|src[i+2]).toString(16).slice(1),dkC:Dict<number[]>={};
+ const dark=(i:number,n:number)=>{let h=hex(i);for(let k=0;k<n;k++)h=palStep(h,'#000000',-1);const c=dkC[h]||(dkC[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);return c};
+ /* near floor: each row samples a row of the painted floor band (66-91) and widens it around the middle, more toward the front */
+ for(let y=F;y<H;y++){const t=(y-F)/(H-F),sy=66+Math.floor((t*26*1.6)%26),sc=1+t*.9;
+  for(let X=0;X<W;X++){const sx=Math.max(0,Math.min(W-1,Math.round(128+(X-128)/sc))),i=(sy*W+sx)*4,o=(y*W+X)*4;d[o]=src[i];d[o+1]=src[i+1];d[o+2]=src[i+2];d[o+3]=255}}
+ src.set(d);
+ /* shade: whole palette tones, no dither (dots read as dirt at this size). sink(y0,y1,n): rows one (or n) tones darker */
+ const sink=(y0:number,y1:number,n=1,x0=0,x1=W)=>{for(let y=y0;y<y1;y++)for(let X=x0;X<x1;X++){const o=(y*W+X)*4,c=dark(o,n);d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}};
+ sink(0,out?2:4);                       /* the top of the scene in shade (ceiling, or the edge of the sky) */
+ sink(61,66);                           /* the far floor along the back wall */
+ sink(F,F+1,2);                         /* a seam where the near floor starts */
+ sink(H-3,H);                           /* the front edge */
+ /* the near floor reads as a plane: seams in perspective toward a vanishing point above the middle (indoors: tiles,
+    outdoors only the rows), one tone darker */
+ const vy=30,rows=[F+5,F+12,F+21,F+33,F+48];for(const y of rows)if(y<H)sink(y,y+1);
+ if(!out)for(let k=-7;k<=7;k++){const bx=128+k*44;for(let y=F+1;y<H;y++){const X=Math.round(128+(bx-128)*(y-vy)/(H-vy));if(X>=0&&X<W)sink(y,y+1,1,X,X+1)}}
+ x.putImageData(img,0,0)}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],
  mkd:['neon'],home0:['clock'],home1:['steam'],home2:['flicker'],roof:['clouds'],h_gate:['rain'],h_canteen:['steam'],h_office:['rain'],h_picket:['rain'],h_coldstore:['dust'],h_quay:['rain'],h_sort:['dust'],h_ship:['rain'],h_depot:['rain'],h_club:['flicker'],h_cloud:['dust'],h_unionhall:['dust'],h_darkstore:['flicker'],t_tip1:['rain'],t_tip2:['dust'],t_tip3:['clouds'],t_depths3:['rain'],t_back3:['steam'],t_heap3:['leaves'],t_vault3:['flicker'],t_depths2:['drip'],t_back2:['dust'],t_heap2:['drip'],t_vault2:['flicker'],t_depths1:['drip'],t_back1:['steam'],t_heap1:['leaves'],t_vault1:['alarm']},OUTDOOR=new Set(['t_tip1','t_tip3','t_depths3','t_heap1','garden','yard','busstop','bottlebank','carpark','fountain','roof','h_gate','h_canteen','h_office','h_picket','h_quay','h_ship','h_depot']);
