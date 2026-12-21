@@ -37,14 +37,14 @@ function lunchBag(){const S=stats(),opt=(p)=>Object.entries(FOOD).filter(([id,F]
 </div>`}
 /* W1: a free flat waits on the Home tab (one card per finished map); a second click confirms, the pick is final */
 function lodgeCards(){return lodgePending().map(M=>`<div class="card gold stackv"><div class="row">${portrait('vance',48)}<div style="flex:1"><h3>A flat is free: ${esc(M.n)}</h3><p class="mute">${esc(M.flat)}</p></div></div>
- ${lodgeOffer(M.z).map(id=>{const P=LODGERS[id],k=M.z+':'+id;return `<div class="slot" style="align-items:flex-start"><div style="flex:1"><b>${esc(P.n)}</b><p class="small">${esc(P.d)}</p><div class="nums">${lodgeFx(id).join(', ')}</div>
+ ${lodgeOffer(M.z).map(id=>{const P=LODGERS[id],k=M.z+':'+id;return `<div class="slot" style="align-items:flex-start">${lodgePort(id)}<div style="flex:1"><b>${esc(P.n)}</b><p class="small">${esc(P.d)}</p><div class="nums">${lodgeFx(id).join(', ')}</div>
   ${ui.lconf===k?`<div class="row" style="margin-top:6px"><span class="small">The others move away. Sure?</span><button class="go" data-a="lodge" data-v="${k}">Yes</button><button data-a="lnope">No</button></div>`:''}</div>${ui.lconf===k?'':`<button class="go" data-a="lsel" data-v="${k}" aria-label="Let the flat to ${esc(P.n)}">Choose</button>`}</div>`}).join('')}
  <p class="mute small">One lodger per map. Their bonus counts while you fight on that map, and they stay with you.</p></div>`).join('')}
 /* F1: your faction and what its perks give (Hero tab, under the lodgers) */
 function facCard(){const k=facOf();if(!k)return '';const F=FACTIONS[k];return `<div class="card stackv"><h3>Your side</h3><div class="slot"><div style="flex:1"><b style="color:${F.c}">${esc(F.n)}</b> <span class="mute small">with ${esc(F.lead)}</span><div class="nums small">${facFx(k).join(', ')}</div></div></div></div>`}
 /* W2: the last Gazette cuttings about your work, stuck on the fridge */
 function fridgeCard(){const L=paperCuts();if(!L.length)return '';return `<div class="card stackv"><h3>On the fridge</h3><p class="mute small">Sharon cuts out every article about the block. Not because she is proud. Because it might be worth something.</p>${L.map(P=>`<div class="slot"><div style="flex:1"><b>${esc(P.head())}</b><div class="mute small">${esc(P.sub())}</div></div></div>`).join('')}</div>`}
-function lodgeList(){const L=lodgers();if(!L.length)return '';return `<div class="card stackv"><h3>Lodgers</h3>${L.map(id=>`<div class="slot"><div style="flex:1"><b>${esc(LODGERS[id].n)}</b><div class="nums small">${lodgeFx(id).join(', ')}</div></div></div>`).join('')}</div>`}
+function lodgeList(){const L=lodgers();if(!L.length)return '';return `<div class="card stackv"><h3>Lodgers</h3>${L.map(id=>`<div class="slot">${lodgePort(id,48)}<div style="flex:1"><b>${esc(LODGERS[id].n)}</b><div class="nums small">${lodgeFx(id).join(', ')}</div></div></div>`).join('')}</div>`}
 function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
  return `<div class="stackv">${lodgeCards()}${profCard()}<div class="card stackv">${homeScene()}
  <div><h2>Kumpfmühler Base</h2><p class="mute">Third floor, no lift, a balcony full of satellite dishes. Dale owns the sofa. Sharon owns the remote. You own a mattress, a broom handle and a lanyard from Mrs Birzer that makes you, technically, the caretaker.</p></div>

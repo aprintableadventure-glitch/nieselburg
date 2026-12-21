@@ -25,7 +25,7 @@ const CUTS={
  /* F1 (18.12.2026): once Gate 3 is cleared, both Hafenost factions introduce themselves (text from FACTIONS) */
  h_gate:[{bg:'hafenost',a:[{s:'@hero',x:44,y:72}],t:'The leaflet from the Gate 3 hut says ONE HARBOUR, TWO SIDES. Behind the barrier the harbour splits down the middle: the canteen on the left, the glass office on the right.'},
   ...['union','mgmt'].map(k=>{const F=FACTIONS[k],L=k==='union';return {bg:'hafenost',tint:L?'night':'',a:[{s:F.s,x:L?30:56,y:56},...(L?[{s:'urn',x:16,y:60},{s:'locker',x:42,y:58}]:[{s:'drone',x:70,y:46},{s:'poster',x:44,y:58}])],
-   t:`${F.lead} of the ${F.n}: “${L?'We keep this harbour running while they sleep. Help us and you get':'We are a family here. A lean one. Help us and you get'}: ${F.perks.map(p=>p[0].toLowerCase()+p.slice(1)).join(', ')}.”`}}),
+   who:L?'brunhilde:h':'fkevin:h',t:`${F.lead} of the ${F.n}: “${L?'We keep this harbour running while they sleep. Help us and you get':'We are a family here. A lean one. Help us and you get'}: ${F.perks.map(p=>p[0].toLowerCase()+p.slice(1)).join(', ')}.”`}}),
   {bg:'hafenost',a:[{s:'brunhilde',x:24,y:56},{s:'@hero',x:44,y:70},{s:'kevin',x:64,y:56,flip:1}],t:'Both sides want you. Their first areas are open now. Around level 290 their first bosses come for you: whoever you beat decides it. Beat Brunhilde and management takes you on; beat Kevin and the union does. That holds for this journey.'},
   {bg:'hafenost',a:[{s:'@hero',x:44,y:72}],who:'vance:h',t:'Mrs Birzer rings. “Whichever side wins, they will need someone to sell the quay to. Make sure it is me.”'}]};
 /* Story of the choice (18.12.2026): riding your line for the first time. Mrs Birzer hands over the ticket, the other lines leave without you

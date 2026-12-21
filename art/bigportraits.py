@@ -267,6 +267,70 @@ def uwe():
     return make(d,p)
 
 CH={'dale':dale,'sharon':sharon,'vance':vance,'gloria':gloria,'pulent':pulent,'annen':annen,'gaz':gaz,'eileen':eileen,'tiffani':tiffani,'mo':mo,'jess':jess,'batrick':batrick,'ray':ray,'krystal':krystal,'hedda':hedda,'volker':volker,'selin':selin,'norbert':norbert,'uwe':uwe}
+
+# ---------------- G2 (Paket 5, 21.12.2026): portraits for the small lodgers (neutral only, shown on their cards), Gran at the
+# fountain and the two faction leaders of Hafenost. Built from one parametric bust: hair style, colours, a prop ----------------
+SKD='#c4926a';SKB='#9a6a4c'
+def hair(c,st,hc):
+    if st in('short','spiky','buzz','bun','ponytail','bob','long','side','curly','perm','slick'):
+        if st=='buzz':c.ell(48,22,25,11,hc);return
+        if st=='side':c.rect(22,30,28,50,hc);c.rect(68,30,74,50,hc);[c.line(30,20+i*3,66,16+i*3,hc) for i in range(2)];return
+        if st in('curly','perm'):
+            r=8 if st=='curly' else 6
+            for x,y in((26,26),(36,14),(48,10),(60,14),(70,26),(22,40),(74,40),(30,20),(66,20),(48,18)):c.ell(x,y,r,r,hc)
+            return
+        c.ell(48,24,26,15,hc);c.rect(22,24,28,46,hc);c.rect(68,24,74,46,hc)
+        if st=='spiky':[c.poly([(x-6,16),(x,0),(x+6,16)],hc) for x in(30,42,54,66)]
+        if st=='bun':c.ell(48,6,10,8,hc)
+        if st=='ponytail':c.ell(78,40,7,14,hc);c.ell(76,24,5,5,hc)
+        if st=='bob':c.rect(20,30,28,62,hc);c.rect(68,30,76,62,hc)
+        if st=='long':c.rect(18,30,28,84,hc);c.rect(68,30,78,84,hc)
+        if st=='slick':c.poly([(24,22),(72,12),(74,28)],hc)
+def person(top,st='short',hc='#5e3f28',skin=SK,glasses=None,brow=None,lips=None,beard=None,draw=None,moods='n'):
+    def d():
+        c=bust(top,skin)
+        if st=='long':c.rect(18,30,28,84,hc);c.rect(68,30,78,84,hc)
+        c.ell(48,40,24,26,skin);c.ell(24,44,3,6,skin);c.ell(72,44,3,6,skin)
+        hair(c,st,hc)
+        if draw:draw(c)
+        return c
+    def pp(c,m):
+        face(c,m,skin=skin,brow=brow or dark(hc,.75),lips=lips)
+        if beard:
+            for y in range(56,70):
+                for x in range(28,69):
+                    if ((x-48)/22)**2+((y-50)/20)**2<=1 and y>=56 and c.g[y][x] in(skin,dark(skin,.78)) and not(41<=x<=55 and 57<=y<=59):c.g[y][x]=beard
+        if glasses:specs(c,glasses)
+    out={}
+    for m in moods:
+        c=d();clear_face(c,skin);
+        # keep the hat brim / headband drawn by draw() over the face window
+        if draw:draw(c)
+        shade3(c);pp(c,m);out[m]=c
+    return out
+def _guenther():return person('#8a6142','side','#a99b8b',glasses='#474d58',draw=lambda c:(c.rect(64,78,80,95,'#3b6fd1'),c.rect(66,82,78,82,WH),c.rect(66,86,76,86,WH)))
+def _waltraud():return person('#177d7d','bun','#9aa3ad',draw=lambda c:(c.rect(34,4,62,12,WH),c.rect(46,5,50,11,R),c.rect(44,7,52,9,R),c.rect(38,76,58,80,WH)))
+def _kevin():return person('#1b1b22','spiky','#2b2f36',draw=lambda c:(c.rect(40,78,56,90,R),c.line(70,70,88,94,'#e8c088'),c.line(72,70,90,94,'#e8c088'),c.line(10,94,26,70,'#e8c088'),c.line(12,94,28,70,'#e8c088')))
+def _brigitte():return person('#2c4ba6','short','#d8ccbf',draw=lambda c:(c.ell(48,16,27,13,'#c8323b'),c.rect(22,16,74,24,'#c8323b'),c.rect(60,24,66,30,'#c8323b'),c.rect(80,40,84,95,'#8a6142'),[c.rect(x,78,x+1,82,'#faea9c') for x in(34,40)]))
+def _uwe():return person('#97242c','buzz','#6e4632',skin=SKD,beard='#3e2a1f',draw=lambda c:(c.rect(4,66,34,95,'#cc9450'),c.rect(4,74,34,76,'#a0703a'),c.rect(12,82,26,86,'#1b1b22')))
+def _poelzl():return person('#673c92','perm','#c9ced6',glasses='#c49a22',lips=R,draw=lambda c:(c.line(33,50,26,80,'#c49a22'),c.line(63,50,70,80,'#c49a22'),c.rect(40,74,56,80,WH)))
+def _lars():return person('#8a6142','short','#3e2a1f',beard='#5e3f28',draw=lambda c:(c.ell(48,20,26,14,'#2e7a3e'),c.rect(22,22,74,28,'#177d7d'),c.rect(70,76,84,92,WH),c.rect(72,78,82,82,'#8a6142')))
+def _fredi():return person('#f2c14e','slick','#1b1b22',beard=None,draw=lambda c:(c.poly([(40,72),(48,84),(56,72)],'#c8323b'),c.line(32,74,48,90,'#c49a22'),c.line(64,74,48,90,'#c49a22')))
+def _hildegard():return person('#ee7ab4','curly','#d8ccbf',lips=R,draw=lambda c:(c.rect(70,40,78,70,'#2b2f36'),c.rect(72,44,76,64,'#6fa0f0')))
+def _bodo():return person('#c8323b','buzz','#5e3f28',skin=SKD,draw=lambda c:(c.rect(22,18,74,22,WH),c.rect(4,78,24,95,SKD),c.rect(72,78,92,95,SKD),c.rect(36,60,60,76,SKD)))
+def _renate():return person('#2e7a3e','bob','#f2c14e',lips=R,draw=lambda c:(c.rect(66,80,84,95,'#faea9c'),[c.rect(68,y,82,y,'#c8323b') for y in(84,88,92)]))
+def _juergen():return person('#6e4a24','short','#7d7267',beard='#7d7267',draw=lambda c:(c.ell(48,20,28,10,'#2e7a3e'),c.rect(18,22,78,26,'#2e7a3e'),c.rect(12,80,28,95,'#9aa3ad'),c.line(16,78,24,72,'#e8636d')))
+def _jasmin():return person('#ee7ab4','ponytail','#3e2a1f',skin=SKB,draw=lambda c:(c.rect(22,20,74,24,'#2db3a6'),c.rect(26,76,34,95,WH),c.rect(62,76,70,95,WH)))
+def _detlef():return person('#474d58','short','#7d7267',glasses='#1b1b22',draw=lambda c:(c.ell(48,20,26,12,'#3b6fd1'),c.rect(48,24,84,28,'#3b6fd1'),c.rect(36,78,60,94,'#1b1b22'),c.ell(48,86,5,5,'#6fa0f0'),c.px(56,80,R)))
+def _marianne():return person('#f6a5a8','bun','#c8323b',lips=R,draw=lambda c:(c.rect(30,74,66,95,WH),c.rect(64,82,88,95,'#a8d6ff'),c.rect(64,82,88,84,'#3b6fd1')))
+def _klausdieter():return person('#52a84a','side','#fbf7ee',glasses='#474d58',draw=lambda c:(c.line(6,94,26,70,'#9aa3ad'),c.line(10,94,30,70,'#9aa3ad'),c.rect(8,84,14,95,R)))
+def _gisela():return person('#9a6dcf','perm','#a99b8b',lips=R,draw=lambda c:([c.rect(x,0,x+1,95,'#f4efe6') for x in range(0,18,4)],[c.rect(x,0,x+1,95,'#f4efe6') for x in range(80,96,4)]))
+def _gernot():return person('#2c4ba6','short','#a99b8b',beard='#fbf7ee',draw=lambda c:(c.poly([(22,24),(48,-2),(74,24)],R),c.rect(76,70,80,95,'#8a6142'),c.line(78,70,72,60,'#8a6142'),c.line(78,70,86,60,'#8a6142')))
+def _gran():return person('#bf3f85','curly','#fbf7ee',glasses='#c49a22',moods='nhas',draw=lambda c:(c.ell(48,14,24,9,'#2c4ba6'),c.rect(26,14,70,22,'#2c4ba6'),c.line(80,30,92,95,'#8a6142'),c.line(80,30,70,10,'#c9ced6')))
+def _brunhilde():return person('#c8323b','short','#cc6526',moods='nhas',draw=lambda c:(c.rect(30,72,66,95,'#f2c14e'),c.rect(34,76,62,80,'#c8323b'),c.rect(70,74,92,88,'#9aa3ad'),c.poly([(84,74),(95,66),(95,96),(84,88)],'#c9ced6')))
+def _fkevin():return person('#2b2f36','slick','#a0703a',moods='nhas',draw=lambda c:(c.poly([(40,72),(48,95),(56,72)],WH),c.rect(46,72,50,95,'#3b6fd1'),c.rect(22,36,26,58,'#1b1b22'),c.line(26,58,38,62,'#1b1b22'),c.rect(37,61,40,63,'#474d58')))
+LODGE_P={'lg_'+n[1:]:globals()[n] for n in '_guenther _waltraud _kevin _brigitte _uwe _poelzl _lars _fredi _hildegard _bodo _renate _juergen _jasmin _detlef _marianne _klausdieter _gisela _gernot'.split()}
+CH.update(LODGE_P);CH.update({'gran':_gran,'brunhilde':_brunhilde,'fkevin':_fkevin})
 def rle(row):
     o='';i=0
     while i<len(row):
@@ -288,12 +352,13 @@ def diff(a,b):
 def build():
     out={};cells=[]
     for n,f in CH.items():
-        for m,c in f().items():
+        moods=f()
+        for m,c in moods.items():
             for y in range(96):
                 for x in range(96):
                     pass
             cells.append((f'{n}_{m}',)+c.export())
-        cs=cells[-4:];base=cs[0]
+        cs=cells[-len(moods):];base=cs[0]
         # one palette for the four moods
         pal={};inv={}
         for _,r,p in cs:
