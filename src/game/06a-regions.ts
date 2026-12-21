@@ -15,7 +15,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   d:'The old town around the cathedral and the stone bridge: tour groups with little flags, buskers, guides and cobblestones under heritage protection, one by one.',
   plan:'A holiday flat in every second house, with a key box at every door.',
   bye:'The 1 leaves without you. A tour group waves from the back window, all with the same umbrella.'},
- hofamstadt:{n:'Hofamstadt',line:12,c:'#3b6fd1',x:262,y:64,path:[[200,280],[280,176]],lv:[230,450],built:0,
+ hofamstadt:{n:'Hofamstadt',line:12,c:'#3b6fd1',x:262,y:64,path:[[200,280],[280,176]],lv:[230,450],built:1,wip:1,
   d:'Across the bridge, on the islands and the north bank: beer gardens, regulars’ tables, students, swans that claim the riverbank and stories about the last flood.',
   plan:'Luxury lofts with a river view, and complaints about the noise from the beer garden.',
   bye:'The 12 leaves without you. Somebody on board is already telling the story of the big flood.'},
@@ -39,9 +39,10 @@ function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||region
 /* R1: a region's own map opens once you ride its line (or everything in the DEV_OPEN build) and it has areas */
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
-const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372}};
+const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
+REGION_SIGNS.hofamstadt=[[62,42,'BEER GARDEN','#f4efe6',10],[290,86,'OLD HIGH STREET','#f4efe6',11],[560,26,'RIVERSIDE LOFTS','#d7ded9',10],[540,236,'SHOW FLAT 2','#d7ded9',10]]; /* R3 part 1: later areas replace these signs */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -151,7 +152,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'inspector',t:'The top three floors of the Patrician Tower, “The Patrician Lofts, Phase Two”, from a Syndicate that owes the bank for the rest'},
  {at:'cleaningcrew',t:'The vaults under the old town with their fourteenth-century arch, from a Syndicate that needed cash again'},
  {at:'founder',t:'The founder’s empty plinth in the crypt and the vault around it, “a statement space”, from a Syndicate that wanted it for a wine bar'},
- {at:'algorithm',t:'Listing HQ and all four hundred listings in it, for one pound and the beanbag, from a Syndicate that could no longer set its own prices'}]};
+ {at:'algorithm',t:'Listing HQ and all four hundred listings in it, for one pound and the beanbag, from a Syndicate that could no longer set its own prices'}],
+ hofamstadt:[
+ {at:'o_swan',t:'The strip of grass between the swan meadow and the river, “building land with established wildlife”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -181,7 +184,10 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'inspector',t:'THE PATRICIAN LOFTS: nine units, one staircase, no lift. “Fitness included.” Listed status under review. By us.'},
  {at:'cleaningcrew',t:'WINE BAR TO LET: vaulted cellar, fourteenth-century arch, faint smell of fabric softener. Ask Mrs Birzer.'},
  {at:'founder',t:'CRYPT BAR, NOW TAKING BOOKINGS: ambient tombs, candlelit tables, one empty plinth. The founder has been moved to the car park.'},
- {at:'algorithm',t:'FOUR HUNDRED HOLIDAY LETS UNDER NEW MANAGEMENT: prices now set by hand, by Mrs Birzer. They went up.'}]};
+ {at:'algorithm',t:'FOUR HUNDRED HOLIDAY LETS UNDER NEW MANAGEMENT: prices now set by hand, by Mrs Birzer. They went up.'}],
+ hofamstadt:[
+ {at:'region',t:'BIRZER PROPERTIES: now buying in Hofamstadt. River views, any height. Water damage is a feature.'},
+ {at:'o_swan',t:'PLOT FOR SALE: swan meadow, waterfront. Occasionally waterfront on all four sides. Ask Mrs Birzer.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

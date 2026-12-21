@@ -483,6 +483,30 @@ test('Stadtalt part 3: the Stone Bridge and the Old Market Hall open behind each
   assert.equal(g.isOpen('h_picket'),false,'Hafenost stays shut');
 });
 
+/* ---------- R3 Hofamstadt part 1: the line 12 and the swan meadow ---------- */
+test('Hofamstadt: the 12 runs (still being built), the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
+  const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.equal(R.wip,1,'marked as still being built');
+  const A=g.AR.o_swan;assert.ok(A&&A.zone==='hofamstadt'&&A.reg==='hofamstadt'&&A.from==='bus','arrival area on the Hofamstadt map');
+  assert.deepEqual(Array.from(g.areaLv('o_swan')),[230,250],'made for level 230-250 like Gate 3');
+  assert.equal(g.isOpen('o_swan'),false);st.flags.boss_busstop=1;assert.equal(g.isOpen('o_swan'),false,'Big Gaz alone does not open it');
+  g.act('region','hofamstadt');assert.equal(st.region,'hofamstadt');assert.equal(g.isOpen('o_swan'),true,'opens with the 12');
+  assert.equal(g.isOpen('h_gate'),false,'Hafenost stays shut on line 12');assert.equal(g.isOpen('s_dom'),false,'Stadtalt stays shut on line 12');assert.equal(g.lineRuns('stadtalt'),false);
+  g.act('zone','hofamstadt');assert.equal(st.zone,'hofamstadt','the Hofamstadt map opens');
+  assert.ok(g.REGION_BUS.hofamstadt&&g.REGION_SIGNS.hofamstadt.length,'bus stop and signs on the map');
+  assert.ok(g.BG.o_swan&&g.BGW.o_swan,'a stage in both sizes');
+  st.ak.o_swan=A.goal;g.story('o_swan');assert.deepEqual([...g.birzerBuys('hofamstadt').map(b=>b.at)],['o_swan'],'Mrs Birzer buys her first plot');
+});
+test('Hofamstadt: Swan Meadow foes, loot and legends match Gate 3 in shape', ()=>{
+  const g=game(),M=g.MON,A=g.AR.o_swan,H=g.AR.h_gate;
+  assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),'same spawn weights as Gate 3');
+  A.sp.forEach(([id],i)=>{const m=M[id],h=M[H.sp[i][0]];assert.ok(m&&!m.boss,id);assert.equal(m.lv,240);
+   assert.equal(m.hp,h.hp,`${id} as tough as ${h.n}`);assert.deepEqual(m.dm,h.dm);
+   for(const[d]of m.d){assert.ok(g.ITEMS[d],`${id} drops ${d}`);assert.ok(g.ITEM_IL[d]>=230,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+  assert.ok(M.icequeue.el&&M.bikehydra.el,'element foes as in Hafenost');
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.equal(g.ITEMS.puntpole2h.th,1,'a real two-hander');
+});
+
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');

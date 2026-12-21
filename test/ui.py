@@ -336,6 +336,24 @@ with sync_playwright() as p:
         t=pg.locator('#main').inner_text()
         if 'Key Box Supplier' not in t or 'Pre-Approved Planning Permit' not in t:errs.append('Key Box Supplier (R2 part 11) not shown')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
+    # R3 part 1: Hofamstadt, the 12 stops at the swan meadow; its map, area card and "still being built" note show
+    sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='hofamstadt';sh['zone']='hofamstadt';sh['intro']=False;sh['csq']=[]
+    pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sh))+")")
+    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
+    try:
+        for k in range(4):
+            try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+            except Exception:
+                if k==3:raise
+                pg.wait_for_timeout(400);clear()
+        pg.wait_for_timeout(300);clear()
+        pg.locator('[data-a="zone"][data-v="city"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
+        if 'Still being built' not in pg.locator('#main').inner_text():errs.append('Hofamstadt: no "still being built" note on the line card')
+        pg.locator('[data-a="zone"][data-v="hofamstadt"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
+        pg.locator('svg.map [data-a="area"][data-v="o_swan"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+        if 'Swan With a Grudge' not in pg.locator('#main').inner_text():errs.append('Swan Meadow foes not listed')
+    except Exception as e:errs.append('hofamstadt: '+str(e)[:120])
     # W1 for districts (R2 part 13): Stadtalt is finished, a flat is free there; pick a lodger, his window is on the district map
     sv['flags'].update(boss_s_crypt=1,founder=1,rclear_stadtalt=1);sv['ak']['s_crypt']=180;sv['lodg']={'pick':{'block':'uwe','square':'bodo','street':'gernot'},'offer':{'stadtalt':['traugott','rosi','ottilie']}}
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
