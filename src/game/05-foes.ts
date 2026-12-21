@@ -100,6 +100,17 @@ const MON={
  lawnbot:{n:'Robot Lawnmower on Plastic Grass',tp:'swift',lv:260,s:'lawnbot',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['whitetrainers',.03],['copperpipe',.02]]},
  moodshower:{n:'Rain Shower With Mood Lighting',el:['light',.4],act:'stun',lv:260,s:'moodshower',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['copperpipe',.04],['sitehelmet',.02],['floorlamp2h',.015]]},
  archmodel:{n:'The Architect’s Model That Looks Down on You',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'archmodel',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['sitehelmet',.5],['copperpipe',.5],['floorlamp2h',.3]]},
+ /* R3 part 3 (21.12.2026): the two factions' second areas (270-290), the same shapes as The Picket Line and the Automated Cold Store (values from FOE_CURVE).
+    Pub Regulars, the Old High Street: the last shops that never changed anything, and they are not going to start with you */
+ gummachine:{n:'Gumball Machine That Keeps Your Coin',tp:'armoured',lv:280,s:'gummachine',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['felthat',.03],['bakertrousers',.02]]},
+ shopdummy:{n:'Shop Dummy Still in the Window',tp:'brute',lv:280,s:'shopdummy',hp:620,dm:[28,60],arm:8,acc:96,eva:76,sp:2.4,xp:50,c:[30,50],d:[['shutterpole',.03],['felthat',.02]]},
+ breadoven:{n:'Bread Oven That Has Been Up Since Three',el:['fire',.4],tp:'brute',lv:280,s:'breadoven',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['bakertrousers',.04],['shutterpole',.02]]},
+ closingsale:{n:'The Closing-Down Sale That Never Closes',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:280,s:'closingsale',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['felthat',.5],['shutterpole',.5]]},
+ /* Riverside Lofts, the finished first phase: amenities nobody has ever used, looking for somebody to use them on */
+ videobell:{n:'Video Doorbell That Saw You First',tp:'swift',lv:280,s:'videobell',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['grilltongs',.03],['rowingtop',.02]]},
+ rowerg:{n:'Rowing Machine Facing the Actual River',tp:'swift armoured',lv:280,s:'rowerg',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['doorchip',.03],['grilltongs',.02]]},
+ outdoorkitchen:{n:'Outdoor Kitchen That Has Never Cooked',el:['light',.4],act:'stun',lv:280,s:'outdoorkitchen',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['rowingtop',.04],['doorchip',.02]]},
+ concierge:{n:'The Concierge Desk That Keeps Your Parcels',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'concierge',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['grilltongs',.5],['rowingtop',.5]]},
  /* V3 Stadtalt (R2 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost ones (values from FOE_CURVE).
     Old Town Heritage Society, the Old Town Museum courtyard: the exhibits have heard about the key boxes and left their cases */
  audioguide:{n:'Audio Guide That Will Not Stop',lv:260,s:'audioguide',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['heritagebrooch',.03],['attendcardi',.02]]},

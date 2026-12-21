@@ -611,3 +611,42 @@ Object.assign(BGW,{
   box(r,84,120,92,18,'#f4efe6');r(88,124,84,1,'#2db3a6');r(88,133,84,1,'#2db3a6');
   box(r,16,86,60,14,'#f4efe6');box(r,12,92,8,20,'#d8ccbf');box(r,72,92,8,20,'#d8ccbf');box(r,20,100,52,10,'#fbf7ee');r(45,100,1,10,'#d8ccbf');box(r,24,90,12,10,'#2db3a6');box(r,56,90,12,10,'#c49a22');r(16,112,3,3,'#2b2f36');r(73,112,3,3,'#2b2f36');
   r(4,60,2,48,'#2b2f36');r(0,107,11,3,'#2b2f36');box(r,0,48,13,13,'#faea9c');glow(x,6,58,26,'rgba(250,234,156,.10)');r(76,96,7,9,'#c8323b');r(78,98,3,1,'#fbf7ee');r(78,101,3,1,'#fbf7ee')}});
+/* R3 part 3 (21.12.2026): the two Hofamstadt faction second areas */
+Object.assign(BGW,{
+ /* the Old High Street on a bright morning: four narrow shops with striped awnings (baker, outfitter, buttons, the endless sale), the little church at the end, cobbles */
+ o_street(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#bdf2e6'],0,40);for(const[cx,cy]of[[96,6],[150,12]] as [number,number][]){r(cx,cy,24,4,'#fbf7ee');r(cx+6,cy-3,12,3,'#fbf7ee')}
+  /* the church where the street ends */
+  box(r,121,22,14,74,'#f4efe6');for(let k=0;k<5;k++)r(121+k,20-k*3,14-k*2,3,k%2?'#2db3a6':'#177d7d');r(127,2,2,5,'#c49a22');r(125,28,6,8,'#454b54');box(r,124,42,8,8,'#fbf7ee');r(127,43,1,4,'#1b1b22');r(127,46,3,1,'#1b1b22');
+  const shop=(sx:number,w:number,top:number,c:string,aw:string,sign:string)=>{box(r,sx,top,w,96-top,c);for(let k=0;k<5;k++)r(sx+k*4,top-3-k*3,w-k*8,3,k%2?'#a85a3a':'#8a3a2a');r(sx+w/2-3,top-13,6,7,'#2c4ba6');
+   for(let wx=sx+7;wx<sx+w-9;wx+=17){window4(r,wx,top+7,9,12,'#fbf7ee','#2c4ba6',false);r(wx-2,top+22,13,3,'#8a6142');for(let i=0;i<4;i++)r(wx-1+i*3,top+20,2,2,i%2?'#c8323b':'#94d26a')}
+   box(r,sx+4,51,w-8,7,sign);for(let i=sx+10;i<sx+w-12;i+=6)r(i,53,4,2,'#fbf7ee');
+   for(let i=0;i<w;i+=8){r(sx+i,59,4,7,aw);r(sx+i+4,59,4,7,'#fbf7ee');r(sx+i,66,4,2,shd(aw))}
+   box(r,sx+5,70,w-26,20,'#5e3f28');r(sx+7,72,w-30,16,'#faea9c');glow(x,sx+w/2-8,80,14,'rgba(250,234,156,.10)');box(r,sx+w-18,69,13,27,'#3e2a1f');r(sx+w-16,72,9,9,'#a8d6ff');r(sx+w-8,84,2,2,'#f2c14e')};
+  shop(0,60,24,'#f9c486','#c8323b','#5e3f28');shop(60,61,18,'#bdd8c0','#2e7a3e','#1d4a30');shop(135,60,22,'#e8dcc0','#3b6fd1','#1b2550');shop(195,61,26,'#f6a5a8','#c8323b','#97242c');
+  /* in the windows: loaves, a dummy and hats, jars of buttons, red price tags */
+  for(let i=0;i<4;i++){r(9+i*7,82,6,4,'#cc9450');r(10+i*7,81,4,1,'#e8c088')}r(8,86,29,1,'#8a6142');
+  r(72,75,5,5,'#e8c088');r(70,80,9,7,'#8a6142');for(let i=0;i<2;i++){r(83+i*7,82,6,2,'#474d58');r(84+i*7,79,4,3,'#474d58')}
+  for(let i=0;i<4;i++){r(144+i*7,78,5,9,'#a8d6ff');r(145+i*7,82,3,4,['#c8323b','#f2c14e','#52a84a','#9a6dcf'][i])}
+  for(let i=0;i<3;i++){box(r,203+i*10,75,8,10,'#c8323b');r(205+i*10,78,4,1,'#fbf7ee');r(205+i*10,81,3,1,'#fbf7ee')}
+  floorP(r,'#8e8378','#7d7267',false);for(let y=BGW_FL+2;y<144;y+=6)for(let i=(y/6%2|0)*7;i<256;i+=14){r(i,y,12,4,(i*7+y*3)%5?'#a99b8b':'#8a8070');r(i,y,12,1,'#d8ccbf')}
+  r(0,BGW_FL,256,2,'#d8ccbf');
+  /* the bakery's bench and sign, a lamp post, a bicycle rack nobody took home */
+  box(r,14,100,34,4,'#8a6142');r(17,104,3,8,'#5e3f28');r(42,104,3,8,'#5e3f28');box(r,54,94,13,18,'#5e3f28');r(56,96,9,12,'#2b2f36');r(58,98,5,1,'#fbf7ee');r(58,101,4,1,'#f2c14e');r(58,104,5,1,'#fbf7ee');
+  box(r,190,52,4,58,'#34373c');box(r,185,42,14,11,'#34373c');r(187,44,10,7,'#faea9c');box(r,186,108,12,4,'#34373c')},
+ /* the courtyard of Phase One: two white cubes with glass balconies, all lights on and nobody home, the river between them, plastic hedges and the shared kayak on its stand */
+ o_phase(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#bdf2e6'],0,50);r(110,10,26,4,'#fbf7ee');r(116,7,14,3,'#fbf7ee');
+  /* the far bank and the river */
+  for(let i=0;i<6;i++){const hx=88+i*14,h=9+(i*5)%7;r(hx,54-h,14,h,['#f0c080','#d8ccbf','#f6a5a8'][i%3]);r(hx-1,52-h,16,3,'#9a4a32');r(hx+3,57-h,3,3,'#2c4ba6');r(hx+9,57-h,3,3,'#2c4ba6')}
+  r(80,54,96,34,'#2f5a7a');r(80,54,96,1,'#1f3a52');for(let i=0;i<44;i++){const y=57+fl(rnd()*29);r(80+fl(rnd()*92),y,3+fl((y-54)/6),1,i%3?'#4a7ea6':'#7fb0d0')}
+  /* the cubes */
+  for(const[bx,w,t]of[[-6,92,12],[170,92,4]] as [number,number,number][]){box(r,bx,t,w,96-t,'#fbf7ee');r(bx,t,w,3,'#d8ccbf');
+   for(let y=t+8;y<84;y+=26){for(const wx of[bx+8,bx+50]){box(r,wx,y,34,17,'#474d58');r(wx+2,y+2,30,13,'#faea9c');r(wx+17,y+2,1,13,'#474d58');r(wx+4,y+9,9,4,'#f4efe6');r(wx+23,y+4,1,9,'#474d58');r(wx+21,y+3,5,3,'#fbf7ee');glow(x,wx+17,y+8,14,'rgba(250,234,156,.08)');
+     r(wx-3,y+17,40,3,'#9aa3ad');x.fillStyle='rgba(168,214,255,.45)';x.fillRect(wx-3,y+9,40,8);r(wx-3,y+8,40,1,'#c9ced6')}}}
+  /* a sign on the left cube, a camera on the right one */
+  box(r,58,16,24,9,'#2db3a6');r(61,19,18,1,'#fbf7ee');r(61,22,12,1,'#fbf7ee');box(r,172,56,7,4,'#2b2f36');r(172,57,2,2,'#c8323b');
+  /* glass rail to the river, plastic hedges in white boxes */
+  x.fillStyle='rgba(189,242,230,.35)';x.fillRect(86,76,84,18);r(86,75,84,1,'#fbf7ee');for(const gx of[86,113,141,168])r(gx,75,2,20,'#9aa3ad');
+  floorP(r,'#d8ccbf','#b8a888',true,128,40,26);
+  for(const hx of[4,46,176,218]){box(r,hx,92,34,10,'#f4efe6');r(hx+1,83,32,9,'#2e7a3e');r(hx+1,83,32,2,'#52a84a');for(let i=0;i<8;i++)r(hx+3+i*4,86+(i%2)*3,2,1,'#94d26a')}
+  /* the one shared kayak on its stand, with a booking calendar */
+  r(98,108,3,10,'#474d58');r(154,108,3,10,'#474d58');r(92,103,72,6,'#f09440');r(86,104,84,3,'#f09440');r(92,108,72,1,'#cc6526');r(94,103,68,1,'#f9c486');box(r,118,102,20,4,'#34373c');box(r,122,110,13,11,'#fbf7ee');r(122,110,13,3,'#c8323b');for(let i=0;i<6;i++)r(124+(i%3)*4,115+fl(i/3)*3,2,1,'#6c7380')}});

@@ -42,7 +42,7 @@ const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf(
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
-REGION_SIGNS.hofamstadt=[[290,86,'OLD HIGH STREET','#f4efe6',11],[560,26,'RIVERSIDE LOFTS','#d7ded9',10]]; /* R3 part 1: later areas replace these signs; part 2: the beer garden and the show flat are areas now */
+REGION_SIGNS.hofamstadt=[[400,220,'BOATHOUSE','#d7ded9',10]]; /* R3 parts 2 and 3: the signs of part 1 are areas now, their names stand on the map; the boathouse is still free */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -165,7 +165,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  hofamstadt:[
  {at:'o_swan',t:'The strip of grass between the swan meadow and the river, “building land with established wildlife”'},
  {at:'o_beer',t:'The gravel under the beer garden, but not the tables, not the trees and, she was told at length, not the end table'},
- {at:'o_flat',t:'The show flat’s guest bathroom, bought off-plan. There is no plan for the pipes'}]};
+ {at:'o_flat',t:'The show flat’s guest bathroom, bought off-plan. There is no plan for the pipes'},
+ {at:'o_street',t:'Three empty shops on the old high street, to become “flagship living”. The closing-down sale is included and cannot be closed'},
+ {at:'o_phase',t:'One parking space under Phase One, wider than the flat above it and only slightly cheaper'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -200,7 +202,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hofamstadt. River views, any height. Water damage is a feature.'},
  {at:'o_swan',t:'PLOT FOR SALE: swan meadow, waterfront. Occasionally waterfront on all four sides. Ask Mrs Birzer.'},
  {at:'o_beer',t:'BEER GARDEN: benches back in service and no longer folding by themselves. The end table is still reserved.'},
- {at:'o_flat',t:'RIVERSIDE LOFTS: viewings daily at the show flat. White shoes requested. Please do not ask about the noise.'}]};
+ {at:'o_flat',t:'RIVERSIDE LOFTS: viewings daily at the show flat. White shoes requested. Please do not ask about the noise.'},
+ {at:'o_street',t:'OLD HIGH STREET: fresh bread again from six. The gumball machine is out of order and has been told so.'},
+ {at:'o_phase',t:'PHASE ONE LOFTS: parcels may now be collected at the front desk. Please bring proof of address, income and taste.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

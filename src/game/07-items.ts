@@ -91,6 +91,7 @@ Object.assign(ICON_OF,{foundersceptre:'poker',foundercrown:'crown',pricingstylus
 Object.assign(ICON_OF,{attendcardi:'fleece',heritagebrooch:'pendant',donttouch:'chalkboard',halberd2h:'poker',cityreplica:'bigkey',founderstick:'broom',twinset:'fleece',superhostcap:'cap',keybunch:'key',hotelslip:'socks',suitcase2h:'bag',mastercode:'card',feemop:'broom',passivegilet:'waistcoat'}); /* R2 Stadtalt part 2: the two faction areas */
 Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
 Object.assign(ICON_OF,{regwaistcoat:'waistcoat',bottleopener:'opener',beertray:'lid',parasol2h:'umbrella',reservedsign:'chalkboard',foundermug:'thermos',fishwaders:'waders',sitehelmet:'hardhat',copperpipe:'pipe',whitetrainers:'trainers',floorlamp2h:'torch',penthousekey:'key',ribbonscissors:'shears',linenblazer:'jacket'}); /* R3 Hofamstadt part 2: the two faction areas */
+Object.assign(ICON_OF,{felthat:'buckethat',shutterpole:'wrappole',bakertrousers:'trousers',luckygum:'sweet',bakerpeel:'paddle',lastcoat:'cloak',rowingtop:'tracktop',grilltongs:'picker',doorchip:'keyring',doorbelleye:'phone',parcelknife:'knife',cashhoodie:'hoodie'}); /* R3 Hofamstadt part 3: the two faction second areas */
 Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
@@ -164,6 +165,11 @@ Object.assign(ITEMS,{
  beertray:{n:'Beer Tray for Twelve',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
  sitehelmet:{n:'Spotless White Site Helmet',sl:'head',st:{eva:16,acc:10,resL:.12},t:'#fbf7ee'},copperpipe:{n:'Exposed Copper Pipe (Designer)',sl:'main',st:{apen:0.12,dmg:42,acc:18},t:'#cc6526'},
  whitetrainers:{n:'White Trainers, Indoor Use Only',sl:'feet',st:{eva:12,hp:30,acc:6},t:'#fbf7ee'},
+ /* R3 part 3: loot from the two Hofamstadt faction second areas (The Old High Street: Pub Regulars, Phase One Lofts: Riverside Lofts) */
+ felthat:{n:'Felt Hat From the Closed Outfitter',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#2e7a3e'},shutterpole:{n:'Shop Shutter Pole',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#9aa3ad'},
+ bakertrousers:{n:'Baker’s Checked Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#6fa0f0'},
+ rowingtop:{n:'Rowing Club Top, Never Rowed In',sl:'body',st:{hp:70,eva:18,resC:.12},t:'#2db3a6'},grilltongs:{n:'Designer Grill Tongs',sl:'main',st:{apen:0.12,dmg:44,acc:22},t:'#c9ced6'},
+ doorchip:{n:'Residents-Only Door Chip',sl:'neck',st:{dmg:12,acc:12,resA:.05},t:'#2db3a6'},
  /* R2 part 2: loot from the two Stadtalt faction areas (Old Town Museum Courtyard: Heritage Society, Key Box Alley: Holiday Let Syndicate) */
  attendcardi:{n:'Museum Attendant’s Cardigan',sl:'body',st:{hp:80,def:12,resF:.12},t:'#2e7a3e'},heritagebrooch:{n:'Heritage Society Brooch',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c49a22'},
  donttouch:{n:'Please Do Not Touch Sign',sl:'off',st:{def:18,hp:36},t:'#f4efe6'},
@@ -333,6 +339,12 @@ Object.assign(ITEMS,{
  penthousekey:{n:'The Key to the Penthouse Nobody Built',sl:'trinket',uq:'mythic',st:{acc:26,eva:20,crit:.04,rare:.3},t:'#2db3a6'},
  ribbonscissors:{n:'The Golden Ribbon-Cutting Scissors',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:36,twice:.08},t:'#f2c14e'},
  linenblazer:{n:'The Linen Blazer of Natural Light',sl:'body',uq:'divine',st:{hp:150,eva:30,def:10,resL:.25,ls:.04},t:'#fbf7ee'},
+ luckygum:{n:'The Golden Gumball Nobody Ever Got',sl:'trinket',uq:'mythic',st:{hp:90,def:18,coin:5},t:'#f2c14e'},
+ bakerpeel:{n:'The Master Baker’s Long Bread Shovel',sl:'main',uq:'legendary',st:{apen:.2,dmg:104,acc:34,crit:.04},t:'#b58a62'},
+ lastcoat:{n:'The Outfitter’s Last Good Coat',sl:'body',uq:'divine',st:{hp:180,def:18,regenP:.006,resC:.25,resA:.05},t:'#5e3f28'},
+ doorbelleye:{n:'The Doorbell Footage of Everyone',sl:'trinket',uq:'mythic',st:{acc:28,eva:22,aspd:.06,rare:.3},t:'#2db3a6'},
+ parcelknife:{n:'The Concierge’s Golden Parcel Knife',sl:'main',uq:'legendary',st:{apen:.2,dmg:100,acc:38,bleedC:.08},t:'#f2c14e'},
+ cashhoodie:{n:'The Cashmere Hoodie of the Third Investor',sl:'body',uq:'divine',st:{hp:160,eva:32,def:10,resC:.25,aspd:.04},t:'#d8ccbf'},
  cityreplica:{n:'The Key to the City (Replica)',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c49a22'},
  founderstick:{n:'The Founder’s Walking Stick',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#8a6142'},
  twinset:{n:'The Chairwoman’s Twinset',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},
