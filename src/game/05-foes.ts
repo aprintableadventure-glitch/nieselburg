@@ -77,6 +77,12 @@ const MON={
  palletmimic:{n:'Pallet Mimic',tp:'armoured',lv:240,s:'palletmimic',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['palletboard',.03],['steelcaps',.02]]},
  forklift:{n:'Forklift With Feelings',el:['light',.4],tp:'brute',act:'stun',lv:240,s:'forklift',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['scangun',.04],['hivis',.02],['crowbar2h',.015]]},
  hermit:{n:'The Lost Container Hermit',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'hermit',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['reeferhat',.5],['scangun',.5],['crowbar2h',.3]]},
+ /* V3 Stadtalt (R2 part 1, 21.12.2026): the arrival area on Cathedral Square, where the 1 stops. Tourist things that came alive.
+    Values come from FOE_CURVE (AREA_LV), lv/hp/dm here are only the shape (the same as Gate 3 in Hafenost) */
+ selfiestick:{n:'Selfie Stick Swarm',tp:'swift',lv:240,s:'selfiestick',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['souvtee',.03],['walksandal',.02]]},
+ cobble:{n:'Cobblestone That Trips Back',tp:'armoured',lv:240,s:'cobble',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['citymap',.03],['walksandal',.02]]},
+ sausagestand:{n:'Haunted Sausage Stand',el:['fire',.4],tp:'brute',act:'stun',lv:240,s:'sausagestand',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['guidebrolly',.04],['souvtee',.02],['flagpole2h',.015]]},
+ gargoyle:{n:'The Souvenir Gargoyle',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'gargoyle',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['tourhat',.5],['guidebrolly',.5],['flagpole2h',.3]]},
  /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
     Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
  clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},

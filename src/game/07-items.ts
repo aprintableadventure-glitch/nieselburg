@@ -77,6 +77,7 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  for(const[k,w]of Object.entries(X.prof)){const v=Math.round(bud*w*STAT_PER_PT[k]);if(v>0)st[k]=v}
  if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
+Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
 const setPieces=aid=>SETS.filter(X=>(X.zone?AR[aid]&&AR[aid].zone===X.zone:X.area===aid)&&!X.rare&&!X.fishing&&!X.night).flatMap(X=>X.items); /* I4: a region set drops in every area of its zone */
@@ -125,6 +126,9 @@ Object.assign(ITEMS,{
  /* V3 Hafenost (R1): loot from Gate 3 (items after Big Gaz get sockets with E6) */
  hivis:{n:'Hi-Vis Vest',sl:'body',st:{hp:70,eva:12,resL:.12},t:'#e08a2a'},scangun:{n:'Barcode Scanner Gun',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#2b2f35'},
  steelcaps:{n:'Steel-Toe Boots',sl:'feet',st:{def:10,hp:30,eva:6},t:'#5a5f6b'},palletboard:{n:'Pallet Board',sl:'off',st:{def:16,hp:30},t:'#b08a5a'},
+ souvtee:{n:'I Love Stadtalt T-Shirt',sl:'body',st:{hp:70,eva:12,resF:.12},t:'#c8323b'},guidebrolly:{n:'Tour Guide’s Umbrella',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#3b6fd1'},
+ walksandal:{n:'Sensible Walking Sandals',sl:'feet',st:{def:10,hp:30,eva:6},t:'#8a6142'},citymap:{n:'Laminated City Map',sl:'off',st:{def:16,hp:30},t:'#f4efe6'},
+ tourhat:{n:'Tour Group Sun Hat',sl:'head',st:{hp:40,eva:14,resL:.15},t:'#f2c14e'},
  reeferhat:{n:'Reefer Beanie',sl:'head',st:{hp:40,eva:14,resC:.15},t:'#3b6fd1'},
  /* F1/R1 part 2: loot from the two faction areas (Canteen Yard: Night Shift Union, Glass Office Car Park: Logistics Management) */
  unionfleece:{n:'Union Fleece',sl:'body',st:{hp:80,def:12,resF:.12},t:'#c8323b'},lockerkey:{n:'Locker Key on a Lanyard',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c8323b'},
@@ -162,6 +166,7 @@ Object.assign(ITEMS,{
  /* E7 (V3): real two-handed weapons (th:1). They take the main hand AND the off hand (equipping one moves the off-hand item to the bag),
     so their base values are higher than a one-hander's from the same area (about ×1.75 damage, ×1.5 accuracy, more armour pen.).
     Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
+ flagpole2h:{n:'Tour Guide’s Flag Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
  crowbar2h:{n:'Two-Metre Crowbar',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
  soupaddle:{n:'Industrial Soup Paddle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
  flipchart:{n:'Flip-Chart Easel',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5a34'},
@@ -243,6 +248,8 @@ Object.assign(ITEMS,{
  rota:{n:'The Rota Nobody Can Read',sl:'trinket',uq:'mythic',st:{eva:18,acc:18,xp:.08},t:'#f4efe6'},
  matrontorch:{n:'The Night Matron’s Torch',sl:'off',uq:'legendary',st:{acc:26,def:14,psn:.1},t:'#f2c14e'},
  hourscrubs:{n:'Scrubs of the Fourteenth Hour',sl:'body',uq:'divine',st:{hp:140,eva:20,regenP:.006,ls:.05,resL:.2},t:'#6fb7ff'},
+ pilgrimbadge:{n:'The Badge From Every Pilgrimage',sl:'trinket',uq:'mythic',st:{eva:24,acc:22,coin:5,rare:.3},t:'#f4efe6'},
+ goldbrolly:{n:'The Golden Tour Umbrella',sl:'main',uq:'legendary',st:{apen:.2,dmg:90,acc:34,twice:.08},t:'#f2c14e'},
  trackno:{n:'Tracking Number That Updates Itself',sl:'trinket',uq:'mythic',st:{eva:26,acc:20,coin:5,rare:.3},t:'#f4efe6'},
  goldjack:{n:'The Golden Pallet Jack Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:92,acc:32,twice:.08},t:'#f2c14e'},
  unionbadge:{n:'Fifty-Year Union Badge',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#f2c14e'},
@@ -326,6 +333,7 @@ Object.assign(ITEMS,{
  srcoat:{n:'The Bank Manager’s Pinstripe Overcoat',sl:'body',uq:'divine',st:{hp:260,def:27,regenP:.007,resL:.3,resC:.1},t:'#2b3040'},
  ovenapron:{n:'The Oven-Glove Apron',sl:'body',uq:'divine',st:{hp:180,def:13,regenP:.006,resF:.28,resC:.08},t:'#c8323b'},
  sofathrow:{n:'The Throw off the Sofa Nobody Wanted',sl:'body',uq:'divine',st:{hp:170,def:14,regenP:.006,resF:.25,resC:.1},t:'#8a5aa8'},
+ stonecardi:{n:'The Gargoyle’s Stone Cardigan',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resL:.25,resF:.1},t:'#9aa3ad'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
  birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},
  sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},

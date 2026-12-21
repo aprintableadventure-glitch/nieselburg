@@ -333,6 +333,42 @@ def far():
     # the lane back to the trade grounds at the bottom right
     R(c,136,100,146,110,'#55503f')
     return c
+def stadtalt():
+    """Stadtalt (V3, R2): the old town. The river along the top with the stone bridge, the cathedral with its two spires in the middle,
+    dense red roofs and narrow lanes around it, the market hall on the right and the bus stop of the 1 at the bottom left.
+    Later areas go up toward the bridge and the river."""
+    import math
+    c=C(W,H);R(c,0,0,W,H,'#6a6258');noise(c,0,0,W,H,['#71695e','#635b52','#7a7266'],2600)
+    # the river across the top, with a little island and the stone bridge
+    for x in range(W):
+        yc=8+round(2*math.sin(x/18))
+        R(c,x,0,x+1,yc+5,'#2f5a7a');c.px(x,yc+5,'#4a6a5a')
+        if x%6==0:c.px(x,yc-1+(x//6)%3,'#5f8fb0')
+    c.ell(130,6,10,2,'#3d5a32');noise(c,120,4,140,8,['#4a6b3a','#2e4a2b'],14)
+    R(c,76,0,88,14,'#8a8070');tall(76,0,88,14,2)
+    for y in range(1,13,3):c.line(76,y,87,y,'#a09888')
+    for y in(3,9):R(c,74,y,76,y+2,'#8a8070');R(c,88,y,90,y+2,'#8a8070')
+    # dense blocks of old houses with red roofs, cut by lanes
+    for x0,y0,x1,y1 in((2,18,40,44),(44,18,70,30),(96,18,150,32),(2,50,30,70),(112,40,128,56),(4,76,24,86),(118,66,158,84),(36,88,72,104),(100,90,158,106)):
+        roofs(c,x0,y0,x1,y1,['#9a4a32','#a85a3a','#8a3a2a','#b06a44','#7a3a2a','#c07a4a'],int((x1-x0)*(y1-y0)/8))
+    # the cathedral: long nave, the two spires at the west front (left), a little square in front
+    R(c,64,34,104,48,'#8a8a92');tall(64,34,104,48,4);R(c,64,34,104,36,'#a0a0aa')
+    for x in range(68,102,4):c.px(x,41,'#5a5a62')
+    R(c,56,30,64,40,'#9a9aa2');R(c,56,42,64,52,'#9a9aa2');tall(56,30,64,40,7);tall(56,42,64,52,7);c.px(59,29,'#c0c0c8');c.px(59,41,'#c0c0c8')
+    R(c,98,32,108,50,'#8a8a92');tall(98,32,108,50,3)
+    # the square in front of the cathedral, cobbled lighter, with the souvenir stand
+    R(c,40,46,56,72,'#8e8378');noise(c,40,46,56,72,['#a99b8b','#7d7267'],60);R(c,44,60,50,63,'#c8323b');c.line(44,60,49,60,'#f4efe6')
+    # the market hall on the right: a long hall with a glass roof
+    R(c,130,40,156,60,'#7d6a5a');tall(130,40,156,60,3);R(c,132,42,154,46,'#9fd3ff');c.line(132,44,153,44,'#5f8fb0')
+    # lanes: the bus street along the bottom, lanes up to the square and to the bridge
+    for (x0,y0,x1,y1) in((0,96,96,96),(24,96,48,72),(48,72,48,46),(48,46,82,16),(48,60,112,60),(112,60,130,50),(96,96,112,60)):
+        for t in range(0,101):
+            x=x0+(x1-x0)*t/100;y=y0+(y1-y0)*t/100;R(c,x-1,y-1,x+2,y+2,'#b0a493')
+    # the bus stop of the 1 at the bottom left: a shelter and a red sign
+    R(c,12,92,24,95,'#34373c');R(c,13,93,23,94,'#9fd3ff');c.line(26,88,26,96,'#9aa3ad');R(c,25,86,28,88,'#c8323b')
+    # trees on the little squares
+    for x,y in((34,52),(110,70),(90,84),(150,92),(6,46)):tree(c,x,y,2)
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -341,10 +377,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(depth(block()))),'square':uri(img(depth(square()))),'street':uri(img(depth(street()))),
- 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far())))}
+ 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far()))),'stadtalt':uri(img(depth(stadtalt())))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street','city','hafenost','trades','tfar'):
+    for n in('block','square','street','city','hafenost','trades','tfar','stadtalt'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})
