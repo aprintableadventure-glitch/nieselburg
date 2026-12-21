@@ -138,6 +138,17 @@ const MON={
  autoreply:{n:'Auto-Reply Thanking You for Your Stay',tp:'swift',act:'steal',lv:380,s:'autoreply',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['keyreel',.03],['cohostfleece',.02]]},
  saunapod:{n:'Sauna Pod From the Listing Photos',el:['fire',.4],act:'stun',lv:380,s:'saunapod',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['cohostfleece',.04],['kioskscreen',.02],['bagtrolley2h',.015]]},
  feecalc:{n:'The Cleaning Fee Calculator',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'feecalc',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['keyreel',.5],['cohostfleece',.5],['bagtrolley2h',.3]]},
+ /* R2 part 9 (21.12.2026): the fourth grounds against the beaten faction (400-440), the same shapes as Union Hall, Branch 7 and the Dark Store.
+    Old Town Heritage Society ground, the Founder's Crypt: the vault under the cathedral where the town's founder lies in stone and the Society keeps its oldest things */
+ tomblid:{n:'Tomb Lid That Shifts in Its Sleep',tp:'armoured',lv:420,s:'tomblid',hp:850,dm:[36,79],arm:12,acc:102,eva:76,sp:2.4,xp:62,c:[36,62],d:[['vergerstaff',.03],['vergercassock',.02]]},
+ cryptbat:{n:'Crypt Bat With a Season Ticket',tp:'swift',lv:420,s:'cryptbat',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['cryptslippers',.03],['vergerstaff',.02]]},
+ candlerack:{n:'Votive Candle Rack Burning Since Lent',el:['fire',.4],act:'stun',lv:420,s:'candlerack',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['vergercassock',.04],['cryptslippers',.02],['cryptbar2h',.015]]},
+ reliquary:{n:'The Reliquary That Hands Out Fines',el:['light',.6],ap:0.15,tp:'armoured',act:'ticket',lv:420,s:'reliquary',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['vergerstaff',.5],['vergercassock',.5],['cryptbar2h',.3]]},
+ /* Holiday Let Syndicate ground, Listing HQ: the attic of a merchant's house where the Syndicate's start-up office runs four hundred listings from one rack */
+ standdesk:{n:'Standing Desk That Will Not Sit Down',tp:'brute',lv:420,s:'standdesk',hp:850,dm:[36,79],arm:12,acc:100,eva:76,sp:2.4,xp:62,c:[36,62],d:[['monitorarm',.03],['deskcrank',.02]]},
+ smartspeaker:{n:'Smart Speaker Listening for Bookings',tp:'swift',act:'steal',lv:420,s:'smartspeaker',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['deskcrank',.03],['growthhoodie',.02]]},
+ serverfan:{n:'Server Fan Blowing Since Easter',el:['cold',.4],act:'stun',lv:420,s:'serverfan',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['growthhoodie',.04],['monitorarm',.02],['whiteboard2h',.015]]},
+ ratingengine:{n:'The Five-Star Rating Engine',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:420,s:'ratingengine',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['deskcrank',.5],['growthhoodie',.5],['whiteboard2h',.3]]},
  /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
     Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
  clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},

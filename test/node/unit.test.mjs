@@ -1884,3 +1884,27 @@ test('Stadtalt part 8: the Masons’ Lodge and the Booking Office open behind mi
   delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
   st.ak.s_laundry=g.AR.s_laundry.goal;st.flags.boss_s_laundry=1;assert.equal(g.isOpen('s_backoffice'),true);assert.equal(g.isOpen('s_lodge'),false);
 });
+
+/* ---------- R2 Stadtalt part 9: the fourth grounds against the beaten faction (400-440) ---------- */
+test('Stadtalt part 9: the Founder’s Crypt and Listing HQ open behind the third grounds, shaped like Union Hall and the Dark Store', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall','s_saltstore','s_stag']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['s_crypt','heritage','s_lodge','h_unionhall'],['s_hq','syndicate','s_backoffice','h_darkstore']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'stadtalt');assert.deepEqual(Array.from(g.areaLv(id)),[400,440]);
+   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'the end bosses come later');
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,420);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
+    for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=400,`${d} has a district item level`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Adelheid -> Syndicate -> the crypt opens only once the Masons' Lodge is cleared */
+  st.flags.boss_s_bridge=1;g.factionJoin(g.AR.s_bridge);assert.equal(st.fac,'syndicate');
+  st.ak.s_tower=g.AR.s_tower.goal;st.flags.boss_s_tower=1;
+  assert.equal(g.isOpen('s_crypt'),false,'not before the lodge is cleared');
+  st.ak.s_lodge=g.AR.s_lodge.goal;g.story('s_lodge');assert.equal(g.isOpen('s_crypt'),true);assert.equal(g.isOpen('s_hq'),false);
+  st.ak.s_crypt=g.AR.s_crypt.goal;g.story('s_crypt');assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='s_crypt'),'Mrs Birzer buys the ticket office');
+  /* the other way round */
+  delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
+  st.ak.s_laundry=g.AR.s_laundry.goal;st.flags.boss_s_laundry=1;st.ak.s_backoffice=g.AR.s_backoffice.goal;
+  assert.equal(g.isOpen('s_hq'),true);assert.equal(g.isOpen('s_crypt'),false);
+});
