@@ -101,3 +101,14 @@ body.ui-wood .cbook .cfoot .mute{color:#5e3f28}
 body.ui-wood .mapwrap .node:not(.hit){filter:drop-shadow(3px 4px 0 rgba(16,10,20,.5))}
 body.ui-wood .mapwrap{position:relative}
 body.ui-wood .mapwrap::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 28px rgba(10,6,14,.55);z-index:1}
+/* depth for the UI (Paket 5, Lutz 21.12.2026 "plastischer"): light from the top left everywhere. Boards get stepped
+   shading (lighter top left, darker bottom right), paper labels and sprites lift off with a hard pixel shadow, bars
+   are sunk into the board with a lit top row on the fill */
+body.ui-wood .card{background:linear-gradient(160deg,#3b2a1e 0 22%,#33241a 22% 78%,#2b1e15 78%);background-clip:padding-box}
+body.ui-wood .card .card{background:linear-gradient(160deg,#30211a 0 22%,#2a1d14 22% 78%,#231810 78%);background-clip:padding-box}
+body.ui-wood .card h3{filter:drop-shadow(2px 3px 0 rgba(10,6,4,.55))}
+body.ui-wood .slot img.px,body.ui-wood .portrait img.px,body.ui-wood .card h3 img.px{filter:drop-shadow(2px 2px 0 rgba(10,6,4,.55))}
+body.ui-wood .bar{box-shadow:inset 0 2px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,236,200,.12)}
+body.ui-wood .bar>i{box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.25)}
+body.ui-wood .portrait{box-shadow:inset 2px 2px 0 rgba(0,0,0,.5),inset -2px -2px 0 rgba(255,236,200,.12)}
+body.ui-wood .slot{box-shadow:inset 3px 3px 0 #1f150f,inset -2px -2px 0 #6d4b31,2px 2px 0 rgba(0,0,0,.25)}
