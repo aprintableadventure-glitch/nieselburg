@@ -41,7 +41,7 @@ const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf(
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
-REGION_SIGNS.stadtalt=[[336,178,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map */
+REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -139,6 +139,8 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_laundry',t:'A cellar vault next to the Turnover Laundry, “ideal as a wine bar or a very small flat”'},
  {at:'s_lodge',t:'The masons’ old stone store behind the cathedral, “a loft with a view of eternity”, while the scaffolding was down for a day'},
  {at:'s_backoffice',t:'Two pews and the vestry of the old chapel, sold off by a Syndicate that had run out of room for its servers'},
+ {at:'s_crypt',t:'The vault’s old ticket office at the top of the crypt stairs, “a kiosk with a captive audience”'},
+ {at:'s_hq',t:'The merchant’s attic by the river, beanbag included, from a Syndicate that has moved its office “to the cloud”'},
  {at:'inspector',t:'The top three floors of the Patrician Tower, “The Patrician Lofts, Phase Two”, from a Syndicate that owes the bank for the rest'},
  {at:'cleaningcrew',t:'The vaults under the old town with their fourteenth-century arch, from a Syndicate that needed cash again'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
@@ -165,6 +167,8 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_laundry',t:'TURNOVER LAUNDRY: now accepting outside linen. Same-day service. Minibar charges remain at your own risk.'},
  {at:'s_lodge',t:'CATHEDRAL MASONS’ LODGE: open yard day on Saturday. Watch a pinnacle being carved. Bring a cushion, it takes years.'},
  {at:'s_backoffice',t:'BOOKING OFFICE: now with real staff. One of them. Complaints by post only. Replies within thirty years.'},
+ {at:'s_crypt',t:'FOUNDER’S CRYPT: open again for guided tours. Candles 50p. The founder is out at the moment and will be back shortly.'},
+ {at:'s_hq',t:'MERCHANT’S ATTIC TO LET: river view, one neon sign (HOSPI), smart speaker removed. It still listens, but only to Mrs Birzer.'},
  {at:'inspector',t:'THE PATRICIAN LOFTS: nine units, one staircase, no lift. “Fitness included.” Listed status under review. By us.'},
  {at:'cleaningcrew',t:'WINE BAR TO LET: vaulted cellar, fourteenth-century arch, faint smell of fabric softener. Ask Mrs Birzer.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',

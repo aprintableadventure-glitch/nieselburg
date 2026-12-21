@@ -536,3 +536,17 @@ Object.assign(BGW,{
   r(104,0,48,96,'#2b2f35');r(112,6,32,52,'#5e544c');r(116,10,24,46,'#8a5aa8');r(127,10,2,46,'#5e544c');r(116,30,24,2,'#5e544c');glow(x,128,34,30,'rgba(138,90,168,.12)');r(124,64,8,6,'#c8323b');
   for(const sx of[8,52,164,208]){box(r,sx,34,40,30,'#1b1b22');r(sx+3,37,34,24,['#6fb7ff','#52a84a','#f2c14e','#f29aa8'][(sx/52|0)%4]);for(let k=0;k<4;k++)r(sx+6,40+k*5,10+fl(rnd()*18),2,'#1b1b22');r(sx+17,64,6,8,'#34373c')}
   floorP(r,'#5e544c','#3e3630',true,128,40,22);for(const tx of[4,160])box(r,tx,BGW_FL+2,92,8,'#8a6142');r(120,BGW_FL+18,16,4,'#c8323b')}});
+/* R2 part 9 (21.12.2026): the fourth Stadtalt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Founder's Crypt: low round vaults on squat pillars, votive candles along the wall, the founder's plinth in the middle (empty once you have met him), stone tombs on the right */
+ s_crypt(r,x,rnd){r(0,0,256,96,'#3e3630');for(let i=0;i<256;i+=64){box(r,i,0,10,96,'#5e544c');r(i+10,0,54,8,'#4a423a');r(i+14,8,46,6,'#4a423a');r(i+20,14,34,4,'#4a423a')}
+  box(r,104,46,48,50,'#7d7267');r(106,48,44,6,'#a89c8a');box(r,114,26,28,20,'#2b2f35');r(120,30,16,12,'#1b1b22');
+  for(let i=18;i<256;i+=58){r(i,62,6,14,'#f4efe6');r(i+2,58,2,4,'#f2c14e');glow(x,i+3,58,10,'rgba(242,193,78,.12)')}
+  box(r,190,60,58,36,'#a89c8a');r(190,58,58,4,'#c8bca8');box(r,202,70,34,14,'#7d7267');
+  floorP(r,'#5e544c','#3e3630',true,128,40,22);speckle(r,rnd,0,BGW_FL,256,48,['#7d7267','#4a423a'],40,2,1)},
+ /* Listing HQ: a timbered merchant's attic, a pink neon sign, a standing desk, a beanbag and the rack in the corner with its blinking lights */
+ s_hq(r,x,rnd){r(0,0,256,96,'#c8b090');for(let i=0;i<256;i+=52){r(i,0,5,96,'#5e3f28');r(i,40,52,4,'#5e3f28')}r(0,0,256,8,'#5e3f28');r(0,0,128,3,'#3e2a1f');
+  box(r,76,12,104,14,'#1b1b22');r(82,16,92,6,'#f29aa8');glow(x,128,19,34,'rgba(242,154,168,.12)');
+  box(r,190,24,44,72,'#2b2f35');for(let y=30;y<92;y+=8){r(194,y,36,5,'#474d58');r(197,y+2,2,1,rnd()<.5?'#52a84a':'#6fb7ff');r(201,y+2,2,1,rnd()<.3?'#c8323b':'#52a84a')}
+  box(r,14,52,60,6,'#8a6142');r(20,58,3,38,'#9aa3ad');r(66,58,3,38,'#9aa3ad');box(r,24,30,40,22,'#2b2f35');r(28,34,32,14,'#6fb7ff');
+  floorP(r,'#8a6142','#5e3f28',false,128,40,14);box(r,100,BGW_FL+6,40,18,'#8a5aa8');r(104,BGW_FL+4,32,4,'#a87ac8')}});
