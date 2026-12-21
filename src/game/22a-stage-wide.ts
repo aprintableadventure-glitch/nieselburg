@@ -113,7 +113,7 @@ Object.assign(BGW,{
   lamp(r,x,128,14,'#6c7380','rgba(112,220,201,.06)');shopFloor(r,rnd,'#474d58','#2b2f36')},
  shop_laser(r,x,rnd){plankWall(r,0,0,256,96,'#cc9450','#a0703a',12);r(0,0,256,4,'#6e4a24');
   for(let y=16;y<80;y+=16){box(r,6,y,80,3,'#6e4a24');for(let i=8;i<82;i+=10)box(r,i,y-9,8,9,['#b58a62','#e8c088','#8a6142'][fl(i/10)%3])}
-  box(r,170,20,80,52,'#474d58');r(174,24,72,30,'#2b2f36');r(206,30,2,18,'#e8636d');glow(x,207,40,22,'rgba(232,99,109,.12)');r(174,58,72,10,'#6c7380');for(let i=178;i<242;i+=8)r(i,60,4,4,'#94d26a');
+  box(r,170,20,80,52,'#474d58');r(174,24,72,30,'#2b2f36');glow(x,207,40,22,'rgba(232,99,109,.12)');   /* the beam itself moves (SCENE_ANIM) */r(174,58,72,10,'#6c7380');for(let i=178;i<242;i+=8)r(i,60,4,4,'#94d26a');
   box(r,110,8,40,30,'#fbf7ee');r(114,12,32,20,'#faea9c');r(122,16,16,12,'#ee7ab4');   /* the ring light */
   for(let i=0;i<5;i++)box(r,96+i*14,80,12,16,'#b58a62');shopFloor(r,rnd,'#8a6142','#5e3f28',false)},
  shop_batrick(r,x,rnd){plankWall(r,0,0,256,96,'#8a6142','#5e3f28',14);
@@ -155,7 +155,7 @@ Object.assign(BGW,{
   for(let i=0;i<4;i++)box(r,30+i*60,70,30,20,'#474d58');shopFloor(r,rnd,'#7d7267','#4f463e')},
  fish(r,x,rnd){bands(r,['#6fa0f0','#a8d6ff','#bdf2e6'],0,26);for(let i=0;i<9;i++){const h=10+fl(rnd()*14);box(r,i*30,26-h+8,26,h,['#7d7267','#a99b8b','#d8ccbf'][i%3]);for(let k=0;k<3;k++)r(i*30+4+k*7,30-h+8,4,4,'#faea9c')}
   r(0,34,256,62,'#2f5a7a');for(let i=0;i<40;i++)r(fl(rnd()*250),40+fl(rnd()*52),6,1,'#4a7ea6');box(r,110,0,36,50,'#a99b8b');r(116,0,24,6,'#d8ccbf');r(126,6,4,30,'#7fb0d0');speckle(r,rnd,112,40,32,14,['#7fb0d0'],20,2,1);
-  for(const[fx,fy]of[[60,70],[180,64],[210,84]] as [number,number][])r(fx,fy,12,4,'#1f3a52');
+  /* the fish shadows swim as SCENE_ANIM overlays */
   box(r,0,86,256,10,'#d8ccbf');floorP(r,'#a99b8b','#7d7267',true,128,40,32)}});
 
 /* ---------------- market square and the street ---------------- */
