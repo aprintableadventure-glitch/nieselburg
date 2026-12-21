@@ -1367,6 +1367,27 @@ def ratingengine():
     for x,y in((2,4),(60,10),(2,40),(60,36)):c.rect(x,y,x+1,y+1,Y)
     shade3(c);mood(c,20,38,26,'smug',col='#6fb7ff',w=3,h=3,my=36,mw=10);return c
 FOES.update({'tomblid':tomblid,'cryptbat':cryptbat,'candlerack':candlerack,'reliquary':reliquary,'standdesk':standdesk,'smartspeaker':smartspeaker,'serverfan':serverfan,'ratingengine':ratingengine})
+# ---------------- Stadtalt (R2 part 10, 21.12.2026): the end bosses (~440), 128x128 ----------------
+def founder():
+    c=C(128,128);ST='#a89c8a';LS='#c8bca8';MOSS='#5aa845'
+    bigman(c,ST,ST,'#9a8e7c',skin=LS,beard='#9a8e7c',shoes='#7d7267')
+    c.rect(44,0,84,10,'#c49a22')
+    for x in(44,56,68,80):c.rect(x,-1,x+4,2,'#c49a22')
+    c.rect(48,2,52,6,MOSS);c.rect(76,4,80,8,MOSS);c.rect(62,0,66,4,Y)
+    c.rect(60,56,64,92,'#7d7267');c.line(40,64,48,76,'#7d7267');c.line(86,60,90,70,'#7d7267')
+    c.rect(108,10,114,100,'#9aa3ad');c.rect(98,46,124,52,'#c49a22');c.rect(106,52,116,58,ST)
+    c.rect(20,118,108,127,'#7d7267');c.rect(24,120,30,124,MOSS);c.rect(96,121,102,125,MOSS)
+    shade3(c);bigface(c,skin=LS);return c
+def algorithm():
+    c=C(128,128);RK='#2b2f35';GRN='#5fb86c'
+    c.rect(30,20,98,122,RK);c.rect(38,28,90,66,'#6fb7ff')
+    for y in(74,88,102):c.rect(38,y,90,y+6,'#474d58');c.rect(92,y,96,y+4,GRN)
+    c.rect(92,74,96,78,Y)
+    c.poly([(30,70),(4,90),(10,96),(30,82)],'#3b6fd1');c.poly([(98,70),(124,90),(118,96),(98,82)],'#3b6fd1')
+    c.poly([(4,16),(16,2),(28,16)],R);c.rect(12,16,20,30,R);c.poly([(100,16),(112,2),(124,16)],GRN);c.rect(108,16,116,30,GRN)
+    c.rect(24,120,104,126,'#474d58')
+    shade3(c);mood(c,48,72,40,'smug',col=K,w=4,h=4,my=56,mw=12);return c
+FOES.update({'founder':founder,'algorithm':algorithm})
 def rle(row):
     o='';i=0
     while i<len(row):

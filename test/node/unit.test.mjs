@@ -388,8 +388,8 @@ test('Hafenost: old 0.131 save keeps loading and gets no region areas by itself'
 });
 
 /* ---------- R2 Stadtalt part 1: the line 1 and Cathedral Square ---------- */
-test('Stadtalt: the 1 runs (still being built), Cathedral Square opens only on line 1 after Big Gaz', ()=>{
-  const g=game(),st=g.st,R=g.REGIONS.stadtalt;assert.equal(R.built,1,'the 1 runs');assert.equal(R.wip,1,'marked as still being built');
+test('Stadtalt: the 1 runs, Cathedral Square opens only on line 1 after Big Gaz', ()=>{
+  const g=game(),st=g.st,R=g.REGIONS.stadtalt;assert.equal(R.built,1,'the 1 runs');assert.ok(!R.wip,'no longer marked as still being built (R2 part 10)');assert.deepEqual(Array.from(R.boss),['s_crypt','s_hq']);
   const A=g.AR.s_dom;assert.ok(A&&A.zone==='stadtalt'&&A.reg==='stadtalt'&&A.from==='bus','arrival area on the Stadtalt map');
   assert.deepEqual(Array.from(g.areaLv('s_dom')),[230,250],'made for level 230-250 like Gate 3');
   assert.equal(g.isOpen('s_dom'),false);st.flags.boss_busstop=1;assert.equal(g.isOpen('s_dom'),false,'Big Gaz alone does not open it');
@@ -692,9 +692,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,10); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,12); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-5);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-6);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
@@ -1891,7 +1891,7 @@ test('Stadtalt part 9: the Founder’s Crypt and Listing HQ open behind the thir
   for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall','s_saltstore','s_stag']){st.ak[id]=g.AR[id].goal;g.story(id)}
   for(const[id,vs,from,h]of[['s_crypt','heritage','s_lodge','h_unionhall'],['s_hq','syndicate','s_backoffice','h_darkstore']]){const A=g.AR[id],H=g.AR[h];
    assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'stadtalt');assert.deepEqual(Array.from(g.areaLv(id)),[400,440]);
-   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'the end bosses come later');
+   assert.equal(A.goal,H.goal);
    assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
    A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,420);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
     assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
@@ -1907,4 +1907,34 @@ test('Stadtalt part 9: the Founder’s Crypt and Listing HQ open behind the thir
   delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
   st.ak.s_laundry=g.AR.s_laundry.goal;st.flags.boss_s_laundry=1;st.ak.s_backoffice=g.AR.s_backoffice.goal;
   assert.equal(g.isOpen('s_hq'),true);assert.equal(g.isOpen('s_crypt'),false);
+});
+
+/* ---------- R2 Stadtalt part 10: the end bosses (~440); beating yours cleans up Stadtalt ---------- */
+test('Stadtalt part 10: the Town Founder’s Statue and The Algorithm wait at 440 like Unit 9 and Horst', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.s_crypt.boss,'founder');assert.equal(g.AR.s_hq.boss,'algorithm');
+  for(const[k,h]of[['founder','unit9'],['algorithm','horst']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,440,`${k} shows level 440`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.equal(m.eva,o.eva);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`);assert.ok(g.CUTS[k],`${k} has its end cutscene`)}
+  assert.deepEqual(Array.from(g.areaLv('s_crypt',0,1)),[440,450]);assert.deepEqual(Array.from(g.areaLv('s_hq',0,1)),[440,450]);
+  assert.ok(g.REGION_END.stadtalt&&g.REGION_END.stadtalt.head,'front page');
+  /* the mechanics speak in their own words */
+  const st=g.st,S=g.stats(),f=M.founder,a=M.algorithm;
+  const c={ehp:f.hp,et:0,mdk:f.mech.dark.every-.05};g.bossMech(S,f,c,.1);assert.equal(c.dk,f.mech.dark.dur,'candles out');assert.match(c.el,/candles/);
+  for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/relights/);
+  const c2={ehp:a.hp,et:0,ra:a.mech.rally.every-.05};g.bossMech(S,a,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/Surge pricing/);
+});
+test('Stadtalt part 10: beating your side\'s end boss cleans up Stadtalt and the other lines run again', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall','s_saltstore','s_stag'])st.ak[id]=g.AR[id].goal;
+  /* beat Jonas -> Heritage Society: The Algorithm on Syndicate ground is your end boss */
+  st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
+  st.ak.s_laundry=g.AR.s_laundry.goal;st.flags.boss_s_laundry=1;st.ak.s_backoffice=g.AR.s_backoffice.goal;
+  assert.equal(g.isOpen('s_hq'),true);assert.equal(g.bossReady(g.AR.s_hq),false,'not cleared yet');
+  st.ak.s_hq=g.AR.s_hq.goal;st.bossCD=0;assert.equal(g.bossReady(g.AR.s_hq),true,'The Algorithm is ready');
+  assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('hafenost'),false);
+  st.flags.boss_s_hq=1;assert.equal(g.regionCleared(),true,'beating The Algorithm cleans up Stadtalt');assert.equal(g.lineRuns('hafenost'),true,'the other lines run again');
+  st.flags.algorithm=1;assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='algorithm'),'Mrs Birzer buys Listing HQ');
+  assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='algorithm')).id,'algorithm');
+  assert.ok(g.regionEndAds('stadtalt').length>=2,'front-page ads');
 });

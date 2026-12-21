@@ -46,6 +46,8 @@ const regionEndCut=(reg:string,boss:string,photo:string,t:string)=>{const E=REGI
  {bg:'paper',head:E.head,sub:E.sub,photo,ads:()=>regionEndAds(reg),who:'vance:h',t:`Next morning the Gazette sends its photographer to ${REGIONS[reg].n}: Mrs Birzer, a hard hat over the new coat, in front of her latest property. You are not in the photo. Again.`},
  {bg:'city',a:[],t:E.back}]};
 (CUTS as Dict).horst=regionEndCut('hafenost','horst','h_unionhall','Horst folds his strike armband like a flag after a parade. By the evening the hall has a new sign, HUB 7, and the harbour is quiet in a way that it has never been at night.');
+(CUTS as Dict).founder=regionEndCut('stadtalt','founder','s_crypt','The founder sits back down on his plinth with a sound like a door closing in 1142. By the evening the crypt has a booking page, and the old town is quiet in a way it has never been in the tourist season.');
+(CUTS as Dict).algorithm=regionEndCut('stadtalt','algorithm','s_hq','The green light stays on and the screens go black. Four hundred listings disappear one by one, and the old town is quiet in a way it has never been in the tourist season.');
 (CUTS as Dict).unit9=regionEndCut('hafenost','unit9','h_darkstore','Unit 9’s green eye goes out. In the dark store somebody switches the lights on by hand, and the harbour is quiet in a way that it has never been at night.');
 /* 0.13x (roadmap A2): the end-of-V2 front page shows what your run changed: the rents, the shops you let and your lodger on the street (W1) */
 const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards. Enquiries to Mrs Birzer, in writing, never.',

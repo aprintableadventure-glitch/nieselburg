@@ -11,7 +11,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   d:'The harbour in the east: warehouses, cranes, parcel robots and a night shift that never ends. Parcels that never arrive, scanners that never stop beeping and a management that keeps saying “we are a family”.',
   plan:'A logistics park “with waterside living”. The waterside is the loading dock.',
   bye:'The 5 leaves without you, full of people in hi-vis vests asleep against the windows.'},
- stadtalt:{n:'Stadtalt',line:1,c:'#c8323b',x:300,y:204,path:[[200,280]],lv:[230,450],built:1,wip:1,
+ stadtalt:{n:'Stadtalt',line:1,c:'#c8323b',x:300,y:204,path:[[200,280]],lv:[230,450],built:1,boss:['s_crypt','s_hq'],
   d:'The old town around the cathedral and the stone bridge: tour groups with little flags, buskers, guides and cobblestones under heritage protection, one by one.',
   plan:'A holiday flat in every second house, with a key box at every door.',
   bye:'The 1 leaves without you. A tour group waves from the back window, all with the same umbrella.'},
@@ -142,7 +142,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_crypt',t:'The vault’s old ticket office at the top of the crypt stairs, “a kiosk with a captive audience”'},
  {at:'s_hq',t:'The merchant’s attic by the river, beanbag included, from a Syndicate that has moved its office “to the cloud”'},
  {at:'inspector',t:'The top three floors of the Patrician Tower, “The Patrician Lofts, Phase Two”, from a Syndicate that owes the bank for the rest'},
- {at:'cleaningcrew',t:'The vaults under the old town with their fourteenth-century arch, from a Syndicate that needed cash again'}]};
+ {at:'cleaningcrew',t:'The vaults under the old town with their fourteenth-century arch, from a Syndicate that needed cash again'},
+ {at:'founder',t:'The founder’s empty plinth in the crypt and the vault around it, “a statement space”, from a Syndicate that wanted it for a wine bar'},
+ {at:'algorithm',t:'Listing HQ and all four hundred listings in it, for one pound and the beanbag, from a Syndicate that could no longer set its own prices'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -170,10 +172,16 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_crypt',t:'FOUNDER’S CRYPT: open again for guided tours. Candles 50p. The founder is out at the moment and will be back shortly.'},
  {at:'s_hq',t:'MERCHANT’S ATTIC TO LET: river view, one neon sign (HOSPI), smart speaker removed. It still listens, but only to Mrs Birzer.'},
  {at:'inspector',t:'THE PATRICIAN LOFTS: nine units, one staircase, no lift. “Fitness included.” Listed status under review. By us.'},
- {at:'cleaningcrew',t:'WINE BAR TO LET: vaulted cellar, fourteenth-century arch, faint smell of fabric softener. Ask Mrs Birzer.'}]};
+ {at:'cleaningcrew',t:'WINE BAR TO LET: vaulted cellar, fourteenth-century arch, faint smell of fabric softener. Ask Mrs Birzer.'},
+ {at:'founder',t:'CRYPT BAR, NOW TAKING BOOKINGS: ambient tombs, candlelit tables, one empty plinth. The founder has been moved to the car park.'},
+ {at:'algorithm',t:'FOUR HUNDRED HOLIDAY LETS UNDER NEW MANAGEMENT: prices now set by hand, by Mrs Birzer. They went up.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
+ back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ stadtalt:{head:'STADTALT OLD TOWN “CLEANED UP”',
+ sub:'Local landlady: “Old walls, new keys”',
+ ads:['NOTICE: all rents in Stadtalt have been reviewed. Upwards. Listed buildings, listed prices.','FOR SALE: one stone sceptre, one blinking green light. Separately. Ask at Cathedral Square.'],
  back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'}};
 const birzerBuys=(reg:string)=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
 const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};
