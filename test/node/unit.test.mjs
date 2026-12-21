@@ -410,6 +410,33 @@ test('Stadtalt: Cathedral Square foes, loot and legends match Gate 3 in shape', 
   assert.equal(g.ITEMS.flagpole2h.th,1,'a real two-hander');
 });
 
+/* ---------- R2 Stadtalt part 2: the two old-town factions and their first areas ---------- */
+test('Stadtalt factions: Heritage Society and Holiday Let Syndicate, each with leader, perks, three bosses and its own first area', ()=>{
+  const g=game(),F=g.FACTIONS,ids=g.factionsOf('stadtalt');
+  assert.deepEqual(ids.sort(),['heritage','syndicate']);
+  assert.equal(g.facRival('heritage'),'syndicate');assert.equal(g.facRival('syndicate'),'heritage');assert.equal(g.facRival('union'),'mgmt','Hafenost pairs unchanged');
+  for(const k of ids){const f=F[k];assert.ok(f.n&&f.lead&&f.d&&f.perks.length>=3,`${k} complete`);assert.equal(f.bosses.length,3);
+   const A=g.AR[f.area];assert.ok(A&&A.zone==='stadtalt'&&A.reg==='stadtalt'&&A.fac===k,`${k} has its area`);assert.equal(A.from,'s_dom');assert.deepEqual(Array.from(g.areaLv(A.id)),[250,270]);
+   assert.ok(g.WHO[f.s],`${f.s} has a name for portraits`);assert.ok(g.facFx(k).length>=3,'perk lines for the wiki')}
+  const C=g.CUTS.s_dom;assert.ok(C&&C.length>=4,'intro cutscene for both factions');
+  assert.ok(C.some(p=>p.t.includes(F.heritage.lead))&&C.some(p=>p.t.includes(F.syndicate.lead)),'both leaders speak');
+});
+test('Stadtalt factions: both first areas open once Cathedral Square is cleared; foes match the Hafenost faction areas in shape', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  assert.equal(g.isOpen('s_museum'),false);assert.equal(g.isOpen('s_keybox'),false);
+  st.ak.s_dom=g.AR.s_dom.goal;g.story('s_dom');
+  assert.equal(g.isOpen('s_museum'),true);assert.equal(g.isOpen('s_keybox'),true);assert.equal(g.isOpen('h_canteen'),false,'Hafenost stays shut');
+  assert.ok((st.csq||[]).includes('s_dom'),'faction intro queued');
+  for(const[id,h]of [['s_museum','h_canteen'],['s_keybox','h_office']]){const A=g.AR[id],H=g.AR[h];
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,260);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=250,`${d} has a district item level`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+   st.ak[id]=A.goal;g.story(id)}
+  assert.equal(g.ITEMS.halberd2h.th,1);assert.equal(g.ITEMS.suitcase2h.th,1);
+  assert.deepEqual([...g.birzerBuys('stadtalt').map(b=>b.at)],['s_dom','s_museum','s_keybox'],'Mrs Birzer buys in both faction areas');
+});
+
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');

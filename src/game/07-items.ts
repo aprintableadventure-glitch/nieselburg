@@ -77,6 +77,7 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  for(const[k,w]of Object.entries(X.prof)){const v=Math.round(bud*w*STAT_PER_PT[k]);if(v>0)st[k]=v}
  if(!Object.keys(st).length){const k=Object.keys(X.prof)[0];st[k]=1}
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
+Object.assign(ICON_OF,{attendcardi:'fleece',heritagebrooch:'pendant',donttouch:'chalkboard',halberd2h:'poker',cityreplica:'bigkey',founderstick:'broom',twinset:'fleece',superhostcap:'cap',keybunch:'key',hotelslip:'socks',suitcase2h:'bag',mastercode:'card',feemop:'broom',passivegilet:'waistcoat'}); /* R2 Stadtalt part 2: the two faction areas */
 Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
@@ -135,6 +136,11 @@ Object.assign(ITEMS,{
  canteentray:{n:'Canteen Tray',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
  callheadset:{n:'Call-Centre Headset',sl:'head',st:{eva:16,acc:10,resL:.12},t:'#2b2f35'},laserptr:{n:'Laser Pointer',sl:'main',st:{apen:0.12,dmg:42,acc:18},t:'#c8323b'},
  loafers:{n:'Leather Loafers',sl:'feet',st:{eva:12,hp:30,acc:6},t:'#5b3d22'},
+ /* R2 part 2: loot from the two Stadtalt faction areas (Old Town Museum Courtyard: Heritage Society, Key Box Alley: Holiday Let Syndicate) */
+ attendcardi:{n:'Museum Attendant’s Cardigan',sl:'body',st:{hp:80,def:12,resF:.12},t:'#2e7a3e'},heritagebrooch:{n:'Heritage Society Brooch',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c49a22'},
+ donttouch:{n:'Please Do Not Touch Sign',sl:'off',st:{def:18,hp:36},t:'#f4efe6'},
+ superhostcap:{n:'Superhost Baseball Cap',sl:'head',st:{eva:16,acc:10,resL:.12},t:'#8a5aa8'},keybunch:{n:'Bunch of Spare Keys',sl:'main',st:{apen:0.12,dmg:42,acc:18},t:'#c9ced6'},
+ hotelslip:{n:'Complimentary Slippers',sl:'feet',st:{eva:12,hp:30,acc:6},t:'#fbf7ee'},
  /* R1 part 2b: loot from the two faction second areas (The Picket Line at Hall A: Union, Automated Cold Store: Management) */
  strikebeanie:{n:'Picket Line Beanie',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#c8323b'},picketpole:{n:'Picket Sign Pole',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#b07a3a'},
  unionworkwear:{n:'Union Work Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#2b3440'},
@@ -166,6 +172,8 @@ Object.assign(ITEMS,{
  /* E7 (V3): real two-handed weapons (th:1). They take the main hand AND the off hand (equipping one moves the off-hand item to the bag),
     so their base values are higher than a one-hander's from the same area (about ×1.75 damage, ×1.5 accuracy, more armour pen.).
     Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
+ halberd2h:{n:'Museum Halberd (Do Not Remove)',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
+ suitcase2h:{n:'Overpacked Suitcase on a Handle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5aa8'},
  flagpole2h:{n:'Tour Guide’s Flag Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
  crowbar2h:{n:'Two-Metre Crowbar',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
  soupaddle:{n:'Industrial Soup Paddle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
@@ -252,6 +260,12 @@ Object.assign(ITEMS,{
  goldbrolly:{n:'The Golden Tour Umbrella',sl:'main',uq:'legendary',st:{apen:.2,dmg:90,acc:34,twice:.08},t:'#f2c14e'},
  trackno:{n:'Tracking Number That Updates Itself',sl:'trinket',uq:'mythic',st:{eva:26,acc:20,coin:5,rare:.3},t:'#f4efe6'},
  goldjack:{n:'The Golden Pallet Jack Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:92,acc:32,twice:.08},t:'#f2c14e'},
+ cityreplica:{n:'The Key to the City (Replica)',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c49a22'},
+ founderstick:{n:'The Founder’s Walking Stick',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#8a6142'},
+ twinset:{n:'The Chairwoman’s Twinset',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},
+ mastercode:{n:'The Master Code for Every Key Box',sl:'trinket',uq:'mythic',st:{acc:26,eva:20,crit:.04,rare:.3},t:'#6fb7ff'},
+ feemop:{n:'The Cleaning-Fee Mop',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:36,twice:.08},t:'#8a5aa8'},
+ passivegilet:{n:'The Quilted Gilet of Passive Income',sl:'body',uq:'divine',st:{hp:150,eva:30,def:10,resL:.25,ls:.04},t:'#2b3440'},
  unionbadge:{n:'Fifty-Year Union Badge',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#f2c14e'},
  urntap:{n:'The Urn Tap That Never Closes',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,psn:.08},t:'#c9ced6'},
  nightapron:{n:'The Night Canteen Apron',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#c8323b'},

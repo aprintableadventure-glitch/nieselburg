@@ -374,6 +374,10 @@ def _dot():return person('#4a7ea6','short','#c9ced6',skin=SKD,draw=lambda c:(c.e
 def _tamsin():return person('#1b2550','bob','#2b2f36',glasses='#1b1b22',lips=R,draw=lambda c:(c.poly([(40,72),(48,88),(56,72)],'#fbf7ee'),c.line(40,72,48,95,'#3b6fd1'),c.line(56,72,48,95,'#3b6fd1'),c.rect(44,86,52,95,'#fbf7ee'),c.rect(45,88,51,89,'#3b6fd1'),c.rect(6,70,26,95,'#cc9450'),c.rect(8,74,24,95,'#fbf7ee'),[c.rect(10,y,22,y,'#7d838d') for y in(79,83,87,91)],c.rect(12,68,20,72,'#9aa3ad')),look='smug')
 LODGE_P={'lg_'+n[1:]:globals()[n] for n in '_guenther _waltraud _kevin _brigitte _uwe _poelzl _lars _fredi _hildegard _bodo _renate _juergen _jasmin _detlef _marianne _klausdieter _gisela _gernot'.split()}
 CH.update(LODGE_P);CH.update({'gran':_gran,'brunhilde':_brunhilde,'fkevin':_fkevin,'dot':_dot,'tamsin':_tamsin})
+# Stadtalt faction leaders (R2 part 2, 21.12.2026): Chairwoman Adelheid (Heritage Society) and Superhost Jonas (Holiday Let Syndicate)
+def _adelheid():return person('#2e7a3e','perm','#f4efe6',glasses='#c49a22',lips=R,moods='nhas',draw=lambda c:(c.rect(30,74,66,78,'#d2efa6'),[c.ell(x,80,2,2,WH) for x in range(34,64,5)],c.rect(70,72,92,95,'#c9a070'),c.rect(74,78,88,79,K),c.rect(74,83,88,84,K),c.rect(78,68,84,73,'#9aa3ad')),look='stern')
+def _jonas():return person('#fbf7ee','short','#6e4a24',moods='nhas',draw=lambda c:(c.rect(4,74,30,95,'#8a5aa8'),c.rect(66,74,92,95,'#8a5aa8'),[c.rect(6,y,28,y,'#673c92') for y in(80,86,92)],[c.rect(68,y,90,y,'#673c92') for y in(80,86,92)],c.rect(30,12,66,17,'#1b1b22'),c.rect(34,13,44,16,'#454b54'),c.rect(52,13,62,16,'#454b54')),look='smug')
+CH.update({'adelheid':_adelheid,'jonas':_jonas})
 def rle(row):
     o='';i=0
     while i<len(row):
