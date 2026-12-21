@@ -4,7 +4,7 @@ O off hand, Q neck, P/X class colours); every worn item recolours its slot and d
 (base, light, three shades) under their own characters so the game can recolour them; everything else gets a fixed colour.
 Run: python3 art/bighero.py  -> writes ST_HERO into src/game/03a-style-test.ts, preview /tmp/bighero.png"""
 import json,re,os
-from px import C,K,dark,light,hx,render
+from px import C,K,dark,light,hx,render,snap_pal
 from chunky import shade3,eyes,nose,head,hand,SK,EYE,WH
 
 T='#d7ded9';Lc='#4a5a7a';F='#3a3f47';H='#3b6fd1';M='#8c5a34';O='#7d858f';Q='#e0c030';PA='#ff00a0';XA='#a000ff'
@@ -197,7 +197,7 @@ def build():
     accs={}
     for d in range(6):
         for slot,col in (('P',PA),('X',XA)):accs[f'{d}{slot}']=diff(B,rows(make(accs=[acc(d,col)])))
-    out={'base':B,'looks':{k:v for k,v in looks.items() if v},'acc':accs,'tone':TONE_CH,'pal':{v:k for k,v in FIXED.items()},'slots':SLOTS}
+    out={'base':B,'looks':{k:v for k,v in looks.items() if v},'acc':accs,'tone':TONE_CH,'pal':(lambda m:{v:m[k.lower()] for k,v in FIXED.items()})(snap_pal(list(FIXED))),'slots':SLOTS}
     ts=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','game','03a-style-test.ts');t=open(ts).read()
     js=json.dumps(out,separators=(',',':'),ensure_ascii=False)
     if '/*HERO*/' not in t:t=t.replace('const ST_ART=','const ST_HERO=/*HERO*/{}/*END HERO*/ as Dict;\nconst ST_ART=',1)

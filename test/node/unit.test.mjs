@@ -1677,3 +1677,22 @@ test('display doctor: gadgets fire on their own, grow with the shop level and ne
   st.eq.off=it('ddrone');assert.ok(/drone/.test(g.gaLine(st.eq.off)));
   const h=game();h.loadSave(JSON.parse(g.saveJson()));assert.equal(h.st.eq.off.id,'ddrone');assert.equal(h.gadNow(h.stats()).k,'drone');
 });
+
+/* ---------- G0 palette (Paket 5): every stored sprite colour is one of the fixed palette in art/px.py ---------- */
+test('sprites: all stored colours are on the fixed palette', ()=>{
+  const src=f=>fs.readFileSync(path.join(here,'../..',f),'utf8');
+  const ramps=src('art/px.py').match(/RAMPS=\{([\s\S]*?)\n\}/)[1];
+  const PAL=new Set(ramps.match(/#[0-9a-f]{6}/gi).map(c=>c.toLowerCase()));
+  assert.ok(PAL.size>=40&&PAL.size<=64,`palette size ${PAL.size}`);
+  const off=new Set();
+  const art=src('src/game/03-art-data.ts');
+  const a=art.indexOf('const ART=')+10,end=art.indexOf('/* which icon');
+  for(const c of art.slice(a,end).match(/#[0-9a-f]{6}\b/gi)||[])if(!PAL.has(c.toLowerCase()))off.add(c);
+  const st=src('src/game/03a-style-test.ts');
+  for(const k of ['ART','PORT','FOES']){const m=st.match(new RegExp(`/\\*${k}\\*/([\\s\\S]*?)/\\*END ${k}\\*/`))[1];
+    for(const c of m.match(/#[0-9a-f]{6}\b/gi)||[])if(!PAL.has(c.toLowerCase()))off.add(k+' '+c)}
+  /* the big hero: fixed colours only; slot colours are tinted at runtime from the item */
+  const H=JSON.parse(st.match(/\/\*HERO\*\/([\s\S]*?)\/\*END HERO\*\//)[1]);
+  for(const c of Object.values(H.pal))if(!PAL.has(c.toLowerCase()))off.add('HERO '+c);
+  assert.deepEqual([...off],[],'colours off the palette (run python3 art/palettize.py)');
+});
