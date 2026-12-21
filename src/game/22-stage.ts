@@ -253,13 +253,19 @@ function bgUrl(aid,boss){const wide=stWood(),ck=stageCleanKey(aid),key=aid+(boss
     rounded so their blocks still meet), then stageDepth() lays a near floor in perspective in front and shades for depth */
  if(wide){const S=256/200,m=(v:number)=>Math.round(v*S);x.setTransform(S,0,0,S,0,0);
   r=(a,b,w,h,col)=>{x.setTransform(1,0,0,1,0,0);x.fillStyle=palSnap(col);const X0=m(Math.round(a)),Y0=m(Math.round(b));x.fillRect(X0,Y0,Math.max(1,m(Math.round(a)+w)-X0),Math.max(1,m(Math.round(b)+h)-Y0));x.setTransform(S,0,0,S,0,0)}}
+ if(wide&&BGW[aid]){const r0=r;x.setTransform(1,0,0,1,0,0);const flat=(a,b,w,h,col)=>{x.fillStyle=palSnap(col);x.fillRect(Math.round(a),Math.round(b),w,h)};
+  /* cleanup decorations still use the old 200x72 places: x stretched, wall rows into 0-96, floor rows into 96-144 */
+  const my=(v:number)=>v<48?v*2:BGW_FL+(v-48)*2,old=(a,b,w,h,col)=>{const X0=Math.round(a*1.28),Y0=my(b);flat(X0,Y0,Math.max(1,Math.round((a+w)*1.28)-X0),Math.max(1,my(b+h)-Y0),col)};void r0;
+  BGW[aid](flat,x,rnd,boss);stageClean(aid,old);stageDepth(x,OUTDOOR.has(aid),true);return bgC[key]=c.toDataURL()}
  (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);if(wide){x.setTransform(1,0,0,1,0,0);stageDepth(x,OUTDOOR.has(aid))}return bgC[key]=c.toDataURL()}
 /* depth for the 256x144 stage, all in palette tones (darker = the next tone down the same ramp): the painted floor
    (rows 61-91) becomes the far floor, a near floor (rows 92-143) continues it in perspective toward the viewer with seams
    running to a vanishing point, the top of the scene and the floor along the back wall sink into shade */
-function stageDepth(x:CanvasRenderingContext2D,out:boolean){const W=256,H=144,F=92,img=x.getImageData(0,0,W,H),d=img.data,src=new Uint8ClampedArray(d);
+function stageDepth(x:CanvasRenderingContext2D,out:boolean,full=false){const W=256,H=144,F=92,img=x.getImageData(0,0,W,H),d=img.data,src=new Uint8ClampedArray(d);
  const hex=(i:number)=>'#'+((1<<24)|(src[i]<<16)|(src[i+1]<<8)|src[i+2]).toString(16).slice(1),dkC:Dict<number[]>={};
  const dark=(i:number,n:number)=>{let h=hex(i);for(let k=0;k<n;k++)h=palStep(h,'#000000',-1);const c=dkC[h]||(dkC[h]=[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);return c};
+ /* painters drawn directly in 256x144 (BGW, 22a-stage-wide.ts) bring their own floor: only the shade bands */
+ if(full){const sk=(y0:number,y1:number)=>{for(let y=y0;y<y1;y++)for(let X=0;X<W;X++){const o=(y*W+X)*4,c=dark(o,1);d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2]}};sk(0,out?2:4);sk(BGW_FL,BGW_FL+3);sk(H-3,H);x.putImageData(img,0,0);return}
  /* near floor: each row samples a row of the painted floor band (66-91) and widens it around the middle, more toward the front */
  for(let y=F;y<H;y++){const t=(y-F)/(H-F),sy=66+Math.floor((t*26*1.6)%26),sc=1+t*.9;
   for(let X=0;X<W;X++){const sx=Math.max(0,Math.min(W-1,Math.round(128+(X-128)/sc))),i=(sy*W+sx)*4,o=(y*W+X)*4;d[o]=src[i];d[o+1]=src[i+1];d[o+2]=src[i+2];d[o+3]=255}}
