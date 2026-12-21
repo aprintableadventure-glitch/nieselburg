@@ -794,7 +794,9 @@ test('flat: spots open with bosses, builds cost coins, effects reach stats, trad
   st.mats.plank=100;st.mats.bikechain=100;const c3=st.coins;assert.ok(G.flatUp('box'));assert.equal(st.mats.plank,94,'materials are used up');assert.equal(st.coins,c3-G.FLAT_COST[2]);
   for(let i=3;i<G.FLAT_MAX;i++)assert.ok(G.flatUp('box'));assert.ok(!G.flatUp('box'),'five steps at most');
   assert.equal(st.mats.plank,100-6-12-20);assert.equal(st.mats.bikechain,100-8-15);
-  assert.ok(/<svg class="flatpic"/.test(G.flatSvg())&&/Fitness Corner, step 5/.test(G.flatSvg()),'flat picture names the builds');
+  assert.ok(/class="flatpic/.test(G.flatSvg())&&/Fitness Corner, step 5/.test(G.flatSvg()),'flat picture names the builds');
+  for(const S of G.FLAT_SLOTS)assert.ok(G.FW_ROOM[S.k]&&G.FW_BASE[S.k]&&G.FW_PANEL[S.k],'Pinboard flat picture draws spot '+S.k);
+  for(const k of Object.keys(G.FLAT))assert.ok(G.FW_DRAW[k],'Pinboard flat picture draws build '+k);
   near(G.flatV('hpP'),.03*G.FLAT_MAX,1e-12,'gym step 5');
   G.flatBuild('cellar','bench');assert.ok(G.tenCost('jeweller',3)<tc0,'workbench makes shop orders cheaper');
   G.flatBuild('lounge','trophy');near(G.flatV('dmgP'),.0025*G.flatTroph(),1e-12,'trophies: per boss beaten');assert.ok(G.flatTroph()>=4);

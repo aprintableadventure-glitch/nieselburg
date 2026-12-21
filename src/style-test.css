@@ -167,3 +167,6 @@ body.ui-wood .stage.scene.flat .zzz{left:42%;bottom:26%}
 body.ui-wood .hf-table{position:absolute;left:0;width:27%;bottom:20%;height:16%;z-index:3;background:linear-gradient(#e8c088 0 14%,#b58a62 14% 60%,#8a6142 60%);border-top:2px solid #f4efe6;box-shadow:0 3px 0 rgba(16,10,20,.4)}
 body.ui-wood .hf-table::before,body.ui-wood .hf-table::after{content:'';position:absolute;left:10%;width:7%;top:100%;height:110%;background:#5e3f28}body.ui-wood .hf-table::after{left:auto;right:10%}
 body.ui-wood .hf-sofa{position:absolute;right:0;width:31%;bottom:16%;height:15%;z-index:3;background:linear-gradient(#c8323b 0 18%,#97242c 18% 75%,#5c1a24 75%);border-radius:3px 3px 0 0;box-shadow:0 3px 0 rgba(16,10,20,.4)}
+/* G3 part 3: the "Do up the flat" picture as a 256x144 pixel picture, at a whole multiple of 256 px where there is room */
+body.ui-wood img.flatw{display:block;width:100%;max-width:512px;height:auto;aspect-ratio:256/144;image-rendering:pixelated;border:2px solid #1b1b22;box-shadow:3px 4px 0 #0006}
+@supports (width:round(down,100%,256px)){@media(min-width:641px){body.ui-wood img.flatw{width:max(round(down,100%,256px),min(100%,512px))}}}

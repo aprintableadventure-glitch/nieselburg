@@ -129,11 +129,12 @@ const FLAT_DRAW:Dict<(r:FlatR,lv:number)=>void>={
   if(lv>=2){r(45,10,6,10,'#6b8a4a');r(47,10,2,2,'#4a6334')}if(lv>=3)r(4,28,30,2,'#5fb86c');if(lv>=4){r(24,22,1,8,'#c8323b');r(28,22,1,8,'#c8323b');r(24,21,5,1,'#c8323b')}
   if(lv>=5){r(20,5,12,14,'#a7adb5');r(21,6,10,12,'#cfe8f5');r(22,7,3,2,'#ffffff')}}};
 function flatSvg(){const T=flatSt(),out:string[]=[];
+ const say=FLAT_SLOTS.map(S=>{const x=T[S.k];return `${S.n}: ${!flatOpen(S.k)?'locked':x&&FLAT[x.k]?`${FLAT[x.k].n}, step ${x.lv}`:'empty'}`}).join('; ');
+ if(stWood()&&typeof document!=='undefined')return flatPicW(say); /* Pinboard: the 256x144 pixel picture (22b-flat-wide.ts) */
  for(const S of FLAT_SLOTS){const P=FLAT_PANEL[S.k],r:FlatR=(x,y,w,h,c)=>{out.push(`<rect x="${P.x+x}" y="${P.y+y}" width="${w}" height="${h}" fill="${c}"/>`)};
   r(0,0,64,40,P.wall);r(0,32,64,8,P.floor);
   if(S.k==='balcony'){for(let i=0;i<14;i++)r((i*23)%62+1,(i*13)%28+1,1,2,'#9fb3c6');r(0,26,64,2,'#3a3f47');for(let x=2;x<64;x+=5)r(x,28,1,4,'#3a3f47')} /* drizzle and the railing */
   if(S.k==='cellar')r(0,0,64,1,'#5fb86c'); /* the lawn above the cellar */
   if(!flatOpen(S.k)){r(0,0,64,40,'#0b110e');r(28,18,8,7,'#7d838d');r(29,14,6,5,'#7d838d');r(30,15,4,4,'#0b110e');r(31,20,2,3,'#0b110e');continue}
   const x=T[S.k];const sub:FlatR=(a,b,w,h,c)=>r(a+2,b+2,w,h,c);if(x&&FLAT_DRAW[x.k])FLAT_DRAW[x.k](sub,x.lv);else FLAT_BASE[S.k](sub)}
- const say=FLAT_SLOTS.map(S=>{const x=T[S.k];return `${S.n}: ${!flatOpen(S.k)?'locked':x&&FLAT[x.k]?`${FLAT[x.k].n}, step ${x.lv}`:'empty'}`}).join('; ');
  return `<svg class="flatpic" viewBox="0 0 134 86" shape-rendering="crispEdges" role="img" aria-label="${esc('The Pruitt flat. '+say)}" style="width:100%;max-width:536px;background:#1b1a18;border:2px solid #0b110e;image-rendering:pixelated">${out.join('')}</svg>`}
