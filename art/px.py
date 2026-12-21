@@ -25,6 +25,10 @@ RAMPS={
  'blue':  ['#1b2550','#2c4ba6','#3b6fd1','#6fa0f0','#a8d6ff'],
  'purple':['#38215a','#673c92','#9a6dcf','#cdb2f0'],
  'pink':  ['#771e52','#bf3f85','#ee7ab4','#f9c2dc'],
+ # 21.12.2026 (maps on the palette): night slate for asphalt and dark walls, muted sea blue and moss green for water and parks
+ 'slate': ['#191c20','#262a30','#34373c','#454b54'],
+ 'sea':   ['#1f3a52','#2f5a7a','#4a7ea6','#7fb0d0'],
+ 'moss':  ['#26331f','#2e4a2b','#3d6b34','#5a8a44'],
 }
 PAL=[c for r in RAMPS.values() for c in r]
 def _lab(h):

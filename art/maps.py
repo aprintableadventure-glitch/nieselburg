@@ -15,13 +15,15 @@ def uri(im):b=io.BytesIO();im.save(b,'PNG');return 'data:image/png;base64,'+base
 rnd=random.Random(7)
 # ---- depth (Paket 5, Lutz 21.12.2026 "plastischer, etwas Tiefe"): tall things are registered with a height in map pixels;
 # depth() then lets them cast a shadow toward the bottom right (light from the top left), gives their top and left edge
-# a lighter edge.
+# a lighter edge, and the whole map snaps onto the G0 palette.
 TALL=[]
 def tall(x0,y0,x1,y1,h):TALL.append((int(x0),int(y0),int(x1),int(y1),h))
 def _step(col,d):
-    # maps keep their own muted colours for now (water, asphalt and night greys have no ramp in the G0 palette yet),
-    # so shade and light are simple multiplies here
-    return dark(col,.78) if d<0 else light(col,.16)
+    # one tone along the colour's ramp (light from the top left)
+    col=snap(col)
+    for r in RAMPS.values():
+        if col in r:i=r.index(col);return r[max(0,min(len(r)-1,i+d))]
+    return col
 def depth(c):
     hmap={}
     for x0,y0,x1,y1,h in TALL:
@@ -32,7 +34,8 @@ def depth(c):
         for k in range(1,h+1):
             t=(x+k,y+k)
             if hmap.get(t,0)<h-k+1 and 0<=t[0]<c.w and 0<=t[1]<c.h:shadow.add(t)
-    g=[r[:] for r in c.g]
+    # G0: the whole map onto the palette (nearest tone; slate, sea and moss ramps carry the muted map colours)
+    g=[[snap(v) if v else v for v in r] for r in c.g]
     for (x,y) in shadow:
         if g[y][x] and (x,y) not in hmap:g[y][x]=_step(g[y][x],-1)
         elif g[y][x]:g[y][x]=_step(g[y][x],-1)

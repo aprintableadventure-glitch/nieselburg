@@ -1683,7 +1683,7 @@ test('sprites: all stored colours are on the fixed palette', ()=>{
   const src=f=>fs.readFileSync(path.join(here,'../..',f),'utf8');
   const ramps=src('art/px.py').match(/RAMPS=\{([\s\S]*?)\n\}/)[1];
   const PAL=new Set(ramps.match(/#[0-9a-f]{6}/gi).map(c=>c.toLowerCase()));
-  assert.ok(PAL.size>=40&&PAL.size<=64,`palette size ${PAL.size}`);
+  assert.ok(PAL.size>=40&&PAL.size<=80,`palette size ${PAL.size}`); /* 73 since 21.12.2026: slate, sea and moss for the maps */
   const off=new Set();
   const art=src('src/game/03-art-data.ts');
   const a=art.indexOf('const ART=')+10,end=art.indexOf('/* which icon');
