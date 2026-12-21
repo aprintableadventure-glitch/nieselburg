@@ -79,6 +79,7 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
 Object.assign(ICON_OF,{masoncap:'cap',boltcutter:'shears',tweedtrousers:'trousers',bridgetoll:'token',masonmallet:'mallet',restorerloden:'cloak',artisanapron:'apron',cardreader:'tablet',keyfob:'keyring',occupancy:'card',cheesewire:'twine',terracepuffer:'anorak'}); /* R2 Stadtalt part 3: the two faction second areas */
 Object.assign(ICON_OF,{saltrake:'rake',docentjacket:'jacket',feltslippers:'socks',saltshovel2h:'paddle',firstgrain:'gemround',bargepole:'oar',saltcoat:'cloak',keypadpanel:'tablet',proseccosaber:'knife',hentee:'tee',blowuphammer2h:'mallet',nrdeposit:'token',corkscrew:'opener',stagonesie:'hoodie'}); /* R2 Stadtalt part 5: the grounds against the beaten faction */
+Object.assign(ICON_OF,{wardencloak:'fleece',towerkeys:'keyring',stairsocks:'socks',towerbell:'bell',pikestaff:'poker',patriciangown:'cloak',laundrytabard:'apron',pushbar:'rail',lintfilter:'pad',superhostbadge:'medal',steamwand:'pipe',hotelrobe:'labcoat'}); /* R2 Stadtalt part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{attendcardi:'fleece',heritagebrooch:'pendant',donttouch:'chalkboard',halberd2h:'poker',cityreplica:'bigkey',founderstick:'broom',twinset:'fleece',superhostcap:'cap',keybunch:'key',hotelslip:'socks',suitcase2h:'bag',mastercode:'card',feemop:'broom',passivegilet:'waistcoat'}); /* R2 Stadtalt part 2: the two faction areas */
 Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
@@ -153,6 +154,11 @@ Object.assign(ITEMS,{
  feltslippers:{n:'Museum Felt Overshoes',sl:'feet',st:{hp:40,eva:10,def:8,resL:.1},t:'#7a6a4a'},
  hentee:{n:'Matching Hen Party T-Shirt',sl:'body',st:{hp:75,eva:20,resF:.12},t:'#f29aa8'},proseccosaber:{n:'Prosecco Saber',sl:'main',st:{apen:0.12,dmg:48,acc:24},t:'#c9ced6'},
  keypadpanel:{n:'Keypad Door Panel',sl:'off',st:{def:16,hp:30,acc:12},t:'#2b2f35'},
+ /* R2 part 6: loot from the second grounds against the beaten faction (The Patrician Tower: Heritage Society ground, The Turnover Laundry: Syndicate ground) */
+ wardencloak:{n:'Tower Warden’s Wool Cape',sl:'body',st:{hp:90,def:16,resC:.12},t:'#2e7a3e'},towerkeys:{n:'Tower Warden’s Ring of Keys',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#c49a22'},
+ stairsocks:{n:'Grippy Stair Socks',sl:'feet',st:{hp:45,eva:11,def:9,resF:.1},t:'#7a6a4a'},
+ laundrytabard:{n:'Turnover Crew Tabard',sl:'body',st:{hp:84,eva:22,resL:.12},t:'#8a5aa8'},pushbar:{n:'Linen Trolley Push Bar',sl:'main',st:{apen:0.12,dmg:54,acc:26},t:'#c9ced6'},
+ lintfilter:{n:'Tumble Dryer Lint Filter',sl:'off',st:{def:18,hp:34,acc:14},t:'#9aa3ad'},
  /* R1 part 2b: loot from the two faction second areas (The Picket Line at Hall A: Union, Automated Cold Store: Management) */
  strikebeanie:{n:'Picket Line Beanie',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#c8323b'},picketpole:{n:'Picket Sign Pole',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#b07a3a'},
  unionworkwear:{n:'Union Work Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#2b3440'},
@@ -292,6 +298,12 @@ Object.assign(ITEMS,{
  nrdeposit:{n:'The Non-Refundable Deposit',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#c49a22'},
  corkscrew:{n:'The Sommelier’s Corkscrew',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#c9ced6'},
  stagonesie:{n:'The Stag Do Onesie',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#8a5aa8'},
+ towerbell:{n:'The Tower’s Cracked Bell',sl:'trinket',uq:'mythic',st:{hp:110,def:22,resC:.1},t:'#c49a22'},
+ pikestaff:{n:'The Night Watchman’s Pike',sl:'main',uq:'legendary',st:{apen:.2,dmg:124,acc:40,stun:.1},t:'#9aa3ad'},
+ patriciangown:{n:'The Patrician’s Velvet Gown',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},
+ superhostbadge:{n:'The Superhost Badge',sl:'trinket',uq:'mythic',st:{acc:33,eva:26,aspd:.06,rare:.3},t:'#c49a22'},
+ steamwand:{n:'The Steam Wand of Quick Turnovers',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,bleedC:.08},t:'#c9ced6'},
+ hotelrobe:{n:'The Fluffy Robe of Five Stars',sl:'body',uq:'divine',st:{hp:190,eva:36,def:11,resC:.25,aspd:.04},t:'#8a5aa8'},
  unionbadge:{n:'Fifty-Year Union Badge',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#f2c14e'},
  urntap:{n:'The Urn Tap That Never Closes',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,psn:.08},t:'#c9ced6'},
  nightapron:{n:'The Night Canteen Apron',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#c8323b'},

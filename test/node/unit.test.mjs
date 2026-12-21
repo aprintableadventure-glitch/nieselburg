@@ -1813,3 +1813,27 @@ test('Stadtalt part 5: the Old Salt Store and Stag Party Lane open only for the 
   delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
   assert.equal(g.isOpen('s_stag'),true);assert.equal(g.isOpen('s_saltstore'),false);
 });
+
+/* ---------- R2 Stadtalt part 6: the second grounds against the beaten faction (320-360) ---------- */
+test('Stadtalt part 6: the Patrician Tower and the Turnover Laundry follow the salt store and the lane, shaped like the ship and the van depot', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['s_tower','heritage','s_saltstore','h_ship'],['s_laundry','syndicate','s_stag','h_depot']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'stadtalt');assert.deepEqual(Array.from(g.areaLv(id)),[320,360]);
+   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'miniboss 2 comes in the next part');
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,340);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
+    for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=320,`${d} has a district item level`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Adelheid -> Syndicate -> the Heritage Society's tower opens after the salt store, the laundry stays shut */
+  st.flags.boss_s_bridge=1;g.factionJoin(g.AR.s_bridge);assert.equal(st.fac,'syndicate');
+  assert.equal(g.isOpen('s_tower'),false,'not before the salt store is cleared');
+  st.ak.s_saltstore=g.AR.s_saltstore.goal;g.story('s_saltstore');
+  assert.equal(g.isOpen('s_tower'),true);assert.equal(g.isOpen('s_laundry'),false);
+  st.ak.s_tower=g.AR.s_tower.goal;g.story('s_tower');assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='s_tower'),'Mrs Birzer buys a tower floor');
+  /* the other way round */
+  delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
+  st.ak.s_stag=g.AR.s_stag.goal;g.story('s_stag');
+  assert.equal(g.isOpen('s_laundry'),true);assert.equal(g.isOpen('s_tower'),false);
+});

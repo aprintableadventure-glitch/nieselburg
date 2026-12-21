@@ -1203,6 +1203,55 @@ def guestbook():
     for x,y in((2,6),(58,8),(1,38),(62,34),(52,2)):c.rect(x,y,x+1,y+1,'#faea9c')
     shade3(c);mood(c,14,44,40,'smug',col=K,w=3,h=3,my=47,mw=14);return c
 FOES.update({'saltsack':saltsack,'vcturnstile':vcturnstile,'slideprojector':slideprojector,'objection':objection,'smartlock':smartlock,'linencart':linencart,'hottub':hottub,'guestbook':guestbook})
+# ---------------- Stadtalt (R2 part 6, 21.12.2026): the second grounds against the beaten faction (320-360) ----------------
+STONE='#a89c8a';ICE='#9fd3ff'
+def spiralstair():
+    c=C(64,64);c.rect(26,4,38,62,STONE)
+    for i,y in enumerate(range(6,60,10)):
+        x0,x1=(6,30) if i%2==0 else (34,58);c.rect(x0,y,x1,y+5,'#c8bca8');c.rect(x0,y+5,x1,y+6,'#7d7267')
+    shade3(c);mood(c,27,34,22,'angry',col=K,w=2,h=2,my=30,mw=6);return c
+def towerjackdaw():
+    c=C(64,64);c.ell(34,36,18,15,'#2b2f35');c.ell(20,22,11,10,'#2b2f35');c.ell(22,20,8,6,'#6c7380')
+    c.poly([(46,32),(63,40),(48,46)],'#2b2f35');c.rect(4,24,10,26,'#34373c');c.rect(0,27,9,29,Y);c.rect(0,30,3,33,Y)
+    c.line(28,50,26,58,'#c49a22');c.line(29,50,27,58,'#c49a22');c.line(40,50,42,58,'#c49a22');c.line(41,50,43,58,'#c49a22')
+    c.rect(4,58,60,62,STONE)
+    shade3(c);c.rect(15,19,18,22,WH);c.rect(16,20,17,21,K);return c
+def arrowslit():
+    c=C(64,64);c.rect(0,0,18,63,STONE);c.rect(7,10,11,52,'#3e3630');c.rect(2,26,17,31,'#3e3630')
+    for (x,y,r) in((36,20,11),(44,38,13),(32,50,8)):c.ell(x,y,r,r-2,ICE)
+    c.line(16,20,28,18,'#c9e8ff');c.line(16,36,30,38,'#c9e8ff');c.line(16,44,26,48,'#c9e8ff')
+    for x,y in((60,8),(58,54),(62,30)):c.rect(x,y,x+1,y+1,WH)
+    shade3(c);mood(c,36,48,32,'smug',col=K,w=3,h=3,my=42,mw=10);return c
+def listedhearth():
+    c=C(64,64);c.rect(4,14,59,60,STONE);c.rect(2,8,61,14,'#7d7267');c.rect(16,30,47,60,'#2b2f35')
+    c.ell(31,52,10,8,'#f09440');c.ell(32,50,6,6,Y);c.rect(24,40,25,42,'#f09440');c.rect(38,38,39,40,'#f09440')
+    c.rect(24,16,38,25,'#2e7a3e');c.rect(29,19,33,21,Y)
+    c.rect(46,18,56,24,R)
+    shade3(c);mood(c,8,18,18,'angry',col=K,w=3,h=3,my=26,mw=8);return c
+def robovac():
+    c=C(64,64);c.ell(32,42,28,16,'#2b2f35');c.ell(32,36,20,8,'#6c7380');c.rect(31,26,33,28,R)
+    c.rect(4,48,12,52,STEEL);c.rect(52,48,60,52,STEEL)
+    for x in(2,10,18):c.rect(x,60,x+1,61,'#c8a878')
+    shade3(c);mood(c,22,38,34,'tired',col='#6fb7ff',w=3,h=3,my=44,mw=10);return c
+def tumbledryer():
+    c=C(64,64);c.rect(8,4,55,60,WH);c.rect(8,4,55,14,'#d8ccbf');c.rect(46,7,49,10,R);c.rect(40,7,43,10,'#52a84a')
+    c.ell(31,38,17,17,'#6c7380');c.ell(31,38,13,13,ICE);c.rect(24,32,28,35,PINK);c.rect(33,42,37,45,Y)
+    c.rect(10,60,16,63,'#34373c');c.rect(47,60,53,63,'#34373c')
+    shade3(c);mood(c,24,35,32,'angry',col=K,w=3,h=3,my=44,mw=8);return c
+def mangle():
+    c=C(64,64);c.rect(8,20,55,48,STEEL);c.ell(31,22,22,5,'#6c7380');c.ell(31,46,22,5,'#6c7380')
+    c.rect(10,30,53,36,WH);c.rect(0,32,10,34,WH);c.rect(10,48,16,60,'#34373c');c.rect(47,48,53,60,'#34373c')
+    for x,y in((56,12),(60,6),(52,4),(62,18)):c.rect(x,y,x+1,y+1,Y)
+    c.rect(57,9,58,10,'#6fb7ff')
+    shade3(c);mood(c,22,36,38,'angry',col=K,w=3,h=3,my=24,mw=8);return c
+def minibar():
+    c=C(64,64);c.rect(8,8,40,60,'#34373c');c.rect(11,11,37,57,ICE)
+    for y in(24,38):c.rect(11,y,37,y+1,MT)
+    c.rect(15,14,19,22,'#6fb7ff');c.rect(28,27,31,36,R);c.rect(15,41,20,46,Y)
+    c.poly([(40,8),(58,14),(58,54),(40,60)],'#6c7380');c.rect(45,20,55,30,WH);c.rect(46,22,52,23,K);c.rect(46,26,54,27,K)
+    for x,y in((3,6),(2,30),(5,58)):c.rect(x,y,x+1,y+1,WH)
+    shade3(c);mood(c,17,29,47,'smug',col=K,w=3,h=3,my=54,mw=8);return c
+FOES.update({'spiralstair':spiralstair,'towerjackdaw':towerjackdaw,'arrowslit':arrowslit,'listedhearth':listedhearth,'robovac':robovac,'tumbledryer':tumbledryer,'mangle':mangle,'minibar':minibar})
 def rle(row):
     o='';i=0
     while i<len(row):
