@@ -163,6 +163,14 @@ const MON={
     (for heroes who joined the union). Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders */
  twins:{n:'The Pallet Jack Twins',s:'twins',boss:1,mech:{twins:{at:.5,sp:.8}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['mooringline',1],['deckboots',1]]},
  optimiser:{n:'Route Optimiser 3000',s:'optimiser',boss:1,mech:{route:{every:15,mul:1.2,el:'light',share:.6}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['trolleyhandle',1],['telematics',1]]},
+ /* R2 Stadtalt part 7 (21.12.2026): the second minibosses of Stadtalt (~360), at the end of the second area on the beaten faction's ground, shaped like
+    the Route Optimiser 3000 and the Pallet Jack Twins. The Listed Building Inspector guards the Heritage Society's Patrician Tower (for Syndicate co-hosts):
+    every few seconds a building freeze lands on you that cannot be dodged. The Cleaning Crew runs the Syndicate's Turnover Laundry (for Society members):
+    when the day crew is worn down, the night crew clocks in and works faster. Values from FOE_CURVE at BOSS_LV like every boss; numbers here are placeholders */
+ inspector:{n:'The Listed Building Inspector',s:'inspector',boss:1,mech:{route:{every:15,mul:1.2,el:'cold',share:.6,t:'Building freeze',hit:'a preservation order freezes you in place for',
+  d:'Every few seconds a building freeze is served on you: it cannot be dodged and most of it is cold (skips Armour and Block, your cold resistance cuts it)'}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['towerkeys',1],['wardencloak',1]]},
+ cleaningcrew:{n:'The Cleaning Crew',s:'cleaningcrew',boss:1,mech:{twins:{at:.5,sp:.8,t:'The night crew clocks in!',n:'The day crew runs out of puff and hands over the trolley. The night crew clocks in and works faster.',
+  d:'When the day crew is worn down to half, the night crew clocks in: from then on they attack a quarter faster'}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['pushbar',1],['laundrytabard',1]]},
  /* F1 part 5 (18.12.2026): the end bosses of Hafenost (~440), at the end of the fourth area on the beaten faction's ground. Beating yours cleans up
     the region (REGIONS.hafenost.boss). Strike Captain Horst holds the union hall (for heroes who joined management), Shift Supervisor Unit 9 runs
     management's dark store (for heroes who joined the union). Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders */

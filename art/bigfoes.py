@@ -1252,6 +1252,30 @@ def minibar():
     for x,y in((3,6),(2,30),(5,58)):c.rect(x,y,x+1,y+1,WH)
     shade3(c);mood(c,17,29,47,'smug',col=K,w=3,h=3,my=54,mw=8);return c
 FOES.update({'spiralstair':spiralstair,'towerjackdaw':towerjackdaw,'arrowslit':arrowslit,'listedhearth':listedhearth,'robovac':robovac,'tumbledryer':tumbledryer,'mangle':mangle,'minibar':minibar})
+# ---------------- Stadtalt (R2 part 7, 21.12.2026): the second minibosses (~360), 128x128 ----------------
+BEIGE='#c8b88a'
+def inspector():
+    c=C(128,128);bigman(c,BEIGE,'#4a4f57','#9aa1ad',bald=True);c.ell(64,10,18,6,'#9aa1ad');c.ell(42,26,4,8,'#9aa1ad');c.ell(86,26,4,8,'#9aa1ad')
+    c.rect(63,52,65,92,K)
+    for y in(62,72,82):c.rect(56,y,58,y+2,K)
+    c.rect(0,50,26,96,'#c9a070');c.rect(8,44,18,52,'#9aa1ad')
+    for y in(58,66,74,82):c.rect(4,y,22,y+2,K)
+    c.rect(100,36,110,56,'#8a6142');c.rect(94,56,116,66,R);c.rect(96,66,114,68,K)
+    for x,y in((8,118),(20,124),(110,120),(122,112),(116,104)):c.rect(x,y,x+3,y+3,'#9fd3ff')
+    shade3(c);c.rect(46,22,60,32,WH);c.rect(68,22,82,32,WH);c.rect(46,22,82,23,K);c.rect(46,32,60,33,K);c.rect(68,32,82,33,K);c.rect(60,26,68,27,K)
+    eye(c,51,25,EYE,4,5);eye(c,73,25,EYE,4,5);c.rect(58,40,70,41,K);return c
+def cleaningcrew():
+    c=C(128,128)
+    for ox in(0,60):
+        c.ell(ox+34,30,16,16,SK);c.ell(ox+34,18,18,9,'#6fb7ff');c.rect(ox+16,18,ox+52,24,'#6fb7ff')
+        c.rect(ox+16,50,ox+52,92,SPUR);c.rect(ox+8,52,ox+16,82,SPUR);c.rect(ox+52,52,ox+60,82,SPUR);c.ell(ox+12,86,5,5,SK);c.ell(ox+56,86,5,5,SK);c.rect(ox+26,58,ox+42,70,WH);c.rect(ox+20,92,ox+30,118,'#2b3440');c.rect(ox+38,92,ox+48,118,'#2b3440')
+        c.rect(ox+16,116,ox+32,124,'#2b2f36');c.rect(ox+36,116,ox+52,124,'#2b2f36')
+    c.rect(6,10,10,116,'#8a6142');c.rect(0,112,18,126,'#e9ecef')
+    c.rect(104,66,126,116,STEEL);c.rect(104,66,126,76,WH);c.rect(104,80,126,88,'#f29aa8');c.rect(104,92,126,100,WH);c.ell(108,120,4,4,K);c.ell(122,120,4,4,K)
+    shade3(c)
+    for ox in(0,60):mood(c,ox+26,ox+38,28,'tired',w=4,h=4,my=40,mw=8)
+    return c
+FOES.update({'inspector':inspector,'cleaningcrew':cleaningcrew})
 def rle(row):
     o='';i=0
     while i<len(row):
