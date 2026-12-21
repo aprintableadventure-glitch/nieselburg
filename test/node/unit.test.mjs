@@ -534,6 +534,23 @@ test('Hofamstadt factions: both first areas open once the swan meadow is cleared
   assert.equal(g.ITEMS.parasol2h.th,1);assert.equal(g.ITEMS.floorlamp2h.th,1);
   assert.deepEqual([...g.birzerBuys('hofamstadt').map(b=>b.at)],['o_swan','o_beer','o_flat'],'Mrs Birzer buys in both faction areas');
 });
+/* ---------- R3 Hofamstadt part 3: the factions' second areas (270-290) ---------- */
+test('Hofamstadt part 3: the Old High Street and Phase One Lofts open behind each faction area and match The Picket Line / Cold Store', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','hofamstadt');
+  st.ak.o_swan=g.AR.o_swan.goal;g.story('o_swan');
+  for(const[id,prev,h,fac]of [['o_street','o_beer','h_picket','regulars'],['o_phase','o_flat','h_coldstore','lofts']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(g.isOpen(id),false,`${id} shut before ${prev}`);st.ak[prev]=g.AR[prev].goal;g.story(prev);
+   assert.ok(A.zone==='hofamstadt'&&A.reg==='hofamstadt'&&A.fac===fac,`${id} belongs to ${fac}`);assert.equal(A.from,prev);
+   assert.deepEqual(Array.from(g.areaLv(id)),[270,290]);assert.equal(g.isOpen(id),true,`${id} open after ${prev}`);
+   assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,280);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=270,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+   st.ak[id]=A.goal;g.story(id)}
+  assert.deepEqual([...g.birzerBuys('hofamstadt').map(b=>b.at)],['o_swan','o_beer','o_flat','o_street','o_phase']);
+  assert.equal(g.isOpen('h_picket'),false,'Hafenost stays shut');assert.equal(g.isOpen('s_bridge'),false,'Stadtalt stays shut');
+});
 
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{

@@ -1534,6 +1534,94 @@ def clarissa():
     c.rect(32,122,58,124,'#a99b8b');c.rect(70,122,96,124,'#a99b8b')
     bigface(c,'smug');c.rect(57,42,71,43,R);c.px(72,41,R);c.px(73,40,R);c.rect(44,38,45,41,T);c.rect(83,38,84,41,T);return c
 FOES.update({'beermat':beermat,'beerbench':beerbench,'stickfish':stickfish,'floodstory':floodstory,'paintchart':paintchart,'lawnbot':lawnbot,'moodshower':moodshower,'archmodel':archmodel,'xaver':xaver,'clarissa':clarissa})
+# ---------------- Hofamstadt (R3 part 3, 21.12.2026): the factions' second areas, the Old High Street and Phase One Lofts ----------------
+def gummachine():
+    c=C(64,64);BD='#474d58'
+    c.rect(27,46,36,57,BD);c.rect(16,57,47,61,BD);c.poly([(16,32),(47,32),(43,49),(20,49)],R);c.ell(32,18,17,16,'#a8d6ff');c.rect(20,0,43,4,R);c.rect(28,-2,35,0,R)
+    shade3(c)
+    for i,(x,y) in enumerate(((21,25),(27,28),(33,28),(39,26),(44,22),(20,19),(26,22),(32,22),(38,20),(24,15),(43,15),(30,16),(35,14))):
+        col=(Y,R,'#52a84a','#3b6fd1','#ee7ab4','#f09440')[i%6];c.ell(x,y,2,2,col);c.px(x-1,y-1,WH)
+    c.line(20,10,24,6,WH);c.line(19,13,20,11,WH)
+    eye(c,23,36,WH,5,5,False);eye(c,36,36,WH,5,5,False);c.rect(25,38,27,40,K);c.rect(36,38,38,40,K);c.line(21,33,28,36,K);c.line(42,33,35,36,K)
+    c.rect(26,44,37,47,K);c.rect(30,44,33,45,Y);c.ell(50,40,4,4,'#c9ced6');c.rect(47,39,53,41,'#6c7380');return c
+def shopdummy():
+    c=C(64,64);S='#8a6142';WD='#b58a62';F='#e8c088'
+    c.rect(30,46,33,57,WD);c.poly([(31,54),(16,62),(20,62),(33,57)],WD);c.poly([(32,54),(47,62),(43,62),(30,57)],WD)
+    c.poly([(16,22),(47,22),(42,34),(45,48),(18,48),(21,34)],S);c.poly([(17,22),(4,34),(8,39),(20,30)],S);c.poly([(46,22),(58,8),(62,12),(48,32)],S)
+    c.rect(28,16,35,22,F);c.ell(32,10,8,9,F);c.ell(5,38,3,3,F);c.ell(61,8,3,3,F)
+    shade3(c);c.poly([(26,22),(38,22),(32,36)],WH);c.poly([(31,23),(33,23),(34,32),(32,35),(30,32)],R);c.line(25,22,31,38,'#5e3f28');c.line(39,22,33,38,'#5e3f28')
+    for y in(40,44):c.rect(31,y,32,y+1,Y)
+    for x in range(20,46,6):c.line(x,38,x,47,'#a0703a')
+    c.poly([(44,38),(56,42),(53,52),(41,48)],Y);c.line(45,43,52,45,R);c.line(45,46,50,48,R);c.line(43,34,47,40,K)
+    mood(c,26,34,8,'angry',w=4,h=4,my=15,mw=5);return c
+def breadoven():
+    c=C(64,64);B='#a85a3a'
+    c.poly([(4,62),(4,24),(12,14),(52,14),(60,24),(60,62)],B);c.ell(18,11,10,5,'#cc9450');c.ell(44,11,10,5,'#cc9450')
+    shade3(c)
+    for y in range(22,62,7):
+        c.line(5,y,59,y,'#5e3f28')
+        for x in range(8+(y//7%2)*5,60,10):c.line(x,y,x,min(61,y+6),'#5e3f28')
+    for x in(13,18,23,39,44,49):c.line(x,8,x-2,12,'#f6d8bc')
+    c.ell(32,48,20,12,K);c.rect(12,48,52,60,K);c.rect(14,55,50,60,'#8a3d16')
+    for x,h in((17,8),(23,13),(29,10),(35,15),(41,11),(46,7)):c.poly([(x-4,60),(x,60-h),(x+4,60)],'#f09440');c.poly([(x-2,60),(x,63-h),(x+2,60)],Y)
+    for x in(18,26,34,42):c.poly([(x,38),(x+5,38),(x+2,43)],'#c9ced6')
+    eye(c,17,25,Y,7,6,False);eye(c,40,25,Y,7,6,False);c.rect(20,28,22,30,K);c.rect(41,28,43,30,K);c.line(14,20,25,25,K);c.line(14,21,25,26,K);c.line(50,20,39,25,K);c.line(50,21,39,26,K)
+    for x,y in((30,4),(32,1),(33,6)):c.rect(x,y,x+1,y+1,WH)
+    return c
+def closingsale():
+    c=C(64,64);F='#4a7ea6'
+    c.rect(6,16,58,62,F);c.rect(1,2,62,16,R)
+    shade3(c)
+    T={'S':('111','100','111','001','111'),'A':('111','101','111','101','101'),'L':('100','100','100','100','111'),'E':('111','100','110','100','111')}
+    for i,ch in enumerate('SALE'):
+        for y,row in enumerate(T[ch]):
+            for x,b in enumerate(row):
+                if b=='1':c.rect(9+i*12+x*3,3+y*2,11+i*12+x*3,4+y*2,WH)
+    for i,x in enumerate(range(3,60,7)):
+        c.rect(x,17,x+6,20,WH if i%2 else R);c.poly([(x+1,21),(x+5,21),(x+3,26+(i*3)%6)],'#a8d6ff')
+    c.rect(10,29,27,43,Y);c.rect(37,29,54,43,Y);c.rect(10,43,27,44,'#5e3f28');c.rect(37,43,54,44,'#5e3f28')
+    c.rect(16,33,20,41,K);c.rect(43,33,47,41,K);c.rect(16,33,17,35,WH);c.rect(43,33,44,35,WH);c.line(8,26,27,31,K);c.line(8,27,27,32,K);c.line(56,26,37,31,K);c.line(56,27,37,32,K)
+    c.rect(20,49,43,62,K)
+    for x in(22,28,34,40):c.poly([(x-1,49),(x+3,49),(x+1,54)],WH)
+    c.poly([(47,48),(57,46),(58,54),(48,56)],WH);c.line(49,51,56,49,R);c.line(49,53,55,52,R);return c
+def videobell():
+    c=C(64,64);BD='#474d58';T='#2db3a6'
+    c.rect(18,3,46,61,BD);c.rect(21,6,43,38,'#2b2f36');shade3(c)
+    c.ell(32,22,12,12,WH);c.ell(30,22,7,7,T);c.ell(30,22,3,4,K);c.rect(26,17,28,19,WH);c.line(18,8,30,13,K);c.line(18,9,30,14,K);c.line(46,8,35,13,K);c.line(46,9,35,14,K)
+    c.ell(32,49,9,9,T);c.ell(32,49,6,6,BD);c.ell(32,49,4,4,'#70dcc9');c.px(30,47,WH);c.rect(41,57,43,58,R)
+    for r0 in(8,13):
+        for k in(-1,0,1):c.rect(18-r0+abs(k)*2,22+k*6,19-r0+abs(k)*2,24+k*6,'#70dcc9');c.rect(45+r0-abs(k)*2,22+k*6,46+r0-abs(k)*2,24+k*6,'#70dcc9')
+    return c
+def rowerg():
+    c=C(64,64);ST='#9aa3ad';BD='#474d58';T='#2db3a6'
+    c.poly([(8,46),(62,36),(62,42),(8,52)],ST);c.poly([(12,48),(18,48),(14,62),(8,62)],BD);c.poly([(54,42),(60,41),(62,62),(56,62)],BD);c.rect(38,31,54,37,R);c.ell(19,25,17,17,BD)
+    shade3(c);c.ell(19,25,12,12,'#2b2f36')
+    for x,y in((19,14),(19,36),(8,25),(30,25)):c.rect(x-1,y-1,x+1,y+1,ST)
+    eye(c,11,20,T,5,6);eye(c,23,20,T,5,6);c.line(8,16,16,20,K);c.line(8,15,16,19,ST);c.line(31,16,23,20,K);c.line(31,15,23,19,ST);c.rect(13,31,26,33,WH)
+    for x in(16,19,22):c.line(x,31,x,33,K)
+    c.line(35,22,54,10,'#c9ced6');c.line(35,23,54,11,'#6c7380')
+    for k in range(4):c.line(50+k,3,56+k,19,'#a0703a')
+    c.line(49,3,55,19,K);c.line(54,3,60,19,K);c.rect(40,28,50,30,'#2b2f36');return c
+def outdoorkitchen():
+    c=C(64,64);S='#c9ced6';ST='#9aa3ad'
+    c.rect(5,34,59,57,S);c.poly([(8,26),(15,5),(49,5),(56,26)],ST);c.rect(2,30,62,34,'#474d58');c.rect(8,57,13,62,'#2b2f36');c.rect(51,57,56,62,'#2b2f36');c.rect(22,1,42,4,'#474d58')
+    shade3(c);c.rect(10,26,54,30,K)
+    for x in range(13,54,7):c.poly([(x-2,30),(x,25),(x+2,30)],'#a8d6ff');c.px(x,28,WH)
+    for x0,y0 in((4,8),(59,10)):
+        c.line(x0,y0,x0-3,y0+6,Y);c.line(x0-3,y0+6,x0+2,y0+7,Y);c.line(x0+2,y0+7,x0-1,y0+14,Y);c.line(x0+1,y0,x0-2,y0+6,'#faea9c')
+    for x in(11,20,29):c.ell(x,40,3,3,'#474d58');c.rect(x,37,x,39,WH)
+    c.rect(9,46,33,55,'#9aa3ad');c.rect(17,48,25,49,'#474d58');c.poly([(38,37),(56,40),(54,53),(36,50)],Y);c.line(40,42,52,44,R);c.line(40,46,49,47,R)
+    mood(c,22,37,13,'angry',w=5,h=5,my=22,mw=12);return c
+def concierge():
+    c=C(64,64);M='#d8ccbf'
+    c.rect(34,4,54,20,'#b58a62');c.rect(10,10,32,22,'#cc9450');c.rect(38,-2,50,4,'#cc9450');c.rect(3,28,60,62,M);c.rect(0,22,63,28,'#474d58')
+    shade3(c);c.rect(43,4,46,20,Y);c.rect(19,10,22,22,WH);c.rect(12,13,16,16,WH);c.rect(49,13,53,17,WH)
+    for pts in(((6,60),(16,46),(14,38),(20,30)),((44,61),(50,50),(48,42),(57,31)),((28,61),(33,55),(30,50))):
+        for a,b in zip(pts,pts[1:]):c.line(a[0],a[1],b[0],b[1],'#a99b8b')
+    c.ell(55,20,5,3,Y);c.rect(49,21,61,22,'#c49a22');c.rect(54,14,56,16,Y)
+    c.line(11,30,11,42,K);c.line(12,30,12,42,K);c.rect(9,40,14,46,K);c.line(12,47,24,52,K);c.rect(24,51,27,53,R)
+    mood(c,20,38,36,'smug',w=6,h=6,my=49,mw=14);return c
+FOES.update({'gummachine':gummachine,'shopdummy':shopdummy,'breadoven':breadoven,'closingsale':closingsale,'videobell':videobell,'rowerg':rowerg,'outdoorkitchen':outdoorkitchen,'concierge':concierge})
 def rle(row):
     o='';i=0
     while i<len(row):
