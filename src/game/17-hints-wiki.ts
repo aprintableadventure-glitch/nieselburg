@@ -224,10 +224,14 @@ function tabWiki(){const w=WTABS.some(t=>t[0]===ui.wtab)?ui.wtab:'sets';
  ${w==='sets'?wikiSets():w==='classes'?wikiClasses():w==='combat'?wikiCombat():w==='stats'?wikiStats():w==='pets'?wikiPets():w==='finds'?wikiFinds():w==='garden'?wikiGarden():w==='people'?wikiPeople():NEWS_LOG.map(([v,L])=>`<div class="card stackv"><h3>Prototype ${v}</h3>${newsList(L)}</div>`).join('')}</div>`}
 const wikiKey=()=>['w',ui.wtab,st.cls,JSON.stringify(st.gard.grown||{}),JSON.stringify(st.gard.seeds),Object.keys(st.found).length,JSON.stringify(st.pets),Object.keys(st.flags).length,st.ten.slots.join(),JSON.stringify(st.setBest||{}),Object.values(st.eq).map(i=>i&&i.uid).join()].join('|');
 /* speakers: a portrait in four moods (n neutral, h happy, a annoyed, s surprised); 'vance:h' = Mrs Birzer looking pleased */
-const WHO={sharon:'Sharon',dale:'Dale',vance:'Mrs Birzer',gloria:'Gloria at Morna',pulent:'Pülent',annen:'Mrs Annen',gaz:'Big Gaz',eileen:'Chair Eileen',tiffani:'Tiffani',mo:'Mo',jess:'Jess',batrick:'Batrick',ray:'Uncle Ray',krystal:'Krystal',hedda:'Hedda',volker:'Volker',selin:'Selin',norbert:'Norbert',uwe:'Uwe Glück',gran:'A pensioner by the fountain'};
-const pSpr=w=>{const[id,m='n']=w.split(':');if(stWood()&&SPR['bp_'+id+'_'+m])return 'bp_'+id+'_'+m;return id==='gran'?'mergran':`p_${id}_${m}`},whoName=w=>WHO[w.split(':')[0]];
+const WHO={sharon:'Sharon',dale:'Dale',vance:'Mrs Birzer',gloria:'Gloria at Morna',pulent:'Pülent',annen:'Mrs Annen',gaz:'Big Gaz',eileen:'Chair Eileen',tiffani:'Tiffani',mo:'Mo',jess:'Jess',batrick:'Batrick',ray:'Uncle Ray',krystal:'Krystal',hedda:'Hedda',volker:'Volker',selin:'Selin',norbert:'Norbert',uwe:'Uwe Glück',gran:'A pensioner by the fountain',brunhilde:'Shop Steward Brunhilde',fkevin:'Synergy Coach Kevin'};
+/* G2: people without a small bust fall back to their figure in Classic */
+const PSPR_FALL:Dict<string>={gran:'mergran',fkevin:'kevin',brunhilde:'brunhilde'};
+const pSpr=w=>{const[id,m='n']=w.split(':');if(stWood()&&SPR['bp_'+id+'_'+m])return 'bp_'+id+'_'+m;return SPR[`p_${id}_${m}`]?`p_${id}_${m}`:PSPR_FALL[id]||'vance'},whoName=w=>WHO[w.split(':')[0]];
 /* who speaks in a story moment (shown with a portrait); moments without a speaker are narration */
 const BEAT_WHO={cls:'dale:h',first:'vance:h',l5:'vance:h',l10:'vance:h',l15:'sharon:h',l20:'dale:n',hall:'vance:h',garden:'annen:a',yard:'vance:a',bigred:'vance:h',death:'sharon:h',morna:'gloria:a',walentino:'pulent:a',tenant1:'vance:h',tenant3:'vance:h',carpark:'vance:a',busstop:'gaz:a',roof:'eileen:a',eileen:'eileen:a',gaz:'gaz:h',fish:'gran'};
+/* G2: lodgers have a 96x96 bust in Pinboard, each with an own face and four moods (applicants neutral, your lodgers happy) */
+const lodgePort=(id,px=56,m='n')=>stWood()&&SPR['bp_lg_'+id+'_'+m]?`<span class="portrait">${spr('bp_lg_'+id+'_'+m,px)}</span>`:'';
 const portrait=(who,px=56)=>`<span class="portrait">${spr(pSpr(who),px)}</span>`;
 function hint(id){if(!HINTS[id]||st.hints[id]||(ui.hq||[]).includes(id))return;(ui.hq=ui.hq||[]).push(id)}
 function flatHint(){if(!st.hints.flat&&FLAT_SLOTS.some(S=>flatOpen(S.k))&&!Object.keys(flatSt()).length)hint('flat')}
