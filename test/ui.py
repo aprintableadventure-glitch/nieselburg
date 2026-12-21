@@ -303,7 +303,8 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2000)
     # R2 part 3: Stadtalt after both faction first areas: the Stone Bridge and the Old Market Hall are on the map and their stages render
     sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='stadtalt';sv['zone']='stadtalt';sv['intro']=False
-    sv.setdefault('ak',{}).update(s_dom=120,s_museum=130,s_keybox=130);sv['csq']=[]
+    sv.setdefault('ak',{}).update(s_dom=120,s_museum=130,s_keybox=130,s_bridge=140,s_markthall=140);sv['csq']=[]
+    sv['flags'].update(boss_s_bridge=1,chairwoman=1);sv['fac']='syndicate'  # R2 part 5: beat Adelheid, joined the Syndicate
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
@@ -315,10 +316,12 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(400);clear()
         pg.wait_for_timeout(300);clear()
         pg.locator('[data-a="zone"][data-v="stadtalt"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
-        for a in('s_dom','s_museum','s_keybox','s_bridge','s_markthall'):
+        for a in('s_dom','s_museum','s_keybox','s_bridge','s_markthall','s_saltstore'):
             n=pg.locator(f'svg.map [data-a="area"][data-v="{a}"]')
             if not n.count():errs.append(f'Stadtalt area {a} missing on the map')
             else:n.first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+        if 'Salt Sack' not in pg.locator('#main').inner_text():errs.append('Old Salt Store foes not listed')
+        pg.locator('svg.map [data-a="area"][data-v="s_markthall"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Pop-Up Stall' not in pg.locator('#main').inner_text():errs.append('Old Market Hall foes not listed')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
     print('tabs',seen);print('errors',errs[:5]);b.close()
