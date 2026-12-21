@@ -5,8 +5,60 @@ def hx(h):h=h.lstrip('#');return [int(h[i:i+2],16) for i in (0,2,4)]
 def hs(c):return '#%02x%02x%02x'%tuple(max(0,min(255,round(v))) for v in c)
 def dark(h,f=.72):return hs([v*f for v in hx(h)])
 def light(h,f=.3):return hs([v+(255-v)*f for v in hx(h)])
+
+# ---- G0 palette (Paket 5, 21.12.2026): one fixed palette, ramps dark -> light. All scripts draw with it:
+# export() snaps every colour to the nearest ramp tone (CIELAB), keeping distinct colours of one sprite apart.
+# Loosely: punchy, slightly pastel areas with cheeky contrasts, warm sun-and-sea colours (lots of turquoise,
+# orange, green). Own palette, not read from any game.
+RAMPS={
+ 'ink':   ['#1b1b22'],
+ 'steel': ['#2b2f36','#474d58','#6c7380','#9aa3ad','#c9ced6'],
+ 'stone': ['#4f463e','#7d7267','#a99b8b','#d8ccbf','#f4efe6','#fbf7ee'],
+ 'wood':  ['#3e2a1f','#5e3f28','#8a6142','#b58a62'],
+ 'tan':   ['#6e4a24','#a0703a','#cc9450','#e8c088'],
+ 'skin':  ['#6e4632','#9a6a4c','#c4926a','#e8b48c','#f6d8bc'],
+ 'red':   ['#5c1a24','#97242c','#c8323b','#e8636d','#f6a5a8'],
+ 'orange':['#8a3d16','#cc6526','#f09440','#f9c486'],
+ 'yellow':['#806418','#c49a22','#f2c14e','#faea9c'],
+ 'green': ['#1d4a30','#2e7a3e','#52a84a','#94d26a','#d2efa6'],
+ 'teal':  ['#0e4650','#177d7d','#2db3a6','#70dcc9','#bdf2e6'],
+ 'blue':  ['#1b2550','#2c4ba6','#3b6fd1','#6fa0f0','#a8d6ff'],
+ 'purple':['#38215a','#673c92','#9a6dcf','#cdb2f0'],
+ 'pink':  ['#771e52','#bf3f85','#ee7ab4','#f9c2dc'],
+}
+PAL=[c for r in RAMPS.values() for c in r]
+def _lab(h):
+    def f(v):v/=255;return ((v+.055)/1.055)**2.4 if v>.04045 else v/12.92
+    r,g,b=(f(v) for v in hx(h))
+    X=(r*.4124+g*.3576+b*.1805)/.95047;Y=r*.2126+g*.7152+b*.0722;Z=(r*.0193+g*.1192+b*.9505)/1.08883
+    t=lambda v:v**(1/3) if v>.008856 else 7.787*v+16/116
+    fx,fy,fz=t(X),t(Y),t(Z);return (116*fy-16,500*(fx-fy),200*(fy-fz))
+_LAB={}
+def lab(h):
+    h=h.lower()
+    if h not in _LAB:_LAB[h]=_lab(h)
+    return _LAB[h]
+def de(a,b):
+    A,B=lab(a),lab(b);return ((A[0]-B[0])**2+(A[1]-B[1])**2+(A[2]-B[2])**2)**.5
+def snap(h):
+    """nearest palette colour"""
+    return min(PAL,key=lambda p:de(h,p))
+def snap_pal(cols,keep=K,near=6,slack=14):
+    """cols: list of hex colours of ONE sprite (most used first). Returns {old: new}. Two colours that were clearly
+    different (> near apart) never end on the same palette tone if another tone within +slack is free."""
+    out={};used={}
+    for c in cols:
+        c=c.lower()
+        if c in out:continue
+        if c==keep.lower():out[c]=keep;used[keep]=[c];continue
+        cand=sorted(PAL,key=lambda p:de(c,p));best=cand[0];d0=de(c,best);pick=best
+        for p in cand:
+            if de(c,p)>d0+slack:break
+            if all(de(c,o)<=near for o in used.get(p,[])):pick=p;break
+        out[c]=pick;used.setdefault(pick,[]).append(c)
+    return out
 class C:
-    def __init__(s,w,h):s.w,s.h=w,h;s.g=[[None]*w for _ in range(h)];s.noshade=set()
+    def __init__(s,w,h):s.w,s.h=w,h;s.g=[[None]*w for _ in range(h)];s.noshade=set();s.snap=True
     def px(s,x,y,c):
         x,y=int(round(x)),int(round(y))
         if 0<=x<s.w and 0<=y<s.h:s.g[y][x]=c
@@ -60,6 +112,12 @@ class C:
                 o+=pal[c]
             rows.append(o)
         P={v:k for k,v in pal.items()};P.update({k:v for k,v in fixed.items() if any(k in r for r in rows)})
+        if s.snap:
+            n={}
+            for r in rows:
+                for ch in r:n[ch]=n.get(ch,0)+1
+            m=snap_pal(sorted({c.lower() for c in P.values()},key=lambda c:-sum(n.get(k,0) for k,v in P.items() if v.lower()==c)))
+            P={k:m[v.lower()] for k,v in P.items()}
         return rows,P
 def render(rows,pal,scale=6):
     from PIL import Image
