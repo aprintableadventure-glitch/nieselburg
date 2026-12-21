@@ -120,7 +120,7 @@ class C:
             n={}
             for r in rows:
                 for ch in r:n[ch]=n.get(ch,0)+1
-            m=snap_pal(sorted({c.lower() for c in P.values()},key=lambda c:-sum(n.get(k,0) for k,v in P.items() if v.lower()==c)))
+            m=snap_pal(sorted({c.lower() for c in P.values()},key=lambda c:(-sum(n.get(k,0) for k,v in P.items() if v.lower()==c),c)))  # tie-break by colour: set order changes with the hash seed
             P={k:m[v.lower()] for k,v in P.items()}
         return rows,P
 def render(rows,pal,scale=6):

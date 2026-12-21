@@ -369,8 +369,11 @@ def _gernot():return person('#2c4ba6','short','#a99b8b',beard='#fbf7ee',draw=lam
 def _gran():return person('#bf3f85','curly','#fbf7ee',glasses='#c49a22',moods='nhas',draw=lambda c:(c.ell(48,14,24,9,'#2c4ba6'),c.rect(26,14,70,22,'#2c4ba6'),c.line(80,30,92,95,'#8a6142'),c.line(80,30,70,10,'#c9ced6')),look='cheery')
 def _brunhilde():return person('#c8323b','short','#cc6526',moods='nhas',draw=lambda c:(c.rect(30,72,66,95,'#f2c14e'),c.rect(34,76,62,80,'#c8323b'),c.rect(70,74,92,88,'#9aa3ad'),c.poly([(84,74),(95,66),(95,96),(84,88)],'#c9ced6')),look='stern')
 def _fkevin():return person('#2b2f36','slick','#a0703a',moods='nhas',draw=lambda c:(c.poly([(40,72),(48,95),(56,72)],WH),c.rect(46,72,50,95,'#3b6fd1'),c.rect(22,36,26,58,'#1b1b22'),c.line(26,58,38,62,'#1b1b22'),c.rect(37,61,40,63,'#474d58')),look='smug')
+# faction traders in Hafenost (G2 part 2, 21.12.2026): Fitter Dot (Union Workshop) and Procurement Officer Tamsin (Management Store)
+def _dot():return person('#4a7ea6','short','#c9ced6',skin=SKD,draw=lambda c:(c.ell(48,18,26,11,'#c8323b'),c.rect(22,18,74,26,'#c8323b'),[c.rect(x,20,x+1,25,'#97242c') for x in range(26,72,6)],c.ell(48,7,5,4,'#c8323b'),c.rect(26,72,32,95,'#2c4ba6'),c.rect(64,72,70,95,'#2c4ba6'),c.ell(40,84,5,5,'#c8323b'),c.rect(38,83,42,85,'#fbf7ee'),c.rect(70,62,76,95,'#9aa3ad'),c.rect(67,58,79,64,'#9aa3ad'),c.rect(71,56,75,60,'#4a7ea6'),c.line(74,26,82,18,'#f2c14e'),c.px(82,18,'#1b1b22')),look='grumpy')
+def _tamsin():return person('#1b2550','bob','#2b2f36',glasses='#1b1b22',lips=R,draw=lambda c:(c.poly([(40,72),(48,88),(56,72)],'#fbf7ee'),c.line(40,72,48,95,'#3b6fd1'),c.line(56,72,48,95,'#3b6fd1'),c.rect(44,86,52,95,'#fbf7ee'),c.rect(45,88,51,89,'#3b6fd1'),c.rect(6,70,26,95,'#cc9450'),c.rect(8,74,24,95,'#fbf7ee'),[c.rect(10,y,22,y,'#7d838d') for y in(79,83,87,91)],c.rect(12,68,20,72,'#9aa3ad')),look='smug')
 LODGE_P={'lg_'+n[1:]:globals()[n] for n in '_guenther _waltraud _kevin _brigitte _uwe _poelzl _lars _fredi _hildegard _bodo _renate _juergen _jasmin _detlef _marianne _klausdieter _gisela _gernot'.split()}
-CH.update(LODGE_P);CH.update({'gran':_gran,'brunhilde':_brunhilde,'fkevin':_fkevin})
+CH.update(LODGE_P);CH.update({'gran':_gran,'brunhilde':_brunhilde,'fkevin':_fkevin,'dot':_dot,'tamsin':_tamsin})
 def rle(row):
     o='';i=0
     while i<len(row):
