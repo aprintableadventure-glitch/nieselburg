@@ -4,14 +4,14 @@
    the prestige "new journey" (V5) picks again. Only regions with areas can be picked (built:1); the rest show "Bus not running yet".
    x/y: the stop on the city map (640×440), path: the bus line's way from Kumpfmühl, line: the bus number, c: the line's colour,
    lv: the levels the region is made for, boss: the areas whose end boss clears the region (one per faction; you fight the one
-   on the beaten faction's ground, F1 part 5) ---------- */
+   on the beaten faction's ground, F1 part 5), wip: still being built (R2, 21.12.2026): only its first areas exist, the pick warns about it ---------- */
 const CITY_HOME={x:120,y:332}; /* Kumpfmühl: the Bus Shelter on the market square */
-const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[][],lv:number[],built:number,boss?:string[],d:string,plan:string,bye:string}>={
+const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[][],lv:number[],built:number,wip?:number,boss?:string[],d:string,plan:string,bye:string}>={
  hafenost:{n:'Hafenost',line:5,c:'#e08a2a',x:540,y:196,path:[[280,312],[440,248]],lv:[230,450],built:1,boss:['h_unionhall','h_darkstore'],
   d:'The harbour in the east: warehouses, cranes, parcel robots and a night shift that never ends. Parcels that never arrive, scanners that never stop beeping and a management that keeps saying “we are a family”.',
   plan:'A logistics park “with waterside living”. The waterside is the loading dock.',
   bye:'The 5 leaves without you, full of people in hi-vis vests asleep against the windows.'},
- stadtalt:{n:'Stadtalt',line:1,c:'#c8323b',x:300,y:204,path:[[200,280]],lv:[230,450],built:0,
+ stadtalt:{n:'Stadtalt',line:1,c:'#c8323b',x:300,y:204,path:[[200,280]],lv:[230,450],built:1,wip:1,
   d:'The old town around the cathedral and the stone bridge: tour groups with little flags, buskers, guides and cobblestones under heritage protection, one by one.',
   plan:'A holiday flat in every second house, with a key box at every door.',
   bye:'The 1 leaves without you. A tour group waves from the back window, all with the same umbrella.'},
@@ -39,8 +39,9 @@ function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||region
 /* R1: a region's own map opens once you ride its line (or everything in the DEV_OPEN build) and it has areas */
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
-const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376}};
+const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
+REGION_SIGNS.stadtalt=[[328,114,'CATHEDRAL','#f4efe6',11],[410,64,'STONE BRIDGE','#d7ded9',10],[572,256,'MARKET HALL','#d7ded9',10]];
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -114,7 +115,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'twins',t:'Forty unloaded containers, to be let as “micro-studios with a sea view”'},
  {at:'optimiser',t:'The van depot, now parking for the “waterside living” show flat'},
  {at:'horst',t:'Union Hall, Branch 7, signed on the bonnet of Kevin’s car (now HUB 7)'},
- {at:'unit9',t:'The empty quay next to the dark store, measured with her own tape'}]};
+ {at:'unit9',t:'The empty quay next to the dark store, measured with her own tape'}],
+ stadtalt:[
+ {at:'s_dom',t:'A narrow house on Cathedral Square with a key box by the door, “a holiday let in waiting”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -123,7 +126,10 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'twins',t:'MICRO-STUDIOS WITH SEA VIEW: one container, one window (cut by hand). Viewings at low tide. Ask Mrs Birzer.'},
  {at:'optimiser',t:'SHOW FLAT OPEN: “waterside living” in Hafenost. Parking in the former van depot. Vans not included.'},
  {at:'horst',t:'HUB 7: hot desks in a former union hall. Forty years of strike history included free of charge.'},
- {at:'unit9',t:'COMING SOON: a quay with character, previously supervised. Lights now working. Enquiries to Mrs Birzer.'}]};
+ {at:'unit9',t:'COMING SOON: a quay with character, previously supervised. Lights now working. Enquiries to Mrs Birzer.'}],
+ stadtalt:[
+ {at:'region',t:'BIRZER PROPERTIES: now buying in Stadtalt. Listed buildings, unlisted prices. Key boxes fitted free.'},
+ {at:'s_dom',t:'HOLIDAY LET: charming old-town flat, cathedral view (from the bathroom, standing on the bath). Ask Mrs Birzer.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

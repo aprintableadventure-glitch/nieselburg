@@ -1008,6 +1008,38 @@ def krystal():
     shade3(c);eyes(c,27,22,35,lash=True);c.ell(39,28,3,3,'#c9ced6');c.ell(39,28,1,1,'#6fa0f0');nose(c,29,33);c.rect(27,36,33,36,'#bf3f85');return c
 FOLK={n:globals()[n] for n in 'norbert tiffani mo jess batrick vend hedda volker selin uwe gloria pulent krystal'.split()}
 FOES.update(FOLK)
+# ---------------- Stadtalt (R2 part 1, 21.12.2026): Cathedral Square ----------------
+COBC='#8e8378';STONE2='#9aa3ad';PHONE='#6fa0f0'
+def selfiestick():
+    c=C(64,64)
+    for x,y in((4,6),(24,2),(42,12)):
+        c.line(x+8,y+20,x+2,y+58,'#2b2f36');c.line(x+9,y+20,x+3,y+58,'#2b2f36');c.rect(x,y,x+16,y+20,'#2b2f36');c.rect(x+2,y+2,x+14,y+17,PHONE)
+        c.rect(x+12,y+3,x+13,y+4,R)
+    shade3(c)
+    for x,y in((4,6),(24,2),(42,12)):eye(c,x+4,y+6,EYE,2,3,False);eye(c,x+10,y+6,EYE,2,3,False);c.rect(x+4,y+12,x+12,y+13,WH)
+    return c
+def cobble():
+    c=C(64,64);c.rect(0,52,63,60,dark(COBC,.75))
+    for x in range(0,64,12):c.rect(x,52,x+1,60,dark(COBC,.55))
+    c.ell(32,36,24,18,COBC);c.ell(24,30,6,4,light(COBC,.2));c.ell(44,44,5,3,dark(COBC,.85))
+    c.rect(52,46,62,52,'#5e3f28');c.rect(58,42,62,46,'#5e3f28')
+    shade3(c);mood(c,20,38,30,'smug',col=Y,w=5,h=4,mouth=False);c.line(20,44,42,42,K);c.line(30,20,36,28,dark(COBC,.6));return c
+def sausagestand():
+    c=C(64,64);c.rect(8,24,56,54,'#8a6142');c.poly([(2,24),(10,8),(54,8),(62,24)],R)
+    for x in range(6,58,10):c.poly([(x,24),(x+3,8),(x+8,8),(x+5,24)],WH)
+    c.rect(12,28,52,38,'#1b1b22');c.rect(12,42,52,46,'#6c7380')
+    for x in range(14,52,7):c.ell(x+2,44,3,2,'#c4926a')
+    c.ell(18,56,6,6,'#2b2b2b');c.ell(46,56,6,6,'#2b2b2b')
+    for x,y,col in((22,4,'#f09440'),(30,1,Y),(38,4,'#f09440'),(26,6,Y),(34,6,'#f09440')):c.ell(x,y,2,3,col)
+    shade3(c);mood(c,20,38,30,'angry',col=Y,w=5,h=4,mouth=False);return c
+def gargoyle():
+    c=C(64,64);c.poly([(2,14),(18,26),(14,44)],dark(STONE2,.8));c.poly([(62,14),(46,26),(50,44)],dark(STONE2,.8))
+    c.ell(32,42,18,16,STONE2);c.ell(32,22,15,12,STONE2);c.poly([(18,14),(22,2),(26,12)],STONE2);c.poly([(46,14),(42,2),(38,12)],STONE2)
+    c.rect(20,56,28,62,dark(STONE2,.7));c.rect(36,56,44,62,dark(STONE2,.7))
+    c.rect(44,6,56,12,WH);c.rect(46,8,48,10,R);c.line(42,10,44,9,K)
+    for x,y in((6,8),(8,4),(4,2),(58,8),(56,4),(60,2)):c.px(x,y,'#9fd3ff');c.px(x+1,y,'#bdf2e6')
+    shade3(c);mood(c,23,36,18,'angry',col=Y,w=5,h=4,mouth=False);c.rect(24,30,40,31,K);c.rect(26,32,27,34,WH);c.rect(37,32,38,34,WH);return c
+FOES.update({'selfiestick':selfiestick,'cobble':cobble,'sausagestand':sausagestand,'gargoyle':gargoyle})
 def rle(row):
     o='';i=0
     while i<len(row):

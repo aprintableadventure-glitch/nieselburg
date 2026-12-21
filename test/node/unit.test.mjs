@@ -387,6 +387,29 @@ test('Hafenost: old 0.131 save keeps loading and gets no region areas by itself'
   assert.equal(g.isOpen('h_gate'),false);g.act('zone','hafenost');assert.notEqual(g.st.zone,'hafenost');
 });
 
+/* ---------- R2 Stadtalt part 1: the line 1 and Cathedral Square ---------- */
+test('Stadtalt: the 1 runs (still being built), Cathedral Square opens only on line 1 after Big Gaz', ()=>{
+  const g=game(),st=g.st,R=g.REGIONS.stadtalt;assert.equal(R.built,1,'the 1 runs');assert.equal(R.wip,1,'marked as still being built');
+  const A=g.AR.s_dom;assert.ok(A&&A.zone==='stadtalt'&&A.reg==='stadtalt'&&A.from==='bus','arrival area on the Stadtalt map');
+  assert.deepEqual(Array.from(g.areaLv('s_dom')),[230,250],'made for level 230-250 like Gate 3');
+  assert.equal(g.isOpen('s_dom'),false);st.flags.boss_busstop=1;assert.equal(g.isOpen('s_dom'),false,'Big Gaz alone does not open it');
+  g.act('region','stadtalt');assert.equal(st.region,'stadtalt');assert.equal(g.isOpen('s_dom'),true,'opens with the 1');
+  assert.equal(g.isOpen('h_gate'),false,'Hafenost stays shut on line 1');assert.equal(g.lineRuns('hafenost'),false);
+  g.act('zone','stadtalt');assert.equal(st.zone,'stadtalt','the Stadtalt map opens');
+  assert.ok(g.REGION_BUS.stadtalt&&g.REGION_SIGNS.stadtalt.length,'bus stop and signs on the map');
+  st.ak.s_dom=A.goal;g.story('s_dom');assert.deepEqual([...g.birzerBuys('stadtalt').map(b=>b.at)],['s_dom'],'Mrs Birzer buys her first house');
+});
+test('Stadtalt: Cathedral Square foes, loot and legends match Gate 3 in shape', ()=>{
+  const g=game(),M=g.MON,A=g.AR.s_dom,H=g.AR.h_gate;
+  assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),'same spawn weights as Gate 3');
+  A.sp.forEach(([id],i)=>{const m=M[id],h=M[H.sp[i][0]];assert.ok(m&&!m.boss,id);assert.equal(m.lv,240);
+   assert.equal(m.hp,h.hp,`${id} as tough as ${h.n}`);assert.deepEqual(m.dm,h.dm);
+   for(const[d]of m.d){assert.ok(g.ITEMS[d],`${id} drops ${d}`);assert.ok(g.ITEM_IL[d]>=230,`${d} has a district item level`)}});
+  assert.ok(M.sausagestand.el&&M.gargoyle.el,'element foes as in Hafenost');
+  for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+  assert.equal(g.ITEMS.flagpole2h.th,1,'a real two-hander');
+});
+
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
 test('factions: two per Hafenost, each with leader, perks, three bosses and its own first area', ()=>{
   const g=game(),F=g.FACTIONS,ids=g.factionsOf('hafenost');

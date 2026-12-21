@@ -30,6 +30,7 @@ home2:'The staff room kettle finally clicks off. A carer on her fourteenth hour 
 roof:'On the roof garden the Residents’ Committee waits behind a barricade of deck chairs. In the middle, on a folding chair with a cushion, sits Chair Eileen with a gavel and a grudge.',
 eileen:'Chair Eileen lowers her walking stick. “You took my pigeons,” she says. “Now you can explain it to my grandson.” Down on the square, a bus pulls up at the shelter. Big Gaz gets off, followed by the whole Bench Council.',
 h_gate:'The last parcel gives up and lies down at your feet. Its label says RETURN TO SENDER. There is no sender. A man in the Gate 3 hut slides the window open and hands you a leaflet: ONE HARBOUR, TWO SIDES. Down the road, Mrs Birzer is photographing an empty warehouse from three angles.',
+s_dom:'The last selfie stick folds itself up and lies down on the cobbles. A guide with a red umbrella steps over it without looking and leads forty people into the cathedral. Behind the stone bridge two groups are watching you: old ladies in sensible shoes with a clipboard, and young men in quilted gilets with a bag of key boxes. Mrs Birzer is already photographing a doorway.',
 h_canteen:'The tea urn finally clicks off. Somebody in the canteen starts a slow clap. Brunhilde writes your name on the back of a rota, then crosses it out again. “Not yet,” she says. “First we see whose side you are on.”',
 h_office:'The last drone lands and asks you to rate your delivery. Behind the glass, Synergy Coach Kevin gives you two thumbs up and mouths “circle back”. Nobody comes out to shake your hand. Somebody does send a calendar invite.',
 h_picket:'The rulebook closes with a thud and declares the meeting quorate. Brunhilde pours you a tea from the last warm flask. “Kevin has been asking about you,” she says. “Whatever you do next, do it properly.” Somewhere behind the halls, two doors open at once.',
@@ -192,6 +193,12 @@ DIARY.push(
   `I did not get on straight away. Next morning the photographer finally came. The photo was on the front page: Mrs Birzer in a new coat in front of the empty bench, MARKET SQUARE CLEANED UP AT LAST. Rents on the square went up the same week. Nobody asked where the lads went. Nobody asked me anything.`,
   `When the bus pulled away, all of them watched. Nobody waved. That is how I knew they meant it.`,
   `I don’t know where it goes. That is the point.`]},
+ {id:'s_dom',t:'Line 1',p:[
+  `The 1 is the shortest line in the city and the slowest. It stops at every corner so that someone with a suitcase on wheels can get on, and at the next corner so that they can get off again.`,
+  `Cathedral Square is very old and very full. Every group has a guide, every guide has an umbrella and every umbrella is a different colour, so that nobody gets lost. Everybody gets lost.`,
+  `The cobblestones are listed. A sign says so, every ten metres. One of them tripped me on purpose, and when I looked down it looked back.`,
+  `The souvenir stand on the corner sells little stone gargoyles. One of them was not little and not for sale.`,
+  `Mrs Birzer rang to ask if “listed” means “expensive”. I said I thought it did. She said “good” and hung up.`]},
  {id:'h_gate',t:'Line 5',p:[
   `The 5 takes forty minutes and stops at every warehouse on the way. Everyone on it was asleep in a hi-vis vest. I was the only one awake when the driver said “Terminus”, so I got off.`,
   `Gate 3 is a barrier, a hut and a big sign that says WE ARE A FAMILY. The man in the hut has worked nights for eleven years. He says the family has never once come to visit.`,
@@ -307,7 +314,7 @@ DIARY.push(...Object.entries({
  barry:['Binbag Barry','A fox has decided we are a team. He finds the good bins, I open them. Everyone round here calls him Binbag Barry, like he has always been here.','Dale chased him off the balcony with a broom. Barry came back with Dale’s lost lighter in his mouth. Now Dale leaves him the crusts.'],
  glint:['Glint','A magpie dropped a ring on Krystal’s bench and would not leave until I took it. Krystal says that means we are engaged now. Her name is Glint.','Glint steals everything shiny in the flat. Sharon’s earrings, Dale’s bottle tops, the foil off the butter. She always gives my stuff back. Only mine.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
-const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9'];
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9','s_dom'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
 const dKey=e=>e.pet?999:e.bingo?(st.bingo&&st.bingo.at&&st.bingo.at[e.id]!=null?st.bingo.at[e.id]:DIARY_ORDER.indexOf('eileen'))+.6+DIARY_ORDER.indexOf(e.id)/1000:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':st.ten.slots.indexOf(e.ten)===2?'h_gate':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));

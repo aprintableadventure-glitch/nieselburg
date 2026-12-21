@@ -435,3 +435,26 @@ Object.assign(BGW,{
   r(112,106,62,18,'#2e7a3e');r(114,108,58,14,'#52a84a');for(let i=116;i<170;i+=6)r(i,110,3,10,'#2e7a3e');
   box(r,86,124,76,14,'#f4efe6');r(88,126,30,8,'#fbf7ee');r(120,126,40,10,'#3b6fd1');r(122,127,36,1,'#6fa0f0');for(let i=124;i<158;i+=7)r(i,130,4,4,'#2c4ba6');
   r(60,50,2,42,'#a0703a');for(let i=0;i<6;i++)r(56+i,92,2,4,'#f2c14e')}});
+/* ---------------- Stadtalt (R2, 21.12.2026) ---------------- */
+/* a narrow old-town house: plaster front, a stepped gable, small windows in rows, a door with a key box beside it */
+function gableHouse(r:Fill,x:number,w:number,top:number,c:string,roof:string){box(r,x,top,w,96-top,c);
+ for(let k=0;k<4;k++)r(x+k*3,top-4-k*4,w-k*6,4,k%2?c:lit(c));r(x+w/2-2,top-22,4,6,roof);
+ for(let y=top+6;y<80;y+=12)for(let wx=x+4;wx<x+w-8;wx+=10)window4(r,wx,y,6,7,shd(c),'#2c4ba6',false);
+ box(r,x+w/2-5,80,10,16,'#5e3f28');r(x+w/2+7,84,3,4,'#34373c')}
+Object.assign(BGW,{
+ /* Cathedral Square: the twin spires of the cathedral behind, old-town gables on both sides, a souvenir stand, tour umbrellas, cobbles */
+ s_dom(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#bdf2e6'],0,60);for(const[cx,cy]of[[24,10],[200,16]] as [number,number][]){r(cx,cy,28,5,'#fbf7ee');r(cx+6,cy-4,14,4,'#fbf7ee')}
+  /* the cathedral: a grey sandstone front, two openwork spires, a rose window and a big portal */
+  for(const sx of[86,150]){box(r,sx,18,20,78,'#9aa3ad');for(let k=0;k<8;k++)r(sx+2+k,18-k*2,16-k*2,2,k%2?'#9aa3ad':'#c9ced6');r(sx+9,0,2,4,'#6c7380');for(let y=26;y<90;y+=10)r(sx+7,y,6,6,'#454b54')}
+  box(r,104,34,48,62,'#9aa3ad');for(let k=0;k<6;k++)r(104+k*4,34-k*3,48-k*8,3,'#c9ced6');
+  r(120,40,16,16,'#454b54');r(122,42,12,12,'#c8323b');r(127,42,2,12,'#f2c14e');r(122,47,12,2,'#f2c14e');r(124,44,8,8,'#3b6fd1');r(127,47,2,2,'#f2c14e');
+  box(r,116,66,24,30,'#6c7380');r(120,70,16,26,'#2b2f36');r(127,70,2,26,'#454b54');
+  /* old-town houses left and right, plaster in warm colours */
+  gableHouse(r,0,40,40,'#f09440','#97242c');gableHouse(r,40,40,46,'#faea9c','#97242c');gableHouse(r,176,40,44,'#f29aa8','#97242c');gableHouse(r,216,40,38,'#bdf2e6','#97242c');
+  /* the souvenir stand: a striped awning, postcards, little gargoyles on the counter */
+  box(r,184,64,56,32,'#8a6142');r(180,58,64,6,'#c8323b');for(let i=180;i<244;i+=8)r(i,58,4,6,'#fbf7ee');
+  for(let i=0;i<5;i++)r(188+i*10,68,8,10,['#f2c14e','#6fa0f0','#fbf7ee','#52a84a','#f29aa8'][i]);for(const gx of[192,212,228])box(r,gx,82,7,8,'#6c7380');
+  /* the cobbled square in perspective: rows of stones getting bigger toward the front, a drain, two tour umbrellas */
+  floorP(r,'#7d7267','#4f463e',true,128,40,18);for(let i=0;i<180;i++){const y=BGW_FL+2+fl(rnd()*46),w=2+fl((y-BGW_FL)/10);r(fl(rnd()*256),y,w,1,i%3?'#a99b8b':'#5e544c')}
+  r(124,120,12,4,'#34373c');for(let i=125;i<136;i+=3)r(i,121,1,2,'#7d7267');
+  for(const[ux,uc]of[[24,'#c8323b'],[60,'#2c4ba6']] as [number,string][]){r(ux+7,70,2,30,'#34373c');r(ux,64,16,4,uc);r(ux+3,61,10,3,lit(uc));r(ux+7,58,2,3,'#34373c')}}});
