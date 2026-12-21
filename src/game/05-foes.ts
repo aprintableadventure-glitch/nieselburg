@@ -246,8 +246,16 @@ const MON={
     when the day crew is worn down, the night crew clocks in and works faster. Values from FOE_CURVE at BOSS_LV like every boss; numbers here are placeholders */
  inspector:{n:'The Listed Building Inspector',s:'inspector',boss:1,mech:{route:{every:15,mul:1.2,el:'cold',share:.6,t:'Building freeze',hit:'a preservation order freezes you in place for',
   d:'Every few seconds a building freeze is served on you: it cannot be dodged and most of it is cold (skips Armour and Block, your cold resistance cuts it)'}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['towerkeys',1],['wardencloak',1]]},
- cleaningcrew:{n:'The Cleaning Crew',s:'cleaningcrew',boss:1,mech:{twins:{at:.5,sp:.8,t:'The night crew clocks in!',n:'The day crew runs out of puff and hands over the trolley. The night crew clocks in and works faster.',
+ cleaningcrew:{n:'The Cleaning Crew',s:'cleaningcrew',boss:1,mech:{twins:{at:.5,sp:.8,t:'The night crew clocks in!',n:'The day crew runs out of puff and hands over the trolley. The night crew clocks in and works faster.',over:'The night crew has read the sign and come in anyway: they speed up',
   d:'When the day crew is worn down to half, the night crew clocks in: from then on they attack a quarter faster'}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['pushbar',1],['laundrytabard',1]]},
+ /* R3 Hofamstadt part 7 (22.12.2026): the second minibosses of Hofamstadt (~360), at the end of the second area on the beaten faction's ground, shaped like
+    the Pallet Jack Twins and the Route Optimiser 3000. The Last-Orders Bell hangs in the Pub Regulars' Old Brewery (for Riverside Lofts neighbours): at half
+    life it rings last orders and hurries up. The Noise Complaint has the Riverside Lofts' Quiet Lounge to itself (for Pub Regulars): every few seconds it is
+    read out through a loudhailer and cannot be dodged. Values from FOE_CURVE at BOSS_LV like every boss; numbers here are placeholders */
+ lastbell:{n:'The Last-Orders Bell',s:'lastbell',boss:1,mech:{twins:{at:.5,sp:.8,t:'Last orders!',n:'The bell rings last orders. Everything in the cellar drinks up at once, and the bell starts swinging faster.',
+  over:'The bell has waited long enough: it swings faster',d:'At half its life the bell rings last orders: from then on it swings a quarter faster'}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['bungmallet',1],['brewapron',1]]},
+ noiseletter:{n:'The Noise Complaint',s:'noiseletter',boss:1,mech:{route:{every:15,mul:1.2,el:'light',share:.6,t:'Read out loud',hit:'the complaint goes through the loudhailer and through you for',
+  d:'Every few seconds the complaint is read out through a loudhailer: it cannot be dodged and most of it is lightning (skips Armour and Block, your lightning resistance cuts it)'}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['quietsign',1],['yogamat',1]]},
  /* R2 Stadtalt part 10 (21.12.2026): the end bosses of Stadtalt (~440), at the end of the fourth area on the beaten faction's ground, shaped like
     Shift Supervisor Unit 9 and Strike Captain Horst. Beating yours cleans up the district (REGIONS.stadtalt.boss). The Town Founder's Statue stands up in
     the Heritage Society's crypt (for Syndicate co-hosts): now and then the candles go out and you can barely see him. The Algorithm runs the Syndicate's
