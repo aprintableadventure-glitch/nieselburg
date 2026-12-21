@@ -1861,3 +1861,26 @@ test('Stadtalt part 7: the Listed Building Inspector and the Cleaning Crew guard
   st.flags.inspector=1;assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='inspector'),'Mrs Birzer buys the top floors');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='inspector')).id,'inspector');
 });
+
+/* ---------- R2 Stadtalt part 8: the third grounds against the beaten faction (360-400) ---------- */
+test('Stadtalt part 8: the Masons’ Lodge and the Booking Office open behind miniboss 2, shaped like the social club and the Cloud', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall','s_saltstore','s_stag']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['s_lodge','heritage','s_tower','h_club'],['s_backoffice','syndicate','s_laundry','h_cloud']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'stadtalt');assert.deepEqual(Array.from(g.areaLv(id)),[360,400]);
+   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'the end bosses come later');
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,380);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
+    for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=360,`${d} has a district item level`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Adelheid -> Syndicate -> the lodge opens only once the inspector is beaten */
+  st.flags.boss_s_bridge=1;g.factionJoin(g.AR.s_bridge);assert.equal(st.fac,'syndicate');
+  st.ak.s_tower=g.AR.s_tower.goal;g.story('s_tower');
+  assert.equal(g.isOpen('s_lodge'),false,'not before the inspector is beaten');
+  st.flags.boss_s_tower=1;assert.equal(g.isOpen('s_lodge'),true);assert.equal(g.isOpen('s_backoffice'),false);
+  st.ak.s_lodge=g.AR.s_lodge.goal;g.story('s_lodge');assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='s_lodge'),'Mrs Birzer buys the stone store');
+  /* the other way round */
+  delete st.flags.boss_s_bridge;st.fac=null;st.flags.boss_s_markthall=1;g.factionJoin(g.AR.s_markthall);assert.equal(st.fac,'heritage');
+  st.ak.s_laundry=g.AR.s_laundry.goal;st.flags.boss_s_laundry=1;assert.equal(g.isOpen('s_backoffice'),true);assert.equal(g.isOpen('s_lodge'),false);
+});

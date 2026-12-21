@@ -523,3 +523,16 @@ Object.assign(BGW,{
   for(let i=10;i<256;i+=48){box(r,i,46,40,50,'#f4efe6');r(i,46,40,6,'#d8ccbf');r(i+10,58,20,20,'#6c7380');r(i+13,61,14,14,'#9fd3ff');r(i+32,48,3,3,'#c8323b')}
   speckle(r,rnd,0,0,256,40,['#e9ecef','#d7ded9'],40,3,2);
   floorP(r,'#8a8070','#6e6258',true,128,40,24);box(r,30,BGW_FL+8,40,10,'#f4efe6');box(r,34,BGW_FL+2,32,6,'#e9e3c8');box(r,180,BGW_FL+16,36,10,'#f4efe6')}});
+/* R2 part 8 (21.12.2026): the third Stadtalt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Masons' Lodge: blue sky, the cathedral's flank behind a web of scaffolding, a rose window, the masons' lean-to with blocks waiting to be carved */
+ s_lodge(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#bdf2e6'],0,40);box(r,30,4,150,92,'#a89c8a');for(let y=10;y<96;y+=10)r(30,y,150,1,'#7d7267');
+  r(84,14,40,40,'#2b2f35');r(88,18,32,32,'#3b6fd1');r(103,18,2,32,'#2b2f35');r(88,33,32,2,'#2b2f35');r(96,24,16,6,'#c8323b');r(98,40,12,6,'#f2c14e');glow(x,104,34,20,'rgba(244,239,230,.08)');
+  for(let i=24;i<190;i+=30)r(i,2,3,94,'#9aa3ad');for(let y=14;y<96;y+=18)r(20,y,174,3,'#9aa3ad');r(20,50,174,3,'#8a6142');r(20,86,174,3,'#8a6142');
+  box(r,196,30,56,66,'#8a6142');r(196,30,56,8,'#5e3f28');box(r,204,64,18,14,'#c8bca8');box(r,226,70,20,10,'#c8bca8');
+  floorP(r,'#8a8070','#6e6258',true,128,40,20);box(r,40,BGW_FL+8,30,14,'#c8bca8');box(r,150,BGW_FL+16,24,10,'#c8bca8');speckle(r,rnd,0,BGW_FL,256,48,['#e9e3c8','#c8bca8'],30,2,1)},
+ /* the Booking Office: a deconsecrated chapel, a gothic window in purple light, rows of screens on trestle tables, a red "live" light above the altar */
+ s_backoffice(r,x,rnd){r(0,0,256,96,'#3e3630');for(let i=0;i<256;i+=32)r(i,0,3,96,'#2b2420');
+  r(104,0,48,96,'#2b2f35');r(112,6,32,52,'#5e544c');r(116,10,24,46,'#8a5aa8');r(127,10,2,46,'#5e544c');r(116,30,24,2,'#5e544c');glow(x,128,34,30,'rgba(138,90,168,.12)');r(124,64,8,6,'#c8323b');
+  for(const sx of[8,52,164,208]){box(r,sx,34,40,30,'#1b1b22');r(sx+3,37,34,24,['#6fb7ff','#52a84a','#f2c14e','#f29aa8'][(sx/52|0)%4]);for(let k=0;k<4;k++)r(sx+6,40+k*5,10+fl(rnd()*18),2,'#1b1b22');r(sx+17,64,6,8,'#34373c')}
+  floorP(r,'#5e544c','#3e3630',true,128,40,22);for(const tx of[4,160])box(r,tx,BGW_FL+2,92,8,'#8a6142');r(120,BGW_FL+18,16,4,'#c8323b')}});

@@ -79,6 +79,7 @@ for(const X of SETS)X.items=X.items.map((p,i)=>{if(ITEMS[p])return p;const sl=SE
  ITEMS[id]={n:p,sl,st,t:X.c,setgen:1};return id});
 Object.assign(ICON_OF,{masoncap:'cap',boltcutter:'shears',tweedtrousers:'trousers',bridgetoll:'token',masonmallet:'mallet',restorerloden:'cloak',artisanapron:'apron',cardreader:'tablet',keyfob:'keyring',occupancy:'card',cheesewire:'twine',terracepuffer:'anorak'}); /* R2 Stadtalt part 3: the two faction second areas */
 Object.assign(ICON_OF,{saltrake:'rake',docentjacket:'jacket',feltslippers:'socks',saltshovel2h:'paddle',firstgrain:'gemround',bargepole:'oar',saltcoat:'cloak',keypadpanel:'tablet',proseccosaber:'knife',hentee:'tee',blowuphammer2h:'mallet',nrdeposit:'token',corkscrew:'opener',stagonesie:'hoodie'}); /* R2 Stadtalt part 5: the grounds against the beaten faction */
+Object.assign(ICON_OF,{lodgeapron:'apron',chisel:'knife',scaffboots:'boots',scaffpole2h:'wrappole',masonmark:'token',mastersquare:'tableleg',rosecope:'cloak',cohostfleece:'fleece',keyreel:'lanyard',kioskscreen:'tablet',bagtrolley2h:'rail',instantbook:'medal',surgelever:'crowbar',hostblazer:'jacket'}); /* R2 Stadtalt part 8: the third grounds against the beaten faction */
 Object.assign(ICON_OF,{wardencloak:'fleece',towerkeys:'keyring',stairsocks:'socks',towerbell:'bell',pikestaff:'poker',patriciangown:'cloak',laundrytabard:'apron',pushbar:'rail',lintfilter:'pad',superhostbadge:'medal',steamwand:'pipe',hotelrobe:'labcoat'}); /* R2 Stadtalt part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{attendcardi:'fleece',heritagebrooch:'pendant',donttouch:'chalkboard',halberd2h:'poker',cityreplica:'bigkey',founderstick:'broom',twinset:'fleece',superhostcap:'cap',keybunch:'key',hotelslip:'socks',suitcase2h:'bag',mastercode:'card',feemop:'broom',passivegilet:'waistcoat'}); /* R2 Stadtalt part 2: the two faction areas */
 Object.assign(ICON_OF,{souvtee:'tee',guidebrolly:'umbrella',walksandal:'shoes',citymap:'newspaper',tourhat:'buckethat',flagpole2h:'flag',pilgrimbadge:'medal',goldbrolly:'umbrella',stonecardi:'fleece'}); /* R2 Stadtalt: arrival area gear */
@@ -154,6 +155,11 @@ Object.assign(ITEMS,{
  feltslippers:{n:'Museum Felt Overshoes',sl:'feet',st:{hp:40,eva:10,def:8,resL:.1},t:'#7a6a4a'},
  hentee:{n:'Matching Hen Party T-Shirt',sl:'body',st:{hp:75,eva:20,resF:.12},t:'#f29aa8'},proseccosaber:{n:'Prosecco Saber',sl:'main',st:{apen:0.12,dmg:48,acc:24},t:'#c9ced6'},
  keypadpanel:{n:'Keypad Door Panel',sl:'off',st:{def:16,hp:30,acc:12},t:'#2b2f35'},
+ /* R2 part 8: loot from the third grounds against the beaten faction (The Masons' Lodge: Heritage Society ground, The Booking Office: Syndicate ground) */
+ lodgeapron:{n:'Mason’s Leather Apron',sl:'body',st:{hp:98,def:18,resL:.12},t:'#8a6142'},chisel:{n:'Banker Mason’s Chisel',sl:'main',st:{apen:0.12,dmg:62,acc:22},t:'#9aa3ad'},
+ scaffboots:{n:'Scaffolder’s Steel Toecaps',sl:'feet',st:{hp:50,eva:12,def:10,resC:.1},t:'#2e7a3e'},
+ cohostfleece:{n:'Co-Host Fleece',sl:'body',st:{hp:92,eva:24,resF:.12},t:'#8a5aa8'},keyreel:{n:'Master Key Card on a Reel',sl:'main',st:{apen:0.12,dmg:60,acc:28},t:'#c49a22'},
+ kioskscreen:{n:'Self Check-In Kiosk Screen',sl:'off',st:{def:20,hp:38,acc:16},t:'#2b2f35'},
  /* R2 part 6: loot from the second grounds against the beaten faction (The Patrician Tower: Heritage Society ground, The Turnover Laundry: Syndicate ground) */
  wardencloak:{n:'Tower Warden’s Wool Cape',sl:'body',st:{hp:90,def:16,resC:.12},t:'#2e7a3e'},towerkeys:{n:'Tower Warden’s Ring of Keys',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#c49a22'},
  stairsocks:{n:'Grippy Stair Socks',sl:'feet',st:{hp:45,eva:11,def:9,resF:.1},t:'#7a6a4a'},
@@ -200,6 +206,8 @@ Object.assign(ITEMS,{
  wrappole:{n:'Stretch-Wrap Pole',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#3b6fd1'},
  saltshovel2h:{n:'Salt Barge Shovel',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#8a6142'},
  blowuphammer2h:{n:'Giant Inflatable Hammer',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#f29aa8'},
+ scaffpole2h:{n:'Scaffold Pole With Clamps',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#9aa3ad'},
+ bagtrolley2h:{n:'Hotel Luggage Trolley Pole',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#c49a22'},
  bumperrail:{n:'Bowling Alley Bumper Rail',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#d9b45a'},
  serverrail:{n:'Rack-Mount Server Rail',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#9aa3ad'},
  /* trade grounds step 7 part 1: loot from The Tip, Bulky Waste (scavenging ground, 220-260) */
@@ -298,6 +306,12 @@ Object.assign(ITEMS,{
  nrdeposit:{n:'The Non-Refundable Deposit',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#c49a22'},
  corkscrew:{n:'The Sommelier’s Corkscrew',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#c9ced6'},
  stagonesie:{n:'The Stag Do Onesie',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#8a5aa8'},
+ masonmark:{n:'The Mason’s Mark of 1280',sl:'trinket',uq:'mythic',st:{hp:120,def:24,resL:.1},t:'#c49a22'},
+ mastersquare:{n:'The Master Mason’s Iron Square',sl:'main',uq:'legendary',st:{apen:.2,dmg:136,acc:44,stun:.1},t:'#9aa3ad'},
+ rosecope:{n:'The Rose Window Cope',sl:'body',uq:'divine',st:{hp:230,def:24,regenP:.006,resL:.25,resA:.05},t:'#2e7a3e'},
+ instantbook:{n:'The Instant Book Badge',sl:'trinket',uq:'mythic',st:{acc:36,eva:28,aspd:.06,rare:.3},t:'#c49a22'},
+ surgelever:{n:'The Surge Pricing Lever',sl:'main',uq:'legendary',st:{apen:.2,dmg:132,acc:48,bleedC:.08},t:'#c8323b'},
+ hostblazer:{n:'The Platinum Host Blazer',sl:'body',uq:'divine',st:{hp:210,eva:38,def:12,resF:.25,aspd:.04},t:'#8a5aa8'},
  towerbell:{n:'The Tower’s Cracked Bell',sl:'trinket',uq:'mythic',st:{hp:110,def:22,resC:.1},t:'#c49a22'},
  pikestaff:{n:'The Night Watchman’s Pike',sl:'main',uq:'legendary',st:{apen:.2,dmg:124,acc:40,stun:.1},t:'#9aa3ad'},
  patriciangown:{n:'The Patrician’s Velvet Gown',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},
