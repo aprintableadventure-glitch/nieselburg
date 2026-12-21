@@ -135,3 +135,13 @@ def sheet(items,scale=6,cols=6,path='/tmp/sheet.png'):
     S=Image.new('RGBA',(w*min(cols,len(ims)),h*((len(ims)+cols-1)//cols)),(25,28,33,255));d=ImageDraw.Draw(S)
     for i,(n,im) in enumerate(ims):x,y=(i%cols)*w,(i//cols)*h;S.paste(im,(x+4,y+16));d.text((x+4,y+2),n,fill=(220,220,220,255))
     S.save(path);return path
+
+def write_ts(path=None):
+    """copy RAMPS into src/game/01a-palette.ts (between the RAMPS markers), so the game snaps run-time colours to the same palette"""
+    import json,os
+    path=path or os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','game','01a-palette.ts')
+    t=open(path).read();a,b,c=t.split('/*RAMPS*/');t=a+'/*RAMPS*/'+json.dumps(RAMPS,separators=(',',':'))+'/*RAMPS*/'+c
+    open(path,'w').write(t);return path
+if __name__=='__main__':
+    import sys
+    if '--ts' in sys.argv:print('wrote',write_ts())

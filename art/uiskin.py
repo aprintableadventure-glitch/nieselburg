@@ -4,7 +4,7 @@ Everything is drawn at 1 art pixel and saved at 2x, so the browser never has to 
 Run: python3 art/uiskin.py"""
 import base64,io,random,re,os
 from PIL import Image
-from px import hx,dark,light
+from px import hx,hs,dark,light,snap
 K='#1b1b22'
 def img(w,h):return [[None]*w for _ in range(h)]
 def put(g,x,y,c):
@@ -18,8 +18,9 @@ def png(g,scale=2):
         for x in range(w):
             c=g[y][x]
             if c is None:continue
-            if isinstance(c,tuple):rgba=c
-            else:rgba=tuple(hx(c))+(255,)
+            # G0: every piece snaps to the fixed palette (alpha of see-through pixels is kept)
+            if isinstance(c,tuple):rgba=tuple(hx(snap(hs(c[:3]))))+tuple(c[3:4] or (255,))
+            else:rgba=tuple(hx(snap(c)))+(255,)
             for i in range(scale):
                 for j in range(scale):im.putpixel((x*scale+i,y*scale+j),rgba)
     b=io.BytesIO();im.save(b,'PNG');return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()

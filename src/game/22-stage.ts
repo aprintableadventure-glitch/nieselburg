@@ -248,7 +248,7 @@ Object.assign(BG,{
   for(const dx of[110,140,170])r(dx,6,26,44,'#2f7a7a'),r(dx+2,8,22,40,'#3a9090'),r(dx+18,26,3,3,'#c9ced6');r(146,10,14,4,'#c8323b');
   r(0,50,200,22,'#e9ecef');for(let i=0;i<200;i+=8)for(let y=50;y<72;y+=8)if((i+y)/8%2<1)r(i,y,8,8,'#2b2f35')}});
 function bgUrl(aid,boss){const ck=stageCleanKey(aid),key=aid+(boss?':b':'')+(ck?'|'+ck:'');if(bgC[key])return bgC[key];const c=document.createElement('canvas');c.width=BG_W;c.height=BG_H;
- const x=c.getContext('2d'),r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)};let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const x=c.getContext('2d'),r=(a,b,w,h,col)=>{x.fillStyle=palSnap(col);x.fillRect(Math.round(a),Math.round(b),w,h)};let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  (BG[aid]||BG.hall)(r,x,rnd,boss);stageClean(aid,r);return bgC[key]=c.toDataURL()}
 /* stage layers: weather and light per area (STAGE_FX), the time of day per shift (sky tint, stars outdoors, fog on the graveyard shift) */
 const STAGE_FX={hall:['dust'],garden:['leaves'],yard:['leaves'],cellar:['flicker','dust'],bunker:['alarm','dust'],busstop:['rain'],bottlebank:['rain'],carpark:['rain'],toilet:['drip'],fountain:['shimmer'],

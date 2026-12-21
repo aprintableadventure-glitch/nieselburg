@@ -1696,3 +1696,18 @@ test('sprites: all stored colours are on the fixed palette', ()=>{
   for(const c of Object.values(H.pal))if(!PAL.has(c.toLowerCase()))off.add('HERO '+c);
   assert.deepEqual([...off],[],'colours off the palette (run python3 art/palettize.py)');
 });
+/* G0 part 2: the game snaps run-time colours (item tints, shades, stage) to the same palette as art/px.py */
+test('palette: run-time copy matches art/px.py, tints and shades stay on it', async()=>{
+  const src=f=>fs.readFileSync(path.join(here,'../..',f),'utf8');
+  const py=src('art/px.py').match(/RAMPS=\{([\s\S]*?)\n\}/)[1].match(/#[0-9a-f]{6}/gi).map(c=>c.toLowerCase());
+  const ts=src('src/game/01a-palette.ts');
+  const R=JSON.parse(ts.match(/\/\*RAMPS\*\/([\s\S]*?)\/\*RAMPS\*\//)[1]);
+  assert.deepEqual(Object.values(R).flat(),py,'run python3 art/px.py --ts');
+  const {stripTypeScriptTypes}=await import('node:module');const vm=await import('node:vm');
+  const C={};vm.runInNewContext(stripTypeScriptTypes(ts)+';this.palSnap=palSnap;this.palStep=palStep;',C);
+  const on=new Set(py);
+  for(const c of ['#3aa8c8','#c87a8a','#ffffff','#000000','#8a8f9c','#7a5234'])assert.ok(on.has(C.palSnap(c)),c);
+  assert.equal(C.palSnap('rgba(0,0,0,.5)'),'rgba(0,0,0,.5)','non-hex colours pass through');
+  const b=C.palSnap('#3b6fd1');assert.ok(on.has(C.palStep(b,'#000000',-1))&&C.palStep(b,'#000000',-1)!==b,'a shade is a darker tone of the ramp');
+  assert.ok(C.palStep(b,'#ffffff',1)!==b,'a highlight is a lighter tone of the ramp');
+});

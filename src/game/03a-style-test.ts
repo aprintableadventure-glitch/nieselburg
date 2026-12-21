@@ -11,7 +11,7 @@ for(const[n,o]of Object.entries(ST_ART)){(SPR as Dict)[n]=o.rows;SPAL[n]=o.pal}
 for(const[n,o]of Object.entries(ST_ART)){const pad='.'.repeat(16);(SPR as Dict)[n+'_sq']=o.rows.map(r=>pad+r+pad);SPAL[n+'_sq']=o.pal}
 /* the big hero with gear: base figure + one overlay per worn item (by its icon, like ART.looks) + class accents; worn items recolour
    their slot in all five tones (art/bighero.py). Returned as a square 96x96 sprite like the other big figures */
-const stTone=(c:string)=>[c,hexMix(c,.28,1),hexMix(c,.84),hexMix(c,.7),hexMix(c,.62)];
+const stTone=(c:string)=>[palSnap(c),palStep(c,hexMix(c,.28,1),1),palStep(c,hexMix(c,.84),-1),palStep(c,hexMix(c,.7),-1),palStep(c,hexMix(c,.62),-1)]; /* G0: five tones from the item colour's ramp */
 function stHeroImg(ids:any[],ds:number[]){const name='stme:'+ids.join(',')+'|'+ds.join('-');
  if(!SPR[name]){const H=ST_HERO,g=H.base.map((r:string)=>[...r]),put=(L:any[])=>{for(const[r,c,t]of L||[]){const T=[...t];for(let i=0;i<T.length;i++)if(g[r]&&c+i<g[r].length)g[r][c+i]=T[i]}};
   const col:Dict={...H.slots};
