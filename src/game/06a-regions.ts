@@ -137,6 +137,8 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_stag',t:'Three flats on Stag Party Lane, sold cheap by a Syndicate tired of the neighbours’ complaints'},
  {at:'s_tower',t:'The fifth floor of the Patrician Tower, “a penthouse in the making”, with no lift and a jackdaw as sitting tenant'},
  {at:'s_laundry',t:'A cellar vault next to the Turnover Laundry, “ideal as a wine bar or a very small flat”'},
+ {at:'s_lodge',t:'The masons’ old stone store behind the cathedral, “a loft with a view of eternity”, while the scaffolding was down for a day'},
+ {at:'s_backoffice',t:'Two pews and the vestry of the old chapel, sold off by a Syndicate that had run out of room for its servers'},
  {at:'inspector',t:'The top three floors of the Patrician Tower, “The Patrician Lofts, Phase Two”, from a Syndicate that owes the bank for the rest'},
  {at:'cleaningcrew',t:'The vaults under the old town with their fourteenth-century arch, from a Syndicate that needed cash again'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
@@ -161,6 +163,8 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'s_stag',t:'STAG PARTY LANE: quiet hours now from 10 pm. Hot tubs by appointment. Inflatable hammers at reception.'},
  {at:'s_tower',t:'PATRICIAN TOWER: guided climbs every second Sunday. 182 steps. Jackdaws not included, they come anyway.'},
  {at:'s_laundry',t:'TURNOVER LAUNDRY: now accepting outside linen. Same-day service. Minibar charges remain at your own risk.'},
+ {at:'s_lodge',t:'CATHEDRAL MASONS’ LODGE: open yard day on Saturday. Watch a pinnacle being carved. Bring a cushion, it takes years.'},
+ {at:'s_backoffice',t:'BOOKING OFFICE: now with real staff. One of them. Complaints by post only. Replies within thirty years.'},
  {at:'inspector',t:'THE PATRICIAN LOFTS: nine units, one staircase, no lift. “Fitness included.” Listed status under review. By us.'},
  {at:'cleaningcrew',t:'WINE BAR TO LET: vaulted cellar, fourteenth-century arch, faint smell of fabric softener. Ask Mrs Birzer.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',

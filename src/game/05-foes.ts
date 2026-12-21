@@ -127,6 +127,17 @@ const MON={
  tumbledryer:{n:'Tumble Dryer With No Patience',tp:'armoured',lv:340,s:'tumbledryer',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['lintfilter',.03],['pushbar',.02]]},
  mangle:{n:'Steam Mangle With a Short Fuse',el:['light',.4],act:'stun',lv:340,s:'mangle',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['laundrytabard',.04],['lintfilter',.02]]},
  minibar:{n:'The Minibar That Charges You Anyway',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'minibar',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['pushbar',.5],['laundrytabard',.5]]},
+ /* R2 part 8 (21.12.2026): the third grounds against the beaten faction (360-400), the same shapes as the Dockers' Social Club and the Cloud.
+    Old Town Heritage Society ground, the Masons' Lodge: the workshop that has been restoring the cathedral since 1280 and will never finish */
+ scaffold:{n:'Scaffolding Up Since 1987',tp:'armoured',lv:380,s:'scaffold',hp:770,dm:[33,72],arm:11,acc:98,eva:74,sp:2.4,xp:58,c:[34,58],d:[['chisel',.03],['lodgeapron',.02]]},
+ donationbox:{n:'Donation Box With a Hungry Slot',tp:'swift',act:'steal',lv:380,s:'donationbox',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['scaffboots',.03],['chisel',.02]]},
+ stainedglass:{n:'Stained Glass Saint Under Repair',el:['light',.4],act:'stun',lv:380,s:'stainedglass',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['lodgeapron',.04],['scaffboots',.02],['scaffpole2h',.015]]},
+ restoplan:{n:'The Thirty-Year Restoration Plan',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:380,s:'restoplan',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['chisel',.5],['lodgeapron',.5],['scaffpole2h',.3]]},
+ /* Holiday Let Syndicate ground, the Booking Office: a converted chapel full of screens where four hundred listings are priced, booked and reviewed by machines */
+ calendarsync:{n:'Calendar Sync That Double-Books',tp:'brute',lv:380,s:'calendarsync',hp:770,dm:[33,72],arm:11,acc:96,eva:74,sp:2.4,xp:58,c:[34,58],d:[['kioskscreen',.03],['keyreel',.02]]},
+ autoreply:{n:'Auto-Reply Thanking You for Your Stay',tp:'swift',act:'steal',lv:380,s:'autoreply',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['keyreel',.03],['cohostfleece',.02]]},
+ saunapod:{n:'Sauna Pod From the Listing Photos',el:['fire',.4],act:'stun',lv:380,s:'saunapod',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['cohostfleece',.04],['kioskscreen',.02],['bagtrolley2h',.015]]},
+ feecalc:{n:'The Cleaning Fee Calculator',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'feecalc',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['keyreel',.5],['cohostfleece',.5],['bagtrolley2h',.3]]},
  /* V3 Hafenost (F1/R1 part 2, 18.12.2026): the two factions' first areas (250-270). Values from FOE_CURVE (AREA_LV), lv/hp/dm only the shape.
     Night Shift Union, Canteen Yard behind Hall A: the canteen's own furniture has joined the union */
  clockin:{n:'Clocking-In Machine That Has Seen Things',lv:260,s:'clockin',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['lockerkey',.03],['unionfleece',.02]]},
