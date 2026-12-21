@@ -692,9 +692,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,6);
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,8); /* R2 part 4: chairwoman/superhost */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-3);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-4);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
@@ -1777,4 +1777,19 @@ test('palette: run-time copy matches art/px.py, tints and shades stay on it', as
   assert.equal(C.palSnap('rgba(0,0,0,.5)'),'rgba(0,0,0,.5)','non-hex colours pass through');
   const b=C.palSnap('#3b6fd1');assert.ok(on.has(C.palStep(b,'#000000',-1))&&C.palStep(b,'#000000',-1)!==b,'a shade is a darker tone of the ramp');
   assert.ok(C.palStep(b,'#ffffff',1)!==b,'a highlight is a lighter tone of the ramp');
+});
+
+/* ---------- R2 Stadtalt part 4: the first minibosses decide the side ---------- */
+test('Stadtalt part 4: Adelheid and Jonas guard the second faction areas like Brunhilde and Kevin, beating one joins the other side', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','stadtalt');
+  for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall']){st.ak[id]=g.AR[id].goal;g.story(id)}st.bossCD=0;
+  assert.equal(g.AR.s_bridge.boss,'adelheid');assert.equal(g.AR.s_markthall.boss,'jonas');
+  for(const[k,h]of[['adelheid','brunhilde'],['jonas','kevin']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,290);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.ok(Object.keys(m.mech).length,'has a mechanic');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`)}
+  assert.ok(g.bossReady(g.AR.s_bridge)&&g.bossReady(g.AR.s_markthall),'both ready before the choice');
+  g.factionJoin(g.AR.s_bridge);assert.equal(st.fac,'syndicate','beat the chairwoman: the syndicate takes you on');
+  assert.equal(g.bossReady(g.AR.s_markthall),false,'Jonas is on your side now');assert.equal(g.bossReady(g.AR.s_bridge),true,'Adelheid can be fought again');
+  st.flags.chairwoman=1;assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='chairwoman'),'Mrs Birzer buys the tower floor');
+  const g2=game(),st2=g2.st;st2.flags.boss_busstop=1;g2.act('region','stadtalt');g2.factionJoin(g2.AR.s_markthall);assert.equal(st2.fac,'heritage','beat Jonas: the Heritage Society takes you on');
 });

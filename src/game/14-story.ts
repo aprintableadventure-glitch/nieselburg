@@ -40,6 +40,8 @@ h_office:'The last drone lands and asks you to rate your delivery. Behind the gl
 h_picket:'The rulebook closes with a thud and declares the meeting quorate. Brunhilde pours you a tea from the last warm flask. “Kevin has been asking about you,” she says. “Whatever you do next, do it properly.” Somewhere behind the halls, two doors open at once.',
 h_coldstore:'The conveyor coasts to a stop and the cold store goes very quiet. On the screen by the door, the new org chart adds a box with your name in it, then a dotted line to nowhere. Kevin sends a message: “Big things coming. Let’s align.” Somewhere behind the halls, two doors open at once.',
 steward:'Brunhilde sits down on an upturned crate and finishes her tea before she says anything. “Fair and square. I’ll put it in the minutes.” By the time you are back at the gate, Kevin has sent you a lanyard, a welcome pack and a calendar invite called “Onboarding (fun!)”. Management has a new member. The union has a long memory.',
+chairwoman:'Adelheid folds up her measuring tape and sits down on the bridge parapet, very straight. “I shall be writing to the council,” she says, “about you.” By the time you are back at the cathedral, Jonas has sent you a key-box code, a welcome basket and a five-star review you never asked for. The Syndicate has a new co-host.',
+superhost:'Jonas checks his phone, then checks it again. “That’s a one-star experience, bro,” he says, and leaves a tip on the table anyway. On the bridge Adelheid is already writing your name into the Society’s minute book, in ink, with the date. The Heritage Society has a new member. The Syndicate is “pivoting”.',
 synergy:'Kevin’s smartwatch tells him to breathe. He does, then holds out a hand you do not shake. “Great energy. Let’s circle back.” At the canteen Brunhilde has already put an extra mug on the hook with your name on it, spelled almost right. The union has a new member. Management is “reviewing the situation”.',
 twins:'The twins sit down on their own pallet jack, back to back, and share a flask without a word. One of them nods at the containers: “Go on, then.” The ship is unloaded by lunchtime. Kevin posts a photo of the empty deck with the caption “When the team just gets it done”. You are not in the photo. Out in the basin the dockers stand along the rail and say nothing at all. Their strike captain, Horst, is said to be on his way back from his holidays.',
 optimiser:'The Route Optimiser 3000 shows one last route: a single straight line, from the depot to nowhere, and switches itself off. The vans stand in their bays until the drivers start them by hand, at the speed of the people driving them. Brunhilde rings a bell on the canteen wall that nobody knew was there. Up in the glass office a light goes on. Shift Supervisor Unit 9 has been woken from standby.',
@@ -203,6 +205,17 @@ DIARY.push(
   `The cobblestones are listed. A sign says so, every ten metres. One of them tripped me on purpose, and when I looked down it looked back.`,
   `The souvenir stand on the corner sells little stone gargoyles. One of them was not little and not for sale.`,
   `Mrs Birzer rang to ask if “listed” means “expensive”. I said I thought it did. She said “good” and hung up.`]},
+ /* R2 Stadtalt part 4: one entry per first miniboss; alt = the other side's entry (only one happens on a journey) */
+ {id:'chairwoman',alt:'superhost',t:'The Syndicate',p:[
+  `I beat Adelheid on the bridge. She did not fall over. She sat down, which at her age is a decision, and wrote something on her clipboard that I was not allowed to read.`,
+  `Jonas sent me a welcome message with three rocket emojis and a code for a key box. The key box is on my door now. I did not give him my address.`,
+  `By the afternoon the bridge tower had a “self check-in” sign on it. By the evening Mrs Birzer had bought the floor above it from the Syndicate, “as a gesture of partnership”.`,
+  `She rang me from the tower. “Stadtalt,” she said, “has so much untapped character.” I think she means the people who live here.`]},
+ {id:'superhost',alt:'chairwoman',t:'The Heritage Society',p:[
+  `I beat Jonas in the market hall. His ring light went off and he looked about forty for a second. Then it came back on and he looked twenty-five again.`,
+  `Adelheid gave me a membership card. It is laminated, and it lists the rules of the Society on the back in a font so small that it must be from 1480 as well.`,
+  `The Syndicate needs cash fast now. So a whole row of stalls in the market hall was sold the same day, “only temporarily”. To Mrs Birzer. She paid in coins, counted out on a cheese board.`,
+  `She rang me from the hall. “Stadtalt,” she said, “has so much untapped character.” Adelheid heard it and put her pen down very slowly. That, I am told, has not happened since 1974.`]},
  {id:'h_gate',t:'Line 5',p:[
   `The 5 takes forty minutes and stops at every warehouse on the way. Everyone on it was asleep in a hi-vis vest. I was the only one awake when the driver said “Terminus”, so I got off.`,
   `Gate 3 is a barrier, a hut and a big sign that says WE ARE A FAMILY. The man in the hut has worked nights for eleven years. He says the family has never once come to visit.`,
@@ -318,7 +331,7 @@ DIARY.push(...Object.entries({
  barry:['Binbag Barry','A fox has decided we are a team. He finds the good bins, I open them. Everyone round here calls him Binbag Barry, like he has always been here.','Dale chased him off the balcony with a broom. Barry came back with Dale’s lost lighter in his mouth. Now Dale leaves him the crusts.'],
  glint:['Glint','A magpie dropped a ring on Krystal’s bench and would not leave until I took it. Krystal says that means we are engaged now. Her name is Glint.','Glint steals everything shiny in the flat. Sharon’s earrings, Dale’s bottle tops, the foil off the butter. She always gives my stuff back. Only mine.']}).map(([k,[t,...p]])=>({id:'pet_'+k,pet:k,t,p})));
 /* diary entries in story order (they were added in several places) */
-const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9','s_dom'];
+const DIARY_ORDER=['start','hall','garden','yard','cellar','bunker','bigred','busstop','bottlebank','walentino','carpark','toilet','mergran','pidge','mkd','home0','home1','home2','cls','eileen','bingo1','bingo2','bingo3','bingo4','gaz','h_gate','steward','synergy','twins','optimiser','horst','unit9','s_dom','chairwoman','superhost'];
 DIARY.sort((a,b)=>DIARY_ORDER.indexOf(a.id)-DIARY_ORDER.indexOf(b.id));
 const dKey=e=>e.pet?999:e.bingo?(st.bingo&&st.bingo.at&&st.bingo.at[e.id]!=null?st.bingo.at[e.id]:DIARY_ORDER.indexOf('eileen'))+.6+DIARY_ORDER.indexOf(e.id)/1000:e.ten?DIARY_ORDER.indexOf(st.ten.slots.indexOf(e.ten)===0?'busstop':st.ten.slots.indexOf(e.ten)===2?'h_gate':'gaz')+.5:DIARY_ORDER.indexOf(e.id);
 const diaryOpen=()=>DIARY.filter(e=>e.id==='start'||st.flags[e.id]).sort((a,b)=>dKey(a)-dKey(b));
