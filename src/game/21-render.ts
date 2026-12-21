@@ -154,6 +154,13 @@ function petCard(){const own=Object.keys(st.pets.own);if(!own.length&&!st.pets.p
 const fig=(name,px,x,y,dir=1,ov?,cls='')=>`<div class="sfig ${cls}" style="left:${x}%;bottom:${y}px;width:${px}px"><div class="spr" style="background-image:url(${sheetUrl(name,ov,dir)})"></div></div>`;
 const bust=(who,px,x,y=20)=>`<img class="px sbust" src="${sprUrl(pSpr(who))}" style="left:${x}%;bottom:${y}px;width:${px}px" alt="${esc(whoName(who))}">`;
 function homeScene(){const resting=st.act&&st.act.k==='rest',h=heroImg(),pet=st.pets&&st.pets.act;
+ /* Pinboard (Paket 5): the flat as a 256x144 pixel scene like the shops, the family as 64x96 figures at the stage's pixel size;
+    Sharon sits behind the kitchen table, Dale on his sofa (both laid in front of them), you stand on the rug or sleep on the mattress */
+ if(stWood()){const act=(n:string,cls:string,dir=1,ov?)=>`<div class="actor ${cls}"><div class="bob"><div class="spr" style="background-image:url(${sheetUrl(n,ov,dir)})"></div></div></div>`;
+  const k='flat',lab=`Kumpfmühler Base, the Pruitt flat: Sharon at the kitchen table, Dale on the sofa in front of the TV${resting?', you asleep on the mattress':''}`;
+  return `<div class="stage scene flat" data-k="${esc(k+'|'+(resting?1:0)+'|'+(pet||'')+'|'+h.name+'|'+JSON.stringify(h.ov||''))}" role="img" aria-label="${esc(lab)}" style="background-image:url(${bgUrl(k,false)})">${(SCENE_FX[k]||[]).map(f=>`<div class="sfx fx-${f}"></div>`).join('')}${sanimHtml(k)}
+  ${act('sharon','hf-sharon')}<div class="hf-table"></div>${act('dale','hf-dale',-1)}<div class="hf-sofa"></div>${pet?act('pet_'+pet,'hf-pet'+(resting?' rest':''),-1):''}
+  ${resting?`<div class="actor hf-sleep"><div class="spr" style="background-image:url(${sheetUrl(h.name,h.ov,1)})"></div></div><div class="zzz">Z<span>z</span><span>z</span></div>`:act(h.name,'hf-me',1,h.ov)}</div>`}
  return `<div class="scene2 home" role="img" aria-label="Kumpfmühler Base, the Pruitt flat: Dale on the sofa in front of the TV, Sharon at the kitchen table${resting?', you asleep on the mattress':''}">
  <div class="win"><i></i></div><div class="tv"><i></i></div><div class="sofa"></div><div class="ktable"></div><div class="mattress"></div>
  ${fig('sharon',58,7,22,1)}<i class="ticket"></i>${fig('dale',58,58,26,-1)}${pet?fig('pet_'+pet,34,73,30,-1):''}
