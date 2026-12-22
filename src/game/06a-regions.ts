@@ -43,7 +43,7 @@ const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
-REGION_SIGNS.berggalgen=[[486,16,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the lab block itself stays a sign */
+REGION_SIGNS.berggalgen=[[606,152,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the lab block itself stays a sign; part 11: moved to the east block, the lab stores need the room */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -82,14 +82,14 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'Investors who fell in love with the lively riverside and would now like it to be quiet. Forty units, floor-to-ceiling glass, one shared kayak. They have complained about the beer garden eleven times, and the first loft is not even finished. Mrs Birzer has asked for their brochure twice.',
   perks:['The accuracy and evasion of somebody with a personal trainer','More coins from every job','Designer fittings from the show-flat catalogue'],e:{accP:.06,evaP:.06,mc:.15},
   bosses:['Loft Curator Clarissa','The Noise Complaint','The Show Home of the Future']},
- /* R4 part 2 (22.12.2026): the two Berggalgen factions. First minibosses since part 4, the second since part 7, the end bosses since part 10; the traders are the next part */
+ /* R4 part 2 (22.12.2026): the two Berggalgen factions. First minibosses since part 4, the second since part 7, the end bosses since part 10, the traders since part 11 */
  collective:{n:'Student Collective',reg:'berggalgen',s:'malte',lead:'Floor Speaker Malte',c:'#cc6526',area:'b_kitchen',
   d:'Eleven people to a kitchen, forty to a meeting, and every decision unanimous or postponed. They want rooms that cost less than the degree, a canteen that stays open after two, and the hill for everybody. They have been about to clean the fridge since 2011.',
-  perks:['The strength of a whole corridor behind you','Leftovers that heal more than they should','Gear from the dorm’s swap shelf'],e:{dmgP:.05,hpP:.04,feed:.25},soon:[2],
+  perks:['The strength of a whole corridor behind you','Leftovers that heal more than they should','Gear from the dorm’s swap shelf'],e:{dmgP:.05,hpP:.04,feed:.25},
   bosses:['Floor Speaker Malte','The Washing-Up Rota','The Shared Fridge']},
  labadmin:{n:'Lab Administration',reg:'berggalgen',s:'edeltraud',lead:'Professor Edeltraud',c:'#6fa0f0',area:'b_lab',
   d:'They once wanted to understand the world and now mostly apply for the money to do so. They need the dorms’ floor space for a Centre of Excellence, which is excellent because the application says so. Everything that escapes from the basement is called a “spin-off”. Mrs Birzer would like to be one.',
-  perks:['Crits, reproducible under laboratory conditions','More item drops, some of them mutated','Tonics from the lab’s stock cupboard'],e:{crit:.02,accP:.04,loot:.1},soon:[2],
+  perks:['Crits, reproducible under laboratory conditions','More item drops, some of them mutated','Tonics from the lab stores'],e:{crit:.02,accP:.04,loot:.1},
   bosses:['Professor Edeltraud','Reviewer Number Two','The Grant That Applied for Itself']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
@@ -115,7 +115,14 @@ const FTRADE:Dict<{n:string,who:string,pid:string,ic:string,x:number,y:number,up
   kit:{n:'Fishing-shed gear',names:['Net With One Hole Too Many','Waxed Vest With Eleven Pockets','Grandad’s Boat Hook','The Good Thermos','The 1988 Cup Reel'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,regenI:.08}}},
  lofts:{n:'Sample Room',who:'Interior Stylist Fabienne',pid:'fabienne',ic:'card',x:487,y:350,up:1,
   d:'A white room on the south bank with one chair that nobody may sit on and four hundred door handles in velvet drawers. Fabienne sells to future residents only. Prices are “on request”, and when you request them she closes her eyes for a moment.',
-  kit:{n:'Designer fittings',names:['Soft-Close Hinge','Handle for a Handleless Kitchen','Brushed-Steel Dimmer','Tap From an Island With One Tap Maker','The Signature Doorknob'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,evaP:.04}}}};
+  kit:{n:'Designer fittings',names:['Soft-Close Hinge','Handle for a Handleless Kitchen','Brushed-Steel Dimmer','Tap From an Island With One Tap Maker','The Signature Doorknob'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,evaP:.04}}},
+ /* R4 part 11 (22.12.2026): the Berggalgen traders, same prices as in the other districts */
+ collective:{n:'Swap Shelf',who:'Shelf Keeper Bente',pid:'bente',ic:'boxlid',x:68,y:40,
+  d:'A shelf on the ground floor of House 1 where everybody leaves what they no longer need and takes what somebody else does. Bente keeps the list. In principle everything is free. In practice there is a suggested donation, and Bente suggests it very clearly.',
+  kit:{n:'Swap-shelf finds',names:['Frying Pan With a History','Bunk-Bed Ladder','Pressure Cooker Without a Manual','Megaphone From the Last Occupation','The Thirteenth-Semester Rucksack'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,feed:.08}}},
+ labadmin:{n:'Lab Stores',who:'Lab Technician Arno',pid:'arno',ic:'bottle',x:484,y:52,
+  d:'A steel cupboard at the end of the lab corridor with three locks and a sheet to sign. Arno has worked here for thirty-four years, has outlasted nine professors and is the only person who knows what is in the brown bottles. He fills them for staff only. The label says “tonic”, in pencil.',
+  kit:{n:'Lab tonics',names:['Brown Bottle, Unlabelled','Effervescent Tablet, Do Not Chew','Centrifuged Filter Coffee','Tonic, Batch Eleven','The Bottle Behind the Other Bottles'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,aspd:.01}}}};
 const fkitLv=(k:string)=>((st.fkit||{})[k]||0);
 const fkitE=(k:string)=>{const T=FTRADE[k],n=fkitLv(k),o:Dict={};if(T&&n)for(const[s,v]of Object.entries(T.kit.e))o[s]=v*n;return o};
 const ftradeOpen=()=>!!FTRADE[facOf()];
