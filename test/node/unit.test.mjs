@@ -647,6 +647,30 @@ test('Weinburging part 6: the Community Room and the Signing Room follow the pla
   delete st.flags.boss_w_bins;st.fac=null;st.flags.boss_w_shell=1;g.factionJoin(g.AR.w_shell);assert.equal(st.fac,'residents');
   st.ak.w_plots=g.AR.w_plots.goal;g.story('w_plots');assert.equal(g.isOpen('w_sign'),true);assert.equal(g.isOpen('w_room'),false);
 });
+/* ---------- R5 Weinburging part 7: the second minibosses (~360) ---------- */
+test('Weinburging part 7: the General Meeting and the Repayment Plan guard the second grounds like the twins and the optimiser', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.w_room.boss,'generalmeeting');assert.equal(g.AR.w_sign.boss,'repaymentplan');
+  for(const[k,h]of[['generalmeeting','twins'],['repaymentplan','optimiser']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,360,`${k} shows level 360`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`)}
+  assert.deepEqual(Array.from(g.areaLv('w_room',0,1)),[360,370]);assert.deepEqual(Array.from(g.areaLv('w_sign',0,1)),[360,370]);
+  /* the mechanics speak in their own words */
+  const st=g.st,S=g.stats(),egm=M.generalmeeting,plan=M.repaymentplan;
+  st.hp=1e9;const c={ehp:plan.hp,et:0,mr:plan.mech.route.every};g.bossMech(S,plan,c,.1);const d1=1e9-st.hp;
+  assert.ok(d1>0);assert.match(c.el,/Instalment due/);
+  st.hp=1e9;const c2={ehp:plan.hp,et:0,mr:plan.mech.route.every};g.bossMech({...S,resC:.75},plan,c2,.1);assert.ok(1e9-st.hp<d1,'cold resistance helps');
+  const c3={ehp:Math.floor(egm.hp*.49),et:0};g.bossMech(S,egm,c3,.1);assert.equal(c3.tw,1);assert.match(c3.el,/Any other business/);
+  const c4={ehp:1,et:0,tw:1,twd:.05};g.bossMech(S,egm,c4,.1);assert.equal(c4.twd,0);assert.match(c4.el,/speakers/);
+  /* beat Roswitha -> the Show Home Developers: the meeting (Residents' Association ground) is your fight */
+  st.flags.boss_busstop=1;g.act('region','weinburging');
+  for(const a of ['w_turf','w_hedge','w_show','w_bins','w_shell','w_play'])st.ak[a]=g.AR[a].goal;
+  g.factionJoin(g.AR.w_bins);assert.equal(st.fac,'developers');
+  assert.equal(g.bossReady(g.AR.w_room),false,'community room not cleared yet');st.ak.w_room=g.AR.w_room.goal;st.bossCD=0;
+  assert.equal(g.bossReady(g.AR.w_room),true,'the meeting is ready');assert.equal(g.facAlly(g.AR.w_room),false);
+  st.flags.generalmeeting=1;assert.ok(g.birzerBuys('weinburging').some(b=>b.at==='generalmeeting'),'Mrs Birzer buys number 1a');
+  assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='generalmeeting')).id,'generalmeeting');
+});
 /* ---------- R4 Berggalgen part 1: the line 6 and the campus hill ---------- */
 test('Berggalgen: the 6 runs, the Campus Hill Stop opens only on line 6 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.berggalgen;assert.equal(R.built,1,'the 6 runs');assert.ok(!R.wip,'no longer marked as still being built (R4 part 10)');assert.deepEqual(Array.from(R.boss),['b_plenary','b_grants']);
@@ -1371,9 +1395,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,26); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2; part 10: sharedfridge/selfgrant; R5 part 4: hedgewarden/salesdirector */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,28); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2; part 10: sharedfridge/selfgrant; R5 part 4: hedgewarden/salesdirector; part 7: generalmeeting/repaymentplan */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-13);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-14);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
