@@ -353,6 +353,12 @@ with sync_playwright() as p:
         pg.locator('[data-a="zone"][data-v="berggalgen"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
         pg.locator('svg.map [data-a="area"][data-v="b_campus"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Exam Paper Swarm' not in pg.locator('#main').inner_text():errs.append('Campus Hill foes not listed')
+        D=pg.locator('#main details.foef')  # the foe list starts folded; a click opens the numbers and they stay open when the panel is redrawn
+        if not D.count() or pg.locator('#main details.foef[open]').count():errs.append('foe list does not start folded')
+        else:
+            D.first.locator('summary').click(timeout=2000);pg.wait_for_timeout(200)
+            for v in('mastery','foes'):pg.locator(f'#main [data-a="subtab"][data-v="atab:{v}"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+            if 'You hit' not in D.first.inner_text():errs.append('opened foe closes again on redraw')
         for v,foe in(('b_kitchen','Communal Yoghurt'),('b_lab','Lab Rat With a PhD'),('b_lecture','Folding Seat'),('b_glass','Cactus With Tenure')):  # R4 parts 2 and 3
             pg.locator('svg.map [data-a="area"][data-v="'+v+'"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if foe not in pg.locator('#main').inner_text():errs.append(v+' foes not listed')
