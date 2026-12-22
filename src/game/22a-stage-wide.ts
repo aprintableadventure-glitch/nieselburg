@@ -1082,3 +1082,51 @@ Object.assign(BGW,{
   for(const tx of[6,176]){box(r,tx,114,74,12,'#cc9450');r(tx,114,74,1,'#e8c088');r(tx+4,126,4,12,'#6e4a24');r(tx+66,126,4,12,'#6e4a24');for(const d of[14,50]){glow(x,tx+d+5,112,13,'rgba(250,234,156,.22)');r(tx+d+4,106,2,8,'#c49a22');box(r,tx+d,101,11,5,'#2e7a3e');r(tx+d,105,11,1,'#faea9c')}r(tx+28,117,13,6,'#fbf7ee');r(tx+34,117,1,6,'#a99b8b')}
   for(let k=0;k<5;k++)box(r,88+(k%2)*2,132-k*4,18,4,['#97242c','#2c4ba6','#c49a22','#2e7a3e','#673c92'][k]);
   box(r,150,116,20,3,'#9aa3ad');box(r,150,127,20,3,'#9aa3ad');for(let k=0;k<5;k++){r(152+k*3,108+(k%2),3,8,['#2e7a3e','#c8323b','#2c4ba6','#d8ccbf','#c49a22'][k]);r(152+k*3,120,3,7,['#c49a22','#673c92','#97242c','#177d7d','#2c4ba6'][k])}r(152,130,3,3,'#1b1b22');r(166,130,3,3,'#1b1b22')}});
+
+/* R4 part 9 (22.12.2026): the fourth Berggalgen grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Endless Plenary: inside a striped marquee, bunting, the agenda with one item, votes on the canvas, a podium, tired benches, and at the back the fridge with one padlock left */
+ b_plenary(r,x,rnd){for(let i=0;i<256;i+=16){const o=(i>>4)%2;r(i,0,16,96,o?'#cc6526':'#f4efe6');r(i,0,1,96,o?'#8a3d16':'#d8ccbf');r(i+13,30,3,66,o?'#8a3d16':'#d8ccbf')}
+  /* the roof: the stripes run together above the centre pole */
+  for(let y=0;y<26;y++){const k=(26-y)/26;for(let i=-9;i<9;i++){const a=128+i*16*(1-k*.55),b=128+(i+1)*16*(1-k*.55);r(Math.round(a),y,Math.ceil(b-a)+1,1,(i&1)?'#97242c':'#c9ced6')}}
+  r(0,25,256,2,'#8a3d16');for(let i=0;i<256;i+=12){const c=['#c8323b','#fbf7ee','#2db3a6','#f2c14e'][(i/12)%4];for(let k=0;k<6;k++)r(i+k,27+k,Math.max(1,11-2*k),1,c)}
+  box(r,125,10,6,86,'#a0703a');r(124,60,8,2,'#6e4a24');
+  /* warm bulbs on a cable */
+  for(const px of[30,84,172,226]){r(px,27,1,9,'#1b1b22');r(px-2,36,5,5,'#faea9c');r(px-1,37,2,2,'#fbf7ee');glow(x,px,38,20,'rgba(250,234,156,.16)')}
+  /* the agenda: item one, and a lot of room below it */
+  box(r,14,42,56,40,'#6e4a24');r(17,45,50,34,'#fbf7ee');r(21,48,24,3,'#1b1b22');r(21,55,3,5,'#c8323b');r(27,56,34,2,'#474d58');r(27,60,22,1,'#a99b8b');for(let k=0;k<4;k++)r(21,65+k*3,4,1,'#d8ccbf');r(54,63,9,9,'#f2c14e');r(56,66,5,1,'#806418');r(20,82,3,14,'#6e4a24');r(61,82,3,14,'#6e4a24');
+  /* motions pinned to the canvas, seventy-one tally marks next to them */
+  for(let i=0;i<13;i++){const px=78+(i%4)*11,py=46+(i>>2)*10+(i*3)%4;r(px,py,8,7,['#faea9c','#f4efe6','#a8d6ff','#f9c2dc'][i%4]);r(px+1,py+2,5,1,'#7d7267');r(px+1,py+4,3,1,i%3?'#7d7267':'#c8323b')}
+  for(let i=0;i<15;i++){const px=140+(i%5)*10,py=44+fl(i/5)*8;for(let k=0;k<4;k++)r(px+k*2,py,1,5,'#1b1b22');for(let k=0;k<8;k++)r(px-1+k,py+4-(k>>1),1,1,'#c8323b')}
+  /* the podium with a microphone and a glass of water nobody dares to drink */
+  box(r,142,70,34,26,'#cc9450');r(139,67,40,4,'#e8c088');r(148,76,22,12,'#c8323b');r(156,78,6,8,'#fbf7ee');r(157,79,4,3,'#c8323b');r(158,56,1,11,'#474d58');r(156,53,5,4,'#2b2f36');r(170,62,4,5,'#a8d6ff');
+  /* the fridge: a red voting card on top, one padlock left, a line of cold light down the door */
+  glow(x,236,62,36,'rgba(168,214,255,.26)');box(r,198,36,42,60,'#d8ccbf');r(200,38,2,56,'#fbf7ee');r(198,57,42,2,'#7d7267');r(238,38,3,58,'#a8d6ff');r(241,40,3,56,'rgba(168,214,255,.4)');r(203,45,2,9,'#7d7267');r(203,63,2,16,'#7d7267');box(r,228,64,10,8,'#c49a22');r(230,60,6,1,'#9aa3ad');r(230,61,1,3,'#9aa3ad');r(235,61,1,3,'#9aa3ad');r(232,67,2,3,'#1b1b22');
+  for(let k=0;k<10;k++)r(228+(k%2)*7,75+(k>>1)*4,3,1,'#a99b8b');r(214,22,1,14,'#a0703a');r(207,20,15,10,'#c8323b');r(209,22,11,1,'#e8636d');for(const[px,py,c]of[[208,42,'#faea9c'],[216,48,'#f9c2dc'],[210,68,'#a8d6ff']] as [number,number,string][]){r(px,py,9,7,c);r(px+1,py+2,6,1,'#7d7267')}
+  /* the lawn, trodden flat, with boards down the middle */
+  r(0,96,256,48,'#3d6b34');r(0,96,256,2,'#2e4a2b');speckle(r,rnd,0,99,254,44,['#5a8a44','#2e4a2b','#52803e','#6e4a24'],190);for(let y=98;y<144;y++){const w=44+(y-98)*1.1;r(128-w/2,y,w,1,(y-98)%8===7?'#6e4a24':'#a0703a')}
+  /* benches on both sides: a sleeping bag, thermos flasks, a pile of flyers */
+  for(const[px,y,w]of[[4,106,70],[182,106,70],[0,126,66],[190,126,66]] as number[][]){box(r,px,y,w,5,'#cc9450');r(px+5,y+5,3,8,'#6e4a24');r(px+w-8,y+5,3,8,'#6e4a24')}
+  box(r,10,100,40,7,'#2db3a6');for(let k=0;k<4;k++)r(18+k*8,101,1,5,'#177d7d');r(10,100,7,6,'#f4efe6');for(const px of[56,192,202]){r(px,99,5,8,'#c8323b');r(px,97,5,2,'#c9ced6')}
+  for(let k=0;k<4;k++)r(224+(k%2),104-k*2,14,2,k%2?'#fbf7ee':'#d8ccbf');for(let i=0;i<16;i++)r(fl(rnd()*250),114+fl(rnd()*28),5,2,i%3?'#f4efe6':'#faea9c')},
+ /* the Grants Office: strip lights, a wall of filing cabinets, a glass tube running all round the room with a capsule on its way, a projector picture where the overheads grow, and a desk with a very full in-tray */
+ b_grants(r,x,rnd){r(0,0,256,96,'#c9ced6');r(0,0,256,9,'#fbf7ee');r(0,9,256,1,'#9aa3ad');r(0,72,256,24,'#9aa3ad');r(0,71,256,1,'#6c7380');for(let i=0;i<256;i+=32)r(i,10,1,61,'#b7bdc7');
+  for(const px of[18,104,190]){box(r,px,2,46,5,'#faea9c');glow(x,px+23,6,30,'rgba(250,234,156,.14)')}
+  /* the post tube: along the ceiling, down the wall into a wire basket */
+  r(0,14,206,7,'#7fb0d0');r(0,15,206,2,'#bdf2e6');r(0,20,206,1,'#4a7ea6');r(200,14,8,48,'#7fb0d0');r(202,14,2,48,'#bdf2e6');r(207,14,1,48,'#4a7ea6');for(const px of[30,86,142])box(r,px,12,5,11,'#c49a22');box(r,198,40,12,5,'#c49a22');
+  box(r,104,14,17,7,'#fbf7ee');r(102,14,3,7,'#97242c');r(120,14,3,7,'#97242c');r(92,17,8,1,'#fbf7ee');
+  /* the cabinets: one drawer will not shut, one is sealed with red tape */
+  for(let i=0;i<4;i++){const px=4+i*19;box(r,px,38,18,58,'#6c7380');for(let k=0;k<4;k++){box(r,px+1,40+k*14,16,12,'#9aa3ad');r(px+5,43+k*14,8,3,'#f4efe6');r(px+6,44+k*14,5,1,'#474d58');r(px+6,48+k*14,6,1,'#474d58')}}
+  box(r,21,66,20,13,'#c9ced6');for(let k=0;k<5;k++)r(23+k*3,60+(k%2)*2,3,6,['#f2c14e','#fbf7ee','#52a84a','#fbf7ee','#f09440'][k]);r(27,70,8,3,'#f4efe6');for(let k=0;k<18;k++){r(61+k,44+k*2,2,2,'#c8323b');r(78-k,44+k*2,2,2,'#c8323b')}r(67,60,6,5,'#97242c');
+  for(const[px,h]of[[5,6],[24,9],[44,4],[62,8]] as number[][])for(let k=0;k<h;k+=2)r(px+(k%4)/2,36-k,14,2,k%4?'#fbf7ee':'#d8ccbf');
+  /* the picture on the wall: four small blue columns and one red one that has left the chart */
+  box(r,88,28,78,46,'#474d58');r(91,31,72,40,'#fbf7ee');glow(x,127,50,40,'rgba(250,234,156,.18)');r(96,65,62,1,'#474d58');r(96,35,1,30,'#474d58');for(let k=0;k<4;k++)r(101+k*10,61-k*3,7,4+k*3,'#3b6fd1');r(143,24,9,41,'#c8323b');r(143,24,2,41,'#e8636d');for(let k=0;k<5;k++)r(147-k,19+k,1+2*k,1,'#c8323b');r(101,35,26,2,'#1b1b22');r(101,39,17,1,'#a99b8b');
+  /* a shelf of awards for applying */
+  r(214,46,38,3,'#6e4a24');for(let k=0;k<4;k++){const px=217+k*9;r(px,36,5,5,'#f2c14e');r(px+2,41,1,3,'#c49a22');r(px,44,5,2,'#806418')}box(r,218,18,28,14,'#fbf7ee');r(222,22,18,1,'#7d7267');r(222,25,12,1,'#7d7267');r(238,26,5,4,'#c8323b');
+  /* the desk: the basket under the tube, a tower of forms, a printer that has started by itself */
+  box(r,172,76,80,20,'#a0703a');r(168,73,88,4,'#cc9450');r(178,82,20,10,'#6e4a24');r(186,86,5,1,'#c49a22');r(196,64,18,1,'#474d58');for(let k=0;k<5;k++)r(196+k*4,64,1,9,'#474d58');r(196,72,18,1,'#474d58');r(199,66,11,3,'#97242c');
+  for(let k=0;k<11;k++)r(177+(k*3)%4,71-k*2,14,2,k%3?'#fbf7ee':'#faea9c');box(r,222,60,28,13,'#474d58');r(226,56,20,5,'#fbf7ee');r(224,68,24,2,'#1b1b22');r(227,69,18,9,'#fbf7ee');r(229,72,12,1,'#7d7267');r(229,75,8,1,'#c8323b');r(244,62,3,2,'#94d26a');
+  floorP(r,'#2f5a7a','#1f3a52',true,128,40,26);
+  /* everything that has not been filed yet, and a line to queue behind */
+  r(0,108,256,3,'#f2c14e');for(let i=0;i<256;i+=16)r(i,108,8,3,'#1b1b22');for(let i=0;i<34;i++){const px=fl(rnd()*246),py=114+fl(rnd()*26);r(px,py,8,4,i%4?'#f4efe6':'#faea9c');r(px+1,py+1,5,1,'#a99b8b');if(i%5===0)r(px+5,py+2,2,1,'#c8323b')}
+  box(r,6,114,22,20,'#cc9450');r(6,114,22,3,'#e8c088');for(let k=0;k<4;k++)r(9+k*4,108+(k%2)*2,4,7,['#fbf7ee','#faea9c','#fbf7ee','#f6a5a8'][k])}});
