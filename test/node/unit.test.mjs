@@ -237,6 +237,18 @@ test('affixes: the condition sets the number of affixes, values land in the stat
   assert.ok(g.dropIl('roof',false,0)>=160&&g.dropIl('cellar',false,1)>g.dropIl('cellar',false,0),'item level from the area and the shift');
 });
 
+test('affixes: sides follow PoE, items from before the move keep working', ()=>{
+  const g=game(),side=p=>Object.values(g.AFFIXES).filter(A=>A.p===p).map(A=>A.k);
+  for(const k of ['dmg','dmgP','hp','hpP','def','defP','eva','evaP','shield','thornsArm','ls'])assert.ok(side(1).includes(k),`${k} is a prefix`);
+  for(const k of ['acc','aspd','crit','critdmg','resF','resC','resL','resA','regen','killheal','blk','stun','twice','bleedC','psn','apen'])assert.ok(side(0).includes(k),`${k} is a suffix`);
+  for(const[k,A]of Object.entries(g.AFFIXES))assert.equal(A.n.startsWith('of '),!A.p,`${k}: name fits its side`);
+  /* three old suffixes plus an old prefix that is a suffix now: nothing is lost and no fourth suffix is added */
+  const old=[['steady',3,20],['luck',3,.02],['dazed',3,.03],['toxic',3,.04]];
+  for(let i=0;i<100;i++)assert.ok(g.rollAffixes('plunger',2,150,old).every(a=>g.AFFIXES[a[0]].p===1),'only prefixes are free');
+  const html=g.afLine({il:150,af:old});for(const[k]of old)assert.ok(html.includes(g.AFFIXES[k].n),`${k} shown`);
+  assert.ok(html.indexOf('Prefix</div>')<html.indexOf('Suffix</div>'),'prefixes on the left');
+});
+
 /* ---------- E4 affix display and loot filter ---------- */
 test('affix tooltip: value, tier range and top tier', ()=>{
   const g=game();const it={il:150,af:[['beefy',g.afTopTier(150),12],['steady',0,7]]};

@@ -1,6 +1,6 @@
 /* ---------- E1 (18.12.2026): random affixes with tiers, PoE-style (own names) ----------
    Every dropped or crafted item (not the one-of-a-kind legends) rolls random affixes on top of its base values:
-   - up to AF_MAX prefixes (mostly offence and life) and AF_MAX suffixes (accuracy, crits, speed, resistances, utility), each affix at most once;
+   - up to AF_MAX prefixes (damage, life and defence) and AF_MAX suffixes (accuracy, crits, speed, resistances, chances on hit, utility), each affix at most once;
    - the condition (RAR[].af) sets how many affixes an item gets; better conditions still raise the base values a little (RAR_GROW);
    - each item has a base type (AF_BT, from its slot and base values); every affix has a weight per base type (w), 0 or missing = never on that base;
    - the item level (it.il) is the level of the area the item dropped in (shifts raise it by their level factor). It decides which tiers
@@ -11,9 +11,12 @@
    [affix id, tier, value] for the tooltip and later rerolls (E3). Items without it.af (older saves) keep their values. */
 const AF_MAX=3,AF_TOP=3,AF_IL=[1,10,25,45,70,100,140,190,250,320,400,500];
 type Affix={n:string,p:1|0,k:string,a:number,b:number,w:Dict<number>,il?:number};
+/* Sides follow PoE (Lutz, 22.12.2026; names stay our own): prefixes = damage, life, armour, evasion, shield, thorns, lifesteal; suffixes = accuracy, attack speed,
+   crits, resistances, regeneration, heal per kill, block, stun, double hits, Tetanus, poison, armour penetration. Values PoE does not have (Opening shot, Momentum, XP ...)
+   keep their side. Items roll by the side in this table; an item from before the move may hold more than AF_MAX on one side and keeps them all. */
 /* p:1 = prefix, p:0 = suffix. il = lowest item level the affix can appear at (specials start later) */
 const AFFIXES:Dict<Affix>={
- /* prefixes: offence and life */
+ /* prefixes: damage, life and defence */
  beefy:{n:'Beefy',p:1,k:'dmg',a:4,b:.05,w:{weapon:100,gadget:20,neck:40,trinket:30,mix:10}},
  knuckle:{n:'Knuckle-Dusted',p:1,k:'dmgP',a:.03,b:.0004,w:{weapon:60,neck:30,trinket:20,gadget:10}},
  padded:{n:'Well-Padded',p:1,k:'hp',a:20,b:.25,w:{arm:100,mix:80,eva:40,shield:60,neck:30,trinket:30,weapon:10,gadget:20}},
@@ -22,14 +25,12 @@ const AFFIXES:Dict<Affix>={
  bubble:{n:'Bubble-Wrapped',p:1,k:'defP',a:.04,b:.0005,w:{arm:50,shield:50,mix:30}},
  slippery:{n:'Slippery',p:1,k:'eva',a:6,b:.075,w:{eva:100,mix:60,gadget:80,arm:10,neck:30,trinket:30}},
  greased:{n:'Greased',p:1,k:'evaP',a:.04,b:.0005,w:{eva:50,mix:30,gadget:40}},
- sharpened:{n:'Sharpened',p:1,k:'apen',a:.02,b:.0002,w:{weapon:20},il:20},
+ clingfilm:{n:'Cling-Filmed',p:1,k:'shield',a:8,b:.2,w:{shield:20,arm:10,mix:5},il:10},
  showy:{n:'Showy',p:1,k:'open',a:4,b:.08,w:{weapon:15,gadget:10},il:10},
- rusty:{n:'Rusty',p:1,k:'bleedC',a:.03,b:.0002,w:{weapon:8,shield:4},il:20},
- toxic:{n:'Past Its Best-Before',p:1,k:'psn',a:.03,b:.0002,w:{weapon:8,gadget:5},il:20},
  spiky:{n:'Spiky',p:1,k:'thornsArm',a:.04,b:.0003,w:{shield:15,arm:10},il:30},
  leechy:{n:'Leechy',p:1,k:'ls',a:.008,b:.00005,w:{weapon:6,neck:6,trinket:4},il:40},
  momentous:{n:'Unstoppable',p:1,k:'mom',a:.04,b:.0002,w:{weapon:6},il:60},
- /* suffixes: accuracy, crits, speed, resistances and utility */
+ /* suffixes: accuracy, crits, speed, resistances, chances on hit and utility */
  steady:{n:'of the Steady Hand',p:0,k:'acc',a:6,b:.075,w:{weapon:80,gadget:80,eva:30,mix:30,neck:40,trinket:50}},
  optician:{n:'of the Optician',p:0,k:'accP',a:.04,b:.0005,w:{weapon:40,gadget:40,neck:20,trinket:20}},
  nightbus:{n:'of the Night Bus',p:0,k:'aspd',a:.02,b:.0002,w:{weapon:40,gadget:20,neck:15,trinket:15},il:10},
@@ -41,7 +42,6 @@ const AFFIXES:Dict<Affix>={
  weather:{n:'of Weatherproofing',p:0,k:'resA',a:.02,b:.0003,w:{neck:20,trinket:20,shield:10},il:60},
  plasters:{n:'of Plasters',p:0,k:'regen',a:.4,b:.02,w:{arm:30,mix:30,eva:15,neck:20,trinket:20}},
  seconds:{n:'of Seconds',p:0,k:'killheal',a:3,b:.06,w:{arm:10,mix:10,neck:10,trinket:10,weapon:5}},
- clingfilm:{n:'of Cling Film',p:0,k:'shield',a:8,b:.2,w:{shield:20,arm:10,mix:5},il:10},
  skipdive:{n:'of the Skip Dive',p:0,k:'loot',a:.03,b:.0003,w:{trinket:20,neck:15}},
  nightschool:{n:'of Night School',p:0,k:'xp',a:.02,b:.0002,w:{trinket:15,neck:15}},
  doorstep:{n:'of the Doorstep',p:0,k:'blk',a:.02,b:.0001,w:{shield:20},il:30},
@@ -49,6 +49,9 @@ const AFFIXES:Dict<Affix>={
  retort:{n:'of the Witty Retort',p:0,k:'rip',a:.04,b:.0003,w:{eva:10,gadget:10},il:40},
  doubletake:{n:'of the Double Take',p:0,k:'twice',a:.02,b:.0001,w:{weapon:10,trinket:5},il:50},
  dazed:{n:'of the Dazed Look',p:0,k:'stun',a:.02,b:.0002,w:{weapon:8},il:40},
+ sharpened:{n:'of the Tin Opener',p:0,k:'apen',a:.02,b:.0002,w:{weapon:20},il:20},
+ rusty:{n:'of the Overdue Booster',p:0,k:'bleedC',a:.03,b:.0002,w:{weapon:8,shield:4},il:20},
+ toxic:{n:'of the Best-Before Date',p:0,k:'psn',a:.03,b:.0002,w:{weapon:8,gadget:5},il:20},
  scratchcard:{n:'of the Scratch Card',p:0,k:'scratch',a:.03,b:.0002,w:{eva:8,gadget:5},il:30}};
 /* item base type from slot and base values; an item may set bt itself */
 function afBase(id:string):string{const B=ITEMS[id];if(B.bt)return B.bt;const s=B.st||{},sl=B.sl;
@@ -78,13 +81,16 @@ const ITEM_IL:Dict<number>={};{const lvOf=(aid:string)=>{const r=AREA_LV[aid]||B
  for(const X of SETS)for(const i of X.items)put(i,lvOf(X.area))}
 /* item level of a drop: middle of the area's level range (the boss's range in a boss fight), times the shift's level factor */
 const dropIl=(aid:string,boss:boolean,shift:number,home?:string)=>{const r=(boss&&BOSS_LV[aid])||areaTab(aid)||[1,1];return Math.max(1,Math.round((r[0]+r[1])/2*(shift&&!boss?shiftF(home||aid,shift):1)))};
-/* E4: affix list under the item name: "Beefy T3 · of the Night Bus T2 · iLvl 120". Each affix shows its own value, the value range
+/* E4: affix list under the item name, "iLvl 120" behind the name. Each affix shows its own value, the value range
    of its tier and the best tier its item level allows when you hover or tap it */
 function afTip(it:Dict,k:string,t:number,v:number):string{const A=AFFIXES[k];if(!A)return '';const[r0,r1]=afRange(A,t),top=afTopTier(it.il||1);
  return `${A.p?'Prefix':'Suffix'}, tier ${t+1}: ${effShort(A.k,v)} (this tier rolls ${effShort(A.k,r0)} to ${effShort(A.k,r1)}). Item level ${it.il||'?'} allows up to tier ${top+1}${t>=top?', so this is a top roll':''}.`}
 /* how many affixes of an item rolled the best tier its item level allows */
 const afTopN=(it:Dict)=>(it.af||[]).filter(([k,t])=>AFFIXES[k]&&t>=afTopTier(it.il||1)).length;
-const afLine=(it:Dict)=>it.af&&it.af.length?`<div class="mute small afl">${it.af.map(([k,t,v])=>AFFIXES[k]?`<span title="${esc(afTip(it,k,t,v))}">${esc(AFFIXES[k].n)} <span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span></span>`:'').filter(Boolean).join(' · ')} <span class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</span></div>`:'';
+/* Lutz 22.12.2026: prefixes on the left, suffixes on the right, each under its own heading; an empty side shows a dash */
+const afCols=(it:Dict,row:(a:[string,number,number])=>string,cls='')=>`<div class="afcols small ${cls}">${([[1,'Prefix'],[0,'Suffix']] as [number,string][]).map(([p,h])=>`<div><div class="afh">${h}</div>${it.af.filter(([k])=>AFFIXES[k]&&AFFIXES[k].p===p).map(row).join('')||'<div class="mute">–</div>'}</div>`).join('')}</div>`;
+const afName=(it:Dict,k:string,t:number)=>`${esc(AFFIXES[k].n)}&nbsp;<span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span>`;
+const afLine=(it:Dict)=>it.af&&it.af.length?` <span class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</span>${afCols(it,([k,t,v])=>`<div title="${esc(afTip(it,k,t,v))}">${afName(it,k,t)}</div>`)}`:'';
 
 /* ---------- E3 (18.12.2026): rerolling affixes for coins (Lutz, 15./16.12.2026) ----------
    One reroll throws away every affix that is not locked and rolls the item again (count from the condition, base type, item level).
