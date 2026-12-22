@@ -245,7 +245,8 @@ test('affixes: sides follow PoE, items from before the move keep working', ()=>{
   /* three old suffixes plus an old prefix that is a suffix now: nothing is lost and no fourth suffix is added */
   const old=[['steady',3,20],['luck',3,.02],['dazed',3,.03],['toxic',3,.04]];
   for(let i=0;i<100;i++)assert.ok(g.rollAffixes('plunger',2,150,old).every(a=>g.AFFIXES[a[0]].p===1),'only prefixes are free');
-  const html=g.afLine({il:150,af:old});for(const[k]of old)assert.ok(html.includes(g.AFFIXES[k].n),`${k} shown`);
+  const html=g.afLine({il:150,af:old});for(const[k]of old){assert.ok(!html.includes(g.AFFIXES[k].n),`${k}: no name shown`)}
+  for(const t of ['+20 Accuracy','2% critical hit chance','3% chance to stun','4% chance of poison'])assert.ok(html.includes(t),`${t} shown`);
   assert.ok(html.indexOf('Prefix</div>')<html.indexOf('Suffix</div>'),'prefixes on the left');
 });
 

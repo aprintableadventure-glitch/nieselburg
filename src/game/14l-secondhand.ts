@@ -30,11 +30,11 @@ const zcPay=(c:{tags:number,c:number})=>{zcSt().tags-=c.tags;if(c.c)coin(-c.c,'s
 function zcDo(op:string,it:Dict,i:number,lv:number):string{if(!it||lv<ZC[op].lv)return '';
  if(op==='apart'){const j=st.bag.indexOf(it);if(j<0||!zcApartable(it))return '';const n=zcApartTags(it,lv);st.bag.splice(j,1);zcSt().tags+=n;st.cnt.craft.second=(st.cnt.craft.second||0)+1;SC=null;dirty=true;return `Hedda unpicks your ${it.n}: ${n} price tag${n>1?'s':''}.`}
  if(!zcWorkable(it)||!zcCan(op,it,i))return '';const c=zcCost(op,it,i);
- if(op==='patch'){if(!zcPatchOk(it))return '';const add=rollAffixes(it.id,1,it.il||1,it.af);if(!add.length)return '';zcPay(c);const[k,,v]=add[0];zcApply(it,k,v,1);it.af.push(add[0]);zcDone(it);return `Hedda patches “${AFFIXES[k].n}” onto your ${it.n}.`}
+ if(op==='patch'){if(!zcPatchOk(it))return '';const add=rollAffixes(it.id,1,it.il||1,it.af);if(!add.length)return '';zcPay(c);const[k,,v]=add[0];zcApply(it,k,v,1);it.af.push(add[0]);zcDone(it);return `Hedda patches an affix onto your ${it.n}: ${effShort(AFFIXES[k].k,v)}.`}
  const a=it.af[i];if(!a||!AFFIXES[a[0]])return '';const A=AFFIXES[a[0]];
- if(op==='mend'){zcPay(c);let v=zcRoll(A,a[1]);if(lv>=ZC.mendTwice)v=Math.max(v,zcRoll(A,a[1]));zcApply(it,a[0],a[2],-1);a[2]=v;zcApply(it,a[0],v,1);zcDone(it);return `Hedda mends “${A.n}” on your ${it.n}: now ${effShort(A.k,v)}.`}
- if(op==='alter'){if(a[1]>=afTopTier(it.il||1))return '';zcPay(c);const v=zcRoll(A,a[1]+1);zcApply(it,a[0],a[2],-1);a[1]++;a[2]=v;zcApply(it,a[0],v,1);zcDone(it);return `Hedda alters “${A.n}” on your ${it.n} up to tier ${a[1]+1}: ${effShort(A.k,v)}.`}
- if(op==='unpick'){zcPay(c);zcApply(it,a[0],a[2],-1);it.af.splice(i,1);if(it.afl){it.afl=it.afl.filter(k=>k!==a[0]);if(!it.afl.length)delete it.afl}zcDone(it);return `Hedda unpicks “${A.n}” from your ${it.n}.`}
+ if(op==='mend'){zcPay(c);let v=zcRoll(A,a[1]);if(lv>=ZC.mendTwice)v=Math.max(v,zcRoll(A,a[1]));zcApply(it,a[0],a[2],-1);a[2]=v;zcApply(it,a[0],v,1);zcDone(it);return `Hedda mends your ${it.n}: now ${effShort(A.k,v)}.`}
+ if(op==='alter'){if(a[1]>=afTopTier(it.il||1))return '';zcPay(c);const v=zcRoll(A,a[1]+1);zcApply(it,a[0],a[2],-1);a[1]++;a[2]=v;zcApply(it,a[0],v,1);zcDone(it);return `Hedda alters your ${it.n}: ${effShort(A.k,v)}, now tier ${a[1]+1}.`}
+ if(op==='unpick'){zcPay(c);zcApply(it,a[0],a[2],-1);it.af.splice(i,1);if(it.afl){it.afl=it.afl.filter(k=>k!==a[0]);if(!it.afl.length)delete it.afl}zcDone(it);return `Hedda unpicks an affix from your ${it.n}: ${effShort(A.k,a[2])}.`}
  return ''}
 const zcItems=()=>[...SLOTS.map(([k])=>st.eq[k]).filter(Boolean),...st.bag] as Dict[];
 const zcBtn=(op:string,it:Dict,i:number,lv:number,label:string,ok=true)=>{if(lv<ZC[op].lv)return '';const c=zcCost(op,it,i);
@@ -45,7 +45,7 @@ function zcGoods(lv:number):string{const Z=zcSt(),items=zcItems(),sel=items.find
  let work='';
  if(sel){const top=afTopTier(sel.il||1);
   work=`<div class="card stackv"><div class="row">${itemIcon(sel)}<div style="flex:1">${iname(sel)}<div class="nums">${effI(tenGrowE(sel),'zc'+sel.uid)}</div></div><button data-a="zcsel" data-v="0">Close</button></div>
-   ${sel.af.length?sel.af.map((a,i)=>{const A=AFFIXES[a[0]];if(!A)return '';return `<div class="stackv" style="gap:4px;padding:6px 0;border-top:1px solid #ffffff1a"><div><b>${esc(A.n)}</b> <span class="afT${a[1]>=top?' top':''}">T${a[1]+1}</span> <span class="mute small">${A.p?'prefix':'suffix'}</span><div class="nums">${effShort(A.k,a[2])} (tier ${a[1]+1} rolls ${afRange(A,a[1]).map(v=>effShort(A.k,v)).join(' to ')})</div></div>
+   ${sel.af.length?sel.af.map((a,i)=>{const A=AFFIXES[a[0]];if(!A)return '';return `<div class="stackv" style="gap:4px;padding:6px 0;border-top:1px solid #ffffff1a"><div><b>${esc(effShort(A.k,a[2]))}</b> <span class="afT${a[1]>=top?' top':''}">T${a[1]+1}</span> <span class="mute small">${A.p?'prefix':'suffix'}</span><div class="nums">Tier ${a[1]+1} rolls ${afRange(A,a[1]).map(v=>effShort(A.k,v)).join(' to ')}</div></div>
     <div class="row" style="flex-wrap:wrap;gap:4px">${zcBtn('mend',sel,i,lv,'Mend')}${zcBtn('alter',sel,i,lv,a[1]>=top?'Top tier':'Alter',a[1]<top)}${zcBtn('unpick',sel,i,lv,'Unpick')}</div></div>`}).join(''):'<p class="mute small">No affixes on this one yet.</p>'}
    ${lv>=ZC.patch.lv?`<div class="row"><span class="mute small" style="flex:1">${sel.af.length}/${zcPatchMax(sel)} affixes (${esc(RAR[sel.r].n)} allows up to ${zcPatchMax(sel)})</span>${zcBtn('patch',sel,-1,lv,'Patch on an affix',zcPatchOk(sel))}</div>`:''}</div>`}
  const rows=items.map(it=>{const worn=!st.bag.includes(it),wk=zcWorkable(it),ap=!worn&&zcApartable(it);if(!wk&&!ap)return '';
