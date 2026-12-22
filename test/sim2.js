@@ -166,14 +166,25 @@ const RR_KEEP=5000,RR_SHARE=3;
 /* P7 (19.12.2026): coins for the next shop level once its order is done apart from the coins (meals and rerolls wait for it) */
 function tenSave(){const st=E.st;if(!P.craft||!st.ten||B.noOrder)return 0;let c=0;for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;const Q=E.tenQ(id),t=st.ten.t[id];
  if(Q&&E.tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>((t.dl||{})[k]||0)>=n))c=Math.max(c,E.tenCost(id,t.lv+1)||0)}return c}
-function kitDue(){const st=E.st;return P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0}
+/* Step 4 part 1 (22.12.2026): the faction kit comes after the gear. Before, the bot put up to 80,000 coins aside for the next kit step from the
+   moment it joined, and rerolls, gem cuts and meals waited for it. Now it saves for the kit only while the worn gear is looked after (reroll()
+   finds at most KIT_WEAK affixes worth rerolling per item), and otherwise buys a step only when it costs at most 1/KIT_SHARE of the coins.
+   BOT_KITFIRST=1 brings the old order back. */
+const KIT_WEAK=1,KIT_SHARE=3;
+const kitCost=()=>{const st=E.st;return P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0};
+const gearFirst=()=>!B.kitFirst&&P.craft&&!B.noReroll&&E.rerollOpen(); /* bots that never reroll keep the old order */
+function gearOk(){if(!gearFirst())return true;const S0=E.stats(),w=weights(S0,refFoe()),o0=P.real?obj(S0):0;
+ return Object.values(E.st.eq).every(it=>!E.rerollable(it)||it.af.length-rrKeep(it,S0,w,o0).length<=KIT_WEAK)}
+function kitDue(){return gearFirst()&&!B.gearOk?0:kitCost()}
 function afVal(it,K,v,S0,w,o0){if(!P.real)return sc({[K]:v},S0,w);const s=it.st,x=s[K]||0;s[K]=x-v;E.resetSC();const o1=obj(E.stats());s[K]=x;E.resetSC();
  return real(o0-o1,S0)+(CORE.has(K)?0:sc({[K]:v},S0))}
-function reroll(){const st=E.st;if(!P.craft||!E.rerollOpen())return;const budget=st.coins-kitDue()-tenSave()-RR_KEEP;if(budget<=0)return;
+/* the affixes of an item worth locking: at least half as good as its best one, or a positive one on the top tier its item level allows */
+function rrKeep(it,S0,w,o0){const top=E.afTopTier(it.il||1),A=it.af.filter(a=>E.AFFIXES[a[0]]).map(([k,t,v])=>({k,t,v:afVal(it,E.AFFIXES[k].k,v,S0,w,o0)})),mx=Math.max(0,...A.map(a=>a.v));
+ return A.filter(a=>a.v>0&&(a.v>=.5*mx||a.t>=top)).map(a=>a.k)}
+function reroll(){const st=E.st;if(!P.craft||!E.rerollOpen())return;B.gearOk=!!st.fac&&gearOk();const budget=st.coins-kitDue()-tenSave()-RR_KEEP;if(budget<=0)return;
  const W0=Object.entries(st.eq).filter(([,it])=>E.rerollable(it)&&E.rerollCost(it,0)*RR_SHARE<=budget);if(!W0.length)return;
  const S0=E.stats(),w=weights(S0,refFoe()),o0=P.real?obj(S0):0;let best=null;
- for(const[sl,it]of W0){const top=E.afTopTier(it.il||1),A=it.af.filter(a=>E.AFFIXES[a[0]]).map(([k,t,v])=>({k,t,v:afVal(it,E.AFFIXES[k].k,v,S0,w,o0)}));
-  const mx=Math.max(0,...A.map(a=>a.v)),keep=A.filter(a=>a.v>0&&(a.v>=.5*mx||a.t>=top)).map(a=>a.k);if(keep.length>=it.af.length)continue;
+ for(const[sl,it]of W0){const keep=rrKeep(it,S0,w,o0);if(keep.length>=it.af.length)continue;
   const c=E.rerollCost(it,keep.length);if(c*RR_SHARE>budget)continue;if(!best||c<best.c)best={sl,it,keep,c}}
  if(!best)return;const it=best.it;if(best.keep.length)it.afl=best.keep;else delete it.afl;
  if(E.rerollItem(it)){B.rr=(B.rr||0)+1;if(B.rr===1)L(`REROLL ${it.n} (${best.c} coins)`)}}
@@ -248,9 +259,9 @@ function shop(){const st=E.st;
  if(!B.noFlat)flat();
  if(!st.flags.morna&&st.flags.bigred){const ar=st.area;E.act('area','morna');st.area=ar} /* the shop counts as open once the hero has walked in (story) */
  if(!st.flags.morna)return;
- if(P.shop&&st.fac&&!B.noKit)for(let i=0;i<5;i++){const c0=st.coins;E.act('fkit');if(st.coins===c0)break;L(`KIT ${(st.fkit||{})[st.fac]}`)} /* F1 part 6: the faction trader's kit, whenever the coins are there (BOT_NOKIT=1 leaves it out) */
+ if(P.shop&&st.fac&&!B.noKit)for(let i=0;i<5;i++){const c0=st.coins;if(gearFirst()&&!B.gearOk&&c0<KIT_SHARE*kitCost())break;E.act('fkit');if(st.coins===c0)break;L(`KIT ${(st.fkit||{})[st.fac]}`)} /* F1 part 6: the faction trader's kit, once the gear is looked after or the step is cheap next to the coins (BOT_NOKIT=1 leaves it out) */
  if(P.shop)for(const k of ['m','x','bag','mat'])for(let i=0;i<3;i++){const c0=st.coins;E.act('mlad',k+'');if(st.coins===c0)break} /* pockets and bags, while there is money */
- const kitC=P.shop&&st.fac&&!B.noKit&&E.FTRADE[st.fac]?E.FTRADE[st.fac].kit.cost[(st.fkit||{})[st.fac]||0]||0:0; /* F1 part 6: save up for the next kit step while 20 meals of a kind are at home */
+ const kitC=kitDue(); /* F1 part 6: save up for the next kit step while 20 meals of a kind are at home */
  const meals=P.shop?['mealdeal','kebab','chips']:['chips'];const save=kitC+cookSave()+tenSave()+(B.farm?FARM_SAVE:0); /* N4: the trade farmer keeps coins for bait and ingredients */ /* P7: and for a shop level whose order is done */ /* P7a part 2: and for the next cooking session */
  if(B.foodAll){for(const f of meals){const c0=st.coins;if(c0<200)break;if(save&&(st.stock[f]||0)>=20&&c0<save*2)break;E.act('mbuy',f+':5');if(st.coins<c0){E.act('pocket',f);break}}return} /* before N3 part 2: buy 5 meals whenever 200 coins are there */
  /* N3 part 2 (20.12.2026): food as needed, like a player with Morna's standing order: keep FOOD_KEEP of the best meal Morna sells at home,
