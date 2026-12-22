@@ -43,7 +43,7 @@ const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
-REGION_SIGNS.berggalgen=[[378,16,'LIBRARY','#d7ded9',10]]; /* R4 parts 2, 3, 5 and 6: the earlier signs are areas now, their names stand on the map; the library next to the lecture hall is still free */
+REGION_SIGNS.berggalgen=[[486,16,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the labs at the top right are still free */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -212,7 +212,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_canteen',t:'The canteen’s cold store, minus eighteen, “crisp studio for a tidy tenant”. The peas have been given notice'},
  {at:'b_pit',t:'The Excellence Pit, level minus one, “garden-level living, garden to follow”. It is already the driest hole she owns'},
  {at:'dishrota',t:'The whole University Canteen, “Refectory Residences”, thirty-eight units. Washing up is included in the rent, as a duty'},
- {at:'reviewer2',t:'The archive of the review committee, eleven rooms of rejected ideas, from a faculty that had to give something back. It is very well insulated'}]};
+ {at:'reviewer2',t:'The archive of the review committee, eleven rooms of rejected ideas, from a faculty that had to give something back. It is very well insulated'},
+ {at:'b_party',t:'The common room of House 4, “event location with an established audience”. The audience is asleep behind the sofa and pays by the head'},
+ {at:'b_library',t:'The reading room of the Library, one hundred and twelve desks, “micro-offices with reading lamp”. The lamp is metered'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -278,7 +280,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_canteen',t:'UNIVERSITY CANTEEN: open again under the Lab Administration. One plate per person. The plate is to be washed, dried and signed for.'},
  {at:'b_pit',t:'EXCELLENCE PIT: swimming pool planned, says the Student Collective, as soon as it rains. Bring your own excellence.'},
  {at:'dishrota',t:'REFECTORY RESIDENCES: thirty-eight units with original serving hatch. Breakfast is passed through the hatch. So are complaints.'},
- {at:'reviewer2',t:'THE ARCHIVE LOFTS: quiet living between forty years of rejected papers. Applications are reviewed. Please allow nine months.'}]};
+ {at:'reviewer2',t:'THE ARCHIVE LOFTS: quiet living between forty years of rejected papers. Applications are reviewed. Please allow nine months.'},
+ {at:'b_party',t:'HOUSE 4, COMMON ROOM: quiet hours from today, midnight to midnight. By order of the Lab Administration. Lost property: eleven left shoes.'},
+ {at:'b_library',t:'THE LIBRARY: open day and night, says the Student Collective. All fines are cancelled. Please bring the books back anyway, we only have the shelves.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

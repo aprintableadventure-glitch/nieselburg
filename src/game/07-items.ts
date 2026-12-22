@@ -105,6 +105,7 @@ Object.assign(ICON_OF,{threejumpers:'fleece',fridgepadlock:'bikelock',potlid:'li
 Object.assign(ICON_OF,{plenarybeanie:'beanie',bannerpole:'wrappole',sleeptrousers:'trousers',onlyhandout:'newspaper',chairspoon:'spoon',firsthoodie:'hoodie',waxedapron:'apron',longpruners:'shears',latinlabel:'lanyard',bannedseed:'capsule',goldsecateurs:'shears',orchidcoat:'cloak'}); /* R4 Berggalgen part 3: the two faction second areas */
 Object.assign(ICON_OF,{hammockponcho:'smock',tentpeg:'poker',barefootshoes:'socks',gazebopole2h:'wrappole',hillpermit:'clipboard',finalfrisbee:'lid',wardenblanket:'cloak',cleansuit:'overalls',longpipette:'pipe',wafertray:'lid',gasbottle2h:'thermos',foreverkeycard:'card',diamondscriber:'knife',unwashedcoat:'labcoat'}); /* R4 Berggalgen part 5: the grounds against the beaten faction */
 Object.assign(ICON_OF,{lateapron:'apron',bigwhisk:'spoon',dishboots:'boots',mealcard:'card',strikemasher:'mallet',sundaywhites:'smock',sitevest:'reflective',rangepole:'wrappole',siteplan:'easel',budgetclip:'key',cornertrowel:'knife',deancoat:'cloak'}); /* R4 Berggalgen part 6: the second grounds against the beaten faction */
+Object.assign(ICON_OF,{partyponcho:'anorak',glowbaton:'torch',stickyslippers:'shoes',micstand2h:'ropepost',guestlist:'clipboard',lastrecord:'lid',hostgown:'cloak',readtweed:'waistcoat',paperknife:'knife',hardback:'pad',shelfladder2h:'rail',foreverlibcard:'card',datestamp:'mallet',silentgown:'smock'}); /* R4 Berggalgen part 8: the third grounds against the beaten faction */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
@@ -430,12 +431,25 @@ Object.assign(ITEMS,{
  dishboots:{n:'Rubber Boots From the Dish Room',sl:'feet',st:{hp:45,eva:11,def:9,resL:.1},t:'#f4efe6'},
  sitevest:{n:'Visitor’s Vest, Never Returned',sl:'body',st:{hp:84,eva:22,resC:.12},t:'#f09440'},rangepole:{n:'Red-and-White Ranging Pole',sl:'main',st:{apen:0.12,dmg:54,acc:26},t:'#c8323b'},
  siteplan:{n:'Site Plan, Revision K',sl:'off',st:{def:18,hp:34,acc:14},t:'#a8d6ff'},
+ /* R4 part 8: loot from the third grounds against the beaten faction (The Floor Party: Student Collective ground, The Library: Lab Administration ground), as strong as the Allotments' and the Gallery's */
+ partyponcho:{n:'Rain Poncho, Worn Indoors for a Reason',sl:'body',st:{hp:98,def:18,resL:.12},t:'#2db3a6'},glowbaton:{n:'Glow Stick, Still Going',sl:'main',st:{apen:0.12,dmg:62,acc:22},t:'#94d26a'},
+ stickyslippers:{n:'Slippers That Stick to the Floor',sl:'feet',st:{hp:50,eva:12,def:10,resF:.1},t:'#ee7ab4'},
+ readtweed:{n:'Reading-Room Tweed Waistcoat',sl:'body',st:{hp:92,eva:24,resF:.12},t:'#8a6142'},paperknife:{n:'Paperknife for Uncut Pages',sl:'main',st:{apen:0.12,dmg:60,acc:28},t:'#c9ced6'},
+ hardback:{n:'Hardback Nobody Has Finished',sl:'off',st:{def:20,hp:38,acc:16},t:'#97242c'},
+ micstand2h:{n:'Karaoke Microphone Stand',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#474d58'},
+ shelfladder2h:{n:'Rolling Library Ladder, Taken Off Its Rail',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#a0703a'},
  mealcard:{n:'The Meal Card With Four Cents Left',sl:'trinket',uq:'mythic',st:{hp:110,def:22,resC:.1},t:'#2db3a6'},
  strikemasher:{n:'The Potato Masher of the First Strike',sl:'main',uq:'legendary',st:{apen:.2,dmg:124,acc:40,stun:.1},t:'#9aa3ad'},
  sundaywhites:{n:'The Head Cook’s Sunday Whites',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resL:.25,resA:.05},t:'#fbf7ee'},
  budgetclip:{n:'The Paperclip That Holds the Budget Together',sl:'trinket',uq:'mythic',st:{acc:33,eva:26,aspd:.06,rare:.3},t:'#c9ced6'},
  cornertrowel:{n:'The Trowel of the Foundation Stone',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,bleedC:.08},t:'#f2c14e'},
  deancoat:{n:'The Dean’s Coat for Muddy Occasions',sl:'body',uq:'divine',st:{hp:190,eva:36,def:11,resC:.25,aspd:.04},t:'#5a8a44'},
+ guestlist:{n:'The Guest List With Everybody Crossed Out but You',sl:'trinket',uq:'mythic',st:{hp:120,def:24,resF:.1},t:'#ee7ab4'},
+ lastrecord:{n:'The Last Song, on Vinyl, Sharpened',sl:'main',uq:'legendary',st:{apen:.2,dmg:136,acc:44,stun:.1},t:'#474d58'},
+ hostgown:{n:'The Dressing Gown of the Host',sl:'body',uq:'divine',st:{hp:230,def:24,regenP:.006,resF:.25,resA:.05},t:'#9a6dcf'},
+ foreverlibcard:{n:'The Library Card Without an Expiry Date',sl:'trinket',uq:'mythic',st:{acc:36,eva:28,aspd:.06,rare:.3},t:'#6fa0f0'},
+ datestamp:{n:'The Head Librarian’s Date Stamp',sl:'main',uq:'legendary',st:{apen:.2,dmg:132,acc:48,bleedC:.08},t:'#c8323b'},
+ silentgown:{n:'The Gown of the Silent Reading Room',sl:'body',uq:'divine',st:{hp:210,eva:38,def:12,resC:.25,aspd:.04},t:'#2e7a3e'},
  reservedsign:{n:'The “Reserved Since 1974” Sign',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#8a6142'},
  foundermug:{n:'The Founding Member’s One-Litre Mug',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  fishwaders:{n:'Xaver’s Lucky Fishing Waders',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resC:.25,resA:.05},t:'#2e7a3e'},

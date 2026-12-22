@@ -541,6 +541,13 @@ def berggalgen():
     R(c,137,95,144,99,'#f2c14e');tall(137,95,144,99,2);R(c,138,96,140,97,'#a8d6ff');R(c,136,100,145,101,'#1b1b22');c.line(145,95,149,92,'#c49a22');c.line(149,92,150,96,'#c49a22')
     c.ell(153,92,2,2,'#f09440');c.px(153,95,'#474d58')
     for x in range(133,157,2):c.px(x,107,'#c8323b');c.px(x+1,107,'#f4efe6')
+    # part 8: the common room of House 4 with party lights over its door, and the library gets stacks of books on the steps and a chain across the entrance
+    R(c,4,60,27,71,'#cc9450');tall(4,60,27,71,3);R(c,4,60,27,62,'#8a3d16');R(c,7,65,11,68,'#ee7ab4');R(c,13,65,17,68,'#2db3a6');R(c,20,65,24,71,'#38215a')
+    for i,x in enumerate(range(4,28,3)):c.px(x,63,['#f2c14e','#c8323b','#70dcc9','#ee7ab4'][i%4]);c.px(x+1,64-i%2,'#1b1b22')
+    R(c,30,66,33,69,'#c8323b');c.px(35,70,'#c8323b');c.px(37,68,'#f4efe6')
+    R(c,92,24,97,29,'#2b2f36');c.line(91,26,98,26,'#f2c14e')
+    for x,h in((89,3),(100,4),(103,2)):
+        for k in range(h):c.line(x,32-k,x+2,32-k,['#c8323b','#3b6fd1','#f2c14e','#2e7a3e'][k%4])
     return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
