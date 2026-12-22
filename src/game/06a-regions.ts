@@ -72,14 +72,14 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'Young men in quilted gilets with forty flats each, every one of them called “Charming Old Town Loft”. They want a key box on every door, a cleaning fee on every bed and the last residents gone by the next check-in. Mrs Birzer finds them inspiring.',
   perks:['Crits from five-star reviews','More coins from every job','Gadgets from the key-box supplier'],e:{crit:.03,mc:.15},
   bosses:['Superhost Jonas','The Cleaning Crew','The Algorithm']},
- /* R3 part 2 (21.12.2026): the two Hofamstadt factions. First minibosses since part 4, the second since part 7, the end bosses since part 10 */
+ /* R3 part 2 (21.12.2026): the two Hofamstadt factions. First minibosses since part 4, the second since part 7, the end bosses since part 10, the traders since part 11 */
  regulars:{n:'Pub Regulars',reg:'hofamstadt',s:'xaver',lead:'Head Regular Xaver',c:'#c49a22',area:'o_beer',
   d:'Anglers, retired tram drivers and one former goalkeeper, all at the same table every evening. They have survived four floods, six landlords and a smoking ban. They want the river, the beer garden and the noise to stay exactly where they are, and they are happy to explain why, from the beginning.',
-  perks:['A strong stomach and a recovery that never hurries','Food that heals more, eaten at a proper table','Gear from the regulars’ fishing shed'],e:{hpP:.06,regenI:.2,feed:.25},soon:[2],
+  perks:['A strong stomach and a recovery that never hurries','Food that heals more, eaten at a proper table','Gear from the regulars’ fishing shed'],e:{hpP:.06,regenI:.2,feed:.25},
   bosses:['Head Regular Xaver','The Last-Orders Bell','The High-Water Mark']},
  lofts:{n:'Riverside Lofts',reg:'hofamstadt',s:'clarissa',lead:'Loft Curator Clarissa',c:'#2db3a6',area:'o_flat',
   d:'Investors who fell in love with the lively riverside and would now like it to be quiet. Forty units, floor-to-ceiling glass, one shared kayak. They have complained about the beer garden eleven times, and the first loft is not even finished. Mrs Birzer has asked for their brochure twice.',
-  perks:['The accuracy and evasion of somebody with a personal trainer','More coins from every job','Designer fittings from the show-flat catalogue'],e:{accP:.06,evaP:.06,mc:.15},soon:[2],
+  perks:['The accuracy and evasion of somebody with a personal trainer','More coins from every job','Designer fittings from the show-flat catalogue'],e:{accP:.06,evaP:.06,mc:.15},
   bosses:['Loft Curator Clarissa','The Noise Complaint','The Show Home of the Future']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
@@ -98,7 +98,14 @@ const FTRADE:Dict<{n:string,who:string,pid:string,ic:string,x:number,y:number,up
   kit:{n:'Restored antiques',names:['Brass Doorknob From 1702','Cast-Iron Boot Scraper','Guild Hall Key','Plaster Cast of a Gargoyle','The Founder’s Walking Stick'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,hpP:.04}}},
  syndicate:{n:'Key Box Supplier',who:'Wholesaler Marvin',pid:'marvin',ic:'keyring',x:570,y:395,
   d:'A van in the loading bay behind the market hall, its doors open, full of boxes that all say SMART on the side. Marvin sells to members in bulk only, and to everyone else not at all. Receipts are “available on request”.',
-  kit:{n:'Smart-home kit',names:['Bulk Pack of Key Boxes','Smart Doorbell','Keyless Entry Fob','Noise Sensor Hub','The Master Code'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,crit:.01}}}};
+  kit:{n:'Smart-home kit',names:['Bulk Pack of Key Boxes','Smart Doorbell','Keyless Entry Fob','Noise Sensor Hub','The Master Code'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,crit:.01}}},
+ /* R3 part 11 (22.12.2026): the Hofamstadt traders, same prices as in the other districts */
+ regulars:{n:'Fishing Shed',who:'Bait Warden Resi',pid:'resi',ic:'wellies',x:68,y:34,
+  d:'A shed behind the beer garden that smells of river, rope and a sandwich from last season. Resi has looked after the regulars’ tackle since 1979. She lends nothing and sells only to people who know when to be quiet, which on this side of the river means during the football.',
+  kit:{n:'Fishing-shed gear',names:['Net With One Hole Too Many','Waxed Vest With Eleven Pockets','Grandad’s Boat Hook','The Good Thermos','The 1988 Cup Reel'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,regenI:.08}}},
+ lofts:{n:'Sample Room',who:'Interior Stylist Fabienne',pid:'fabienne',ic:'card',x:487,y:350,up:1,
+  d:'A white room on the south bank with one chair that nobody may sit on and four hundred door handles in velvet drawers. Fabienne sells to future residents only. Prices are “on request”, and when you request them she closes her eyes for a moment.',
+  kit:{n:'Designer fittings',names:['Soft-Close Hinge','Handle for a Handleless Kitchen','Brushed-Steel Dimmer','Tap From an Island With One Tap Maker','The Signature Doorknob'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,evaP:.04}}}};
 const fkitLv=(k:string)=>((st.fkit||{})[k]||0);
 const fkitE=(k:string)=>{const T=FTRADE[k],n=fkitLv(k),o:Dict={};if(T&&n)for(const[s,v]of Object.entries(T.kit.e))o[s]=v*n;return o};
 const ftradeOpen=()=>!!FTRADE[facOf()];

@@ -400,6 +400,10 @@ CH.update({'lg_'+n[1:]:globals()[n] for n in '_ruediger _hinnerk _petra _nico _b
 def _xaver():return person('#6c7380','side','#f4efe6',skin='#e8b48c',beard='#f4efe6',moods='nhas',draw=lambda c:(c.ell(48,13,22,12,'#2e7a3e'),c.rect(16,20,80,26,'#2e7a3e'),c.rect(26,16,70,20,'#5e3f28'),c.poly([(66,18),(84,-2),(78,20)],'#fbf7ee'),c.rect(38,74,58,95,'#fbf7ee'),[c.ell(x,y,3,3,v) for x,y,v in((26,80,'#f2c14e'),(20,89,R),(30,91,'#c9ced6'))],c.rect(70,76,90,95,'#f2c14e'),c.ell(74,74,5,4,WH),c.ell(82,72,6,4,WH),c.ell(89,75,4,3,WH),[c.rect(x,81,x+1,95,'#c49a22') for x in(75,81,86)]),look='grumpy')
 def _clarissa():return person('#fbf7ee','bob','#f4c430',lips=R,moods='nhas',draw=lambda c:(c.poly([(40,74),(48,95),(56,74)],'#2b2f36'),c.rect(34,70,62,77,'#2db3a6'),c.rect(56,76,64,94,'#2db3a6'),c.rect(24,52,26,57,'#2db3a6'),c.rect(70,52,72,57,'#2db3a6'),c.poly([(2,86),(24,72),(29,79),(6,95)],'#a8d6ff'),c.ell(4,91,4,4,WH)),look='smug')
 CH.update({'xaver':_xaver,'clarissa':_clarissa})
+# faction traders in Hofamstadt (R3 part 11, 22.12.2026): Bait Warden Resi (Fishing Shed) and Interior Stylist Fabienne (Sample Room)
+def _resi():return person('#6e4a24','bun','#9aa3ad',skin=SKD,draw=lambda c:(c.rect(24,72,32,95,'#2e7a3e'),c.rect(64,72,72,95,'#2e7a3e'),c.rect(10,80,24,92,'#8a6142'),c.rect(10,80,24,82,'#5e3f28'),c.ell(82,84,9,8,'#c9ced6'),c.ell(82,81,7,3,'#5e3f28'),c.line(78,81,84,79,'#e8636d'),c.rect(24,18,72,22,'#2e7a3e'),c.line(62,18,68,10,'#f4c430'),c.line(63,18,69,10,'#c8323b')),look='sly')
+def _fabienne():return person('#2b2f36','long','#1b1b22',glasses='#c8323b',lips=R,draw=lambda c:(c.rect(36,72,39,95,'#f4c430'),c.rect(57,72,60,95,'#f4c430'),[c.rect(x,y,x+1,y,'#1b1b22') for x in(36,57) for y in(78,84,90)],c.poly([(74,95),(66,78),(74,74),(84,95)],'#d2efa6'),c.poly([(80,95),(76,75),(84,75),(90,95)],'#2db3a6'),c.poly([(86,95),(86,76),(93,79),(95,95)],'#fbf7ee')),look='smug')
+CH.update({'resi':_resi,'fabienne':_fabienne})
 def rle(row):
     o='';i=0
     while i<len(row):
