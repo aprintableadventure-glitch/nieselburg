@@ -102,6 +102,7 @@ Object.assign(ICON_OF,{plotvest:'waistcoat',ironrake:'rake',plotwellies:'wellies
 Object.assign(ICON_OF,{brassline:'rail',floodwaders:'waders',masterswitch:'powerbank',sparekey:'bigkey',wardenoil:'windbreaker',pikepole:'poker',overshoes:'wellies',sluicecrank2h:'crowbar',floodplaque:'medal',gaugerod:'rail',rivercoat:'cloak',smartjumper:'fleece',towelrail:'rail',wallpanel:'tablet',curtainpole2h:'wrappole',goldremote:'phone',laserpen:'torch',dinnersuit:'jacket'}); /* R3 Hofamstadt part 9: the fourth grounds against the beaten faction */
 Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
 Object.assign(ICON_OF,{threejumpers:'fleece',fridgepadlock:'bikelock',potlid:'lid',sharedmop2h:'broom',lastfork:'spoon',foundingpan:'paddle',councilgown:'cloak',labgoggles:'visor',litrepipette:'poker',labclogs:'shoes',stirrod2h:'wrappole',unreadpatent:'clipboard',goldscalpel:'knife',cleancoat:'labcoat'}); /* R4 Berggalgen part 2: the two faction areas */
+Object.assign(ICON_OF,{plenarybeanie:'beanie',bannerpole:'wrappole',sleeptrousers:'trousers',onlyhandout:'newspaper',chairspoon:'spoon',firsthoodie:'hoodie',waxedapron:'apron',longpruners:'shears',latinlabel:'lanyard',bannedseed:'capsule',goldsecateurs:'shears',orchidcoat:'cloak'}); /* R4 Berggalgen part 3: the two faction second areas */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
@@ -269,6 +270,11 @@ Object.assign(ITEMS,{
     Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
  sharedmop2h:{n:'The Shared Mop, Never Used',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#f09440'},
  stirrod2h:{n:'Two-Metre Glass Stirring Rod',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#a8d6ff'},
+ /* R4 part 3: loot from the two Berggalgen faction second areas (Occupied Lecture Hall 3: Student Collective, The Glasshouse: Lab Administration) */
+ plenarybeanie:{n:'Beanie Knitted During One Plenary',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#cc6526'},bannerpole:{n:'Banner Pole, Wording Still Under Discussion',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#b58a62'},
+ sleeptrousers:{n:'Sleeping Bag Worn as Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#3b6fd1'},
+ waxedapron:{n:'Head Gardener’s Waxed Apron',sl:'body',st:{hp:70,eva:18,resC:.12},t:'#2e7a3e'},longpruners:{n:'Telescopic Pruning Shears',sl:'main',st:{apen:0.12,dmg:44,acc:22},t:'#c9ced6'},
+ latinlabel:{n:'Plant Label With Your Name in Latin',sl:'neck',st:{dmg:12,acc:12,resA:.05},t:'#94d26a'},
  parasol2h:{n:'Beer Garden Parasol, Folded',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#c8323b'},
  floorlamp2h:{n:'Designer Floor Lamp',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#2db3a6'},
  iceauger2h:{n:'Ice-Fishing Auger',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c8323b'},
@@ -398,6 +404,12 @@ Object.assign(ITEMS,{
  unreadpatent:{n:'The Patent Nobody Has Read',sl:'trinket',uq:'mythic',st:{acc:26,eva:20,crit:.04,rare:.3},t:'#2db3a6'},
  goldscalpel:{n:'The Golden Scalpel of Cost Cutting',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:36,twice:.08},t:'#f2c14e'},
  cleancoat:{n:'The Lab Coat That Has Never Seen a Lab',sl:'body',uq:'divine',st:{hp:150,eva:30,def:10,resL:.25,ls:.04},t:'#fbf7ee'},
+ onlyhandout:{n:'The Only Handout With the Answers',sl:'trinket',uq:'mythic',st:{hp:90,def:18,coin:5},t:'#faea9c'},
+ chairspoon:{n:'The Wooden Spoon That Closes the Speakers’ List',sl:'main',uq:'legendary',st:{apen:.2,dmg:104,acc:34,crit:.04},t:'#cc9450'},
+ firsthoodie:{n:'The Hoodie From the First Occupation',sl:'body',uq:'divine',st:{hp:180,def:18,regenP:.006,resC:.25,resA:.05},t:'#97242c'},
+ bannedseed:{n:'The Seed Nobody Is Allowed to Plant',sl:'trinket',uq:'mythic',st:{acc:28,eva:22,aspd:.06,rare:.3},t:'#94d26a'},
+ goldsecateurs:{n:'The Golden Secateurs of the Opening Ceremony',sl:'main',uq:'legendary',st:{apen:.2,dmg:100,acc:38,bleedC:.08},t:'#f2c14e'},
+ orchidcoat:{n:'The Silk Coat of the Orchid Endowment',sl:'body',uq:'divine',st:{hp:160,eva:32,def:10,resC:.25,aspd:.04},t:'#ee7ab4'},
  reservedsign:{n:'The “Reserved Since 1974” Sign',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#8a6142'},
  foundermug:{n:'The Founding Member’s One-Litre Mug',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  fishwaders:{n:'Xaver’s Lucky Fishing Waders',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resC:.25,resA:.05},t:'#2e7a3e'},

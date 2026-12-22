@@ -106,6 +106,17 @@ const MON={
  labrat:{n:'Lab Rat With a PhD',tp:'swift',lv:260,s:'labrat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['labclogs',.03],['litrepipette',.02]]},
  centrifuge:{n:'Overclocked Centrifuge',el:['light',.4],act:'stun',lv:260,s:'centrifuge',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['litrepipette',.04],['labgoggles',.02],['stirrod2h',.015]]},
  minuseighty:{n:'The Minus-Eighty Freezer Nobody Dares to Defrost',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'minuseighty',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['labgoggles',.5],['litrepipette',.5],['stirrod2h',.3]]},
+ /* R4 part 3 (22.12.2026): the two factions' second areas (270-290), the same shapes as The Picket Line and the Automated Cold Store (values from FOE_CURVE).
+    Student Collective, Occupied Lecture Hall 3: the occupation is in its third week, and so is everything that was brought along for one night */
+ foldseat:{n:'Folding Seat That Snaps Back',tp:'armoured',lv:280,s:'foldseat',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['plenarybeanie',.03],['sleeptrousers',.02]]},
+ sleepbag:{n:'Sleeping Bag in Its Third Week of Protest',tp:'brute',lv:280,s:'sleepbag',hp:620,dm:[28,60],arm:8,acc:96,eva:76,sp:2.4,xp:50,c:[30,50],d:[['bannerpole',.03],['plenarybeanie',.02]]},
+ powerstrip:{n:'Power Strip Plugged Into a Power Strip',el:['fire',.4],tp:'brute',lv:280,s:'powerstrip',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['sleeptrousers',.04],['bannerpole',.02]]},
+ agenda:{n:'The Agenda That Has Reached Item Nine of Forty',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:280,s:'agenda',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['plenarybeanie',.5],['bannerpole',.5]]},
+ /* Lab Administration, the Glasshouse: plants with permanent posts, third-party funding and very little patience for visitors */
+ flytrap:{n:'Flytrap on a Strict Vegan Diet',tp:'swift',lv:280,s:'flytrap',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['longpruners',.03],['waxedapron',.02]]},
+ cactus:{n:'Cactus With Tenure',tp:'swift armoured',lv:280,s:'cactus',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['latinlabel',.03],['longpruners',.02]]},
+ growlamp:{n:'Grow Lamp on Permanent Daylight',el:['light',.4],act:'stun',lv:280,s:'growlamp',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['waxedapron',.04],['latinlabel',.02]]},
+ orchid:{n:'The Endowed Orchid With Its Own Secretary',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'orchid',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['longpruners',.5],['waxedapron',.5]]},
  /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
     Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
  beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},
