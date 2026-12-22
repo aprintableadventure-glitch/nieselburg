@@ -115,6 +115,7 @@ Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',s
 Object.assign(ICON_OF,{movingtee:'tee',edgingiron:'poker',turfclogs:'shoes',patiolid:'lid',solarcap:'cap',fencepost2h:'plank',rowkey:'bigkey',hedgeruler:'cue',gnomecoat:'cloak'}); /* R5 Weinburging: arrival area gear */
 Object.assign(ICON_OF,{softshell:'jacket',parkpermit:'lanyard',housenumber:'board',longtrimmer2h:'shears',streetminutes:'clipboard',firstshears:'shears',inspectcoat:'cloak',ratevisor:'visor',floorplan:'wrappole',viewingcovers:'shoes',salesign2h:'lollysign',lastballoon:'ball',goldentrowel:'poker',salessuit:'jacket'}); /* R5 Weinburging part 2: the two faction areas */
 Object.assign(ICON_OF,{binlidhat:'hardhat',binhook:'poker',bindaytrousers:'overalls',shedkey:'bigkey',settlerake:'rake',rotacloak:'cloak',visitorvest:'waistcoat',laserlevel:'rail',onefloorpass:'lanyard',signedbrick:'token',plumbline:'cue',foremancoat:'jacket'}); /* R5 Weinburging part 3: the two faction second areas */
+Object.assign(ICON_OF,{netponcho:'smock',swingchain:'chain',sandshoes:'trainers',seesawbeam2h:'plank',playgatekey:'bigkey',lastswing:'board',dragonhide:'cloak',surveyanorak:'anorak',boundarypeg:'poker',soldshield:'board',rangingrod2h:'wrappole',deed56:'clipboard',firstpeg:'poker',buyercoat:'cloak'}); /* R5 Weinburging part 5: the grounds against the beaten faction */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{drillhelmet:'hardhat',drillhammer:'mallet',drillsign:'board',drillblanket:'cloak',drillpyjamas:'joggers',drillslippers:'socks',drillalarm:'pendant',drilltoast:'biscuit'}); /* R4 Berggalgen: Fire Drill set */
@@ -305,6 +306,8 @@ Object.assign(ITEMS,{
  stirrod2h:{n:'Two-Metre Glass Stirring Rod',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#a8d6ff'},
  gazebopole2h:{n:'Party Tent Pole, Slightly Bent',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c9ced6'},
  gasbottle2h:{n:'Nitrogen Bottle With a Carrying Handle',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#177d7d'},
+ seesawbeam2h:{n:'One Half of a Seesaw',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#52a84a'},
+ rangingrod2h:{n:'Ranging Rod, Red, White and Bent',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#c8323b'},
  /* R4 part 3: loot from the two Berggalgen faction second areas (Occupied Lecture Hall 3: Student Collective, The Glasshouse: Lab Administration) */
  plenarybeanie:{n:'Beanie Knitted During One Plenary',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#cc6526'},bannerpole:{n:'Banner Pole, Wording Still Under Discussion',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#b58a62'},
  sleeptrousers:{n:'Sleeping Bag Worn as Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#3b6fd1'},
@@ -315,6 +318,11 @@ Object.assign(ITEMS,{
  barefootshoes:{n:'Barefoot Shoes, Mostly Foot',sl:'feet',st:{hp:40,eva:10,def:8,resL:.1},t:'#5a8a44'},
  cleansuit:{n:'Clean-Room Overall, Worn Once',sl:'body',st:{hp:75,eva:20,resF:.12},t:'#fbf7ee'},longpipette:{n:'Twelve-Channel Pipette',sl:'main',st:{apen:0.12,dmg:48,acc:24},t:'#6fa0f0'},
  wafertray:{n:'Tray of Silicon Wafers, One Missing',sl:'off',st:{def:16,hp:30,acc:12},t:'#9a6dcf'},
+ /* R5 part 5: loot from the grounds against the beaten faction (The Quiet Playground: Residents' Association ground, Plots 41 to 96: Show Home Developers ground), as strong as Berggalgen's */
+ netponcho:{n:'Trampoline Safety Net Worn as a Poncho',sl:'body',st:{hp:80,def:14,resC:.12},t:'#3b6fd1'},swingchain:{n:'Swing Chain With One Loose Link',sl:'main',st:{apen:0.12,dmg:50,acc:18},t:'#9aa3ad'},
+ sandshoes:{n:'Trainers Full of Sandpit',sl:'feet',st:{hp:40,eva:10,def:8,resL:.1},t:'#e8c088'},
+ surveyanorak:{n:'Surveyor’s Anorak With Forty Pockets',sl:'body',st:{hp:75,eva:20,resF:.12},t:'#f2c14e'},boundarypeg:{n:'Boundary Peg With a Red Ribbon',sl:'main',st:{apen:0.12,dmg:48,acc:24},t:'#b58a62'},
+ soldshield:{n:'SOLD Sign Held Like a Shield',sl:'off',st:{def:16,hp:30,acc:12},t:'#c8323b'},
  parasol2h:{n:'Beer Garden Parasol, Folded',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#c8323b'},
  floorlamp2h:{n:'Designer Floor Lamp',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#2db3a6'},
  iceauger2h:{n:'Ice-Fishing Auger',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c8323b'},
@@ -471,6 +479,12 @@ Object.assign(ITEMS,{
  foreverkeycard:{n:'The Key Card Nobody Dares to Cancel',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#6fa0f0'},
  diamondscriber:{n:'The Diamond Scriber',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#a8d6ff'},
  unwashedcoat:{n:'The White Coat From Before the Clean Room',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#d8ccbf'},
+ playgatekey:{n:'The Only Key to the Playground Gate',sl:'trinket',uq:'mythic',st:{hp:100,def:20,resL:.1},t:'#94d26a'},
+ lastswing:{n:'The Swing Seat Nobody Else Was Allowed On',sl:'main',uq:'legendary',st:{apen:.2,dmg:112,acc:36,stun:.1},t:'#c8323b'},
+ dragonhide:{n:'The Coat of Old Dragon Paint',sl:'body',uq:'divine',st:{hp:190,def:20,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},
+ deed56:{n:'The Deed to Plot 56, Sold Three Times',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#f4efe6'},
+ firstpeg:{n:'The First Peg, From Before the String',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#f2c14e'},
+ buyercoat:{n:'The Camel Coat of the Very First Buyer',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#cc9450'},
  /* R4 part 6: loot from the second grounds against the beaten faction (The University Canteen: Student Collective ground, The Excellence Pit: Lab Administration ground), as strong as the Old Brewery's and the Quiet Lounge's */
  lateapron:{n:'Dish-Room Apron, Still Wet',sl:'body',st:{hp:90,def:16,resF:.12},t:'#6fa0f0'},bigwhisk:{n:'Catering Whisk for Eighty Litres',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#c9ced6'},
  dishboots:{n:'Rubber Boots From the Dish Room',sl:'feet',st:{hp:45,eva:11,def:9,resL:.1},t:'#f4efe6'},
