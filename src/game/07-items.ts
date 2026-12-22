@@ -116,6 +116,7 @@ Object.assign(ICON_OF,{movingtee:'tee',edgingiron:'poker',turfclogs:'shoes',pati
 Object.assign(ICON_OF,{softshell:'jacket',parkpermit:'lanyard',housenumber:'board',longtrimmer2h:'shears',streetminutes:'clipboard',firstshears:'shears',inspectcoat:'cloak',ratevisor:'visor',floorplan:'wrappole',viewingcovers:'shoes',salesign2h:'lollysign',lastballoon:'ball',goldentrowel:'poker',salessuit:'jacket'}); /* R5 Weinburging part 2: the two faction areas */
 Object.assign(ICON_OF,{binlidhat:'hardhat',binhook:'poker',bindaytrousers:'overalls',shedkey:'bigkey',settlerake:'rake',rotacloak:'cloak',visitorvest:'waistcoat',laserlevel:'rail',onefloorpass:'lanyard',signedbrick:'token',plumbline:'cue',foremancoat:'jacket'}); /* R5 Weinburging part 3: the two faction second areas */
 Object.assign(ICON_OF,{netponcho:'smock',swingchain:'chain',sandshoes:'trainers',seesawbeam2h:'plank',playgatekey:'bigkey',lastswing:'board',dragonhide:'cloak',surveyanorak:'anorak',boundarypeg:'poker',soldshield:'board',rangingrod2h:'wrappole',deed56:'clipboard',firstpeg:'poker',buyercoat:'cloak'}); /* R5 Weinburging part 5: the grounds against the beaten faction */
+Object.assign(ICON_OF,{tablecape:'cloak',cakeslice:'knife',feltovers:'socks',attendlist:'clipboard',rotabroom:'broom',abstaincoat:'jacket',tagblazer:'waistcoat',lettopener:'poker',annexseven:'board',framedrate:'card',redclause:'chalk',bankcoat:'cloak'}); /* R5 Weinburging part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{drillhelmet:'hardhat',drillhammer:'mallet',drillsign:'board',drillblanket:'cloak',drillpyjamas:'joggers',drillslippers:'socks',drillalarm:'pendant',drilltoast:'biscuit'}); /* R4 Berggalgen: Fire Drill set */
@@ -323,6 +324,11 @@ Object.assign(ITEMS,{
  sandshoes:{n:'Trainers Full of Sandpit',sl:'feet',st:{hp:40,eva:10,def:8,resL:.1},t:'#e8c088'},
  surveyanorak:{n:'Surveyor’s Anorak With Forty Pockets',sl:'body',st:{hp:75,eva:20,resF:.12},t:'#f2c14e'},boundarypeg:{n:'Boundary Peg With a Red Ribbon',sl:'main',st:{apen:0.12,dmg:48,acc:24},t:'#b58a62'},
  soldshield:{n:'SOLD Sign Held Like a Shield',sl:'off',st:{def:16,hp:30,acc:12},t:'#c8323b'},
+ /* R5 part 6: loot from the second grounds against the beaten faction (The Community Room: Residents' Association ground, The Signing Room: Show Home Developers ground), as strong as Berggalgen's */
+ tablecape:{n:'Paper Tablecloth Worn as a Cape',sl:'body',st:{hp:90,def:16,resC:.12},t:'#f4efe6'},cakeslice:{n:'Cake Slice for Ninety-Four Portions',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#c9ced6'},
+ feltovers:{n:'Felt Overshoes, Compulsory on the Parquet',sl:'feet',st:{hp:45,eva:11,def:9,resL:.1},t:'#9aa3ad'},
+ tagblazer:{n:'Adviser’s Blazer With the Price Tag On',sl:'body',st:{hp:84,eva:22,resF:.12},t:'#2c4ba6'},lettopener:{n:'Letter Opener for Final Reminders',sl:'main',st:{apen:0.12,dmg:54,acc:26},t:'#c9ced6'},
+ annexseven:{n:'Annex Seven, Bound in Board',sl:'off',st:{def:18,hp:34,acc:14},t:'#3b6fd1'},
  parasol2h:{n:'Beer Garden Parasol, Folded',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#c8323b'},
  floorlamp2h:{n:'Designer Floor Lamp',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#2db3a6'},
  iceauger2h:{n:'Ice-Fishing Auger',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c8323b'},
@@ -485,6 +491,12 @@ Object.assign(ITEMS,{
  deed56:{n:'The Deed to Plot 56, Sold Three Times',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#f4efe6'},
  firstpeg:{n:'The First Peg, From Before the String',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#f2c14e'},
  buyercoat:{n:'The Camel Coat of the Very First Buyer',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#cc9450'},
+ attendlist:{n:'The Attendance List With Only Your Name on It',sl:'trinket',uq:'mythic',st:{hp:110,def:22,resC:.1},t:'#94d26a'},
+ rotabroom:{n:'The Stairwell Broom Everybody Has Signed For',sl:'main',uq:'legendary',st:{apen:.2,dmg:124,acc:40,stun:.1},t:'#cc9450'},
+ abstaincoat:{n:'The Loden Coat of the Only Abstention',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resL:.25,resA:.05},t:'#3d6b34'},
+ framedrate:{n:'The Interest Rate of 2019, Framed',sl:'trinket',uq:'mythic',st:{acc:33,eva:26,aspd:.06,rare:.3},t:'#f2c14e'},
+ redclause:{n:'The Red Pencil That Strikes Out Clauses',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,bleedC:.08},t:'#c8323b'},
+ bankcoat:{n:'The Overcoat of the Man From the Bank',sl:'body',uq:'divine',st:{hp:190,eva:36,def:11,resC:.25,aspd:.04},t:'#474d58'},
  /* R4 part 6: loot from the second grounds against the beaten faction (The University Canteen: Student Collective ground, The Excellence Pit: Lab Administration ground), as strong as the Old Brewery's and the Quiet Lounge's */
  lateapron:{n:'Dish-Room Apron, Still Wet',sl:'body',st:{hp:90,def:16,resF:.12},t:'#6fa0f0'},bigwhisk:{n:'Catering Whisk for Eighty Litres',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#c9ced6'},
  dishboots:{n:'Rubber Boots From the Dish Room',sl:'feet',st:{hp:45,eva:11,def:9,resL:.1},t:'#f4efe6'},

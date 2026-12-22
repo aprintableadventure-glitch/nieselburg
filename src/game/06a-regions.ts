@@ -44,7 +44,7 @@ const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,1
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
 REGION_SIGNS.berggalgen=[[606,152,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the lab block itself stays a sign; part 11: moved to the east block, the lab stores need the room */
-REGION_SIGNS.weinburging=[[340,210,'THE LAST FARM','#f4efe6',10]]; /* R5 parts 2, 3 and 5: the earlier signs are areas now, their names stand on the map; the farm belongs to nobody and stays a sign */
+REGION_SIGNS.weinburging=[[340,210,'THE LAST FARM','#f4efe6',10]]; /* R5 parts 2, 3, 5 and 6: the earlier signs are areas now, their names stand on the map; the farm belongs to nobody and stays a sign */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -245,7 +245,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'hedgewarden',t:'The playground, from the developers, who had promised it to forty families and needed the sand. The tower is “a maisonette with its own slide”'},
  {at:'salesdirector',t:'The fourth show home, furnished, at a price Torsten will not talk about. The cardboard family stays in, as “quiet sitting tenants”. Their rent has gone up'},
  {at:'w_play',t:'The dragon, separately, since it was never part of the playground on paper: “unfurnished single in a listed animal”. The slide is the fire escape'},
- {at:'w_plots',t:'The strips between the plots, where the string is: fifty-five homes, eleven centimetres wide and thirty metres long. “Ideal for couples who walk in single file”'}]};
+ {at:'w_plots',t:'The strips between the plots, where the string is: fifty-five homes, eleven centimetres wide and thirty metres long. “Ideal for couples who walk in single file”'},
+ {at:'w_room',t:'The Community Room, eighty square metres, as four flats. The coat rack is let separately, “for guests”. Somebody is still sitting in there, waiting for item two'},
+ {at:'w_sign',t:'The Signing Room, both containers, stacked: “maisonette with a carpet”. The family in the photograph has been asked for a deposit'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -328,7 +330,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'hedgewarden',t:'SHOW HOME DEVELOPERS: our new site manager is now on duty. Hedges may be any height until Friday. After that they are phase three.'},
  {at:'salesdirector',t:'RESIDENTS’ ASSOCIATION: a guest parking space has been made permanent. Four hours of debate, one resignation, one cake. The cake was correctly sorted.'},
  {at:'w_play',t:'THE PLAYGROUND: now open all day, by order of the developers. Viewings of the sandpit every full hour. Please bring your own children, for scale.'},
- {at:'w_plots',t:'PLOTS 41 TO 96: all boundaries have been measured again by the Residents’ Association. Buyers are asked to come and see how much smaller they live.'}]};
+ {at:'w_plots',t:'PLOTS 41 TO 96: all boundaries have been measured again by the Residents’ Association. Buyers are asked to come and see how much smaller they live.'},
+ {at:'w_room',t:'THE COMMUNITY ROOM: can be booked again at once, says the new management. By the hour, by the chair or by the slice. The heating is extra.'},
+ {at:'w_sign',t:'THE SIGNING ROOM: reading evenings every Tuesday, by the Residents’ Association. We have got as far as page four. Please bring glasses.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

@@ -3373,6 +3373,117 @@ def theodolite():
     for x0,s in((57,1),(5,-1)):c.line(x0,38,x0+s*3,43,Y);c.line(x0+s*3,43,x0-s,45,Y);c.line(x0-s,45,x0+s*2,52,Y)
     c.line(56,8,61,5,Y);c.line(56,14,62,15,Y);c.rect(9,61,14,63,R);c.rect(32,61,36,63,R);c.rect(54,61,59,63,R);return c
 FOES.update({'trampoline':trampoline,'springhorse':springhorse,'staticslide':staticslide,'climbdragon':climbdragon,'boundstone':boundstone,'soldsign':soldsign,'tarboiler':tarboiler,'theodolite':theodolite})
+# ---------------- Weinburging (R5 part 6, 22.12.2026): the second grounds against the beaten faction ----------------
+def marblecake():
+    c=C(64,64);T='#e8c088';D='#5e3f28'
+    c.ell(32,55,31,6,WH);c.poly([(6,53),(5,36),(10,24),(20,17),(44,17),(54,24),(59,36),(58,53)],T)
+    shade3(c);c.ell(32,20,12,4,D);c.ell(32,19,7,2,K)
+    for x in(8,20,43,55):c.line(x,26 if 12<x<50 else 32,x-1,52,'#cc9450')                      # the ribs of the tin
+    for x,y in((7,44),(20,49),(42,49),(50,43),(30,51)):c.poly([(x,y),(x+4,y-5),(x+9,y-2),(x+6,y+2)],D);c.line(x+2,y-2,x+6,y-3,'#8a6142')
+    mood(c,17,38,30,'angry',col=WH,w=9,h=8,mouth=False);c.rect(18,33,20,37,K);c.rect(39,33,41,37,K)
+    c.rect(22,42,42,46,K)
+    for x in(24,30,36):c.poly([(x,42),(x+3,42),(x+1,45)],WH)
+    c.rect(48,1,50,20,MT);c.rect(51,3,51,20,WH);c.rect(47,0,52,8,'#8a6142');c.px(49,3,Y);c.px(49,6,Y)      # the knife somebody lost their nerve with
+    for x,y in((14,22),(24,16),(38,15),(45,20),(9,30),(54,30)):c.rect(x,y,x+2,y,WH)                 # icing sugar
+    for x in range(3,62,6):c.ell(x,60,2,2,WH);c.px(x,60,MT)
+    return c
+def lostumbrella():
+    c=C(64,64);U='#2c4ba6'
+    c.rect(31,0,33,8,'#474d58');c.poly([(17,8),(46,8),(56,20),(38,50),(27,50),(8,20)],U);c.rect(31,50,34,61,'#8a6142');c.rect(22,59,34,62,'#8a6142');c.rect(20,53,23,61,'#8a6142')
+    shade3(c)
+    c.line(32,9,32,49,'#1b2550')
+    for x0,x1 in((18,28),(24,30),(46,37),(40,35)):c.line(x0,9,x1,49,'#1b2550')
+    c.poly([(8,20),(13,27),(18,21),(24,28),(32,22),(40,28),(46,21),(51,27),(56,20),(52,16),(12,16)],'#3b6fd1')
+    mood(c,17,37,17,'angry',col=WH,w=9,h=8,mouth=False);c.rect(18,20,20,24,K);c.rect(38,20,40,24,K)
+    c.rect(26,31,39,34,K);c.poly([(27,31),(29,31),(28,33)],WH);c.poly([(35,31),(37,31),(36,33)],WH)
+    c.rect(26,40,39,43,R);c.rect(31,40,33,43,Y)                                             # the strap
+    c.line(48,24,52,34,'#5e3f28');c.poly([(45,34),(60,32),(61,43),(47,45)],WH);c.line(48,37,57,36,'#474d58');c.line(48,40,55,39,'#474d58');c.line(47,42,59,34,R);c.line(47,43,59,35,R)
+    for x0,x1,y in((0,6,30),(2,11,37),(0,8,44)):c.line(x0,y,x1,y,MT)
+    for x,y in((12,54),(50,56),(44,60),(8,60)):c.px(x,y,'#7fb0d0');c.rect(x-1,y+1,x+1,y+2,'#a8d6ff')
+    return c
+def extlead():
+    c=C(64,64);O='#f09440';OD='#cc6526'
+    def cable(pts):
+        for (x0,y0),(x1,y1) in zip(pts,pts[1:]):
+            for d in range(4):c.line(x0,y0+d,x1,y1+d,OD if d==3 else O)
+    cable([(47,46),(58,50),(60,56),(50,59),(18,58),(6,53),(3,44),(8,36),(17,36),(23,31)])
+    c.poly([(5,12),(17,3),(55,40),(43,50)],WH)
+    shade3(c)
+    for x,y in((28,25),(36,33),(44,41)):c.ell(x,y,4,4,'#474d58');c.px(x-2,y,K);c.px(x+2,y,K);c.px(x-1,y,K);c.px(x+1,y,K)
+    c.rect(20,27,29,33,O);c.rect(18,29,20,31,OD)                                               # its own plug in its own socket
+    c.poly([(47,35),(50,38),(47,41),(44,38)],R)
+    mood(c,9,19,11,'angry',col=Y,w=7,h=7,mouth=False);c.rect(10,14,11,16,K);c.rect(20,14,21,16,K)
+    c.line(14,22,19,20,K);c.line(14,23,19,21,K);c.line(12,24,9,28,R);c.line(9,28,6,28,R);c.line(9,28,9,32,R)
+    for pts in(((34,2),(28,9),(36,11),(30,18)),((56,18),(49,24),(57,27),(51,34)),((2,2),(6,6),(1,8)),((26,44),(20,49),(28,51))):
+        for (x0,y0),(x1,y1) in zip(pts,pts[1:]):c.line(x0,y0,x1,y1,'#a8d6ff');c.line(x0+1,y0,x1+1,y1,WH)
+    return c
+def coldradiator():
+    c=C(64,64);W='#f4efe6';I='#a8d6ff'
+    for x in range(4,54,10):c.rect(x,16,x+8,54,W);c.ell(x+4,16,4,3,W);c.ell(x+4,54,4,3,W)
+    c.rect(4,20,53,23,W);c.rect(4,47,53,50,W);c.rect(8,57,12,63,'#6c7380');c.rect(44,57,48,63,'#6c7380');c.rect(54,46,58,50,'#9aa3ad');c.rect(57,42,63,54,W)
+    shade3(c)
+    for x in range(13,53,10):c.line(x,17,x,53,MD)
+    c.rect(57,47,63,48,R);c.rect(59,43,59,45,K)
+    mood(c,13,34,25,'angry',col=I,w=10,h=8,mouth=False);c.rect(14,28,16,32,K);c.rect(35,28,37,32,K)
+    c.rect(16,38,42,44,K)
+    for x in range(18,42,5):c.poly([(x,38),(x+3,38),(x+1,42)],I)
+    for x,h in((5,8),(12,5),(20,9),(27,4),(36,7),(43,10),(50,5)):c.poly([(x,57),(x+3,57),(x+1,57+h-3)],I);c.px(x+1,57,WH)
+    c.rect(4,14,52,15,WH);c.rect(8,13,20,13,WH);c.rect(30,13,46,13,WH)                          # frost
+    c.rect(28,7,30,14,'#8a6142');c.rect(21,0,38,9,R);c.line(24,3,35,3,WH);c.line(24,6,32,6,WH)      # the card it was voted down with
+    for x,y in((2,8),(48,5),(58,14),(60,30),(10,4)):c.rect(x-1,y,x+1,y,I);c.rect(x,y-1,x,y+1,I)
+    return c
+def smallprint():
+    c=C(64,64);IN='#474d58'
+    c.poly([(16,2),(55,7),(50,47),(11,42)],WH)
+    shade3(c)
+    for y in range(25,43,2):
+        for x in range(15+(y%3),50-(y*3)%8,5):c.rect(x,y+(x-15)//9,x+3,y+(x-15)//9,MD)
+    c.rect(20,6,44,7,IN);c.rect(20,9,36,9,MD)
+    mood(c,19,36,14,'angry',col='#f6a5a8',w=8,h=7,mouth=False);c.rect(20,17,21,20,K);c.rect(37,17,38,20,K);c.line(23,24,41,26,K);c.line(24,25,40,27,K)
+    for pts in(((20,44),(14,51),(6,51),(4,55)),((40,47),(45,54),(43,61),(50,62))):
+        for (x0,y0),(x1,y1) in zip(pts,pts[1:]):c.line(x0,y0,x1,y1,IN);c.line(x0,y0+1,x1,y1+1,IN)
+    for x,y,w in((12,57,6),(20,60,4),(27,56,7),(28,62,5),(52,52,5),(57,57,5),(1,61,6),(37,52,3)):c.rect(x,y,x+w-1,y,IN);c.px(x+w,y+1,IN)     # clauses that have got away
+    c.poly([(54,14),(61,16),(60,20),(53,18)],Y);c.poly([(53,24),(60,26),(59,30),(52,28)],R)              # sign here, and here
+    return c
+def ringbinder():
+    c=C(64,64);B='#2c4ba6'
+    c.poly([(5,9),(39,4),(39,60),(5,62)],B);c.rect(40,7,54,57,WH)
+    for y,col in((9,R),(19,Y),(29,'#52a84a'),(39,'#f09440'),(49,'#9a6dcf')):c.rect(55,y,61,y+7,col)
+    shade3(c)
+    for y in range(10,56,3):c.line(41,y,53,y,MT)
+    c.line(39,5,39,59,'#1b2550')
+    mood(c,9,25,17,'angry',col=WH,w=9,h=8,mouth=False);c.rect(10,20,12,24,K);c.rect(26,20,28,24,K)
+    c.rect(9,31,34,43,K)
+    for x in(13,21,29):c.rect(x,29,x+2,39,MT);c.px(x,30,WH);c.rect(x,40,x+2,41,MD)                    # the rings bite
+    c.ell(22,52,5,5,MT);c.ell(22,52,2,2,K);c.rect(34,45,50,46,'#c8323b')
+    c.poly([(42,57),(50,57),(49,63),(41,62)],WH);c.line(44,60,48,60,MD);return c
+def hotlaminator():
+    c=C(64,64);D='#474d58';O='#f09440'
+    c.poly([(3,28),(11,16),(53,16),(61,28),(61,50),(3,50)],D);c.rect(7,51,14,55,'#2b2f36');c.rect(50,51,57,55,'#2b2f36')
+    shade3(c);c.poly([(12,17),(52,17),(55,21),(9,21)],'#6c7380')
+    mood(c,17,38,24,'angry',col=Y,w=9,h=7,mouth=False);c.rect(18,27,20,30,K);c.rect(39,27,41,30,K)
+    c.rect(7,35,56,41,K);c.rect(8,36,55,39,O);c.rect(10,37,53,37,'#faea9c')
+    c.poly([(15,38),(44,38),(39,62),(6,62)],'#a8d6ff');c.poly([(18,38),(41,38),(37,60),(10,60)],WH)            # a contract, sealed for ever
+    for i,y in enumerate(range(42,56,3)):c.line(17-i,y,37-i,y,MD)
+    c.line(24,58,33,57,'#2c4ba6');c.line(20,41,13,57,WH)
+    c.rect(48,44,50,46,R);c.rect(53,44,55,46,'#94d26a')
+    for x in(16,30,45):
+        for y in range(1,13):c.px(x+[0,1,2,2,1,0][y%6],y,MT);c.px(x+1+[0,1,2,2,1,0][y%6],y,MT)
+    return c
+def fountainpen():
+    c=C(64,64);N='#262a30'
+    c.poly([(36,0),(52,8),(33,43),(16,34)],N);c.poly([(16,34),(33,43),(14,57)],Y)
+    shade3(c)
+    c.line(19,31,35,39,'#faea9c');c.line(19,32,35,40,'#c49a22');c.line(29,14,45,22,'#c49a22');c.line(29,13,45,21,Y)
+    c.line(15,56,24,41,K);c.ell(24,41,1,1,K);c.poly([(47,7),(50,8),(40,29),(38,28)],Y)                      # nib slit, clip
+    c.ell(28,21,4,4,WH);c.ell(38,26,4,4,WH);c.rect(26,21,28,23,'#2c4ba6');c.rect(36,26,38,28,'#2c4ba6');c.line(24,15,33,18,MT);c.line(35,20,43,25,MT);c.line(24,16,33,19,K);c.line(35,21,43,26,K)
+    c.line(24,29,34,34,WH);c.line(25,30,33,34,WH)
+    for pts in(((14,58),(22,50),(25,60),(31,51),(35,61),(40,54),(44,60),(62,52)),):
+        for (x0,y0),(x1,y1) in zip(pts,pts[1:]):c.line(x0,y0,x1,y1,'#3b6fd1');c.line(x0,y0+1,x1,y1+1,'#2c4ba6')
+    c.ell(7,58,4,3,'#2c4ba6');c.px(5,57,'#a8d6ff')
+    for x,y in((8,22),(4,36),(54,28),(58,40),(12,10)):c.rect(x-1,y,x+1,y,'#a8d6ff');c.rect(x,y-1,x,y+1,'#a8d6ff')
+    return c
+FOES.update({'marblecake':marblecake,'lostumbrella':lostumbrella,'extlead':extlead,'coldradiator':coldradiator,'smallprint':smallprint,'ringbinder':ringbinder,'hotlaminator':hotlaminator,'fountainpen':fountainpen})
 def rle(row):
     o='';i=0
     while i<len(row):

@@ -1280,3 +1280,47 @@ Object.assign(BGW,{
   for(let i=0;i<256;i+=2){const y=112+Math.round(Math.sin(i/30)*2);r(i,y,2,4,'#8a6142');r(i,y+9,2,4,'#6e4a24')}r(40,113,30,2,'#7fb0d0');r(168,122,26,2,'#7fb0d0');
   r(84,128,76,1,'#fbf7ee');r(78,140,88,1,'#fbf7ee');for(let y=128;y<141;y++){r(84-((y-128)>>1),y,1,1,'#fbf7ee');r(160+((y-128)>>1),y,1,1,'#fbf7ee')}r(108,131,24,5,'#94d26a');r(110,132,20,3,'#5a8a44');
   for(const px of[18,226]){box(r,px,118,4,18,'#b58a62');r(px,118,5,4,'#c8323b');r(px+5,119,7,2,'#e8636d')}for(let i=22;i<226;i++)r(i,122+Math.round(Math.sin((i-22)/204*Math.PI)*5),1,1,'#fbf7ee')}});
+/* R5 part 6 (22.12.2026): the second Weinburging grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Community Room, evening: strip lights, notices, a lectern with a microphone nobody stands at, cake and coffee, the cold radiator's place under the window, rows of chairs and one chair turned round */
+ w_room(r,x,rnd){r(0,0,256,96,'#f4efe6');for(let i=0;i<256;i+=32)r(i,0,1,60,'#d8ccbf');r(0,60,256,36,'#a99b8b');r(0,59,256,2,'#7d7267');for(let i=6;i<256;i+=16)r(i,64,10,28,'#d8ccbf');
+  /* dropped ceiling, strip lights, the last one half dead */
+  r(0,0,256,6,'#d8ccbf');for(let i=0;i<256;i+=20)r(i,0,1,6,'#a99b8b');for(const lx of[26,106,186]){box(r,lx,4,44,4,lx===186?'#c9ced6':'#fbf7ee');if(lx!==186)glow(x,lx+22,10,34,'rgba(250,234,156,.18)')}
+  /* two windows on the close: hedges at one height, a gnome looking in */
+  for(const px of[6,206]){box(r,px,16,44,32,'#6c7380');r(px+3,19,38,26,'#1b2550');for(let i=0;i<3;i++){r(px+5+i*12,28,10,9,'#262a30');r(px+4+i*12,26,12,2,'#5c1a24');r(px+8+i*12,31,3,3,i===1?'#f2c14e':'#34373c')}r(px+3,37,38,8,'#2e4a2b');r(px+3,37,38,1,'#3d6b34');r(px+21,19,2,26,'#6c7380');r(px-2,48,48,3,'#fbf7ee')}
+  r(236,31,5,3,'#c8323b');r(237,29,3,2,'#c8323b');r(236,34,5,3,'#e8b48c');r(236,37,5,4,'#3b6fd1');
+  /* a banner with a full sentence on it, and the notices */
+  box(r,58,12,140,13,'#2e7a3e');for(let i=0,px=64;px<190;i++){const w=[7,4,9,5,11,6][i%6];r(px,16,w,2,'#fbf7ee');r(px,20,Math.max(3,w-2),1,'#94d26a');px+=w+3}
+  for(let k=0;k<8;k++){const px=60+k*17,py=30+(k*7)%4;box(r,px,py,13,17,k%3?'#fbf7ee':'#faea9c');r(px+2,py+3,9,2,'#c8323b');for(let y=py+7;y<py+15;y+=2)r(px+2,y,5+(y*3)%5,1,'#7d7267');r(px+6,py,1,2,'#3b6fd1')}
+  /* lectern, microphone, one sheet of paper */
+  box(r,116,62,24,34,'#8a6142');r(118,66,20,26,'#5e3f28');r(122,70,12,12,'#94d26a');r(124,72,8,8,'#2e7a3e');box(r,112,58,32,5,'#b58a62');r(121,56,13,3,'#fbf7ee');for(let k=0;k<9;k++)r(136-(k>>1),58-k,1,1,'#1b1b22');box(r,129,46,5,5,'#474d58');
+  /* cake and coffee on paper cloth */
+  box(r,164,68,70,5,'#fbf7ee');for(let i=164;i<234;i+=6)r(i,73,4,5,'#fbf7ee');r(168,78,3,18,'#6c7380');r(228,78,3,18,'#6c7380');box(r,170,60,18,7,'#e8c088');r(172,61,4,3,'#5e3f28');r(180,63,5,2,'#5e3f28');box(r,196,54,12,14,'#9aa3ad');r(198,50,8,4,'#6c7380');r(194,62,2,3,'#1b1b22');for(let k=0;k<4;k++)r(212+k*5,63,4,5,'#fbf7ee');
+  /* the coat rack */
+  r(14,56,2,40,'#5e3f28');r(8,58,34,2,'#5e3f28');r(38,56,2,40,'#5e3f28');for(const[i,c]of[[10,'#2c4ba6'],[18,'#3d6b34'],[26,'#97242c'],[33,'#7d7267']] as [number,string][]){r(i,60,6,18,c);r(i+1,61,1,16,'#1b1b22')}
+  /* parquet in herringbone, chalk marks where every chair belongs */
+  r(0,BGW_FL,256,144-BGW_FL,'#cc9450');for(let y=BGW_FL;y<144;y+=6)for(let i=-((y/6|0)%2)*8;i<256;i+=16){r(i,y,15,1,'#a0703a');r(i,y,1,6,'#a0703a')}speckle(r,rnd,0,BGW_FL+2,256,44,['#b58a62','#e8c088'],70,3,1);
+  /* the chairs: a full row at the back, two blocks in front, and the one that faces them */
+  const chair=(px:number,py:number,c:string)=>{r(px+1,py+9,1,8,'#474d58');r(px+11,py+9,1,8,'#474d58');box(r,px,py,13,6,c);r(px+1,py+1,11,1,'#e8636d');box(r,px,py+8,13,3,c)};
+  for(let k=0;k<13;k++)if(k<5||k>7)chair(4+k*19,100,'#97242c');for(let k=0;k<13;k++)if(k<4||k>8)chair(4+k*19,122,'#c8323b');
+  box(r,120,106,16,4,'#f2c14e');r(121,110,2,12,'#474d58');r(133,110,2,12,'#474d58');r(120,96,2,11,'#c49a22');r(134,96,2,11,'#c49a22');box(r,119,95,18,7,'#f2c14e');r(122,97,12,2,'#1b1b22');glow(x,128,108,26,'rgba(250,234,156,.18)')},
+ /* the Signing Room: two containers with a carpet, a wall-sized family, binders to the ceiling, a desk with a bowl of sweets, and a printer whose paper has crossed the whole room */
+ w_sign(r,x,rnd){r(0,0,256,96,'#c9ced6');for(let i=0;i<256;i+=7){r(i,0,2,96,'#9aa3ad');r(i+2,0,1,96,'#f4efe6')}r(0,0,256,5,'#6c7380');r(0,90,256,6,'#474d58');r(126,5,4,85,'#6c7380');
+  /* the photograph: a lawn, a sky, four people who are pleased with a key */
+  box(r,8,12,80,50,'#5e3f28');r(11,15,74,14,'#6fa0f0');r(11,29,74,14,'#a8d6ff');r(20,18,14,2,'#fbf7ee');r(24,16,7,2,'#fbf7ee');
+  r(11,43,74,16,'#94d26a');r(11,43,74,2,'#52a84a');r(60,24,20,19,'#fbf7ee');for(let i=0;i<7;i++)r(58+i,23-i,24-2*i,1,'#c8323b');r(67,33,6,10,'#5e3f28');
+  for(const[px,h,c,hc]of[[18,26,'#3b6fd1','#5e3f28'],[29,24,'#ee7ab4','#cc9450'],[40,17,'#f2c14e','#5e3f28'],[49,14,'#2db3a6','#cc9450']] as [number,number,string,string][]){r(px,58-h+8,8,h-8,c);r(px+1,58-h,6,7,'#e8b48c');r(px+1,58-h-2,6,3,hc);r(px+2,58-h+5,4,1,'#fbf7ee')}r(37,38,4,2,'#f2c14e');
+  /* a poster with one very large number */
+  box(r,136,12,34,26,'#f2c14e');r(140,16,8,3,'#1b1b22');r(145,19,3,3,'#1b1b22');r(141,21,5,2,'#1b1b22');r(145,23,3,4,'#1b1b22');r(140,26,8,3,'#1b1b22');r(152,16,8,3,'#1b1b22');r(152,19,3,3,'#1b1b22');r(152,21,8,2,'#1b1b22');r(157,23,3,4,'#1b1b22');r(152,26,8,3,'#1b1b22');r(140,32,24,2,'#c8323b');
+  /* binders */
+  box(r,180,10,68,80,'#8a6142');for(let k=0;k<4;k++){r(183,13+k*19,62,16,'#3e2a1f');for(let i=0;i<10;i++){const c=['#2c4ba6','#2c4ba6','#c8323b','#474d58','#2e7a3e'][(i*3+k*2)%5];if(k===2&&i===6)continue;r(184+i*6,14+k*19,5,15,c);r(185+i*6,17+k*19,3,4,'#fbf7ee');r(186+i*6,25+k*19,1,1,'#c9ced6')}}
+  /* the desk: contracts in four heights, a lamp, sweets, a pen on a chain */
+  box(r,18,72,92,6,'#b58a62');r(20,78,88,3,'#8a6142');r(22,81,5,15,'#5e3f28');r(101,81,5,15,'#5e3f28');box(r,72,81,28,14,'#8a6142');r(84,86,5,2,'#f2c14e');for(const[px,h]of[[24,5],[40,11],[56,8]] as [number,number][])for(let k=0;k<h;k++)r(px+(k%3)-1,71-k,13,1,k%2?'#c9ced6':'#fbf7ee');r(25,68,6,1,'#c8323b');
+  box(r,74,66,11,5,'#a8d6ff');for(let k=0;k<4;k++)r(75+k*2,64+(k%2),2,2,['#c8323b','#f2c14e','#52a84a','#ee7ab4'][k]);r(96,56,2,16,'#474d58');r(88,54,14,4,'#2e7a3e');glow(x,94,64,22,'rgba(250,234,156,.24)');r(104,70,6,1,'#1b1b22');
+  /* the printer on its trolley */
+  box(r,134,60,38,20,'#474d58');r(137,63,32,3,'#6c7380');r(138,70,30,4,'#1b1b22');r(162,66,3,2,'#94d26a');box(r,138,50,28,10,'#fbf7ee');r(136,80,3,14,'#6c7380');r(167,80,3,14,'#6c7380');r(134,86,38,2,'#6c7380');
+  /* a carpet in company blue, and the plan: thirty-four years of paper so far */
+  r(0,BGW_FL,256,144-BGW_FL,'#2c4ba6');r(0,BGW_FL,256,2,'#1b2550');speckle(r,rnd,0,BGW_FL+3,256,44,['#3b6fd1','#1b2550'],190,2,1);for(let i=12;i<256;i+=48)for(let y=104;y<144;y+=20){r(i,y,6,1,'#f2c14e');r(i+2,y-2,2,5,'#f2c14e')}
+  for(let y=74;y<106;y++)r(142+((y>>2)%2),y,22,1,y%5?'#fbf7ee':'#a99b8b');for(let i=0;i<150;i++){const y=106+Math.round(Math.sin(i/14)*5+i/14),px=163-i;r(px,y,1,13,i%16?'#fbf7ee':'#c9ced6');if(i%16>3&&i%16<13){r(px,y+3,1,1,'#7d7267');r(px,y+6,1,1,'#7d7267');if(i%16>8)r(px,y+9,1,1,'#c8323b')}r(px,y+13,1,1,'#1b2550')}
+  /* two chairs for buyers, low; a yucca in a bucket */
+  for(const px of[176,206]){box(r,px,112,22,10,'#cc6526');box(r,px,124,24,7,'#cc6526');r(px+1,113,20,1,'#f09440');r(px+2,131,2,8,'#1b1b22');r(px+20,131,2,8,'#1b1b22')}box(r,238,118,13,16,'#9aa3ad');for(let k=0;k<7;k++){r(243-k,117-k*3,3,4,'#2e7a3e');r(244+(k>>1),116-k*3,2,4,'#52a84a');r(245+(k%4)*2,112-k*2,3,3,'#3d6b34')}}});
