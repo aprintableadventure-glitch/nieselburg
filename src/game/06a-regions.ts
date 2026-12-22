@@ -15,7 +15,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   d:'The old town around the cathedral and the stone bridge: tour groups with little flags, buskers, guides and cobblestones under heritage protection, one by one.',
   plan:'A holiday flat in every second house, with a key box at every door.',
   bye:'The 1 leaves without you. A tour group waves from the back window, all with the same umbrella.'},
- hofamstadt:{n:'Hofamstadt',line:12,c:'#3b6fd1',x:262,y:64,path:[[200,280],[280,176]],lv:[230,450],built:1,wip:1,
+ hofamstadt:{n:'Hofamstadt',line:12,c:'#3b6fd1',x:262,y:64,path:[[200,280],[280,176]],lv:[230,450],built:1,boss:['o_pump','o_pent'],
   d:'Across the bridge, on the islands and the north bank: beer gardens, regulars’ tables, students, swans that claim the riverbank and stories about the last flood.',
   plan:'Luxury lofts with a river view, and complaints about the noise from the beer garden.',
   bye:'The 12 leaves without you. Somebody on board is already telling the story of the big flood.'},
@@ -72,7 +72,7 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'Young men in quilted gilets with forty flats each, every one of them called “Charming Old Town Loft”. They want a key box on every door, a cleaning fee on every bed and the last residents gone by the next check-in. Mrs Birzer finds them inspiring.',
   perks:['Crits from five-star reviews','More coins from every job','Gadgets from the key-box supplier'],e:{crit:.03,mc:.15},
   bosses:['Superhost Jonas','The Cleaning Crew','The Algorithm']},
- /* R3 part 2 (21.12.2026): the two Hofamstadt factions. First minibosses since part 4; the second and end bosses come with the next parts (names here are the plan) */
+ /* R3 part 2 (21.12.2026): the two Hofamstadt factions. First minibosses since part 4, the second since part 7, the end bosses since part 10 */
  regulars:{n:'Pub Regulars',reg:'hofamstadt',s:'xaver',lead:'Head Regular Xaver',c:'#c49a22',area:'o_beer',
   d:'Anglers, retired tram drivers and one former goalkeeper, all at the same table every evening. They have survived four floods, six landlords and a smoking ban. They want the river, the beer garden and the noise to stay exactly where they are, and they are happy to explain why, from the beginning.',
   perks:['A strong stomach and a recovery that never hurries','Food that heals more, eaten at a proper table','Gear from the regulars’ fishing shed'],e:{hpP:.06,regenI:.2,feed:.25},soon:[2],
@@ -179,7 +179,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_plots',t:'Plots one to twelve of the allotments, “private edible gardens”. The radishes are included, the grudges are extra'},
  {at:'o_gallery',t:'The Gallery, with everything on the walls. She thought the nail was a fault and had it pulled out'},
  {at:'o_pump',t:'The Pump House, “river spa, natural water supply”. The water has been told to wait for the opening'},
- {at:'o_pent',t:'The Penthouse, sold as seen. It asked her for three references. She asked it for a deposit, and it paid'}]};
+ {at:'o_pent',t:'The Penthouse, sold as seen. It asked her for three references. She asked it for a deposit, and it paid'},
+ {at:'highwater',t:'The river island, all of it that is above water, from Riverside Lofts, the day after they had read the insurance quote'},
+ {at:'showhome',t:'Riverside Lofts, all forty units and the shared kayak, for one pound, from investors who no longer felt at home'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -228,7 +230,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_plots',t:'ALLOTMENT HOLDERS: please collect your sheds by Sunday. The water is off until April, and after that it is off.'},
  {at:'o_gallery',t:'THE GALLERY: closing party. Everything must go. The big white one at the front is a wall.'},
  {at:'o_pump',t:'RIVER SPA HOFAMSTADT: opening soon. Guests are asked to bring wellies. The siren is part of the relaxation programme.'},
- {at:'o_pent',t:'PENTHOUSE TO LET: smart home, slightly offended. Tenants are chosen by the flat. The rent is chosen by Mrs Birzer.'}]};
+ {at:'o_pent',t:'PENTHOUSE TO LET: smart home, slightly offended. Tenants are chosen by the flat. The rent is chosen by Mrs Birzer.'},
+ {at:'highwater',t:'ISLAND LIVING: ground floor flats, now with a small step up. The river has been asked to keep its distance, in writing.'},
+ {at:'showhome',t:'RIVERSIDE LOFTS UNDER NEW MANAGEMENT: the flats no longer talk. The landlady does. Forty units, one kayak, no beer garden after ten.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
@@ -236,6 +240,10 @@ const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafeno
  stadtalt:{head:'STADTALT OLD TOWN “CLEANED UP”',
  sub:'Local landlady: “Old walls, new keys”',
  ads:['NOTICE: all rents in Stadtalt have been reviewed. Upwards. Listed buildings, listed prices.','FOR SALE: one stone sceptre, one blinking green light. Separately. Ask at Cathedral Square.'],
+ back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ hofamstadt:{head:'HOFAMSTADT RIVERBANK “CLEANED UP”',
+ sub:'Local landlady: “The river can stay”',
+ ads:['NOTICE: all rents in Hofamstadt have been reviewed. Upwards. Higher than the water, for the first time.','FOR SALE: one pair of waders, one front door key that asks questions. Separately. Ask at the Swan Meadow.'],
  back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'}};
 const birzerBuys=(reg:string)=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
 const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};

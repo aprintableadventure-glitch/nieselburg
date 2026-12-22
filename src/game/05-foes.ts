@@ -286,6 +286,14 @@ const MON={
   d:'Every few seconds the candles in the crypt go out: for a while your Accuracy is halved and the founder swings faster'}},ap:0.12,lv:1,hp:9000,regen:.001,dm:[38,72],arm:16,acc:180,eva:160,sp:2.4,xp:8000,c:[1200,1600],d:[['foundersceptre',1],['foundercrown',1]]},
  algorithm:{n:'The Algorithm',s:'algorithm',boss:1,mech:{rally:{every:20,inc:.1,max:8,t:'Surge pricing',n:'surge',
   d:'Every few seconds demand “surges”: each time its hits get harder, up to eight times. The longer the fight, the more it costs'}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['pricingstylus',1],['greenlight',1]]},
+ /* R3 Hofamstadt part 10 (22.12.2026): the end bosses of Hofamstadt (~440), at the end of the fourth area on the beaten faction's ground, shaped like
+    Strike Captain Horst and Shift Supervisor Unit 9. Beating yours cleans up the district (REGIONS.hofamstadt.boss). The High-Water Mark stands up in the
+    Pub Regulars' Pump House (for Riverside Lofts neighbours): the water keeps rising and its hits get harder. The Show Home of the Future is the Riverside
+    Lofts' Penthouse itself (for Pub Regulars): now and then it dims the lights. Values from FOE_CURVE at BOSS_LV like every boss; numbers here are placeholders */
+ highwater:{n:'The High-Water Mark',s:'highwater',boss:1,mech:{rally:{every:20,inc:.1,max:8,t:'The water rises one brick',n:'water',
+  d:'Every few seconds the water rises another brick: each time its hits get harder, up to eight times. The longer the fight, the deeper you stand in it'}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['brassline',1],['floodwaders',1]]},
+ showhome:{n:'The Show Home of the Future',s:'showhome',boss:1,mech:{dark:{every:20,dur:8,acc:.5,sp:.75,on:'The flat dims the lights to “intimate”! You can barely tell which wall is hitting you',off:'The lights come back on, with a short apology',
+  d:'Every few seconds the flat dims its lights: for a while your Accuracy is halved and it hits faster'}},ap:0.12,lv:1,hp:9000,regen:.001,dm:[38,72],arm:16,acc:180,eva:160,sp:2.4,xp:8000,c:[1200,1600],d:[['masterswitch',1],['sparekey',1]]},
  /* F1 part 5 (18.12.2026): the end bosses of Hafenost (~440), at the end of the fourth area on the beaten faction's ground. Beating yours cleans up
     the region (REGIONS.hafenost.boss). Strike Captain Horst holds the union hall (for heroes who joined management), Shift Supervisor Unit 9 runs
     management's dark store (for heroes who joined the union). Values from FOE_CURVE at BOSS_LV like every boss; the numbers here are only placeholders */

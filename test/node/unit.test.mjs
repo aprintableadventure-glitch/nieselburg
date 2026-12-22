@@ -484,8 +484,8 @@ test('Stadtalt part 3: the Stone Bridge and the Old Market Hall open behind each
 });
 
 /* ---------- R3 Hofamstadt part 1: the line 12 and the swan meadow ---------- */
-test('Hofamstadt: the 12 runs (still being built), the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
-  const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.equal(R.wip,1,'marked as still being built');
+test('Hofamstadt: the 12 runs, the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
+  const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.ok(!R.wip,'no longer marked as still being built (R3 part 10)');assert.deepEqual(Array.from(R.boss),['o_pump','o_pent']);
   const A=g.AR.o_swan;assert.ok(A&&A.zone==='hofamstadt'&&A.reg==='hofamstadt'&&A.from==='bus','arrival area on the Hofamstadt map');
   assert.deepEqual(Array.from(g.areaLv('o_swan')),[230,250],'made for level 230-250 like Gate 3');
   assert.equal(g.isOpen('o_swan'),false);st.flags.boss_busstop=1;assert.equal(g.isOpen('o_swan'),false,'Big Gaz alone does not open it');
@@ -643,7 +643,7 @@ test('Hofamstadt part 9: the Pump House and the Penthouse open behind the third 
   for(const id of['o_swan','o_beer','o_flat','o_street','o_phase','o_boat','o_pool']){st.ak[id]=g.AR[id].goal;g.story(id)}
   for(const[id,vs,from,h]of[['o_pump','regulars','o_plots','h_unionhall'],['o_pent','lofts','o_gallery','h_darkstore']]){const A=g.AR[id],H=g.AR[h];
    assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'hofamstadt');assert.deepEqual(Array.from(g.areaLv(id)),[400,440]);
-   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'the end bosses come later');assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.equal(A.goal,H.goal);assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
    assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
    A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,420);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
     assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
@@ -684,6 +684,37 @@ test('Hofamstadt part 7: the Last-Orders Bell and the Noise Complaint guard the 
   assert.equal(g.bossReady(g.AR.o_brew),true,'the bell is ready');assert.equal(g.facAlly(g.AR.o_brew),false);
   st.flags.lastbell=1;assert.ok(g.birzerBuys('hofamstadt').some(b=>b.at==='lastbell'),'Mrs Birzer buys the brewery');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='lastbell')).id,'lastbell');
+});
+
+/* ---------- R3 Hofamstadt part 10: the end bosses (~440); beating yours cleans up Hofamstadt ---------- */
+test('Hofamstadt part 10: the High-Water Mark and the Show Home of the Future wait at 440 like Horst and Unit 9', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.o_pump.boss,'highwater');assert.equal(g.AR.o_pent.boss,'showhome');
+  for(const[k,h]of[['highwater','horst'],['showhome','unit9']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,440,`${k} shows level 440`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.equal(m.eva,o.eva);assert.equal(m.acc,o.acc);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`);assert.ok(g.CUTS[k],`${k} has its end cutscene`)}
+  assert.deepEqual([g.FACTIONS.regulars.bosses[2],g.FACTIONS.lofts.bosses[2]],[M.highwater.n,M.showhome.n],'the faction cards name them');
+  assert.deepEqual(Array.from(g.areaLv('o_pump',0,1)),[440,450]);assert.deepEqual(Array.from(g.areaLv('o_pent',0,1)),[440,450]);
+  assert.ok(g.REGION_END.hofamstadt&&g.REGION_END.hofamstadt.head,'front page');
+  /* the mechanics speak in their own words */
+  const S=g.stats(),w=M.highwater,f=M.showhome;
+  const c={ehp:f.hp,et:0,mdk:f.mech.dark.every-.05};g.bossMech(S,f,c,.1);assert.equal(c.dk,f.mech.dark.dur,'lights dimmed');assert.match(c.el,/dims the lights/);
+  for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/apology/);
+  const c2={ehp:w.hp,et:0,ra:w.mech.rally.every-.05};g.bossMech(S,w,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/water rises/);
+});
+test('Hofamstadt part 10: beating your side\'s end boss cleans up Hofamstadt and the other lines run again', ()=>{
+  /* beat Xaver -> Riverside Lofts: the High-Water Mark; beat Clarissa -> Pub Regulars: the Show Home */
+  for(const[first,fac,way,last,boss]of[['o_street','lofts',['o_boat','o_brew','o_plots'],'o_pump','highwater'],['o_phase','regulars',['o_pool','o_lounge','o_gallery'],'o_pent','showhome']]){
+   const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hofamstadt');
+   for(const id of['o_swan','o_beer','o_flat','o_street','o_phase',...way])st.ak[id]=g.AR[id].goal;
+   st.flags['boss_'+first]=1;g.factionJoin(g.AR[first]);assert.equal(st.fac,fac);st.flags['boss_'+way[1]]=1;
+   assert.equal(g.isOpen(last),true);assert.equal(g.bossReady(g.AR[last]),false,'not cleared yet');
+   st.ak[last]=g.AR[last].goal;st.bossCD=0;assert.equal(g.bossReady(g.AR[last]),true,`${boss} is ready`);
+   assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('stadtalt'),false);
+   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Hofamstadt`);assert.equal(g.lineRuns('stadtalt'),true,'the other lines run again');
+   st.flags[boss]=1;assert.ok(g.birzerBuys('hofamstadt').some(b=>b.at===boss),'Mrs Birzer buys');
+   assert.equal(g.diarySide(g.DIARY.find(e=>e.id===boss)).id,boss);
+   assert.ok(g.regionEndAds('hofamstadt').length>=2,'front-page ads')}
 });
 
 /* ---------- F1 / R1 part 2: the two Hafenost factions and their first areas ---------- */
@@ -765,8 +796,10 @@ test('faction trader: kit steps cost coins and add region perks, gadgets only fo
 test('faction traders: every faction of a finished district has one, with two gadgets against the rival faction\'s later bosses (R2 part 11)', ()=>{
   const g=game();
   for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];
-   /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later" */
-   if(g.REGIONS[g.FACTIONS[k].reg].wip&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
+   /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later".
+      Hofamstadt can be cleaned up since R3 part 10, its traders are the next part: take it out of LATER then */
+   const LATER=['hofamstadt'],reg=g.FACTIONS[k].reg;
+   if((g.REGIONS[reg].wip||LATER.includes(reg))&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
    assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
    assert.ok(!(g.FACTIONS[k].soon||[]).length,`${k}: no perk left for later`);
    const R=g.FACTIONS[k].bosses,riv=Object.keys(g.FACTIONS).find(x=>x!==k&&g.FACTIONS[x].reg===g.FACTIONS[k].reg),gads=Object.values(g.GADGET).filter(G=>G.fac===k);
@@ -940,9 +973,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,16); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,18); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-8);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-9);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
