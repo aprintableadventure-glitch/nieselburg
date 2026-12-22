@@ -49,10 +49,11 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .bar.hp>i{background:var(--hp)}.bar.sw>i{background:var(--gold)}.bar.thin{height:6px}.bar.ex>i{background:var(--blue)}
 .fight{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;background:radial-gradient(ellipse at 50% 120%,#2c3b22 0,#16211c 60%);border:2px solid var(--line);border-radius:8px;padding:16px}
 .fighter{display:grid;gap:6px;text-align:center;justify-items:center}.fighter .bar{width:100%}
-/* fight bars (HP and attack, also in duels): 25 small rectangles of 4% each. The width snaps to a multiple of 25px, so every
-   rectangle has the same whole-pixel width; --bx = border + padding left and right, --bp = padding, --bg = gap between two */
-.fighter .bar{--bx:2px;--bp:0px;--bg:2px;background:#1f2b26;position:relative;width:calc(round(down,100% - var(--bx),25px) + var(--bx))}
-.fighter .bar::after{content:'';position:absolute;inset:0 var(--bp);background:linear-gradient(90deg,transparent calc(100% - var(--bg)),#0a100d 0) 0 0/4% 100%}
+/* fight bars (also in duels): the attack bar fills up in 25 small rectangles of 4% each, the HP bar is plain (Lutz 22.12.).
+   The gaps have the colour of the empty bar, so they only show where it is filled. The width of both snaps to a multiple of 25px,
+   so every rectangle has the same whole-pixel width; --bx = border + padding left and right, --bg = gap, --bt = empty bar */
+.fighter .bar{--bx:2px;--bg:2px;--bt:#0a100d;background:var(--bt);position:relative;width:calc(round(down,100% - var(--bx),25px) + var(--bx))}
+.fighter .bar.thin::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - var(--bg)),var(--bt) 0) 0 0/4% 100%}
 @media(max-width:640px){.fighter .bar{--bg:1px}}
 .fighter img{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 .vs{font-family:"Rubik",sans-serif;color:var(--gold);font-size:22px}
