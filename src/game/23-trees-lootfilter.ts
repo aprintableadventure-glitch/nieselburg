@@ -1,5 +1,5 @@
 /* ---------- class tree (0.107) ---------- */
-function cTreeSvg(){const T=clsTree(st.cls),on=id=>id==='R'||!!st.ctree[id],path=new Set(ui.cpath||[]);
+function cTreeSvg(){if(stWood())return cTreeSvgW();const T=clsTree(st.cls),on=id=>id==='R'||!!st.ctree[id],path=new Set(ui.cpath||[]);
  const oct=(x,y,r)=>Array.from({length:8},(_,k)=>{const a=Math.PI/8+k*Math.PI/4;return `${Math.round(x+r*Math.cos(a))},${Math.round(y+r*Math.sin(a))}`}).join(' ');
  const lines=T.E.map(([a,b])=>{const A=T.N[a],B=T.N[b],both=on(a)&&on(b),half=on(a)||on(b);return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${both?'#f2c14e':half?'#5c7268':'#2b3f36'}" stroke-width="${both?5:3}" stroke-linecap="round"/>`}).join('');
  const nodes=Object.values(T.N).map(n=>{const o=on(n.id),can=cCanAlloc(n.id),r={start:30,key:26,notable:17,small:9,skill:20,special:24}[n.k],c=n.c,X=n.x,Y=n.y;let body;
