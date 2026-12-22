@@ -34,7 +34,7 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'berggalgen',at:'fac:collective',d:[['flag',128,100,'#cc6526','#1b1b22','OCCUPIED'],['flag',304,62,'#cc6526','#1b1b22','OCCUPIED']]}, /* R4 part 4 */
  {z:'berggalgen',at:'fac:labadmin',d:[['flag',552,114,'#6fa0f0','#1b1b22','FUNDED'],['flag',602,206,'#6fa0f0','#1b1b22','FUNDED']]},
  {z:'weinburging',at:'fac:residents',d:[['flag',58,84,'#94d26a','#1b1b22','TIDY'],['flag',344,336,'#94d26a','#1b1b22','TIDY']]}, /* R5 part 4 */
- {z:'weinburging',at:'fac:developers',d:[['flag',424,62,'#f2c14e','#1b1b22','PHASE 3'],['flag',601,132,'#f2c14e','#1b1b22','PHASE 3']]},
+ {z:'weinburging',at:'fac:developers',d:[['flag',408,46,'#f2c14e','#1b1b22','PHASE 3'],['flag',601,132,'#f2c14e','#1b1b22','PHASE 3']]},
  {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]},
  {z:'hafenost',at:'lodge:hafenost',d:[['hut',317,24],['win',324,28]]},
  {z:'stadtalt',at:'clear',d:[['sign',250,6,142,14,'B. BIRZER HISTORIC HOMES','#f2c14e','#1f3a7a']]},
@@ -42,7 +42,9 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'hofamstadt',at:'clear',d:[['sign',226,6,142,14,'B. BIRZER RIVERSIDE LIVING','#f2c14e','#1f3a7a']]}, /* R3 part 13 */
  {z:'hofamstadt',at:'lodge:hofamstadt',d:[['hut',192,342],['win',199,346]]},
  {z:'berggalgen',at:'clear',d:[['sign',226,4,142,14,'B. BIRZER ACADEMIC LIVING','#f2c14e','#1f3a7a']]}, /* R4 part 13 */
- {z:'berggalgen',at:'lodge:berggalgen',d:[['win',122,202]]}];
+ {z:'berggalgen',at:'lodge:berggalgen',d:[['win',122,202]]},
+ {z:'weinburging',at:'clear',d:[['sign',226,4,142,14,'B. BIRZER GARDEN LIVING','#f2c14e','#1f3a7a']]}, /* R5 part 13 */
+ {z:'weinburging',at:'lodge:weinburging',d:[['win',452,52]]}];
 /* people who turn up once a place is cleaned up (sprite, x, y, size, animation class), and the Bench Council, which leaves the shelter after Big Gaz */
 const FOLK:{z:string,at:string,f:(string|number)[]}[]=[
  {z:'block',at:'boss:bunker',f:['cat',312,180,24,'sway']},
@@ -127,7 +129,9 @@ const PAPER:{id:string,at:string,head:()=>string,sub:()=>string,t:()=>string}[]=
  {id:'lodge_hofamstadt',at:'lodge:hofamstadt',head:()=>`${lodgerIn('hofamstadt')?.n||'A new tenant'} moves in by the old bridge`,sub:()=>'“Riverside apartment”, says Mrs Birzer. The flood marks on the wall say more',
   t:()=>`The bridge keeper’s hut has a light on again. The boxes went on the top shelf first, on the neighbours’ advice. ${lodgerIn('hofamstadt')?.d||''} Mrs Birzer has put the floor in the contract as “occasionally waterfront”. The deposit includes a bucket.`},
  {id:'lodge_berggalgen',at:'lodge:berggalgen',head:()=>`${lodgerIn('berggalgen')?.n||'A new tenant'} gets the last room on the hill`,sub:()=>'“Micro-apartment”, says Mrs Birzer. The queue outside goes once round the canteen',
-  t:()=>`Four hundred people came to the viewing, eleven at a time, because the twelfth has to stand in the corridor. ${lodgerIn('berggalgen')?.d||''} Mrs Birzer has kept the waiting list. She says it is the most valuable thing in the building.`}];
+  t:()=>`Four hundred people came to the viewing, eleven at a time, because the twelfth has to stand in the corridor. ${lodgerIn('berggalgen')?.d||''} Mrs Birzer has kept the waiting list. She says it is the most valuable thing in the building.`},
+ {id:'lodge_weinburging',at:'lodge:weinburging',head:()=>`First person ever to live in a show home: ${lodgerIn('weinburging')?.n||'a new tenant'}`,sub:()=>'“Fully furnished”, says Mrs Birzer. The fruit in the bowl is part of the deposit',
+  t:()=>`Until last week the house was open from ten to six and nobody was allowed to sit down. ${lodgerIn('weinburging')?.d||''} Two couples have walked in since and asked what the tenant costs extra. Mrs Birzer has asked them to leave their number.`}];
 const paperSt=()=>st.paper||(st.paper={done:[]});
 const paperDue=()=>PAPER.filter(P=>paperAt(P.at)&&!paperSt().done.includes(P.id));
 /* the next article: printed (and marked) when the morning Gazette shows; null when nothing new happened */

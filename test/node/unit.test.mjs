@@ -353,7 +353,7 @@ test('lodgers: the combat bonus only counts on the lodger’s map', ()=>{
   st.lodg.pick={square:'fredi'};assert.ok(Math.abs(g.lodgeG('morna')-.08)<1e-9,'Haggling Fredi: cheaper at Morna everywhere');
 });
 test('lodgers: a finished district frees a flat, whichever side’s end boss fell', ()=>{
-  for(const[reg,bosses]of[['hafenost',['h_unionhall','h_darkstore']],['stadtalt',['s_crypt','s_hq']],['hofamstadt',['o_pump','o_pent']],['berggalgen',['b_plenary','b_grants']]])for(const b of bosses){
+  for(const[reg,bosses]of[['hafenost',['h_unionhall','h_darkstore']],['stadtalt',['s_crypt','s_hq']],['hofamstadt',['o_pump','o_pent']],['berggalgen',['b_plenary','b_grants']],['weinburging',['w_green','w_field']]])for(const b of bosses){
     const g=game(),st=g.st;st.lvl=440;st.flags.boss_busstop=1;st.region=reg;
     assert.ok(!g.lodgePending().some(M=>M.z===reg),`${reg}: no flat before the end boss`);
     st.flags['boss_'+b]=1;assert.ok(g.lodgePending().some(M=>M.z===reg),`${reg}: flat after ${b}`);
