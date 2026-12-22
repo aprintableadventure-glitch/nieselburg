@@ -545,6 +545,23 @@ test('Berggalgen factions: both first areas open once the forecourt is cleared; 
   assert.equal(g.ITEMS.sharedmop2h.th,1);assert.equal(g.ITEMS.stirrod2h.th,1);
   assert.deepEqual([...g.birzerBuys('berggalgen').map(b=>b.at)],['b_campus','b_kitchen','b_lab'],'Mrs Birzer buys in both faction areas');
 });
+/* ---------- R4 Berggalgen part 3: the factions' second areas (270-290) ---------- */
+test('Berggalgen part 3: Occupied Lecture Hall 3 and the Glasshouse open behind each faction area and match The Picket Line / Cold Store', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','berggalgen');
+  st.ak.b_campus=g.AR.b_campus.goal;g.story('b_campus');
+  for(const[id,prev,h,fac]of [['b_lecture','b_kitchen','h_picket','collective'],['b_glass','b_lab','h_coldstore','labadmin']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(g.isOpen(id),false,`${id} shut before ${prev}`);st.ak[prev]=g.AR[prev].goal;g.story(prev);
+   assert.ok(A.zone==='berggalgen'&&A.reg==='berggalgen'&&A.fac===fac,`${id} belongs to ${fac}`);assert.equal(A.from,prev);
+   assert.deepEqual(Array.from(g.areaLv(id)),[270,290]);assert.equal(g.isOpen(id),true,`${id} open after ${prev}`);
+   assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,280);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=270,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+   st.ak[id]=A.goal;g.story(id)}
+  assert.deepEqual([...g.birzerBuys('berggalgen').map(b=>b.at)],['b_campus','b_kitchen','b_lab','b_lecture','b_glass']);
+  assert.equal(g.isOpen('h_picket'),false,'Hafenost stays shut');assert.equal(g.isOpen('o_street'),false,'Hofamstadt stays shut');
+});
 /* ---------- R3 Hofamstadt part 1: the line 12 and the swan meadow ---------- */
 test('Hofamstadt: the 12 runs, the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.ok(!R.wip,'no longer marked as still being built (R3 part 10)');assert.deepEqual(Array.from(R.boss),['o_pump','o_pent']);

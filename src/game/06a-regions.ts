@@ -43,7 +43,7 @@ const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
-REGION_SIGNS.berggalgen=[[308,52,'GALLOWS HILL','#f4efe6',10],[288,402,'CANTEEN','#f4efe6',10]]; /* R4 part 1: later areas replace these signs; part 2: the dorms and the labs have their areas now */
+REGION_SIGNS.berggalgen=[[308,52,'GALLOWS HILL','#f4efe6',10],[288,402,'CANTEEN','#f4efe6',10]]; /* R4 part 1: later areas replace these signs; part 2: the dorms and the labs have their areas now; part 3: the lecture hall and the glasshouse too, both signs are still free */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -202,7 +202,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  berggalgen:[
  {at:'b_campus',t:'Fourteen parking spaces on the campus hill, each one “a compact studio with excellent transport links”'},
  {at:'b_kitchen',t:'The broom cupboard behind the shared kitchen, “a micro-apartment with catering”. The catering has been asked to stop moving'},
- {at:'b_lab',t:'The emergency shower in Practical Lab 0.12, as the bathroom for eleven future tenants. It has excellent pressure'}]};
+ {at:'b_lab',t:'The emergency shower in Practical Lab 0.12, as the bathroom for eleven future tenants. It has excellent pressure'},
+ {at:'b_lecture',t:'The back row of Lecture Hall 3, forty folding seats, each one “a bedsit with a view of higher education”'},
+ {at:'b_glass',t:'One raised bed in the glasshouse, between two ferns: “garden flat, heated, neighbours quiet since nine this morning”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -258,7 +260,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Berggalgen. Student living from twelve square metres. Standing room on request.'},
  {at:'b_campus',t:'TO LET: micro-apartment near the university, fully furnished (one hook). Viewing Tuesday at six, bring all of your documents and forty minutes.'},
  {at:'b_kitchen',t:'STUDENT DORMS: fridge emptied. Owners of anything with a name on it may collect it from the bin shed. It may collect them first.'},
- {at:'b_lab',t:'VOLUNTEERS WANTED for a study on Berggalgen. No experience required. Payment in sandwiches, side effects in triplicate.'}]};
+ {at:'b_lab',t:'VOLUNTEERS WANTED for a study on Berggalgen. No experience required. Payment in sandwiches, side effects in triplicate.'},
+ {at:'b_lecture',t:'LECTURE HALL 3: lectures resume Monday. Will the owner of the blue sleeping bag please collect it. It is still angry.'},
+ {at:'b_glass',t:'THE GLASSHOUSE: open again from two to three. Please do not feed the flytrap. It has asked us to say that it chose this.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

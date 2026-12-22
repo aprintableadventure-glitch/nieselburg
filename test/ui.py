@@ -337,7 +337,7 @@ with sync_playwright() as p:
         if 'Key Box Supplier' not in t or 'Pre-Approved Planning Permit' not in t:errs.append('Key Box Supplier (R2 part 11) not shown')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
     # R4 part 1: Berggalgen, the 6 stops at the campus hill; its map, area card and "still being built" note show
-    sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='berggalgen';sh['zone']='berggalgen';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(b_campus=120)  # R4 part 2: forecourt cleared, both faction areas open
+    sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='berggalgen';sh['zone']='berggalgen';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(b_campus=120,b_kitchen=130,b_lab=130)  # R4 parts 2 and 3: forecourt and both first faction areas cleared, the second ones open
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sh))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
@@ -353,7 +353,7 @@ with sync_playwright() as p:
         pg.locator('[data-a="zone"][data-v="berggalgen"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
         pg.locator('svg.map [data-a="area"][data-v="b_campus"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Exam Paper Swarm' not in pg.locator('#main').inner_text():errs.append('Campus Hill foes not listed')
-        for v,foe in(('b_kitchen','Communal Yoghurt'),('b_lab','Lab Rat With a PhD')):  # R4 part 2
+        for v,foe in(('b_kitchen','Communal Yoghurt'),('b_lab','Lab Rat With a PhD'),('b_lecture','Folding Seat'),('b_glass','Cactus With Tenure')):  # R4 parts 2 and 3
             pg.locator('svg.map [data-a="area"][data-v="'+v+'"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if foe not in pg.locator('#main').inner_text():errs.append(v+' foes not listed')
     except Exception as e:errs.append('berggalgen: '+str(e)[:120])

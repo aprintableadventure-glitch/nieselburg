@@ -493,6 +493,11 @@ def berggalgen():
         for y in(51,53,55):
             for x in(x0+1,x0+3):c.px(x,y,['#ee7ab4','#f2c14e','#9a6dcf','#f4efe6'][i]);c.px(x+1,y,'#52a84a')
     c.ell(142,65,8,3,'#2f5a7a');c.px(139,65,'#94d26a');c.px(145,64,'#94d26a');c.px(146,66,'#f9c2dc')
+    # part 3: the long glasshouse over the pond, white ribs, green behind the panes, a purple glow at one end
+    R(c,134,58,152,70,'#7fb0d0');tall(134,58,152,70,4);R(c,134,58,152,60,'#a8d6ff');R(c,134,64,152,65,'#fbf7ee')
+    for x in range(134,153,4):c.line(x,58,x,69,'#fbf7ee')
+    for i,x in enumerate((136,139,143,148,151)):c.px(x,62,'#52a84a');c.px(x,67,['#2e7a3e','#ee7ab4'][i%2]);c.px(x-1,68,'#2e7a3e')
+    R(c,149,66,151,69,'#cdb2f0')
     # the forecourt above the road: a paved square with the empty plinth of the owl, notice boards and far too many bicycles
     R(c,52,56,96,73,'#a99b8b');noise(c,52,56,96,73,['#b5a898','#9d9080'],140)
     for x in range(52,96,6):c.line(x,56,x,72,'#8e8378')
