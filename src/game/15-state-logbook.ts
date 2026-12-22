@@ -70,7 +70,7 @@ const FRAMED=(()=>{try{return window.top!==window.self}catch(e){return true}})()
 const WEBKIT=/iP(hone|ad|od)/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)||(/Safari/.test(UA)&&!/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Android/.test(UA));
 const EPHEMERAL=FRAMED&&WEBKIT;
 const save=()=>{st.t=Date.now();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(st));if(localStorage.getItem(KEY)===null)ok=false}catch(e){ok=false}if(ok!==canStore){canStore=ok;dirty=true}};
-const ui:UiExtras&Dict={D:null,dErr:'',dShown:false,dcode:'',duelV:0,duel:null,dOpp:null,dOpen:{},lOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
+const ui:UiExtras&Dict={D:null,dErr:'',dShown:false,dcode:'',duelV:0,duel:null,dOpp:null,dOpen:{},lOpen:{},fOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
 let SC=null,dirty=true,sim=false,awayRun=false,logV=0,logShown=-1;const LOG=[];
 const cap=()=>{const S=stats(),n=POCKET+st.home.basket+fl(S.brd)+mornaUp('m');return S.stomach?Math.ceil(n/2):n}; /* meal pocket */
 const done=id=>(st.ak[id]||0)>=AR[id].goal;

@@ -187,6 +187,7 @@ body.ui-wood .fightbox .fight .fighter b .mute{color:var(--mute);text-shadow:non
 body.ui-wood .fightbox .fight .vs{color:#f2c14e;text-shadow:2px 2px 0 #1b1b22;font-size:24px}
 /* G3 part 4: foes in the area panel at their real pixel size (big sprites, 1:1), bosses at 128 px */
 body.ui-wood img.foeic{width:96px;height:96px;margin:-8px -10px -8px -12px;flex:none}
+body.ui-wood .foef img.foeic{width:64px;height:64px;margin:-8px -8px 0 -6px}
 body.ui-wood .slot[style*="#7a3a3a"]>img.foeic{width:128px;height:128px;margin:-14px 0 -14px -14px}
 /* G3 part 5 (Paket 5): one frame language across the tabs. Only top-level panels carry the wood frame; a card inside a card
    (the trade notebooks, "What grows here") becomes a sunk board with a dark outline and a lit lower edge, like the other
