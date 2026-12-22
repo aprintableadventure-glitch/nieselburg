@@ -89,8 +89,9 @@ function afTip(it:Dict,k:string,t:number,v:number):string{const A=AFFIXES[k];if(
 const afTopN=(it:Dict)=>(it.af||[]).filter(([k,t])=>AFFIXES[k]&&t>=afTopTier(it.il||1)).length;
 /* Lutz 22.12.2026: prefixes on the left, suffixes on the right, each under its own heading; an empty side shows a dash */
 const afCols=(it:Dict,row:(a:[string,number,number])=>string,cls='')=>`<div class="afcols small ${cls}">${([[1,'Prefix'],[0,'Suffix']] as [number,string][]).map(([p,h])=>`<div><div class="afh">${h}</div>${it.af.filter(([k])=>AFFIXES[k]&&AFFIXES[k].p===p).map(row).join('')||'<div class="mute">–</div>'}</div>`).join('')}</div>`;
-const afName=(it:Dict,k:string,t:number)=>`${esc(AFFIXES[k].n)}&nbsp;<span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span>`;
-const afLine=(it:Dict)=>it.af&&it.af.length?` <span class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</span>${afCols(it,([k,t,v])=>`<div title="${esc(afTip(it,k,t,v))}">${afName(it,k,t)}</div>`)}`:'';
+/* Lutz 22.12.2026: players see what an affix does ("+15% fire resistance"), not its name; AFFIXES[].n is only a label for us in the table */
+const afText=(it:Dict,k:string,t:number,v:number)=>`${esc(effShort(AFFIXES[k].k,v))}&nbsp;<span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span>`;
+const afLine=(it:Dict)=>it.af&&it.af.length?` <span class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</span>${afCols(it,([k,t,v])=>`<div title="${esc(afTip(it,k,t,v))}">${afText(it,k,t,v)}</div>`)}`:'';
 
 /* ---------- E3 (18.12.2026): rerolling affixes for coins (Lutz, 15./16.12.2026) ----------
    One reroll throws away every affix that is not locked and rolls the item again (count from the condition, base type, item level).
