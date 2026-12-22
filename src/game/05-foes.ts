@@ -95,6 +95,17 @@ const MON={
  oldbackpack:{n:'Backpack in Its Fourteenth Semester',tp:'armoured',lv:240,s:'oldbackpack',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['semesterbinder',.03],['examsandals',.02]]},
  goulash:{n:'Canteen Goulash, Too Old to Die',el:['fire',.4],tp:'brute',act:'stun',lv:240,s:'goulash',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['pointerstick',.04],['freshertee',.02],['tsquare2h',.015]]},
  facultyowl:{n:'The Faculty Owl on Its Ninth Energy Drink',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'facultyowl',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['lecturebobble',.5],['pointerstick',.5],['tsquare2h',.3]]},
+ /* V3 Berggalgen (R4 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
+    Student Collective, the Shared Kitchen: food that has lived in the student dorm longer than any of the students */
+ yoghurt:{n:'Communal Yoghurt Nobody Will Admit To',lv:260,s:'yoghurt',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['fridgepadlock',.03],['threejumpers',.02]]},
+ lasagne:{n:'Fridge Lasagne, Nine Layers Deep',tp:'armoured',lv:260,s:'lasagne',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['potlid',.03],['fridgepadlock',.02]]},
+ oldkebab:{n:'Forgotten Kebab With Extra Hot Sauce',el:['fire',.4],tp:'brute',lv:260,s:'oldkebab',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['threejumpers',.04],['potlid',.02],['sharedmop2h',.015]]},
+ flatcheese:{n:'The Mouldy Flatmate Cheese That Pays No Rent',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:260,s:'flatcheese',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['threejumpers',.5],['fridgepadlock',.5],['sharedmop2h',.3]]},
+ /* Lab Administration, Practical Lab 0.12: experiments that got out before anybody could write down why */
+ petridish:{n:'Petri Dish That Has Formed a Committee',tp:'slippery',lv:260,s:'petridish',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['labgoggles',.03],['labclogs',.02]]},
+ labrat:{n:'Lab Rat With a PhD',tp:'swift',lv:260,s:'labrat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['labclogs',.03],['litrepipette',.02]]},
+ centrifuge:{n:'Overclocked Centrifuge',el:['light',.4],act:'stun',lv:260,s:'centrifuge',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['litrepipette',.04],['labgoggles',.02],['stirrod2h',.015]]},
+ minuseighty:{n:'The Minus-Eighty Freezer Nobody Dares to Defrost',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'minuseighty',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['labgoggles',.5],['litrepipette',.5],['stirrod2h',.3]]},
  /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
     Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
  beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},

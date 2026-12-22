@@ -43,7 +43,7 @@ const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
-REGION_SIGNS.berggalgen=[[98,112,'STUDENT DORMS','#f4efe6',10],[308,52,'GALLOWS HILL','#f4efe6',10],[536,104,'THE LABS','#d7ded9',10],[288,402,'CANTEEN','#f4efe6',10]]; /* R4 part 1: later areas replace these signs */
+REGION_SIGNS.berggalgen=[[308,52,'GALLOWS HILL','#f4efe6',10],[288,402,'CANTEEN','#f4efe6',10]]; /* R4 part 1: later areas replace these signs; part 2: the dorms and the labs have their areas now */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -81,7 +81,16 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
  lofts:{n:'Riverside Lofts',reg:'hofamstadt',s:'clarissa',lead:'Loft Curator Clarissa',c:'#2db3a6',area:'o_flat',
   d:'Investors who fell in love with the lively riverside and would now like it to be quiet. Forty units, floor-to-ceiling glass, one shared kayak. They have complained about the beer garden eleven times, and the first loft is not even finished. Mrs Birzer has asked for their brochure twice.',
   perks:['The accuracy and evasion of somebody with a personal trainer','More coins from every job','Designer fittings from the show-flat catalogue'],e:{accP:.06,evaP:.06,mc:.15},
-  bosses:['Loft Curator Clarissa','The Noise Complaint','The Show Home of the Future']}};
+  bosses:['Loft Curator Clarissa','The Noise Complaint','The Show Home of the Future']},
+ /* R4 part 2 (22.12.2026): the two Berggalgen factions. Their bosses come with the next parts (names here are the plan) */
+ collective:{n:'Student Collective',reg:'berggalgen',s:'malte',lead:'Floor Speaker Malte',c:'#cc6526',area:'b_kitchen',
+  d:'Eleven people to a kitchen, forty to a meeting, and every decision unanimous or postponed. They want rooms that cost less than the degree, a canteen that stays open after two, and the hill for everybody. They have been about to clean the fridge since 2011.',
+  perks:['The strength of a whole corridor behind you','Leftovers that heal more than they should','Gear from the dorm’s swap shelf'],e:{dmgP:.05,hpP:.04,feed:.25},soon:[2],
+  bosses:['Floor Speaker Malte','The Washing-Up Rota','The Shared Fridge']},
+ labadmin:{n:'Lab Administration',reg:'berggalgen',s:'edeltraud',lead:'Professor Edeltraud',c:'#6fa0f0',area:'b_lab',
+  d:'They once wanted to understand the world and now mostly apply for the money to do so. They need the dorms’ floor space for a Centre of Excellence, which is excellent because the application says so. Everything that escapes from the basement is called a “spin-off”. Mrs Birzer would like to be one.',
+  perks:['Crits, reproducible under laboratory conditions','More item drops, some of them mutated','Tonics from the lab’s stock cupboard'],e:{crit:.02,accP:.04,loot:.1},soon:[2],
+  bosses:['Professor Edeltraud','Reviewer Number Two','The Grant That Applied for Itself']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
    kit = the third perk, a ladder bought one step at a time with coins; every step adds e while you fight in the region (facE).
@@ -191,7 +200,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'highwater',t:'The river island, all of it that is above water, from Riverside Lofts, the day after they had read the insurance quote'},
  {at:'showhome',t:'Riverside Lofts, all forty units and the shared kayak, for one pound, from investors who no longer felt at home'}],
  berggalgen:[
- {at:'b_campus',t:'Fourteen parking spaces on the campus hill, each one “a compact studio with excellent transport links”'}]};
+ {at:'b_campus',t:'Fourteen parking spaces on the campus hill, each one “a compact studio with excellent transport links”'},
+ {at:'b_kitchen',t:'The broom cupboard behind the shared kitchen, “a micro-apartment with catering”. The catering has been asked to stop moving'},
+ {at:'b_lab',t:'The emergency shower in Practical Lab 0.12, as the bathroom for eleven future tenants. It has excellent pressure'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -245,7 +256,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'showhome',t:'RIVERSIDE LOFTS UNDER NEW MANAGEMENT: the flats no longer talk. The landlady does. Forty units, one kayak, no beer garden after ten.'}],
  berggalgen:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Berggalgen. Student living from twelve square metres. Standing room on request.'},
- {at:'b_campus',t:'TO LET: micro-apartment near the university, fully furnished (one hook). Viewing Tuesday at six, bring all of your documents and forty minutes.'}]};
+ {at:'b_campus',t:'TO LET: micro-apartment near the university, fully furnished (one hook). Viewing Tuesday at six, bring all of your documents and forty minutes.'},
+ {at:'b_kitchen',t:'STUDENT DORMS: fridge emptied. Owners of anything with a name on it may collect it from the bin shed. It may collect them first.'},
+ {at:'b_lab',t:'VOLUNTEERS WANTED for a study on Berggalgen. No experience required. Payment in sandwiches, side effects in triplicate.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

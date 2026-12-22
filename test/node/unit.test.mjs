@@ -518,6 +518,33 @@ test('Berggalgen: Campus Hill foes, loot and legends match Gate 3 in shape', ()=
   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
   assert.equal(g.ITEMS.tsquare2h.th,1,'a real two-hander');
 });
+/* ---------- R4 Berggalgen part 2: the two campus factions and their first areas ---------- */
+test('Berggalgen factions: Student Collective and Lab Administration, each with leader, perks, three bosses and its own first area', ()=>{
+  const g=game(),F=g.FACTIONS,ids=g.factionsOf('berggalgen');
+  assert.deepEqual(ids.sort(),['collective','labadmin']);
+  assert.equal(g.facRival('collective'),'labadmin');assert.equal(g.facRival('labadmin'),'collective');assert.equal(g.facRival('regulars'),'lofts','Hofamstadt pairs unchanged');
+  for(const k of ids){const f=F[k];assert.ok(f.n&&f.lead&&f.d&&f.perks.length>=3,`${k} complete`);assert.equal(f.bosses.length,3);
+   const A=g.AR[f.area];assert.ok(A&&A.zone==='berggalgen'&&A.reg==='berggalgen'&&A.fac===k,`${k} has its area`);assert.equal(A.from,'b_campus');assert.deepEqual(Array.from(g.areaLv(A.id)),[250,270]);
+   assert.ok(g.BG[A.id]&&g.BGW[A.id],`${A.id}: a stage in both sizes`);
+   assert.ok(g.WHO[f.s],`${f.s} has a name for portraits`);assert.ok(g.facFx(k).length>=3,'perk lines for the wiki')}
+  const C=g.CUTS.b_campus;assert.ok(C&&C.length>=4,'intro cutscene for both factions');
+  assert.ok(C.some(p=>p.t.includes(F.collective.lead))&&C.some(p=>p.t.includes(F.labadmin.lead)),'both leaders speak');
+});
+test('Berggalgen factions: both first areas open once the forecourt is cleared; foes match the Hafenost faction areas in shape', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','berggalgen');
+  assert.equal(g.isOpen('b_kitchen'),false);assert.equal(g.isOpen('b_lab'),false);
+  st.ak.b_campus=g.AR.b_campus.goal;g.story('b_campus');
+  assert.equal(g.isOpen('b_kitchen'),true);assert.equal(g.isOpen('b_lab'),true);assert.equal(g.isOpen('o_beer'),false,'Hofamstadt stays shut');
+  assert.ok((st.csq||[]).includes('b_campus'),'faction intro queued');
+  for(const[id,h]of [['b_kitchen','h_canteen'],['b_lab','h_office']]){const A=g.AR[id],H=g.AR[h];
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,260);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=250,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+   st.ak[id]=A.goal;g.story(id)}
+  assert.equal(g.ITEMS.sharedmop2h.th,1);assert.equal(g.ITEMS.stirrod2h.th,1);
+  assert.deepEqual([...g.birzerBuys('berggalgen').map(b=>b.at)],['b_campus','b_kitchen','b_lab'],'Mrs Birzer buys in both faction areas');
+});
 /* ---------- R3 Hofamstadt part 1: the line 12 and the swan meadow ---------- */
 test('Hofamstadt: the 12 runs, the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.ok(!R.wip,'no longer marked as still being built (R3 part 10)');assert.deepEqual(Array.from(R.boss),['o_pump','o_pent']);
