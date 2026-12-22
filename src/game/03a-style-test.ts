@@ -44,5 +44,3 @@ var ST_READY=false;
 function stBig(n:string){return ST_READY&&stWood()&&(SPR as Dict)['bf_'+n]?'bf_'+n:n}
 for(const n of['dale','sharon']){(SPR as Dict)['bf_'+n]=(SPR as Dict)['st_'+n+'_sq'];SPAL['bf_'+n]=SPAL['st_'+n+'_sq']}
 const stWood=()=>STYLE_TEST&&OPT.ui==='wood';
-let stFontDone=false;
-function stFont(){if(stFontDone||typeof document==='undefined')return;stFontDone=true;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=DotGothic16&display=swap';document.head.appendChild(l)}
