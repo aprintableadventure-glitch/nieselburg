@@ -19,7 +19,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   d:'Across the bridge, on the islands and the north bank: beer gardens, regulars’ tables, students, swans that claim the riverbank and stories about the last flood.',
   plan:'Luxury lofts with a river view, and complaints about the noise from the beer garden.',
   bye:'The 12 leaves without you. Somebody on board is already telling the story of the big flood.'},
- berggalgen:{n:'Berggalgen',line:6,c:'#2f8a4a',x:488,y:322,path:[[280,312],[420,328]],lv:[230,450],built:1,wip:1,
+ berggalgen:{n:'Berggalgen',line:6,c:'#2f8a4a',x:488,y:322,path:[[280,312],[420,328]],lv:[230,450],built:1,boss:['b_plenary','b_grants'],
   d:'The university on the hill: flat-share castings, queues at the canteen, labs, funding applications, exam panic and a fridge nobody cleans.',
   plan:'Micro-apartments at macro prices. Twelve square metres, “fully furnished” (one hook).',
   bye:'The 6 leaves without you, packed with students who are all late for the same exam.'},
@@ -82,7 +82,7 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'Investors who fell in love with the lively riverside and would now like it to be quiet. Forty units, floor-to-ceiling glass, one shared kayak. They have complained about the beer garden eleven times, and the first loft is not even finished. Mrs Birzer has asked for their brochure twice.',
   perks:['The accuracy and evasion of somebody with a personal trainer','More coins from every job','Designer fittings from the show-flat catalogue'],e:{accP:.06,evaP:.06,mc:.15},
   bosses:['Loft Curator Clarissa','The Noise Complaint','The Show Home of the Future']},
- /* R4 part 2 (22.12.2026): the two Berggalgen factions. First minibosses since part 4; the second and end bosses come with the next parts (names here are the plan) */
+ /* R4 part 2 (22.12.2026): the two Berggalgen factions. First minibosses since part 4, the second since part 7, the end bosses since part 10; the traders are the next part */
  collective:{n:'Student Collective',reg:'berggalgen',s:'malte',lead:'Floor Speaker Malte',c:'#cc6526',area:'b_kitchen',
   d:'Eleven people to a kitchen, forty to a meeting, and every decision unanimous or postponed. They want rooms that cost less than the degree, a canteen that stays open after two, and the hill for everybody. They have been about to clean the fridge since 2011.',
   perks:['The strength of a whole corridor behind you','Leftovers that heal more than they should','Gear from the dorm’s swap shelf'],e:{dmgP:.05,hpP:.04,feed:.25},soon:[2],
@@ -216,7 +216,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_party',t:'The common room of House 4, “event location with an established audience”. The audience is asleep behind the sofa and pays by the head'},
  {at:'b_library',t:'The reading room of the Library, one hundred and twelve desks, “micro-offices with reading lamp”. The lamp is metered'},
  {at:'b_plenary',t:'The marquee on the forecourt and the lawn under it, “communal living with plenty of fresh air”. The motion against it is still being discussed'},
- {at:'b_grants',t:'The Grants Office, all fourteen forms included. She filled one in by mistake and has been getting money for it ever since'}]};
+ {at:'b_grants',t:'The Grants Office, all fourteen forms included. She filled one in by mistake and has been getting money for it ever since'},
+ {at:'sharedfridge',t:'All four student dorms on the west slope, “co-living with a kitchen”, from the Lab Administration, on the morning the electricity bill came'},
+ {at:'selfgrant',t:'The whole lab block, dome included, for the price of the outstanding stationery. The rent will be applied for once a month, in advance'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -286,7 +288,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_party',t:'HOUSE 4, COMMON ROOM: quiet hours from today, midnight to midnight. By order of the Lab Administration. Lost property: eleven left shoes.'},
  {at:'b_library',t:'THE LIBRARY: open day and night, says the Student Collective. All fines are cancelled. Please bring the books back anyway, we only have the shelves.'},
  {at:'b_plenary',t:'THE PLENARY: adjourned, says the Lab Administration. All open motions are being dealt with by the shredder, in the order they came in.'},
- {at:'b_grants',t:'GRANTS OFFICE: now run by the Student Collective. Forty euros for everybody. Please queue in any order you can agree on.'}]};
+ {at:'b_grants',t:'GRANTS OFFICE: now run by the Student Collective. Forty euros for everybody. Please queue in any order you can agree on.'},
+ {at:'sharedfridge',t:'HOUSE 1 TO 4, NEWLY LET: every room now has its own fridge. Every fridge has its own meter. Every meter has its own fee.'},
+ {at:'selfgrant',t:'LABORATORY LIVING: bright rooms with fume cupboard. Please apply in writing. Applications that arrive by themselves will not be considered.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
@@ -298,6 +302,10 @@ const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafeno
  hofamstadt:{head:'HOFAMSTADT RIVERBANK “CLEANED UP”',
  sub:'Local landlady: “The river can stay”',
  ads:['NOTICE: all rents in Hofamstadt have been reviewed. Upwards. Higher than the water, for the first time.','FOR SALE: one pair of waders, one front door key that asks questions. Separately. Ask at the Swan Meadow.'],
+ back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ berggalgen:{head:'BERGGALGEN CAMPUS “CLEANED UP”',
+ sub:'Local landlady: “I have always believed in higher education. And higher rents”',
+ ads:['NOTICE: all rents in Berggalgen have been reviewed. Upwards. Twelve square metres now count as thirteen.','FOR SALE: eleven padlocks, all open, one typewriter that knows what you want. Separately. Ask on the forecourt.'],
  back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'}};
 const birzerBuys=(reg:string)=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
 const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};

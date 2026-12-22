@@ -336,7 +336,7 @@ with sync_playwright() as p:
         t=pg.locator('#main').inner_text()
         if 'Key Box Supplier' not in t or 'Pre-Approved Planning Permit' not in t:errs.append('Key Box Supplier (R2 part 11) not shown')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
-    # R4 part 1: Berggalgen, the 6 stops at the campus hill; its map, area card and "still being built" note show
+    # R4 part 1: Berggalgen, the 6 stops at the campus hill; its map and area card show
     sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='berggalgen';sh['zone']='berggalgen';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(b_campus=120,b_kitchen=130,b_lab=130)  # R4 parts 2 and 3: forecourt and both first faction areas cleared, the second ones open
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sh))+")")
@@ -349,7 +349,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(400);clear()
         pg.wait_for_timeout(300);clear()
         pg.locator('[data-a="zone"][data-v="city"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
-        if 'Still being built' not in pg.locator('#main').inner_text():errs.append('Berggalgen: no "still being built" note on the line card')
+        if 'Still being built' in pg.locator('#main').inner_text():errs.append('Berggalgen: still marked as being built')  # R4 part 10: the end bosses are in
         pg.locator('[data-a="zone"][data-v="berggalgen"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
         pg.locator('svg.map [data-a="area"][data-v="b_campus"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Exam Paper Swarm' not in pg.locator('#main').inner_text():errs.append('Campus Hill foes not listed')
@@ -376,7 +376,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(300);clear()
             pg.locator(f'svg.map [data-a="area"][data-v="{v}"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if foe not in pg.locator('#main').inner_text():errs.append(f'{v} foes not listed')
-            boss={'b_canteen':'The Washing-Up Rota','b_pit':'Reviewer Number Two'}.get(v)  # R4 part 7: the second minibosses
+            boss={'b_canteen':'The Washing-Up Rota','b_pit':'Reviewer Number Two','b_plenary':'The Shared Fridge','b_grants':'The Grant That Applied for Itself'}.get(v)  # R4 parts 7 and 10: second minibosses and end bosses
             if boss:
                 pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
                 if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')

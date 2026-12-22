@@ -2849,6 +2849,77 @@ def overheads():
     for x0,y0,x1,y1 in((2,26,5,28),(1,34,3,34),(55,8,60,5)):c.line(x0,y0,x1,y1,Y)
     return c
 FOES.update({'ballotbox':ballotbox,'motionplane':motionplane,'feedback':feedback,'speakerslist':speakerslist,'formcabinet':formcabinet,'tubemail':tubemail,'paperjaws':paperjaws,'overheads':overheads})
+# ---------------- Berggalgen (R4 part 10, 22.12.2026): the end bosses (~440), 128x128 ----------------
+def sharedfridge():
+    c=C(128,128);CR='#d8ccbf';IN='#a8d6ff';GO='#c49a22';ST='#c9ced6';BD='#474d58'
+    c.rect(34,6,104,118,CR);c.rect(38,2,100,8,CR);c.rect(40,118,50,125,'#2b2f36');c.rect(88,118,98,125,'#2b2f36')
+    c.poly([(34,50),(8,58),(8,124),(34,114)],'#f4efe6')   # the big door stands open to the left
+    shade3(c)
+    c.rect(34,46,104,48,BD);c.rect(38,51,100,113,K);c.rect(40,53,98,111,IN);c.rect(40,53,98,58,WH)
+    for y in(72,91):c.rect(40,y,98,y+2,WH);c.rect(40,y+3,98,y+3,'#6fa0f0')
+    # upper shelf: icicles for teeth, a yoghurt with a name on it, a pan, somebody's cheese
+    for x in range(40,96,8):c.poly([(x,59),(x+7,59),(x+3,67)],WH)
+    c.rect(44,64,52,71,'#ee7ab4');c.rect(43,62,53,64,WH);c.rect(46,67,50,68,WH)
+    c.rect(62,65,78,71,'#474d58');c.rect(78,66,86,67,'#474d58');c.ell(70,64,7,2,'#f09440')
+    c.poly([(88,71),(97,71),(97,63)],Y);c.px(94,69,GO);c.px(96,66,GO)
+    # lower shelf: a lettuce with a view, a bottle, a box from 2011
+    c.ell(49,86,7,5,'#52a84a');c.ell(47,84,3,2,'#94d26a');c.px(46,86,K);c.px(51,86,K)
+    c.rect(60,80,65,90,'#2e7a3e');c.rect(61,75,64,80,'#2e7a3e');c.rect(60,84,65,87,WH)
+    c.rect(72,79,93,90,'#cc9450');c.rect(72,79,93,81,'#a0703a')
+    for x,h in((76,3),(81,3),(85,3),(89,3)):c.rect(x,84,x+1,84+h,K)
+    # the bottom drawer hangs out like a tongue
+    c.poly([(48,99),(88,99),(82,124),(44,124)],'#e8636d');c.rect(47,108,85,109,'#97242c');c.rect(62,111,68,117,WH);c.rect(63,112,67,113,R)
+    # freezer door: eyes, brows of frost, notes and magnets
+    eye(c,46,20,WH,16,16,False);eye(c,76,20,WH,16,16,False);c.rect(47,27,53,35,K);c.rect(77,27,83,35,K);c.rect(48,28,49,29,WH);c.rect(78,28,79,29,WH)
+    for d in range(5):c.line(42,12+d,63,20+d,K);c.line(96,12+d,75,20+d,K)
+    c.rect(65,32,73,43,Y);c.rect(67,35,71,35,K);c.rect(67,38,71,38,K);c.rect(68,31,70,33,R)
+    c.rect(38,38,44,42,'#2db3a6');c.rect(94,37,100,43,'#ee7ab4')
+    # inside of the open door: eggs and a voting card in the rack
+    c.line(12,76,30,71,BD);c.line(12,100,30,94,BD)
+    for x,y in((14,72),(20,70),(26,68)):c.ell(x,y,2,3,'#f6d8bc')
+    c.rect(15,84,25,96,'#cc6526');c.rect(17,87,23,88,WH);c.rect(17,91,23,92,WH)
+    # eleven padlocks down the right side, all of them open
+    for i in range(11):
+        y=8+i*10;x=108 if i%2 else 113
+        c.rect(x,y+4,x+8,y+10,GO);c.rect(x,y+4,x+8,y+5,'#faea9c');c.rect(x+4,y+7,x+4,y+8,K)
+        c.rect(x+1,y,x+2,y+3,ST);c.rect(x+2,y-1,x+6,y,ST);c.rect(x+7,y,x+7,y+1,ST)
+    # cold air
+    for x,y,w in((0,112,10),(2,48,12),(16,40,12),(0,126,30),(56,126,24),(100,123,16)):c.rect(x,y,x+w,y+1,WH)
+    return c
+def selfgrant():
+    c=C(128,128);BD='#474d58';BL='#2c4ba6';ST='#9aa3ad';GO='#c49a22';LB='#6fa0f0'
+    c.poly([(30,4),(98,4),(98,82),(30,82)],WH);c.poly([(86,4),(98,16),(86,16)],'#c9ced6')
+    c.poly([(16,86),(112,86),(124,122),(4,122)],BD);c.rect(10,76,118,87,'#2b2f36');c.rect(4,74,14,89,ST);c.rect(114,74,124,89,ST)
+    shade3(c)
+    # the form: a letterhead, two ticked boxes for eyes, a dotted line that has been signed
+    c.rect(34,8,82,13,LB);c.rect(34,16,62,17,ST);c.rect(34,20,54,21,ST)
+    for x in(40,72):
+        c.rect(x,30,x+17,46,K);c.rect(x+2,32,x+15,44,WH)
+        for d in range(4):c.line(x+3,37+d,x+7,41+d,R);c.line(x+7,41+d,x+16,29+d,R)
+    for d in range(4):c.line(36,22+d,57,28+d,K);c.line(93,22+d,72,28+d,K)
+    c.rect(42,54,87,68,K)
+    for x in range(43,86,7):c.poly([(x,54),(x+6,54),(x+3,60)],WH);c.poly([(x,68),(x+6,68),(x+3,63)],WH)
+    for x in range(36,94,4):c.rect(x,76,x+1,76,BD)
+    for a,b in(((50,75),(56,70)),((56,70),(58,76)),((58,76),(66,71)),((66,71),(68,75)),((68,75),(80,72))):c.line(*a,*b,BL);c.line(a[0],a[1]+1,b[0],b[1]+1,BL)
+    # keys, pressed down by nobody
+    for r,(y,x0,n) in enumerate(((92,22,11),(101,18,12),(110,14,13))):
+        for i in range(n):
+            x=x0+i*8-(r==2)*2;down=(i*5+r*3)%7==0
+            c.ell(x+2,y+3+down,3,3,'#2b2f36');c.ell(x+2,y+2+down*2,3,2,Y if down else WH)
+    c.rect(34,118,94,120,ST)
+    # left arm: a paper strip with a fountain pen; right arm: the stamp that says yes
+    for a,b in(((30,62),(18,56)),((18,56),(20,42)),((20,42),(10,34))):
+        for d in range(4):c.line(a[0],a[1]+d,b[0],b[1]+d,WH);
+        c.line(a[0],a[1]+4,b[0],b[1]+4,ST)
+    c.poly([(4,8),(12,6),(16,34),(9,36)],BL);c.poly([(9,36),(16,34),(14,46)],GO);c.rect(6,17,14,19,GO);c.line(13,38,14,45,K)
+    for a,b in(((98,62),(110,58)),((110,58),(108,48))):
+        for d in range(4):c.line(a[0],a[1]+d,b[0],b[1]+d,WH)
+        c.line(a[0],a[1]+4,b[0],b[1]+4,ST)
+    c.ell(111,16,7,7,'#8a6142');c.rect(108,20,114,34,'#8a6142');c.rect(101,34,121,42,'#5e3f28');c.rect(100,43,122,47,R);c.ell(109,13,2,2,'#cc9450')
+    # approvals nobody asked for, in the air
+    for x,y in((0,58),(114,96),(1,96),(118,60)):c.rect(x,y,x+9,y+11,WH);c.rect(x+2,y+2,x+7,y+2,ST);c.rect(x+2,y+5,x+6,y+5,ST);c.rect(x+5,y+7,x+8,y+9,'#52a84a')
+    return c
+FOES.update({'sharedfridge':sharedfridge,'selfgrant':selfgrant})
 def rle(row):
     o='';i=0
     while i<len(row):

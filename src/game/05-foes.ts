@@ -371,6 +371,14 @@ const MON={
   d:'Every few seconds the candles in the crypt go out: for a while your Accuracy is halved and the founder swings faster'}},ap:0.12,lv:1,hp:9000,regen:.001,dm:[38,72],arm:16,acc:180,eva:160,sp:2.4,xp:8000,c:[1200,1600],d:[['foundersceptre',1],['foundercrown',1]]},
  algorithm:{n:'The Algorithm',s:'algorithm',boss:1,mech:{rally:{every:20,inc:.1,max:8,t:'Surge pricing',n:'surge',
   d:'Every few seconds demand “surges”: each time its hits get harder, up to eight times. The longer the fight, the more it costs'}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['pricingstylus',1],['greenlight',1]]},
+ /* R4 Berggalgen part 10 (22.12.2026): the end bosses of Berggalgen (~440), at the end of the fourth area on the beaten faction's ground, shaped like
+    Strike Captain Horst and Shift Supervisor Unit 9. Beating yours cleans up the district (REGIONS.berggalgen.boss). The Shared Fridge speaks to item one in
+    the Student Collective's Endless Plenary (for the Lab Administration): shelf by shelf it gets angrier. The Grant That Applied for Itself sits behind the
+    locked door of the Grants Office (for the Student Collective): now and then it switches to small print. Values from FOE_CURVE at BOSS_LV like every boss */
+ sharedfridge:{n:'The Shared Fridge',s:'sharedfridge',boss:1,mech:{rally:{every:20,inc:.1,max:8,t:'Another shelf asks to speak',n:'shelf',
+  d:'Every few seconds another shelf joins the speech: each time its hits get harder, up to eight times. The longer the fight, the more it has to say'}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['padlockchain',1],['skitrousers',1]]},
+ selfgrant:{n:'The Grant That Applied for Itself',s:'selfgrant',boss:1,mech:{dark:{every:20,dur:8,acc:.5,sp:.75,on:'It switches to small print! You can barely read where the next hit is coming from',off:'The small print ends, with a signature that looks like yours',
+  d:'Every few seconds the application switches to small print: for a while your Accuracy is halved and it hits faster'}},ap:0.12,lv:1,hp:9000,regen:.001,dm:[38,72],arm:16,acc:180,eva:160,sp:2.4,xp:8000,c:[1200,1600],d:[['carriagelever',1],['approvalstamp',1]]},
  /* R3 Hofamstadt part 10 (22.12.2026): the end bosses of Hofamstadt (~440), at the end of the fourth area on the beaten faction's ground, shaped like
     Strike Captain Horst and Shift Supervisor Unit 9. Beating yours cleans up the district (REGIONS.hofamstadt.boss). The High-Water Mark stands up in the
     Pub Regulars' Pump House (for Riverside Lofts neighbours): the water keeps rising and its hits get harder. The Show Home of the Future is the Riverside
