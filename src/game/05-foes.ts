@@ -133,6 +133,17 @@ const MON={
  massagechair:{n:'Massage Chair That Will Not Let Go',tp:'armoured',lv:340,s:'massagechair',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['quietsign',.03],['yogamat',.02]]},
  decibelmeter:{n:'Decibel Meter on a Hair Trigger',el:['light',.4],act:'stun',lv:340,s:'decibelmeter',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['loungecardi',.04],['quietsign',.02]]},
  winefridge:{n:'The Wine Fridge With a Door Policy',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'winefridge',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['yogamat',.5],['loungecardi',.5]]},
+ /* R3 part 8 (22.12.2026): the third grounds against the beaten faction (360-400), behind their second bosses, the same shapes as the Dockers' Social Club and the Cloud.
+    Pub Regulars ground, the Allotments: twelve plots by the river, one water tap and a rule book nobody has ever won against */
+ raintub:{n:'Rain Barrel That Has Seen Every Flood',tp:'armoured',lv:380,s:'raintub',hp:770,dm:[33,72],arm:11,acc:98,eva:74,sp:2.4,xp:58,c:[34,58],d:[['ironrake',.03],['plotvest',.02]]},
+ jacketcrow:{n:'Scarecrow in Somebody’s Good Jacket',tp:'swift',act:'steal',lv:380,s:'jacketcrow',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['plotwellies',.03],['ironrake',.02]]},
+ lettucefence:{n:'Electric Fence Around One Lettuce',el:['light',.4],act:'stun',lv:380,s:'lettucefence',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['plotvest',.04],['plotwellies',.02],['drawhoe2h',.015]]},
+ standpipe:{n:'The Standpipe That Is Off Until April',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:380,s:'standpipe',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['ironrake',.5],['plotvest',.5],['drawhoe2h',.3]]},
+ /* Riverside Lofts ground, the Gallery: what used to be the ironmonger's, now white all over, with prices on request */
+ kinetic:{n:'Kinetic Sculpture Nobody Dares to Stop',tp:'brute',lv:380,s:'kinetic',hp:770,dm:[33,72],arm:11,acc:96,eva:74,sp:2.4,xp:58,c:[34,58],d:[['pricelist',.03],['canapetongs',.02]]},
+ canapes:{n:'Canapé Tray on Its Fifth Round',tp:'swift',act:'steal',lv:380,s:'canapes',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['canapetongs',.03],['rollneck',.02]]},
+ neonword:{n:'Neon Sign That Burns With Meaning',el:['fire',.4],act:'stun',lv:380,s:'neonword',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['rollneck',.04],['pricelist',.02],['picturerail2h',.015]]},
+ reddot:{n:'The Red Dot That Has Already Sold You',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'reddot',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['canapetongs',.5],['rollneck',.5],['picturerail2h',.3]]},
  /* V3 Stadtalt (R2 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost ones (values from FOE_CURVE).
     Old Town Heritage Society, the Old Town Museum courtyard: the exhibits have heard about the key boxes and left their cases */
  audioguide:{n:'Audio Guide That Will Not Stop',lv:260,s:'audioguide',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['heritagebrooch',.03],['attendcardi',.02]]},

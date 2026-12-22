@@ -734,3 +734,46 @@ Object.assign(BGW,{
   floorP(r,'#b58a62','#8a6142',false,128,40,20);
   /* a rug in quiet lilac, and slippers in a row by the door */
   r(64,108,128,24,'#9a6dcf');r(67,110,122,20,'#cdb2f0');r(74,114,108,12,'#9a6dcf');r(77,116,102,8,'#cdb2f0');for(let k=0;k<4;k++){r(12+k*11,104,4,7,['#fbf7ee','#2db3a6','#fbf7ee','#ee7ab4'][k]);r(17+k*11,104,4,7,['#fbf7ee','#2db3a6','#fbf7ee','#ee7ab4'][k])}}});
+
+/* R3 part 8 (22.12.2026): the third Hofamstadt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Allotments: evening over the river, a hedge, three sheds (flood marks on the middle one), bean poles, a greenhouse, and beds in front with everything in rows */
+ o_plots(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#f9c486'],0,44);for(const[cx,cy]of[[24,9],[118,15],[196,7]] as [number,number][]){r(cx,cy,28,4,'#fbf7ee');r(cx+6,cy-3,14,3,'#fbf7ee');r(cx,cy+4,28,1,'#d8ccbf')}
+  /* the roofs of the old quarter far off and the brewery chimney */
+  for(let i=0;i<14;i++){const h=5+(i*7)%9;r(i*19,46-h,17,h+4,['#6e4632','#7a4030','#5e3f28'][i%3]);r(i*19+4,48-h,2,2,'#f2c14e')}r(226,20,6,28,'#7a4030');r(226,20,6,2,'#d8ccbf');
+  /* the hedge, cut with a ruler */
+  r(0,46,256,50,'#2e4a2b');r(0,46,256,2,'#5a8a44');for(let i=0;i<150;i++)r(fl(rnd()*254),49+fl(rnd()*44),3,2,i%3?'#3d6b34':'#26331f');
+  /* sheds: boards, a pitched roof, a door, a window */
+  const shed=(px:number,w:number,c:string,seam:string,roof:string)=>{r(px,46,w,50,c);for(let k=0;k<w;k+=6)r(px+k,46,1,50,seam);r(px,46,1,50,lit(c));r(px+w-2,46,2,50,shd(c));for(let k=0;k<12;k++)r(px-5+k*(w+10)/26,45-k,(w+10)-2*k*(w+10)/26,1,roof);r(px-5,45,w+10,2,shd(roof))};
+  shed(12,44,'#8a6142','#5e3f28','#97242c');box(r,18,60,16,36,'#5e3f28');r(31,78,2,2,'#f2c14e');window4(r,40,60,10,12,'#d8ccbf','#a8d6ff');
+  shed(98,50,'#2e7a3e','#1d4a30','#5e3f28');box(r,126,58,16,38,'#1d4a30');r(129,77,2,2,'#f2c14e');
+  /* the flood marks: one line per flood, the years as little scratches; the top one is the highest thing on the wall */
+  for(const[y,w]of[[51,20],[62,14],[70,16],[79,10],[86,12]] as [number,number][]){r(101,y,w,1,'#fbf7ee');r(101+w+1,y-1,2,3,'#fbf7ee');r(101+w+4,y-1,1,3,'#fbf7ee')}r(101,52,20,2,'#4a7ea6');
+  /* the greenhouse */
+  r(192,54,58,42,'#bdf2e6');for(let k=0;k<10;k++)r(192+k*3,53-k,58-k*6,1,'#a8d6ff');for(let k=0;k<=58;k+=14)r(192+k-(k===56?0:0),54,2,42,'#f4efe6');r(192,72,58,2,'#f4efe6');for(let i=0;i<9;i++){r(195+i*6,82-(i*5)%9,3,14,'#5a8a44');r(195+i*6,86-(i*5)%9,2,2,'#c8323b')}for(let k=0;k<10;k++)r(200+k,66-k,2,1,'#fbf7ee');
+  /* bean poles in a wigwam */
+  for(const cx of[76,170])for(let k=0;k<44;k++){const d=k*.26;r(cx-d,52+k,1,1,'#b58a62');r(cx+d,52+k,1,1,'#b58a62');r(cx,52+k,1,1,'#cc9450');if(k%6===3){r(cx-d-2,52+k,4,3,'#52a84a');r(cx+d-1,54+k,4,3,'#5a8a44');r(cx-1,53+k,3,2,k%4?'#c8323b':'#94d26a')}}
+  /* the beds in front, a gravel path up the middle */
+  floorP(r,'#5e3f28','#3e2a1f',false);for(const[y,h]of[[99,3],[107,4],[118,5],[131,6]] as [number,number][]){r(0,y+h,256,1,'#3e2a1f');for(let i=0;i<256;i+=h*3){const c=['#52a84a','#94d26a','#2e7a3e','#5a8a44'][fl(rnd()*4)];r(i+h,y,h+1,h,c);r(i+h+1,y-1,h-1,1,lit(c));if(c==='#2e7a3e')r(i+h+1,y+h-1,h-1,1,'#e8636d')}}
+  for(let y=BGW_FL;y<144;y++){const w=26+(y-BGW_FL)*1.1;r(128-w/2,y,w,1,'#a99b8b');r(128-w/2,y,1,1,'#7d7267');r(128+w/2,y,1,1,'#7d7267')}for(let i=0;i<34;i++){const y=98+fl(rnd()*44);r(120+fl(rnd()*18),y,2,1,i%2?'#d8ccbf':'#7d7267')}
+  /* a watering can and the sign: rule 1 of 214 */
+  box(r,60,116,14,11,'#9aa3ad');r(74,117,6,2,'#9aa3ad');r(79,114,2,4,'#9aa3ad');r(62,112,9,2,'#6c7380');r(206,104,2,18,'#8a6142');box(r,194,96,27,13,'#fbf7ee');r(197,99,12,1,'#c8323b');r(197,102,20,1,'#7d7267');r(197,105,16,1,'#7d7267')},
+ /* the Gallery: a white cube in the old ironmonger's; three big pictures, a nail with a price, a plinth, the neon word, a row of tiny old drawers they kept as "texture", a polished concrete floor */
+ o_gallery(r,x,rnd){r(0,0,256,96,'#fbf7ee');r(0,60,256,36,'#f4efe6');r(0,92,256,4,'#d8ccbf');
+  /* the ceiling with a track of spots and their light on the wall */
+  r(0,0,256,9,'#474d58');r(0,8,256,1,'#2b2f36');for(let i=14;i<256;i+=38){r(i,9,2,3,'#2b2f36');box(r,i-3,12,8,6,'#2b2f36');r(i-2,18,6,1,'#faea9c');for(let k=0;k<4;k++){x.fillStyle='rgba(250,234,156,.10)';x.beginPath();x.moveTo(i-2,19);x.lineTo(i+4,19);x.lineTo(i+10+k*3,70);x.lineTo(i-8-k*3,70);x.fill()}}
+  /* picture one: a red square that is worried about something */
+  box(r,12,26,50,44,'#1b1b22');r(15,29,44,38,'#f2c14e');r(24,34,24,24,'#c8323b');r(26,36,20,20,'#e8636d');r(18,61,30,3,'#806418');r(66,64,8,5,'#d8ccbf');r(76,65,3,3,'#c8323b');
+  /* picture two: blue, all of it */
+  box(r,88,22,34,54,'#1b1b22');r(91,25,28,48,'#2c4ba6');r(91,25,28,14,'#3b6fd1');for(let k=0;k<6;k++)r(93+k*4,46+(k%3)*3,6,2,'#a8d6ff');r(125,70,8,5,'#d8ccbf');r(135,71,3,3,'#c8323b');
+  /* the nail and its price */
+  r(150,40,2,2,'#474d58');r(151,42,1,2,'#a99b8b');r(146,58,11,6,'#d8ccbf');r(148,60,7,1,'#474d58');
+  /* the neon word */
+  for(const[px,w]of[[166,10],[180,16],[200,8]] as [number,number][]){r(px,28,w,2,'#ee7ab4');r(px,28,2,12,'#ee7ab4');r(px+w-2,28,2,12,'#bf3f85');r(px,38,w,2,'#ee7ab4');r(px+1,29,w-2,1,'#f9c2dc')}glow(x,188,34,30,'rgba(238,122,180,.10)');r(212,34,8,1,'#474d58');
+  /* the ironmonger's drawers, kept as texture */
+  box(r,216,40,40,56,'#8a6142');for(let y=43;y<94;y+=9)for(let i=219;i<254;i+=9){box(r,i,y,8,8,'#a0703a');r(i+3,y+3,2,2,'#f2c14e')}
+  /* a plinth with a bolt on a cushion under glass */
+  box(r,168,66,24,30,'#fbf7ee');r(168,66,24,2,'#d8ccbf');r(172,61,16,5,'#673c92');r(178,55,4,6,'#9aa3ad');r(176,53,8,3,'#c9ced6');r(170,48,1,18,'#a8d6ff');r(189,48,1,18,'#a8d6ff');r(170,48,20,1,'#a8d6ff');
+  floorP(r,'#a99b8b','#7d7267',true,128,40,40);for(const px of[30,104,180])for(let k=0;k<14;k++)r(px-k/2,100+k*2,14+k,1,'#d8ccbf');
+  /* the bench nobody is sure about, and a red rope on two brass posts */
+  box(r,82,118,72,8,'#2b2f36');r(88,126,4,9,'#474d58');r(144,126,4,9,'#474d58');for(const px of[14,58]){r(px,104,3,20,'#c49a22');r(px-1,102,5,3,'#f2c14e');r(px-3,123,9,2,'#806418')}for(let k=0;k<42;k++)r(17+k,108+Math.round(6*Math.sin(k/41*Math.PI)),1,2,'#c8323b')}});
