@@ -196,3 +196,16 @@ body.ui-wood .btnlike:hover{filter:brightness(1.12);border-color:#1b1b22}
 body.ui-wood .tag[style*="border:"]{border-color:#1b1b22!important;border-radius:0!important;background:#2a1d14;box-shadow:inset -1px -1px 0 #6d4b31}
 /* the hero picture on the Equipment card: shown 1:1 (96 px), on a sunk board instead of the round green Classic box */
 body.ui-wood .hpic{background:#2a1d14!important;border:2px solid #1b1b22;border-radius:0!important;box-shadow:inset 2px 2px 0 #1f150f,inset -2px -2px 0 #6d4b31;line-height:0}
+/* talent web and class tree as a cork board (22.12.2026, src/game/22c-web-board.ts): wooden frame, chunky zoom buttons,
+   the talent window as a small framed board, the hover text on a dark tag */
+body.ui-wood .treewrap{border:16px solid transparent;border-radius:0;border-image:var(--st-frame) 16 / 16px repeat;background:#2a1d14;background-clip:padding-box;box-shadow:4px 6px 0 #0006}
+body.ui-wood .wboard image{image-rendering:pixelated}
+body.ui-wood .wboard .wbt{font-family:var(--pf);font-weight:600;fill:var(--ink-paper)}
+body.ui-wood .wboard .wbs{font-family:var(--bf);font-weight:800;fill:var(--ink-paper)}
+body.ui-wood .wboard .wbn{font-family:var(--bf);font-weight:800;stroke:#1b1b22;stroke-width:6px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+body.ui-wood .wboard .portalfx{animation:spin 2.4s steps(4) infinite}
+@media(prefers-reduced-motion:reduce){body.ui-wood .wboard .portalfx{animation:none}}
+body.ui-wood .zoom button{background:#4f6d8f}
+body.ui-wood .tinfo{background:#33241a;border:2px solid #1b1b22;border-radius:0;box-shadow:inset 2px 2px 0 #8a6142,inset -2px -2px 0 #1f150f,4px 6px 0 #0007;padding:12px 14px}
+body.ui-wood .ttip{background:#2a1d14;border:2px solid #1b1b22;border-radius:0;box-shadow:inset 1px 1px 0 #8a6142,3px 4px 0 #0007}
+body.ui-wood .tprev{background:#2a1d14;border-left-color:#f2c14e;box-shadow:inset 2px 2px 0 #1f150f}
