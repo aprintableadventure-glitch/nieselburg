@@ -92,14 +92,14 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'They once wanted to understand the world and now mostly apply for the money to do so. They need the dorms’ floor space for a Centre of Excellence, which is excellent because the application says so. Everything that escapes from the basement is called a “spin-off”. Mrs Birzer would like to be one.',
   perks:['Crits, reproducible under laboratory conditions','More item drops, some of them mutated','Tonics from the lab stores'],e:{crit:.02,accP:.04,loot:.1},
   bosses:['Professor Edeltraud','Reviewer Number Two','The Grant That Applied for Itself']},
- /* R5 part 2 (22.12.2026): the two Weinburging factions. First minibosses since part 4, the second since part 7, the end bosses since part 10; the traders are the next part */
+ /* R5 part 2 (22.12.2026): the two Weinburging factions. First minibosses since part 4, the second since part 7, the end bosses since part 10, the traders since part 11 */
  residents:{n:'Residents’ Association',reg:'weinburging',s:'roswitha',lead:'Hedge Warden Roswitha',c:'#94d26a',area:'w_hedge',
   d:'The people who moved in first and have been voting on everybody else ever since. One hedge height, one roof colour, quiet from twelve to three. They want no more houses, now that they have theirs, and they have been arguing about the bin shed since before it was built.',
-  perks:['An armour as dense as the hedge','The recovery of somebody with a lawn chair and a view','Gear from the association’s garden shed'],e:{defP:.1,regenI:.25},soon:[2],
+  perks:['An armour as dense as the hedge','The recovery of somebody with a lawn chair and a view','Gear from the association’s garden shed'],e:{defP:.1,regenI:.25},
   bosses:['Hedge Warden Roswitha','The Extraordinary General Meeting','The House Rules, Fourteenth Edition']},
  developers:{n:'Show Home Developers',reg:'weinburging',s:'torsten',lead:'Sales Director Torsten',c:'#f2c14e',area:'w_show',
   d:'They sell houses that do not exist yet to people who cannot afford them yet. Four show homes, one crane, thirty-five years of repayments. They need the last farm for phase three, and the Residents’ Association for nothing at all. Mrs Birzer has reserved plot 41 under four different names.',
-  perks:['The force of something that is still being built','More coins from every job','Fittings from the list of paid extras'],e:{dmgP:.05,mc:.15},soon:[2],
+  perks:['The force of something that is still being built','More coins from every job','Fittings from the list of paid extras'],e:{dmgP:.05,mc:.15},
   bosses:['Sales Director Torsten','The Thirty-Five-Year Repayment Plan','The Crane That Wants One More Floor']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
@@ -132,7 +132,14 @@ const FTRADE:Dict<{n:string,who:string,pid:string,ic:string,x:number,y:number,up
   kit:{n:'Swap-shelf finds',names:['Frying Pan With a History','Bunk-Bed Ladder','Pressure Cooker Without a Manual','Megaphone From the Last Occupation','The Thirteenth-Semester Rucksack'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,feed:.08}}},
  labadmin:{n:'Lab Stores',who:'Lab Technician Arno',pid:'arno',ic:'bottle',x:484,y:52,
   d:'A steel cupboard at the end of the lab corridor with three locks and a sheet to sign. Arno has worked here for thirty-four years, has outlasted nine professors and is the only person who knows what is in the brown bottles. He fills them for staff only. The label says “tonic”, in pencil.',
-  kit:{n:'Lab tonics',names:['Brown Bottle, Unlabelled','Effervescent Tablet, Do Not Chew','Centrifuged Filter Coffee','Tonic, Batch Eleven','The Bottle Behind the Other Bottles'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,aspd:.01}}}};
+  kit:{n:'Lab tonics',names:['Brown Bottle, Unlabelled','Effervescent Tablet, Do Not Chew','Centrifuged Filter Coffee','Tonic, Batch Eleven','The Bottle Behind the Other Bottles'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,aspd:.01}}},
+ /* R5 part 11 (22.12.2026): the Weinburging traders, same prices as in the other districts */
+ residents:{n:'Garden Shed',who:'Shed Treasurer Hiltrud',pid:'hiltrud',ic:'rake',x:58,y:36,
+  d:'The association’s own shed, two metres by two, built one centimetre under the size that needs a permit. Everything inside hangs on a nail, and round every nail somebody has drawn the outline of what belongs there. Hiltrud keeps the key and the cash box. Members may buy. Members may also borrow, but nobody has ever got through the form.',
+  kit:{n:'Garden-shed gear',names:['Length of Willow Fence','Knee Pads for the Edges','Wheelbarrow Lid','Privacy Screen, Two Metres','The Association’s Own Gate'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,blk:.01}}},
+ developers:{n:'Extras Desk',who:'Upgrade Adviser Kilian',pid:'kilian',ic:'clipboard',x:580,y:50,up:1,
+  d:'A desk at the back of the fourth show home where buyers learn what the price did not include: doors, for example. Kilian has a list of four hundred extras and a very soft voice. For staff he goes straight to the good page. It is still not free, he says, but it is honest, and he looks a little surprised at the word.',
+  kit:{n:'Paid extras',names:['Second Coat of Paint','Triple Glazing','Underfloor Heating, One Room','Lightning Rod With Warranty','The Front Door'],cost:[4000,10000,20000,40000,80000],e:{dmgP:.03,resA:.03}}}};
 const fkitLv=(k:string)=>((st.fkit||{})[k]||0);
 const fkitE=(k:string)=>{const T=FTRADE[k],n=fkitLv(k),o:Dict={};if(T&&n)for(const[s,v]of Object.entries(T.kit.e))o[s]=v*n;return o};
 const ftradeOpen=()=>!!FTRADE[facOf()];

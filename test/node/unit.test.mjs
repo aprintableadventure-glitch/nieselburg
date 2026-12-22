@@ -1297,9 +1297,7 @@ test('faction traders: every faction of a finished district has one, with two ga
   const g=game();
   for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];
    /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later" */
-   /* Weinburging can be cleaned up since R5 part 10, its traders are the next part: take it out of LATER then */
-   const LATER=['weinburging'],reg=g.FACTIONS[k].reg;
-   if((g.REGIONS[reg].wip||LATER.includes(reg))&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
+   if(g.REGIONS[g.FACTIONS[k].reg].wip&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
    assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
    assert.ok(!(g.FACTIONS[k].soon||[]).length,`${k}: no perk left for later`);
    const R=g.FACTIONS[k].bosses,riv=Object.keys(g.FACTIONS).find(x=>x!==k&&g.FACTIONS[x].reg===g.FACTIONS[k].reg),gads=Object.values(g.GADGET).filter(G=>G.fac===k);
