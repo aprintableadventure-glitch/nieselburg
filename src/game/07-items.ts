@@ -101,6 +101,7 @@ Object.assign(ICON_OF,{brewapron:'apron',bungmallet:'mallet',cellarclogs:'shoes'
 Object.assign(ICON_OF,{plotvest:'waistcoat',ironrake:'rake',plotwellies:'wellies',drawhoe2h:'wrappole',tapkey:'bigkey',showshears:'shears',sundaycoat:'cloak',rollneck:'fleece',canapetongs:'picker',pricelist:'clipboard',picturerail2h:'rail',dotroll:'tape',criticpen:'poker',unwashed:'overalls'}); /* R3 Hofamstadt part 8: the third grounds against the beaten faction */
 Object.assign(ICON_OF,{brassline:'rail',floodwaders:'waders',masterswitch:'powerbank',sparekey:'bigkey',wardenoil:'windbreaker',pikepole:'poker',overshoes:'wellies',sluicecrank2h:'crowbar',floodplaque:'medal',gaugerod:'rail',rivercoat:'cloak',smartjumper:'fleece',towelrail:'rail',wallpanel:'tablet',curtainpole2h:'wrappole',goldremote:'phone',laserpen:'torch',dinnersuit:'jacket'}); /* R3 Hofamstadt part 9: the fourth grounds against the beaten faction */
 Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
+Object.assign(ICON_OF,{threejumpers:'fleece',fridgepadlock:'bikelock',potlid:'lid',sharedmop2h:'broom',lastfork:'spoon',foundingpan:'paddle',councilgown:'cloak',labgoggles:'visor',litrepipette:'poker',labclogs:'shoes',stirrod2h:'wrappole',unreadpatent:'clipboard',goldscalpel:'knife',cleancoat:'labcoat'}); /* R4 Berggalgen part 2: the two faction areas */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
@@ -179,6 +180,11 @@ Object.assign(ITEMS,{
  canteentray:{n:'Canteen Tray',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
  callheadset:{n:'Call-Centre Headset',sl:'head',st:{eva:16,acc:10,resL:.12},t:'#2b2f35'},laserptr:{n:'Laser Pointer',sl:'main',st:{apen:0.12,dmg:42,acc:18},t:'#c8323b'},
  loafers:{n:'Leather Loafers',sl:'feet',st:{eva:12,hp:30,acc:6},t:'#5b3d22'},
+ /* R4 part 2: loot from the two Berggalgen faction areas (The Shared Kitchen: Student Collective, Practical Lab 0.12: Lab Administration) */
+ threejumpers:{n:'Three Jumpers Worn as One',sl:'body',st:{hp:80,def:12,resF:.12},t:'#2e7a3e'},fridgepadlock:{n:'Padlock From Fridge Shelf Four',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c49a22'},
+ potlid:{n:'Pot Lid Without a Pot',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
+ labgoggles:{n:'Safety Goggles, Pre-Scratched',sl:'head',st:{eva:16,acc:10,resL:.12},t:'#a8d6ff'},litrepipette:{n:'One-Litre Pipette',sl:'main',st:{apen:0.12,dmg:42,acc:18},t:'#2db3a6'},
+ labclogs:{n:'Non-Slip Lab Clogs',sl:'feet',st:{eva:12,hp:30,acc:6},t:'#fbf7ee'},
  /* R3 part 2: loot from the two Hofamstadt faction areas (The Beer Garden: Pub Regulars, The Show Flat: Riverside Lofts) */
  regwaistcoat:{n:'Regular’s Waistcoat With Every Badge',sl:'body',st:{hp:80,def:12,resF:.12},t:'#6c7380'},bottleopener:{n:'Bottle Opener on a String',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c49a22'},
  beertray:{n:'Beer Tray for Twelve',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
@@ -261,6 +267,8 @@ Object.assign(ITEMS,{
  /* E7 (V3): real two-handed weapons (th:1). They take the main hand AND the off hand (equipping one moves the off-hand item to the bag),
     so their base values are higher than a one-hander's from the same area (about ×1.75 damage, ×1.5 accuracy, more armour pen.).
     Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
+ sharedmop2h:{n:'The Shared Mop, Never Used',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#f09440'},
+ stirrod2h:{n:'Two-Metre Glass Stirring Rod',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#a8d6ff'},
  parasol2h:{n:'Beer Garden Parasol, Folded',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#c8323b'},
  floorlamp2h:{n:'Designer Floor Lamp',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#2db3a6'},
  iceauger2h:{n:'Ice-Fishing Auger',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c8323b'},
@@ -384,6 +392,12 @@ Object.assign(ITEMS,{
  goldpointer:{n:'The Dean’s Golden Pointer',sl:'main',uq:'legendary',st:{apen:.2,dmg:89,acc:35,twice:.08},t:'#f2c14e'},
  trackno:{n:'Tracking Number That Updates Itself',sl:'trinket',uq:'mythic',st:{eva:26,acc:20,coin:5,rare:.3},t:'#f4efe6'},
  goldjack:{n:'The Golden Pallet Jack Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:92,acc:32,twice:.08},t:'#f2c14e'},
+ lastfork:{n:'The Last Clean Fork in the House',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c9ced6'},
+ foundingpan:{n:'The Founding Flatmate’s Frying Pan',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
+ councilgown:{n:'Malte’s Dressing Gown of Office',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#97242c'},
+ unreadpatent:{n:'The Patent Nobody Has Read',sl:'trinket',uq:'mythic',st:{acc:26,eva:20,crit:.04,rare:.3},t:'#2db3a6'},
+ goldscalpel:{n:'The Golden Scalpel of Cost Cutting',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:36,twice:.08},t:'#f2c14e'},
+ cleancoat:{n:'The Lab Coat That Has Never Seen a Lab',sl:'body',uq:'divine',st:{hp:150,eva:30,def:10,resL:.25,ls:.04},t:'#fbf7ee'},
  reservedsign:{n:'The “Reserved Since 1974” Sign',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#8a6142'},
  foundermug:{n:'The Founding Member’s One-Litre Mug',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  fishwaders:{n:'Xaver’s Lucky Fishing Waders',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resC:.25,resA:.05},t:'#2e7a3e'},

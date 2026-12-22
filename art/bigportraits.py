@@ -412,6 +412,10 @@ CH.update({'xaver':_xaver,'clarissa':_clarissa})
 def _resi():return person('#6e4a24','bun','#9aa3ad',skin=SKD,draw=lambda c:(c.rect(24,72,32,95,'#2e7a3e'),c.rect(64,72,72,95,'#2e7a3e'),c.rect(10,80,24,92,'#8a6142'),c.rect(10,80,24,82,'#5e3f28'),c.ell(82,84,9,8,'#c9ced6'),c.ell(82,81,7,3,'#5e3f28'),c.line(78,81,84,79,'#e8636d'),c.rect(24,18,72,22,'#2e7a3e'),c.line(62,18,68,10,'#f4c430'),c.line(63,18,69,10,'#c8323b')),look='sly')
 def _fabienne():return person('#2b2f36','long','#1b1b22',glasses='#c8323b',lips=R,draw=lambda c:(c.rect(36,72,39,95,'#f4c430'),c.rect(57,72,60,95,'#f4c430'),[c.rect(x,y,x+1,y,'#1b1b22') for x in(36,57) for y in(78,84,90)],c.poly([(74,95),(66,78),(74,74),(84,95)],'#d2efa6'),c.poly([(80,95),(76,75),(84,75),(90,95)],'#2db3a6'),c.poly([(86,95),(86,76),(93,79),(95,95)],'#fbf7ee')),look='smug')
 CH.update({'resi':_resi,'fabienne':_fabienne})
+# Berggalgen faction leaders (R4 part 2, 22.12.2026): Floor Speaker Malte (Student Collective) and Professor Edeltraud (Lab Administration)
+def _malte():return person('#97242c','bun','#8a6142',skin='#e8b48c',beard='#8a6142',moods='nhas',draw=lambda c:(c.poly([(36,72),(60,72),(56,95),(40,95)],'#2e7a3e'),c.rect(36,72,60,76,'#f2c14e'),c.rect(39,84,57,87,'#f09440'),[c.rect(x,y,x+3,y+3,R) for x,y in((18,80),(26,90),(70,82),(78,91))],c.rect(80,62,84,95,'#cc9450'),c.ell(82,56,6,9,'#cc9450'),c.ell(82,55,3,5,'#a0703a')),look='sly')
+def _edeltraud():return person('#fbf7ee','bob','#c9ced6',glasses='#1b1b22',lips=R,moods='nhas',draw=lambda c:(c.poly([(38,72),(48,92),(58,72)],'#673c92'),c.rect(64,80,78,90,'#c9ced6'),c.rect(66,76,67,85,'#3b6fd1'),c.rect(70,76,71,85,R),c.rect(74,76,75,85,'#1b1b22'),c.poly([(12,74),(18,74),(28,95),(2,95)],'#94d26a'),c.rect(12,62,18,76,'#a8d6ff'),c.rect(10,60,20,62,WH),c.ell(15,84,2,2,'#d2efa6'),c.ell(10,90,2,2,'#d2efa6')),look='stern')
+CH.update({'malte':_malte,'edeltraud':_edeltraud})
 def rle(row):
     o='';i=0
     while i<len(row):
