@@ -441,6 +441,86 @@ def hofamstadt():
     R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#3b6fd1')
     for x,y in((23,63),(84,66),(112,68),(6,92),(118,93),(126,91),(152,93),(126,4),(4,5)):tree(c,x,y,2)
     return c
+def berggalgen():
+    """Berggalgen (V3, R4): the university on the hill. The road and the bus loop of the 6 at the bottom with the canteen and the car park,
+    the forecourt with the bronze owl above the road, the concrete forum with the lecture hall and the library in the middle, the student
+    dorms on the west slope and the labs with the botanical garden on the east slope. Later areas climb the hill on both sides."""
+    c=C(W,H);R(c,0,0,W,H,'#3d5a32');noise(c,0,0,W,H,['#45663a','#36502c','#4a6b3a'],2400)
+    # the hill: three grass terraces, lighter toward the top, each with a shaded lower edge
+    for cx,cy,rx,ry,col,ed in((80,40,86,34,'#3d6b34','#2e4a2b'),(80,30,66,27,'#5a8a44','#3d6b34'),(80,18,44,18,'#5a8a44','#3d6b34')):
+        c.ell(cx,cy+1,rx,ry,ed);c.ell(cx,cy,rx,ry,col)
+    for _ in range(260):
+        x,y=rnd.randrange(W),rnd.randrange(72)
+        c.px(x,y,rnd.choice(['#52803e','#4a7438','#6a9a50']))
+    # paths: from the forecourt up to the forum, and out to the dorms and the labs
+    def way(pts,col='#b0a493'):
+        for a,b in zip(pts,pts[1:]):
+            for d in(0,1,2):c.line(a[0]+d,a[1],b[0]+d,b[1],col);c.line(a[0],a[1]+d,b[0],b[1]+d,col)
+    way(((48,74),(48,60),(66,52),(79,42),(79,20)));way(((66,52),(40,44),(24,36),(20,16)));way(((86,44),(112,46),(132,38),(136,14)));way(((112,46),(118,60),(118,74)))
+    # the forum: a concrete deck with slabs, a round fountain, the lecture hall (a tilted concrete box) and the library tower
+    R(c,58,16,104,42,'#a99b8b');noise(c,58,16,104,42,['#b5a898','#9d9080'],150);tall(58,16,104,42,1)
+    for x in range(58,104,8):c.line(x,16,x,41,'#7d7267')
+    for y in(24,33,41):c.line(58,y,103,y,'#7d7267')
+    c.ell(80,34,5,4,'#d8ccbf');c.ell(80,34,4,3,'#2f5a7a');c.px(80,33,'#a8d6ff');c.px(80,32,'#a8d6ff')
+    R(c,60,14,77,28,'#9aa3ad');tall(60,14,77,28,5);R(c,60,14,77,17,'#c9ced6');R(c,62,20,75,22,'#2b2f36');R(c,62,24,75,25,'#2b2f36');R(c,66,25,71,28,'#454b54')
+    R(c,88,6,101,29,'#9aa3ad');tall(88,6,101,29,8)
+    for y in range(8,27,4):R(c,89,y,100,y+2,'#7fb0d0');c.px(92+y%5,y,'#f2c14e')
+    R(c,88,6,101,7,'#c9ced6')
+    # the three old gallows pillars the hill is named after; somebody has hung a hammock between them
+    for x in(70,76,82):R(c,x,3,x+2,9,'#d8ccbf');tall(x,3,x+2,9,3)
+    c.line(72,6,75,6,'#c8323b');c.line(78,7,81,7,'#f2c14e')
+    # the student dorms on the west slope: slab towers with a balcony for every colour of towel, washing lines, a barbecue
+    cols=['#c8323b','#f2c14e','#3b6fd1','#2db3a6','#ee7ab4','#f09440']
+    for x0,y0,h in((4,6,20),(28,4,18),(6,34,18),(30,48,12)):
+        R(c,x0,y0,x0+14,y0+h,'#d8ccbf');tall(x0,y0,x0+14,y0+h,6);R(c,x0,y0,x0+14,y0+2,'#f4efe6')
+        for y in range(y0+3,y0+h-1,4):
+            for x in range(x0+1,x0+13,4):R(c,x,y,x+3,y+2,'#2c4ba6' if rnd.random()<.6 else '#f2c14e');c.line(x,y+2,x+2,y+2,rnd.choice(cols))
+    for x0,y0 in((20,29),(4,58)):
+        c.line(x0,y0,x0+10,y0,'#f4efe6')
+        for i in range(3):c.px(x0+2+i*3,y0+1,cols[i]);c.px(x0+2+i*3,y0+2,cols[i])
+    c.ell(24,64,2,1,'#2b2f36');c.px(24,63,'#f09440');c.px(25,61,'#c9ced6');c.px(24,59,'#c9ced6')
+    # the labs on the east slope: white blocks, silver ducts on the roof, a chimney with green smoke, a glass dome
+    for x0,y0,x1,y1 in((112,6,130,20),(140,4,156,18),(140,28,156,42)):
+        R(c,x0,y0,x1,y1,'#f4efe6');tall(x0,y0,x1,y1,5);R(c,x0,y0,x1,y0+2,'#c9ced6')
+        for y in range(y0+4,y1-1,4):R(c,x0+2,y,x1-2,y+2,'#2db3a6');c.px(x0+4+y%7,y,'#d2efa6')
+        c.line(x0+2,y0+1,x1-3,y0+1,'#6c7380')
+    R(c,132,8,135,20,'#9aa3ad');tall(132,8,135,20,7);R(c,132,8,135,10,'#c8323b')
+    for x,y in((133,6),(135,5),(134,3),(137,3),(136,1),(139,1)):c.px(x,y,'#94d26a')
+    c.ell(118,33,8,7,'#c9ced6');c.ell(118,33,7,6,'#7fb0d0');tall(111,28,126,40,3);c.line(118,27,118,39,'#c9ced6');c.line(111,33,125,33,'#c9ced6');c.px(114,30,'#f4efe6');c.px(115,36,'#52a84a');c.px(121,36,'#52a84a');c.px(122,30,'#2e7a3e')
+    # the botanical garden below: beds in rows with labels, a pond
+    for i,x0 in enumerate((126,134,142,150)):
+        R(c,x0,50,x0+6,57,'#4a4a2a')
+        for y in(51,53,55):
+            for x in(x0+1,x0+3):c.px(x,y,['#ee7ab4','#f2c14e','#9a6dcf','#f4efe6'][i]);c.px(x+1,y,'#52a84a')
+    c.ell(142,65,8,3,'#2f5a7a');c.px(139,65,'#94d26a');c.px(145,64,'#94d26a');c.px(146,66,'#f9c2dc')
+    # the forecourt above the road: a paved square with the empty plinth of the owl, notice boards and far too many bicycles
+    R(c,52,56,96,73,'#a99b8b');noise(c,52,56,96,73,['#b5a898','#9d9080'],140)
+    for x in range(52,96,6):c.line(x,56,x,72,'#8e8378')
+    for y in(61,67):c.line(52,y,95,y,'#8e8378')
+    R(c,72,60,78,66,'#d8ccbf');tall(72,60,78,66,3);R(c,73,57,77,61,'#177d7d');c.px(74,58,'#f2c14e');c.px(76,58,'#f2c14e')
+    for x in range(82,95,3):c.line(x,69,x,71,'#2b2f36');c.px(x+1,69,cols[x%6])
+    R(c,86,58,93,62,'#8a6142');R(c,87,59,89,61,'#f4efe6');R(c,90,59,92,61,'#faea9c')
+    # the road
+    R(c,0,75,W,84,'#34373c');noise(c,0,75,W,84,['#3a3e44','#2f3237'],220)
+    for x in range(0,W,7):c.line(x,79,x+3,79,'#c9b27a')
+    R(c,0,74,W,75,'#a2967f');R(c,0,84,W,85,'#a2967f')
+    # south of the road: the canteen with its queue all round the building
+    R(c,56,88,88,102,'#cc9450');tall(56,88,88,102,4);R(c,56,88,88,91,'#8a3d16')
+    for x in range(58,86,5):R(c,x,93,x+3,96,'#faea9c')
+    R(c,70,97,75,102,'#2b2f36');R(c,82,86,85,90,'#6c7380');R(c,82,86,85,87,'#c9ced6')
+    for i in range(17):c.px(52+i*2,104,cols[i%6]);c.px(52+i*2,105,'#2b2f36')
+    for i in range(7):c.px(52,90+i*2,cols[(i+2)%6]);c.px(52,91+i*2,'#2b2f36')
+    # the car park, full since seven, and the pit for the micro-apartments
+    R(c,98,88,128,108,'#454b54')
+    for y in(90,97,104):
+        for x in range(100,127,5):c.line(x-1,y-1,x-1,y+3,'#c9ced6');R(c,x,y,x+3,y+4,rnd.choice(['#c8323b','#3b6fd1','#f4efe6','#2db3a6','#6c7380']));c.px(x+1,y+1,'#a8d6ff')
+    R(c,132,88,158,106,'#8a6142');noise(c,132,88,158,106,['#7a5638','#9a7050'],80);R(c,135,91,148,103,'#4f463e')
+    for x in range(136,148,3):c.line(x,92,x,102,'#c49a22')
+    c.line(153,86,153,104,'#f2c14e');c.line(141,86,157,86,'#f2c14e');c.line(144,87,144,92,'#9aa3ad');R(c,150,98,157,103,'#f4efe6')
+    # the bus loop of the 6 at the bottom left
+    c.ell(21,97,15,9,'#34373c');c.ell(21,98,8,4,'#3d6b34');R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#2e7a3e')
+    for x,y in((2,28),(23,4),(46,8),(50,24),(20,48),(50,38),(107,8),(108,24),(134,46),(158,24),(110,54),(104,64),(122,66),(4,70),(40,68),(44,92),(46,104),(94,92),(94,104),(4,106),(156,70),(130,108)):tree(c,x,y,2)
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -449,10 +529,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(depth(block()))),'square':uri(img(depth(square()))),'street':uri(img(depth(street()))),
- 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far()))),'stadtalt':uri(img(depth(stadtalt()))),'hofamstadt':uri(img(depth(hofamstadt())))}
+ 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far()))),'stadtalt':uri(img(depth(stadtalt()))),'hofamstadt':uri(img(depth(hofamstadt()))),'berggalgen':uri(img(depth(berggalgen())))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street','city','hafenost','trades','tfar','stadtalt','hofamstadt'):
+    for n in('block','square','street','city','hafenost','trades','tfar','stadtalt','hofamstadt','berggalgen'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})

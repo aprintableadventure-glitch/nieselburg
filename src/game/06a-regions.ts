@@ -19,7 +19,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   d:'Across the bridge, on the islands and the north bank: beer gardens, regulars’ tables, students, swans that claim the riverbank and stories about the last flood.',
   plan:'Luxury lofts with a river view, and complaints about the noise from the beer garden.',
   bye:'The 12 leaves without you. Somebody on board is already telling the story of the big flood.'},
- berggalgen:{n:'Berggalgen',line:6,c:'#2f8a4a',x:488,y:322,path:[[280,312],[420,328]],lv:[230,450],built:0,
+ berggalgen:{n:'Berggalgen',line:6,c:'#2f8a4a',x:488,y:322,path:[[280,312],[420,328]],lv:[230,450],built:1,wip:1,
   d:'The university on the hill: flat-share castings, queues at the canteen, labs, funding applications, exam panic and a fridge nobody cleans.',
   plan:'Micro-apartments at macro prices. Twelve square metres, “fully furnished” (one hook).',
   bye:'The 6 leaves without you, packed with students who are all late for the same exam.'},
@@ -39,10 +39,11 @@ function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||region
 /* R1: a region's own map opens once you ride its line (or everything in the DEV_OPEN build) and it has areas */
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
-const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372}};
+const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372},berggalgen:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
+REGION_SIGNS.berggalgen=[[98,112,'STUDENT DORMS','#f4efe6',10],[308,52,'GALLOWS HILL','#f4efe6',10],[536,104,'THE LABS','#d7ded9',10],[288,402,'CANTEEN','#f4efe6',10]]; /* R4 part 1: later areas replace these signs */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -188,7 +189,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_pump',t:'The Pump House, “river spa, natural water supply”. The water has been told to wait for the opening'},
  {at:'o_pent',t:'The Penthouse, sold as seen. It asked her for three references. She asked it for a deposit, and it paid'},
  {at:'highwater',t:'The river island, all of it that is above water, from Riverside Lofts, the day after they had read the insurance quote'},
- {at:'showhome',t:'Riverside Lofts, all forty units and the shared kayak, for one pound, from investors who no longer felt at home'}]};
+ {at:'showhome',t:'Riverside Lofts, all forty units and the shared kayak, for one pound, from investors who no longer felt at home'}],
+ berggalgen:[
+ {at:'b_campus',t:'Fourteen parking spaces on the campus hill, each one “a compact studio with excellent transport links”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -239,7 +242,10 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'o_pump',t:'RIVER SPA HOFAMSTADT: opening soon. Guests are asked to bring wellies. The siren is part of the relaxation programme.'},
  {at:'o_pent',t:'PENTHOUSE TO LET: smart home, slightly offended. Tenants are chosen by the flat. The rent is chosen by Mrs Birzer.'},
  {at:'highwater',t:'ISLAND LIVING: ground floor flats, now with a small step up. The river has been asked to keep its distance, in writing.'},
- {at:'showhome',t:'RIVERSIDE LOFTS UNDER NEW MANAGEMENT: the flats no longer talk. The landlady does. Forty units, one kayak, no beer garden after ten.'}]};
+ {at:'showhome',t:'RIVERSIDE LOFTS UNDER NEW MANAGEMENT: the flats no longer talk. The landlady does. Forty units, one kayak, no beer garden after ten.'}],
+ berggalgen:[
+ {at:'region',t:'BIRZER PROPERTIES: now buying in Berggalgen. Student living from twelve square metres. Standing room on request.'},
+ {at:'b_campus',t:'TO LET: micro-apartment near the university, fully furnished (one hook). Viewing Tuesday at six, bring all of your documents and forty minutes.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
