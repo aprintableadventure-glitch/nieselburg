@@ -633,6 +633,13 @@ def weinburging():
     for y in(88,98,109):c.line(120,y,159,y,'#f4efe6')
     for x in(125,138,151):
         for y in(92,102):R(c,x,y,x+4,y+2,'#c8323b');c.px(x+1,y+2,'#5e3f28')
+    # part 8: the watch shed of the back row with its screens and cameras along the lanes, and the topping-out wreath on the hook of the crane
+    R(c,38,14,49,22,'#8a6142');tall(38,14,49,22,4);R(c,37,12,50,15,'#1d4a30');R(c,40,17,47,20,'#1b1b22')
+    for x in(41,43,45):c.px(x,18,'#a8d6ff');c.px(x+1,19,'#a8d6ff')
+    for x,y in((17,25),(33,25),(63,25),(17,51),(49,51)):c.line(x,y-6,x,y,'#c9ced6');R(c,x-1,y-7,x+1,y-6,'#f4efe6');c.px(x+1,y-6,'#c8323b')
+    for x in(108,113,118):c.line(x,48,x+3,42,'#e8c088');c.line(x+3,42,x+6,48,'#cc9450')
+    c.line(110,41,120,41,'#a0703a')
+    c.ell(130,50,4,3,'#2e7a3e');c.ell(130,50,2,1,'#4f463e');c.px(127,49,'#c8323b');c.px(133,51,'#c8323b');c.line(128,54,128,57,'#f2c14e');c.line(132,54,132,57,'#ee7ab4')
     # the turning loop of the 11 at the bottom left; the bus stop is finished, the shelter is on order
     c.ell(21,97,15,9,'#34373c');c.ell(21,98,8,4,'#52a84a');R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#9a6dcf')
     for x,y in((2,90),(4,104),(40,90),(42,104),(86,92),(86,104),(71,8),(71,26),(98,52),(99,10),(156,30),(140,30),(128,30),(74,54)):tree(c,x,y,1 if y<60 else 2)
