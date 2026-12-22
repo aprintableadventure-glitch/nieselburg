@@ -436,6 +436,11 @@ with sync_playwright() as p:
             if boss:
                 pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
                 if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')
+            trader={'w_green':('Extras Desk','Bottle of Correction Fluid'),'w_field':('Garden Shed','String of Solar Lights')}.get(v)  # R5 part 11: your side's trader and its gadgets
+            if trader:
+                pg.locator('svg.map [data-a="area"][data-v="ftrade"]').first.dispatch_event('click');pg.wait_for_timeout(250);clear()
+                t=pg.locator('#main').inner_text()
+                if trader[0] not in t or trader[1] not in t:errs.append(f'{trader[0]} (R5 part 11) not shown')
     except Exception as e:errs.append('weinburging: '+str(e)[:120])
     # R3 part 1: Hofamstadt, the 12 stops at the swan meadow; its map and area card show
     sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='hofamstadt';sh['zone']='hofamstadt';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(o_swan=120,o_beer=130,o_flat=130)  # R3 parts 2 and 3: meadow and both first faction areas cleared, the second ones open
