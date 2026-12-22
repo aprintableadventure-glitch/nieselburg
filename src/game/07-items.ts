@@ -118,6 +118,7 @@ Object.assign(ICON_OF,{binlidhat:'hardhat',binhook:'poker',bindaytrousers:'overa
 Object.assign(ICON_OF,{netponcho:'smock',swingchain:'chain',sandshoes:'trainers',seesawbeam2h:'plank',playgatekey:'bigkey',lastswing:'board',dragonhide:'cloak',surveyanorak:'anorak',boundarypeg:'poker',soldshield:'board',rangingrod2h:'wrappole',deed56:'clipboard',firstpeg:'poker',buyercoat:'cloak'}); /* R5 Weinburging part 5: the grounds against the beaten faction */
 Object.assign(ICON_OF,{tablecape:'cloak',cakeslice:'knife',feltovers:'socks',attendlist:'clipboard',rotabroom:'broom',abstaincoat:'jacket',tagblazer:'waistcoat',lettopener:'poker',annexseven:'board',framedrate:'card',redclause:'chalk',bankcoat:'cloak'}); /* R5 Weinburging part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{watchparka:'anorak',nosytorch:'torch',patrolslippers:'shoes',spotscope2h:'ropepost',arrivallog:'clipboard',rolledcomplaint:'newspaper',firstcardigan:'fleece',guildwaistcoat:'waistcoat',lastnail:'mallet',wishtile:'board',wreathpole2h:'wrappole',unbrokenglass:'gemround',goldnail:'poker',mastercord:'jacket'}); /* R5 Weinburging part 8: the third grounds against the beaten faction */
+Object.assign(ICON_OF,{greenjacket:'windbreaker',edgeshears:'shears',detourshoes:'shoes',signpost2h:'ropepost',measuredblade:'boxlid',nostamp:'mallet',chairrobe:'cloak',brandvest:'fleece',slaghammer:'poker',balconydoor:'door',boomarm2h:'rail',onemorebutton:'token',gatecrowbar:'crowbar',cranejacket:'jacket'}); /* R5 Weinburging part 9: the fourth grounds against the beaten faction */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{drillhelmet:'hardhat',drillhammer:'mallet',drillsign:'board',drillblanket:'cloak',drillpyjamas:'joggers',drillslippers:'socks',drillalarm:'pendant',drilltoast:'biscuit'}); /* R4 Berggalgen: Fire Drill set */
@@ -511,6 +512,19 @@ Object.assign(ITEMS,{
  unbrokenglass:{n:'The Glass That Did Not Break',sl:'trinket',uq:'mythic',st:{acc:36,eva:28,aspd:.06,rare:.3},t:'#a8d6ff'},
  goldnail:{n:'The Golden Nail, With the Investor’s Name On',sl:'main',uq:'legendary',st:{apen:.2,dmg:132,acc:48,bleedC:.08},t:'#f2c14e'},
  mastercord:{n:'The Black Corduroy of the Master Carpenter',sl:'body',uq:'divine',st:{hp:210,eva:38,def:12,resC:.25,aspd:.04},t:'#474d58'},
+ /* R5 part 9: loot from the fourth grounds against the beaten faction (Keep-Off Green: Residents' Association ground, The Last Field: Show Home Developers ground), as strong as the Endless Plenary's and the Grants Office's */
+ greenjacket:{n:'Green Keeper’s Jacket, Whistle in Every Pocket',sl:'body',st:{hp:108,def:20,resC:.12},t:'#2e7a3e'},edgeshears:{n:'Long-Handled Lawn Edge Shears',sl:'main',st:{apen:0.12,dmg:68,acc:24},t:'#c9ced6'},
+ detourshoes:{n:'Shoes for Walking Around the Lawn',sl:'feet',st:{hp:55,eva:13,def:11,resL:.1},t:'#8a6142'},
+ brandvest:{n:'Fleece Vest in the Brand Colour',sl:'body',st:{hp:101,eva:26,resL:.12},t:'#f2c14e'},slaghammer:{n:'Welder’s Hammer for the Finishing Touch',sl:'main',st:{apen:0.12,dmg:66,acc:30},t:'#cc6526'},
+ balconydoor:{n:'Balcony Door Without a Balcony',sl:'off',st:{def:22,hp:42,acc:18},t:'#a8d6ff'},
+ signpost2h:{n:'Signpost With Eleven Signs on It',sl:'main',th:1,st:{apen:0.16,dmg:118,acc:40},t:'#c8323b'},
+ boomarm2h:{n:'Two Metres of Crane Arm',sl:'main',th:1,st:{apen:0.16,dmg:114,acc:48},t:'#f2c14e'},
+ measuredblade:{n:'The Blade of Grass They Measure the Others By',sl:'trinket',uq:'mythic',st:{hp:132,def:26,resL:.1},t:'#52a84a'},
+ nostamp:{n:'The Rubber Stamp That Says No',sl:'main',uq:'legendary',st:{apen:.2,dmg:150,acc:46,stun:.1},t:'#97242c'},
+ chairrobe:{n:'The Dressing Gown of the First Chairman',sl:'body',uq:'divine',st:{hp:250,def:26,regenP:.006,resC:.25,resA:.05},t:'#673c92'},
+ onemorebutton:{n:'The Button for One More Floor',sl:'trinket',uq:'mythic',st:{acc:40,eva:30,aspd:.06,rare:.3},t:'#f2c14e'},
+ gatecrowbar:{n:'The Crowbar That Opened the Farm Gate',sl:'main',uq:'legendary',st:{apen:.2,dmg:146,acc:52,bleedC:.08},t:'#c8323b'},
+ cranejacket:{n:'The Crane Driver’s Jacket, Still on Its Hook',sl:'body',uq:'divine',st:{hp:230,eva:40,def:13,resL:.25,aspd:.04},t:'#f09440'},
  /* R4 part 6: loot from the second grounds against the beaten faction (The University Canteen: Student Collective ground, The Excellence Pit: Lab Administration ground), as strong as the Old Brewery's and the Quiet Lounge's */
  lateapron:{n:'Dish-Room Apron, Still Wet',sl:'body',st:{hp:90,def:16,resF:.12},t:'#6fa0f0'},bigwhisk:{n:'Catering Whisk for Eighty Litres',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#c9ced6'},
  dishboots:{n:'Rubber Boots From the Dish Room',sl:'feet',st:{hp:45,eva:11,def:9,resL:.1},t:'#f4efe6'},

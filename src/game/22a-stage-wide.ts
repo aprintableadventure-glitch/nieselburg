@@ -1348,6 +1348,48 @@ Object.assign(BGW,{
   box(r,18,106,20,12,'#2c4ba6');box(r,16,118,24,4,'#3b6fd1');r(18,122,2,10,'#9aa3ad');r(36,122,2,10,'#9aa3ad');r(20,116,18,7,'#c8323b');for(let i=20;i<38;i+=4)r(i,116,1,7,'#f2c14e');
   for(let k=0;k<16;k++){r(222-(k>>1),114+k,1,1,'#9aa3ad');r(224,114+k,1,1,'#c9ced6');r(226+(k>>1),114+k,1,1,'#9aa3ad')}for(let k=0;k<16;k++)r(216+k,112-(k>>1),2,4,'#474d58');r(231,103,4,5,'#a8d6ff');
   box(r,196,120,9,10,'#3b6fd1');r(197,115,7,5,'#e8b48c');for(let i=0;i<6;i++)r(197+(i>>1),114-i,7-i,1,'#c8323b');r(198,119,5,4,'#fbf7ee');box(r,204,121,5,7,'#474d58');r(207,113,1,8,'#c9ced6')},
+ /* the Keep-Off Green: the communal lawn at three in the morning. Dark house fronts with one light on, a chain on white posts, more signs than flowers, the sprinkler at work, square prints that stop in the middle */
+ w_green(r,x,rnd){bands(r,['#1b1b22','#1b2550','#38215a','#2c4ba6'],0,52);for(let i=0;i<50;i++)r(fl(rnd()*254),fl(rnd()*26),1,1,i%4?'#c9ced6':'#fbf7ee');glow(x,34,15,22,'rgba(250,234,156,.2)');r(29,9,11,13,'#faea9c');r(27,11,15,9,'#faea9c');r(31,12,3,2,'#f2c14e');r(35,17,2,2,'#f2c14e');
+  /* the row at the back: six times the same house, one window awake with somebody in it */
+  for(let k=0;k<6;k++){const px=3+k*43;r(px,34,34,24,'#6c7380');r(px,34,2,24,'#9aa3ad');for(let i=0;i<13;i++)r(px-3+i,33-i,40-2*i,1,i%3===2?'#3e2a1f':'#5c1a24');r(px+25,21,4,8,'#474d58');for(const d of[5,20]){const on=k===3&&d===20;r(px+d-1,39,11,11,'#474d58');r(px+d,40,9,9,on?'#f2c14e':'#262a30');if(on){glow(x,px+d+4,44,15,'rgba(242,193,78,.25)');r(px+d+3,42,4,4,'#1b1b22');r(px+d+2,46,6,3,'#1b1b22')}else r(px+d+4,40,1,9,'#474d58')}}
+  r(0,56,256,10,'#2e4a2b');r(0,56,256,1,'#5a8a44');speckle(r,rnd,0,58,256,7,['#3d6b34','#26331f'],70,3,1);
+  /* the lawn, mown in stripes, every blade the same height */
+  r(0,66,256,78,'#2e7a3e');for(let y=66,h=3,k=0;y<144;k++){if(k%2===0)r(0,y,256,h,'#3d6b34');y+=h;h=3+(k>>1)}for(let i=0;i<150;i++)r(fl(rnd()*254),70+fl(rnd()*72),1,2,i%3?'#52a84a':'#1d4a30');
+  /* the chain on white posts at the far edge */
+  for(let px=4;px<256;px+=28){box(r,px,62,3,12,'#f4efe6');for(let i=3;i<28;i++)r(px+i,65+Math.round(Math.sin((i-3)/25*Math.PI)*4),1,1,i%2?'#c9ced6':'#6c7380')}
+  /* square prints, coming closer and getting deeper, and the place where something very heavy has been sitting */
+  for(const[px,py,w,h]of[[214,71,9,3],[196,76,11,3],[206,81,13,4],[182,86,15,4]] as number[][]){r(px,py,w,h,'#1d4a30');r(px,py,w,1,'#26331f');r(px,py+h,w,1,'#52a84a')}
+  r(118,92,64,16,'#1d4a30');r(121,94,58,12,'#26331f');r(118,108,64,1,'#52a84a');r(149,94,2,12,'#1b1b22');for(let k=0;k<4;k++){r(125,96+k*3,20,1,'#1d4a30');r(155,96+k*3,20,1,'#1d4a30')}for(let k=0;k<17;k++){r(114-(k%2),92+k,3,1,'#52a84a');r(183+(k%2),92+k,3,1,'#52a84a')}
+  /* signs: no balls, no dogs, no rugs, no signs */
+  for(const[px,py,s,k]of[[16,48,1,0],[56,54,0,1],[96,50,0,2],[236,47,1,3]] as number[][]){const w=s?26:20;box(r,px+(w>>1)-1,py+w-6,3,s?26:18,'#9aa3ad');box(r,px,py,w,w-4,'#c8323b');r(px+3,py+3,w-6,w-10,'#fbf7ee');const cx=px+(w>>1),cy=py+(w>>1)-3;
+   if(k===0){r(cx-3,cy-3,7,7,'#2c4ba6');r(cx-1,cy-1,2,2,'#fbf7ee')}else if(k===1){r(cx-4,cy-1,8,3,'#1b1b22');r(cx+3,cy-3,3,3,'#1b1b22');r(cx-4,cy+2,1,2,'#1b1b22');r(cx+3,cy+2,1,2,'#1b1b22')}else if(k===2){r(cx-4,cy-1,9,4,'#9a6dcf')}else{r(cx-3,cy-4,7,5,'#c8323b');r(cx,cy+1,1,3,'#474d58')}for(let i=-5;i<6;i++)r(cx+i,cy+Math.round(i*.7),2,1,'#c8323b')}
+  /* the sprinkler and its two arcs */
+  box(r,78,96,5,12,'#c49a22');box(r,72,93,17,4,'#f2c14e');for(let k=0;k<34;k++){const y=94-Math.round(Math.sin(k/33*Math.PI)*22);if(k%3!==2){r(90+k*2,y,2,2,k%2?'#a8d6ff':'#6fa0f0');r(70-k*2,y,2,2,k%2?'#a8d6ff':'#6fa0f0')}}
+  /* in front: a pair of shoes and socks left at the edge, a ruler standing in the grass, the plank of the man who mows, daisies in a cage */
+  box(r,18,124,14,6,'#5e3f28');box(r,34,126,14,6,'#5e3f28');r(20,121,7,4,'#1b1b22');r(36,123,7,4,'#1b1b22');r(23,118,5,5,'#ee7ab4');box(r,204,104,4,28,'#f2c14e');for(let y=107;y<132;y+=4)r(204,y,y%8?2:4,1,'#1b1b22');
+  box(r,96,130,78,5,'#b58a62');for(const px of[108,132,156])r(px,132,6,1,'#8a6142');box(r,222,118,26,18,'#1d4a30');for(let px=223;px<248;px+=4)r(px,114,1,22,'#c9ced6');r(222,114,26,1,'#fbf7ee');r(222,125,26,1,'#c9ced6');for(const[px,py]of[[227,121],[235,129],[241,120]] as number[][]){r(px-1,py,3,1,'#fbf7ee');r(px,py-1,1,3,'#fbf7ee');r(px,py,1,1,'#f2c14e')}},
+ /* the Last Field: the wheat of the last farm at dusk, with a sales lounge in it. The farm behind, the crane reaching over everything, a glass lift without a building, hay bales with cushions, a red carpet */
+ w_field(r,x,rnd){bands(r,['#38215a','#673c92','#bf3f85','#e8636d','#f09440','#f9c486'],0,60);glow(x,196,56,44,'rgba(250,234,156,.32)');for(const[cx,cy,w]of[[20,16,48],[96,26,40],[176,32,52]] as number[][]){r(cx,cy,w,3,'#9a6dcf');r(cx+7,cy-2,w-18,2,'#cdb2f0')}
+  /* the hill line and the estate, already on three sides */
+  r(0,54,256,12,'#3d6b34');for(let k=0;k<13;k++){if(k>1&&k<6)continue;r(4+k*20,50,13,8,'#d8ccbf');for(let i=0;i<4;i++)r(2+k*20+i,49-i,17-2*i,1,'#97242c');r(7+k*20,52,3,3,k%3?'#474d58':'#f2c14e')}
+  /* the farm: brown roof, one lit window, the silo, a chicken on the ridge */
+  box(r,40,36,52,28,'#d8ccbf');for(let i=0;i<16;i++)r(34+i,35-i,64-2*i,1,i%3===2?'#3e2a1f':'#5e3f28');box(r,78,18,6,12,'#97242c');box(r,58,46,14,18,'#3e2a1f');r(64,46,1,18,'#8a6142');glow(x,49,48,12,'rgba(242,193,78,.28)');r(45,44,9,8,'#f2c14e');r(49,44,1,8,'#5e3f28');r(78,44,9,8,'#262a30');box(r,98,28,13,36,'#9aa3ad');r(99,25,11,3,'#c9ced6');for(let y=34;y<62;y+=6)r(98,y,13,1,'#6c7380');r(62,17,5,3,'#fbf7ee');r(66,15,2,3,'#fbf7ee');r(67,14,1,1,'#c8323b');
+  /* the crane: mast on the right, the arm over the whole field, the hook right above the farm */
+  for(let y=0;y<80;y+=8){r(241,y,12,1,'#806418');for(let k=0;k<8;k++){r(242+k,y+k,2,1,'#c49a22');r(251-k,y+k,1,1,'#806418')}}r(240,0,2,82,'#f2c14e');r(252,0,2,82,'#f2c14e');r(30,2,226,2,'#f2c14e');r(30,8,226,2,'#f2c14e');for(let i=32;i<240;i+=8)for(let k=0;k<5;k++)r(i+k,3+k,1,1,'#c49a22');box(r,227,10,14,13,'#f2c14e');r(229,12,8,7,'#1b2550');r(230,13,3,2,'#6fa0f0');r(68,10,1,4,'#1b1b22');box(r,65,9,8,3,'#474d58');r(69,12,2,2,'#c9ced6');
+  /* wheat, still standing at the back */
+  r(0,62,256,34,'#c49a22');for(let i=0;i<256;i+=2){const h=5+fl(rnd()*5);r(i,64-h,1,h+30,i%6?'#f2c14e':'#806418');r(i-1,64-h,2,2,'#faea9c')}speckle(r,rnd,0,72,256,22,['#806418','#f2c14e','#faea9c'],140,1,3);
+  /* the glass lift in the middle of it, lit, with an arrow that knows one direction */
+  glow(x,164,62,40,'rgba(168,214,255,.2)');r(162,0,1,28,'#474d58');r(166,0,1,28,'#474d58');box(r,144,28,42,62,'#9aa3ad');r(148,36,16,50,'#a8d6ff');r(167,36,15,50,'#a8d6ff');r(164,36,3,50,'#474d58');for(let k=0;k<12;k++){r(150+k,58-k*2,1,3,'#fbf7ee');r(169+k,80-k*2,1,3,'#fbf7ee')}box(r,155,29,20,6,'#1b1b22');for(let k=0;k<4;k++)r(164-k,30+k,2+2*k,1,'#94d26a');box(r,138,88,54,8,'#6c7380');box(r,188,60,5,12,'#474d58');r(190,62,1,2,'#f2c14e');r(190,66,1,2,'#f2c14e');
+  /* the billboard: this view, for sale */
+  box(r,200,66,34,20,'#fbf7ee');r(202,68,30,10,'#f09440');r(202,74,30,4,'#c49a22');r(214,70,6,5,'#faea9c');r(203,80,20,1,'#1b1b22');r(203,82,14,1,'#c8323b');box(r,206,86,3,12,'#8a6142');box(r,226,86,3,12,'#8a6142');
+  /* the trampled part: stubble, straw, a red carpet to the lift */
+  r(0,BGW_FL,256,144-BGW_FL,'#cc9450');r(0,BGW_FL,256,2,'#e8c088');speckle(r,rnd,0,BGW_FL+3,256,43,['#f2c14e','#a0703a','#e8c088','#b58a62'],240,4,1);for(let y=BGW_FL;y<144;y++){const d=y-BGW_FL;r(150-(d>>1),y,28+d,1,d%9===0?'#97242c':'#c8323b');r(150-(d>>1),y,1,1,'#f2c14e');r(177+d-(d>>1),y,1,1,'#f2c14e')}
+  /* the lounge: hay bales with cushions, a barrel with glasses, fairy lights on poles */
+  for(const[px,py,c]of[[14,98,'#ee7ab4'],[66,108,'#2db3a6'],[208,106,'#9a6dcf']] as [number,number,string][]){box(r,px,py,36,16,'#c49a22');speckle(r,rnd,px+1,py+2,33,12,['#f2c14e','#806418'],26,4,1);r(px+9,py,1,16,'#a0703a');r(px+25,py,1,16,'#a0703a');box(r,px+3,py-6,14,7,c);box(r,px+19,py-6,14,7,'#fbf7ee')}
+  box(r,48,116,13,16,'#8a6142');r(48,119,13,1,'#474d58');r(48,127,13,1,'#474d58');r(50,110,3,6,'#a8d6ff');r(56,109,3,7,'#2e7a3e');
+  for(const px of[6,120,232])box(r,px,70,2,30,'#5e3f28');for(let i=7;i<233;i++){const s=(i<120?(i-7)/113:(i-120)/113),y=71+Math.round(Math.sin(s*Math.PI)*9);r(i,y,1,1,'#1b1b22');if(i%11===4){r(i,y+1,2,2,'#faea9c');glow(x,i+1,y+2,5,'rgba(250,234,156,.18)')}}
+  /* the farmer's own sign, small, in front */
+  box(r,100,124,3,14,'#8a6142');box(r,90,116,24,11,'#f4efe6');r(92,118,18,1,'#1b1b22');r(92,121,20,1,'#1b1b22');r(92,124,10,1,'#c8323b')},
  /* the Topping-Out: on the open roof of phase two at sunset. The estate and the last farm far below, the crane close by with the wreath on its hook, bunting, a beer table, and a floor that stops rather suddenly */
  w_roof(r,x,rnd){bands(r,['#673c92','#bf3f85','#e8636d','#f09440','#f9c486'],0,66);glow(x,40,60,52,'rgba(250,234,156,.4)');for(let i=-9;i<=9;i++){const h=Math.round(Math.sqrt(90-i*i));r(40+i,60-h,1,h,'#faea9c')}for(const[cx,cy,w]of[[70,18,46],[8,30,34],[150,34,40]] as [number,number,number][]){r(cx,cy,w,3,'#f6a5a8');r(cx+8,cy-3,w-20,3,'#f9c2dc');r(cx+4,cy+3,w-10,1,'#9a6dcf')}
   /* far below: rows of roofs, the farm, its field */

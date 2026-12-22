@@ -251,7 +251,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'generalmeeting',t:'Number 1a, the whole house, from an association that had to pay for ninety-four chairs, eleven lawyers and one cake. “Lively building with a strong sense of community”'},
  {at:'repaymentplan',t:'Thirty-five years of repayments, all in one box. She has not bought the house, she has bought the debt. “A house can burn down, dear”'},
  {at:'w_watch',t:'The watch shed in the back row, “studio with eleven screens and a view of all the neighbours”. The neighbours are included in the service charge'},
- {at:'w_roof',t:'The roof of phase two, without the house under it, “penthouse, walls optional”. The wreath stays up. It counts as a garden'}]};
+ {at:'w_roof',t:'The roof of phase two, without the house under it, “penthouse, walls optional”. The wreath stays up. It counts as a garden'},
+ {at:'w_green',t:'The communal lawn, nine hundred square metres, never used. “Private garden, as new”. The signs were left where they are, she only had her name added'},
+ {at:'w_field',t:'The rest of the weekend in April, from the developers. The field still belongs to the farmer. It is just that the weekend does not end any more, and she collects for it'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -340,7 +342,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'generalmeeting',t:'RESIDENTS’ ASSOCIATION: the meeting has been closed for lack of a room, says the new management. Ninety-four chairs to give away. They only fold in company.'},
  {at:'repaymentplan',t:'SHOW HOME DEVELOPERS: buyers no longer pay us. Buyers now pay Birzer Properties. Nothing else changes, except the address and the interest.'},
  {at:'w_watch',t:'NEIGHBOURHOOD WATCH: closed until further notice, by order of the developers. Eleven cameras for sale. They have seen everything and will not say a word.'},
- {at:'w_roof',t:'THE TOPPING-OUT: the party is over, says the Residents’ Association. The roof may stay until ten. After that it counts as noise.'}]};
+ {at:'w_roof',t:'THE TOPPING-OUT: the party is over, says the Residents’ Association. The roof may stay until ten. After that it counts as noise.'},
+ {at:'w_green',t:'THE COMMUNAL LAWN: open to all residents from today, say the developers. Deckchairs by the hour. Please do not look at the sign, it has feelings.'},
+ {at:'w_field',t:'WANTED: owner of one glass lift, last seen going up. The farmer would like his wheat back. Enquiries to the Residents’ Association, not after eight.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
