@@ -139,6 +139,17 @@ const MON={
  cementmixer:{n:'Concrete Mixer Turning Since the Groundbreaking',tp:'armoured',lv:340,s:'cementmixer',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['siteplan',.03],['rangepole',.02]]},
  sitegen:{n:'Site Generator Burning Third-Party Funds',el:['fire',.4],act:'stun',lv:340,s:'sitegen',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['sitevest',.04],['siteplan',.02]]},
  goldspade:{n:'The Golden Spade That Broke Ground in January',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'goldspade',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['rangepole',.5],['sitevest',.5]]},
+ /* R4 part 8 (22.12.2026): the third grounds against the beaten faction (360-400), behind their second bosses, the same shapes as the Dockers' Social Club and the Cloud.
+    Student Collective ground, the Floor Party: a party in the common room that nobody remembers starting and nobody can end without a vote */
+ beanbag:{n:'Bean Bag That Has Swallowed Two Freshers',tp:'armoured',lv:380,s:'beanbag',hp:770,dm:[33,72],arm:11,acc:98,eva:74,sp:2.4,xp:58,c:[34,58],d:[['glowbaton',.03],['partyponcho',.02]]},
+ cuprun:{n:'Beer-Pong Cup That Moves When You Aim',tp:'swift',act:'steal',lv:380,s:'cuprun',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['stickyslippers',.03],['glowbaton',.02]]},
+ discoball:{n:'Disco Ball Hung From the Smoke Alarm',el:['light',.4],act:'stun',lv:380,s:'discoball',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['partyponcho',.04],['stickyslippers',.02],['micstand2h',.015]]},
+ punchbowl:{n:'The Flaming Punch With a Suggested Donation',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:380,s:'punchbowl',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['glowbaton',.5],['partyponcho',.5],['micstand2h',.3]]},
+ /* Lab Administration ground, the Library: open to all members of the university who can prove that they need nothing */
+ rollshelf:{n:'Rolling Shelf That Closes at Five',tp:'brute',lv:380,s:'rollshelf',hp:770,dm:[33,72],arm:11,acc:96,eva:74,sp:2.4,xp:58,c:[34,58],d:[['hardback',.03],['paperknife',.02]]},
+ overdue:{n:'Overdue Book With Compound Interest',tp:'swift',act:'steal',lv:380,s:'overdue',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['paperknife',.03],['readtweed',.02]]},
+ copier:{n:'Photocopier Jammed Since Deadline Day',el:['fire',.4],act:'stun',lv:380,s:'copier',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['readtweed',.04],['hardback',.02],['shelfladder2h',.015]]},
+ cardcat:{n:'The Card Catalogue That Files You Under Miscellaneous',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'cardcat',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['paperknife',.5],['readtweed',.5],['shelfladder2h',.3]]},
  /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
     Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
  beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},

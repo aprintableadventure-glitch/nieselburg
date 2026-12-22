@@ -361,10 +361,10 @@ with sync_playwright() as p:
             pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')
             pg.locator('#main [data-a="subtab"][data-v="atab:foes"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
-        # R4 parts 5 and 6: with either first miniboss beaten, the grounds of the beaten side are open and list their foes
-        for done,fac,first,v,foe in(('b_lecture','labadmin',None,'b_hill','Hammock That Has'),('b_glass','collective',None,'b_clean','Clean-Room Suit'),('b_lecture','labadmin','b_hill','b_canteen','Tray Tower'),('b_glass','collective','b_clean','b_pit','Barrier Tape')):
+        # R4 parts 5, 6 and 8: with either first miniboss beaten, the grounds of the beaten side are open and list their foes
+        for done,fac,first,v,foe in(('b_lecture','labadmin',None,'b_hill','Hammock That Has'),('b_glass','collective',None,'b_clean','Clean-Room Suit'),('b_lecture','labadmin','b_hill','b_canteen','Tray Tower'),('b_glass','collective','b_clean','b_pit','Barrier Tape'),('b_lecture','labadmin','b_canteen','b_party','Bean Bag'),('b_glass','collective','b_pit','b_library','Rolling Shelf')):  # part 8: the third grounds, behind the second minibosses
             s5=json.loads(json.dumps(sh));s5['ak'].update(b_lecture=140,b_glass=140);s5['flags']['boss_'+done]=1;s5['fac']=fac
-            if first:s5['ak'][first]=150
+            if first:s5['ak'][first]=160;s5['flags']['boss_'+first]=1
             pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
             pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(s5))+")")
             pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
