@@ -2730,3 +2730,12 @@ test('Stadtalt part 10: beating your side\'s end boss cleans up Stadtalt and the
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='algorithm')).id,'algorithm');
   assert.ok(g.regionEndAds('stadtalt').length>=2,'front-page ads');
 });
+test('foes behind the bus pay coins that grow with their area, everything before stays', ()=>{
+  const g=game(),avg=id=>(g.MON[id].c[0]+g.MON[id].c[1])/2;
+  const mean=aid=>{const L=g.AR[aid].sp,w=L.reduce((t,e)=>t+e[1],0);return L.reduce((t,[id,q])=>t+q/w*avg(id),0)};
+  /* one foe pays at least CITY_COIN.x times what the bus stop at Big Gaz pays, in every district, and later areas pay more */
+  for(const A of g.AREAS.filter(A=>A.reg&&A.sp&&A.sp.length))assert.ok(mean(A.id)>g.CITY_COIN.x*mean('busstop'),A.id+' pays city prices');
+  for(const[a,b]of[['h_gate','h_ship'],['h_ship','h_unionhall'],['w_turf','w_green'],['t_tip2','t_tip3']])assert.ok(mean(b)>mean(a)*1.3,b+' pays more than '+a);
+  assert.ok(mean('t_tip1')<25,'stage 1 of the trade grounds is open before the bus and keeps its coins');
+  assert.ok(mean('busstop')<15,'nothing changes before Big Gaz');
+});

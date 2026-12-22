@@ -258,6 +258,14 @@ const BOSS_LVX={bigred:1.05,pidge:1.08,eileen:1.19,gaz:1.15,brunhilde:1.7,kevin:
    if(m.themed){const b=m.themed==='brute';f.dmg*=b?1+THEME_X:1-THEME_X;f.acc*=b?1-THEME_X:1+THEME_X;f.eva*=b?1-THEME_X:1+THEME_X}
    put(m,L,f)}}
  for(const A of AREAS)if(A.boss&&BOSS_LV[A.id]&&MON[A.boss]){const m=MON[A.boss],L=BOSS_LV[A.id][0],F={...BOSS_F,...(BOSS_F_ONE[A.boss]||{})};put(m,L*(BOSS_LVX[A.boss]||1),F);m.lv=L;m.xp=Math.round(fCurve('xp',L)*F.xp*1000)/1000}}
+/* 22.12.2026 (step 4 part 2): foes behind the bus pay for the prices there. Before, a foe at level 440 gave hardly more coins than one at level 60 (22 against 13),
+   while rerolls, shops and the traders cost ten times as much, so only heroes with lots of flat "+coins per kill" (Scrounging) could pay for them.
+   Coins of every normal foe in a district area and on stages 2 and 3 of the trade grounds: base × x × (area level / lv)^b; b like the reroll price (REROLL_E).
+   Bosses, stage 1 of the trade grounds and everything before Big Gaz stay as they were */
+const CITY_COIN={x:8,lv:230,b:1.5};
+const cityCoin=(A:any,L:number)=>A.reg||A.tst>1?CITY_COIN.x*(L/CITY_COIN.lv)**CITY_COIN.b:1;
+for(const A of AREAS){const r=AREA_LV[A.id];if(!r||!A.sp)continue;const k=cityCoin(A,(r[0]+r[1])/2);if(k===1)continue;
+ for(const[id]of A.sp){const m=MON[id];if(m&&!m.boss&&FOE_AREA[id]===A.id)m.c=m.c.map(v=>Math.round(v*k))}}
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
