@@ -434,6 +434,18 @@ test('Stadtalt: the Guided Tour set drops in every Stadtalt area, nowhere else, 
   for(let k=0;k<8;k++){const a=sum(S.items[k]),b=sum(D.items[k]);assert.ok(Math.abs(a-b)<=b*.1,`${S.items[k]} ${a} vs ${D.items[k]} ${b}`)}
 });
 
+/* ---------- R3 Hofamstadt part 12: the Flood Committee district set ---------- */
+test('Hofamstadt: the Flood Committee set drops in every Hofamstadt area, nowhere else, and gets sockets', ()=>{
+  const g=game(),S=g.SET_BY.flood;assert.ok(S,'set exists');assert.equal(S.reg,'hofamstadt');assert.equal(S.items.length,8);
+  const slots=Array.from(S.items,i=>g.ITEMS[i].sl).sort();assert.deepEqual(slots,['body','feet','head','legs','main','neck','off','trinket']);
+  for(const A of g.AREAS.filter(A=>A.zone==='hofamstadt'))for(const i of S.items)assert.ok(g.setPieces(A.id).includes(i),`${i} drops in ${A.id}`);
+  for(const A of g.AREAS.filter(A=>A.zone!=='hofamstadt'))assert.ok(!S.items.some(i=>g.setPieces(A.id).includes(i)),`not in ${A.id}`);
+  for(const i of S.items){assert.ok(g.GEM_SOCK_ITEM[i],`${i} has a socket`);assert.equal(g.SET_OF[i].id,'flood')}
+  /* same strength as Dock Crew: stat points per slot within 10% */
+  const D=g.SET_BY.dock,sum=id=>{const o=g.ITEMS[id].st;return(o.hp||0)/5+(o.def||0)+(o.eva||0)+(o.acc||0)+(o.dmg||0)};
+  for(let k=0;k<8;k++){const a=sum(S.items[k]),b=sum(D.items[k]);assert.ok(Math.abs(a-b)<=b*.1,`${S.items[k]} ${a} vs ${D.items[k]} ${b}`)}
+});
+
 test('Dock Crew: pieces saved under the old generated ids load as the real items', ()=>{
   const g=game(),S=g.SET_BY.dock;assert.deepEqual(Array.from(S.items),['dockhat','twistkey','containerdoor','dockjacket','docktrousers','quayboots','portpass','shacklepin']);
   assert.ok(g.ITEMS.dockjacket.st.hp>=50,'real values, not 1 point');

@@ -63,6 +63,10 @@ const SETS=[
     Same build as Dock Crew (district gear between the faction items), but the bonuses lean on Aim and Hustle instead of Thick Skin */
  {id:'guided',n:'Guided Tour',dir:'Stadtalt',reg:'stadtalt',zone:'stadtalt',c:'#2f9e8f',area:'s_dom',prof:{acc:.4,eva:.4,hp:.2},b:{2:{resA:.06,evaP:.04},4:{dmgP:.06,accP:.05,evaP:.05},6:{crit:.03,resA:.06},8:{dmgP:.1,aspd:.06,evaP:.06}},
   items:['tourcap','tourpennant','tourclip','touranorak','zipoffs','cobbleshoes','groupwhistle','fridgemagnet']},
+ /* R3 Hofamstadt: the third district set, neutral between Pub Regulars and Riverside Lofts (the river visits both cellars).
+    Same build as Dock Crew, but the bonuses lean on Muscle and Stamina: regeneration and lifesteal */
+ {id:'flood',n:'Flood Committee',dir:'Hofamstadt',reg:'hofamstadt',zone:'hofamstadt',c:'#3b8fd1',area:'o_swan',prof:{hp:.6,dmg:.4},b:{2:{resA:.06,regenI:.1},4:{dmgP:.06,hpP:.05,accP:.05},6:{ls:.02,resA:.06},8:{dmgP:.1,aspd:.06,hpP:.06}},
+  items:['floodhat','flooddredge','floodhatch','floodmac','floodtrousers','floodgumboots','floodbell','floodteddy']},
  /* N6 (0.132): night sets drop only on the night shift and harder (double and graveyard share them for now). night: their themed pieces drop
     in every area on a harder shift (NSET_CH per non-boss kill) and NSET_TAG of random set tags there become a night set. Pieces are made with
     the profile at cellar strength (area 'night', scale 1) and grow with the area's own gear (nsetPow) and the shift's item level when they drop */
@@ -98,6 +102,7 @@ Object.assign(ICON_OF,{plotvest:'waistcoat',ironrake:'rake',plotwellies:'wellies
 Object.assign(ICON_OF,{brassline:'rail',floodwaders:'waders',masterswitch:'powerbank',sparekey:'bigkey',wardenoil:'windbreaker',pikepole:'poker',overshoes:'wellies',sluicecrank2h:'crowbar',floodplaque:'medal',gaugerod:'rail',rivercoat:'cloak',smartjumper:'fleece',towelrail:'rail',wallpanel:'tablet',curtainpole2h:'wrappole',goldremote:'phone',laserpen:'torch',dinnersuit:'jacket'}); /* R3 Hofamstadt part 9: the fourth grounds against the beaten faction */
 Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
+Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
 const setPieces=aid=>SETS.filter(X=>(X.zone?AR[aid]&&AR[aid].zone===X.zone:X.area===aid)&&!X.rare&&!X.fishing&&!X.night).flatMap(X=>X.items); /* I4: a region set drops in every area of its zone */
@@ -148,6 +153,11 @@ Object.assign(ITEMS,{
  tourclip:{n:'Clipboard of Who Is Missing',sl:'off',st:{def:14,hp:32,acc:10},t:'#8a6142'},touranorak:{n:'Rain-Proof Guide Anorak',sl:'body',st:{hp:76,def:10,eva:16},t:'#2f9e8f'},
  zipoffs:{n:'Zip-Off Hiking Trousers',sl:'legs',st:{hp:52,def:8,eva:12},t:'#8f8a6a'},cobbleshoes:{n:'Cobblestone-Proof Shoes',sl:'feet',st:{hp:38,eva:12,def:8},t:'#5b3d22'},
  groupwhistle:{n:'Head-Count Whistle',sl:'neck',st:{dmg:10,acc:10,resA:.04},t:'#c9ced6'},fridgemagnet:{n:'Cathedral Fridge Magnet',sl:'trinket',st:{dmg:8,acc:10,eva:6},t:'#f2c14e'},
+ /* R3 Hofamstadt: the Flood Committee set (themed drops in all Hofamstadt areas, same strength as Dock Crew) */
+ floodhat:{n:'Flood Committee Rain Hat',sl:'head',st:{hp:60,def:8,acc:6},t:'#f2c14e'},flooddredge:{n:'Oar From Somebody’s Living Room',sl:'main',st:{apen:0.12,dmg:54,acc:16},t:'#8a6142'},
+ floodhatch:{n:'Cellar Door That Floated Off',sl:'off',st:{def:14,hp:44,acc:8},t:'#5b3d22'},floodmac:{n:'Committee Raincoat, Shared Between Nine',sl:'body',st:{hp:100,def:12,eva:8},t:'#3b8fd1'},
+ floodtrousers:{n:'Rubber Dungarees With a Tide Line',sl:'legs',st:{hp:65,def:9,eva:7},t:'#2f6b4a'},floodgumboots:{n:'Two Left Wellies',sl:'feet',st:{hp:50,def:9,eva:7},t:'#3b8fd1'},
+ floodbell:{n:'Handbell for Waking the Street',sl:'neck',st:{dmg:12,acc:8,resA:.04},t:'#d9b45a'},floodteddy:{n:'Soggy Teddy, Honorary Member',sl:'trinket',st:{dmg:10,hp:30,acc:6},t:'#b08a5a'},
  /* V3 Hafenost (R1): loot from Gate 3 (items after Big Gaz get sockets with E6) */
  hivis:{n:'Hi-Vis Vest',sl:'body',st:{hp:70,eva:12,resL:.12},t:'#e08a2a'},scangun:{n:'Barcode Scanner Gun',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#2b2f35'},
  steelcaps:{n:'Steel-Toe Boots',sl:'feet',st:{def:10,hp:30,eva:6},t:'#5a5f6b'},palletboard:{n:'Pallet Board',sl:'off',st:{def:16,hp:30},t:'#b08a5a'},
