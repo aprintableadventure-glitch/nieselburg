@@ -1,6 +1,6 @@
 """Pinboard rollout part 4 (19.12.2026): big foes in the chunky style. Sizes (Lutz): animals and things 64x64, people 64x96,
 bosses 128x128. Foes face left like the small ones. One function per foe, grouped by map; this file starts with the block.
-Run: python3 art/bigfoes.py  -> writes ST_FOES into src/game/03a-style-test.ts, preview /tmp/bigfoes.png"""
+Run: python3 art/bigfoes.py [names]  -> writes ST_FOES into src/game/03a-style-test.ts, preview /tmp/bigfoes.png"""
 import json,re,os
 from px import C,K,dark,light,render
 from chunky import shade3,eyes,nose,head,hand,SK,EYE,WH
@@ -18,11 +18,22 @@ def catface(c,cx,cy,r,eyec='#e9d14a',oneeye=False,scar=False):
     c.line(cx-r-4,cy+5,cx-r//2,cy+6,'#f4efe6');c.line(cx-r-4,cy+8,cx-r//2,cy+7,'#f4efe6')
     if scar:c.line(cx-r//2-3,cy-7,cx-r//2+3,cy+3,R)
 
+def paws(c,F,front,back):
+    """four short legs with pink paws under a mouse or rat (faces left), drawn behind the body; the far pair is darker"""
+    def put(x0,y0,x1,y1,col):
+        for y in range(y0,y1+1):
+            for x in range(x0,x1+1):
+                if c.get(x,y) is None:c.px(x,y,col)
+    for x in(front,back):
+        for dx,f in((0,1),(8,.8)):
+            col=dark(F,f) if f<1 else F
+            put(x+dx,50,x+dx+3,60,col);put(x+dx-3,60,x+dx+3,62,PINK if f==1 else dark(PINK,f))
+
 # ---------------- the block: Fight Club ----------------
 def mouse():
     c=C(64,64);F='#a9adb8'
     c.ell(36,48,17,10,F);c.ell(18,46,10,8,F);c.poly([(4,48),(14,40),(14,52)],F);c.ell(22,36,5,6,F);c.ell(22,36,3,4,PINK)
-    c.rect(26,56,30,58,F);c.rect(40,56,44,58,F)
+    paws(c,F,20,40)
     c.line(52,50,60,44,PINK);c.line(60,44,62,36,PINK);c.line(52,51,60,45,PINK)
     shade3(c);eye(c,12,44,EYE,3,3);c.rect(3,47,5,49,PINK);c.line(6,52,12,50,'#f4efe6');return c
 def roach():
@@ -34,7 +45,7 @@ def roach():
 def rat():
     c=C(64,64);F='#7a6f63'
     c.ell(36,46,19,12,F);c.ell(16,44,11,9,F);c.poly([(2,48),(12,38),(12,54)],F);c.ell(22,32,6,6,F);c.ell(22,32,3,4,PINK)
-    c.rect(24,56,29,58,F);c.rect(42,56,47,58,F)
+    paws(c,F,19,41)
     c.line(54,50,62,54,PINK);c.line(54,51,62,55,PINK)
     c.rect(18,24,30,27,'#2b2b2b');c.rect(21,18,27,24,'#2b2b2b');c.rect(21,22,27,23,R)   # a tiny bowler hat: the boss of the showers
     shade3(c);eye(c,10,42,R,3,3);c.rect(1,47,3,49,PINK);return c
@@ -219,7 +230,7 @@ def warden():
 def wetrat():
     c=C(64,64);F='#5f7a8e'
     c.ell(36,46,19,11,F);c.ell(16,44,11,9,F);c.poly([(2,48),(12,38),(12,54)],F);c.ell(22,33,6,6,F);c.ell(22,33,3,4,PINK)
-    c.rect(24,56,29,58,F);c.rect(42,56,47,58,F);c.line(54,50,62,54,PINK)
+    paws(c,F,19,41);c.line(54,50,62,54,PINK)
     for x,y in((30,24),(44,28),(52,36)):c.ell(x,y,2,3,'#8fd0ff')
     c.rect(6,60,58,62,'#8fd0ff')
     shade3(c);eye(c,10,42,EYE,3,3);c.rect(1,47,3,49,PINK);return c
@@ -684,7 +695,7 @@ def heaprat():
 def rat_base(F):
     c=C(64,64)
     c.ell(36,46,19,12,F);c.ell(16,44,11,9,F);c.poly([(2,48),(12,38),(12,54)],F);c.ell(22,32,6,6,F);c.ell(22,32,3,4,PINK)
-    c.rect(24,56,29,58,F);c.rect(42,56,47,58,F);c.line(54,50,62,54,PINK);c.line(54,51,62,55,PINK);return c
+    paws(c,F,19,41);c.line(54,50,62,54,PINK);c.line(54,51,62,55,PINK);return c
 def badger():
     c=C(64,64);c.ell(38,44,22,14,'#4a4a4a');c.ell(16,40,12,10,WH);c.poly([(2,44),(12,34),(14,50)],WH)
     c.rect(10,32,14,48,'#1b1b22');c.rect(20,32,24,48,'#1b1b22');c.rect(26,54,32,60,K);c.rect(46,54,52,60,K)
@@ -2927,11 +2938,15 @@ def rle(row):
         while j<len(row) and row[j]==row[i]:j+=1
         o+=row[i]+('{%d}'%(j-i-1) if j-i>3 else row[i]*(j-i-1));i=j
     return o
-def build():
+def build(only=()):
+    """only: names to rewrite, every other stored foe stays as it is (python3 art/bigfoes.py mouse rat); empty = all"""
     out={};cells=[]
     for n,f in FOES.items():
+        if only and n not in only:continue
         c=f();r,p=c.export();out[n]={'pal':p,'r':[rle(x) for x in r]};cells.append((n,r,p))
     ts=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','game','03a-style-test.ts');t=open(ts).read()
+    if only:
+        kept=json.loads(re.search(r'/\*FOES\*/(.*?)/\*END FOES\*/',t,re.S)[1]);kept.update(out);out=kept
     js=json.dumps(out,separators=(',',':'))
     if '/*FOES*/' not in t:t=t.replace('const ST_ART=','const ST_FOES=/*FOES*/{}/*END FOES*/ as Dict;\nconst ST_ART=',1)
     t=re.sub(r'/\*FOES\*/.*?/\*END FOES\*/',lambda m:'/*FOES*/'+js+'/*END FOES*/',t,flags=re.S);open(ts,'w').write(t)
@@ -2942,4 +2957,6 @@ def build():
         sc=S if len(r)<=96 else S//2+1
         im.paste(render(r,p,sc if len(r)<=96 else 2),((i%cols)*W+4,(i//cols)*100*S+4))
     im.save('/tmp/bigfoes.png')
-if __name__=='__main__':build()
+if __name__=='__main__':
+    import sys
+    build(sys.argv[1:])
