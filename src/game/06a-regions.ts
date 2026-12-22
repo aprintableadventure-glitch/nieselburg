@@ -44,7 +44,7 @@ const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,1
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
 REGION_SIGNS.berggalgen=[[606,152,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the lab block itself stays a sign; part 11: moved to the east block, the lab stores need the room */
-REGION_SIGNS.weinburging=[[340,210,'THE LAST FARM','#f4efe6',10],[560,396,'PLOTS 41 TO 96','#f4efe6',10]]; /* R5 part 1: later areas replace these signs; part 2: the close and the show homes have their areas now */
+REGION_SIGNS.weinburging=[[340,210,'THE LAST FARM','#f4efe6',10],[560,396,'PLOTS 41 TO 96','#f4efe6',10]]; /* R5 part 1: later areas replace these signs; part 2: the close and the show homes have their areas now; part 3: the bin shed and the building site too, both signs are still free */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -239,7 +239,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  weinburging:[
  {at:'w_turf',t:'The turning loop of the 11, inside and outside, “a circular plot with constant transport links”. The bus has been asked to turn somewhere else'},
  {at:'w_hedge',t:'The strip of gravel between two hedges in Hedge Close, forty centimetres wide, “a detached plot in a sought-after street”. Both neighbours have objected, for the first time together'},
- {at:'w_show',t:'The garage of the second show home, painted door included, “a loft with drive-in access”. The door does not open. That has been added to the brochure as “quiet”'}]};
+ {at:'w_show',t:'The garage of the second show home, painted door included, “a loft with drive-in access”. The door does not open. That has been added to the brochure as “quiet”'},
+ {at:'w_bins',t:'Bin space number 41 in the bin shed, one metre by one metre twenty, “a ground-floor single with a roof garden and thirty-nine quiet neighbours”'},
+ {at:'w_shell',t:'The second floor of a house in phase two that has only been given one floor, “air rights, unfurnished”. The crane has already asked about it'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -316,7 +318,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Weinburging. New builds from the plan. The plan is still being drawn, reservations are not.'},
  {at:'w_turf',t:'FOR SALE: terraced house, identical to the one next door, but dearer, because of the neighbours. Hedge height by arrangement with everybody.'},
  {at:'w_hedge',t:'NOTICE FROM HEDGE CLOSE: quiet from twelve to three. Whoever fought a barbecue on Tuesday at half past one is asked to come forward.'},
- {at:'w_show',t:'SHOW HOME PARK: open weekend with balloons. The balloons have been spoken to. Financing from the first smile.'}]};
+ {at:'w_show',t:'SHOW HOME PARK: open weekend with balloons. The balloons have been spoken to. Financing from the first smile.'},
+ {at:'w_bins',t:'NOTICE FROM THE BIN SHED: collection has moved to Thursday, or February. Batteries do not go in with the paper. The paper has asked us to print this.'},
+ {at:'w_shell',t:'PHASE TWO: visits only with a helmet, a guide and a deposit. If a wheelbarrow comes towards you, please let it through. It has a deadline.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
