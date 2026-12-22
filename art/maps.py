@@ -525,6 +525,15 @@ def berggalgen():
     # the bus loop of the 6 at the bottom left
     c.ell(21,97,15,9,'#34373c');c.ell(21,98,8,4,'#3d6b34');R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#2e7a3e')
     for x,y in((2,28),(23,4),(46,8),(50,24),(20,48),(50,38),(107,8),(108,24),(134,46),(158,24),(110,54),(104,64),(122,66),(4,70),(40,68),(44,92),(46,104),(94,92),(94,104),(4,106),(156,70),(130,108)):tree(c,x,y,2)
+    # part 5: the protest camp next to the pillars (two tents and a fire) and the clean room, white containers on the car park
+    for x,y,a,b in((56,3,'#f09440','#cc6526'),(64,6,'#3b6fd1','#2c4ba6')):
+        for k in range(5):c.line(x-k,y+k,x,y+k,a);c.line(x+1,y+k,x+k,y+k,b)
+        c.px(x,y+4,'#1b1b22')
+    c.px(60,11,'#f09440');c.px(60,10,'#f2c14e');c.px(59,12,'#9aa3ad');c.px(61,12,'#9aa3ad')
+    for x0,y0 in((101,90),(113,90),(101,99),(113,99)):
+        R(c,x0,y0,x0+11,y0+7,'#f4efe6');tall(x0,y0,x0+11,y0+7,3);R(c,x0,y0,x0+11,y0+1,'#c9ced6')
+        for x in(x0+2,x0+6):R(c,x,y0+3,x+3,y0+5,'#faea9c')
+    c.line(104,89,122,89,'#9aa3ad');R(c,111,86,114,90,'#6c7380')
     return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
