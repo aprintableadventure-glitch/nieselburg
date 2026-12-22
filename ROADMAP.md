@@ -505,6 +505,16 @@ Lutz, 21.12.2026: Prestige („new journey“, bisher V5) ist vorerst herausgeno
 - Release-Vorbereitung: Schriften offline, Capacitor-App, Steam (Electron oder Tauri), Speicherstand-Export überall.
 - Ob, wann und wie es Prestige gibt. Frühere Ideen dazu (was bleibt, neue Gebiete je Durchgang, Double und Graveyard für den zweiten Lauf) stehen im GDD.
 
+**Was für einen Verkauf im App Store noch fehlt** (Vergleich mit Melvor Idle, Vollversion 9,99 €; Vorschläge von Claude, auf Wunsch von Lutz am 22.12.2026 hier eingetragen; Zahlen und Umfang sind noch nicht entschieden; ganzer Vergleich: https://claude.ai/artifact/8GnkKbRDWBf5uxhpGtVn62). Vorgeschlagene Reihenfolge:
+
+1. **Kleine Fehler:** Meldungen verdecken am Handy Lebensanzeige und Stop-Knopf; Auftragstext „Find a Old Trainers“; Seitentitel noch „Nieselburg Prototype“.
+2. **Einstieg:** erster Sieg nach etwa 10 Sekunden (gemessen 24–40 s in drei Läufen), erster Talentpunkt und erstes Item in den ersten zwei Minuten.
+3. **Kürzere Handy-Seiten:** Unterreiter für „Home“ und „Hero“ (bei Level 215 rund 12 bzw. 15 Bildschirme lang).
+4. **Offline-Fortschritt:** heute höchstens 3 h mit 30 % XP und Beute (`OFF_BASE`, `OFFLINE`), auch bei gesperrtem Handy. Vorschlag 12 h mit 50 %, vorher mit dem Bot prüfen. **Offen für Lutz:** Die 30 % waren eine bewusste Entscheidung für aktives Spielen.
+5. **App mit sicherem Speichern:** Capacitor-App, Icon, Schriften offline, Speichern in der App plus Cloud-Sicherung; danach Test mit fremden Spielern über TestFlight. Apple lehnt reine Webseiten-Verpackungen ab (Regel 4.2).
+6. **Abrundung:** Musik und Umgebungsgeräusche, abschaltbare Mitteilungen, Erfolge (Game Center, Steam) auf Grundlage des Logbuchs.
+7. **Store-Seite und Verkaufsstart.** **Offen für Lutz:** kostenloser Start, Vollversion einmalig 9,99 €, etwa nach Saint Pidge. Deutsch als zweite Sprache, wenn die Texte feststehen.
+
 ---
 
 ## 5. Wie ein Lauf geprüft wird
