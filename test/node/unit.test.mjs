@@ -496,8 +496,8 @@ test('Stadtalt part 3: the Stone Bridge and the Old Market Hall open behind each
 });
 
 /* ---------- R4 Berggalgen part 1: the line 6 and the campus hill ---------- */
-test('Berggalgen: the 6 runs (still being built), the Campus Hill Stop opens only on line 6 after Big Gaz', ()=>{
-  const g=game(),st=g.st,R=g.REGIONS.berggalgen;assert.equal(R.built,1,'the 6 runs');assert.equal(R.wip,1,'marked as still being built');
+test('Berggalgen: the 6 runs, the Campus Hill Stop opens only on line 6 after Big Gaz', ()=>{
+  const g=game(),st=g.st,R=g.REGIONS.berggalgen;assert.equal(R.built,1,'the 6 runs');assert.ok(!R.wip,'no longer marked as still being built (R4 part 10)');assert.deepEqual(Array.from(R.boss),['b_plenary','b_grants']);
   const A=g.AR.b_campus;assert.ok(A&&A.zone==='berggalgen'&&A.reg==='berggalgen'&&A.from==='bus','arrival area on the Berggalgen map');
   assert.deepEqual(Array.from(g.areaLv('b_campus')),[230,250],'made for level 230-250 like Gate 3');
   assert.equal(g.isOpen('b_campus'),false);st.flags.boss_busstop=1;assert.equal(g.isOpen('b_campus'),false,'Big Gaz alone does not open it');
@@ -895,6 +895,37 @@ test('Hofamstadt part 7: the Last-Orders Bell and the Noise Complaint guard the 
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='lastbell')).id,'lastbell');
 });
 
+/* ---------- R4 Berggalgen part 10: the end bosses (~440); beating yours cleans up Berggalgen ---------- */
+test('Berggalgen part 10: the Shared Fridge and the Grant That Applied for Itself wait at 440 like Horst and Unit 9', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.b_plenary.boss,'sharedfridge');assert.equal(g.AR.b_grants.boss,'selfgrant');
+  for(const[k,h]of[['sharedfridge','horst'],['selfgrant','unit9']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,440,`${k} shows level 440`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.equal(m.eva,o.eva);assert.equal(m.acc,o.acc);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`);assert.ok(g.CUTS[k],`${k} has its end cutscene`)}
+  assert.deepEqual([g.FACTIONS.collective.bosses[2],g.FACTIONS.labadmin.bosses[2]],[M.sharedfridge.n,M.selfgrant.n],'the faction cards name them');
+  assert.deepEqual(Array.from(g.areaLv('b_plenary',0,1)),[440,450]);assert.deepEqual(Array.from(g.areaLv('b_grants',0,1)),[440,450]);
+  assert.ok(g.REGION_END.berggalgen&&g.REGION_END.berggalgen.head,'front page');
+  /* the mechanics speak in their own words */
+  const S=g.stats(),w=M.sharedfridge,f=M.selfgrant;
+  const c={ehp:f.hp,et:0,mdk:f.mech.dark.every-.05};g.bossMech(S,f,c,.1);assert.equal(c.dk,f.mech.dark.dur,'small print');assert.match(c.el,/small print/);
+  for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/signature/);
+  const c2={ehp:w.hp,et:0,ra:w.mech.rally.every-.05};g.bossMech(S,w,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/shelf asks/);
+});
+test('Berggalgen part 10: beating your side\'s end boss cleans up Berggalgen and the other lines run again', ()=>{
+  /* beat Malte -> the Lab Administration: the Shared Fridge; beat Edeltraud -> the Student Collective: the Grant */
+  for(const[first,fac,way,last,boss]of[['b_lecture','labadmin',['b_hill','b_canteen','b_party'],'b_plenary','sharedfridge'],['b_glass','collective',['b_clean','b_pit','b_library'],'b_grants','selfgrant']]){
+   const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','berggalgen');
+   for(const id of['b_campus','b_kitchen','b_lab','b_lecture','b_glass',...way])st.ak[id]=g.AR[id].goal;
+   st.flags['boss_'+first]=1;g.factionJoin(g.AR[first]);assert.equal(st.fac,fac);st.flags['boss_'+way[1]]=1;
+   assert.equal(g.isOpen(last),true);assert.equal(g.bossReady(g.AR[last]),false,'not cleared yet');
+   st.ak[last]=g.AR[last].goal;st.bossCD=0;assert.equal(g.bossReady(g.AR[last]),true,`${boss} is ready`);
+   assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('stadtalt'),false);
+   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Berggalgen`);assert.equal(g.lineRuns('stadtalt'),true,'the other lines run again');
+   st.flags[boss]=1;assert.ok(g.birzerBuys('berggalgen').some(b=>b.at===boss),'Mrs Birzer buys');
+   assert.equal(g.diarySide(g.DIARY.find(e=>e.id===boss)).id,boss);
+   assert.ok(g.regionEndAds('berggalgen').length>=2,'front-page ads')}
+});
+
 /* ---------- R3 Hofamstadt part 10: the end bosses (~440); beating yours cleans up Hofamstadt ---------- */
 test('Hofamstadt part 10: the High-Water Mark and the Show Home of the Future wait at 440 like Horst and Unit 9', ()=>{
   const g=game(),M=g.MON;
@@ -1006,7 +1037,9 @@ test('faction traders: every faction of a finished district has one, with two ga
   const g=game();
   for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];
    /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later" */
-   if(g.REGIONS[g.FACTIONS[k].reg].wip&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
+   /* Berggalgen can be cleaned up since R4 part 10, its traders are the next part: take it out of LATER then */
+   const LATER=['berggalgen'],reg=g.FACTIONS[k].reg;
+   if((g.REGIONS[reg].wip||LATER.includes(reg))&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
    assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
    assert.ok(!(g.FACTIONS[k].soon||[]).length,`${k}: no perk left for later`);
    const R=g.FACTIONS[k].bosses,riv=Object.keys(g.FACTIONS).find(x=>x!==k&&g.FACTIONS[x].reg===g.FACTIONS[k].reg),gads=Object.values(g.GADGET).filter(G=>G.fac===k);
@@ -1181,9 +1214,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,22); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2 */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,24); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2; part 10: sharedfridge/selfgrant */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-11);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-12);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
