@@ -737,6 +737,7 @@ const EFF_SHORT:Dict={bleedC:v=>`${pct(v)} chance of Tetanus`,scratch:v=>`${pct(
  rip:v=>`${pct(v)} riposte`,steal:v=>`${pct(v)} chance to steal`,mom:v=>`${pct(v)} momentum`,fin:v=>`${pct(v)} more finisher damage`,open:v=>`+${fl(v)} opening shot`,openP:v=>`${pct(v)} more opening shot damage`,
  adr:v=>`+${fl(v)} adrenaline`,adrP:v=>`${pct(v)} more adrenaline damage`,combo:v=>`+${v} combo`,charge:v=>`${pct(v)} more dodge charge`,apen:v=>`${pct(v)} armour penetration`,
  counter:v=>`${Math.round(v*100)}% counter`,blk:v=>`${Math.round(v*100)}% block`,thornsArm:v=>`${Math.round(v*100)}% of Armour as thorns`,dodgeheal:v=>`${+(+v).toFixed(2)}% heal on dodge`,
+ shield:v=>`+${fl(v)} HP shield`,critdmg:v=>`+${fl(v)} critical damage`,ls:v=>`${+(v*100).toFixed(1)}% lifesteal`,killheal:v=>`+${fl(v)} HP per kill`,twice:v=>`${pct(v)} double tap`,
  shieldP:v=>`${pct(v)} shield`,hpdmg:v=>`+${pct(v)} of Max HP as damage`,trueP:v=>`${pct(v)} true damage`,intr:v=>`${pct(v)} interest`};
 const effShort=(k,v)=>(EFF_SHORT[k]||EFF[k])(v);
 function effI(e,key){const sh:string[]=[],lg:string[]=[];for(const[k,v]of Object.entries(e)){if(!EFF[k])continue;sh.push(effShort(k,v));if(EFF_SHORT[k])lg.push(EFF[k](v))}
