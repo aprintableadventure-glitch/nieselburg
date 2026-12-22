@@ -169,7 +169,7 @@ const clsSkillIds=k=>{const d=clsDirs(k);return d.length>1?[DIR_SK[d[0]][d[1]%3]
    hybrid: one per direction and a mixed one). Each sector: first triangle, two small wheels with notables, a triangle of per-level talents,
    the skill wheel, wheels with notables and specialty notables, two flat wheels, the keystone wheel; between two sectors a bridge wheel with a
    special keystone and an outer crossroad wheel. At most CT_TRAVEL travel talents (flat values) between two clusters. */
-const CTC={},CU=56,CT_TRAVEL=3;
+const CTC={},CU=61.6,CT_TRAVEL=3;
 /* cluster plan per sector: id, shape, distance, angle offset, linked from, slots (index: R = notable from the sector's list, S = specialty, K = keystone, SK = skill, X = special keystone, C = crossroad) */
 const CT_PLAN=[
  {id:'c0',t:'tri',r:2.6,o:0,from:['R'],kind:'first'},

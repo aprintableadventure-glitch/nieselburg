@@ -3,7 +3,7 @@
    label, and every ring of talents sits around a felt coaster with the icon of its direction.
    Drawing only: layout, talents and values stay in 12-talent-web.ts and 13-classes.ts. Classic keeps the old look
    (treeSvg in 22-stage.ts, cTreeSvg in 23-trees-lootfilter.ts). One pixel of a pin is WB_PX web units, one of the board WB_BG ---------- */
-const WB_PX=3,WB_BG=6,WB_HALF=1800; /* the board reaches from -WB_HALF to +WB_HALF */
+const WB_PX=3,WB_BG=6,WB_HALF=1980; /* the board reaches from -WB_HALF to +WB_HALF */
 const WB_YARN='#c8323b';
 const wbC:Dict<string>={};
 type WbSec={a:number,half:number,c:string,n:string};
@@ -109,21 +109,22 @@ function webBoard(o:{key:string,cls?:boolean,label:string,act:string,nodes:WbNod
   const box=(g:number,c:string,w:number,x='')=>`<rect x="${X-h-g}" y="${Y-h-g}" width="${(h+g)*2}" height="${(h+g)*2}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
   const body=n.k==='start'?`<image href="${wbPhoto()}" x="${X-32}" y="${Y-42}" width="68" height="82" transform="rotate(-3 ${X} ${Y})"/>`:`<image ${n.k==='portal'?`class="portalfx" style="transform-origin:${X}px ${Y}px"`:''} href="${wbPin(n.k,n.c,me,can)}" x="${X-h}" y="${Y-h}" width="${s}" height="${s}"/>`;
   return `<g class="node" data-a="${o.act}" data-v="${n.id}"><circle cx="${X}" cy="${Y}" r="${h+8}" fill="transparent"/>${can?`<circle class="pulse" cx="${X}" cy="${Y}" r="${h+5}" fill="none" stroke="#faea9c" stroke-width="4"/>`:''}${body}${o.sel===n.id?box(6,'#1b1b22',8)+box(6,'#faea9c',4):''}${fi>=0?`<circle class="tflash${n.k==='key'?' big':''}" cx="${X}" cy="${Y}" r="${h}" fill="none" stroke="${n.k==='key'?'#fff':n.c}" stroke-width="4" style="animation-delay:${fi*70}ms;transform-origin:${X}px ${Y}px"/>`:''}</g>`}).join('');
- const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:.95),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=1430-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
+ const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:.95),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=1573-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
  return `<svg class="tree wboard" viewBox="${v.x} ${v.y} ${v.w} ${v.w}" role="img" aria-label="${o.label}"><image href="${wbBoard(o.key,o.secs,o.RS)}" x="${-WB_HALF}" y="${-WB_HALF}" width="${WB_HALF*2}" height="${WB_HALF*2}"/>${rings}${lines}${tags}${o.tags}${nodes}${o.labels}</svg>`}
 
 /* the small label of each direction near the middle: the free spot in its sector closest to the old place (fewest pins and links under it) */
+const wbFs=(n:string)=>n.length>9?19:22; /* long names a little smaller, so they fit between the pins */
 let wbSpots:{x:number,y:number}[]|null=null;
 function wbSpot(i:number){if(!wbSpots){const pts=(Object.values(N) as WbNode[]).filter(n=>Math.hypot(n.x,n.y)<10*U).map(n=>[n.x,n.y,1,n.k==='small'?14:26]);
   for(const[a,b]of E){const A=N[a],B=N[b];if(Math.hypot(A.x,A.y)<10*U)for(let t=.2;t<.9;t+=.2)pts.push([A.x+(B.x-A.x)*t,A.y+(B.y-A.y)*t,.15,2])}
-  wbSpots=BR.map((b,j)=>{const w=(b.n.length*22*.6+24)/2,h=17;let best={x:0,y:0},bc=1e9;
-   for(let r=3.4;r<=8;r+=.1)for(let o=-24;o<=24;o+=1){const p=P(r,-90+j*60+o);let c=Math.abs(r-LABR)*.12+Math.abs(o)*.012;
-    for(const[x,y,k,m]of pts)if(Math.abs(x-p.x)<w+m&&Math.abs(y-p.y)<h+m){c+=k;if(c>=bc)break}if(c<bc){bc=c;best=p}}return best})}
+  wbSpots=BR.map((b,j)=>{const w=(b.n.length*wbFs(b.n)*.6+wbFs(b.n)*1.1)/2,h=wbFs(b.n)*.7;let best={x:0,y:0},bc=1e9;
+   for(let r=3.4;r<=8;r+=.1)for(let o=-24;o<=24;o+=1){const p=P(r,-90+j*60+o);let c=Math.abs(r-LABR)*.12+Math.abs(o)*.012+(Math.abs(p.x)+w>285?.6:0); /* stay inside the first view on phones */
+    for(const[x,y,k,m]of pts)if(Math.abs(x-p.x)<w+m&&Math.abs(y-p.y)<h+m*.68){c+=k;if(c>=bc)break}if(c<bc){bc=c;best=p}}return best})}
  return wbSpots[i]}
 function treeSvgW(S:any){const fl_=Date.now()-(ui.flashT||0)<1500?ui.flash||[]:[];
  return webBoard({key:'web',label:'Talent web',act:'sel',nodes:Object.values(N) as WbNode[],links:E,rings:RINGS,RS:27*U,at:id=>N[id],on:id=>!!st.tree[id],can:id=>canAlloc(id,S),path:ui.path,sel:ui.sel,flash:fl_,
   secs:BR.map((b,i)=>({a:-90+i*60,half:30,c:b.c,n:b.n})),
-  labels:'',tags:BR.map((b,i)=>{const p=wbSpot(i);return wbLabel(p.x,p.y,b.n,b.c,22,WB_PX,i%2?2:-2,false)}).join('')})}
+  labels:'',tags:BR.map((b,i)=>{const p=wbSpot(i);return wbLabel(p.x,p.y,b.n,b.c,wbFs(b.n),WB_PX,i%2?2:-2,false)}).join('')})}
 function cTreeSvgW(){const T=clsTree(st.cls);
  return webBoard({key:'cls|'+st.cls,cls:true,label:'Class tree',act:'csel',nodes:Object.values(T.N) as WbNode[],links:T.E,rings:T.rings,RS:23*CU,at:id=>T.N[id],on:id=>id==='R'||!!st.ctree[id],can:id=>cCanAlloc(id),path:new Set(ui.cpath||[]),sel:ui.csel,
   secs:T.secs.map((q:any)=>({a:q.a,half:60,c:q.c,n:q.n})),

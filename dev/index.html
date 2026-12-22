@@ -688,10 +688,15 @@ function sprCanvas(name,ov){const m=SPR[name],c=document.createElement('canvas')
 function sprUrl(name,ov ){name=stBig(name);const key=name+(ov?JSON.stringify(ov):'');let u=sprC[key];if(!u)u=sprC[key]=sprCanvas(name,ov).toDataURL();return u}
 /* animation sheets for the fight stage, made from one sprite: 4 frames side by side. 0-1 idle (breathing, flapping or rolling), 2 wind-up, 3 strike.
    dir = +1 when the figure faces right (the hero), -1 for foes. kind: walk (upper body moves), fly (whole body bobs), roll (jiggles), still */
-const ANIM_KIND={pet_phrodo:'fly',pet_glint:'fly',pet_slugsworth:'still',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',wetrat:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still'};
+const ANIM_KIND={pet_phrodo:'fly',pet_glint:'fly',pet_slugsworth:'still',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still'};
+/* the tail in the big sprites, from this column and row on: it flicks up while the body breathes */
+const ANIM_TAIL={mouse:[71,60],rat:[73,76],wetrat:[73,76],heaprat:[73,76]};
 function sheetUrl(name,ov ,dir=-1){const base=name;name=stBig(name);const key='sh:'+name+(ov?JSON.stringify(ov):'')+dir;if(sprC[key])return sprC[key];const src=sprCanvas(name,ov),w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');
- const kind=ANIM_KIND[base]||'walk',cut=Math.round(h*.58),band=(f,y0,y1,dx,dy)=>x.drawImage(src,0,y0,w,y1-y0,f*w+dx,y0+dy,w,y1-y0);
- const frame=(f,top,low,whole=[0,0])=>{if(kind==='walk'){band(f,0,cut,top[0]+whole[0],top[1]+whole[1]);band(f,cut,h,low[0]+whole[0],low[1]+whole[1])}else band(f,0,h,top[0]+whole[0],top[1]+whole[1])};
+ const kind=ANIM_KIND[base]||'walk',low64=kind==='walk'&&name.startsWith('bf_')&&h===96&&SPR[name].slice(0,32).every(q=>/^\.*$/.test(q)),cut=low64?h-11:Math.round(h*.58),[tx,ty]=(low64&&ANIM_TAIL[base])||[w,0],band=(f,y0,y1,dx,dy)=>x.drawImage(src,0,y0,w,y1-y0,f*w+dx,y0+dy,w,y1-y0);
+ /* animals and things (64x64, sitting low in the 96 box): cut just above the feet, not at a person's waist; legs first, the body moves over them */
+ const critter=(f,top,low)=>{const part=(x0,y0,x1,y1,[dx,dy])=>{if(x1>x0&&y1>y0)x.drawImage(src,x0,y0,x1-x0,y1-y0,f*w+x0+dx,y0+dy,x1-x0,y1-y0)},te=h-5;
+  x.save();x.beginPath();x.rect(f*w,0,w,h);x.clip();part(0,cut,tx,h,low);part(tx,te,w,h,low);part(0,0,tx,cut,top);part(tx,0,w,ty,top);part(tx,ty,w,te,f===1?[0,-u]:top);x.restore()};
+ const frame=(f,top,low,whole=[0,0])=>{if(low64)critter(f,top,low);else if(kind==='walk'){band(f,0,cut,top[0]+whole[0],top[1]+whole[1]);band(f,cut,h,low[0]+whole[0],low[1]+whole[1])}else band(f,0,h,top[0]+whole[0],top[1]+whole[1])};
  /* G1 (Paket 5): offsets grow with the sprite, so big 64x96 / 128x128 figures move as visibly as the small ones did (u = 1 per 48 px) */
  const u=Math.max(1,Math.round(h/48));
  frame(0,[0,0],[0,0]);
@@ -1587,7 +1592,11 @@ for(const k in MON){const m=MON[k],A=AR[FOE_AREA[k]];if(k==='bigred'||(A&&!A.zon
 const FOE_RANK=(()=>{const R=s=>({hp:s,dmg:Math.sqrt(s),acc:s**.25,eva:s**.25,arm:Math.sqrt(s)});return{common:{...R(1),xp:1},uncommon:{...R(1.25),xp:1.4},rare:{...R(2.5),xp:5}}})(),FOE_ARMD=2;
 const FOE_LEAN={}; /* 0.130: no per-foe leanings any more (kept empty for old references) */
 /* 0.130 (Ari): bosses follow the curve too: the curve at the lower end of BOSS_LV times BOSS_F (per boss in BOSS_F_ONE). Mechanics, regeneration, Armour penetration, true damage and grinding stay */
-const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE={eileen:{hp:3,dmg:1.5}}; /* Eileen: fewer HP, harder hits, so her 3-minute carer fight is less of a pure damage check for tanks */
+const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE     ={eileen:{hp:3,dmg:1.5}}; /* Eileen: fewer HP, harder hits, so her 3-minute carer fight is less of a pure damage check for tanks */
+/* 22.12.2026 (Lutz: "Die Endbosse sollen da echt schwer sein, also gerne 20% stärker machen"): the end bosses of the districts get 20% more HP and hit 20% harder
+   than the curve gives. Add the end bosses of new districts here (a unit test compares this list with REGIONS[..].boss) */
+const END_BOSS=['horst','unit9','founder','algorithm','highwater','showhome','sharedfridge','selfgrant'],END_BOSS_X=1.2;
+for(const k of END_BOSS)BOSS_F_ONE[k]={hp:BOSS_F.hp*END_BOSS_X,dmg:BOSS_F.dmg*END_BOSS_X};
 /* 0.130 (Ari, after the big bot test): each boss is built as if its level were BOSS_LVX times higher (values only; shown level and XP stay),
    so heroes beat it about at its level: in the test Big Red fell at 44 (made for 48), Saint Pidge 84 (88), Chair Eileen 152 (180), Big Gaz 177 (215) */
 const BOSS_LVX={bigred:1.05,pidge:1.08,eileen:1.19,gaz:1.15,brunhilde:1.7,kevin:1.7,adelheid:1.7,jonas:1.7,xaver:1.7,clarissa:1.7,malte:1.7,edeltraud:1.7,inspector:1.65,cleaningcrew:1.8,lastbell:1.8,noiseletter:1.65,dishrota:1.8,reviewer2:1.65,twins:1.8,optimiser:1.65,horst:1.95,unit9:1.95,founder:1.95,algorithm:1.95,highwater:1.95,showhome:1.95,sharedfridge:1.95,selfgrant:1.95,squawk:1.7,ironjaw:1.7,motherdough:1.7,champmarrow:1.7,timelock:1.7}; /* 19.12.2026 (agent, step 7 stage 3 part 4): the champion marrow at 460 like the other far-grounds bosses; not bot-tested (bot gardening max ~75 only in gard-main runs, see PR) */ /* 19.12.2026 (agent, step 7 stage 3 part 3): Mother Dough at 460 like Squawk and Ironjaw; not bot-tested (bot cooking max ~31) */ /* 19.12.2026 (agent, step 7 stage 3): Admiral Squawk, the small end boss of The Summit at 460, built like the Hafenost minibosses (1.7); the bot never gets a trade to 75, so not bot-tested yet */ /* 18.12.2026 (agent, F1 part 6): with the faction trader the bot saves coins instead of buying meal deals non-stop and gets stronger; twins 1.7->1.8, optimiser 1.55->1.65, horst/unit9 1.85->1.95. Bot 6 cls x 2 seeds 180 h both sides: end boss median 433 (-1.6%) / 440.5 (0%), miniboss 2 325 (-10%, bimodal) / 336 (-6.7%) */ /* 18.12.2026 (agent, F1 part 5): end bosses at 440. Bot strong 6 classes x 2 seeds, 180 h, both sides: 1.7 -> median win Horst 422 (-4%), Unit 9 416 (-5.5%); 1.85 -> Horst 436 (-1%), Unit 9 443 (+0.7%), all runs that get there win */ /* 18.12.2026 (agent, F1 part 4): second minibosses at 360. Bot strong 8 classes x 2 seeds: twins 1.7 with the second twin 25% faster -> median win ~358 (-0.5%), 11/13; the optimiser's undodgeable van made 1.7 far too hard (median +17%, 9/13), 1.5 -> 338 (-6%), 1.6 -> 382 (+6%), so 1.55 */ /* 18.12.2026 (agent, F1 part 2, Lutz's standing permission): the Hafenost minibosses at 290 are built for 1.7×; at 1.0 strong won first try at ~262 (region gear runs far ahead of the curve), at 1.7 it wins in the median at 304 (+5%) after ~15 tries */ /* 13.12.2026 (Lutz): about 20% weaker, so a strong build wins near the boss level (profile bot run: every build won at +25-30%); before: naked balancing 1.3 / 1.35 / 1.48 / 1.32 */
@@ -3788,7 +3797,7 @@ const CL=[
  {id:'o5',t:'w10',r:21.5,o:0,from:['o3','o4'],no:[6,8,7],t2:1},
  {id:'ob',t:'w8',r:13.5,o:30,from:['h','o2','+o1'],hy:1,ky:1}, /* ky: holds the hybrid keystone opposite its entry */
  {id:'ob2',t:'w10',r:19.5,o:30,from:['o4','+o3'],hy:1,ky2:1}]; /* ky2: outer hybrid keystone (HYK2) and two hybrid notables (HYN2) */
-const U=56,N=({}        ),E=[],RINGS=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3100;
+const U=61.6, /* 22.12.2026 (Lutz): everything 10% further apart (was 56) */N=({}        ),E=[],RINGS=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3410;
 const P=(r,deg)=>({x:r*U*Math.cos(deg*Math.PI/180),y:r*U*Math.sin(deg*Math.PI/180)});
 /* 0.111 (Ari): flat values on the talent web grow towards the rim: inner rings ×1, middle ×3, outer ×5, outermost ×7 (by cluster distance) */
 /* 0.130 (Ari): Hustle small talents all carry flat Evasion that grows outward (speed talents +1 → +7 in the outermost ring) and more % Evasion */
@@ -4006,7 +4015,7 @@ const clsSkillIds=k=>{const d=clsDirs(k);return d.length>1?[DIR_SK[d[0]][d[1]%3]
    hybrid: one per direction and a mixed one). Each sector: first triangle, two small wheels with notables, a triangle of per-level talents,
    the skill wheel, wheels with notables and specialty notables, two flat wheels, the keystone wheel; between two sectors a bridge wheel with a
    special keystone and an outer crossroad wheel. At most CT_TRAVEL travel talents (flat values) between two clusters. */
-const CTC={},CU=56,CT_TRAVEL=3;
+const CTC={},CU=61.6,CT_TRAVEL=3;
 /* cluster plan per sector: id, shape, distance, angle offset, linked from, slots (index: R = notable from the sector's list, S = specialty, K = keystone, SK = skill, X = special keystone, C = crossroad) */
 const CT_PLAN=[
  {id:'c0',t:'tri',r:2.6,o:0,from:['R'],kind:'first'},
@@ -8836,7 +8845,7 @@ function flatPicW(say       ){const T=flatSt(),key=FLAT_SLOTS.map(S=>!flatOpen(S
    label, and every ring of talents sits around a felt coaster with the icon of its direction.
    Drawing only: layout, talents and values stay in 12-talent-web.ts and 13-classes.ts. Classic keeps the old look
    (treeSvg in 22-stage.ts, cTreeSvg in 23-trees-lootfilter.ts). One pixel of a pin is WB_PX web units, one of the board WB_BG ---------- */
-const WB_PX=3,WB_BG=6,WB_HALF=1800; /* the board reaches from -WB_HALF to +WB_HALF */
+const WB_PX=3,WB_BG=6,WB_HALF=1980; /* the board reaches from -WB_HALF to +WB_HALF */
 const WB_YARN='#c8323b';
 const wbC             ={};
                                                     
@@ -8942,21 +8951,22 @@ function webBoard(o                                                             
   const box=(g       ,c       ,w       ,x='')=>`<rect x="${X-h-g}" y="${Y-h-g}" width="${(h+g)*2}" height="${(h+g)*2}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
   const body=n.k==='start'?`<image href="${wbPhoto()}" x="${X-32}" y="${Y-42}" width="68" height="82" transform="rotate(-3 ${X} ${Y})"/>`:`<image ${n.k==='portal'?`class="portalfx" style="transform-origin:${X}px ${Y}px"`:''} href="${wbPin(n.k,n.c,me,can)}" x="${X-h}" y="${Y-h}" width="${s}" height="${s}"/>`;
   return `<g class="node" data-a="${o.act}" data-v="${n.id}"><circle cx="${X}" cy="${Y}" r="${h+8}" fill="transparent"/>${can?`<circle class="pulse" cx="${X}" cy="${Y}" r="${h+5}" fill="none" stroke="#faea9c" stroke-width="4"/>`:''}${body}${o.sel===n.id?box(6,'#1b1b22',8)+box(6,'#faea9c',4):''}${fi>=0?`<circle class="tflash${n.k==='key'?' big':''}" cx="${X}" cy="${Y}" r="${h}" fill="none" stroke="${n.k==='key'?'#fff':n.c}" stroke-width="4" style="animation-delay:${fi*70}ms;transform-origin:${X}px ${Y}px"/>`:''}</g>`}).join('');
- const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:.95),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=1430-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
+ const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:.95),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=1573-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
  return `<svg class="tree wboard" viewBox="${v.x} ${v.y} ${v.w} ${v.w}" role="img" aria-label="${o.label}"><image href="${wbBoard(o.key,o.secs,o.RS)}" x="${-WB_HALF}" y="${-WB_HALF}" width="${WB_HALF*2}" height="${WB_HALF*2}"/>${rings}${lines}${tags}${o.tags}${nodes}${o.labels}</svg>`}
 
 /* the small label of each direction near the middle: the free spot in its sector closest to the old place (fewest pins and links under it) */
+const wbFs=(n       )=>n.length>9?19:22; /* long names a little smaller, so they fit between the pins */
 let wbSpots                           =null;
 function wbSpot(i       ){if(!wbSpots){const pts=(Object.values(N)            ).filter(n=>Math.hypot(n.x,n.y)<10*U).map(n=>[n.x,n.y,1,n.k==='small'?14:26]);
   for(const[a,b]of E){const A=N[a],B=N[b];if(Math.hypot(A.x,A.y)<10*U)for(let t=.2;t<.9;t+=.2)pts.push([A.x+(B.x-A.x)*t,A.y+(B.y-A.y)*t,.15,2])}
-  wbSpots=BR.map((b,j)=>{const w=(b.n.length*22*.6+24)/2,h=17;let best={x:0,y:0},bc=1e9;
-   for(let r=3.4;r<=8;r+=.1)for(let o=-24;o<=24;o+=1){const p=P(r,-90+j*60+o);let c=Math.abs(r-LABR)*.12+Math.abs(o)*.012;
-    for(const[x,y,k,m]of pts)if(Math.abs(x-p.x)<w+m&&Math.abs(y-p.y)<h+m){c+=k;if(c>=bc)break}if(c<bc){bc=c;best=p}}return best})}
+  wbSpots=BR.map((b,j)=>{const w=(b.n.length*wbFs(b.n)*.6+wbFs(b.n)*1.1)/2,h=wbFs(b.n)*.7;let best={x:0,y:0},bc=1e9;
+   for(let r=3.4;r<=8;r+=.1)for(let o=-24;o<=24;o+=1){const p=P(r,-90+j*60+o);let c=Math.abs(r-LABR)*.12+Math.abs(o)*.012+(Math.abs(p.x)+w>285?.6:0); /* stay inside the first view on phones */
+    for(const[x,y,k,m]of pts)if(Math.abs(x-p.x)<w+m&&Math.abs(y-p.y)<h+m*.68){c+=k;if(c>=bc)break}if(c<bc){bc=c;best=p}}return best})}
  return wbSpots[i]}
 function treeSvgW(S    ){const fl_=Date.now()-(ui.flashT||0)<1500?ui.flash||[]:[];
  return webBoard({key:'web',label:'Talent web',act:'sel',nodes:Object.values(N)            ,links:E,rings:RINGS,RS:27*U,at:id=>N[id],on:id=>!!st.tree[id],can:id=>canAlloc(id,S),path:ui.path,sel:ui.sel,flash:fl_,
   secs:BR.map((b,i)=>({a:-90+i*60,half:30,c:b.c,n:b.n})),
-  labels:'',tags:BR.map((b,i)=>{const p=wbSpot(i);return wbLabel(p.x,p.y,b.n,b.c,22,WB_PX,i%2?2:-2,false)}).join('')})}
+  labels:'',tags:BR.map((b,i)=>{const p=wbSpot(i);return wbLabel(p.x,p.y,b.n,b.c,wbFs(b.n),WB_PX,i%2?2:-2,false)}).join('')})}
 function cTreeSvgW(){const T=clsTree(st.cls);
  return webBoard({key:'cls|'+st.cls,cls:true,label:'Class tree',act:'csel',nodes:Object.values(T.N)            ,links:T.E,rings:T.rings,RS:23*CU,at:id=>T.N[id],on:id=>id==='R'||!!st.ctree[id],can:id=>cCanAlloc(id),path:new Set(ui.cpath||[]),sel:ui.csel,
   secs:T.secs.map((q    )=>({a:q.a,half:60,c:q.c,n:q.n})),
@@ -9280,7 +9290,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'tvend':{const t=st.ten.t.vend,V=VEND[+v];if(!t||!V||V.swap||V.lv>t.lv||!hasMats(V.m)||st.coins<V.c)break;payMats(V.m);coin(-(V.c),'shops');st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;vendPull(V,t.lv);break}
  case'tswap':{const t=st.ten.t.vend;if(!t||t.lv<3||!MATS[v]||(st.mats[v]||0)<SWAP_IN)break;st.mats[v]-=SWAP_IN;const ks=Object.keys(MATS).filter(k=>k!==v&&!matTrade(k)),got={};for(let i=0;i<swapOut(t.lv);i++){const k=ks[fl(R()*ks.length)];got[k]=(got[k]||0)+addMat(k,1)}st.cnt.craft.vend=(st.cnt.craft.vend||0)+1;note(`Scrap Swap: ${Object.entries(got).filter(([,n])=>n).map(([k,n])=>`${MATS[k].n} ×${n}`).join(', ')||'nothing fits in your store'}.`,'good',true);break}
  case'tab':if(st.tab!==v)scrollTo(0,0);st.tab=v;ui.reset=false;if(v==='diary')st.diarySeen=diaryOpen().length;if(v==='hero'&&st.flags.bigred)hint('loadout');if(v==='talents'&&st.lvl>=TSET_LV)hint('tsets');break;
- case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb=ui.tview==='class'?{x:-1450,y:-1450,w:2900}:{x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb=ui.tview==='class'?{...CVB0}:{...VB0};applyVB();return;
+ case'zin':zoomMid(.7);return;case'zout':zoomMid(1/.7);return;case'zfit':ui.vb=ui.tview==='class'?{x:-1595,y:-1595,w:3190}:{x:-FIT/2,y:-FIT/2,w:FIT};applyVB();return;case'zme':ui.vb=ui.tview==='class'?{...CVB0}:{...VB0};applyVB();return;
   case'zlast':{const L=Object.keys(st.tree).filter(id=>N[id]&&id!=='S');if(!L.length)return;const last=N[L[L.length-1]];ui.vb={...ui.vb,x:last.x-ui.vb.w/2,y:last.y-ui.vb.w/2};applyVB();return}
  case'tsign':ui.tsign=TRADE_GROUNDS.some(G=>G.k===v)||TFAR_GROUNDS.some(G=>'far:'+G.k===v)?v:null;break;
  case'area':{ui.tsign=null;const a0=AR[st.area],a1=AR[v];if(a0&&a1&&a0!==a1&&a0.x!=null&&a1.x!=null&&(a0.zone||'block')===(a1.zone||'block'))ui.walk={x0:a0.x,y0:a0.y,x1:a1.x,y1:a1.y,t:Date.now()}}st.area=v;if(/^unit[012]$/.test(v))st.zone='block';else if(v==='walentino'){st.zone='street';hint('cooking');hint('cookhand');if(!st.flags.walentino)story('walentino')}else if(v==='jeweller'){if(!jewelOpen()){st.area='hall';break}st.zone='street';hint('jeweller');cutQueue('jeweller')}else if(v==='bingo'){if(!bingoOpen()){st.area='hall';break}st.zone='street';hint('bingo')}else if(v==='ftrade'){st.zone=FACTIONS[facOf()]?FACTIONS[facOf()].reg:st.zone;hint('ftrade')}else if(v==='morna'){st.zone='square';hint('morna');if(!st.flags.morna)story('morna')}else if(AR[v]&&AR[v].fishing)hint('fishing');else if(AR[v])st.zone=zoneOf(v);break;
