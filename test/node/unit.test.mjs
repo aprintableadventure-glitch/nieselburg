@@ -473,6 +473,18 @@ test('Berggalgen: the Fire Drill set drops in every Berggalgen area, nowhere els
   for(let k=0;k<8;k++){const a=sum(S.items[k]),b=sum(D.items[k]);assert.ok(Math.abs(a-b)<=b*.1,`${S.items[k]} ${a} vs ${D.items[k]} ${b}`)}
 });
 
+/* ---------- R5 Weinburging part 12: the Street Party district set ---------- */
+test('Weinburging: the Street Party set drops in every Weinburging area, nowhere else, and gets sockets', ()=>{
+  const g=game(),S=g.SET_BY.street;assert.ok(S,'set exists');assert.equal(S.reg,'weinburging');assert.equal(S.items.length,8);
+  const slots=Array.from(S.items,i=>g.ITEMS[i].sl).sort();assert.deepEqual(slots,['body','feet','head','legs','main','neck','off','trinket']);
+  for(const A of g.AREAS.filter(A=>A.zone==='weinburging'))for(const i of S.items)assert.ok(g.setPieces(A.id).includes(i),`${i} drops in ${A.id}`);
+  for(const A of g.AREAS.filter(A=>A.zone!=='weinburging'))assert.ok(!S.items.some(i=>g.setPieces(A.id).includes(i)),`not in ${A.id}`);
+  for(const i of S.items){assert.ok(g.GEM_SOCK_ITEM[i],`${i} has a socket`);assert.equal(g.SET_OF[i].id,'street');assert.ok(g.ART.icons[g.ICON_OF[i]],`${i} has an icon`)}
+  /* same strength as Dock Crew: stat points per slot within 10% */
+  const D=g.SET_BY.dock,sum=id=>{const o=g.ITEMS[id].st;return(o.hp||0)/5+(o.def||0)+(o.eva||0)+(o.acc||0)+(o.dmg||0)};
+  for(let k=0;k<8;k++){const a=sum(S.items[k]),b=sum(D.items[k]);assert.ok(Math.abs(a-b)<=b*.1,`${S.items[k]} ${a} vs ${D.items[k]} ${b}`)}
+});
+
 test('Dock Crew: pieces saved under the old generated ids load as the real items', ()=>{
   const g=game(),S=g.SET_BY.dock;assert.deepEqual(Array.from(S.items),['dockhat','twistkey','containerdoor','dockjacket','docktrousers','quayboots','portpass','shacklepin']);
   assert.ok(g.ITEMS.dockjacket.st.hp>=50,'real values, not 1 point');

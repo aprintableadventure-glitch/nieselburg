@@ -71,6 +71,10 @@ const SETS=[
     Same build as Dock Crew, but the bonuses lean on Scrounging: item drops and XP, with a few crits */
  {id:'drill',n:'Fire Drill',dir:'Berggalgen',reg:'berggalgen',zone:'berggalgen',c:'#e5484d',area:'b_campus',prof:{dmg:.4,acc:.3,hp:.3},b:{2:{resA:.06,loot:.06},4:{dmgP:.06,accP:.05,xp:.05},6:{crit:.03,resA:.06},8:{dmgP:.1,aspd:.06,loot:.1}},
   items:['drillhelmet','drillhammer','drillsign','drillblanket','drillpyjamas','drillslippers','drillalarm','drilltoast']},
+ /* R5 Weinburging: the fifth district set, neutral between Residents' Association and Show Home Developers (one afternoon a year both stand at the same table).
+    Same build as Dock Crew, but the bonuses lean on Thick Skin and the buffet: block and healing from food, with a few crits */
+ {id:'street',n:'Street Party',dir:'Weinburging',reg:'weinburging',zone:'weinburging',c:'#e86fa8',area:'w_turf',prof:{hp:.5,def:.3,dmg:.2},b:{2:{resA:.06,feed:.08},4:{dmgP:.06,accP:.05,blk:.04},6:{crit:.03,resA:.06},8:{dmgP:.1,aspd:.06,blk:.06}},
+  items:['streethat','streetladle','streetlid','streetapron','streetshorts','streetsandals','streetbadge','streetsalad']},
  /* N6 (0.132): night sets drop only on the night shift and harder (double and graveyard share them for now). night: their themed pieces drop
     in every area on a harder shift (NSET_CH per non-boss kill) and NSET_TAG of random set tags there become a night set. Pieces are made with
     the profile at cellar strength (area 'night', scale 1) and grow with the area's own gear (nsetPow) and the shift's item level when they drop */
@@ -122,6 +126,7 @@ Object.assign(ICON_OF,{foldingrule:'rail',creasetrousers:'trousers',cranehooklas
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{drillhelmet:'hardhat',drillhammer:'mallet',drillsign:'board',drillblanket:'cloak',drillpyjamas:'joggers',drillslippers:'socks',drillalarm:'pendant',drilltoast:'biscuit'}); /* R4 Berggalgen: Fire Drill set */
+Object.assign(ICON_OF,{streethat:'crown',streetladle:'spoon',streetlid:'boxlid',streetapron:'apron',streetshorts:'shorts',streetsandals:'socks',streetbadge:'lanyard',streetsalad:'can'}); /* R5 Weinburging: Street Party set */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
 const SET_OF=Object.fromEntries(SETS.flatMap(S=>S.items.map(i=>[i,S])));
 const setPieces=aid=>SETS.filter(X=>(X.zone?AR[aid]&&AR[aid].zone===X.zone:X.area===aid)&&!X.rare&&!X.fishing&&!X.night).flatMap(X=>X.items); /* I4: a region set drops in every area of its zone */
@@ -182,6 +187,11 @@ Object.assign(ITEMS,{
  drillsign:{n:'Exit Sign Pointing Both Ways',sl:'off',st:{def:15,hp:35,acc:9},t:'#3b9a5a'},drillblanket:{n:'Foil Blanket Worn as a Coat',sl:'body',st:{hp:90,def:10,eva:12},t:'#d9b45a'},
  drillpyjamas:{n:'Pyjama Bottoms for the Assembly Point',sl:'legs',st:{hp:60,def:8,eva:9},t:'#6f8fd1'},drillslippers:{n:'One Slipper, One Lab Clog',sl:'feet',st:{hp:42,eva:10,def:8},t:'#b08a5a'},
  drillalarm:{n:'Smoke Alarm Without a Battery, on a String',sl:'neck',st:{dmg:11,acc:9,resA:.04},t:'#f4efe6'},drilltoast:{n:'The Crumpet That Started It',sl:'trinket',st:{dmg:9,acc:7,eva:6},t:'#8a5a34'},
+ /* R5 Weinburging: the Street Party set (themed drops in all Weinburging areas, same strength as Dock Crew) */
+ streethat:{n:'Party Hat, One Size Fits Nobody',sl:'head',st:{hp:50,def:10,acc:6},t:'#e86fa8'},streetladle:{n:'Ladle From the Communal Punch',sl:'main',st:{apen:0.12,dmg:52,acc:18},t:'#c9ced6'},
+ streetlid:{n:'Lid of the Good Cool Box',sl:'off',st:{def:16,hp:40,acc:7},t:'#3b8fd1'},streetapron:{n:'Apron With a Joke on the Front',sl:'body',st:{hp:100,def:13,eva:7},t:'#f4efe6'},
+ streetshorts:{n:'Shorts, Regardless of the Weather',sl:'legs',st:{hp:65,def:10,eva:6},t:'#c8a86a'},streetsandals:{n:'Sandals, and the Socks',sl:'feet',st:{hp:48,def:10,eva:7},t:'#8a6142'},
+ streetbadge:{n:'Name Badge With Only a House Number',sl:'neck',st:{dmg:11,acc:9,resA:.04},t:'#94d26a'},streetsalad:{n:'Potato Salad Number Nine',sl:'trinket',st:{dmg:9,hp:35,acc:6},t:'#f2c14e'},
  /* V3 Hafenost (R1): loot from Gate 3 (items after Big Gaz get sockets with E6) */
  hivis:{n:'Hi-Vis Vest',sl:'body',st:{hp:70,eva:12,resL:.12},t:'#e08a2a'},scangun:{n:'Barcode Scanner Gun',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#2b2f35'},
  steelcaps:{n:'Steel-Toe Boots',sl:'feet',st:{def:10,hp:30,eva:6},t:'#5a5f6b'},palletboard:{n:'Pallet Board',sl:'off',st:{def:16,hp:30},t:'#b08a5a'},
