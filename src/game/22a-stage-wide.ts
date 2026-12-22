@@ -1324,3 +1324,46 @@ Object.assign(BGW,{
   for(let y=74;y<106;y++)r(142+((y>>2)%2),y,22,1,y%5?'#fbf7ee':'#a99b8b');for(let i=0;i<150;i++){const y=106+Math.round(Math.sin(i/14)*5+i/14),px=163-i;r(px,y,1,13,i%16?'#fbf7ee':'#c9ced6');if(i%16>3&&i%16<13){r(px,y+3,1,1,'#7d7267');r(px,y+6,1,1,'#7d7267');if(i%16>8)r(px,y+9,1,1,'#c8323b')}r(px,y+13,1,1,'#1b2550')}
   /* two chairs for buyers, low; a yucca in a bucket */
   for(const px of[176,206]){box(r,px,112,22,10,'#cc6526');box(r,px,124,24,7,'#cc6526');r(px+1,113,20,1,'#f09440');r(px+2,131,2,8,'#1b1b22');r(px+20,131,2,8,'#1b1b22')}box(r,238,118,13,16,'#9aa3ad');for(let k=0;k<7;k++){r(243-k,117-k*3,3,4,'#2e7a3e');r(244+(k>>1),116-k*3,2,4,'#52a84a');r(245+(k%4)*2,112-k*2,3,3,'#3d6b34')}}});
+/* R5 part 8 (22.12.2026): the third Weinburging grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Neighbourhood Watch: the back gardens at night, one lit window per house with somebody in it, a hedge at exactly one height, the watch shed with eleven screens and thirteen editions of the House Rules, cameras that look at each other */
+ w_watch(r,x,rnd){bands(r,['#1b1b22','#1b2550','#1f3a52','#2f5a7a'],0,60);for(let i=0;i<46;i++)r(fl(rnd()*254),fl(rnd()*30),1,1,i%4?'#c9ced6':'#fbf7ee');glow(x,226,14,24,'rgba(250,234,156,.22)');r(221,8,11,11,'#faea9c');r(219,10,15,7,'#faea9c');r(223,6,7,15,'#faea9c');r(225,10,3,2,'#f2c14e');r(222,14,2,2,'#f2c14e');
+  /* the back row: the same house six times, each with one window lit and one head in it */
+  for(let k=0;k<6;k++){const px=3+k*43,l=k%2;r(px,38,34,26,'#6c7380');r(px,38,2,26,'#9aa3ad');for(let i=0;i<13;i++)r(px-3+i,37-i,40-2*i,1,i%3===2?'#3e2a1f':'#5c1a24');r(px+25,25,4,8,'#474d58');
+   for(const[d,on]of[[5,l],[20,1-l]] as number[][]){r(px+d-1,43,11,11,'#474d58');r(px+d,44,9,9,on?'#f2c14e':'#262a30');if(on){glow(x,px+d+4,48,13,'rgba(242,193,78,.22)');r(px+d+3,47,4,3,'#1b1b22');r(px+d+2,50,6,3,'#1b1b22');r(px+d,44,2,9,'#fbf7ee')}else r(px+d+4,44,1,9,'#474d58')}}
+  /* the hedge, one metre twenty, not a leaf more; a ruler that says so */
+  r(0,60,256,36,'#2e4a2b');r(0,60,256,2,'#3d6b34');speckle(r,rnd,0,63,256,30,['#3d6b34','#26331f','#1d4a30'],210,3,2);box(r,204,57,4,39,'#f2c14e');for(let y=60;y<96;y+=4)r(204,y,y%8?2:4,1,'#1b1b22');
+  /* the shed, front open: screens, a map with pins, a shelf of thick books and one gap */
+  glow(x,120,62,52,'rgba(168,214,255,.18)');for(let i=0;i<15;i++)r(68+i*3,38-i,104-6*i,1,i%4===3?'#26331f':'#1d4a30');box(r,72,39,96,57,'#5e3f28');for(let i=76;i<168;i+=8)r(i,40,1,55,'#3e2a1f');box(r,78,43,84,44,'#262a30');
+  for(let k=0;k<11;k++){const px=81+(k%4)*13,py=45+(k>>2)*11;box(r,px,py,11,9,'#474d58');r(px+1,py+1,9,7,k===6?'#c8323b':'#a8d6ff');if(k===6){r(px+5,py+2,1,3,'#fbf7ee');r(px+5,py+6,1,1,'#fbf7ee')}else{r(px+1,py+5,9,3,'#2e7a3e');r(px+2+(k*3)%6,py+3,2,3,'#1b1b22')}}
+  r(135,57,26,2,'#8a6142');r(135,73,26,2,'#8a6142');for(let k=0;k<7;k++)r(136+k*3,57-8-(k>>1),2,8+(k>>1),'#97242c');for(let k=0;k<6;k++)r(136+k*3,73-11-(k>>1),2,11+(k>>1),'#97242c');r(155,61,6,12,'#1b1b22');for(let k=0;k<13;k++)r(k<7?136+k*3:136+(k-7)*3,k<7?51:64,2,1,'#f2c14e');
+  box(r,76,79,88,5,'#a0703a');box(r,98,71,6,8,'#177d7d');r(98,69,6,2,'#c9ced6');r(84,76,10,3,'#fbf7ee');r(110,75,7,4,'#c8323b');r(140,77,14,2,'#faea9c');
+  /* cameras on poles; the left one watches the shed, the right one watches the left one */
+  for(const[px,d]of[[42,1],[190,-1]] as number[][]){box(r,px,30,3,66,'#9aa3ad');box(r,px-6,24,15,7,'#c9ced6');r(d>0?px+9:px-9,25,3,5,'#1b1b22');r(px,26,2,2,'#c8323b');for(let k=0;k<20;k++){x.fillStyle='rgba(232,99,109,.07)';x.fillRect(d>0?px+12+k*2:px-12-k*2,27-(k>>1)+(k>>2),2,3+k)}}
+  /* the sign with the eye */
+  box(r,14,68,24,17,'#f2c14e');r(18,75,16,3,'#1b1b22');r(21,73,10,7,'#1b1b22');r(22,74,8,5,'#fbf7ee');r(25,74,3,5,'#2c4ba6');r(25,85,2,11,'#8a6142');
+  r(0,BGW_FL,256,144-BGW_FL,'#26331f');r(0,BGW_FL,256,2,'#3d6b34');speckle(r,rnd,0,BGW_FL+3,256,44,['#2e4a2b','#3d6b34','#1d4a30'],150,3,1);
+  /* light from the screens on the lawn, stepping stones, a camping chair with a blanket, a spotting scope, a gnome with a radio */
+  for(let y=BGW_FL;y<134;y++){x.fillStyle='rgba(168,214,255,.08)';x.fillRect(84-(y-BGW_FL),y,72+(y-BGW_FL)*2,1)}for(let k=0;k<7;k++){const y=100+k*6,w=12+k*2;r(120-(w>>1)+((k%2)*10-5),y,w,3,'#7d7267');r(120-(w>>1)+((k%2)*10-5),y,w,1,'#a99b8b')}
+  box(r,18,106,20,12,'#2c4ba6');box(r,16,118,24,4,'#3b6fd1');r(18,122,2,10,'#9aa3ad');r(36,122,2,10,'#9aa3ad');r(20,116,18,7,'#c8323b');for(let i=20;i<38;i+=4)r(i,116,1,7,'#f2c14e');
+  for(let k=0;k<16;k++){r(222-(k>>1),114+k,1,1,'#9aa3ad');r(224,114+k,1,1,'#c9ced6');r(226+(k>>1),114+k,1,1,'#9aa3ad')}for(let k=0;k<16;k++)r(216+k,112-(k>>1),2,4,'#474d58');r(231,103,4,5,'#a8d6ff');
+  box(r,196,120,9,10,'#3b6fd1');r(197,115,7,5,'#e8b48c');for(let i=0;i<6;i++)r(197+(i>>1),114-i,7-i,1,'#c8323b');r(198,119,5,4,'#fbf7ee');box(r,204,121,5,7,'#474d58');r(207,113,1,8,'#c9ced6')},
+ /* the Topping-Out: on the open roof of phase two at sunset. The estate and the last farm far below, the crane close by with the wreath on its hook, bunting, a beer table, and a floor that stops rather suddenly */
+ w_roof(r,x,rnd){bands(r,['#673c92','#bf3f85','#e8636d','#f09440','#f9c486'],0,66);glow(x,40,60,52,'rgba(250,234,156,.4)');for(let i=-9;i<=9;i++){const h=Math.round(Math.sqrt(90-i*i));r(40+i,60-h,1,h,'#faea9c')}for(const[cx,cy,w]of[[70,18,46],[8,30,34],[150,34,40]] as [number,number,number][]){r(cx,cy,w,3,'#f6a5a8');r(cx+8,cy-3,w-20,3,'#f9c2dc');r(cx+4,cy+3,w-10,1,'#9a6dcf')}
+  /* far below: rows of roofs, the farm, its field */
+  r(0,58,256,38,'#3d6b34');for(let row=0;row<3;row++)for(let k=0;k<9;k++){const s=6+row*3,px=k*(s+7)+row*5,py=60+row*8;if(px>126)continue;r(px,py+3,s,3+row,'#d8ccbf');r(px-1,py,s+2,3,'#97242c')}r(136,64,64,20,'#c49a22');for(let i=136;i<200;i+=5)r(i,64,1,20,'#806418');box(r,204,66,22,9,'#d8ccbf');for(let i=0;i<6;i++)r(202+i,66-i,26-2*i,1,'#5e3f28');box(r,230,62,6,13,'#9aa3ad');
+  /* the crane, with nobody in the cabin */
+  for(let y=0;y<96;y+=8){r(240,y,12,1,'#806418');for(let k=0;k<8;k++){r(241+k,y+k,2,1,'#c49a22');r(250-k,y+k,1,1,'#806418')}}r(239,0,2,96,'#f2c14e');r(251,0,2,96,'#f2c14e');r(74,3,182,2,'#f2c14e');r(74,10,182,2,'#f2c14e');for(let i=76;i<240;i+=8)for(let k=0;k<6;k++)r(i+k,4+k,1,1,'#c49a22');box(r,226,12,15,15,'#f2c14e');r(228,15,9,8,'#1b2550');r(229,16,3,3,'#6fa0f0');
+  /* the wreath on the hook, ribbons in four colours */
+  r(127,12,2,14,'#1b1b22');box(r,123,10,10,5,'#474d58');r(126,26,4,3,'#9aa3ad');for(let k=0;k<30;k++){const a=k/30*Math.PI*2,px=128+Math.round(Math.cos(a)*17),py=40+Math.round(Math.sin(a)*11);r(px-3,py-2,7,5,k%2?'#2e7a3e':'#1d4a30');r(px-1,py-2,3,2,'#52a84a');if(k%5===0)r(px-1,py-1,3,3,'#c8323b')}for(const[px,h,c]of[[112,24,'#f2c14e'],[120,30,'#c8323b'],[134,30,'#3b6fd1'],[142,24,'#fbf7ee']] as [number,number,string][])for(let k=0;k<h;k++)r(px+Math.round(Math.sin(k/5)*2),48+k,4,1,k%8===7?shd(c):c);
+  /* the roof timbers left and right, ridge beam, bunting between them */
+  for(const[px,d]of[[4,1],[214,-1]] as number[][]){for(let k=0;k<60;k++){r(px+Math.round((d>0?k:60-k)*.6)-(d>0?0:14),96-k,6,2,'#cc9450');r(px+Math.round((d>0?k:60-k)*.6)-(d>0?0:14),96-k,1,2,'#e8c088')}box(r,px+(d>0?0:-4),70,34,4,'#a0703a');box(r,px+(d>0?14:6),56,4,40,'#b58a62')}
+  for(let i=0;i<256;i++){const y=24+Math.round(Math.abs(Math.sin(i/52))*-9+9);r(i,y,1,1,'#fbf7ee');if(i%14===6){const c=['#c8323b','#fbf7ee','#f2c14e','#2db3a6'][(i/14|0)%4];for(let k=0;k<6;k++)r(i-3+(k>>1),y+1+k,7-k,1,c)}}
+  /* the lectern with the speech, all of its pages */
+  box(r,60,72,20,24,'#8a6142');box(r,57,68,26,5,'#b58a62');for(let k=0;k<5;k++)r(62+(k%2),67-k,15,1,k%2?'#c9ced6':'#fbf7ee');r(63,79,14,8,'#f2c14e');r(65,81,10,1,'#1b1b22');r(65,84,7,1,'#c8323b');
+  floorP(r,'#cc9450','#8a6142',false,128,40,22);
+  /* gaps in the floor with the estate showing through, a beer table, a ladder top, broken glass, one chalk cross per permitted guest */
+  for(const[px,py,w]of[[96,104,34],[150,130,44],[12,138,30]] as number[][]){r(px,py,w,4,'#1b2550');r(px+4,py+1,5,2,'#97242c');r(px+w-12,py+1,6,2,'#3d6b34');r(px,py+4,w,1,'#8a6142')}
+  box(r,166,110,72,6,'#f09440');r(166,110,72,1,'#f9c486');r(172,116,3,14,'#5e3f28');r(229,116,3,14,'#5e3f28');box(r,162,126,80,4,'#cc6526');for(let k=0;k<9;k++){const px=171+k*7;if(k%3===2){r(px,104,4,6,'#a8d6ff');r(px,104,4,2,'#faea9c')}else{r(px,102,3,8,'#2e7a3e');r(px+1,99,1,3,'#2e7a3e')}}
+  box(r,24,98,3,30,'#a0703a');box(r,42,98,3,30,'#a0703a');for(let y=102;y<128;y+=6)r(27,y,15,2,'#b58a62');for(let k=0;k<11;k++){const px=64+(k%4)*22+(k>>2)*7,py=112+(k>>2)*10;r(px,py,3,1,'#fbf7ee');r(px+1,py-1,1,3,'#fbf7ee')}
+  for(const[px,py]of[[110,126],[116,124],[121,129],[106,131],[126,125]] as number[][]){r(px,py,3,1,'#a8d6ff');r(px+1,py-1,1,1,'#fbf7ee')}}});

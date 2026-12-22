@@ -145,6 +145,17 @@ const MON={
  ringbinder:{n:'Ring Binder With Eleven Annexes',tp:'armoured',lv:340,s:'ringbinder',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['annexseven',.03],['lettopener',.02]]},
  hotlaminator:{n:'Laminator Still Hot From the Last Buyer',el:['fire',.4],act:'stun',lv:340,s:'hotlaminator',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['tagblazer',.04],['annexseven',.02]]},
  fountainpen:{n:'The Fountain Pen That Has Already Signed for You',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'fountainpen',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['lettopener',.5],['tagblazer',.5]]},
+ /* R5 part 8 (22.12.2026): the third grounds against the beaten faction (360-400), behind their second bosses, the same shapes as the Dockers' Social Club and the Cloud.
+    Residents' Association ground, the Neighbourhood Watch: everything on this estate that can look over a hedge */
+ watchshed:{n:'Garden Shed With a View of Everybody',tp:'armoured',lv:380,s:'watchshed',hp:770,dm:[33,72],arm:11,acc:98,eva:74,sp:2.4,xp:58,c:[34,58],d:[['nosytorch',.03],['watchparka',.02]]},
+ netcurtain:{n:'Net Curtain That Just Moved',tp:'swift',act:'steal',lv:380,s:'netcurtain',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['patrolslippers',.03],['nosytorch',.02]]},
+ groupchat:{n:'Neighbourhood Group Chat, 412 Unread',el:['light',.4],act:'stun',lv:380,s:'groupchat',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['watchparka',.04],['patrolslippers',.02],['spotscope2h',.015]]},
+ chiminea:{n:'The Garden Stove Reported by Four Neighbours',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:380,s:'chiminea',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['nosytorch',.5],['watchparka',.5],['spotscope2h',.3]]},
+ /* Show Home Developers ground, the Topping-Out: the party you give when the roof goes on, for a house that has been sold as finished since spring */
+ rooftruss:{n:'Roof Truss Delivered for Another House',tp:'brute',lv:380,s:'rooftruss',hp:770,dm:[33,72],arm:11,acc:96,eva:74,sp:2.4,xp:58,c:[34,58],d:[['wishtile',.03],['lastnail',.02]]},
+ swaphat:{n:'Site Helmet That Changes Heads',tp:'swift',act:'steal',lv:380,s:'swaphat',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['lastnail',.03],['guildwaistcoat',.02]]},
+ anglegrinder:{n:'Angle Grinder That Has Never Had a Break',el:['fire',.4],act:'stun',lv:380,s:'anglegrinder',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['guildwaistcoat',.04],['wishtile',.02],['wreathpole2h',.015]]},
+ icebucket:{n:'The Ice Bucket Reserved for Investors',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'icebucket',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['lastnail',.5],['guildwaistcoat',.5],['wreathpole2h',.3]]},
  /* V3 Berggalgen (R4 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
     Student Collective, the Shared Kitchen: food that has lived in the student dorm longer than any of the students */
  yoghurt:{n:'Communal Yoghurt Nobody Will Admit To',lv:260,s:'yoghurt',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['fridgepadlock',.03],['threejumpers',.02]]},
