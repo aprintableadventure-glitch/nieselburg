@@ -7,7 +7,7 @@ const OPT_KEY=KEY+'-opt',OPT={snd:true,vol:.5,calm:matchMedia('(prefers-reduced-
 try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'))}catch(e){}
 ST_READY=true;
 const optSave=()=>{try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(e){}},calm=()=>!!OPT.calm;
-function optApply(){const b=document.body;if(!b)return;b.classList.toggle('calm',calm());b.classList.toggle('nonums',!OPT.nums);b.classList.toggle('noshake',!OPT.shake);b.classList.toggle('lite',!!OPT.lite);b.classList.toggle('ui-wood',stWood());if(stWood())stFont()}
+function optApply(){const b=document.body;if(!b)return;b.classList.toggle('calm',calm());b.classList.toggle('nonums',!OPT.nums);b.classList.toggle('noshake',!OPT.shake);b.classList.toggle('lite',!!OPT.lite);b.classList.toggle('ui-wood',stWood())}
 let AC=null;const SND_LAST={};
 /* one short synth note: frequency (start → end), length in seconds, wave, loudness */
 function tone(f0,f1,d,w='square',v=.2,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
