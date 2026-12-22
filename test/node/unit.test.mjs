@@ -796,14 +796,13 @@ test('faction trader: kit steps cost coins and add region perks, gadgets only fo
 test('faction traders: every faction of a finished district has one, with two gadgets against the rival faction\'s later bosses (R2 part 11)', ()=>{
   const g=game();
   for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];
-   /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later".
-      Hofamstadt can be cleaned up since R3 part 10, its traders are the next part: take it out of LATER then */
-   const LATER=['hofamstadt'],reg=g.FACTIONS[k].reg;
-   if((g.REGIONS[reg].wip||LATER.includes(reg))&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
+   /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later" */
+   if(g.REGIONS[g.FACTIONS[k].reg].wip&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
    assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
    assert.ok(!(g.FACTIONS[k].soon||[]).length,`${k}: no perk left for later`);
    const R=g.FACTIONS[k].bosses,riv=Object.keys(g.FACTIONS).find(x=>x!==k&&g.FACTIONS[x].reg===g.FACTIONS[k].reg),gads=Object.values(g.GADGET).filter(G=>G.fac===k);
    assert.equal(gads.length,2,`${k} sells two gadgets`);
+   for(const ic of [T.ic,...gads.map(G=>G.ic)])assert.ok(g.ART.icons[ic],`${k}: icon ${ic} exists`); /* a missing icon breaks the whole district map */
    for(const G of gads){assert.ok(g.MON[G.boss]&&g.MON[G.boss].mech&&g.MON[G.boss].mech[G.k],`${G.n} blocks a real ability of ${G.boss}`);
     assert.ok(g.FACTIONS[riv].bosses.slice(1).includes(g.MON[G.boss].n),`${G.n} is against the rival's later bosses`)}
    assert.ok(!R.some(n=>gads.some(G=>g.MON[G.boss].n===n)),`${k} sells nothing against its own bosses`)}
