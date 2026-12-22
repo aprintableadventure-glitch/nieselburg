@@ -92,7 +92,7 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'They once wanted to understand the world and now mostly apply for the money to do so. They need the dorms’ floor space for a Centre of Excellence, which is excellent because the application says so. Everything that escapes from the basement is called a “spin-off”. Mrs Birzer would like to be one.',
   perks:['Crits, reproducible under laboratory conditions','More item drops, some of them mutated','Tonics from the lab stores'],e:{crit:.02,accP:.04,loot:.1},
   bosses:['Professor Edeltraud','Reviewer Number Two','The Grant That Applied for Itself']},
- /* R5 part 2 (22.12.2026): the two Weinburging factions. Their bosses come with the next parts (names here are the plan) */
+ /* R5 part 2 (22.12.2026): the two Weinburging factions. First minibosses since part 4; the second and end bosses come with the next parts (names here are the plan) */
  residents:{n:'Residents’ Association',reg:'weinburging',s:'roswitha',lead:'Hedge Warden Roswitha',c:'#94d26a',area:'w_hedge',
   d:'The people who moved in first and have been voting on everybody else ever since. One hedge height, one roof colour, quiet from twelve to three. They want no more houses, now that they have theirs, and they have been arguing about the bin shed since before it was built.',
   perks:['An armour as dense as the hedge','The recovery of somebody with a lawn chair and a view','Gear from the association’s garden shed'],e:{defP:.1,regenI:.25},soon:[2],
@@ -241,7 +241,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'w_hedge',t:'The strip of gravel between two hedges in Hedge Close, forty centimetres wide, “a detached plot in a sought-after street”. Both neighbours have objected, for the first time together'},
  {at:'w_show',t:'The garage of the second show home, painted door included, “a loft with drive-in access”. The door does not open. That has been added to the brochure as “quiet”'},
  {at:'w_bins',t:'Bin space number 41 in the bin shed, one metre by one metre twenty, “a ground-floor single with a roof garden and thirty-nine quiet neighbours”'},
- {at:'w_shell',t:'The second floor of a house in phase two that has only been given one floor, “air rights, unfurnished”. The crane has already asked about it'}]};
+ {at:'w_shell',t:'The second floor of a house in phase two that has only been given one floor, “air rights, unfurnished”. The crane has already asked about it'},
+ {at:'hedgewarden',t:'The playground, from the developers, who had promised it to forty families and needed the sand. The tower is “a maisonette with its own slide”'},
+ {at:'salesdirector',t:'The fourth show home, furnished, at a price Torsten will not talk about. The cardboard family stays in, as “quiet sitting tenants”. Their rent has gone up'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -320,7 +322,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'w_hedge',t:'NOTICE FROM HEDGE CLOSE: quiet from twelve to three. Whoever fought a barbecue on Tuesday at half past one is asked to come forward.'},
  {at:'w_show',t:'SHOW HOME PARK: open weekend with balloons. The balloons have been spoken to. Financing from the first smile.'},
  {at:'w_bins',t:'NOTICE FROM THE BIN SHED: collection has moved to Thursday, or February. Batteries do not go in with the paper. The paper has asked us to print this.'},
- {at:'w_shell',t:'PHASE TWO: visits only with a helmet, a guide and a deposit. If a wheelbarrow comes towards you, please let it through. It has a deadline.'}]};
+ {at:'w_shell',t:'PHASE TWO: visits only with a helmet, a guide and a deposit. If a wheelbarrow comes towards you, please let it through. It has a deadline.'},
+ {at:'hedgewarden',t:'SHOW HOME DEVELOPERS: our new site manager is now on duty. Hedges may be any height until Friday. After that they are phase three.'},
+ {at:'salesdirector',t:'RESIDENTS’ ASSOCIATION: a guest parking space has been made permanent. Four hours of debate, one resignation, one cake. The cake was correctly sorted.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

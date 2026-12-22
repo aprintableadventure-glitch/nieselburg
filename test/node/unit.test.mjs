@@ -587,6 +587,24 @@ test('Weinburging part 3: the Bin Shed and Phase Two open behind each faction ar
   assert.deepEqual([...g.birzerBuys('weinburging').map(b=>b.at)],['w_turf','w_hedge','w_show','w_bins','w_shell']);
   assert.equal(g.isOpen('h_picket'),false,'Hafenost stays shut');assert.equal(g.isOpen('b_lecture'),false,'Berggalgen stays shut');
 });
+/* ---------- R5 Weinburging part 4: the first minibosses decide the side ---------- */
+test('Weinburging part 4: Roswitha and Torsten guard the second faction areas like Brunhilde and Kevin, beating one joins the other side', ()=>{
+  const start=()=>{const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','weinburging');
+   for(const id of['w_turf','w_hedge','w_show','w_bins','w_shell']){st.ak[id]=g.AR[id].goal;g.story(id)}st.bossCD=0;return g};
+  const g=start(),st=g.st,M=g.MON;
+  assert.equal(g.AR.w_bins.boss,'roswitha');assert.equal(g.AR.w_shell.boss,'torsten');
+  for(const[k,h]of[['roswitha','brunhilde'],['torsten','kevin']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,290);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.equal(m.acc,o.acc);assert.equal(m.eva,o.eva);
+   for(const x of Object.values(m.mech))assert.ok(x.d,`${k} explains its own mechanic on the boss card`);
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`)}
+  assert.ok(g.bossReady(g.AR.w_bins)&&g.bossReady(g.AR.w_shell),'both ready before the choice');
+  g.factionJoin(g.AR.w_bins);assert.equal(st.fac,'developers','beat Roswitha: the Show Home Developers take you on');
+  assert.equal(g.bossReady(g.AR.w_shell),false,'Torsten is on your side now');assert.equal(g.bossReady(g.AR.w_bins),true,'Roswitha can be fought again');
+  st.flags.hedgewarden=1;assert.ok(g.birzerBuys('weinburging').some(b=>b.at==='hedgewarden'),'Mrs Birzer buys the playground');
+  assert.equal(g.regionCleared(),false,'a miniboss does not clear the district');
+  const g2=start();g2.factionJoin(g2.AR.w_shell);assert.equal(g2.st.fac,'residents','beat Torsten: the Residents’ Association takes you on');
+  assert.equal(g2.bossReady(g2.AR.w_bins),false,'Roswitha is on your side now');
+});
 /* ---------- R4 Berggalgen part 1: the line 6 and the campus hill ---------- */
 test('Berggalgen: the 6 runs, the Campus Hill Stop opens only on line 6 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.berggalgen;assert.equal(R.built,1,'the 6 runs');assert.ok(!R.wip,'no longer marked as still being built (R4 part 10)');assert.deepEqual(Array.from(R.boss),['b_plenary','b_grants']);
@@ -1311,9 +1329,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,24); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2; part 10: sharedfridge/selfgrant */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,26); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2; part 10: sharedfridge/selfgrant; R5 part 4: hedgewarden/salesdirector */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-12);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-13);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
