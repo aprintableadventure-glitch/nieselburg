@@ -541,7 +541,22 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300);clear()
         pg.locator('[data-a="zone"][data-v="berggalgen"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
         if 'Ludger' not in pg.locator('#main svg.map').first.inner_html():errs.append('Berggalgen map lacks the lodger window')
-        if os.environ.get('UI_SHOT'):pg.locator('#main svg.map').first.screenshot(path=os.environ['UI_SHOT'])
     except Exception as e:errs.append('Berggalgen lodger: '+str(e)[:120])
+    # the same for Weinburging (R5 part 13): the lodger lives in the old show home
+    sv['region']='weinburging';sv['flags'].update(boss_w_green=1,houserules=1,rclear_weinburging=1);sv['ak']['w_green']=180;sv['lodg']={'pick':{'block':'uwe','square':'bodo','street':'gernot','weinburging':'carsten'},'offer':{}}
+    pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
+    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
+    try:
+        for k in range(4):
+            try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+            except Exception:
+                if k==3:raise
+                pg.wait_for_timeout(400);clear()
+        pg.wait_for_timeout(300);clear()
+        pg.locator('[data-a="zone"][data-v="weinburging"]').first.click(timeout=2000);pg.wait_for_timeout(300);clear()
+        if 'Carsten' not in pg.locator('#main svg.map').first.inner_html():errs.append('Weinburging map lacks the lodger window')
+        if os.environ.get('UI_SHOT'):pg.locator('#main svg.map').first.screenshot(path=os.environ['UI_SHOT'])
+    except Exception as e:errs.append('Weinburging lodger: '+str(e)[:120])
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
