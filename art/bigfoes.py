@@ -2543,6 +2543,50 @@ def goldspade():
     for x,y in((6,14),(57,8),(6,38),(58,36)):c.line(x-3,y,x+3,y,'#a8d6ff');c.line(x,y-3,x,y+3,'#a8d6ff');c.px(x,y,WH)
     return c
 FOES.update({'traytower':traytower,'borrowspoon':borrowspoon,'forkwave':forkwave,'saladbar':saladbar,'barriertape':barriertape,'cementmixer':cementmixer,'sitegen':sitegen,'goldspade':goldspade})
+# ---------------- Berggalgen (R4 part 7, 22.12.2026): the second minibosses (~360), 128x128 ----------------
+def dishrota():
+    c=C(128,128);CORK='#cc9450';WOOD='#8a6142';OR='#cc6526';LN='#a99b8b';GL='#f2c14e'
+    c.rect(38,100,46,118,WOOD);c.rect(82,100,90,118,WOOD);c.rect(18,4,110,104,WOOD);c.rect(22,8,106,100,CORK);c.rect(28,12,100,98,'#f4efe6');c.rect(28,16,100,28,OR)
+    # arms are yellow rubber gloves: one fist holds a dish brush up, the other points at you
+    c.poly([(108,50),(118,34),(126,38),(114,62)],GL);c.ell(120,30,7,7,GL);c.poly([(20,60),(8,66),(10,74),(20,74)],GL);c.ell(9,69,8,6,GL);c.rect(0,66,4,69,GL)
+    c.rect(118,4,122,26,'#3b6fd1');c.rect(111,0,127,8,'#c9ced6')
+    shade3(c)
+    for x in range(112,127,3):c.rect(x,6,x+1,11,WH)
+    c.ell(64,12,4,4,R);c.px(62,10,WH);c.rect(34,20,60,21,WH);c.rect(34,24,50,24,WH);c.rect(80,20,94,24,WH)
+    eye(c,42,38,EYE,8,9);eye(c,70,38,EYE,8,9)
+    for d in range(3):c.line(37,30+d,53,36+d,K);c.line(83,30+d,67,36+d,K)
+    c.rect(50,55,70,57,K);c.rect(47,57,50,60,K);c.rect(70,57,73,60,K)
+    # the names on the left, the empty DONE column on the right
+    for i,y in enumerate(range(65,96,6)):
+        w=(26,34,22,38,30,28)[i];c.rect(33,y,33+w,y+1,LN);c.rect(82,y-2,88,y+3,'#d8ccbf');c.rect(83,y-1,87,y+2,WH)
+    c.rect(76,62,77,96,LN);c.rect(33,83,63,84,R)
+    # suds and a stack of plates that nobody has done
+    for x,y,q in((14,116,9),(30,120,7),(48,118,8),(66,121,6),(82,118,8),(100,120,7),(114,116,9),(24,110,5),(106,109,5)):c.ell(x,y,q,min(q,127-y),'#a8d6ff');c.ell(x-1,y-1,max(1,q-2),max(1,min(q-2,127-y)),WH);c.px(x+2,y+2,'#a8d6ff')
+    return c
+def reviewer2():
+    c=C(128,128);CO='#6c7380';SKN='#e8b48c';HAIR='#9aa3ad'
+    c.rect(46,104,58,122,'#2b2f36');c.rect(70,104,82,122,'#2b2f36');c.rect(40,118,58,125,'#4f463e');c.rect(68,118,86,125,'#4f463e')
+    c.poly([(44,46),(84,46),(94,70),(100,112),(28,112),(34,70)],CO)
+    c.poly([(40,50),(24,66),(16,80),(24,88),(42,72)],CO);c.poly([(88,50),(102,66),(108,86),(98,92),(84,74)],CO)
+    c.rect(47,12,81,46,SKN);c.ell(64,11,18,7,HAIR);c.ell(47,32,3,5,SKN);c.ell(81,32,3,5,SKN);c.ell(18,84,7,7,SKN)
+    # a manuscript under the arm, thick as a brick
+    c.rect(88,76,122,104,'#f4efe6')
+    # the red pen, carried like a lance
+    c.poly([(2,20),(10,18),(26,118),(18,120)],R);c.poly([(2,20),(10,18),(3,4)],'#f4efe6')
+    shade3(c)
+    c.rect(2,3,4,9,K);c.line(11,30,24,110,'#f6a5a8');c.ell(18,84,6,5,SKN)
+    # the review is anonymous: a black bar where the eyes should be
+    c.rect(43,25,85,34,K)
+    c.rect(56,41,72,42,K);c.rect(53,42,56,44,K);c.rect(72,42,75,44,K)
+    c.poly([(54,47),(74,47),(64,60)],WH);c.poly([(61,52),(67,52),(69,78),(64,84),(59,78)],'#97242c');c.line(64,86,64,111,'#474d58')
+    for y in(90,98,106):c.rect(67,y,69,y+2,'#2b2f36')
+    # the badge: a red 2, no name
+    c.rect(74,58,88,76,WH);c.rect(74,58,88,60,'#6fa0f0')
+    for x0,y0,x1,y1 in((78,63,84,64),(83,64,84,68),(78,68,84,69),(78,69,79,73),(78,73,84,74)):c.rect(x0,y0,x1,y1,R)
+    for i,y in enumerate(range(81,102,4)):c.rect(93,y,(116,110,118,114,117,106)[i],y+1,'#a99b8b')
+    c.line(92,80,118,102,R);c.line(93,80,119,102,R);c.line(118,80,92,102,R);c.line(119,80,93,102,R);c.rect(122,78,124,106,'#d8ccbf');c.rect(90,105,124,107,'#a99b8b')
+    return c
+FOES.update({'dishrota':dishrota,'reviewer2':reviewer2})
 def rle(row):
     o='';i=0
     while i<len(row):
