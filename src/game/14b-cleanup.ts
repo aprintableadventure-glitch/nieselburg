@@ -2,7 +2,7 @@
    changes where you can see it, and the next morning Gazette runs an article about it, so cleaning up feels like it really happens.
    CLEANUP: drawn on the V1/V2 maps (640×440 map units). at = condition (paperAt), pre:1 = drawn only BEFORE it is true (the mess),
    otherwise only after (paint, flowers, lights, the new lodger at the window). Shapes: tag (graffiti), bag (rubbish bag), paint (fresh
-   paint patch), sign (small board with text), tub (flower tub), drop (pigeon droppings), win (the zone's lodger at a lit window), hut (the harbour master's hut on its pier), box (window box), flag (faction flag with a word on it), lights (red crane light).
+   paint patch), sign (small board with text), tub (flower tub), drop (pigeon droppings), win (the zone's lodger at a lit window), hut (a hut on a post: the harbour master's on the pier, the bridge keeper's by the old bridge), box (window box), flag (faction flag with a word on it), lights (red crane light).
    FOLK: extra people on the map layer (mapLife), same at/pre rule; FOLK_GONE: people who leave once at is true.
    PAPER: one article per step. The next morning Gazette prints the first one that is due and not printed yet as its headline (st.paper.done);
    saves from before W2 count everything that already happened as printed, so they do not get a pile of old news ---------- */
@@ -34,7 +34,9 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]},
  {z:'hafenost',at:'lodge:hafenost',d:[['hut',317,24],['win',324,28]]},
  {z:'stadtalt',at:'clear',d:[['sign',250,6,142,14,'B. BIRZER HISTORIC HOMES','#f2c14e','#1f3a7a']]},
- {z:'stadtalt',at:'lodge:stadtalt',d:[['win',444,242]]}];
+ {z:'stadtalt',at:'lodge:stadtalt',d:[['win',444,242]]},
+ {z:'hofamstadt',at:'clear',d:[['sign',226,6,142,14,'B. BIRZER RIVERSIDE LIVING','#f2c14e','#1f3a7a']]}, /* R3 part 13 */
+ {z:'hofamstadt',at:'lodge:hofamstadt',d:[['hut',192,342],['win',199,346]]}];
 /* people who turn up once a place is cleaned up (sprite, x, y, size, animation class), and the Bench Council, which leaves the shelter after Big Gaz */
 const FOLK:{z:string,at:string,f:(string|number)[]}[]=[
  {z:'block',at:'boss:bunker',f:['cat',312,180,24,'sway']},
@@ -105,7 +107,9 @@ const PAPER:{id:string,at:string,head:()=>string,sub:()=>string,t:()=>string}[]=
  {id:'lodge_hafenost',at:'lodge:hafenost',head:()=>`Harbour master’s hut let to ${lodgerIn('hafenost')?.n||'a new tenant'}`,sub:()=>'“Waterside loft”, says Mrs Birzer. “Foghorn”, says the tenancy agreement',
   t:()=>`There is a light on at the end of the pier again, and curtains where the tide tables used to hang. ${lodgerIn('hafenost')?.d||''} The foghorn sounds at five. Mrs Birzer lists it as an alarm clock.`},
  {id:'lodge_stadtalt',at:'lodge:stadtalt',head:()=>`Somebody lives in Stadtalt: ${lodgerIn('stadtalt')?.n||'a new tenant'} moves in for good`,sub:()=>'First tenant behind the cathedral in years to stay longer than two nights',
-  t:()=>`Neighbours brought bread and salt and then asked for the wifi password, out of habit. ${lodgerIn('stadtalt')?.d||''} Mrs Birzer calls the attic “medieval charm”. The rent is from this century.`}];
+  t:()=>`Neighbours brought bread and salt and then asked for the wifi password, out of habit. ${lodgerIn('stadtalt')?.d||''} Mrs Birzer calls the attic “medieval charm”. The rent is from this century.`},
+ {id:'lodge_hofamstadt',at:'lodge:hofamstadt',head:()=>`${lodgerIn('hofamstadt')?.n||'A new tenant'} moves in by the old bridge`,sub:()=>'“Riverside apartment”, says Mrs Birzer. The flood marks on the wall say more',
+  t:()=>`The bridge keeper’s hut has a light on again. The boxes went on the top shelf first, on the neighbours’ advice. ${lodgerIn('hofamstadt')?.d||''} Mrs Birzer has put the floor in the contract as “occasionally waterfront”. The deposit includes a bucket.`}];
 const paperSt=()=>st.paper||(st.paper={done:[]});
 const paperDue=()=>PAPER.filter(P=>paperAt(P.at)&&!paperSt().done.includes(P.id));
 /* the next article: printed (and marked) when the morning Gazette shows; null when nothing new happened */

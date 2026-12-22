@@ -1,5 +1,5 @@
 /* ---------- W1 (18.12.2026): small lodgers. Every finished map frees one flat: after Big Red (the block), Saint Pidge (the market square),
-   Chair Eileen (the street) and, since 21.12.2026, the end boss of your district (Hafenost, Stadtalt; either side's boss counts). LODGE_DRAW of the six lodgers of that map apply, you pick one, the others move away.
+   Chair Eileen (the street) and, since 21.12.2026, the end boss of your district (Hafenost, Stadtalt, Hofamstadt; either side's boss counts). LODGE_DRAW of the six lodgers of that map apply, you pick one, the others move away.
    e = bonus while you fight on that map's areas (zone), g = bonus that holds everywhere (morna: cheaper at Morna, fxp: fishing XP).
    The pick lives in st.lodg.pick[zone] and is meant to survive the prestige "new journey" (V5) ---------- */
 const LODGE_DRAW=3;
@@ -8,7 +8,8 @@ const LODGE_MAP:{z:string,boss:string[],n:string,flat:string}[]=[
  {z:'square',boss:['toilet'],n:'Market square',flat:'The flat above the kebab shop on the square stands empty. Mrs Birzer bought it last week “as an investment” and wants it let by Friday.'},
  {z:'street',boss:['roof'],n:'The street',flat:'A bedsit on the street opposite Sunny Days is free. Mrs Birzer calls it a “compact city apartment”. It has a window, mostly.'},
  {z:'hafenost',boss:REGIONS.hafenost.boss||[],n:'Hafenost',flat:'The harbour master’s old hut at the end of the pier is empty now. Mrs Birzer had a bed put in and calls it a “waterside loft”. The foghorn is included in the rent.'},
- {z:'stadtalt',boss:REGIONS.stadtalt.boss||[],n:'Stadtalt',flat:'An attic room behind the cathedral is free, for the first time without a key box on the door. Mrs Birzer calls it “medieval charm”. She means the heating.'}];
+ {z:'stadtalt',boss:REGIONS.stadtalt.boss||[],n:'Stadtalt',flat:'An attic room behind the cathedral is free, for the first time without a key box on the door. Mrs Birzer calls it “medieval charm”. She means the heating.'},
+ {z:'hofamstadt',boss:REGIONS.hofamstadt.boss||[],n:'Hofamstadt',flat:'The bridge keeper’s hut by the old bridge is free and almost dry. Mrs Birzer calls it a “riverside apartment”. Twice a year the river calls it that too.'}];
 const LODGERS:Dict<{z:string,n:string,d:string,e?:Dict,g?:Dict}>={
  guenther:{z:'block',n:'Günther Untermiete',d:'Has lived in the storage room “temporarily” since 1987. Knows which tenants still owe Mrs Birzer.',e:{mc:.1}},
  waltraud:{z:'block',n:'Sister Waltraud',d:'A night nurse who never sleeps and hears everything. Leaves plasters on your doormat.',e:{regenI:.15}},
@@ -40,7 +41,14 @@ const LODGERS:Dict<{z:string,n:string,d:string,e?:Dict,g?:Dict}>={
  traugott:{z:'stadtalt',n:'Dr Traugott Fußnote',d:'Is writing the complete history of the old town. After nine volumes he has reached 1150.',e:{xp:.1}},
  mechthild:{z:'stadtalt',n:'Mechthild Mittagsruhe',d:'Insists on quiet from noon to three. Even the foes have started to lower their voices.',e:{eslow:.05}},
  valentin:{z:'stadtalt',n:'Valentin Vorkaufsrecht',d:'Buys things shortly before others want them. Lets you have the coins, he only likes the paperwork.',e:{mc:.1}},
- ottilie:{z:'stadtalt',n:'Ottilie Orgelpfeife',d:'Practises the cathedral organ at full volume. Everyone flinches on the same beat, which helps.',e:{crit:.05}}};
+ ottilie:{z:'stadtalt',n:'Ottilie Orgelpfeife',d:'Practises the cathedral organ at full volume. Everyone flinches on the same beat, which helps.',e:{crit:.05}},
+ /* Hofamstadt (R3 part 13, 22.12.2026) */
+ kunibert:{z:'hofamstadt',n:'Kunibert Kahn',d:'Has pushed a flat boat up the river with a pole all his life. Shows you where to push.',e:{dmgP:.06}},
+ walburga:{z:'hofamstadt',n:'Walburga Wechselbad',d:'Swims in the river every morning, ice or no ice. Says a cold shock closes any wound.',e:{regenI:.15}},
+ otto:{z:'hofamstadt',n:'Otto Obergärig',d:'Brews in the bathtub and cooks with what is left over. Your lunch has never been so filling.',e:{feed:.15}},
+ schorsch:{z:'hofamstadt',n:'Schorsch Schleuse',d:'A lock keeper. Nothing gets past him quickly, and he sees no reason to make an exception for foes.',e:{eslow:.05}},
+ traudl:{z:'hofamstadt',n:'Traudl Treibgut',d:'Pulls everything out of the river, dries it on the line and asks whether it is yours.',e:{loot:.1}},
+ wiebke:{z:'hofamstadt',n:'Wiebke Wasserstand',d:'Reads the river gauge at six every morning and writes down every odd thing that drifts past.',e:{rare:.25}}};
 const lodgSt=()=>st.lodg||(st.lodg={pick:{},offer:{}});
 const lodgeOpen=M=>M.boss.some(b=>st.flags['boss_'+b]);
 /* a boss win that frees a flat nobody has moved into yet (the note after the fight) */
