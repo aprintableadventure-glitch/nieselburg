@@ -89,6 +89,12 @@ const MON={
  floodgolem:{n:'Flood Barrier Golem',tp:'armoured',lv:240,s:'floodgolem',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['floodboard',.03],['floodboots',.02]]},
  icequeue:{n:'The Ice Cream Queue',el:['cold',.4],tp:'brute',act:'stun',lv:240,s:'icequeue',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['mooringpin',.04],['floodtee',.02],['puntpole2h',.015]]},
  bikehydra:{n:'The Bicycle Rack Hydra',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'bikehydra',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['lostbikehelmet',.5],['mooringpin',.5],['puntpole2h',.3]]},
+ /* V3 Berggalgen (R4 part 1, 22.12.2026): the arrival area on the campus hill, where the 6 stops. What a university leaves lying about.
+    Values come from FOE_CURVE (AREA_LV), lv/hp/dm here are only the shape (the same as Gate 3 in Hafenost) */
+ exampapers:{n:'Exam Paper Swarm',tp:'swift',lv:240,s:'exampapers',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['freshertee',.03],['examsandals',.02]]},
+ oldbackpack:{n:'Backpack in Its Fourteenth Semester',tp:'armoured',lv:240,s:'oldbackpack',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['semesterbinder',.03],['examsandals',.02]]},
+ goulash:{n:'Canteen Goulash, Too Old to Die',el:['fire',.4],tp:'brute',act:'stun',lv:240,s:'goulash',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['pointerstick',.04],['freshertee',.02],['tsquare2h',.015]]},
+ facultyowl:{n:'The Faculty Owl on Its Ninth Energy Drink',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'facultyowl',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['lecturebobble',.5],['pointerstick',.5],['tsquare2h',.3]]},
  /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
     Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
  beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},

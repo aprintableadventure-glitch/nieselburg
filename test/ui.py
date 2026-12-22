@@ -336,6 +336,24 @@ with sync_playwright() as p:
         t=pg.locator('#main').inner_text()
         if 'Key Box Supplier' not in t or 'Pre-Approved Planning Permit' not in t:errs.append('Key Box Supplier (R2 part 11) not shown')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
+    # R4 part 1: Berggalgen, the 6 stops at the campus hill; its map, area card and "still being built" note show
+    sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='berggalgen';sh['zone']='berggalgen';sh['intro']=False;sh['csq']=[]
+    pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sh))+")")
+    pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
+    try:
+        for k in range(4):
+            try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+            except Exception:
+                if k==3:raise
+                pg.wait_for_timeout(400);clear()
+        pg.wait_for_timeout(300);clear()
+        pg.locator('[data-a="zone"][data-v="city"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
+        if 'Still being built' not in pg.locator('#main').inner_text():errs.append('Berggalgen: no "still being built" note on the line card')
+        pg.locator('[data-a="zone"][data-v="berggalgen"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
+        pg.locator('svg.map [data-a="area"][data-v="b_campus"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+        if 'Exam Paper Swarm' not in pg.locator('#main').inner_text():errs.append('Campus Hill foes not listed')
+    except Exception as e:errs.append('berggalgen: '+str(e)[:120])
     # R3 part 1: Hofamstadt, the 12 stops at the swan meadow; its map and area card show
     sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='hofamstadt';sh['zone']='hofamstadt';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(o_swan=120,o_beer=130,o_flat=130)  # R3 parts 2 and 3: meadow and both first faction areas cleared, the second ones open
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))

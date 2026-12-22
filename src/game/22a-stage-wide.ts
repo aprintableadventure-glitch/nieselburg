@@ -820,3 +820,31 @@ Object.assign(BGW,{
   r(16,110,124,20,'#177d7d');r(19,112,118,16,'#2db3a6');for(let i=24;i<134;i+=14)r(i,119,7,2,'#70dcc9');
   box(r,34,80,84,20,'#fbf7ee');box(r,28,88,12,24,'#f4efe6');box(r,112,88,12,24,'#f4efe6');box(r,40,96,72,14,'#f4efe6');r(75,97,1,13,'#d8ccbf');r(40,109,72,2,'#a99b8b');r(32,112,4,3,'#474d58');r(116,112,4,3,'#474d58');
   r(28,99,96,3,'#c8323b');r(70,95,12,10,'#c8323b');r(73,98,6,4,'#fbf7ee')}});
+/* ---------------- Berggalgen (R4, 22.12.2026) ---------------- */
+Object.assign(BGW,{
+ /* the Campus Hill Stop: the concrete university on its hill, dorm towers with towels on the left, the labs' green smoke on the right,
+    the notice board with its tear-off strips, the owl's empty plinth, the bus shelter; a slab forecourt with a hopscotch of formulas */
+ b_campus(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#bdf2e6'],0,56);for(const[cx,cy]of[[70,8],[196,5]] as [number,number][]){r(cx,cy,30,5,'#fbf7ee');r(cx+7,cy-4,15,4,'#fbf7ee');r(cx,cy+4,30,1,'#c9ced6')}
+  /* the hill */
+  for(let i=0;i<256;i++){const h=fl(18*Math.sin((i+10)/88));r(i,50-h,1,50+h,'#5a8a44')}speckle(r,rnd,0,52,256,44,['#3d6b34','#94d26a'],120);
+  /* dorm towers: a balcony for every colour of towel */
+  for(const[tx,ty]of[[4,18],[34,26]] as [number,number][]){box(r,tx,ty,26,78-ty,'#d8ccbf');r(tx,ty,26,3,'#fbf7ee');for(let y=ty+6;y<72;y+=9)for(let k=0;k<3;k++){r(tx+3+k*8,y,5,4,rnd()<.35?'#f2c14e':'#2c4ba6');r(tx+2+k*8,y+4,7,2,['#c8323b','#2db3a6','#ee7ab4','#f09440','#6fa0f0'][fl(rnd()*5)])}}
+  /* a lab on the right with a chimney and a cheerful green cloud */
+  box(r,216,38,40,40,'#f4efe6');r(216,38,40,3,'#c9ced6');for(const y of[46,56,66]){r(220,y,36,5,'#177d7d');r(220,y,36,1,'#2db3a6')}box(r,222,18,7,20,'#9aa3ad');r(222,18,7,3,'#c8323b');for(const[sx,sy,w]of[[224,12,8],[229,7,11],[237,3,13]] as number[][]){r(sx,sy,w,5,'#94d26a');r(sx+2,sy-2,w-4,2,'#d2efa6')}
+  /* the main building: raw concrete, ribbon windows, a tilted lecture hall on top, wide steps, a banner */
+  box(r,74,34,132,56,'#9aa3ad');r(74,34,132,3,'#c9ced6');box(r,92,18,58,17,'#c9ced6');r(96,24,50,5,'#2b2f36');for(let i=100;i<146;i+=9)r(i,24,1,5,'#c9ced6');r(92,33,58,2,'#474d58');
+  for(const y of[42,54,66]){r(78,y,124,7,'#2f5a7a');r(78,y,124,1,'#1f3a52');for(let i=78;i<202;i+=10){r(i,y,1,7,'#c9ced6');if(rnd()<.3)r(i+2,y+2,7,4,'#faea9c')}}
+  for(let i=80;i<200;i+=17)r(i,38+fl(rnd()*3),1,16+fl(rnd()*30),'#7d7267');
+  r(126,72,36,18,'#2b2f36');r(129,74,14,16,'#4a7ea6');r(145,74,14,16,'#4a7ea6');r(131,76,3,5,'#a8d6ff');r(147,76,3,5,'#a8d6ff');
+  r(84,46,30,24,'#97242c');r(84,46,30,2,'#c8323b');r(88,52,22,2,'#fbf7ee');r(88,57,16,2,'#fbf7ee');r(88,62,19,2,'#fbf7ee');
+  for(let k=0;k<3;k++){r(116-k*6,88+k*3,56+k*12,3,k%2?'#c9ced6':'#d8ccbf');r(116-k*6,90+k*3,56+k*12,1,'#7d7267')}
+  /* the forecourt: concrete slabs, weeds in the joints, somebody's formula in chalk */
+  floorP(r,'#a99b8b','#7d7267',true,128,30,30);speckle(r,rnd,0,BGW_FL+2,256,46,['#d8ccbf','#7d7267'],90);for(let i=0;i<16;i++){const wx=fl(rnd()*250),wy=BGW_FL+[3,8,14,22,32][i%5];r(wx,wy-2,1,2,'#52a84a');r(wx+2,wy-3,1,3,'#3d6b34')}
+  for(const[cx,cy,w]of[[104,124,8],[116,122,3],[116,127,7],[128,125,6],[139,122,2],[139,122,9],[139,128,9],[153,125,5]] as number[][])r(cx,cy,w,1,'#fbf7ee');r(108,120,1,8,'#fbf7ee');r(131,122,1,7,'#fbf7ee');
+  /* the notice board: rooms wanted, rooms wanted, one room offered */
+  box(r,10,60,58,34,'#5e3f28');r(13,63,52,28,'#cc9450');r(14,94,4,14,'#3e2a1f');r(60,94,4,14,'#3e2a1f');r(8,57,62,4,'#8a6142');
+  for(const[nx,ny,c]of[[15,65,'#fbf7ee'],[28,64,'#faea9c'],[41,66,'#fbf7ee'],[53,64,'#a8d6ff'],[21,79,'#f9c2dc'],[46,79,'#fbf7ee']] as [number,number,string][]){r(nx,ny,10,8,c);r(nx+2,ny+2,6,1,'#474d58');r(nx+2,ny+4,4,1,'#474d58');for(let k=0;k<5;k++)if(rnd()<.7)r(nx+k*2,ny+8,1,3,c);r(nx+4,ny-1,2,2,'#c8323b')}
+  /* the owl's plinth without its owl, two footprints left in the bronze */
+  box(r,196,78,30,28,'#d8ccbf');box(r,192,74,38,5,'#f4efe6');box(r,192,104,38,5,'#a99b8b');r(203,86,16,8,'#c49a22');r(205,88,12,1,'#806418');r(205,91,9,1,'#806418');r(204,73,5,1,'#177d7d');r(213,73,5,1,'#177d7d');
+  /* bicycles on the rack */
+  for(const bx of[234,246]){r(bx,96,9,1,'#34373c');r(bx-1,97,1,8,'#34373c');r(bx+9,97,1,8,'#34373c');r(bx,105,9,1,'#34373c');r(bx+4,90,1,11,bx<240?'#c8323b':'#2db3a6');r(bx+2,89,6,1,'#1b1b22')}}});

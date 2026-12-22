@@ -2088,6 +2088,60 @@ def showhome():
     c.ell(23,92,6,6,'#2b2f36');c.ell(23,92,3,3,T);c.rect(22,91,24,93,WH)   # the bell camera
     return c
 FOES.update({'highwater':highwater,'showhome':showhome})
+# ---------------- Berggalgen (R4 part 1, 22.12.2026): the campus hill, where the 6 stops ----------------
+def exampapers():
+    c=C(64,64);P='#fbf7ee';P2='#d8ccbf';LN='#9aa3ad'
+    for pts,col in((((2,8),(20,2),(25,20),(7,26)),P2),(((40,2),(60,8),(54,27),(35,20)),P),(((46,34),(63,31),(63,52),(50,54)),P2),(((0,36),(14,33),(17,53),(3,56)),P)):c.poly(pts,col)
+    c.rect(16,18,47,60,P);shade3(c)
+    for x,y,w in((9,10,9),(10,14,9),(11,18,8),(43,8,11),(42,12,11),(41,16,9),(51,38,9),(52,42,9),(52,46,8),(4,40,8),(5,44,8),(5,48,8)):c.line(x,y,x+w,y-w//5,LN)
+    c.poly([(40,18),(48,18),(48,26)],P2);c.line(40,18,47,25,K)   # a dog-ear
+    mood(c,24,39,27,'angry',col=K,w=4,h=6,my=39,mw=12)
+    for y in(46,50,54):c.line(19,y,31,y,'#3b6fd1')
+    for d in(0,1,2):c.rect(36+d,45,36+d,57,R)
+    c.rect(36,45,44,47,R);c.rect(36,50,42,52,R);c.line(33,59,46,59,R)   # the mark
+    return c
+def oldbackpack():
+    c=C(64,64);B='#2c4ba6';D='#1b2550';T='#2db3a6'
+    c.rect(12,3,52,14,T);c.ell(12,8,4,6,T);c.ell(52,8,4,6,'#177d7d');c.rect(20,2,22,16,'#5e3f28');c.rect(42,2,44,16,'#5e3f28')
+    c.rect(12,18,52,56,B);c.ell(32,20,20,6,B);c.rect(15,38,49,56,D);c.ell(8,36,5,11,D);c.ell(56,36,5,11,D);c.rect(4,46,11,52,MT);c.rect(53,46,60,52,MT)
+    c.rect(17,57,27,61,'#5e3f28');c.rect(37,57,47,61,'#5e3f28')
+    shade3(c);mood(c,22,41,25,'angry',col=Y,w=5,h=5,mouth=False)
+    c.rect(14,36,50,41,K)
+    for x in range(15,50,4):c.rect(x,36,x+1,38,Y);c.rect(x+2,39,x+3,41,Y)   # the zip is the mouth
+    c.rect(50,41,52,46,Y)
+    c.ell(22,48,4,4,R);c.rect(20,48,24,48,WH);c.rect(30,45,38,51,WH);c.line(31,47,37,47,K);c.line(31,49,35,49,K);c.ell(44,49,3,3,'#94d26a');c.px(43,48,K);c.px(45,48,K)
+    c.poly([(47,18),(56,12),(60,20),(51,26)],WH);c.line(50,19,56,16,MD);c.line(51,22,57,19,MD);return c
+def goulash():
+    c=C(64,64);G='#cc6526';G2='#8a3d16'
+    c.rect(8,34,55,59,MT);c.ell(32,59,23,3,MT);c.rect(1,38,8,44,MD);c.rect(55,38,62,44,MD)
+    c.ell(32,28,26,11,G);c.ell(20,17,11,9,G);c.ell(44,19,10,8,G);c.rect(13,34,18,49,G);c.ell(15,50,3,3,G);c.rect(41,34,47,42,G);c.ell(44,43,4,3,G);c.rect(27,34,30,39,G)
+    shade3(c)
+    for x,y,rx,ry in((32,22,4,3),(9,28,4,3),(54,28,3,3),(24,36,3,2)):c.ell(x,y,rx,ry,G2);c.px(x-1,y-1,'#f09440')
+    for x,y in((38,31),(14,23),(50,22)):c.rect(x,y,x+2,y+1,'#94d26a')
+    c.ell(20,16,6,6,WH);c.ell(44,18,5,5,WH);c.rect(18,17,21,21,K);c.rect(42,18,45,22,K);c.px(18,17,WH);c.px(42,18,WH)
+    for d in(0,1):c.line(12,8+d,26,11+d,K);c.line(38,12+d,51,9+d,K)
+    c.rect(20,28,44,33,K)
+    for x in(22,28,34,40):c.rect(x,28,x+2,30,WH)
+    c.rect(26,48,40,55,WH);c.line(28,50,38,50,K);c.line(28,53,34,53,R)   # the date on the label
+    c.line(56,8,60,32,MD);c.line(57,8,61,32,MD);c.ell(54,6,5,4,MT);c.ell(54,5,3,2,G2)
+    for x,y in((6,4),(8,8),(5,12),(33,2),(31,6),(34,10)):c.rect(x,y,x+1,y+2,WH)
+    return c
+def facultyowl():
+    c=C(64,64);B='#177d7d';D='#0e4650';V='#2db3a6';H='#2b2f36'
+    c.ell(30,42,19,18,B);c.ell(30,24,18,13,B);c.ell(9,42,5,14,D);c.ell(50,38,5,10,D);c.ell(30,46,11,12,V)
+    c.poly([(2,9),(30,2),(58,9),(30,16)],H);c.rect(16,10,44,16,H)
+    c.rect(49,44,59,60,R);c.rect(20,59,27,62,Y);c.rect(33,59,40,62,Y)
+    shade3(c)
+    c.line(54,9,54,20,Y);c.line(55,9,55,20,Y);c.rect(52,20,57,25,Y)
+    for y in(42,47,52):
+        for x in range(23+(y%2)*3,39,6):c.line(x,y,x+1,y+1,B);c.line(x+2,y+1,x+3,y,B)
+    for x in(21,39):c.ell(x,25,8,8,D);c.ell(x,25,7,7,Y);c.ell(x,25,5,5,'#faea9c')
+    c.rect(20,23,22,26,K);c.rect(39,25,41,28,K);c.px(20,23,WH);c.px(39,25,WH)   # the pupils do not agree
+    c.poly([(26,30),(35,30),(30,38)],'#f09440')
+    c.rect(49,49,59,53,WH);c.line(54,45,52,49,Y);c.line(52,49,56,51,Y);c.line(56,51,53,57,Y);c.rect(51,43,57,43,MT)
+    for x,y in((3,22),(60,30),(6,60)):c.line(x,y,x-2,y+3,'#faea9c');c.line(x-2,y+3,x+1,y+4,'#faea9c');c.line(x+1,y+4,x-1,y+8,'#faea9c')
+    return c
+FOES.update({'exampapers':exampapers,'oldbackpack':oldbackpack,'goulash':goulash,'facultyowl':facultyowl})
 def rle(row):
     o='';i=0
     while i<len(row):
