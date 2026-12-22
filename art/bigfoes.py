@@ -2951,6 +2951,66 @@ def selfgrant():
     for x,y in((0,58),(114,96),(1,96),(118,60)):c.rect(x,y,x+9,y+11,WH);c.rect(x+2,y+2,x+7,y+2,ST);c.rect(x+2,y+5,x+6,y+5,ST);c.rect(x+5,y+7,x+8,y+9,'#52a84a')
     return c
 FOES.update({'sharedfridge':sharedfridge,'selfgrant':selfgrant})
+# ---------------- Weinburging (R5 part 1, 22.12.2026): the new estate, where the 11 turns round ----------------
+def cargobikes():
+    c=C(64,64);T='#2db3a6';V='#9a6dcf';W2='#cc9450'
+    def wheel(x,y,r):
+        c.ell(x,y,r,r,'#474d58');c.ell(x,y,r-2,r-2,MT)
+    wheel(52,52,9);wheel(35,54,7);wheel(12,54,7)
+    c.rect(40,18,58,38,V);c.rect(25,14,45,38,Y);c.rect(3,20,31,49,T);c.rect(3,20,31,25,W2)     # the shield wall
+    c.poly([(32,46),(48,50),(48,53),(32,50)],'#97242c');c.poly([(46,30),(49,30),(53,50),(50,50)],'#97242c');c.rect(42,28,54,31,'#2b2f36')
+    shade3(c)
+    for x,y,r in((52,52,5),(35,54,3),(12,54,3)):
+        c.line(x-r,y,x+r,y,MD);c.line(x,y-r,x,y+r,MD);c.rect(x-1,y-1,x+1,y+1,K)
+    for x,t,b,col in((7,2,20,R),(29,0,14,'#f09440'),(52,3,18,Y)):
+        c.rect(x,t,x+1,b,K);c.poly([(x+2,t),(x+12,t+4),(x+2,t+8)],col)
+    c.rect(28,17,42,18,'#c49a22');c.rect(48,22,55,23,'#673c92')
+    mood(c,8,21,31,'angry',col=WH,w=5,h=5,my=41,mw=12)
+    c.rect(9,33,10,35,K);c.rect(22,33,23,35,K)
+    c.rect(6,44,14,47,WH);c.line(7,45,12,45,K);return c      # the number plate nobody asked for
+def perfecthedge():
+    c=C(64,64);G='#3d6b34';G2='#5a8a44';D='#2e4a2b'
+    c.poly([(4,18),(12,11),(61,11),(61,54),(53,61),(4,61)],D);c.rect(4,18,53,61,G);c.poly([(4,18),(12,11),(61,11),(53,18)],G2)
+    shade3(c)
+    import random;rr=random.Random(11)
+    for i in range(120):
+        x,y=rr.randrange(6,50),rr.randrange(21,58);col=(G2,D,'#52803e')[i%3];c.px(x,y,col);c.px(x+1,y,col);c.px(x+(i%2),y+1,col)
+    for i in range(26):
+        x,y=rr.randrange(12,55),rr.randrange(13,17);c.px(x,y,'#94d26a');c.px(x+1,y,'#94d26a')
+    c.rect(11,3,50,11,K);c.rect(12,4,49,10,Y);c.rect(12,9,49,10,'#c49a22');c.rect(25,5,36,8,'#94d26a');c.rect(29,5,31,8,WH);c.line(27,5,27,8,K);c.line(34,5,34,8,K)   # dead level
+    for x,y,x1,y1 in((13,26,22,34),(34,26,43,34)):c.rect(x-1,y-1,x1+1,y1+1,D)
+    mood(c,15,36,27,'angry',col=WH,w=6,h=6,my=43,mw=18);c.rect(15,29,17,32,K);c.rect(36,29,38,32,K)
+    c.line(19,46,37,46,D)
+    for d in(0,1,2):c.line(1,38+d,12,50+d,MT if d<2 else MD);c.line(1,50+d,12,38+d,MT if d<2 else MD)
+    c.ell(14,53,3,3,R);c.ell(14,36,3,3,R);c.px(14,53,D);c.px(14,36,D)   # its own shears
+    c.rect(44,50,53,56,WH);c.line(46,52,51,52,K);c.line(46,54,49,54,K);return c
+def weedburner():
+    c=C(64,64);BO='#c8323b'
+    c.rect(56,6,58,56,MD);c.rect(48,6,58,8,MD);c.rect(30,57,60,60,MD);c.ell(56,57,6,6,'#2b2f36');c.ell(56,57,2,2,MT)
+    c.rect(26,16,51,56,BO);c.ell(38,16,12,6,BO);c.rect(33,5,44,10,MT);c.rect(36,2,41,5,MD)
+    c.poly([(26,46),(16,52),(16,55),(27,50)],'#2b2f36');c.poly([(14,53),(18,53),(14,26),(11,26)],MT);c.rect(9,20,17,27,'#b58a62')
+    shade3(c)
+    for pts,col in((((1,3),(6,10),(9,0),(14,9),(20,2),(22,13),(17,21),(8,21),(2,14)),'#cc6526'),(((5,10),(10,5),(14,11),(18,8),(18,15),(15,20),(9,20),(5,15)),'#f09440'),(((9,13),(12,10),(15,14),(14,19),(10,19)),'#faea9c')):c.poly(pts,col)
+    mood(c,29,43,23,'angry',col=WH,w=5,h=5,my=36,mw=12);c.rect(30,25,31,27,K);c.rect(44,25,45,27,K)
+    c.poly([(38,40),(47,53),(29,53)],K);c.poly([(38,42),(45,52),(31,52)],Y);c.rect(38,45,39,48,K);c.rect(38,50,39,50,K)
+    for x,y in((4,58),(11,60),(20,59)):c.line(x,y,x-1,y-5,'#3d6b34');c.line(x+1,y,x+3,y-4,'#52a84a')   # the weeds are fine
+    c.rect(2,61,24,62,'#a99b8b');return c
+def solargnome():
+    c=C(64,64);B='#3b6fd1';H='#c8323b';S='#2c4ba6'
+    c.rect(16,38,48,56,B);c.ell(12,44,6,6,B);c.ell(52,44,6,6,B);c.rect(17,56,29,61,'#5e3f28');c.rect(35,56,47,61,'#5e3f28');c.rect(16,50,48,53,'#3e2a1f')
+    c.ell(32,30,14,9,SK);c.poly([(35,0),(50,25),(15,25)],H)
+    c.poly([(16,32),(48,32),(42,47),(32,55),(22,47)],WH);c.poly([(33,6),(45,22),(26,22)],S)
+    c.rect(3,40,13,56,Y);c.rect(2,38,14,40,'#2b2f36');c.rect(3,56,13,58,'#2b2f36')
+    shade3(c)
+    for y in(12,17):c.line(29,y,41,y,'#6fa0f0')
+    c.line(34,7,34,22,'#6fa0f0');c.line(39,14,39,22,'#6fa0f0')            # a solar panel where the bobble should be
+    for x in(23,36):c.ell(x+2,30,4,3,'#faea9c');c.rect(x+1,29,x+3,31,Y);c.px(x+2,30,K)
+    c.line(19,25,28,27,K);c.line(45,25,36,27,K);c.ell(32,34,3,2,'#c4926a');c.rect(27,40,37,41,K)
+    c.rect(29,49,35,54,Y);c.rect(31,51,33,52,'#3e2a1f')
+    c.rect(6,43,10,53,'#fbf7ee');c.line(8,42,8,54,'#faea9c')
+    for x,y in((8,6),(55,8),(59,26),(3,22)):c.line(x,y,x-3,y+4,'#faea9c');c.line(x-3,y+4,x+1,y+5,'#faea9c');c.line(x+1,y+5,x-2,y+10,'#faea9c')
+    return c
+FOES.update({'cargobikes':cargobikes,'perfecthedge':perfecthedge,'weedburner':weedburner,'solargnome':solargnome})
 def rle(row):
     o='';i=0
     while i<len(row):

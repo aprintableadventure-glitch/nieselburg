@@ -23,7 +23,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   d:'The university on the hill: flat-share castings, queues at the canteen, labs, funding applications, exam panic and a fridge nobody cleans.',
   plan:'Micro-apartments at macro prices. Twelve square metres, “fully furnished” (one hook).',
   bye:'The 6 leaves without you, packed with students who are all late for the same exam.'},
- weinburging:{n:'Weinburging',line:11,c:'#b06ad1',x:584,y:398,path:[[280,312],[420,340],[540,388]],lv:[230,450],built:0,
+ weinburging:{n:'Weinburging',line:11,c:'#b06ad1',x:584,y:398,path:[[280,312],[420,340],[540,388]],lv:[230,450],built:1,wip:1,
   d:'The new estates in the south: show homes, front-garden contests, convoys of cargo bikes and owners’ meetings about the bin shed.',
   plan:'More new builds. Then more after that.',
   bye:'The 11 leaves without you. Three cargo bikes are strapped to the front and nobody is happy about it.'}};
@@ -39,11 +39,12 @@ function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||region
 /* R1: a region's own map opens once you ride its line (or everything in the DEV_OPEN build) and it has areas */
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
-const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372},berggalgen:{x:84,y:372}};
+const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372},berggalgen:{x:84,y:372},weinburging:{x:84,y:372}};
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
 REGION_SIGNS.berggalgen=[[606,152,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the lab block itself stays a sign; part 11: moved to the east block, the lab stores need the room */
+REGION_SIGNS.weinburging=[[168,226,'HEDGE CLOSE','#f4efe6',10],[340,210,'THE LAST FARM','#f4efe6',10],[546,112,'SHOW HOME PARK','#f4efe6',10],[560,396,'PLOTS 41 TO 96','#f4efe6',10]]; /* R5 part 1: later areas replace these signs */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -225,7 +226,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_plenary',t:'The marquee on the forecourt and the lawn under it, “communal living with plenty of fresh air”. The motion against it is still being discussed'},
  {at:'b_grants',t:'The Grants Office, all fourteen forms included. She filled one in by mistake and has been getting money for it ever since'},
  {at:'sharedfridge',t:'All four student dorms on the west slope, “co-living with a kitchen”, from the Lab Administration, on the morning the electricity bill came'},
- {at:'selfgrant',t:'The whole lab block, dome included, for the price of the outstanding stationery. The rent will be applied for once a month, in advance'}]};
+ {at:'selfgrant',t:'The whole lab block, dome included, for the price of the outstanding stationery. The rent will be applied for once a month, in advance'}],
+ weinburging:[
+ {at:'w_turf',t:'The turning loop of the 11, inside and outside, “a circular plot with constant transport links”. The bus has been asked to turn somewhere else'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -297,7 +300,10 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_plenary',t:'THE PLENARY: adjourned, says the Lab Administration. All open motions are being dealt with by the shredder, in the order they came in.'},
  {at:'b_grants',t:'GRANTS OFFICE: now run by the Student Collective. Forty euros for everybody. Please queue in any order you can agree on.'},
  {at:'sharedfridge',t:'HOUSE 1 TO 4, NEWLY LET: every room now has its own fridge. Every fridge has its own meter. Every meter has its own fee.'},
- {at:'selfgrant',t:'LABORATORY LIVING: bright rooms with fume cupboard. Please apply in writing. Applications that arrive by themselves will not be considered.'}]};
+ {at:'selfgrant',t:'LABORATORY LIVING: bright rooms with fume cupboard. Please apply in writing. Applications that arrive by themselves will not be considered.'}],
+ weinburging:[
+ {at:'region',t:'BIRZER PROPERTIES: now buying in Weinburging. New builds from the plan. The plan is still being drawn, reservations are not.'},
+ {at:'w_turf',t:'FOR SALE: terraced house, identical to the one next door, but dearer, because of the neighbours. Hedge height by arrangement with everybody.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

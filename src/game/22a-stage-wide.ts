@@ -1130,3 +1130,31 @@ Object.assign(BGW,{
   /* everything that has not been filed yet, and a line to queue behind */
   r(0,108,256,3,'#f2c14e');for(let i=0;i<256;i+=16)r(i,108,8,3,'#1b1b22');for(let i=0;i<34;i++){const px=fl(rnd()*246),py=114+fl(rnd()*26);r(px,py,8,4,i%4?'#f4efe6':'#faea9c');r(px+1,py+1,5,1,'#a99b8b');if(i%5===0)r(px+5,py+2,2,1,'#c8323b')}
   box(r,6,114,22,20,'#cc9450');r(6,114,22,3,'#e8c088');for(let k=0;k<4;k++)r(9+k*4,108+(k%2)*2,4,7,['#fbf7ee','#faea9c','#fbf7ee','#f6a5a8'][k])}});
+
+/* ---------------- Weinburging (R5, 22.12.2026) ---------------- */
+Object.assign(BGW,{
+ /* the Fresh Turf Stop: a row of the same little house with hedges cut to the same line, a show home with flags and a crane behind it on the
+    right, a board with the picture of exactly this street, saplings tied to posts and a lawn that is still mostly rolled up */
+ w_turf(r,x,rnd){bands(r,['#6fa0f0','#a8d6ff','#bdf2e6','#fbf7ee'],0,62);for(const[cx,cy]of[[28,10],[118,6]] as [number,number][]){r(cx,cy,34,5,'#fbf7ee');r(cx+8,cy-4,16,4,'#fbf7ee');r(cx,cy+4,34,1,'#c9ced6')}
+  /* the crane over the next forty houses */
+  r(222,4,4,60,'#f2c14e');for(let y=8;y<60;y+=6)r(223,y,2,1,'#806418');r(176,4,78,4,'#f2c14e');r(176,7,78,1,'#c49a22');r(190,8,1,16,'#1b1b22');box(r,184,24,13,5,'#c8323b');
+  r(0,58,256,38,'#5a8a44');speckle(r,rnd,0,60,256,30,['#3d6b34','#94d26a'],90);
+  /* five houses, one design: only the number is different, and one curtain */
+  for(let k=0;k<5;k++){const px=2+k*35;box(r,px,44,30,40,'#f4efe6');for(let i=0;i<15;i++)r(px-3+i,43-i,36-2*i,1,i%4===3?'#97242c':'#c8323b');r(px-3,43,36,2,'#97242c');r(px+22,30,4,9,'#7d7267');
+   for(const wx of[4,19]){r(px+wx-1,48,9,9,'#c9ced6');r(px+wx,49,7,7,'#4a7ea6');r(px+wx,49,3,2,'#a8d6ff');r(px+wx+3,49,1,7,'#c9ced6')}if(k===2)r(px+22,49,4,7,'#ee7ab4');
+   box(r,px+11,64,9,20,'#5e3f28');r(px+17,74,1,2,'#f2c14e');r(px+13,59,5,4,'#2c4ba6');r(px+14+(k%2),60,1,2,'#fbf7ee');r(px+16,60,1,2,'#fbf7ee');r(px+3,66,6,8,'#7fb0d0');r(px+22,66,6,8,'#7fb0d0')}
+  /* the hedges in front, dead level, a taut string along the top */
+  for(let k=0;k<5;k++){const px=k*35-2;box(r,px,76,13,20,'#3d6b34');r(px,76,13,2,'#94d26a');box(r,px+24,76,12,20,'#3d6b34');r(px+24,76,12,2,'#94d26a')}speckle(r,rnd,0,80,172,14,['#2e4a2b','#5a8a44'],70);r(0,73,174,1,'#e8636d');
+  /* the show home: a white cube that costs more than the row, a purple flag, a red carpet, a balloon at the door */
+  box(r,184,40,62,48,'#fbf7ee');box(r,176,40,78,7,'#474d58');r(190,52,34,22,'#2f5a7a');r(190,52,34,1,'#a8d6ff');for(const px of[201,212])r(px,52,1,22,'#c9ced6');r(193,55,4,10,'#7fb0d0');r(204,55,3,8,'#7fb0d0');box(r,230,56,11,32,'#9a6dcf');r(238,72,1,3,'#f2c14e');r(188,78,38,5,'#2db3a6');r(192,80,28,1,'#bdf2e6');
+  for(const px of[179,250]){r(px,26,1,64,'#c9ced6');r(px+1,27,px>200?5:10,14,'#9a6dcf');r(px+2,31,px>200?3:6,2,'#fbf7ee')}
+  r(244,60,1,16,'#1b1b22');r(241,51,7,9,'#c8323b');r(242,52,2,2,'#f6a5a8');for(let y=88;y<96;y++)r(230-(y-88),y,13+(y-88),1,'#c8323b');
+  /* the square: pale slabs, very clean, one of them already replaced */
+  floorP(r,'#d8ccbf','#a99b8b',true,128,30,30);speckle(r,rnd,0,BGW_FL+2,256,46,['#f4efe6','#a99b8b'],70);
+  /* the board with the picture of this street: the same houses, the same family, a sun that has been added */
+  box(r,14,66,52,32,'#a0703a');r(17,69,46,26,'#a8d6ff');r(17,86,46,9,'#94d26a');for(let k=0;k<3;k++){r(20+k*12,79,9,9,'#fbf7ee');r(19+k*12,76,11,3,'#c8323b')}r(56,71,5,5,'#f2c14e');for(let k=0;k<4;k++)r(33+k*4,88+(k>1?2:0),2,5-(k>1?2:0),['#3b6fd1','#ee7ab4','#f2c14e','#2db3a6'][k]);r(20,98,4,10,'#5e3f28');r(56,98,4,10,'#5e3f28');
+  /* saplings, held by three posts each */
+  for(const px of[92,152]){r(px,62,3,42,'#8a6142');for(const d of[-9,9]){r(px+d,82,3,24,'#cc9450');r(px+d,82,1,24,'#e8c088')}r(px-8,87,20,2,'#5e3f28');r(px-7,50,17,11,'#52a84a');r(px-4,46,11,6,'#94d26a');r(px-10,55,6,5,'#3d6b34');r(px+8,56,6,4,'#3d6b34')}
+  /* the lawn: one strip laid, three still rolled up, a label on each */
+  r(176,112,80,8,'#52a84a');r(176,112,80,2,'#94d26a');r(176,119,80,2,'#6e4a24');speckle(r,rnd,177,114,76,5,['#3d6b34','#94d26a'],36);
+  for(const[px,py]of[[196,98],[214,98],[205,87]] as [number,number][]){box(r,px,py,16,13,'#3d6b34');r(px+1,py,14,2,'#94d26a');r(px+4,py+4,8,6,'#6e4a24');r(px+6,py+6,4,2,'#52a84a')}r(229,103,9,6,'#fbf7ee');r(231,105,5,1,'#474d58')}});

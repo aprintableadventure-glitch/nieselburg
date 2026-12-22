@@ -557,6 +557,86 @@ def berggalgen():
     R(c,143,2,153,5,'#c49a22');R(c,144,3,152,4,'#f2c14e');c.line(131,9,140,9,'#a8d6ff');c.line(131,10,140,10,'#7fb0d0');R(c,135,9,137,11,'#97242c')
     for x,y in((140,17),(142,19),(145,18),(157,15),(158,18)):c.px(x,y,'#fbf7ee');c.px(x+1,y,'#d8ccbf')
     return c
+def weinburging():
+    """Weinburging (V3, R5): the new estate at the end of the line. The road and the turning loop of the 11 at the bottom, a square with
+    fresh turf still in rolls above the road, the finished rows of the Residents' Association in the north-west, the show home park and the
+    building site of the developers in the north-east, the last farm between them, the bin shed, the playground and empty plots in the south."""
+    c=C(W,H);R(c,0,0,W,H,'#5a8a44');noise(c,0,0,W,H,['#52803e','#649650','#4a7438'],1500)
+    PATH='#d8ccbf';JOINT='#a99b8b'
+    def lane(x0,y0,x1,y1):
+        R(c,x0,y0,x1,y1,PATH)
+        for k in range(0,max(x1-x0,y1-y0),4):
+            if x1-x0>y1-y0:c.px(x0+k,y0+(k//4)%max(1,y1-y0),JOINT)
+            else:c.px(x0+(k//4)%max(1,x1-x0),y0+k,JOINT)
+    # the west: three rows of the same little house, one hedge height, one lawn, a trampoline in every garden but one
+    R(c,0,0,70,72,'#5a8a44');noise(c,0,0,70,72,['#52803e','#649650'],260)
+    lane(0,20,70,24);lane(0,46,70,50);lane(66,0,70,74);lane(30,46,34,75)
+    def house(x,y,roof='#c8323b',wall='#f4efe6'):
+        R(c,x,y,x+11,y+10,wall);R(c,x-1,y,x+12,y+6,roof);tall(x-1,y,x+12,y+10,4);c.line(x-1,y+2,x+11,y+2,dark(roof,.8));c.line(x-1,y+4,x+11,y+4,dark(roof,.8))
+        R(c,x+1,y+7,x+3,y+9,'#a8d6ff');R(c,x+7,y+7,x+9,y+9,'#a8d6ff');R(c,x+4,y+7,x+6,y+10,'#5e3f28')
+    n=0
+    for y0 in(9,35,60):
+        for x0 in(3,19,35,51):
+            if y0==60 and x0>=35:continue   # the square and the path to it are here
+            house(x0,y0-(0 if y0<60 else 1));gy=y0-7
+            R(c,x0-2,gy,x0-1,gy+6,'#2e4a2b');R(c,x0-2,gy-1,x0+13,gy,'#2e4a2b');R(c,x0+12,gy,x0+13,gy+6,'#2e4a2b')
+            n+=1
+            if n!=6:c.ell(x0+3,gy+3,2,1,'#2c4ba6');c.px(x0+3,gy+3,'#6fa0f0')
+            else:R(c,x0+1,gy+2,x0+6,gy+5,'#8a6142');c.px(x0+2,gy+2,'#c8323b');c.px(x0+4,gy+3,'#94d26a')   # the one vegetable patch, under discussion
+            R(c,x0+8,gy+2,x0+10,gy+4,'#a0703a')
+    # the middle: the last farm, which has not sold: a brown roof, a silo, a field in stripes, the pond of the drainage plan
+    R(c,73,2,97,30,'#c49a22')
+    for y in range(3,30,3):c.line(73,y,96,y,'#806418')
+    for y in range(4,30,3):
+        for x in range(74,96,3):c.px(x+y%2,y,'#faea9c')
+    R(c,76,36,92,46,'#d8ccbf');R(c,75,35,93,42,'#5e3f28');tall(75,35,93,46,5);R(c,83,42,87,46,'#3e2a1f');c.line(75,38,92,38,'#3e2a1f')
+    c.ell(96,42,2,3,'#9aa3ad');tall(94,38,99,46,7);R(c,74,48,78,51,'#2e7a3e');c.px(74,51,K);c.px(77,51,K);c.px(79,50,'#c8323b')
+    # the east: the show home park, five houses for five different lives, flags, a red carpet, a car park without a car
+    R(c,100,0,160,34,'#94d26a');noise(c,100,0,160,34,['#8ac45f','#a4dc7a'],120)
+    lane(100,20,160,24);lane(100,0,103,74)
+    for x,y,roof,wall in((106,6,'#2b2f36','#fbf7ee'),(120,6,'#2c4ba6','#faea9c'),(134,6,'#f09440','#f4efe6'),(147,6,'#2e7a3e','#f9c2dc')):
+        house(x,y,roof,wall);R(c,x+4,y+10,x+6,20,'#c8323b')
+        c.line(x-2,y+4,x-2,y+13,'#9aa3ad');R(c,x-1,y+4,x+1,y+6,['#c8323b','#f2c14e','#3b6fd1','#ee7ab4'][x%4])
+    R(c,107,26,121,33,'#fbf7ee');tall(107,26,121,33,4);R(c,107,26,121,28,'#9a6dcf');R(c,109,29,119,32,'#a8d6ff')   # the sales office
+    # below it the building site: brown ground, shells without roofs, scaffolding, a crane, the earth heap
+    R(c,104,37,160,73,'#8a6142');noise(c,104,37,160,73,['#7a5638','#9a7050','#6e4a24'],260)
+    for x,y in((108,42),(126,42),(108,58)):
+        R(c,x,y,x+13,y+11,'#cc9450');tall(x,y,x+13,y+11,3);R(c,x+2,y+2,x+11,y+9,'#4f463e');c.line(x+6,y+2,x+6,y+8,'#cc9450')
+        for k in range(0,14,3):c.line(x+k,y-1,x+k,y+11,'#c9ced6')
+        c.line(x,y+4,x+12,y+4,'#c9ced6')
+    c.ell(148,64,9,6,'#6e4a24');c.ell(147,62,6,4,'#8a6142');c.px(147,58,'#c8323b');c.px(147,59,'#9aa3ad')
+    R(c,146,38,149,56,'#f2c14e');tall(146,38,149,56,6);R(c,126,38,158,40,'#f2c14e');c.line(130,40,130,46,'#2b2f36');R(c,128,46,133,48,'#c8323b')
+    R(c,127,60,136,66,'#f2c14e');R(c,130,57,134,60,'#a8d6ff');c.line(136,61,139,57,'#c49a22');c.px(140,59,'#2b2f36');R(c,126,66,137,68,'#2b2f36')      # the digger
+    # the square by the stop: pale slabs, turf half rolled out, saplings tied to three posts each
+    R(c,34,64,50,68,PATH);R(c,50,56,96,73,PATH);noise(c,50,56,96,73,['#c9bcae','#e6dcd0'],110)
+    for x in range(50,96,6):c.line(x,56,x,72,JOINT)
+    for y in(62,68):c.line(50,y,95,y,JOINT)
+    for i,x in enumerate((74,79,84,89)):
+        R(c,x,58,x+4,62+i,'#52a84a');c.ell(x+1,63+i,1,1,'#2e7a3e');c.px(x+2,63+i,'#6e4a24')
+    for x in(53,69,93):c.line(x,58,x,63,'#a0703a');c.px(x-1,57,'#94d26a');c.px(x,56,'#94d26a');c.px(x+1,57,'#94d26a');c.px(x-1,63,'#a0703a');c.px(x+1,63,'#a0703a')
+    # the road
+    R(c,0,75,W,84,'#34373c');noise(c,0,75,W,84,['#3a3e44','#2f3237'],220)
+    for x in range(0,W,7):c.line(x,79,x+3,79,'#c9b27a')
+    R(c,0,74,W,75,JOINT);R(c,0,84,W,85,JOINT)
+    # south: the bin shed, the best building of the estate; every bin has a number and every number has a neighbour
+    R(c,50,88,82,98,'#a0703a');tall(50,88,82,98,4);R(c,49,87,83,90,'#2f5a7a')
+    for i,x in enumerate(range(52,81,4)):R(c,x,92,x+3,97,['#2e7a3e','#3b6fd1','#c49a22','#474d58'][i%4]);c.px(x+1,93,'#f4efe6')
+    R(c,48,98,84,107,PATH);R(c,58,101,60,103,'#f4efe6');R(c,63,101,65,103,'#f4efe6');R(c,68,101,70,103,'#f4efe6')     # chairs for the meeting about it
+    # the playground, open from three to five
+    R(c,90,88,114,106,'#e8c088');noise(c,90,88,114,106,['#dcb47a','#f0cc98'],70)
+    c.line(93,92,101,92,'#c8323b');c.line(93,92,93,98,'#c8323b');c.line(101,92,101,98,'#c8323b');c.px(96,95,'#2b2f36');c.px(98,95,'#2b2f36')
+    c.line(105,92,110,99,'#f2c14e');c.line(105,91,110,98,'#f2c14e');c.line(105,92,105,99,'#3b6fd1');c.ell(97,102,3,1,'#c49a22');R(c,108,101,112,104,'#f4efe6')
+    for x in range(89,116,3):c.line(x,86,x,87,'#c9ced6')
+    # plots 41 to 96: pegs, string and signs that say SOLD
+    R(c,120,88,160,110,'#8a6142');noise(c,120,88,160,110,['#7a5638','#9a7050','#5a8a44'],170)
+    for x in(120,133,146,159):c.line(x,88,x,109,'#f4efe6')
+    for y in(88,98,109):c.line(120,y,159,y,'#f4efe6')
+    for x in(125,138,151):
+        for y in(92,102):R(c,x,y,x+4,y+2,'#c8323b');c.px(x+1,y+2,'#5e3f28')
+    # the turning loop of the 11 at the bottom left; the bus stop is finished, the shelter is on order
+    c.ell(21,97,15,9,'#34373c');c.ell(21,98,8,4,'#52a84a');R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#9a6dcf')
+    for x,y in((2,90),(4,104),(40,90),(42,104),(86,92),(86,104),(71,8),(71,26),(98,52),(99,10),(156,30),(140,30),(128,30),(74,54)):tree(c,x,y,1 if y<60 else 2)
+    return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c
 def pigeon(f):
@@ -565,10 +645,10 @@ def pigeon(f):
     else:c.px(3,5,'#c8323b');c.px(3,4,'#c8323b')
     return c
 out={'block':uri(img(depth(block()))),'square':uri(img(depth(square()))),'street':uri(img(depth(street()))),
- 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far()))),'stadtalt':uri(img(depth(stadtalt()))),'hofamstadt':uri(img(depth(hofamstadt()))),'berggalgen':uri(img(depth(berggalgen())))}
+ 'car1':uri(img(depth(car('#3b6fd1')))),'car2':uri(img(depth(car('#c8323b')))),'car3':uri(img(depth(car('#e9e3c8')))),'pg0':uri(img(depth(pigeon(0)))),'pg1':uri(img(depth(pigeon(1)))),'city':uri(img(depth(city()))),'hafenost':uri(img(depth(hafenost()))),'trades':uri(img(depth(trades()))),'tfar':uri(img(depth(far()))),'stadtalt':uri(img(depth(stadtalt()))),'hofamstadt':uri(img(depth(hofamstadt()))),'berggalgen':uri(img(depth(berggalgen()))),'weinburging':uri(img(depth(weinburging())))}
 import os
 json.dump(out,open(os.environ.get('MAPS_OUT','/home/claude/art/maps.json'),'w'))
 if __name__=='__main__':
-    for n in('block','square','street','city','hafenost','trades','tfar','stadtalt','hofamstadt','berggalgen'):
+    for n in('block','square','street','city','hafenost','trades','tfar','stadtalt','hofamstadt','berggalgen','weinburging'):
         im=Image.open(io.BytesIO(base64.b64decode(out[n].split(',')[1])));im.resize((640,440),0).save(f'/tmp/map_{n}.png')
     print({k:len(v) for k,v in out.items()})
