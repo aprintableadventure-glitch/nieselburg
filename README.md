@@ -19,5 +19,5 @@ npm run build:live   # also replaces index.html (the live game)
 npm run check        # type check with tsc
 python3 test/check.py   # pages load without errors
 python3 test/ui.py      # clicks through every tab of the test build
-node test/node/bot.mjs 0,0-5,3-4 10 400 out.jsonl 1 strong,medium,weak   # bot, 10 seeded runs per class and profile, no browser
+node test/node/bot.mjs 0,0-5,3-4 10 400 out.jsonl 1   # bot (profile strong), 10 seeded runs per class, no browser
 ```

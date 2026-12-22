@@ -36,7 +36,7 @@ jobs:
       - name: click through every tab
         run: python3 test/ui.py
 
-  # Short balance bot run with fixed seeds (ROADMAP T1): 4 classes x 3 profiles, 1 seed, 250 h.
+  # Short balance bot run with fixed seeds (ROADMAP T1): 4 classes, profile strong only (Lutz, 22.12.2026), 1 seed, 250 h.
   # The bot is deterministic per seed, so the table only changes when the code does. Result in the job summary and as an artifact.
   bot:
     runs-on: ubuntu-latest
@@ -49,9 +49,9 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - name: bot run
-        run: node test/node/bot.mjs 0,1-2,3-4,5 1 250 bot-ci.jsonl 1 strong,medium,weak
+        run: node test/node/bot.mjs 0,1-2,3-4,5 1 250 bot-ci.jsonl 1 strong
       - name: summary
-        run: node test/node/ci-summary.mjs bot-ci.jsonl 12 >> "$GITHUB_STEP_SUMMARY"
+        run: node test/node/ci-summary.mjs bot-ci.jsonl 4 >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

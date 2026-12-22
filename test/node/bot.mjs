@@ -1,5 +1,5 @@
 // Bot runs in Node, no browser: node test/node/bot.mjs <classes: tree directions 0-5 or hybrids like 0-5, e.g. 0,0-5,3-4> <runs per class> [max hours] [out.jsonl] [first seed] [profiles]
-// profiles: comma list of strong, medium, weak (default all three; see test/sim2.js). BOT_NAKED=1 adds the naked run (no gear).
+// profiles: comma list of strong, medium, weak (default strong: the only balance yardstick since 22.12.2026, Lutz; see test/sim2.js). BOT_NAKED=1 adds the naked run (no gear).
 // Every run has its own seed (seed = first seed + run number), so a run can be repeated exactly. Needs `npm run build` (test/sim.js).
 import fs from 'node:fs';import path from 'node:path';import {fork} from 'node:child_process';import os from 'node:os';
 import {makeContext,load} from './env.mjs';
@@ -19,7 +19,7 @@ if(process.argv[2]==='--one'){ // child: one run
 const classes=(process.argv[2]||'0').split(',');
 for(const c of classes)if(!/^[0-5](-[0-5])?$/.test(c)){console.error(`unknown class "${c}": use a direction 0-5 or a hybrid like 0-3 (21 classes: 0..5 and a-b with a<b)`);process.exit(2)}
 const runs=+(process.argv[3]||3),maxH=+(process.argv[4]||400),out=process.argv[5],seed0=+(process.argv[6]||1);
-const profs=(process.argv[7]||(process.env.BOT_NAKED?'medium':'strong,medium,weak')).split(',');
+const profs=(process.argv[7]||(process.env.BOT_NAKED?'medium':'strong')).split(',');
 const jobs=[];for(const p of profs)for(const c of classes)for(let i=0;i<runs;i++)jobs.push([c,seed0+i,p]);
 const par=Math.max(1,os.cpus().length),res=[];let next=0;
 await new Promise(done=>{let active=0;const go=()=>{if(next>=jobs.length&&!active)return done();while(active<par&&next<jobs.length){const [c,s,p]=jobs[next++];active++;
@@ -30,7 +30,7 @@ await new Promise(done=>{let active=0;const go=()=>{if(next>=jobs.length&&!activ
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null};
 const BOSS=['Big Red','Saint Pidge','Chair Eileen','Big Gaz'];
 const pc=x=>x==null?'-':(x>=0?'+':'')+Math.round(x*100)+'%';
-console.log('\nper boss: median level over boss level / median farm hours / runs won  (targets: strong +0-5%, medium +10%, weak +20-30% with farming)');
+console.log('\nper boss: median level over boss level / median farm hours / runs won  (target: strong +0-5%)');
 console.log('profile  class      '+BOSS.map(b=>b.padEnd(20)).join(''));
 for(const p of profs)for(const c of [...classes,'all']){const R=res.filter(r=>r.prof===p&&(c==='all'||r.cls===c));if(!R.length)continue;
   const col=n=>{const w=R.map(r=>r.first?.[n]).filter(x=>x);return `${pc(med(w.map(x=>x.over)))} / ${med(w.map(x=>x.farmH))??'-'}h / ${w.length}/${R.length}`};
