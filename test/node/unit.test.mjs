@@ -2739,3 +2739,8 @@ test('foes behind the bus pay coins that grow with their area, everything before
   assert.ok(mean('t_tip1')<25,'stage 1 of the trade grounds is open before the bus and keeps its coins');
   assert.ok(mean('busstop')<15,'nothing changes before Big Gaz');
 });
+test('Watchman starts with a damage bonus, shown on his start talent', ()=>{
+  const g=game(),e=g.clsRootE('1-5');
+  /* Aim and Stamina bring no damage of their own; without this he needed 36-49 tries for the first district miniboss */
+  assert.equal(e.md,.4);assert.equal(e.ma,.3);assert.equal(e.accDmg,.08);assert.equal(e.hpdmg,.02);
+});
