@@ -112,6 +112,7 @@ Object.assign(ICON_OF,{lateapron:'apron',bigwhisk:'spoon',dishboots:'boots',meal
 Object.assign(ICON_OF,{partyponcho:'anorak',glowbaton:'torch',stickyslippers:'shoes',micstand2h:'ropepost',guestlist:'clipboard',lastrecord:'lid',hostgown:'cloak',readtweed:'waistcoat',paperknife:'knife',hardback:'pad',shelfladder2h:'rail',foreverlibcard:'card',datestamp:'mallet',silentgown:'smock'}); /* R4 Berggalgen part 8: the third grounds against the beaten faction */
 Object.assign(ICON_OF,{padlockchain:'chain',skitrousers:'trousers',carriagelever:'crowbar',approvalstamp:'mallet',tentparka:'anorak',votecard:'flag',plenaryboots:'wellies',tentpole2h:'ropepost',castingvote:'card',plenarygavel:'mallet',minutescoat:'cloak',grantcardi:'fleece',longstapler:'poker',intray:'lid',tubepipe2h:'rail',blankapproval:'clipboard',signingpen:'knife',fundersuit:'jacket'}); /* R4 Berggalgen part 9: the fourth grounds against the beaten faction */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
+Object.assign(ICON_OF,{movingtee:'tee',edgingiron:'poker',turfclogs:'shoes',patiolid:'lid',solarcap:'cap',fencepost2h:'plank',rowkey:'bigkey',hedgeruler:'cue',gnomecoat:'cloak'}); /* R5 Weinburging: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{drillhelmet:'hardhat',drillhammer:'mallet',drillsign:'board',drillblanket:'cloak',drillpyjamas:'joggers',drillslippers:'socks',drillalarm:'pendant',drilltoast:'biscuit'}); /* R4 Berggalgen: Fire Drill set */
@@ -189,6 +190,10 @@ Object.assign(ITEMS,{
  freshertee:{n:'Freshers’ Week T-Shirt, 2009',sl:'body',st:{hp:70,eva:12,resF:.12},t:'#2e7a3e'},pointerstick:{n:'Telescopic Lecture Pointer',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#9aa3ad'},
  examsandals:{n:'Sandals for Every Weather and Every Exam',sl:'feet',st:{def:10,hp:30,eva:6},t:'#8a6142'},semesterbinder:{n:'Ring Binder, Still Shrink-Wrapped',sl:'off',st:{def:16,hp:30},t:'#3b6fd1'},
  lecturebobble:{n:'Bobble Hat Left in Lecture Hall 3',sl:'head',st:{hp:40,eva:14,resL:.15},t:'#f2c14e'},
+ /* V3 Weinburging (R5 part 1): loot from the Fresh Turf Stop, as strong as Gate 3's */
+ movingtee:{n:'Moving-In Day T-Shirt, One Size for Everybody Who Helped',sl:'body',st:{hp:70,eva:12,resF:.12},t:'#9a6dcf'},edgingiron:{n:'Edging Iron for a Lawn With Corners',sl:'main',st:{apen:0.12,dmg:38,acc:16},t:'#9aa3ad'},
+ turfclogs:{n:'Garden Clogs That Have Never Met Soil',sl:'feet',st:{def:10,hp:30,eva:6},t:'#2db3a6'},patiolid:{n:'Glass Top of the Patio Table',sl:'off',st:{def:16,hp:30},t:'#a8d6ff'},
+ solarcap:{n:'Sun Cap With a Solar Fan',sl:'head',st:{hp:40,eva:14,resL:.15},t:'#f2c14e'},
  reeferhat:{n:'Reefer Beanie',sl:'head',st:{hp:40,eva:14,resC:.15},t:'#3b6fd1'},
  /* F1/R1 part 2: loot from the two faction areas (Canteen Yard: Night Shift Union, Glass Office Car Park: Logistics Management) */
  unionfleece:{n:'Union Fleece',sl:'body',st:{hp:80,def:12,resF:.12},t:'#c8323b'},lockerkey:{n:'Locker Key on a Lanyard',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c8323b'},
@@ -324,6 +329,7 @@ Object.assign(ITEMS,{
  flagpole2h:{n:'Tour Guide’s Flag Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
  puntpole2h:{n:'Five-Metre Punt Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#b58a62'},
  tsquare2h:{n:'Two-Metre T-Square From the Architects',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#cc9450'},
+ fencepost2h:{n:'Fence Post, Concrete Still On',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#a99b8b'},
  crowbar2h:{n:'Two-Metre Crowbar',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
  soupaddle:{n:'Industrial Soup Paddle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
  flipchart:{n:'Flip-Chart Easel',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5a34'},
@@ -417,6 +423,8 @@ Object.assign(ITEMS,{
  goldscoop:{n:'The Golden Ice Cream Scoop',sl:'main',uq:'legendary',st:{apen:.2,dmg:91,acc:33,twice:.08},t:'#f2c14e'},
  luckypen:{n:'The Pen That Has Passed Every Exam',sl:'trinket',uq:'mythic',st:{eva:23,acc:23,coin:5,rare:.3},t:'#3b6fd1'},
  goldpointer:{n:'The Dean’s Golden Pointer',sl:'main',uq:'legendary',st:{apen:.2,dmg:89,acc:35,twice:.08},t:'#f2c14e'},
+ rowkey:{n:'The Key That Fits Every House in the Row',sl:'trinket',uq:'mythic',st:{eva:23,acc:23,coin:5,rare:.3},t:'#c9ced6'},
+ hedgeruler:{n:'The Golden Hedge Ruler',sl:'main',uq:'legendary',st:{apen:.2,dmg:89,acc:35,twice:.08},t:'#f2c14e'},
  trackno:{n:'Tracking Number That Updates Itself',sl:'trinket',uq:'mythic',st:{eva:26,acc:20,coin:5,rare:.3},t:'#f4efe6'},
  goldjack:{n:'The Golden Pallet Jack Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:92,acc:32,twice:.08},t:'#f2c14e'},
  lastfork:{n:'The Last Clean Fork in the House',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c9ced6'},
@@ -633,6 +641,7 @@ Object.assign(ITEMS,{
  stonecardi:{n:'The Gargoyle’s Stone Cardigan',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resL:.25,resF:.1},t:'#9aa3ad'},
  hydrajersey:{n:'The Three-Headed Cycling Jersey',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resL:.25,resC:.1},t:'#2db3a6'},
  owlgown:{n:'The Owl’s Professorial Gown',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resL:.25,resF:.1},t:'#177d7d'},
+ gnomecoat:{n:'The Gnome’s All-Weather Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resL:.25,resF:.1},t:'#3b6fd1'},
  reefercoat:{n:'The Hermit’s Reefer Coat',sl:'body',uq:'divine',st:{hp:160,def:14,regenP:.006,resC:.25,resL:.1},t:'#3b6fd1'},
  birdseed:{n:'Bag of Birdseed',sl:'trinket',uq:'mythic',st:{eva:20,coin:5,rare:.3},t:'#d9a24b'},
  sparegavel:{n:'Chair Eileen’s Spare Gavel',sl:'main',uq:'legendary',st:{apen:.18,dmg:72,acc:26,stun:.12},t:'#5b3d22'},

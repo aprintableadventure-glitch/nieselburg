@@ -95,6 +95,12 @@ const MON={
  oldbackpack:{n:'Backpack in Its Fourteenth Semester',tp:'armoured',lv:240,s:'oldbackpack',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['semesterbinder',.03],['examsandals',.02]]},
  goulash:{n:'Canteen Goulash, Too Old to Die',el:['fire',.4],tp:'brute',act:'stun',lv:240,s:'goulash',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['pointerstick',.04],['freshertee',.02],['tsquare2h',.015]]},
  facultyowl:{n:'The Faculty Owl on Its Ninth Energy Drink',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'facultyowl',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['lecturebobble',.5],['pointerstick',.5],['tsquare2h',.3]]},
+ /* V3 Weinburging (R5 part 1, 22.12.2026): the arrival area on the new estate, where the 11 turns round. What grows in a street that was finished in March.
+    Values come from FOE_CURVE (AREA_LV), lv/hp/dm here are only the shape (the same as Gate 3 in Hafenost) */
+ cargobikes:{n:'Cargo Bike Phalanx',tp:'swift',lv:240,s:'cargobikes',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['movingtee',.03],['turfclogs',.02]]},
+ perfecthedge:{n:'Hedge Trimmed to Perfection',tp:'armoured',lv:240,s:'perfecthedge',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['patiolid',.03],['turfclogs',.02]]},
+ weedburner:{n:'Weed Burner That Also Got the Fence',el:['fire',.4],tp:'brute',act:'stun',lv:240,s:'weedburner',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['edgingiron',.04],['movingtee',.02],['fencepost2h',.015]]},
+ solargnome:{n:'The Solar Gnome That Charged All Summer',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'solargnome',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['solarcap',.5],['edgingiron',.5],['fencepost2h',.3]]},
  /* V3 Berggalgen (R4 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
     Student Collective, the Shared Kitchen: food that has lived in the student dorm longer than any of the students */
  yoghurt:{n:'Communal Yoghurt Nobody Will Admit To',lv:260,s:'yoghurt',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['fridgepadlock',.03],['threejumpers',.02]]},
