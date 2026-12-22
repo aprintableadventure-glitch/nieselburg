@@ -33,6 +33,8 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'hofamstadt',at:'fac:lofts',d:[['flag',572,204,'#2db3a6','#1b1b22','QUIET'],['flag',588,54,'#2db3a6','#1b1b22','QUIET']]},
  {z:'berggalgen',at:'fac:collective',d:[['flag',128,100,'#cc6526','#1b1b22','OCCUPIED'],['flag',304,62,'#cc6526','#1b1b22','OCCUPIED']]}, /* R4 part 4 */
  {z:'berggalgen',at:'fac:labadmin',d:[['flag',552,114,'#6fa0f0','#1b1b22','FUNDED'],['flag',602,206,'#6fa0f0','#1b1b22','FUNDED']]},
+ {z:'weinburging',at:'fac:residents',d:[['flag',58,84,'#94d26a','#1b1b22','TIDY'],['flag',344,336,'#94d26a','#1b1b22','TIDY']]}, /* R5 part 4 */
+ {z:'weinburging',at:'fac:developers',d:[['flag',420,108,'#f2c14e','#1b1b22','PHASE 3'],['flag',572,166,'#f2c14e','#1b1b22','PHASE 3']]},
  {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]},
  {z:'hafenost',at:'lodge:hafenost',d:[['hut',317,24],['win',324,28]]},
  {z:'stadtalt',at:'clear',d:[['sign',250,6,142,14,'B. BIRZER HISTORIC HOMES','#f2c14e','#1f3a7a']]},
@@ -112,6 +114,11 @@ const PAPER:{id:string,at:string,head:()=>string,sub:()=>string,t:()=>string}[]=
   t:()=>'Since the professor lost her fight, the caretaker has half a shelf in the shared kitchen. Floor Speaker Malte calls him “a comrade, provisionally”. Mrs Birzer has no view on tuition, only on the number of hooks per room.'},
  {id:'fac_labadmin',at:'fac:labadmin',head:()=>'Kumpfmühl caretaker joins university laboratory as “Sample 1”',sub:()=>'Students call it a sell-out. The meeting to confirm this has been postponed',
   t:()=>'Since the floor speaker lost his fight, the caretaker wears a white coat on the campus hill. Professor Edeltraud calls him “statistically significant”. Mrs Birzer has no view on science, only on the bicycle cellar.'},
+ /* R5 Weinburging part 4: whose side the caretaker took on the new estate */
+ {id:'fac_residents',at:'fac:residents',head:()=>'Kumpfmühl caretaker admitted to Residents’ Association, eleven hedges to nil',sub:()=>'Newcomer owns no house, no hedge and no car. “Exemplary”, says the warden',
+  t:()=>'Since the sales director lost his fight, the caretaker has a parking space in Hedge Close and a folding rule. Hedge Warden Roswitha calls him “the right height, on the whole”. Mrs Birzer has no view on hedges, only on what could be let behind them.'},
+ {id:'fac_developers',at:'fac:developers',head:()=>'Kumpfmühl caretaker named site manager in Weinburging, site to follow',sub:()=>'Residents’ Association speaks of betrayal, between three and six',
+  t:()=>'Since the hedge warden lost her fight, the caretaker wears a very clean helmet. Sales Director Torsten calls him “a premium feature at no extra cost, for now”. Mrs Birzer has no view on architecture, only on the playground.'},
  /* 21.12.2026: the flat of a finished district is let */
  {id:'lodge_hafenost',at:'lodge:hafenost',head:()=>`Harbour master’s hut let to ${lodgerIn('hafenost')?.n||'a new tenant'}`,sub:()=>'“Waterside loft”, says Mrs Birzer. “Foghorn”, says the tenancy agreement',
   t:()=>`There is a light on at the end of the pier again, and curtains where the tide tables used to hang. ${lodgerIn('hafenost')?.d||''} The foghorn sounds at five. Mrs Birzer lists it as an alarm clock.`},
@@ -160,6 +167,8 @@ const STAGE_CLEAN:{a:string[],at:string,pre?:number,d:(string|number)[][]}[]=[
  {a:['zone:hofamstadt'],at:'fac:lofts',d:[['flag',4,2,'#2db3a6','#1b1b22']]},
  {a:['zone:berggalgen'],at:'fac:collective',d:[['flag',4,2,'#cc6526','#1b1b22']]},
  {a:['zone:berggalgen'],at:'fac:labadmin',d:[['flag',4,2,'#6fa0f0','#1b1b22']]},
+ {a:['zone:weinburging'],at:'fac:residents',d:[['flag',4,2,'#94d26a','#1b1b22']]},
+ {a:['zone:weinburging'],at:'fac:developers',d:[['flag',4,2,'#f2c14e','#1b1b22']]},
  {a:['b_hill','b_canteen','b_party','b_plenary'],at:'fac:labadmin',d:[['lamp',150,10],['lamp',160,10]]}, /* R4 part 5: the Berggalgen rival grounds */
  {a:['b_clean','b_pit','b_library','b_grants'],at:'fac:collective',d:[['lamp',150,10],['lamp',160,10]]},
  {a:['zone:hafenost'],at:'clear',d:[['bunting',0,1,200],['plate',172,6,22,7,...BIRZER_C]]},
