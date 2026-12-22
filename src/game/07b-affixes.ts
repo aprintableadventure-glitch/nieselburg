@@ -81,7 +81,7 @@ const ITEM_IL:Dict<number>={};{const lvOf=(aid:string)=>{const r=AREA_LV[aid]||B
  for(const X of SETS)for(const i of X.items)put(i,lvOf(X.area))}
 /* item level of a drop: middle of the area's level range (the boss's range in a boss fight), times the shift's level factor */
 const dropIl=(aid:string,boss:boolean,shift:number,home?:string)=>{const r=(boss&&BOSS_LV[aid])||areaTab(aid)||[1,1];return Math.max(1,Math.round((r[0]+r[1])/2*(shift&&!boss?shiftF(home||aid,shift):1)))};
-/* E4: affix list under the item name, "iLvl 120" behind the name. Each affix shows its own value, the value range
+/* E4: affix list in the item's "Details" fold: "iLvl 120", then the two columns. Each affix shows its own value, the value range
    of its tier and the best tier its item level allows when you hover or tap it */
 function afTip(it:Dict,k:string,t:number,v:number):string{const A=AFFIXES[k];if(!A)return '';const[r0,r1]=afRange(A,t),top=afTopTier(it.il||1);
  return `${A.p?'Prefix':'Suffix'}, tier ${t+1}: ${effShort(A.k,v)} (this tier rolls ${effShort(A.k,r0)} to ${effShort(A.k,r1)}). Item level ${it.il||'?'} allows up to tier ${top+1}${t>=top?', so this is a top roll':''}.`}
@@ -91,7 +91,7 @@ const afTopN=(it:Dict)=>(it.af||[]).filter(([k,t])=>AFFIXES[k]&&t>=afTopTier(it.
 const afCols=(it:Dict,row:(a:[string,number,number])=>string,cls='')=>`<div class="afcols small ${cls}">${([[1,'Prefix'],[0,'Suffix']] as [number,string][]).map(([p,h])=>`<div><div class="afh">${h}</div>${it.af.filter(([k])=>AFFIXES[k]&&AFFIXES[k].p===p).map(row).join('')||'<div class="mute">–</div>'}</div>`).join('')}</div>`;
 /* Lutz 22.12.2026: players see what an affix does ("+15% fire resistance"), not its name; AFFIXES[].n is only a label for us in the table */
 const afText=(it:Dict,k:string,t:number,v:number)=>`${esc(effShort(AFFIXES[k].k,v))}&nbsp;<span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span>`;
-const afLine=(it:Dict)=>it.af&&it.af.length?` <span class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</span>${afCols(it,([k,t,v])=>`<div title="${esc(afTip(it,k,t,v))}">${afText(it,k,t,v)}</div>`)}`:'';
+const afLine=(it:Dict)=>it.af&&it.af.length?`<div class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</div>${afCols(it,([k,t,v])=>`<div title="${esc(afTip(it,k,t,v))}">${afText(it,k,t,v)}</div>`)}`:'';
 
 /* ---------- E3 (18.12.2026): rerolling affixes for coins (Lutz, 15./16.12.2026) ----------
    One reroll throws away every affix that is not locked and rolls the item again (count from the condition, base type, item level).

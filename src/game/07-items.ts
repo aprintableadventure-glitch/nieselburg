@@ -815,8 +815,11 @@ const EFF_SHORT:Dict={bleedC:v=>`${pct(v)} chance of Tetanus`,scratch:v=>`${pct(
  shield:v=>`+${fl(v)} HP shield`,critdmg:v=>`+${fl(v)} critical damage`,ls:v=>`${+(v*100).toFixed(1)}% lifesteal`,killheal:v=>`+${fl(v)} HP per kill`,twice:v=>`${pct(v)} double tap`,
  shieldP:v=>`${pct(v)} shield`,hpdmg:v=>`+${pct(v)} of Max HP as damage`,trueP:v=>`${pct(v)} true damage`,intr:v=>`${pct(v)} interest`};
 const effShort=(k,v)=>(EFF_SHORT[k]||EFF[k])(v);
-function effI(e,key){const sh:string[]=[],lg:string[]=[];for(const[k,v]of Object.entries(e)){if(!EFF[k])continue;sh.push(effShort(k,v));if(EFF_SHORT[k])lg.push(EFF[k](v))}
- return sh.join(' · ')+(lg.length?`<details class="effx" data-k="${key}"${ui.effOpen&&ui.effOpen[key]?' open':''}><summary>What these do</summary>${lg.map(x=>`<div>${x}</div>`).join('')}</details>`:'')}
+/* Lutz 22.12.2026: an item card shows all bonuses in one line, then mid (sockets, comparison); prefixes and suffixes, the item level, the full rules and
+   a legend's flavour text wait in the "Details" fold (itFold) */
+function effI(e,key,it?:Dict,mid=''){return Object.entries(e).filter(([k])=>EFF[k]).map(([k,v])=>effShort(k,v)).join(' · ')+mid+itFold(it,key,e)}
+function itFold(it:Dict|undefined,key:string,e:Dict={}){const lg=Object.entries(e).filter(([k])=>EFF[k]&&EFF_SHORT[k]).map(([k,v])=>`<div>${EFF[k](v)}</div>`).join(''),fl=it&&it.u&&UQ_FX[it.id]?`<div class="uqfl">${esc(UQ_FX[it.id].fl)}</div>`:'',x=(it&&!it.u?afLine(it):'')+lg+fl;
+ return x?`<details class="effx" data-k="${key}"${ui.effOpen&&ui.effOpen[key]?' open':''}><summary>Details</summary>${x}</details>`:''}
 /* food (internal keys bread/steak/meat = toast/burger/mystery meat): Sharon packs toast after every rest; mystery meat drops from some foes (meat = chance per kill) and is fried at home */
 const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3;
 /* food: two pockets that grow separately (POCKET each to start; a little from Sharon and talents, mostly from Morna's bags in V2).

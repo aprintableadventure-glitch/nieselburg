@@ -354,7 +354,7 @@ body.lite .mapsnow,body.lite .mapflash{display:none}
 .gazette .ghero{position:absolute;left:40%;bottom:4%;width:16%}.gazette .ghero>*{width:100%!important;height:auto!important;aspect-ratio:1}
 .gazette figcaption{font-size:11px;font-style:italic;margin-top:2px}
 .gazette .gads{border:1px solid #24201a;padding:6px 8px;font-size:12px;display:grid;gap:4px}.gazette .gads b{font-variant:small-caps;letter-spacing:.05em}.gazette .gads div{border-top:1px dotted #8a7a66;padding-top:3px}
-.effx{margin-top:2px}.effx summary{cursor:pointer;color:var(--mute);font-size:12px;list-style:none}.effx summary::before{content:'▸ '}.effx[open] summary::before{content:'▾ '}.effx div{font-size:12px;color:var(--mute);margin-top:2px}
+.effx{margin-top:2px}.effx summary{cursor:pointer;color:var(--mute);font-size:12px;list-style:none}.effx summary::before{content:'▸ '}.effx[open] summary::before{content:'▾ '}.effx>div{font-size:12px;color:var(--mute);margin-top:2px}.effx>.afcols{font-size:13px;color:inherit;margin:3px 0}.effx>.afT{color:var(--gold)}.cmpl{margin-top:3px}
 /* jewelcraft part 2: the cut-by-hand bar (red ends, amber, green; the marker sweeps there and back) */
 .jcbar{position:relative;height:26px;background:#5a2626;box-shadow:inset 0 0 0 2px #2a1414;margin:6px 0}.jcz{position:absolute;top:0;bottom:0}.jcz.amb{background:#8a6a24}.jcz.grn{background:#3f8f4a;box-shadow:inset 0 0 0 2px #6fd07c}
 .jcm{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#f4f1e4;box-shadow:0 0 0 1px #111;animation-name:jcsweep;animation-timing-function:linear;animation-iteration-count:infinite;animation-direction:alternate}@keyframes jcsweep{from{left:0}to{left:100%}}

@@ -259,6 +259,8 @@ test('affix tooltip: value, tier range and top tier', ()=>{
   assert.doesNotMatch(g.afTip(it,'steady',0,7),/top roll/);
   assert.match(g.afLine(it),/iLvl 150/);
   assert.equal(g.afLine({il:5,af:[]}),'','no affixes, no line');
+  const e={dmg:12},card=g.effI(e,'x',it,'MID');assert.match(card,/^\+12 Damage.*MID<details/,'bonuses first, then sockets and comparison, then the fold');
+  assert.ok(card.indexOf('Prefix')>card.indexOf('<summary>Details'),'affixes only in the fold');assert.equal(g.effI(e,'x',{il:5,af:[]}),g.effShort('dmg',12),'nothing to unfold, no fold');
 });
 test('loot filter: keeps items by affix count and top tiers, sells the rest', ()=>{
   const g=game();g.st.lf={upto:3,sets:{},keep:{},keepSet:false,ban:{}};
