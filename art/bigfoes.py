@@ -2047,6 +2047,47 @@ def thermostat():
     for x,y in((4,6),(58,8),(3,52),(60,50),(9,60)):c.line(x-3,y,x+3,y,IC);c.line(x,y-3,x,y+3,IC);c.px(x,y,WH)
     c.rect(48,44,63,60,WH);c.rect(48,44,63,47,'#2db3a6');c.rect(51,50,60,50,K);c.rect(51,53,58,53,'#9aa3ad');c.rect(51,56,60,57,R);return c
 FOES.update({'floodsack':floodsack,'oldeel':oldeel,'cellarpump':cellarpump,'floodsiren':floodsiren,'politedoor':politedoor,'trialbutler':trialbutler,'smarthob':smarthob,'thermostat':thermostat})
+# ---------------- Hofamstadt (R3 part 10, 22.12.2026): the end bosses (~440), 128x128 ----------------
+def highwater():
+    c=C(128,128);SEA='#4a7ea6';DS='#2f5a7a';FO='#bdf2e6';YD='#c49a22'
+    c.poly([(26,122),(20,70),(26,34),(44,14),(72,6),(98,16),(112,42),(114,122)],SEA);c.ell(36,26,26,16,SEA);c.ell(14,40,6,12,SEA);c.rect(4,106,123,124,SEA);c.ell(12,108,11,8,SEA);c.ell(116,108,10,8,SEA)
+    shade3(c)
+    for x,y,rx,ry in((16,20,9,5),(30,12,11,5),(48,7,11,4),(68,4,11,4),(88,9,9,4),(102,20,6,4),(10,30,4,6),(12,52,4,4),(6,62,2,3)):c.ell(x,y,rx,ry,FO);c.ell(x-1,y-1,max(1,rx-4),max(1,ry-2),WH)
+    for pts in(((30,40),(26,60),(28,82)),((104,40),(108,60),(106,84)),((94,24),(100,34),(102,40))):
+        for a,b in zip(pts,pts[1:]):c.line(*a,*b,DS);c.line(a[0]+1,a[1],b[0]+1,b[1],DS)
+    for y,x0,x1,col in((76,26,108,YD),(86,28,92,'#7fb0d0'),(95,40,110,'#7fb0d0')):c.rect(x0,y,x1,y+1,col)   # the years on the wall came along
+    c.rect(56,72,78,81,YD);c.rect(58,74,76,79,'#faea9c')
+    for x in(61,65,69,73):c.rect(x,75,x+1,78,K)
+    eye(c,42,36,WH,15,15,False);eye(c,74,36,WH,15,15,False);c.rect(50,43,55,50,K);c.rect(76,43,81,50,K);c.rect(51,44,52,45,WH);c.rect(77,44,78,45,WH)
+    for d in range(4):c.line(38,28+d,58,37+d,K);c.line(92,28+d,73,37+d,K)
+    c.rect(52,59,80,62,K);c.rect(49,62,52,65,K);c.rect(80,62,83,65,K);c.rect(58,63,61,66,WH);c.rect(71,63,74,66,WH)
+    c.rect(116,18,122,104,WH)
+    for y in range(22,100,12):c.rect(116,y,122,y+5,R)   # a gauge rod it took along
+    c.rect(18,92,28,108,R);c.rect(18,104,38,112,R);c.rect(18,92,28,94,'#97242c')   # somebody's left wellie
+    c.rect(86,102,106,106,'#b58a62');c.rect(89,107,91,114,'#8a6142');c.rect(101,107,103,114,'#8a6142')   # and a bench from the beer garden
+    for x,w in((2,18),(30,22),(62,16),(88,26)):c.rect(x,118,x+w,119,FO);c.rect(x+6,122,x+w-3,122,'#7fb0d0')
+    return c
+def showhome():
+    c=C(128,128);W2='#c9ced6';BD='#474d58';T='#2db3a6'
+    c.rect(10,24,117,112,W2);c.rect(2,14,125,25,BD);c.rect(18,112,109,118,'#a99b8b');c.rect(8,118,119,125,'#7d7267')
+    c.rect(0,60,9,66,BD);c.rect(118,60,127,66,BD);c.ell(5,74,5,7,BD);c.ell(122,74,5,7,BD)
+    shade3(c)
+    for x in(20,72):
+        c.rect(x-2,34,x+37,68,'#2b2f36');c.rect(x,36,x+35,66,Y);c.rect(x,36,x+35,40,'#faea9c')
+    for x0,x1,y0,y1 in((20,55,40,50),(107,72,40,50)):   # curtains, drawn down like brows
+        for d in range(0,9):c.line(x0,y0-d+2,x1,y1-d+2,T if d%3 else '#177d7d')
+    c.rect(18,32,57,35,BD);c.rect(70,32,109,35,BD)
+    c.rect(38,52,46,64,K);c.rect(81,52,89,64,K);c.rect(39,53,41,55,WH);c.rect(82,53,84,55,WH)
+    c.rect(36,76,91,111,'#2b2f36');c.rect(39,79,88,111,K);c.rect(39,79,88,87,WH)   # the front door is open and showing its teeth
+    for x in range(46,88,7):c.rect(x,79,x,87,'#9aa3ad')
+    c.poly([(48,102),(80,102),(88,127),(40,127)],R);c.rect(48,112,80,113,WH);c.rect(46,118,82,119,WH)   # the doormat
+    c.rect(92,2,108,14,'#8a6142')
+    for x,y in((90,2),(96,0),(103,1),(110,3)):c.ell(x,y,5,4,'#52a84a')
+    c.rect(20,4,22,14,BD);c.rect(14,2,28,5,BD);c.rect(20,0,22,2,R)
+    c.rect(98,82,112,100,WH);c.rect(98,82,112,86,T);c.rect(101,90,109,91,K);c.rect(101,94,107,95,'#9aa3ad')   # the price list
+    c.ell(23,92,6,6,'#2b2f36');c.ell(23,92,3,3,T);c.rect(22,91,24,93,WH)   # the bell camera
+    return c
+FOES.update({'highwater':highwater,'showhome':showhome})
 def rle(row):
     o='';i=0
     while i<len(row):

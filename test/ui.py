@@ -336,7 +336,7 @@ with sync_playwright() as p:
         t=pg.locator('#main').inner_text()
         if 'Key Box Supplier' not in t or 'Pre-Approved Planning Permit' not in t:errs.append('Key Box Supplier (R2 part 11) not shown')
     except Exception as e:errs.append('stadtalt: '+str(e)[:120])
-    # R3 part 1: Hofamstadt, the 12 stops at the swan meadow; its map, area card and "still being built" note show
+    # R3 part 1: Hofamstadt, the 12 stops at the swan meadow; its map and area card show
     sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='hofamstadt';sh['zone']='hofamstadt';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(o_swan=120,o_beer=130,o_flat=130)  # R3 parts 2 and 3: meadow and both first faction areas cleared, the second ones open
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sh))+")")
@@ -349,7 +349,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(400);clear()
         pg.wait_for_timeout(300);clear()
         pg.locator('[data-a="zone"][data-v="city"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
-        if 'Still being built' not in pg.locator('#main').inner_text():errs.append('Hofamstadt: no "still being built" note on the line card')
+        if 'Still being built' in pg.locator('#main').inner_text():errs.append('Hofamstadt: still marked as being built')  # R3 part 10: the end bosses are in
         pg.locator('[data-a="zone"][data-v="hofamstadt"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
         pg.locator('svg.map [data-a="area"][data-v="o_swan"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Swan With a Grudge' not in pg.locator('#main').inner_text():errs.append('Swan Meadow foes not listed')
@@ -376,7 +376,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(300);clear()
             pg.locator(f'svg.map [data-a="area"][data-v="{v}"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if foe not in pg.locator('#main').inner_text():errs.append(f'{v} foes not listed')
-            boss={'o_brew':'The Last-Orders Bell','o_lounge':'The Noise Complaint'}.get(v)  # R3 part 7: the second minibosses
+            boss={'o_brew':'The Last-Orders Bell','o_lounge':'The Noise Complaint','o_pump':'The High-Water Mark','o_pent':'The Show Home of the Future'}.get(v)  # R3 parts 7 and 10: second minibosses and end bosses
             if boss:
                 pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
                 if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')
