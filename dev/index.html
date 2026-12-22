@@ -58,6 +58,11 @@ nav .dot{position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px
 .bar.hp>i{background:var(--hp)}.bar.sw>i{background:var(--gold)}.bar.thin{height:6px}.bar.ex>i{background:var(--blue)}
 .fight{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;background:radial-gradient(ellipse at 50% 120%,#2c3b22 0,#16211c 60%);border:2px solid var(--line);border-radius:8px;padding:16px}
 .fighter{display:grid;gap:6px;text-align:center;justify-items:center}.fighter .bar{width:100%}
+/* fight bars (HP and attack, also in duels): 25 small rectangles of 4% each. The width snaps to a multiple of 25px, so every
+   rectangle has the same whole-pixel width; --bx = border + padding left and right, --bp = padding, --bg = gap between two */
+.fighter .bar{--bx:2px;--bp:0px;--bg:2px;background:#1f2b26;position:relative;width:calc(round(down,100% - var(--bx),25px) + var(--bx))}
+.fighter .bar::after{content:'';position:absolute;inset:0 var(--bp);background:linear-gradient(90deg,transparent calc(100% - var(--bg)),#0a100d 0) 0 0/4% 100%}
+@media(max-width:640px){.fighter .bar{--bg:1px}}
 .fighter img{filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
 .vs{font-family:"Rubik",sans-serif;color:var(--gold);font-size:22px}
 .hitline{font-family:"Rubik",sans-serif;min-height:22px;color:var(--gold)}
@@ -412,6 +417,8 @@ body.ui-wood nav button.on{background:var(--st-paper) center/100% 100%;color:var
 body.ui-wood .bar{height:14px;background:#2a1d14;border:2px solid #1b1b22;border-radius:0;box-shadow:inset 0 0 0 2px #f4efe6;padding:2px}
 body.ui-wood .bar>i{background-image:linear-gradient(#ffffff66 0 30%,transparent 30%)}
 body.ui-wood .bar.thin{height:10px;padding:1px;box-shadow:inset 0 0 0 1px #f4efe6}
+body.ui-wood .fighter .bar{--bx:8px;--bp:2px;background:#44301f}body.ui-wood .fighter .bar.thin{padding:1px 2px}body.ui-wood .fighter .bar.thin::after{inset:1px 2px}
+body.ui-wood .fighter .bar::after{background-image:linear-gradient(90deg,transparent calc(100% - var(--bg)),#140d09 0)}
 body.ui-wood .slot{background:#2e2018;border:2px solid #1b1b22;border-radius:0;box-shadow:inset 2px 2px 0 #1f150f,inset -2px -2px 0 #6d4b31}
 body.ui-wood input,body.ui-wood textarea{background:#f2e4c4;color:var(--ink-paper);border:2px solid #1b1b22;border-radius:0}
 body.ui-wood .modal>.card{box-shadow:8px 10px 0 #000a}
