@@ -104,6 +104,7 @@ Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',fl
 Object.assign(ICON_OF,{threejumpers:'fleece',fridgepadlock:'bikelock',potlid:'lid',sharedmop2h:'broom',lastfork:'spoon',foundingpan:'paddle',councilgown:'cloak',labgoggles:'visor',litrepipette:'poker',labclogs:'shoes',stirrod2h:'wrappole',unreadpatent:'clipboard',goldscalpel:'knife',cleancoat:'labcoat'}); /* R4 Berggalgen part 2: the two faction areas */
 Object.assign(ICON_OF,{plenarybeanie:'beanie',bannerpole:'wrappole',sleeptrousers:'trousers',onlyhandout:'newspaper',chairspoon:'spoon',firsthoodie:'hoodie',waxedapron:'apron',longpruners:'shears',latinlabel:'lanyard',bannedseed:'capsule',goldsecateurs:'shears',orchidcoat:'cloak'}); /* R4 Berggalgen part 3: the two faction second areas */
 Object.assign(ICON_OF,{hammockponcho:'smock',tentpeg:'poker',barefootshoes:'socks',gazebopole2h:'wrappole',hillpermit:'clipboard',finalfrisbee:'lid',wardenblanket:'cloak',cleansuit:'overalls',longpipette:'pipe',wafertray:'lid',gasbottle2h:'thermos',foreverkeycard:'card',diamondscriber:'knife',unwashedcoat:'labcoat'}); /* R4 Berggalgen part 5: the grounds against the beaten faction */
+Object.assign(ICON_OF,{lateapron:'apron',bigwhisk:'spoon',dishboots:'boots',mealcard:'card',strikemasher:'mallet',sundaywhites:'smock',sitevest:'reflective',rangepole:'wrappole',siteplan:'easel',budgetclip:'key',cornertrowel:'knife',deancoat:'cloak'}); /* R4 Berggalgen part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
@@ -424,6 +425,17 @@ Object.assign(ITEMS,{
  foreverkeycard:{n:'The Key Card Nobody Dares to Cancel',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#6fa0f0'},
  diamondscriber:{n:'The Diamond Scriber',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#a8d6ff'},
  unwashedcoat:{n:'The White Coat From Before the Clean Room',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#d8ccbf'},
+ /* R4 part 6: loot from the second grounds against the beaten faction (The University Canteen: Student Collective ground, The Excellence Pit: Lab Administration ground), as strong as the Old Brewery's and the Quiet Lounge's */
+ lateapron:{n:'Dish-Room Apron, Still Wet',sl:'body',st:{hp:90,def:16,resF:.12},t:'#6fa0f0'},bigwhisk:{n:'Catering Whisk for Eighty Litres',sl:'main',st:{apen:0.12,dmg:56,acc:20},t:'#c9ced6'},
+ dishboots:{n:'Rubber Boots From the Dish Room',sl:'feet',st:{hp:45,eva:11,def:9,resL:.1},t:'#f4efe6'},
+ sitevest:{n:'Visitor’s Vest, Never Returned',sl:'body',st:{hp:84,eva:22,resC:.12},t:'#f09440'},rangepole:{n:'Red-and-White Ranging Pole',sl:'main',st:{apen:0.12,dmg:54,acc:26},t:'#c8323b'},
+ siteplan:{n:'Site Plan, Revision K',sl:'off',st:{def:18,hp:34,acc:14},t:'#a8d6ff'},
+ mealcard:{n:'The Meal Card With Four Cents Left',sl:'trinket',uq:'mythic',st:{hp:110,def:22,resC:.1},t:'#2db3a6'},
+ strikemasher:{n:'The Potato Masher of the First Strike',sl:'main',uq:'legendary',st:{apen:.2,dmg:124,acc:40,stun:.1},t:'#9aa3ad'},
+ sundaywhites:{n:'The Head Cook’s Sunday Whites',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resL:.25,resA:.05},t:'#fbf7ee'},
+ budgetclip:{n:'The Paperclip That Holds the Budget Together',sl:'trinket',uq:'mythic',st:{acc:33,eva:26,aspd:.06,rare:.3},t:'#c9ced6'},
+ cornertrowel:{n:'The Trowel of the Foundation Stone',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,bleedC:.08},t:'#f2c14e'},
+ deancoat:{n:'The Dean’s Coat for Muddy Occasions',sl:'body',uq:'divine',st:{hp:190,eva:36,def:11,resC:.25,aspd:.04},t:'#5a8a44'},
  reservedsign:{n:'The “Reserved Since 1974” Sign',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#8a6142'},
  foundermug:{n:'The Founding Member’s One-Litre Mug',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  fishwaders:{n:'Xaver’s Lucky Fishing Waders',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resC:.25,resA:.05},t:'#2e7a3e'},

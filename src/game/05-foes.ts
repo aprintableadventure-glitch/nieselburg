@@ -128,6 +128,17 @@ const MON={
  pipettebot:{n:'Pipette Robot Paid by the Drop',tp:'swift',lv:305,s:'pipettebot',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['longpipette',.03],['cleansuit',.02]]},
  cutlaser:{n:'Laser Cutter That Skipped the Safety Talk',el:['fire',.4],act:'stun',lv:305,s:'cutlaser',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['cleansuit',.04],['wafertray',.02],['gasbottle2h',.015]]},
  emicroscope:{n:'The Electron Microscope That Finds Your Faults',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'emicroscope',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['longpipette',.5],['cleansuit',.5],['gasbottle2h',.3]]},
+ /* R4 part 6 (22.12.2026): the second grounds against the beaten faction (320-360), the same shapes as MV Next Day Delivery and the Last-Mile Van Depot.
+    Student Collective ground, the University Canteen: self-run since the strike; everybody cooks, nobody washes up */
+ traytower:{n:'Tray Tower Nobody Has Returned',tp:'brute',lv:340,s:'traytower',hp:700,dm:[30,66],arm:10,acc:96,eva:72,sp:2.4,xp:54,c:[32,54],d:[['bigwhisk',.03],['lateapron',.02]]},
+ borrowspoon:{n:'Teaspoon on Permanent Loan',tp:'swift',act:'steal',lv:340,s:'borrowspoon',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['dishboots',.03],['bigwhisk',.02]]},
+ forkwave:{n:'Microwave With a Fork Still in It',el:['light',.4],act:'stun',lv:340,s:'forkwave',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['lateapron',.04],['dishboots',.02]]},
+ saladbar:{n:'The Salad Bar That Charges by the Leaf',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:340,s:'saladbar',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['bigwhisk',.5],['lateapron',.5]]},
+ /* Lab Administration ground, the Excellence Pit: a Centre of Excellence that has been a hole in the ground for three funding periods */
+ barriertape:{n:'Barrier Tape That Got Loose',tp:'swift',lv:340,s:'barriertape',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['rangepole',.03],['sitevest',.02]]},
+ cementmixer:{n:'Concrete Mixer Turning Since the Groundbreaking',tp:'armoured',lv:340,s:'cementmixer',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['siteplan',.03],['rangepole',.02]]},
+ sitegen:{n:'Site Generator Burning Third-Party Funds',el:['fire',.4],act:'stun',lv:340,s:'sitegen',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['sitevest',.04],['siteplan',.02]]},
+ goldspade:{n:'The Golden Spade That Broke Ground in January',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'goldspade',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['rangepole',.5],['sitevest',.5]]},
  /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
     Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
  beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},
