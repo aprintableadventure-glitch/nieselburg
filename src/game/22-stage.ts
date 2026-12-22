@@ -609,7 +609,7 @@ function tabAdventure(){const S=stats(),a=st.act,fighting=a&&a.k==='fight'&&st.c
  <div data-sec="bag">${bagCard()}</div><div class="card stackv" data-sec="log"><div class="row"><h3 style="flex:1">Battle log</h3><button data-a="logtog" aria-expanded="${!!ui.logOpen}">${ui.logOpen?'Show less':'Show all'}</button></div><div class="log${ui.logOpen?'':' logmini'}" id="log"></div></div></div>`}
 const subTabs=(key,L,cur)=>`<div class="row subtabs" role="tablist">${L.map(([k,n])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-a="subtab" data-v="${key}:${k}">${n}</button>`).join('')}</div>`;
 
-function treeSvg(S){const on=id=>!!st.tree[id],v=ui.vb;
+function treeSvg(S){if(stWood())return treeSvgW(S);const on=id=>!!st.tree[id],v=ui.vb;
  const rings=RINGS.map(w=>`<circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r)}" fill="none" stroke="#16211b" stroke-width="24"/><circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r-19)}" fill="#0d1511" stroke="${w.c}" stroke-opacity=".22" stroke-width="2"/>`).join('');
  const lines=E.map(([a,b,arc])=>{const A=N[a],B=N[b],both=on(a)&&on(b),half=on(a)||on(b),s2=`stroke="${both?'#f2c14e':half?'#5c7268':'#2b3f36'}" stroke-width="${both?5:3}"`;
   return arc?`<path d="M${A.x} ${A.y}A${Math.round(arc)} ${Math.round(arc)} 0 0 1 ${B.x} ${B.y}" fill="none" ${s2}/>`:`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" ${s2} stroke-linecap="round"/>`}).join('');
