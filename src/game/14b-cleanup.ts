@@ -156,8 +156,8 @@ const STAGE_CLEAN:{a:string[],at:string,pre?:number,d:(string|number)[][]}[]=[
  {a:['zone:hofamstadt'],at:'fac:lofts',d:[['flag',4,2,'#2db3a6','#1b1b22']]},
  {a:['zone:berggalgen'],at:'fac:collective',d:[['flag',4,2,'#cc6526','#1b1b22']]},
  {a:['zone:berggalgen'],at:'fac:labadmin',d:[['flag',4,2,'#6fa0f0','#1b1b22']]},
- {a:['b_hill'],at:'fac:labadmin',d:[['lamp',150,10],['lamp',160,10]]}, /* R4 part 5: the Berggalgen rival grounds */
- {a:['b_clean'],at:'fac:collective',d:[['lamp',150,10],['lamp',160,10]]},
+ {a:['b_hill','b_canteen'],at:'fac:labadmin',d:[['lamp',150,10],['lamp',160,10]]}, /* R4 part 5: the Berggalgen rival grounds */
+ {a:['b_clean','b_pit'],at:'fac:collective',d:[['lamp',150,10],['lamp',160,10]]},
  {a:['zone:hafenost'],at:'clear',d:[['bunting',0,1,200],['plate',172,6,22,7,...BIRZER_C]]},
  /* the rival's ground: dark until you beat its boss, then the lights come back on (people are allowed in again) */
  {a:['h_coldstore','h_sort','h_depot','h_cloud','h_darkstore'],at:'fac:union',d:[['lamp',150,10],['lamp',160,10]]},

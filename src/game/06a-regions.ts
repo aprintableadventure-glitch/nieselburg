@@ -43,7 +43,7 @@ const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84
 const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
-REGION_SIGNS.berggalgen=[[288,402,'CANTEEN','#f4efe6',10]]; /* R4 parts 2, 3 and 5: the earlier signs are areas now, their names stand on the map; the canteen south of the road is still free */
+REGION_SIGNS.berggalgen=[[378,16,'LIBRARY','#d7ded9',10]]; /* R4 parts 2, 3, 5 and 6: the earlier signs are areas now, their names stand on the map; the library next to the lecture hall is still free */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -208,7 +208,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'floorspeaker',t:'The bicycle cellar of the student dorms, “twelve studios, partly inflated”, from the Lab Administration, who had needed the space for exactly one afternoon'},
  {at:'professor',t:'The Centre of Excellence, still a hole in the ground, from a faculty whose funding had just been reviewed. The hole has eleven units'},
  {at:'b_hill',t:'The top of Gallows Hill, nine hammock pitches, “open-plan, historic beams”. The third pillar is the shower'},
- {at:'b_clean',t:'Six containers on the car park, dust-free, to be let as “allergy-friendly studios”. Tenants must not breathe out'}]};
+ {at:'b_clean',t:'Six containers on the car park, dust-free, to be let as “allergy-friendly studios”. Tenants must not breathe out'},
+ {at:'b_canteen',t:'The canteen’s cold store, minus eighteen, “crisp studio for a tidy tenant”. The peas have been given notice'},
+ {at:'b_pit',t:'The Excellence Pit, level minus one, “garden-level living, garden to follow”. It is already the driest hole she owns'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -270,7 +272,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'floorspeaker',t:'LAB ADMINISTRATION: visiting researcher welcomed. Would whoever borrowed the megaphone from evidence room two please whisper.'},
  {at:'professor',t:'STUDENT COLLECTIVE: general meeting tonight at eight, about when to hold the general meeting. New member brings the soup.'},
  {at:'b_hill',t:'GALLOWS HILL: camp closed for measurements. Hammocks may be collected from the Lab Administration, sorted by length.'},
- {at:'b_clean',t:'THE CLEAN ROOM: open to everybody from today, by order of the Student Collective. Shoes optional. Please bring biscuits.'}]};
+ {at:'b_clean',t:'THE CLEAN ROOM: open to everybody from today, by order of the Student Collective. Shoes optional. Please bring biscuits.'},
+ {at:'b_canteen',t:'UNIVERSITY CANTEEN: open again under the Lab Administration. One plate per person. The plate is to be washed, dried and signed for.'},
+ {at:'b_pit',t:'EXCELLENCE PIT: swimming pool planned, says the Student Collective, as soon as it rains. Bring your own excellence.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

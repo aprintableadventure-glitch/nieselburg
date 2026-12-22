@@ -534,6 +534,13 @@ def berggalgen():
         R(c,x0,y0,x0+11,y0+7,'#f4efe6');tall(x0,y0,x0+11,y0+7,3);R(c,x0,y0,x0+11,y0+1,'#c9ced6')
         for x in(x0+2,x0+6):R(c,x,y0+3,x+3,y0+5,'#faea9c')
     c.line(104,89,122,89,'#9aa3ad');R(c,111,86,114,90,'#6c7380')
+    # part 6: the canteen's washing-up stacked by the door with a banner on the roof, and the pit gets a yellow digger, a mixer and a ribbon
+    R(c,59,85,78,88,'#f4efe6');tall(59,85,78,88,1);R(c,61,86,64,87,'#c8323b');R(c,66,86,71,87,'#cc6526');R(c,73,86,76,87,'#c8323b')
+    for x,h in((77,4),(80,6),(83,3)):
+        for k in range(h):c.line(x,101-k,x+1,101-k,'#f4efe6' if k%2 else '#9aa3ad')
+    R(c,137,95,144,99,'#f2c14e');tall(137,95,144,99,2);R(c,138,96,140,97,'#a8d6ff');R(c,136,100,145,101,'#1b1b22');c.line(145,95,149,92,'#c49a22');c.line(149,92,150,96,'#c49a22')
+    c.ell(153,92,2,2,'#f09440');c.px(153,95,'#474d58')
+    for x in range(133,157,2):c.px(x,107,'#c8323b');c.px(x+1,107,'#f4efe6')
     return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c

@@ -987,3 +987,46 @@ Object.assign(BGW,{
   /* the sticky blue mat with two honest footprints, a line you may not cross, a bin for gloves */
   box(r,14,104,52,14,'#6fa0f0');r(24,107,9,4,'#3b6fd1');r(42,111,9,4,'#3b6fd1');for(let i=0;i<256;i+=16){r(i,136,8,3,'#f2c14e');r(i+8,136,8,3,'#1b1b22')}
   box(r,216,104,18,18,'#fbf7ee');r(219,107,12,2,'#474d58');r(221,101,6,5,'#6fa0f0');r(226,99,3,6,'#6fa0f0')}});
+/* R4 part 6 (22.12.2026): the second Berggalgen grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the University Canteen: tiled walls, the serving hatch with three pots under heat lamps, a menu board, plates stacked as high as they go, the conveyor for dirty trays, and the rota on the wall */
+ b_canteen(r,x,rnd){r(0,0,256,96,'#f4efe6');for(let y=0;y<50;y+=8)for(let i=-((y>>3)%2)*6;i<256;i+=12)r(i,y,11,7,['#bdf2e6','#bdf2e6','#d8ccbf','#70dcc9'][fl(rnd()*4)]);r(0,50,256,3,'#177d7d');r(0,53,256,43,'#f4efe6');for(let i=0;i<256;i+=24)r(i,53,1,43,'#d8ccbf');
+  /* strip lights, one of them tired */
+  for(const lx of[22,108,194]){r(lx,0,2,5,'#474d58');r(lx+36,0,2,5,'#474d58');box(r,lx-4,5,46,5,lx===194?'#d8ccbf':'#fbf7ee');if(lx!==194)glow(x,lx+19,10,30,'rgba(251,247,238,.16)')}
+  /* the hatch: a dark kitchen, shelves, three pots, heat lamps */
+  box(r,66,16,112,52,'#9aa3ad');r(70,20,104,44,'#191c20');r(70,34,104,2,'#474d58');for(let i=0;i<9;i++)r(74+i*11,28+(i%3),7,6-(i%3),['#9aa3ad','#6c7380','#cc6526'][i%3]);
+  for(const px of[78,110,142]){r(px+10,20,1,14,'#6c7380');r(px+5,38,12,3,'#c8323b');glow(x,px+11,46,14,'rgba(240,148,64,.16)');box(r,px,50,23,14,'#9aa3ad');r(px-2,49,27,2,'#c9ced6');r(px+3,47,17,2,['#cc6526','#94d26a','#f2c14e'][(px-78)/32|0]);r(px+18,40,2,9,'#c9ced6')}
+  /* the counter with its tray rail */
+  box(r,58,68,128,26,'#cc9450');r(56,66,132,3,'#c9ced6');r(56,74,132,1,'#6c7380');r(56,77,132,1,'#9aa3ad');for(let i=66;i<184;i+=16)r(i,80,1,14,'#a0703a');r(66,83,44,8,'#c8323b');for(let k=0;k<6;k++)r(69+k*7,85,5,4,'#fbf7ee');
+  /* the menu: four dishes, three crossed out */
+  box(r,190,16,40,32,'#34373c');r(196,20,26,2,'#f2c14e');for(let k=0;k<4;k++){r(195,26+k*5,[24,20,27,16][k],1,'#d8ccbf');if(k<3)r(194,26+k*5+(k%2),29,1,'#c8323b')}
+  /* the rota: forty names, one empty column */
+  box(r,24,18,32,42,'#fbf7ee');r(27,21,26,3,'#cc6526');for(let y=27;y<57;y+=3){r(27,y,8+(y*7)%8,1,'#7d7267');r(46,y-1,6,2,'#d8ccbf')}r(44,25,1,33,'#9aa3ad');r(39,15,3,4,'#c8323b');
+  /* plates, plates, plates */
+  const pile=(px:number,by:number,n:number)=>{for(let k=0;k<n;k++){const o=((k*5)%3)-1;r(px+o,by-k*3,19,2,'#fbf7ee');r(px+o+3,by-k*3+2,13,1,'#a99b8b');if(k%4===2)r(px+o+5,by-k*3,6,1,['#cc6526','#52a84a','#c8323b'][k%3])}};
+  pile(2,93,15);pile(22,93,9);pile(38,93,6);pile(192,93,11);pile(212,93,14);pile(234,93,17);
+  floorP(r,'#d8ccbf','#a99b8b',true,128,40,22);for(let i=0;i<40;i++)r(fl(rnd()*250),BGW_FL+4+fl(rnd()*42),2,1,'#fbf7ee');
+  /* two long tables from above, trays left where they were eaten from, a puddle and a sign about it */
+  for(const[tx,ty,w]of[[8,112,86],[158,118,90]] as number[][]){box(r,tx,ty,w,12,'#cc9450');r(tx+5,ty+12,4,9,'#474d58');r(tx+w-9,ty+12,4,9,'#474d58');for(let k=0;k<3;k++){box(r,tx+6+k*27,ty+2,19,7,['#cc6526','#2db3a6','#c8323b'][k]);r(tx+11+k*27,ty+3,8,4,'#fbf7ee');r(tx+21+k*27,ty+3,2,3,'#a8d6ff')}}
+  r(106,126,40,5,'#a8d6ff');r(112,125,26,1,'#fbf7ee');for(let k=0;k<13;k++)r(126-(k>>1),108+k,1+k,1,'#f2c14e');r(126,112,2,5,'#1b1b22');r(126,118,2,1,'#1b1b22')},
+ /* the Excellence Pit: the university above the edge, earth in layers, a crane with nothing on its hook, a digger, steel mats, the sign with the building that is not there, and a red carpet */
+ b_pit(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff'],0,34);for(const[cx,cy,w]of[[30,6,36],[150,12,30]] as number[][]){r(cx,cy,w,3,'#fbf7ee');r(cx+6,cy-3,w-15,3,'#fbf7ee')}
+  /* labs behind the fence */
+  for(const[bx,by,w]of[[104,14,44],[214,10,42]] as number[][]){box(r,bx,by,w,24,'#f4efe6');r(bx,by,w,3,'#c9ced6');for(let y=by+6;y<by+21;y+=6)r(bx+4,y,w-8,3,'#2db3a6')}
+  for(let i=0;i<256;i+=10){r(i,28,1,10,'#9aa3ad');r(i,31,10,1,'#c9ced6')}for(let i=0;i<256;i+=16){r(i,35,8,3,'#c8323b');r(i+8,35,8,3,'#fbf7ee')}
+  /* the walls of the hole: grass, topsoil, clay, and an old pipe nobody had on the plan */
+  r(0,38,256,58,'#8a6142');r(0,38,256,3,'#5a8a44');r(0,41,256,7,'#5e3f28');r(0,62,256,3,'#a0703a');r(0,78,256,18,'#6e4a24');speckle(r,rnd,0,49,256,28,['#b58a62','#6e4a24','#a0703a'],110,3,1);speckle(r,rnd,0,79,256,16,['#8a6142','#5e3f28'],60,3,1);
+  for(let i=0;i<256;i+=26){r(i,46,4,50,'#474d58');r(i,46,1,50,'#9aa3ad')}box(r,0,68,34,7,'#9aa3ad');r(34,67,3,9,'#6c7380');r(37,71,2,8,'#7fb0d0');
+  /* the crane */
+  for(let y=0;y<96;y+=6){r(196,y,8,1,'#c49a22');r(196+((y/6)%2?0:4),y+1,4,5,'#c49a22')}r(195,0,2,96,'#f2c14e');r(203,0,2,96,'#f2c14e');r(120,3,136,3,'#f2c14e');r(120,8,136,1,'#c49a22');for(let i=122;i<254;i+=8)r(i,6,1,2,'#c49a22');r(136,9,1,24,'#474d58');r(133,33,7,3,'#9aa3ad');r(137,36,2,4,'#9aa3ad');r(134,39,4,2,'#9aa3ad');
+  /* the sign: eleven storeys of glass, painted, with trees and happy people */
+  r(18,56,4,40,'#5e3f28');r(76,56,4,40,'#5e3f28');box(r,8,10,82,48,'#fbf7ee');r(11,13,76,8,'#2c4ba6');for(let k=0;k<9;k++)r(14+k*8,16,6,2,'#fbf7ee');r(11,23,46,31,'#a8d6ff');for(let k=0;k<3;k++){const h=[16,27,21][k];r(16+k*13,54-h,11,h,'#7fb0d0');for(let y=56-h;y<53;y+=3)r(17+k*13,y,9,1,'#fbf7ee')}r(11,51,46,3,'#52a84a');for(let k=0;k<5;k++)r(60,26+k*5,[24,18,22,14,20][k],2,k===4?'#c8323b':'#9aa3ad');
+  /* the digger */
+  box(r,102,66,38,18,'#f2c14e');box(r,104,52,18,17,'#f2c14e');r(107,55,12,10,'#a8d6ff');r(108,56,3,8,'#fbf7ee');box(r,98,84,46,11,'#34373c');for(let k=0;k<5;k++)r(102+k*8,87,5,5,'#6c7380');for(let k=0;k<20;k++)r(138+k,68-k,5,5,'#c49a22');for(let k=0;k<17;k++)r(157+(k>>1),49+k*2,5,4,'#f2c14e');box(r,157,80,17,11,'#474d58');for(let k=0;k<4;k++)r(157+k*4,91,2,3,'#9aa3ad');
+  /* steel mats leaning on the wall */
+  for(let k=0;k<7;k++){r(216+k*5,62,1,34,'#9a6a4c');r(214,64+k*5,36,1,'#c4926a')}
+  r(0,BGW_FL,256,144-BGW_FL,'#a0703a');r(0,BGW_FL,256,2,'#6e4a24');speckle(r,rnd,0,BGW_FL+3,256,44,['#cc9450','#6e4a24','#8a6142'],150,4,1);
+  /* tracks, a puddle, the red carpet from January, the first corner of a foundation, cones */
+  for(let i=70;i<200;i+=6){r(i,106,3,3,'#6e4a24');r(i,115,3,3,'#6e4a24')}box(r,18,124,50,7,'#7fb0d0');r(24,125,28,1,'#fbf7ee');
+  box(r,92,126,76,12,'#97242c');r(92,128,76,1,'#c8323b');r(92,135,76,1,'#c8323b');for(let i=0;i<9;i++)r(94+fl(rnd()*70),127+fl(rnd()*9),4,2,'#8a6142');
+  box(r,202,108,46,8,'#c9ced6');box(r,202,116,9,18,'#c9ced6');for(let k=0;k<6;k++)r(206+k*7,102,1,6,'#9a6a4c');for(const px of[10,178,232]){for(let k=0;k<10;k++)r(px-(k>>1),BGW_FL+26+k,2+k,1,k>3&&k<7?'#fbf7ee':'#cc6526');r(px-6,BGW_FL+36,14,2,'#8a3d16')}}});

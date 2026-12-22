@@ -601,6 +601,27 @@ test('Berggalgen part 5: Gallows Hill and the Clean Room open only for the side 
   delete st.flags.boss_b_lecture;st.fac=null;st.flags.boss_b_glass=1;g.factionJoin(g.AR.b_glass);assert.equal(st.fac,'collective');
   assert.equal(g.isOpen('b_clean'),true);assert.equal(g.isOpen('b_hill'),false);
 });
+/* ---------- R4 Berggalgen part 6: the second grounds against the beaten faction (320-360) ---------- */
+test('Berggalgen part 6: the University Canteen and the Excellence Pit follow the hill and the clean room, shaped like the ship and the van depot', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','berggalgen');
+  for(const id of['b_campus','b_kitchen','b_lab','b_lecture','b_glass']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['b_canteen','collective','b_hill','h_ship'],['b_pit','labadmin','b_clean','h_depot']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'berggalgen');assert.deepEqual(Array.from(g.areaLv(id)),[320,360]);
+   assert.equal(A.goal,H.goal);assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,340);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
+    for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=320,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Malte -> the Lab Administration -> the canteen opens after the hill, the pit stays shut */
+  st.flags.boss_b_lecture=1;g.factionJoin(g.AR.b_lecture);assert.equal(st.fac,'labadmin');
+  assert.equal(g.isOpen('b_canteen'),false,'not before the hill is cleared');
+  st.ak.b_hill=g.AR.b_hill.goal;g.story('b_hill');assert.equal(g.isOpen('b_canteen'),true);assert.equal(g.isOpen('b_pit'),false);
+  st.ak.b_canteen=g.AR.b_canteen.goal;g.story('b_canteen');assert.ok(g.birzerBuys('berggalgen').some(b=>b.at==='b_canteen'),'Mrs Birzer buys the cold store');
+  /* the other way round */
+  delete st.flags.boss_b_lecture;st.fac=null;st.flags.boss_b_glass=1;g.factionJoin(g.AR.b_glass);assert.equal(st.fac,'collective');
+  st.ak.b_clean=g.AR.b_clean.goal;g.story('b_clean');assert.equal(g.isOpen('b_pit'),true);assert.equal(g.isOpen('b_canteen'),false);
+});
 /* ---------- R3 Hofamstadt part 1: the line 12 and the swan meadow ---------- */
 test('Hofamstadt: the 12 runs, the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.ok(!R.wip,'no longer marked as still being built (R3 part 10)');assert.deepEqual(Array.from(R.boss),['o_pump','o_pent']);
