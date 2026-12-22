@@ -8637,7 +8637,7 @@ Object.assign(BGW,{
   box(r,14,42,56,40,'#6e4a24');r(17,45,50,34,'#fbf7ee');r(21,48,24,3,'#1b1b22');r(21,55,3,5,'#c8323b');r(27,56,34,2,'#474d58');r(27,60,22,1,'#a99b8b');for(let k=0;k<4;k++)r(21,65+k*3,4,1,'#d8ccbf');r(54,63,9,9,'#f2c14e');r(56,66,5,1,'#806418');r(20,82,3,14,'#6e4a24');r(61,82,3,14,'#6e4a24');
   /* motions pinned to the canvas, seventy-one tally marks next to them */
   for(let i=0;i<13;i++){const px=78+(i%4)*11,py=46+(i>>2)*10+(i*3)%4;r(px,py,8,7,['#faea9c','#f4efe6','#a8d6ff','#f9c2dc'][i%4]);r(px+1,py+2,5,1,'#7d7267');r(px+1,py+4,3,1,i%3?'#7d7267':'#c8323b')}
-  for(let i=0;i<15;i++){const px=140+(i%5)*10,py=44+fl(i/5)*8;for(let k=0;k<4;k++)r(px+k*2,py,1,5,'#1b1b22');for(let k=0;k<8;k++)r(px-1+k,py+4-(k>>1),1,1,'#c8323b')}
+  for(let i=0;i<15;i++){const px=140+(i%5)*10,py=44+fl(i/5)*8;for(let k=0;k<(i<14?4:1);k++)r(px+k*2,py,1,5,'#1b1b22');if(i<14)for(let k=0;k<8;k++)r(px-1+k,py+4-(k>>1),1,1,'#c8323b')}
   /* the podium with a microphone and a glass of water nobody dares to drink */
   box(r,142,70,34,26,'#cc9450');r(139,67,40,4,'#e8c088');r(148,76,22,12,'#c8323b');r(156,78,6,8,'#fbf7ee');r(157,79,4,3,'#c8323b');r(158,56,1,11,'#474d58');r(156,53,5,4,'#2b2f36');r(170,62,4,5,'#a8d6ff');
   /* the fridge: a red voting card on top, one padlock left, a line of cold light down the door */
