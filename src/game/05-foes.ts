@@ -134,6 +134,17 @@ const MON={
  soldsign:{n:'SOLD Sign Looking for Something to Sell',tp:'swift',lv:305,s:'soldsign',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['boundarypeg',.03],['surveyanorak',.02]]},
  tarboiler:{n:'Tar Cooker for a Road Nobody Ordered',el:['fire',.4],act:'stun',lv:305,s:'tarboiler',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['surveyanorak',.04],['soldshield',.02],['rangingrod2h',.015]]},
  theodolite:{n:'The Theodolite That Has You Down as a Corner',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'theodolite',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['boundarypeg',.5],['surveyanorak',.5],['rangingrod2h',.3]]},
+ /* R5 part 6 (22.12.2026): the second grounds against the beaten faction (320-360), the same shapes as MV Next Day Delivery and the Last-Mile Van Depot.
+    Residents' Association ground, the Community Room: everything a meeting needs, kept ready for a meeting nobody can leave */
+ marblecake:{n:'Marble Cake Nobody Wants to Cut First',tp:'brute',lv:340,s:'marblecake',hp:700,dm:[30,66],arm:10,acc:96,eva:72,sp:2.4,xp:54,c:[32,54],d:[['cakeslice',.03],['tablecape',.02]]},
+ lostumbrella:{n:'Umbrella That Always Leaves With Somebody Else',tp:'swift',act:'steal',lv:340,s:'lostumbrella',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['feltovers',.03],['cakeslice',.02]]},
+ extlead:{n:'Extension Lead Plugged Into Itself',el:['light',.4],act:'stun',lv:340,s:'extlead',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['tablecape',.04],['feltovers',.02]]},
+ coldradiator:{n:'The Radiator Voted Down to Fifteen Degrees',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:340,s:'coldradiator',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['cakeslice',.5],['tablecape',.5]]},
+ /* Show Home Developers ground, the Signing Room: everything a contract needs, except time to read it */
+ smallprint:{n:'Small Print Running Off the Page',tp:'swift',lv:340,s:'smallprint',hp:660,dm:[28,60],arm:8,acc:96,eva:84,sp:2.4,xp:54,c:[32,54],d:[['lettopener',.03],['tagblazer',.02]]},
+ ringbinder:{n:'Ring Binder With Eleven Annexes',tp:'armoured',lv:340,s:'ringbinder',hp:700,dm:[30,66],arm:10,acc:94,eva:72,sp:2.4,xp:54,c:[32,54],d:[['annexseven',.03],['lettopener',.02]]},
+ hotlaminator:{n:'Laminator Still Hot From the Last Buyer',el:['fire',.4],act:'stun',lv:340,s:'hotlaminator',hp:860,dm:[32,70],arm:10,acc:96,eva:60,sp:2.8,xp:68,c:[42,68],d:[['tagblazer',.04],['annexseven',.02]]},
+ fountainpen:{n:'The Fountain Pen That Has Already Signed for You',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:340,s:'fountainpen',hp:3700,dm:[42,96],arm:16,acc:108,eva:70,sp:3,xp:300,c:[360,500],d:[['lettopener',.5],['tagblazer',.5]]},
  /* V3 Berggalgen (R4 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
     Student Collective, the Shared Kitchen: food that has lived in the student dorm longer than any of the students */
  yoghurt:{n:'Communal Yoghurt Nobody Will Admit To',lv:260,s:'yoghurt',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['fridgepadlock',.03],['threejumpers',.02]]},
