@@ -82,7 +82,7 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'Investors who fell in love with the lively riverside and would now like it to be quiet. Forty units, floor-to-ceiling glass, one shared kayak. They have complained about the beer garden eleven times, and the first loft is not even finished. Mrs Birzer has asked for their brochure twice.',
   perks:['The accuracy and evasion of somebody with a personal trainer','More coins from every job','Designer fittings from the show-flat catalogue'],e:{accP:.06,evaP:.06,mc:.15},
   bosses:['Loft Curator Clarissa','The Noise Complaint','The Show Home of the Future']},
- /* R4 part 2 (22.12.2026): the two Berggalgen factions. Their bosses come with the next parts (names here are the plan) */
+ /* R4 part 2 (22.12.2026): the two Berggalgen factions. First minibosses since part 4; the second and end bosses come with the next parts (names here are the plan) */
  collective:{n:'Student Collective',reg:'berggalgen',s:'malte',lead:'Floor Speaker Malte',c:'#cc6526',area:'b_kitchen',
   d:'Eleven people to a kitchen, forty to a meeting, and every decision unanimous or postponed. They want rooms that cost less than the degree, a canteen that stays open after two, and the hill for everybody. They have been about to clean the fridge since 2011.',
   perks:['The strength of a whole corridor behind you','Leftovers that heal more than they should','Gear from the dorm’s swap shelf'],e:{dmgP:.05,hpP:.04,feed:.25},soon:[2],
@@ -204,7 +204,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_kitchen',t:'The broom cupboard behind the shared kitchen, “a micro-apartment with catering”. The catering has been asked to stop moving'},
  {at:'b_lab',t:'The emergency shower in Practical Lab 0.12, as the bathroom for eleven future tenants. It has excellent pressure'},
  {at:'b_lecture',t:'The back row of Lecture Hall 3, forty folding seats, each one “a bedsit with a view of higher education”'},
- {at:'b_glass',t:'One raised bed in the glasshouse, between two ferns: “garden flat, heated, neighbours quiet since nine this morning”'}]};
+ {at:'b_glass',t:'One raised bed in the glasshouse, between two ferns: “garden flat, heated, neighbours quiet since nine this morning”'},
+ {at:'floorspeaker',t:'The bicycle cellar of the student dorms, “twelve studios, partly inflated”, from the Lab Administration, who had needed the space for exactly one afternoon'},
+ {at:'professor',t:'The Centre of Excellence, still a hole in the ground, from a faculty whose funding had just been reviewed. The hole has eleven units'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -262,7 +264,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_kitchen',t:'STUDENT DORMS: fridge emptied. Owners of anything with a name on it may collect it from the bin shed. It may collect them first.'},
  {at:'b_lab',t:'VOLUNTEERS WANTED for a study on Berggalgen. No experience required. Payment in sandwiches, side effects in triplicate.'},
  {at:'b_lecture',t:'LECTURE HALL 3: lectures resume Monday. Will the owner of the blue sleeping bag please collect it. It is still angry.'},
- {at:'b_glass',t:'THE GLASSHOUSE: open again from two to three. Please do not feed the flytrap. It has asked us to say that it chose this.'}]};
+ {at:'b_glass',t:'THE GLASSHOUSE: open again from two to three. Please do not feed the flytrap. It has asked us to say that it chose this.'},
+ {at:'floorspeaker',t:'LAB ADMINISTRATION: visiting researcher welcomed. Would whoever borrowed the megaphone from evidence room two please whisper.'},
+ {at:'professor',t:'STUDENT COLLECTIVE: general meeting tonight at eight, about when to hold the general meeting. New member brings the soup.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

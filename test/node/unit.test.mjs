@@ -562,6 +562,24 @@ test('Berggalgen part 3: Occupied Lecture Hall 3 and the Glasshouse open behind 
   assert.deepEqual([...g.birzerBuys('berggalgen').map(b=>b.at)],['b_campus','b_kitchen','b_lab','b_lecture','b_glass']);
   assert.equal(g.isOpen('h_picket'),false,'Hafenost stays shut');assert.equal(g.isOpen('o_street'),false,'Hofamstadt stays shut');
 });
+/* ---------- R4 Berggalgen part 4: the first minibosses decide the side ---------- */
+test('Berggalgen part 4: Malte and Edeltraud guard the second faction areas like Brunhilde and Kevin, beating one joins the other side', ()=>{
+  const start=()=>{const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','berggalgen');
+   for(const id of['b_campus','b_kitchen','b_lab','b_lecture','b_glass']){st.ak[id]=g.AR[id].goal;g.story(id)}st.bossCD=0;return g};
+  const g=start(),st=g.st,M=g.MON;
+  assert.equal(g.AR.b_lecture.boss,'malte');assert.equal(g.AR.b_glass.boss,'edeltraud');
+  for(const[k,h]of[['malte','brunhilde'],['edeltraud','kevin']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,290);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.equal(m.acc,o.acc);assert.equal(m.eva,o.eva);
+   for(const x of Object.values(m.mech))assert.ok(x.d,`${k} explains its own mechanic on the boss card`);
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`)}
+  assert.ok(g.bossReady(g.AR.b_lecture)&&g.bossReady(g.AR.b_glass),'both ready before the choice');
+  g.factionJoin(g.AR.b_lecture);assert.equal(st.fac,'labadmin','beat Malte: the Lab Administration takes you on');
+  assert.equal(g.bossReady(g.AR.b_glass),false,'Edeltraud is on your side now');assert.equal(g.bossReady(g.AR.b_lecture),true,'Malte can be fought again');
+  st.flags.floorspeaker=1;assert.ok(g.birzerBuys('berggalgen').some(b=>b.at==='floorspeaker'),'Mrs Birzer buys the bicycle cellar');
+  assert.equal(g.regionCleared(),false,'a miniboss does not clear the district');
+  const g2=start();g2.factionJoin(g2.AR.b_glass);assert.equal(g2.st.fac,'collective','beat Edeltraud: the Student Collective takes you on');
+  assert.equal(g2.bossReady(g2.AR.b_lecture),false,'Malte is on your side now');
+});
 /* ---------- R3 Hofamstadt part 1: the line 12 and the swan meadow ---------- */
 test('Hofamstadt: the 12 runs, the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.ok(!R.wip,'no longer marked as still being built (R3 part 10)');assert.deepEqual(Array.from(R.boss),['o_pump','o_pent']);
@@ -1051,9 +1069,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,18); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,20); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-9);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-10);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
