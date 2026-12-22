@@ -40,7 +40,9 @@ function sprCanvas(name,ov){const m=SPR[name],c=document.createElement('canvas')
 function sprUrl(name,ov?){name=stBig(name);const key=name+(ov?JSON.stringify(ov):'');let u=sprC[key];if(!u)u=sprC[key]=sprCanvas(name,ov).toDataURL();return u}
 /* animation sheets for the fight stage, made from one sprite: 4 frames side by side. 0-1 idle (breathing, flapping or rolling), 2 wind-up, 3 strike.
    dir = +1 when the figure faces right (the hero), -1 for foes. kind: walk (upper body moves), fly (whole body bobs), roll (jiggles), still */
-const ANIM_KIND={pet_phrodo:'fly',pet_glint:'fly',pet_slugsworth:'still',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still'};
+const ANIM_KIND={pet_phrodo:'fly',pet_glint:'fly',pet_slugsworth:'still',pigeon:'fly',gull:'fly',pidge:'fly',carp:'fly',mergran:'fly',roomba:'roll',alarm:'roll',trolley:'roll',bus:'roll',squadron:'roll',pudding:'roll',kiosk:'still',door:'still',dryer:'still',clothesbin:'still',
+ /* 22.12.2026: big bosses that are one solid thing lean as a whole instead of splitting at a waist they do not have */
+ showhome:'still',algorithm:'still',sharedfridge:'still',selfgrant:'still',generalmeeting:'still',repaymentplan:'still',houserules:'still',onemorefloor:'still'};
 /* the tail in the big sprites, from this column and row on: it flicks up while the body breathes */
 const ANIM_TAIL={mouse:[71,60],rat:[73,76],wetrat:[73,76],heaprat:[73,76]};
 function sheetUrl(name,ov?,dir=-1){const base=name;name=stBig(name);const key='sh:'+name+(ov?JSON.stringify(ov):'')+dir;if(sprC[key])return sprC[key];const src=sprCanvas(name,ov),w=src.width,h=src.height,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');
@@ -48,7 +50,8 @@ function sheetUrl(name,ov?,dir=-1){const base=name;name=stBig(name);const key='s
  /* animals and things (64x64, sitting low in the 96 box): cut just above the feet, not at a person's waist; legs first, the body moves over them */
  const critter=(f,top,low)=>{const part=(x0,y0,x1,y1,[dx,dy])=>{if(x1>x0&&y1>y0)x.drawImage(src,x0,y0,x1-x0,y1-y0,f*w+x0+dx,y0+dy,x1-x0,y1-y0)},te=h-5;
   x.save();x.beginPath();x.rect(f*w,0,w,h);x.clip();part(0,cut,tx,h,low);part(tx,te,w,h,low);part(0,0,tx,cut,top);part(tx,0,w,ty,top);part(tx,ty,w,te,f===1?[0,-u]:top);x.restore()};
- const frame=(f,top,low,whole=[0,0])=>{if(low64)critter(f,top,low);else if(kind==='walk'){band(f,0,cut,top[0]+whole[0],top[1]+whole[1]);band(f,cut,h,low[0]+whole[0],low[1]+whole[1])}else band(f,0,h,top[0]+whole[0],top[1]+whole[1])};
+ const frame=(f,top,low,whole=[0,0])=>{x.save();x.beginPath();x.rect(f*w,0,w,h);x.clip(); /* wide sprites must not reach into the next frame */
+  if(low64)critter(f,top,low);else if(kind==='walk'){band(f,0,cut,top[0]+whole[0],top[1]+whole[1]);band(f,cut,h,low[0]+whole[0],low[1]+whole[1])}else band(f,0,h,top[0]+whole[0],top[1]+whole[1]);x.restore()};
  /* G1 (Paket 5): offsets grow with the sprite, so big 64x96 / 128x128 figures move as visibly as the small ones did (u = 1 per 48 px) */
  const u=Math.max(1,Math.round(h/48));
  frame(0,[0,0],[0,0]);

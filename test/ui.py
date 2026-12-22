@@ -392,7 +392,7 @@ with sync_playwright() as p:
                 t=pg.locator('#main').inner_text()
                 if trader[0] not in t or trader[1] not in t:errs.append(f'{trader[0]} (R4 part 11) not shown')
     except Exception as e:errs.append('berggalgen: '+str(e)[:120])
-    # R5 part 1: Weinburging, the 11 turns round on the new estate; its map, area card and "still being built" note show
+    # R5 part 1: Weinburging, the 11 turns round on the new estate; its map and area card show
     sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='weinburging';sh['zone']='weinburging';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(w_turf=120,w_hedge=130,w_show=130)  # R5 parts 2 and 3: square and both first faction areas cleared, the second ones open
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sh))+")")
@@ -405,7 +405,7 @@ with sync_playwright() as p:
                 pg.wait_for_timeout(400);clear()
         pg.wait_for_timeout(300);clear()
         pg.locator('[data-a="zone"][data-v="city"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
-        if 'Still being built' not in pg.locator('#main').inner_text():errs.append('Weinburging: no "still being built" note on the line card')
+        if 'Still being built' in pg.locator('#main').inner_text():errs.append('Weinburging: still marked as being built')  # R5 part 10: the end bosses are in
         pg.locator('[data-a="zone"][data-v="weinburging"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
         pg.locator('svg.map [data-a="area"][data-v="w_turf"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Cargo Bike Phalanx' not in pg.locator('#main').inner_text():errs.append('Fresh Turf foes not listed')
@@ -432,7 +432,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(300);clear()
             pg.locator(f'svg.map [data-a="area"][data-v="{v}"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if foe not in pg.locator('#main').inner_text():errs.append(f'{v} foes not listed')
-            boss={'w_room':'The Extraordinary General Meeting','w_sign':'The Thirty-Five-Year Repayment Plan'}.get(v)  # R5 part 7: the second minibosses
+            boss={'w_room':'The Extraordinary General Meeting','w_sign':'The Thirty-Five-Year Repayment Plan','w_green':'The House Rules, Fourteenth Edition','w_field':'The Crane That Wants One More Floor'}.get(v)  # R5 parts 7 and 10: second minibosses and end bosses
             if boss:
                 pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
                 if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')

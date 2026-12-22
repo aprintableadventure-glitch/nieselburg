@@ -523,8 +523,8 @@ test('Stadtalt part 3: the Stone Bridge and the Old Market Hall open behind each
 });
 
 /* ---------- R5 Weinburging part 1: the line 11 and the new estate ---------- */
-test('Weinburging: the 11 runs (still being built), the Fresh Turf Stop opens only on line 11 after Big Gaz', ()=>{
-  const g=game(),st=g.st,R=g.REGIONS.weinburging;assert.equal(R.built,1,'the 11 runs');assert.equal(R.wip,1,'marked as still being built');
+test('Weinburging: the 11 runs, the Fresh Turf Stop opens only on line 11 after Big Gaz', ()=>{
+  const g=game(),st=g.st,R=g.REGIONS.weinburging;assert.equal(R.built,1,'the 11 runs');assert.ok(!R.wip,'no longer marked as still being built (R5 part 10)');assert.deepEqual(Array.from(R.boss),['w_green','w_field']);
   const A=g.AR.w_turf;assert.ok(A&&A.zone==='weinburging'&&A.reg==='weinburging'&&A.from==='bus','arrival area on the Weinburging map');
   assert.deepEqual(Array.from(g.areaLv('w_turf')),[230,250],'made for level 230-250 like Gate 3');
   assert.equal(g.isOpen('w_turf'),false);st.flags.boss_busstop=1;assert.equal(g.isOpen('w_turf'),false,'Big Gaz alone does not open it');
@@ -701,7 +701,7 @@ test('Weinburging part 9: the Keep-Off Green and the Last Field open behind the 
   for(const id of['w_turf','w_hedge','w_show','w_bins','w_shell','w_play','w_plots']){st.ak[id]=g.AR[id].goal;g.story(id)}
   for(const[id,vs,from,h]of[['w_green','residents','w_watch','h_unionhall'],['w_field','developers','w_roof','h_darkstore']]){const A=g.AR[id],H=g.AR[h];
    assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'weinburging');assert.deepEqual(Array.from(g.areaLv(id)),[400,440]);
-   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'the end bosses come in part 10');assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.equal(A.goal,H.goal);assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
    assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
    A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,420);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
     assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
@@ -1124,6 +1124,37 @@ test('district end bosses: 20% more HP and damage than the curve, every district
   for(const A of Object.values(g.AR)){const m=A.boss&&M[A.boss];if(!m||A.boss==='eileen'||!g.BOSS_LV[A.id])continue;const x=ids.includes(A.boss)?1.2:1,L=g.BOSS_LV[A.id][0]*(g.BOSS_LVX[A.boss]||1);
    assert.ok(Math.abs(m.hp-g.fCurve('hp',L)*g.BOSS_F.hp*x)<=1,`${A.boss}: HP ×${x}`);assert.ok(Math.abs(m.dm[1]-g.fCurve('dmg',L)*g.BOSS_F.dmg*x)<=1,`${A.boss}: damage ×${x}`)}
 });
+/* ---------- R5 Weinburging part 10: the end bosses (~440); beating yours cleans up Weinburging ---------- */
+test('Weinburging part 10: the House Rules and the Crane That Wants One More Floor wait at 440 like Horst and Unit 9', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.w_green.boss,'houserules');assert.equal(g.AR.w_field.boss,'onemorefloor');
+  for(const[k,h]of[['houserules','horst'],['onemorefloor','unit9']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,440,`${k} shows level 440`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.equal(m.eva,o.eva);assert.equal(m.acc,o.acc);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`);assert.ok(g.CUTS[k],`${k} has its end cutscene`)}
+  assert.deepEqual([g.FACTIONS.residents.bosses[2],g.FACTIONS.developers.bosses[2]],[M.houserules.n,M.onemorefloor.n],'the faction cards name them');
+  assert.deepEqual(Array.from(g.areaLv('w_green',0,1)),[440,450]);assert.deepEqual(Array.from(g.areaLv('w_field',0,1)),[440,450]);
+  assert.ok(g.REGION_END.weinburging&&g.REGION_END.weinburging.head,'front page');
+  /* the mechanics speak in their own words */
+  const S=g.stats(),w=M.houserules,f=M.onemorefloor;
+  const c={ehp:f.hp,et:0,mdk:f.mech.dark.every-.05};g.bossMech(S,f,c,.1);assert.equal(c.dk,f.mech.dark.dur,'the load blocks the light');assert.match(c.el,/whole storey/);
+  for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/swings back/);
+  const c2={ehp:w.hp,et:0,ra:w.mech.rally.every-.05};g.bossMech(S,w,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/new paragraph/);
+});
+test('Weinburging part 10: beating your side\'s end boss cleans up Weinburging and the other lines run again', ()=>{
+  /* beat Roswitha -> the Show Home Developers: the House Rules; beat Torsten -> the Residents’ Association: the Crane */
+  for(const[first,fac,way,last,boss]of[['w_bins','developers',['w_play','w_room','w_watch'],'w_green','houserules'],['w_shell','residents',['w_plots','w_sign','w_roof'],'w_field','onemorefloor']]){
+   const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','weinburging');
+   for(const id of['w_turf','w_hedge','w_show','w_bins','w_shell',...way])st.ak[id]=g.AR[id].goal;
+   st.flags['boss_'+first]=1;g.factionJoin(g.AR[first]);assert.equal(st.fac,fac);st.flags['boss_'+way[1]]=1;
+   assert.equal(g.isOpen(last),true);assert.equal(g.bossReady(g.AR[last]),false,'not cleared yet');
+   st.ak[last]=g.AR[last].goal;st.bossCD=0;assert.equal(g.bossReady(g.AR[last]),true,`${boss} is ready`);
+   assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('stadtalt'),false);
+   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Weinburging`);assert.equal(g.lineRuns('stadtalt'),true,'the other lines run again');
+   st.flags[boss]=1;assert.ok(g.birzerBuys('weinburging').some(b=>b.at===boss),'Mrs Birzer buys');
+   assert.equal(g.diarySide(g.DIARY.find(e=>e.id===boss)).id,boss);
+   assert.ok(g.regionEndAds('weinburging').length>=2,'front-page ads')}
+});
+
 /* ---------- R4 Berggalgen part 10: the end bosses (~440); beating yours cleans up Berggalgen ---------- */
 test('Berggalgen part 10: the Shared Fridge and the Grant That Applied for Itself wait at 440 like Horst and Unit 9', ()=>{
   const g=game(),M=g.MON;
@@ -1266,7 +1297,9 @@ test('faction traders: every faction of a finished district has one, with two ga
   const g=game();
   for(const k of Object.keys(g.FACTIONS)){const T=g.FTRADE[k];
    /* a district still being built (wip) gets its traders in a later part; until then the missing perk has to be announced as "coming later" */
-   if(g.REGIONS[g.FACTIONS[k].reg].wip&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
+   /* Weinburging can be cleaned up since R5 part 10, its traders are the next part: take it out of LATER then */
+   const LATER=['weinburging'],reg=g.FACTIONS[k].reg;
+   if((g.REGIONS[reg].wip||LATER.includes(reg))&&!T){assert.ok((g.FACTIONS[k].soon||[]).length,`${k}: the missing trader is announced`);continue}
    assert.ok(T,`${k} has a trader`);assert.equal(T.kit.names.length,T.kit.cost.length,`${k} kit names`);
    assert.ok(!(g.FACTIONS[k].soon||[]).length,`${k}: no perk left for later`);
    const R=g.FACTIONS[k].bosses,riv=Object.keys(g.FACTIONS).find(x=>x!==k&&g.FACTIONS[x].reg===g.FACTIONS[k].reg),gads=Object.values(g.GADGET).filter(G=>G.fac===k);
@@ -1441,9 +1474,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,28); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2; part 10: sharedfridge/selfgrant; R5 part 4: hedgewarden/salesdirector; part 7: generalmeeting/repaymentplan */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,30); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2; part 10: sharedfridge/selfgrant; R5 part 4: hedgewarden/salesdirector; part 7: generalmeeting/repaymentplan; part 10: houserules/onemorefloor */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-14);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-15);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });

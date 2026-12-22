@@ -449,6 +449,15 @@ const MON={
   over:'The speakers’ list has been closed, but nobody sticks to it: the meeting hits faster',d:'At half its life the meeting gets to “any other business” and everybody speaks at once: from then on it attacks a quarter faster'}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['cakeslice',1],['tablecape',1]]},
  repaymentplan:{n:'The Thirty-Five-Year Repayment Plan',s:'repaymentplan',boss:1,mech:{route:{every:15,mul:1.2,el:'cold',share:.6,t:'Instalment due',hit:'this month’s instalment goes straight off your life, ice-cold, for',
   d:'Every few seconds an instalment is due: it cannot be dodged and most of it is cold (skips Armour and Block, your cold resistance cuts it)'}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['annexseven',1],['tagblazer',1]]},
+ /* R5 Weinburging part 10 (22.12.2026): the end bosses of Weinburging (~440), at the end of the fourth area on the beaten faction's ground, shaped like
+    Strike Captain Horst and Shift Supervisor Unit 9. Beating yours cleans up the district (REGIONS.weinburging.boss). The House Rules, Fourteenth Edition lies
+    under the Residents' Association's Keep-Off Green (for the Show Home Developers): every new paragraph makes it hit harder. The Crane That Wants One More
+    Floor stands over the Show Home Developers' Last Field (for the Residents' Association): now and then its load swings in front of the floodlight.
+    Values from FOE_CURVE at BOSS_LV like every boss, +20% (END_BOSS); numbers here are placeholders */
+ houserules:{n:'The House Rules, Fourteenth Edition',s:'houserules',boss:1,mech:{rally:{every:20,inc:.1,max:8,t:'A new paragraph comes into force',n:'paragraph',
+  d:'Every few seconds a new paragraph comes into force: each time its hits get harder, up to eight times. The longer the fight, the more of it is forbidden'}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['foldingrule',1],['creasetrousers',1]]},
+ onemorefloor:{n:'The Crane That Wants One More Floor',s:'onemorefloor',boss:1,mech:{dark:{every:20,dur:8,acc:.5,sp:.75,on:'It swings a whole storey in front of the floodlight! You are standing in the shadow and cannot see the hook',off:'The storey swings back, and the light is on you again',
+  d:'Every few seconds it swings its load in front of the floodlight: for a while your Accuracy is halved and it hits faster'}},ap:0.12,lv:1,hp:9000,regen:.001,dm:[38,72],arm:16,acc:180,eva:160,sp:2.4,xp:8000,c:[1200,1600],d:[['cranehooklast',1],['counterweight',1]]},
  /* R2 Stadtalt part 10 (21.12.2026): the end bosses of Stadtalt (~440), at the end of the fourth area on the beaten faction's ground, shaped like
     Shift Supervisor Unit 9 and Strike Captain Horst. Beating yours cleans up the district (REGIONS.stadtalt.boss). The Town Founder's Statue stands up in
     the Heritage Society's crypt (for Syndicate co-hosts): now and then the candles go out and you can barely see him. The Algorithm runs the Syndicate's
