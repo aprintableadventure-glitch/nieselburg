@@ -543,6 +543,33 @@ test('Weinburging: Fresh Turf foes, loot and legends match Gate 3 in shape', ()=
   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
   assert.equal(g.ITEMS.fencepost2h.th,1,'a real two-hander');
 });
+/* ---------- R5 Weinburging part 2: the two estate factions and their first areas ---------- */
+test('Weinburging factions: Residents’ Association and Show Home Developers, each with leader, perks, three bosses and its own first area', ()=>{
+  const g=game(),F=g.FACTIONS,ids=g.factionsOf('weinburging');
+  assert.deepEqual(ids.sort(),['developers','residents']);
+  assert.equal(g.facRival('residents'),'developers');assert.equal(g.facRival('developers'),'residents');assert.equal(g.facRival('collective'),'labadmin','Berggalgen pairs unchanged');
+  for(const k of ids){const f=F[k];assert.ok(f.n&&f.lead&&f.d&&f.perks.length>=3,`${k} complete`);assert.equal(f.bosses.length,3);
+   const A=g.AR[f.area];assert.ok(A&&A.zone==='weinburging'&&A.reg==='weinburging'&&A.fac===k,`${k} has its area`);assert.equal(A.from,'w_turf');assert.deepEqual(Array.from(g.areaLv(A.id)),[250,270]);
+   assert.ok(g.BG[A.id]&&g.BGW[A.id],`${A.id}: a stage in both sizes`);
+   assert.ok(g.WHO[f.s],`${f.s} has a name for portraits`);assert.ok(g.facFx(k).length>=3,'perk lines for the wiki')}
+  const C=g.CUTS.w_turf;assert.ok(C&&C.length>=4,'intro cutscene for both factions');
+  assert.ok(C.some(p=>p.t.includes(F.residents.lead))&&C.some(p=>p.t.includes(F.developers.lead)),'both leaders speak');
+});
+test('Weinburging factions: both first areas open once the square is cleared; foes match the Hafenost faction areas in shape', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','weinburging');
+  assert.equal(g.isOpen('w_hedge'),false);assert.equal(g.isOpen('w_show'),false);
+  st.ak.w_turf=g.AR.w_turf.goal;g.story('w_turf');
+  assert.equal(g.isOpen('w_hedge'),true);assert.equal(g.isOpen('w_show'),true);assert.equal(g.isOpen('b_kitchen'),false,'Berggalgen stays shut');
+  assert.ok((st.csq||[]).includes('w_turf'),'faction intro queued');
+  for(const[id,h]of [['w_hedge','h_canteen'],['w_show','h_office']]){const A=g.AR[id],H=g.AR[h];
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,260);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.ok(f.mt,`${m} drops materials`);for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=250,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`);
+   st.ak[id]=A.goal;g.story(id)}
+  assert.equal(g.ITEMS.longtrimmer2h.th,1);assert.equal(g.ITEMS.salesign2h.th,1);
+  assert.deepEqual([...g.birzerBuys('weinburging').map(b=>b.at)],['w_turf','w_hedge','w_show'],'Mrs Birzer buys in both faction areas');
+});
 /* ---------- R4 Berggalgen part 1: the line 6 and the campus hill ---------- */
 test('Berggalgen: the 6 runs, the Campus Hill Stop opens only on line 6 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.berggalgen;assert.equal(R.built,1,'the 6 runs');assert.ok(!R.wip,'no longer marked as still being built (R4 part 10)');assert.deepEqual(Array.from(R.boss),['b_plenary','b_grants']);

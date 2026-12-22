@@ -101,6 +101,17 @@ const MON={
  perfecthedge:{n:'Hedge Trimmed to Perfection',tp:'armoured',lv:240,s:'perfecthedge',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['patiolid',.03],['turfclogs',.02]]},
  weedburner:{n:'Weed Burner That Also Got the Fence',el:['fire',.4],tp:'brute',act:'stun',lv:240,s:'weedburner',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['edgingiron',.04],['movingtee',.02],['fencepost2h',.015]]},
  solargnome:{n:'The Solar Gnome That Charged All Summer',el:['light',.6],ap:0.15,tp:'armoured',act:'pack',lv:240,s:'solargnome',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['solarcap',.5],['edgingiron',.5],['fencepost2h',.3]]},
+ /* V3 Weinburging (R5 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
+    Residents' Association, Hedge Close: the equipment of a street in which nothing is ever left lying about */
+ ridemower:{n:'Ride-On Mower for Eleven Square Metres',lv:260,s:'ridemower',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['parkpermit',.03],['softshell',.02]]},
+ adletterbox:{n:'Letterbox That Accepts No Advertising',tp:'armoured',lv:260,s:'adletterbox',hp:640,dm:[26,58],arm:10,acc:94,eva:70,sp:2.4,xp:50,c:[30,50],d:[['housenumber',.03],['parkpermit',.02]]},
+ gasbarbecue:{n:'Gas Barbecue With Six Burners and a Grudge',el:['fire',.4],tp:'brute',lv:260,s:'gasbarbecue',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['softshell',.04],['housenumber',.02],['longtrimmer2h',.015]]},
+ waterfeature:{n:'The Water Feature That Wins Every Year',el:['cold',.6],ap:0.15,tp:'armoured',act:'pack',lv:260,s:'waterfeature',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['softshell',.5],['parkpermit',.5],['longtrimmer2h',.3]]},
+ /* Show Home Developers, Show Home Park: everything that comes with the brochure, and the small print that comes after it */
+ cutoutfamily:{n:'Show Home Family, Printed on Cardboard',tp:'slippery',lv:260,s:'cutoutfamily',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['ratevisor',.03],['viewingcovers',.02]]},
+ balloonarch:{n:'Balloon Arch With a Sales Target',tp:'swift',lv:260,s:'balloonarch',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['viewingcovers',.03],['floorplan',.02]]},
+ wallbox:{n:'Wallbox for a Car You Can No Longer Afford',el:['light',.4],act:'stun',lv:260,s:'wallbox',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['floorplan',.04],['ratevisor',.02],['salesign2h',.015]]},
+ heatpump:{n:'The Heat Pump on Its Introductory Offer',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:260,s:'heatpump',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['ratevisor',.5],['floorplan',.5],['salesign2h',.3]]},
  /* V3 Berggalgen (R4 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
     Student Collective, the Shared Kitchen: food that has lived in the student dorm longer than any of the students */
  yoghurt:{n:'Communal Yoghurt Nobody Will Admit To',lv:260,s:'yoghurt',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['fridgepadlock',.03],['threejumpers',.02]]},

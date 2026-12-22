@@ -428,6 +428,10 @@ CH.update({'bente':_bente,'arno':_arno})
 def _malte():return person('#97242c','bun','#8a6142',skin='#e8b48c',beard='#8a6142',moods='nhas',draw=lambda c:(c.poly([(36,72),(60,72),(56,95),(40,95)],'#2e7a3e'),c.rect(36,72,60,76,'#f2c14e'),c.rect(39,84,57,87,'#f09440'),[c.rect(x,y,x+3,y+3,R) for x,y in((18,80),(26,90),(70,82),(78,91))],c.rect(80,62,84,95,'#cc9450'),c.ell(82,56,6,9,'#cc9450'),c.ell(82,55,3,5,'#a0703a')),look='sly')
 def _edeltraud():return person('#fbf7ee','bob','#c9ced6',glasses='#1b1b22',lips=R,moods='nhas',draw=lambda c:(c.poly([(38,72),(48,92),(58,72)],'#673c92'),c.rect(64,80,78,90,'#c9ced6'),c.rect(66,76,67,85,'#3b6fd1'),c.rect(70,76,71,85,R),c.rect(74,76,75,85,'#1b1b22'),c.poly([(12,74),(18,74),(28,95),(2,95)],'#94d26a'),c.rect(12,62,18,76,'#a8d6ff'),c.rect(10,60,20,62,WH),c.ell(15,84,2,2,'#d2efa6'),c.ell(10,90,2,2,'#d2efa6')),look='stern')
 CH.update({'malte':_malte,'edeltraud':_edeltraud})
+# Weinburging faction leaders (R5 part 2, 22.12.2026): Hedge Warden Roswitha (Residents' Association) and Sales Director Torsten (Show Home Developers)
+def _roswitha():return person('#5a8a44','perm','#c9ced6',glasses='#97242c',skin='#e8b48c',lips=R,moods='nhas',draw=lambda c:(c.poly([(38,72),(48,86),(58,72)],WH),[c.line(12+k,y,84-k,y,'#3d6b34') for y,k in((82,0),(83,0),(91,-4),(92,-4))],c.rect(47,86,49,95,'#f2c14e'),c.rect(62,76,76,81,WH),c.rect(64,78,74,78,K),[c.line(8+d,95,2+d,62,'#c9ced6') for d in(0,1,2)],[c.line(10+d,95,18+d,62,'#9aa3ad') for d in(0,1,2)],c.rect(86,64,90,95,'#f2c14e'),[c.rect(86,y,88,y,K) for y in(68,74,80,86,92)]),look='stern')
+def _torsten():return person('#3b6fd1','short','#a0703a',skin='#f6d8bc',moods='nhas',draw=lambda c:(c.ell(48,19,28,14,'#e9ecef'),c.rect(16,22,80,28,'#e9ecef'),c.rect(44,4,52,20,WH),c.poly([(36,72),(48,94),(60,72)],WH),c.poly([(45,75),(51,75),(53,95),(43,95)],'#f09440'),c.ell(86,50,8,11,'#9a6dcf'),c.ell(83,46,2,3,'#cdb2f0'),c.line(86,61,84,95,K),c.rect(66,80,76,85,WH),c.rect(68,82,74,82,'#f09440')),look='sly')
+CH.update({'roswitha':_roswitha,'torsten':_torsten})
 def rle(row):
     o='';i=0
     while i<len(row):
