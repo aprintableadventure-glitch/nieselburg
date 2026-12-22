@@ -210,7 +210,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_hill',t:'The top of Gallows Hill, nine hammock pitches, “open-plan, historic beams”. The third pillar is the shower'},
  {at:'b_clean',t:'Six containers on the car park, dust-free, to be let as “allergy-friendly studios”. Tenants must not breathe out'},
  {at:'b_canteen',t:'The canteen’s cold store, minus eighteen, “crisp studio for a tidy tenant”. The peas have been given notice'},
- {at:'b_pit',t:'The Excellence Pit, level minus one, “garden-level living, garden to follow”. It is already the driest hole she owns'}]};
+ {at:'b_pit',t:'The Excellence Pit, level minus one, “garden-level living, garden to follow”. It is already the driest hole she owns'},
+ {at:'dishrota',t:'The whole University Canteen, “Refectory Residences”, thirty-eight units. Washing up is included in the rent, as a duty'},
+ {at:'reviewer2',t:'The archive of the review committee, eleven rooms of rejected ideas, from a faculty that had to give something back. It is very well insulated'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -274,7 +276,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'b_hill',t:'GALLOWS HILL: camp closed for measurements. Hammocks may be collected from the Lab Administration, sorted by length.'},
  {at:'b_clean',t:'THE CLEAN ROOM: open to everybody from today, by order of the Student Collective. Shoes optional. Please bring biscuits.'},
  {at:'b_canteen',t:'UNIVERSITY CANTEEN: open again under the Lab Administration. One plate per person. The plate is to be washed, dried and signed for.'},
- {at:'b_pit',t:'EXCELLENCE PIT: swimming pool planned, says the Student Collective, as soon as it rains. Bring your own excellence.'}]};
+ {at:'b_pit',t:'EXCELLENCE PIT: swimming pool planned, says the Student Collective, as soon as it rains. Bring your own excellence.'},
+ {at:'dishrota',t:'REFECTORY RESIDENCES: thirty-eight units with original serving hatch. Breakfast is passed through the hatch. So are complaints.'},
+ {at:'reviewer2',t:'THE ARCHIVE LOFTS: quiet living between forty years of rejected papers. Applications are reviewed. Please allow nine months.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

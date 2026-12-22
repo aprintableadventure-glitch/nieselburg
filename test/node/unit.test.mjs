@@ -622,6 +622,30 @@ test('Berggalgen part 6: the University Canteen and the Excellence Pit follow th
   delete st.flags.boss_b_lecture;st.fac=null;st.flags.boss_b_glass=1;g.factionJoin(g.AR.b_glass);assert.equal(st.fac,'collective');
   st.ak.b_clean=g.AR.b_clean.goal;g.story('b_clean');assert.equal(g.isOpen('b_pit'),true);assert.equal(g.isOpen('b_canteen'),false);
 });
+/* ---------- R4 Berggalgen part 7: the second minibosses (~360) ---------- */
+test('Berggalgen part 7: the Washing-Up Rota and Reviewer Number Two guard the second grounds like the twins and the optimiser', ()=>{
+  const g=game(),M=g.MON;
+  assert.equal(g.AR.b_canteen.boss,'dishrota');assert.equal(g.AR.b_pit.boss,'reviewer2');
+  for(const[k,h]of[['dishrota','twins'],['reviewer2','optimiser']]){const m=M[k],o=M[h];assert.equal(m.boss,1);assert.equal(m.lv,360,`${k} shows level 360`);
+   assert.equal(m.hp,o.hp,`${k} as tough as ${h}`);assert.deepEqual(m.dm,o.dm);assert.ok(!m.el,'bosses carry no element');
+   for(const[d]of m.d)assert.ok(g.ITEMS[d],`${k} drops ${d}`);assert.ok(g.ART.mon[m.s],`${k} has a sprite`)}
+  assert.deepEqual(Array.from(g.areaLv('b_canteen',0,1)),[360,370]);assert.deepEqual(Array.from(g.areaLv('b_pit',0,1)),[360,370]);
+  /* the mechanics speak in their own words */
+  const st=g.st,S=g.stats(),rota=M.dishrota,rev=M.reviewer2;
+  st.hp=1e9;const c={ehp:rev.hp,et:0,mr:rev.mech.route.every};g.bossMech(S,rev,c,.1);const d1=1e9-st.hp;
+  assert.ok(d1>0);assert.match(c.el,/Major revisions/);
+  st.hp=1e9;const c2={ehp:rev.hp,et:0,mr:rev.mech.route.every};g.bossMech({...S,resF:.75},rev,c2,.1);assert.ok(1e9-st.hp<d1,'fire resistance helps');
+  const c3={ehp:Math.floor(rota.hp*.49),et:0};g.bossMech(S,rota,c3,.1);assert.equal(c3.tw,1);assert.match(c3.el,/Your turn/);
+  const c4={ehp:1,et:0,tw:1,twd:.05};g.bossMech(S,rota,c4,.1);assert.equal(c4.twd,0);assert.match(c4.el,/rota/);
+  /* beat Malte -> the Lab Administration: the rota (Student Collective ground) is your fight */
+  st.flags.boss_busstop=1;g.act('region','berggalgen');
+  for(const a of ['b_campus','b_kitchen','b_lab','b_lecture','b_glass','b_hill'])st.ak[a]=g.AR[a].goal;
+  g.factionJoin(g.AR.b_lecture);assert.equal(st.fac,'labadmin');
+  assert.equal(g.bossReady(g.AR.b_canteen),false,'canteen not cleared yet');st.ak.b_canteen=g.AR.b_canteen.goal;st.bossCD=0;
+  assert.equal(g.bossReady(g.AR.b_canteen),true,'the rota is ready');assert.equal(g.facAlly(g.AR.b_canteen),false);
+  st.flags.dishrota=1;assert.ok(g.birzerBuys('berggalgen').some(b=>b.at==='dishrota'),'Mrs Birzer buys the canteen');
+  assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='dishrota')).id,'dishrota');
+});
 /* ---------- R3 Hofamstadt part 1: the line 12 and the swan meadow ---------- */
 test('Hofamstadt: the 12 runs, the Swan Meadow opens only on line 12 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.hofamstadt;assert.equal(R.built,1,'the 12 runs');assert.ok(!R.wip,'no longer marked as still being built (R3 part 10)');assert.deepEqual(Array.from(R.boss),['o_pump','o_pent']);
@@ -1111,9 +1135,9 @@ test('story of the choice: Mrs Birzer buys one property per story step, the end 
 test('diary: every story entry has a place in the order, side pairs count once and point at each other', ()=>{
   const g=game(),st=g.st;
   for(const e of g.DIARY)if(!e.ten&&!e.pet)assert.ok(g.DIARY_ORDER.includes(e.id),`${e.id} in DIARY_ORDER`);
-  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,20); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor */
+  const pairs=g.DIARY.filter(e=>e.alt);assert.equal(pairs.length,22); /* R2 part 4: chairwoman/superhost; part 7: inspector/cleaningcrew; part 10: founder/algorithm; R3 part 4: headregular/curator; part 7: lastbell/noiseletter; part 10: highwater/showhome; R4 part 4: floorspeaker/professor; part 7: dishrota/reviewer2 */
   for(const e of pairs)assert.equal(g.DIARY.find(x=>x.id===e.alt).alt,e.id,`${e.id} <-> ${e.alt}`);
-  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-10);
+  const n=g.diaryTotal();assert.equal(n,g.DIARY.filter(e=>!e.ten&&!e.pet).length+2+Object.keys(g.PET_AREA).length-11);
   st.flags.synergy=1;st.fac='union';assert.equal(g.diaryLeft(g.DIARY.find(e=>e.id==='steward')),false,'the other side’s entry is gone');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='twins')).id,'optimiser','union heroes write the depot entry next');
 });
