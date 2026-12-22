@@ -123,6 +123,17 @@ const MON={
  sitemixer:{n:'Site Mixer That Has Never Been Rinsed',tp:'swift armoured',lv:280,s:'sitemixer',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['onefloorpass',.03],['laserlevel',.02]]},
  cabledrum:{n:'Cable Drum That Is Still Live',el:['light',.4],act:'stun',lv:280,s:'cabledrum',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['visitorvest',.04],['onefloorpass',.02]]},
  damppatch:{n:'The Damp Patch That Was Here Before the House',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'damppatch',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['laserlevel',.5],['visitorvest',.5]]},
+ /* R5 part 5 (22.12.2026): the grounds you fight on against the beaten faction (290-320), the same shapes as Berth 4 Night Quay and Hall B.
+    Residents' Association ground, the Quiet Playground: equipment with opening hours that has learned to enforce them */
+ trampoline:{n:'Trampoline on Its Final Warning',tp:'brute',lv:305,s:'trampoline',hp:640,dm:[28,62],arm:10,acc:96,eva:72,sp:2.4,xp:50,c:[30,50],d:[['swingchain',.03],['netponcho',.02]]},
+ springhorse:{n:'Spring Horse That Has Thrown Every Rider',tp:'swift',lv:305,s:'springhorse',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['sandshoes',.03],['swingchain',.02]]},
+ staticslide:{n:'Plastic Slide With a Summer of Static',el:['light',.4],act:'stun',lv:305,s:'staticslide',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['netponcho',.04],['sandshoes',.02],['seesawbeam2h',.015]]},
+ climbdragon:{n:'The Climbing Dragon That Failed Its Inspection',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:305,s:'climbdragon',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['swingchain',.5],['netponcho',.5],['seesawbeam2h',.3]]},
+ /* Show Home Developers ground, Plots 41 to 96: grass that is sold already, guarded by everything that was used to measure it */
+ boundstone:{n:'Boundary Stone That Moves at Night',tp:'swift armoured',lv:305,s:'boundstone',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['soldshield',.03],['boundarypeg',.02]]},
+ soldsign:{n:'SOLD Sign Looking for Something to Sell',tp:'swift',lv:305,s:'soldsign',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['boundarypeg',.03],['surveyanorak',.02]]},
+ tarboiler:{n:'Tar Cooker for a Road Nobody Ordered',el:['fire',.4],act:'stun',lv:305,s:'tarboiler',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['surveyanorak',.04],['soldshield',.02],['rangingrod2h',.015]]},
+ theodolite:{n:'The Theodolite That Has You Down as a Corner',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'theodolite',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['boundarypeg',.5],['surveyanorak',.5],['rangingrod2h',.3]]},
  /* V3 Berggalgen (R4 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
     Student Collective, the Shared Kitchen: food that has lived in the student dorm longer than any of the students */
  yoghurt:{n:'Communal Yoghurt Nobody Will Admit To',lv:260,s:'yoghurt',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['fridgepadlock',.03],['threejumpers',.02]]},

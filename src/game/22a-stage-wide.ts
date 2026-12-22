@@ -1240,3 +1240,43 @@ Object.assign(BGW,{
   /* a pallet of bricks, cement bags, one helmet nobody has come back for */
   for(let y=0;y<4;y++)for(let i=0;i<5;i++)box(r,212+i*8,102+y*5,8,5,(i+y)%3?'#c8323b':'#97242c');r(210,122,44,3,'#cc9450');for(const px of[212,230,248])r(px,125,4,4,'#a0703a');
   for(const[px,py]of[[8,122],[20,122],[14,115]] as [number,number][]){box(r,px,py,15,7,'#d8ccbf');r(px+4,py+2,7,2,'#2c4ba6')}r(150,126,14,5,'#fbf7ee');r(152,123,10,4,'#fbf7ee');r(148,131,18,2,'#c9ced6')}});
+/* R5 part 5 (22.12.2026): the Weinburging grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Quiet Playground after five: a low sun, the same red roofs behind the fence, eleven signs, one swing, the slide, the wooden dragon, a sandpit that has been raked */
+ w_play(r,x,rnd){bands(r,['#6fa0f0','#a8d6ff','#f9c2dc','#f9c486'],0,60);r(26,30,16,16,'#faea9c');r(29,27,10,22,'#faea9c');glow(x,34,38,36,'rgba(250,234,156,.14)');
+  for(const[cx,cy,w]of[[70,10,42],[176,18,34]] as [number,number,number][]){r(cx,cy,w,4,'#fbf7ee');r(cx+7,cy-3,w-18,3,'#fbf7ee');r(cx+3,cy+4,w-8,1,'#f9c2dc')}
+  for(let k=0;k<6;k++){const px=4+k*44;r(px,52,30,18,'#f4efe6');for(let i=0;i<10;i++)r(px-3+i,51-i,36-2*i,1,i%3?'#c8323b':'#97242c');r(px+5,56,6,6,'#7fb0d0');r(px+19,56,6,6,'#7fb0d0')}
+  /* the hedge at exactly one height, then the fence with its gate */
+  r(0,62,256,34,'#3d6b34');r(0,62,256,2,'#94d26a');speckle(r,rnd,0,65,256,30,['#2e4a2b','#5a8a44'],130,2,1);for(let i=0;i<256;i+=7){r(i,68,2,28,'#c9ced6');r(i+2,69,1,27,'#6c7380')}r(0,72,256,2,'#c9ced6');r(0,88,256,2,'#9aa3ad');
+  /* signs: a row of them, every one with something crossed out */
+  for(const[px,py,c]of[[8,50,'#c8323b'],[34,56,'#3b6fd1'],[104,48,'#c8323b'],[132,55,'#f2c14e'],[236,50,'#c8323b']] as [number,number,string][]){r(px+7,py+14,2,96-py-14,'#6c7380');box(r,px,py,17,15,'#fbf7ee');r(px+2,py+2,13,3,c);r(px+3,py+7,11,1,'#474d58');r(px+3,py+9,8,1,'#474d58');for(let k=0;k<8;k++)r(px+4+k,py+6+(k>>1)+1,1,1,'#c8323b')}
+  /* the one swing, moving a little */
+  for(let k=0;k<44;k++){r(58-(k>>3),52+k,2,1,'#c8323b');r(96+(k>>3),52+k,2,1,'#97242c')}box(r,56,49,44,4,'#c8323b');for(let k=0;k<30;k++){r(72+(k>>3),53+k,1,1,k%2?'#474d58':'#c9ced6');r(84+(k>>3),53+k,1,1,k%2?'#474d58':'#c9ced6')}box(r,73,83,18,3,'#a0703a');
+  /* the slide with its tower */
+  for(const px of[156,174]){r(px,44,3,54,'#3b6fd1');r(px+2,44,1,54,'#2c4ba6')}for(let y=52;y<96;y+=8)r(159,y,15,2,'#2c4ba6');for(let i=0;i<9;i++)r(153+i,43-i,27-2*i,1,i%3?'#c8323b':'#e8636d');for(let k=0;k<46;k++){r(152-k,54+k,9,3,'#f2c14e');r(152-k,54+k,2,2,'#f9c486')}r(98,99,18,3,'#f2c14e');
+  /* the dragon, wood and old green paint, with the red card on its side */
+  box(r,196,70,42,18,'#52a84a');box(r,188,52,20,14,'#52a84a');r(202,64,10,8,'#52a84a');for(let k=0;k<14;k++)r(236+(k>>1),72-k,5,2,'#2e7a3e');for(const px of[200,228])box(r,px,88,6,12,'#8a6142');for(let i=0;i<5;i++){r(206+i*7,66,5,4,'#f09440');r(207+i*7,64,3,2,'#f09440')}r(192,55,5,5,'#fbf7ee');r(192,57,2,3,'#1b1b22');r(188,62,14,2,'#1b1b22');for(let i=0;i<4;i++)r(189+i*3,62,1,2,'#fbf7ee');box(r,212,74,14,10,'#fbf7ee');r(213,74,12,3,'#c8323b');for(const[px,py]of[[200,78],[230,76],[206,84]] as [number,number][])r(px,py,3,3,'#2db3a6');
+  /* sand, raked in straight lines by somebody who enjoyed it */
+  r(0,BGW_FL,256,144-BGW_FL,'#e8c088');r(0,BGW_FL,256,3,'#b58a62');for(let y=104;y<144;y+=6)for(let i=0;i<256;i+=4)r(i,y+((i>>4)%2),3,1,'#cc9450');speckle(r,rnd,0,BGW_FL+4,256,42,['#f6d8bc','#cc9450'],90,2,1);
+  /* a castle with a hedge round it, a bucket, a spade, a lonely glove; a kerb with the opening hours */
+  box(r,22,116,30,12,'#cc9450');for(let i=0;i<4;i++)r(23+i*8,112,5,4,'#cc9450');r(34,121,6,7,'#6e4a24');r(36,104,1,9,'#5e3f28');r(37,104,6,4,'#c8323b');r(18,126,38,3,'#5a8a44');
+  box(r,206,118,14,12,'#c8323b');r(204,116,18,3,'#e8636d');r(208,112,10,1,'#9aa3ad');for(let k=0;k<14;k++)r(226+k,130-k,2,2,'#3b6fd1');r(224,130,6,6,'#3b6fd1');r(116,132,8,6,'#ee7ab4');r(117,129,1,3,'#ee7ab4');r(120,128,1,4,'#ee7ab4')},
+ /* Plots 41 to 96: a field cut up with string, boards that say SOLD, pegs with ribbons, the site office container, the crane and the farm on the horizon */
+ w_plots(r,x,rnd){bands(r,['#3b6fd1','#6fa0f0','#a8d6ff','#f4efe6'],0,56);for(const[cx,cy,w]of[[16,14,48],[108,8,36],[196,24,44]] as [number,number,number][]){r(cx,cy,w,4,'#fbf7ee');r(cx+8,cy-4,w-20,4,'#fbf7ee');r(cx+3,cy+4,w-8,1,'#c9ced6')}
+  /* the horizon: finished rows, the crane, the last farm with its field */
+  for(let k=0;k<7;k++){const px=k*17;r(px,50,13,9,'#f4efe6');for(let i=0;i<5;i++)r(px-1+i,49-i,15-2*i,1,'#c8323b');r(px+3,53,3,3,'#7fb0d0')}
+  r(150,10,3,50,'#f2c14e');for(let y=12;y<58;y+=5){r(150,y,3,1,'#806418')}r(112,11,74,3,'#f2c14e');r(178,14,8,6,'#474d58');r(122,14,1,16,'#1b1b22');box(r,117,30,11,6,'#c8323b');
+  r(196,50,60,10,'#c49a22');for(let i=196;i<256;i+=4)r(i,50,1,10,'#806418');box(r,210,40,24,12,'#d8ccbf');for(let i=0;i<8;i++)r(207+i,40-i,30-2*i,1,'#5e3f28');box(r,238,36,8,16,'#9aa3ad');
+  /* the field itself */
+  for(let i=0;i<256;i++){const y=60-Math.round(Math.sin(i/256*Math.PI*1.5)*3);r(i,y,1,96-y,'#5a8a44');r(i,y,1,2,'#94d26a')}speckle(r,rnd,0,66,256,30,['#3d6b34','#52a84a','#8a6142'],120,2,1);
+  /* string and pegs, narrower at the back */
+  for(const[y,s,h]of[[66,22,5],[76,34,8],[89,48,11]] as number[][]){for(let i=0;i<256;i+=2)r(i,y+((i>>4)%2),2,1,'#fbf7ee');for(let i=(y*5)%s;i<256;i+=s){box(r,i,y-3,2,h,'#b58a62');r(i,y-3,3,2,'#c8323b')}}for(let k=0;k<7;k++)for(let y=66;y<96;y+=2)r(128+Math.round((k*36-108)*(y-30)/48),y,1,1,'#fbf7ee');
+  /* the boards */
+  for(const[px,py]of[[14,58],[94,64],[196,60]] as [number,number][]){box(r,px+15,py+14,4,24,'#8a6142');box(r,px,py,35,18,'#fbf7ee');r(px+1,py+1,33,4,'#3b6fd1');r(px+1,py+7,33,9,'#c8323b');for(let i=0;i<4;i++){r(px+5+i*7,py+9,5,5,'#fbf7ee');r(px+7+i*7,py+11,2,1,'#c8323b')}}
+  /* the site office: a container, a window with a printer that will not stop, a plant */
+  box(r,136,60,48,30,'#c9ced6');for(let i=138;i<184;i+=4)r(i,62,1,27,'#9aa3ad');box(r,141,66,18,12,'#faea9c');r(144,71,11,6,'#474d58');r(146,68,7,4,'#fbf7ee');box(r,166,66,12,24,'#2c4ba6');r(175,78,2,2,'#f2c14e');r(136,57,48,3,'#6c7380');r(158,84,5,6,'#cc6526');r(156,77,9,7,'#2e7a3e');for(let i=0;i<5;i++)r(144+i*3,79+i*3,8,4,i%2?'#f4efe6':'#fbf7ee');
+  r(0,BGW_FL,256,144-BGW_FL,'#5a8a44');r(0,BGW_FL,256,2,'#94d26a');speckle(r,rnd,0,BGW_FL+3,256,44,['#3d6b34','#52a84a','#94d26a'],130,3,1);
+  /* wheel ruts full of rain, the chalk outline of a living room, a sofa mark, the string right at your feet */
+  for(let i=0;i<256;i+=2){const y=112+Math.round(Math.sin(i/30)*2);r(i,y,2,4,'#8a6142');r(i,y+9,2,4,'#6e4a24')}r(40,113,30,2,'#7fb0d0');r(168,122,26,2,'#7fb0d0');
+  r(84,128,76,1,'#fbf7ee');r(78,140,88,1,'#fbf7ee');for(let y=128;y<141;y++){r(84-((y-128)>>1),y,1,1,'#fbf7ee');r(160+((y-128)>>1),y,1,1,'#fbf7ee')}r(108,131,24,5,'#94d26a');r(110,132,20,3,'#5a8a44');
+  for(const px of[18,226]){box(r,px,118,4,18,'#b58a62');r(px,118,5,4,'#c8323b');r(px+5,119,7,2,'#e8636d')}for(let i=22;i<226;i++)r(i,122+Math.round(Math.sin((i-22)/204*Math.PI)*5),1,1,'#fbf7ee')}});
