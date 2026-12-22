@@ -32,7 +32,7 @@ const CLEANUP:{z:string,at:string,pre?:number,d:CleanShape[]}[]=[
  {z:'hofamstadt',at:'fac:regulars',d:[['flag',102,96,'#c49a22','#1b1b22','CHEERS'],['flag',332,58,'#c49a22','#1b1b22','CHEERS']]}, /* R3 part 4 */
  {z:'hofamstadt',at:'fac:lofts',d:[['flag',572,204,'#2db3a6','#1b1b22','QUIET'],['flag',588,54,'#2db3a6','#1b1b22','QUIET']]},
  {z:'berggalgen',at:'fac:collective',d:[['flag',128,100,'#cc6526','#1b1b22','OCCUPIED'],['flag',304,62,'#cc6526','#1b1b22','OCCUPIED']]}, /* R4 part 4 */
- {z:'berggalgen',at:'fac:labadmin',d:[['flag',562,96,'#6fa0f0','#1b1b22','FUNDED'],['flag',602,206,'#6fa0f0','#1b1b22','FUNDED']]},
+ {z:'berggalgen',at:'fac:labadmin',d:[['flag',552,114,'#6fa0f0','#1b1b22','FUNDED'],['flag',602,206,'#6fa0f0','#1b1b22','FUNDED']]},
  {z:'hafenost',at:'clear',d:[['lights',56,36],['lights',146,36],['lights',510,36],['lights',596,36],['sign',404,6,142,14,'B. BIRZER HARBOUR HOLDINGS','#f2c14e','#1f3a7a']]},
  {z:'hafenost',at:'lodge:hafenost',d:[['hut',317,24],['win',324,28]]},
  {z:'stadtalt',at:'clear',d:[['sign',250,6,142,14,'B. BIRZER HISTORIC HOMES','#f2c14e','#1f3a7a']]},
@@ -156,8 +156,8 @@ const STAGE_CLEAN:{a:string[],at:string,pre?:number,d:(string|number)[][]}[]=[
  {a:['zone:hofamstadt'],at:'fac:lofts',d:[['flag',4,2,'#2db3a6','#1b1b22']]},
  {a:['zone:berggalgen'],at:'fac:collective',d:[['flag',4,2,'#cc6526','#1b1b22']]},
  {a:['zone:berggalgen'],at:'fac:labadmin',d:[['flag',4,2,'#6fa0f0','#1b1b22']]},
- {a:['b_hill','b_canteen','b_party'],at:'fac:labadmin',d:[['lamp',150,10],['lamp',160,10]]}, /* R4 part 5: the Berggalgen rival grounds */
- {a:['b_clean','b_pit','b_library'],at:'fac:collective',d:[['lamp',150,10],['lamp',160,10]]},
+ {a:['b_hill','b_canteen','b_party','b_plenary'],at:'fac:labadmin',d:[['lamp',150,10],['lamp',160,10]]}, /* R4 part 5: the Berggalgen rival grounds */
+ {a:['b_clean','b_pit','b_library','b_grants'],at:'fac:collective',d:[['lamp',150,10],['lamp',160,10]]},
  {a:['zone:hafenost'],at:'clear',d:[['bunting',0,1,200],['plate',172,6,22,7,...BIRZER_C]]},
  /* the rival's ground: dark until you beat its boss, then the lights come back on (people are allowed in again) */
  {a:['h_coldstore','h_sort','h_depot','h_cloud','h_darkstore'],at:'fac:union',d:[['lamp',150,10],['lamp',160,10]]},

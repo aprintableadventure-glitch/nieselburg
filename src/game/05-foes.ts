@@ -150,6 +150,17 @@ const MON={
  overdue:{n:'Overdue Book With Compound Interest',tp:'swift',act:'steal',lv:380,s:'overdue',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['paperknife',.03],['readtweed',.02]]},
  copier:{n:'Photocopier Jammed Since Deadline Day',el:['fire',.4],act:'stun',lv:380,s:'copier',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['readtweed',.04],['hardback',.02],['shelfladder2h',.015]]},
  cardcat:{n:'The Card Catalogue That Files You Under Miscellaneous',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'cardcat',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['paperknife',.5],['readtweed',.5],['shelfladder2h',.3]]},
+ /* R4 part 9 (22.12.2026): the fourth grounds against the beaten faction (400-440), the same shapes as Union Hall, Branch 7 and the Dark Store.
+    Student Collective ground, the Endless Plenary: a marquee on the forecourt where item one of the agenda has been open since October */
+ ballotbox:{n:'Ballot Box That Wants a Recount',tp:'armoured',lv:420,s:'ballotbox',hp:850,dm:[36,79],arm:12,acc:102,eva:76,sp:2.4,xp:62,c:[36,62],d:[['votecard',.03],['tentparka',.02]]},
+ motionplane:{n:'Paper Plane With a Motion on It',tp:'swift',lv:420,s:'motionplane',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['plenaryboots',.03],['votecard',.02]]},
+ feedback:{n:'Loudspeaker With Constant Feedback',el:['light',.4],act:'stun',lv:420,s:'feedback',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['tentparka',.04],['plenaryboots',.02],['tentpole2h',.015]]},
+ speakerslist:{n:'The Speakers’ List You Are Not On',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:420,s:'speakerslist',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['votecard',.5],['tentparka',.5],['tentpole2h',.3]]},
+ /* Lab Administration ground, the Grants Office: money is applied for here to pay the people who apply for the money */
+ formcabinet:{n:'Filing Cabinet That Needs a Form to Open',tp:'brute',lv:420,s:'formcabinet',hp:850,dm:[36,79],arm:12,acc:100,eva:76,sp:2.4,xp:62,c:[36,62],d:[['intray',.03],['longstapler',.02]]},
+ tubemail:{n:'Post Capsule With Your Approval in It',tp:'swift',act:'steal',lv:420,s:'tubemail',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['longstapler',.03],['grantcardi',.02]]},
+ paperjaws:{n:'Shredder That Runs Ahead of the Deadline',el:['fire',.4],act:'stun',lv:420,s:'paperjaws',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['grantcardi',.04],['intray',.02],['tubepipe2h',.015]]},
+ overheads:{n:'The Overhead Projector That Keeps Forty Per Cent',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:420,s:'overheads',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['longstapler',.5],['grantcardi',.5],['tubepipe2h',.3]]},
  /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
     Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
  beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},

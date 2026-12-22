@@ -548,6 +548,14 @@ def berggalgen():
     R(c,92,24,97,29,'#2b2f36');c.line(91,26,98,26,'#f2c14e')
     for x,h in((89,3),(100,4),(103,2)):
         for k in range(h):c.line(x,32-k,x+2,32-k,['#c8323b','#3b6fd1','#f2c14e','#2e7a3e'][k%4])
+    # part 9: the marquee of the endless plenary on the lawn next to the forecourt, and the grants office in the top lab: a gold sign on the roof and a glass post tube over from the next block
+    R(c,87,60,107,70,'#f4efe6');tall(87,60,107,70,4)
+    for k in range(6):c.line(87+k,60-k,107-k,60-k,'#fbf7ee' if k%2 else '#f4efe6')
+    for x in range(87,107,6):R(c,x,60,x+3,70,'#cc6526');c.line(x+1,59,x+3,56,'#cc6526')
+    c.line(97,51,97,54,'#474d58');R(c,98,51,102,53,'#c8323b');R(c,95,65,99,70,'#1b1b22');c.px(96,68,'#a8d6ff');c.px(97,69,'#a8d6ff')
+    for x,y in((84,69),(85,72),(109,66),(110,70),(108,72)):c.px(x,y,cols[x%6]);c.px(x,y+1,'#2b2f36')
+    R(c,143,2,153,5,'#c49a22');R(c,144,3,152,4,'#f2c14e');c.line(131,9,140,9,'#a8d6ff');c.line(131,10,140,10,'#7fb0d0');R(c,135,9,137,11,'#97242c')
+    for x,y in((140,17),(142,19),(145,18),(157,15),(158,18)):c.px(x,y,'#fbf7ee');c.px(x+1,y,'#d8ccbf')
     return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c

@@ -106,6 +106,7 @@ Object.assign(ICON_OF,{plenarybeanie:'beanie',bannerpole:'wrappole',sleeptrouser
 Object.assign(ICON_OF,{hammockponcho:'smock',tentpeg:'poker',barefootshoes:'socks',gazebopole2h:'wrappole',hillpermit:'clipboard',finalfrisbee:'lid',wardenblanket:'cloak',cleansuit:'overalls',longpipette:'pipe',wafertray:'lid',gasbottle2h:'thermos',foreverkeycard:'card',diamondscriber:'knife',unwashedcoat:'labcoat'}); /* R4 Berggalgen part 5: the grounds against the beaten faction */
 Object.assign(ICON_OF,{lateapron:'apron',bigwhisk:'spoon',dishboots:'boots',mealcard:'card',strikemasher:'mallet',sundaywhites:'smock',sitevest:'reflective',rangepole:'wrappole',siteplan:'easel',budgetclip:'key',cornertrowel:'knife',deancoat:'cloak'}); /* R4 Berggalgen part 6: the second grounds against the beaten faction */
 Object.assign(ICON_OF,{partyponcho:'anorak',glowbaton:'torch',stickyslippers:'shoes',micstand2h:'ropepost',guestlist:'clipboard',lastrecord:'lid',hostgown:'cloak',readtweed:'waistcoat',paperknife:'knife',hardback:'pad',shelfladder2h:'rail',foreverlibcard:'card',datestamp:'mallet',silentgown:'smock'}); /* R4 Berggalgen part 8: the third grounds against the beaten faction */
+Object.assign(ICON_OF,{tentparka:'anorak',votecard:'flag',plenaryboots:'wellies',tentpole2h:'ropepost',castingvote:'card',plenarygavel:'mallet',minutescoat:'cloak',grantcardi:'fleece',longstapler:'poker',intray:'lid',tubepipe2h:'rail',blankapproval:'clipboard',signingpen:'knife',fundersuit:'jacket'}); /* R4 Berggalgen part 9: the fourth grounds against the beaten faction */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
@@ -438,6 +439,13 @@ Object.assign(ITEMS,{
  hardback:{n:'Hardback Nobody Has Finished',sl:'off',st:{def:20,hp:38,acc:16},t:'#97242c'},
  micstand2h:{n:'Karaoke Microphone Stand',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#474d58'},
  shelfladder2h:{n:'Rolling Library Ladder, Taken Off Its Rail',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#a0703a'},
+ /* R4 part 9: loot from the fourth grounds against the beaten faction (The Endless Plenary: Student Collective ground, Grants Office: Lab Administration ground), as strong as the Pump House's and the Penthouse's */
+ tentparka:{n:'Parka for Very Long Meetings',sl:'body',st:{hp:108,def:20,resC:.12},t:'#2e7a3e'},votecard:{n:'Voting Card on a Broomstick',sl:'main',st:{apen:0.12,dmg:68,acc:24},t:'#cc6526'},
+ plenaryboots:{n:'Wellies for Open-Air Democracy',sl:'feet',st:{hp:55,eva:13,def:11,resL:.1},t:'#f2c14e'},
+ grantcardi:{n:'Office Cardigan, Buttoned Up Wrong',sl:'body',st:{hp:101,eva:26,resL:.12},t:'#6fa0f0'},longstapler:{n:'Long-Reach Stapler',sl:'main',st:{apen:0.12,dmg:66,acc:30},t:'#c8323b'},
+ intray:{n:'In-Tray, Full Since March',sl:'off',st:{def:22,hp:42,acc:18},t:'#8a6142'},
+ tentpole2h:{n:'Centre Pole of the Marquee',sl:'main',th:1,st:{apen:0.16,dmg:118,acc:40},t:'#d8ccbf'},
+ tubepipe2h:{n:'Two Metres of Pneumatic Tube',sl:'main',th:1,st:{apen:0.16,dmg:114,acc:48},t:'#a8d6ff'},
  mealcard:{n:'The Meal Card With Four Cents Left',sl:'trinket',uq:'mythic',st:{hp:110,def:22,resC:.1},t:'#2db3a6'},
  strikemasher:{n:'The Potato Masher of the First Strike',sl:'main',uq:'legendary',st:{apen:.2,dmg:124,acc:40,stun:.1},t:'#9aa3ad'},
  sundaywhites:{n:'The Head Cook’s Sunday Whites',sl:'body',uq:'divine',st:{hp:210,def:22,regenP:.006,resL:.25,resA:.05},t:'#fbf7ee'},
@@ -450,6 +458,12 @@ Object.assign(ITEMS,{
  foreverlibcard:{n:'The Library Card Without an Expiry Date',sl:'trinket',uq:'mythic',st:{acc:36,eva:28,aspd:.06,rare:.3},t:'#6fa0f0'},
  datestamp:{n:'The Head Librarian’s Date Stamp',sl:'main',uq:'legendary',st:{apen:.2,dmg:132,acc:48,bleedC:.08},t:'#c8323b'},
  silentgown:{n:'The Gown of the Silent Reading Room',sl:'body',uq:'divine',st:{hp:210,eva:38,def:12,resC:.25,aspd:.04},t:'#2e7a3e'},
+ castingvote:{n:'The Casting Vote',sl:'trinket',uq:'mythic',st:{hp:132,def:26,resL:.1},t:'#cc6526'},
+ plenarygavel:{n:'The Gavel That Closed a Plenary',sl:'main',uq:'legendary',st:{apen:.2,dmg:150,acc:46,stun:.1},t:'#a0703a'},
+ minutescoat:{n:'The Greatcoat Lined With Minutes',sl:'body',uq:'divine',st:{hp:250,def:26,regenP:.006,resC:.25,resA:.05},t:'#4f463e'},
+ blankapproval:{n:'The Letter of Approval With No Name on It',sl:'trinket',uq:'mythic',st:{acc:40,eva:30,aspd:.06,rare:.3},t:'#f4efe6'},
+ signingpen:{n:'The Pen That Signs by Itself',sl:'main',uq:'legendary',st:{apen:.2,dmg:146,acc:52,bleedC:.08},t:'#2c4ba6'},
+ fundersuit:{n:'The Suit of the Third-Party Funder',sl:'body',uq:'divine',st:{hp:230,eva:40,def:13,resL:.25,aspd:.04},t:'#474d58'},
  reservedsign:{n:'The “Reserved Since 1974” Sign',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#8a6142'},
  foundermug:{n:'The Founding Member’s One-Litre Mug',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  fishwaders:{n:'Xaver’s Lucky Fishing Waders',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resC:.25,resA:.05},t:'#2e7a3e'},
