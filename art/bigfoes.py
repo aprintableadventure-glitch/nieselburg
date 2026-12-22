@@ -2,7 +2,7 @@
 bosses 128x128. Foes face left like the small ones. One function per foe, grouped by map; this file starts with the block.
 Run: python3 art/bigfoes.py [names]  -> writes ST_FOES into src/game/03a-style-test.ts, preview /tmp/bigfoes.png"""
 import json,re,os
-from px import C,K,dark,light,render
+from px import C,K,dark,light,render,snap
 from chunky import shade3,eyes,nose,head,hand,SK,EYE,WH
 R='#d8343f';Y='#f4c430';PINK='#f29aa8';MT='#c9ced6';MD='#7d838d'
 
@@ -36,12 +36,26 @@ def mouse():
     paws(c,F,20,40)
     c.line(52,50,60,44,PINK);c.line(60,44,62,36,PINK);c.line(52,51,60,45,PINK)
     shade3(c);eye(c,12,44,EYE,3,3);c.rect(3,47,5,49,PINK);c.line(6,52,12,50,'#f4efe6');return c
+def leg(c,pts,col,w=2):
+    """a jointed leg: thick line through the points"""
+    for (x0,y0),(x1,y1) in zip(pts,pts[1:]):
+        for d in range(w):c.line(x0+d,y0,x1+d,y1,col)
 def roach():
-    c=C(64,64);B='#6b3a1e'
-    for x in(20,30,40):c.line(x,48,x-6,60,K);c.line(x+2,48,x+8,60,K)
-    c.ell(36,44,20,11,B);c.ell(14,44,7,7,'#4a2814');c.line(36,34,36,54,dark(B,.6))
-    c.line(10,38,2,22,'#4a2814');c.line(12,38,10,20,'#4a2814')
-    shade3(c);eye(c,9,42,R,2,2,False);c.rect(18,40,22,41,R);return c
+    """from the side: flat body under two long wing covers, a neck shield, a small bowed head, six jointed legs, long feelers"""
+    c=C(64,64);B='#8a6142';S='#a0703a';H='#5e3f28';L='#6e4a24'
+    for pts in(((26,46),(20,49),(17,60)),((37,47),(37,53),(33,60)),((46,46),(54,50),(56,60))):leg(c,pts,'#3e2a1f')   # far legs
+    c.poly([(16,44),(18,36),(26,31),(40,29),(52,33),(62,45),(52,49),(24,50)],B)
+    c.ell(36,48,18,3,H)                                                              # belly under the wing covers
+    c.ell(20,40,8,8,S);c.ell(10,44,6,6,H)                                            # neck shield and head
+    for pts in(((22,48),(14,51),(10,60),(6,61)),((33,49),(28,54),(26,60),(22,61)),((42,48),(50,52),(48,60),(53,61))):leg(c,pts,L,3)
+    shade3(c)
+    d=H
+    c.line(28,33,58,45,d);c.line(30,38,50,46,d);c.line(38,31,56,40,d)                # veins and the seam of the wing covers
+    c.line(30,31,42,30,'#b58a62')
+    c.rect(18,37,19,41,L);c.rect(22,37,23,41,L);c.rect(5,39,14,41,R);c.rect(14,41,16,45,R)          # training headband with its loose end
+    for pts in(((8,37),(5,26),(9,14),(17,8)),((11,37),(12,26),(19,18),(28,15))):leg(c,pts,L,1);leg(c,[(x+1,y) for x,y in pts],K,1)
+    eye(c,7,43,WH,3,3,False);c.rect(7,44,8,45,EYE);c.line(5,50,3,53,L);c.line(9,50,8,53,L)
+    c.g=[[v and snap(v) for v in row] for row in c.g];return c                       # plain nearest tones, so the browns stay brown
 def rat():
     c=C(64,64);F='#7a6f63'
     c.ell(36,46,19,12,F);c.ell(16,44,11,9,F);c.poly([(2,48),(12,38),(12,54)],F);c.ell(22,32,6,6,F);c.ell(22,32,3,4,PINK)
@@ -71,9 +85,9 @@ def hen():
     shade3(c);eye(c,17,25,EYE,3,3);return c
 def rabbit():
     c=C(64,64);F='#c9b8a6'
-    c.ell(38,46,18,14,F);c.ell(20,34,10,10,F);c.ell(18,12,3,11,F);c.ell(26,12,3,11,F);c.ell(18,12,1,8,PINK);c.ell(26,12,1,8,PINK)
-    c.ell(56,46,4,4,'#f4efe6');c.rect(22,56,30,59,F);c.rect(40,56,48,59,F)
-    shade3(c);eye(c,14,31,EYE,3,4);c.rect(10,38,12,39,PINK);c.rect(13,41,16,43,WH);return c
+    c.ell(38,46,18,14,F);c.ell(20,34,10,10,F);c.ell(17,15,3,13,F);c.ell(25,15,3,13,F);c.ell(17,13,1,8,PINK);c.ell(25,13,1,8,PINK)
+    c.ell(56,46,4,4,'#f4efe6');c.rect(24,48,29,60,F);c.rect(20,58,29,61,light(F,.35));c.rect(36,58,52,61,light(F,.35))
+    shade3(c);c.line(38,50,42,46,dark(F,.7));c.line(42,46,49,46,dark(F,.7));eye(c,14,31,EYE,3,4);c.rect(10,38,12,39,PINK);c.rect(13,41,16,43,WH);return c
 def rooster():
     c=C(64,64);bird(c,'#e2a640','#f2c14e',comb=R,tail='#2f6b3a');c.ell(42,38,10,6,'#c8423a')
     c.ell(20,12,3,4,R);c.ell(24,14,3,4,R)
@@ -110,7 +124,7 @@ def spider_(c,body,mark=None,big=False):
         for s in(-1,1):
             x0,y0=32+s*6,40;x1,y1=32+s*(-dx)//1,40+dy
             mx,my=(x0+x1)//2,min(y0,y1)-8
-            c.line(x0,y0,mx,my,K);c.line(mx,my,x1,y1+16,K)
+            leg(c,((x0,y0),(mx,my),(x1,min(61,y1+16))),light(body,.12) if s<0 else dark(body,.8))
     c.ell(36,40,16 if big else 13,12 if big else 10,body);c.ell(20,42,8,7,body)
     if mark:c.poly([(32,32),(40,32),(36,40)],mark);c.poly([(32,48),(40,48),(36,40)],mark)
 def spider():
@@ -125,7 +139,9 @@ def toad():
 def marten():
     c=C(64,64);F='#8a5a34'
     c.ell(34,44,20,9,F);c.ell(14,38,9,8,F);c.ell(12,28,3,3,F);c.ell(20,28,3,3,F);c.ell(10,44,6,4,'#f4efe6')
-    c.poly([(52,40),(62,26),(62,46)],F);c.rect(20,50,25,58,F);c.rect(42,50,47,58,F)
+    c.poly([(52,40),(62,26),(62,46)],F);
+    for x in(18,42):
+        c.rect(x+7,50,x+11,59,dark(F,.75));c.rect(x,50,x+5,60,F);c.rect(x-2,59,x+5,61,dark(F,.55))   # four short legs, dark paws
     shade3(c);eye(c,9,35,EYE,3,3);c.rect(4,40,6,41,EYE);return c
 # ---------------- the block: the old bunker (cats) ----------------
 def cat_(c,fur,belly=None,stripes=None,s=1.0,eyec='#e9d14a',**kw):
@@ -135,8 +151,12 @@ def cat_(c,fur,belly=None,stripes=None,s=1.0,eyec='#e9d14a',**kw):
     if belly:c.ell(32,48,8,10,belly)
     if stripes:
         for x in(36,42,48):c.rect(x,32,x+2,46,stripes)
-    c.rect(26,56,32,60,fur);c.rect(40,56,46,60,fur)
-    shade3(c);catface(c,cx,cy,12,eyec,**kw);return c
+    for x in(20,30):c.rect(x+1,44,x+6,58,fur);c.rect(x-1,58,x+6,61,belly or light(fur,.35))   # front legs with paws
+    c.rect(40,58,51,61,belly or light(fur,.35))                                              # hind paw
+    shade3(c)
+    for x in(21,31,44):c.px(x,60,dark(fur,.5));c.px(x,61,dark(fur,.5))
+    if not belly:c.line(28,46,28,57,dark(fur,.7));c.line(36,57,36,50,dark(fur,.7));c.line(36,50,41,45,dark(fur,.7));c.line(41,45,47,45,dark(fur,.7))   # leg and haunch
+    catface(c,cx,cy,12,eyec,**kw);return c
 def cat():return cat_(C(64,64),'#9aa1ad')
 def kitten():
     c=C(64,64);return cat_(c,'#e9dcc0',belly='#f4efe6',eyec='#7ad19a')
