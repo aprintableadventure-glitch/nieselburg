@@ -421,6 +421,12 @@ def hofamstadt():
     # part 8: a greenhouse and the locked standpipe between the plots, and in the old quarter the gallery (a white cube with one red dot)
     R(c,79,88,86,95,'#bdf2e6');tall(79,88,86,95,2);c.line(82,88,82,94,'#f4efe6');c.line(79,91,85,91,'#f4efe6');c.line(74,86,74,89,'#9aa3ad');c.px(75,86,'#c8323b')
     R(c,95,5,112,18,'#f4efe6');tall(95,5,112,18,4);R(c,95,5,112,7,'#d8ccbf');R(c,97,10,101,16,'#7fb0d0');R(c,107,10,110,13,'#c8323b')
+    # part 9: the pump house at the tip of the island (brick, a round chimney, a pipe into the north arm, a blue flood mark along the wall) and the penthouse, a glass box on the old roofs
+    R(c,5,57,22,69,'#97242c');tall(5,57,22,69,4);R(c,5,57,22,59,'#5c1a24');R(c,18,52,21,59,'#8a3a2a');tall(18,52,21,59,5);R(c,7,53,9,58,'#9aa3ad');R(c,5,61,22,62,'#6fa0f0')
+    for x in(7,12,17):R(c,x,64,x+3,68,'#a8d6ff')
+    R(c,36,4,56,18,'#c9ced6');tall(36,4,56,18,6);R(c,37,5,55,17,'#7fb0d0')
+    for x in(41,46,51):c.line(x,5,x,16,'#f4efe6')
+    c.line(37,11,54,11,'#f4efe6');R(c,52,13,55,16,'#2db3a6')
     # the next building site on the right of the island: a pit, a crane, a very big sign
     R(c,118,62,154,73,'#7a6a4a');noise(c,118,62,154,73,['#6a5a3e','#8a7a56'],90);R(c,122,64,138,71,'#4f463e')
     c.line(144,60,144,72,'#f2c14e');c.line(134,60,152,60,'#f2c14e');c.line(136,60,136,65,'#9aa3ad');R(c,146,66,153,70,'#f4efe6')
@@ -433,7 +439,7 @@ def hofamstadt():
     for y in range(85,H,3):c.line(36,y,45,y,'#a09888')
     # the bus stop of the 12 at the bottom left: a shelter and a blue sign
     R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#3b6fd1')
-    for x,y in((6,64),(14,68),(22,63),(84,66),(112,68),(6,92),(118,93),(126,91),(152,93),(126,4),(4,5)):tree(c,x,y,2)
+    for x,y in((23,63),(84,66),(112,68),(6,92),(118,93),(126,91),(152,93),(126,4),(4,5)):tree(c,x,y,2)
     return c
 def car(col):
     c=C(16,8);R(c,1,3,15,7,col);R(c,4,1,12,4,col);R(c,5,2,8,4,'#9fd3ff');R(c,9,2,11,4,'#9fd3ff');c.ell(4,7,1,1,K);c.ell(12,7,1,1,K);c.px(15,4,'#f2e6a0');c.outline();return c

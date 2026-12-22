@@ -777,3 +777,46 @@ Object.assign(BGW,{
   floorP(r,'#a99b8b','#7d7267',true,128,40,40);for(const px of[30,104,180])for(let k=0;k<14;k++)r(px-k/2,100+k*2,14+k,1,'#d8ccbf');
   /* the bench nobody is sure about, and a red rope on two brass posts */
   box(r,82,118,72,8,'#2b2f36');r(88,126,4,9,'#474d58');r(144,126,4,9,'#474d58');for(const px of[14,58]){r(px,104,3,20,'#c49a22');r(px-1,102,5,3,'#f2c14e');r(px-3,123,9,2,'#806418')}for(let k=0;k<42;k++)r(17+k,108+Math.round(6*Math.sin(k/41*Math.PI)),1,2,'#c8323b')}});
+
+/* R3 part 9 (22.12.2026): the fourth Hofamstadt grounds against the beaten faction */
+Object.assign(BGW,{
+ /* the Pump House: a brick engine hall with the river outside the arched windows, the plastered wall of flood marks, a green engine with a flywheel, pipes, sandbags and a floor that is no longer dry */
+ o_pump(r,x,rnd){r(0,0,256,96,'#97242c');for(let y=0;y<96;y+=6){r(0,y,256,1,'#5c1a24');for(let i=(y/6%2)*7;i<256;i+=14)r(i,y,1,6,'#5c1a24')}for(let i=0;i<46;i++)r(fl(rnd()*18)*14+1,fl(rnd()*16)*6+1,12,4,i%2?'#a83a34':'#7a2028');
+  /* iron roof beams and two lamps */
+  r(0,0,256,7,'#474d58');r(0,6,256,1,'#2b2f36');for(let i=8;i<256;i+=24)r(i,2,2,2,'#9aa3ad');for(const px of[88,200]){r(px,7,1,9,'#2b2f36');r(px-6,16,13,3,'#2e7a3e');r(px-3,19,7,2,'#faea9c');glow(x,px,22,26,'rgba(250,234,156,.13)')}
+  /* arched windows: the river stands higher than it should */
+  for(const px of[8,206]){for(let k=0;k<8;k++)r(px+7-k,18+k,28+2*k,1,'#d8ccbf');r(px,26,42,44,'#d8ccbf');for(let k=0;k<6;k++)r(px+9-k,21+k,24+2*k,1,'#7fb0d0');r(px+4,27,34,40,'#7fb0d0');r(px+4,34,34,3,'#fbf7ee');r(px+4,44,34,23,'#2f5a7a');for(let k=0;k<7;k++)r(px+5+(k*11)%28,46+k*3,7,1,'#7fb0d0');r(px+20,21,2,46,'#d8ccbf');r(px+4,42,34,2,'#d8ccbf');r(px-2,70,46,3,'#a99b8b')}
+  /* the wall of flood marks: a plastered strip, one line per flood, the years as scratches; the top one is wet and has no year */
+  r(58,7,46,89,'#d8ccbf');r(58,7,2,89,'#f4efe6');r(102,7,2,89,'#a99b8b');for(const[y,w]of[[30,30],[41,18],[50,26],[58,14],[65,22],[73,16],[80,24],[88,12]] as [number,number][]){r(61,y,w,1,'#2c4ba6');r(61+w+2,y-2,1,4,'#7d7267');r(61+w+4,y-2,2,4,'#7d7267');r(61+w+7,y-2,1,4,'#7d7267')}
+  r(58,7,46,9,'#4a7ea6');r(58,15,46,2,'#2f5a7a');for(let i=0;i<9;i++)r(60+i*5,17,2,2+(i*5)%9,'#4a7ea6');
+  /* the engine: green, oiled, with a red flywheel and a brass gauge */
+  box(r,120,56,62,36,'#2e7a3e');box(r,126,44,30,12,'#2e7a3e');r(116,90,72,6,'#474d58');for(let k=0;k<5;k++)r(124+k*7,62,4,18,'#1d4a30');r(124,84,54,2,'#52a84a');
+  x.fillStyle='#97242c';x.beginPath();x.arc(178,58,21,0,7);x.fill();x.fillStyle='#c8323b';x.beginPath();x.arc(177,57,19,0,7);x.fill();x.fillStyle='#5c1a24';x.beginPath();x.arc(178,58,14,0,7);x.fill();r(176,40,4,36,'#c8323b');r(160,56,36,4,'#c8323b');r(173,53,10,10,'#c49a22');r(175,55,5,5,'#f2c14e');
+  box(r,132,34,12,11,'#c49a22');r(134,36,8,7,'#fbf7ee');r(138,37,1,4,'#c8323b');
+  /* pipes to the river, with a red valve */
+  r(104,70,18,7,'#6c7380');r(104,70,18,2,'#9aa3ad');r(196,76,60,8,'#6c7380');r(196,76,60,2,'#9aa3ad');r(214,73,4,14,'#474d58');r(238,73,4,14,'#474d58');r(225,66,2,10,'#474d58');r(219,63,14,4,'#c8323b');
+  floorP(r,'#6c7380','#474d58',true,128,40,24);
+  /* puddles with the lamps in them, and the sandbags along the wall */
+  for(const[px,y,w]of[[20,112,84],[118,124,104],[60,136,62]] as [number,number,number][]){r(px+6,y-1,w-12,1,'#4a7ea6');r(px,y,w,4,'#4a7ea6');r(px+5,y+4,w-14,2,'#2f5a7a');r(px+12,y+1,w/3,1,'#a8d6ff')}r(82,113,9,1,'#faea9c');r(190,125,9,1,'#faea9c');
+  for(const[px,y]of[[6,92],[24,92],[42,92],[14,84],[33,84],[24,76]] as [number,number][]){box(r,px,y,18,8,'#cc9450');r(px+2,y+1,13,1,'#e8c088');r(px+15,y+2,2,4,'#8a6142')}},
+ /* the Penthouse: evening through a glass front, the old roofs and a church below, a white sofa nobody may sit on, the hob on its island and the wall that says WELCOME HOME */
+ o_pent(r,x,rnd){bands(r,['#38215a','#673c92','#bf3f85','#e8636d','#f09440','#f9c486'],0,72);for(let i=0;i<18;i++)r(fl(rnd()*170),10+fl(rnd()*18),1,1,'#fbf7ee');r(140,44,14,10,'#faea9c');r(138,46,18,6,'#faea9c');glow(x,147,49,34,'rgba(250,234,156,.20)');
+  /* the quarter below: roofs, chimneys, a small church */
+  for(let i=0;i<11;i++){const h=10+(i*7)%13,px=i*17-4;for(let k=0;k<6;k++)r(px+6-k,76-h-6+k,5+2*k,1,['#5c1a24','#6e4632','#5e3f28'][i%3]);r(px,76-h,17,h+20,['#6e4632','#5e3f28','#6e4a24'][i%3]);for(let k=0;k<3;k++)if((i+k)%2)r(px+3+k*5,80-h,2,3,'#f2c14e');if(i%3===0)r(px+12,66-h,3,8,'#3e2a1f')}
+  r(60,44,8,40,'#7d7267');for(let k=0;k<12;k++)r(64-k/3,32+k,k*2/3+1,1,'#177d7d');r(62,50,3,4,'#f2c14e');
+  /* the glass front: thin steel, a reflection or two */
+  for(const i of[0,44,88,132])r(i,8,2,88,'#c9ced6');r(0,84,176,2,'#c9ced6');r(0,8,176,2,'#9aa3ad');for(const px of[12,60,108])for(let k=0;k<26;k++){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(px+22-k*.6,14+k*2,5,2)}
+  r(0,86,176,10,'#d8ccbf');
+  /* the ceiling with a strip of light */
+  r(0,0,256,8,'#fbf7ee');r(0,7,256,1,'#d8ccbf');r(10,3,150,2,'#70dcc9');
+  /* the smart wall: a big screen with a smile, forty switches, a camera */
+  r(176,8,80,88,'#fbf7ee');r(176,8,2,88,'#d8ccbf');box(r,186,18,62,34,'#2b2f36');r(189,21,56,28,'#1b2550');glow(x,217,35,40,'rgba(112,220,201,.14)');
+  r(201,26,5,6,'#70dcc9');r(228,26,5,6,'#70dcc9');r(203,38,28,2,'#70dcc9');r(201,36,2,2,'#70dcc9');r(231,36,2,2,'#70dcc9');r(196,44,8,1,'#fbf7ee');r(206,44,12,1,'#fbf7ee');r(221,44,16,1,'#fbf7ee');
+  for(let i=0;i<40;i++){const px=188+(i%10)*6,y=58+fl(i/10)*6;r(px,y,4,4,'#d8ccbf');r(px+1,y+1,2,2,i%7===3?'#c8323b':i%3?'#94d26a':'#a99b8b')}r(215,12,5,3,'#474d58');r(217,13,1,1,'#c8323b');
+  /* a kitchen island, the rings already on, and a bowl of plastic lemons */
+  box(r,190,84,66,14,'#d8ccbf');r(186,82,70,3,'#2b2f36');for(const px of[194,212])r(px,82,11,1,'#c8323b');r(236,78,14,4,'#2db3a6');for(let k=0;k<3;k++)r(238+k*4,75,3,3,'#f2c14e');
+  floorP(r,'#d8ccbf','#a99b8b',false,128,40,34);
+  /* the white sofa with its ribbon, on a teal rug */
+  r(16,110,124,20,'#177d7d');r(19,112,118,16,'#2db3a6');for(let i=24;i<134;i+=14)r(i,119,7,2,'#70dcc9');
+  box(r,34,80,84,20,'#fbf7ee');box(r,28,88,12,24,'#f4efe6');box(r,112,88,12,24,'#f4efe6');box(r,40,96,72,14,'#f4efe6');r(75,97,1,13,'#d8ccbf');r(40,109,72,2,'#a99b8b');r(32,112,4,3,'#474d58');r(116,112,4,3,'#474d58');
+  r(28,99,96,3,'#c8323b');r(70,95,12,10,'#c8323b');r(73,98,6,4,'#fbf7ee')}});

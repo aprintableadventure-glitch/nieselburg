@@ -144,6 +144,17 @@ const MON={
  canapes:{n:'Canapé Tray on Its Fifth Round',tp:'swift',act:'steal',lv:380,s:'canapes',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['canapetongs',.03],['rollneck',.02]]},
  neonword:{n:'Neon Sign That Burns With Meaning',el:['fire',.4],act:'stun',lv:380,s:'neonword',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['rollneck',.04],['pricelist',.02],['picturerail2h',.015]]},
  reddot:{n:'The Red Dot That Has Already Sold You',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'reddot',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['canapetongs',.5],['rollneck',.5],['picturerail2h',.3]]},
+ /* R3 part 9 (22.12.2026): the fourth grounds against the beaten faction (400-440), the same shapes as Union Hall, Branch 7 and the Dark Store.
+    Pub Regulars ground, the Pump House: where the island keeps its sandbags, its siren and the wall with the flood marks */
+ floodsack:{n:'Sandbag Nobody Has Relieved Yet',tp:'armoured',lv:420,s:'floodsack',hp:850,dm:[36,79],arm:12,acc:102,eva:76,sp:2.4,xp:62,c:[36,62],d:[['pikepole',.03],['wardenoil',.02]]},
+ oldeel:{n:'River Eel That Knows a Short Cut',tp:'swift',lv:420,s:'oldeel',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['overshoes',.03],['pikepole',.02]]},
+ cellarpump:{n:'Cellar Pump That Pumps the Wrong Way',el:['cold',.4],act:'stun',lv:420,s:'cellarpump',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['wardenoil',.04],['overshoes',.02],['sluicecrank2h',.015]]},
+ floodsiren:{n:'The Flood Siren That Practises on Saturdays',el:['light',.6],ap:0.15,tp:'armoured',act:'ticket',lv:420,s:'floodsiren',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['pikepole',.5],['wardenoil',.5],['sluicecrank2h',.3]]},
+ /* Riverside Lofts ground, the Penthouse: the smartest flat in town. It is looking for somebody to live in it and has high standards */
+ politedoor:{n:'Front Door That Holds Itself Shut',tp:'brute',lv:420,s:'politedoor',hp:850,dm:[36,79],arm:12,acc:100,eva:76,sp:2.4,xp:62,c:[36,62],d:[['wallpanel',.03],['towelrail',.02]]},
+ trialbutler:{n:'Robot Butler on a Free Trial',tp:'swift',act:'steal',lv:420,s:'trialbutler',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['towelrail',.03],['smartjumper',.02]]},
+ smarthob:{n:'Induction Hob With a Child Lock',el:['fire',.4],act:'stun',lv:420,s:'smarthob',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['smartjumper',.04],['wallpanel',.02],['curtainpole2h',.015]]},
+ thermostat:{n:'The Thermostat That Knows Better',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:420,s:'thermostat',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['towelrail',.5],['smartjumper',.5],['curtainpole2h',.3]]},
  /* V3 Stadtalt (R2 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost ones (values from FOE_CURVE).
     Old Town Heritage Society, the Old Town Museum courtyard: the exhibits have heard about the key boxes and left their cases */
  audioguide:{n:'Audio Guide That Will Not Stop',lv:260,s:'audioguide',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['heritagebrooch',.03],['attendcardi',.02]]},
