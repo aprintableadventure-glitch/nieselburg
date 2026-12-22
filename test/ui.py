@@ -387,7 +387,7 @@ with sync_playwright() as p:
                 if trader[0] not in t or trader[1] not in t:errs.append(f'{trader[0]} (R4 part 11) not shown')
     except Exception as e:errs.append('berggalgen: '+str(e)[:120])
     # R5 part 1: Weinburging, the 11 turns round on the new estate; its map, area card and "still being built" note show
-    sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='weinburging';sh['zone']='weinburging';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(w_turf=120)  # R5 part 2: square cleared, both faction areas open
+    sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='weinburging';sh['zone']='weinburging';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(w_turf=120,w_hedge=130,w_show=130)  # R5 parts 2 and 3: square and both first faction areas cleared, the second ones open
     pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sh))+")")
     pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
@@ -403,7 +403,7 @@ with sync_playwright() as p:
         pg.locator('[data-a="zone"][data-v="weinburging"]').first.dispatch_event('click');pg.wait_for_timeout(300);clear()
         pg.locator('svg.map [data-a="area"][data-v="w_turf"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         if 'Cargo Bike Phalanx' not in pg.locator('#main').inner_text():errs.append('Fresh Turf foes not listed')
-        for v,foe in(('w_hedge','Ride-On Mower'),('w_show','Show Home Family')):  # R5 part 2
+        for v,foe in(('w_hedge','Ride-On Mower'),('w_show','Show Home Family'),('w_bins','Wheelie Bin'),('w_shell','Site Mixer')):  # R5 parts 2 and 3
             pg.locator('svg.map [data-a="area"][data-v="'+v+'"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if foe not in pg.locator('#main').inner_text():errs.append(v+' foes not listed')
     except Exception as e:errs.append('weinburging: '+str(e)[:120])

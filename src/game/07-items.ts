@@ -114,6 +114,7 @@ Object.assign(ICON_OF,{padlockchain:'chain',skitrousers:'trousers',carriagelever
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{movingtee:'tee',edgingiron:'poker',turfclogs:'shoes',patiolid:'lid',solarcap:'cap',fencepost2h:'plank',rowkey:'bigkey',hedgeruler:'cue',gnomecoat:'cloak'}); /* R5 Weinburging: arrival area gear */
 Object.assign(ICON_OF,{softshell:'jacket',parkpermit:'lanyard',housenumber:'board',longtrimmer2h:'shears',streetminutes:'clipboard',firstshears:'shears',inspectcoat:'cloak',ratevisor:'visor',floorplan:'wrappole',viewingcovers:'shoes',salesign2h:'lollysign',lastballoon:'ball',goldentrowel:'poker',salessuit:'jacket'}); /* R5 Weinburging part 2: the two faction areas */
+Object.assign(ICON_OF,{binlidhat:'hardhat',binhook:'poker',bindaytrousers:'overalls',shedkey:'bigkey',settlerake:'rake',rotacloak:'cloak',visitorvest:'waistcoat',laserlevel:'rail',onefloorpass:'lanyard',signedbrick:'token',plumbline:'cue',foremancoat:'jacket'}); /* R5 Weinburging part 3: the two faction second areas */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{drillhelmet:'hardhat',drillhammer:'mallet',drillsign:'board',drillblanket:'cloak',drillpyjamas:'joggers',drillslippers:'socks',drillalarm:'pendant',drilltoast:'biscuit'}); /* R4 Berggalgen: Fire Drill set */
@@ -295,6 +296,11 @@ Object.assign(ITEMS,{
     Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
  longtrimmer2h:{n:'Long-Reach Hedge Trimmer, Neighbour’s Side Included',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#c8323b'},
  salesign2h:{n:'FOR SALE Sign, Post Included',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#f2c14e'},
+ /* R5 part 3: loot from the two Weinburging faction second areas (The Bin Shed: Residents' Association, Phase Two: Show Home Developers) */
+ binlidhat:{n:'Bin Lid With a Chin Strap',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#52a84a'},binhook:{n:'Hook for the Bin at the Very Back',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#9aa3ad'},
+ bindaytrousers:{n:'Bin Day Trousers, Hosed Down Twice',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#3d6b34'},
+ visitorvest:{n:'Site Vest Marked VISITOR',sl:'body',st:{hp:70,eva:18,resC:.12},t:'#f09440'},laserlevel:{n:'Two-Metre Level That Disagrees With the House',sl:'main',st:{apen:0.12,dmg:44,acc:22},t:'#f2c14e'},
+ onefloorpass:{n:'Site Pass, Valid for One Floor',sl:'neck',st:{dmg:12,acc:12,resA:.05},t:'#a8d6ff'},
  sharedmop2h:{n:'The Shared Mop, Never Used',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#f09440'},
  stirrod2h:{n:'Two-Metre Glass Stirring Rod',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#a8d6ff'},
  gazebopole2h:{n:'Party Tent Pole, Slightly Bent',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c9ced6'},
@@ -441,6 +447,12 @@ Object.assign(ITEMS,{
  lastballoon:{n:'The Balloon That Never Goes Down',sl:'trinket',uq:'mythic',st:{acc:26,eva:20,crit:.04,rare:.3},t:'#9a6dcf'},
  goldentrowel:{n:'The Golden Trowel of the Foundation Stone',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:36,twice:.08},t:'#f2c14e'},
  salessuit:{n:'Torsten’s Suit, Price on Request',sl:'body',uq:'divine',st:{hp:150,eva:30,def:10,resL:.25,ls:.04},t:'#3b6fd1'},
+ shedkey:{n:'The Only Key to the Bin Shed',sl:'trinket',uq:'mythic',st:{hp:90,def:18,coin:5},t:'#f2c14e'},
+ settlerake:{n:'The Rake That Settled the Matter',sl:'main',uq:'legendary',st:{apen:.2,dmg:104,acc:34,crit:.04},t:'#c8323b'},
+ rotacloak:{n:'The Cloak of Whoever Is on Bin Duty',sl:'body',uq:'divine',st:{hp:180,def:18,regenP:.006,resC:.25,resA:.05},t:'#2e7a3e'},
+ signedbrick:{n:'The First Brick, Signed by Everybody Important',sl:'trinket',uq:'mythic',st:{acc:28,eva:22,aspd:.06,rare:.3},t:'#c8323b'},
+ plumbline:{n:'The Plumb Line That Refuses to Lie',sl:'main',uq:'legendary',st:{apen:.2,dmg:100,acc:38,bleedC:.08},t:'#f2c14e'},
+ foremancoat:{n:'The Foreman’s Jacket, Eleven Pockets, One Pencil',sl:'body',uq:'divine',st:{hp:160,eva:32,def:10,resC:.25,aspd:.04},t:'#3b6fd1'},
  lastfork:{n:'The Last Clean Fork in the House',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c9ced6'},
  foundingpan:{n:'The Founding Flatmate’s Frying Pan',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  councilgown:{n:'Malte’s Dressing Gown of Office',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#97242c'},

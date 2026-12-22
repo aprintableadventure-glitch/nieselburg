@@ -1198,3 +1198,45 @@ Object.assign(BGW,{
   /* a sales counter that is also a cake, and a bunch of balloons that is waiting for a customer */
   box(r,6,114,44,22,'#9a6dcf');box(r,3,110,50,5,'#fbf7ee');r(12,120,32,3,'#fbf7ee');r(12,126,20,2,'#cdb2f0');for(let k=0;k<4;k++)r(9+k*7,106-k%2,5,4+k%2,['#94d26a','#fbf7ee','#f2c14e','#fbf7ee'][k]);r(41,103,6,7,'#c8323b');
   for(const[px,py,c]of[[228,98,'#ee7ab4'],[238,94,'#f2c14e'],[246,101,'#9a6dcf'],[236,105,'#2db3a6']] as [number,number,string][]){r(px,py,8,9,c);r(px+1,py-1,6,11,c);r(px+2,py+1,2,3,'#fbf7ee')}for(let k=0;k<4;k++)r(239+(k%2),114+k*4,1,4,'#474d58');box(r,234,129,12,7,'#474d58')}});
+/* R5 part 3 (22.12.2026): the two Weinburging faction second areas */
+Object.assign(BGW,{
+ /* the Bin Shed from the inside: larch slats with the evening sun between them, forty numbered bins, the rules once more, chairs for the tenth meeting */
+ w_bins(r,x,rnd){r(0,0,256,96,'#faea9c');r(0,0,256,40,'#f9c486');
+  for(let i=0;i<256;i+=12){r(i,10,9,86,'#a0703a');r(i,10,2,86,'#cc9450');r(i+8,10,1,86,'#6e4a24')}for(const y of[24,70]){r(0,y,256,4,'#8a6142');r(0,y+4,256,1,'#5e3f28');for(let i=4;i<256;i+=12)r(i,y+1,1,1,'#c9ced6')}
+  /* the roof: beams, a skylight, a little of the green roof coming through on purpose */
+  r(0,0,256,11,'#5e3f28');r(0,10,256,2,'#3e2a1f');for(let i=10;i<256;i+=40)box(r,i,0,8,16,'#8a6142');box(r,98,0,60,8,'#a8d6ff');for(let i=112;i<158;i+=15)r(i,0,1,8,'#fbf7ee');for(let i=0;i<14;i++){const px=fl(rnd()*92)+(i%2?162:0);r(px,11,2,3+fl(rnd()*6),i%3?'#52a84a':'#94d26a')}
+  x.fillStyle='rgba(250,234,156,.16)';x.beginPath();x.moveTo(98,8);x.lineTo(158,8);x.lineTo(196,144);x.lineTo(72,144);x.fill();
+  /* the board: which bin goes out when, in four colours, corrected by hand */
+  box(r,96,20,64,36,'#fbf7ee');r(96,20,64,6,'#2e7a3e');r(100,22,34,2,'#fbf7ee');for(let y=0;y<4;y++)for(let i=0;i<8;i++)r(100+i*7,29+y*6,5,4,['#52a84a','#3b6fd1','#f2c14e','#c9ced6','#8a6142'][(i*3+y*2)%5]);for(let k=0;k<11;k++){r(121+k,34+k,2,1,'#c8323b');r(132-k,34+k,2,1,'#c8323b')}
+  /* photographs of the wrong things in the wrong bins, with a question mark */
+  for(const[px,c]of[[22,'#f9c486'],[44,'#a8d6ff'],[194,'#d2efa6'],[216,'#f9c2dc']] as [number,string][]){box(r,px,33,17,20,'#fbf7ee');r(px+2,35,12,10,c);r(px+5,38,5,6,'#474d58');r(px+7,47,2,3,'#c8323b');r(px+8,32,1,2,'#c8323b')}
+  /* the bins, one per house, all of them locked; one lid is up */
+  for(let k=0;k<8;k++){const px=2+k*32,c=['#2e7a3e','#3b6fd1','#c49a22','#474d58'][k%4];r(px+3,66,22,33,shd(c));box(r,px+1,64,26,31,c);if(k===5){r(px+2,46,24,17,shd(c));r(px+2,46,24,2,lit(c));r(px+3,63,22,3,'#1b1b22');r(px+7,59,8,5,'#e8c088')}else{box(r,px-1,59,30,6,lit(c));r(px+9,57,10,2,'#2b2f36')}
+   r(px+8,71,12,11,'#fbf7ee');const n=[2,4,6,8,1,3,5,7][k];for(let i=0;i<n;i++)r(px+10+(i%4)*2,73+fl(i/4)*4,1,3,'#1b1b22');r(px+21,66,5,5,'#f2c14e');r(px+23,68,1,2,'#1b1b22');for(const w of[3,20]){r(px+w,93,6,6,'#1b1b22');r(px+w+2,95,2,2,'#9aa3ad')}}
+  floorP(r,'#a99b8b','#7d7267',true,128,34,26);speckle(r,rnd,0,BGW_FL+3,256,44,['#d8ccbf','#8e8378'],60);
+  /* stripes of light between the slats, a line nobody may cross with a bin that is not theirs */
+  x.fillStyle='rgba(250,234,156,.22)';for(let k=0;k<9;k++){x.beginPath();x.moveTo(k*30,100);x.lineTo(k*30+5,100);x.lineTo(k*30-20,144);x.lineTo(k*30-30,144);x.fill()}r(0,102,256,2,'#f2c14e');for(let i=0;i<256;i+=14)r(i,102,6,2,'#474d58');
+  /* chairs in a half circle, a table with the minutes and a very small bell */
+  for(const[px,py]of[[10,112],[34,118],[196,118],[222,112]] as [number,number][]){r(px,py-10,2,22,'#d8ccbf');r(px,py-10,14,2,'#fbf7ee');r(px+2,py-7,11,6,'#fbf7ee');box(r,px,py,16,4,'#fbf7ee');r(px+14,py+3,2,10,'#c9ced6');r(px+1,py+11,2,3,'#c9ced6')}
+  box(r,102,116,52,5,'#cc9450');r(106,121,3,16,'#8a6142');r(147,121,3,16,'#8a6142');box(r,110,110,18,6,'#fbf7ee');r(112,112,12,1,'#474d58');r(134,111,8,5,'#f2c14e');r(137,109,2,2,'#c49a22');
+  for(const[px,py,c]of[[66,130,'#3b6fd1'],[84,137,'#fbf7ee'],[178,134,'#e8c088']] as [number,number,string][]){r(px,py,9,4,c);r(px+2,py+1,4,1,'#474d58')}},
+ /* Phase Two: brick shells without roofs behind scaffolding, windows with nothing in them, the crane, a hole with rain water, pallets and a sign with the finished picture */
+ w_shell(r,x,rnd){bands(r,['#4a7ea6','#7fb0d0','#a8d6ff','#f4efe6'],0,64);for(const[cx,cy]of[[96,12],[10,24]] as [number,number][]){r(cx,cy,44,5,'#fbf7ee');r(cx+10,cy-4,20,4,'#fbf7ee');r(cx,cy+5,44,1,'#c9ced6')}
+  /* the crane, right over everything, with a whole bathroom on the hook */
+  for(let y=4;y<70;y+=8){r(206,y,1,8,'#c49a22');for(let k=0;k<8;k++)r(200+k,y+k,1,1,'#806418')}r(199,2,2,70,'#f2c14e');r(207,2,2,70,'#c49a22');r(108,4,146,3,'#f2c14e');r(108,9,146,1,'#c49a22');for(let i=108;i<252;i+=8)r(i,6,1,3,'#c49a22');box(r,198,10,13,11,'#fbf7ee');r(200,12,7,5,'#2f5a7a');box(r,238,10,14,9,'#6c7380');r(126,10,1,14,'#1b1b22');box(r,117,24,20,12,'#fbf7ee');r(119,27,7,6,'#a8d6ff');r(129,30,6,4,'#c9ced6');
+  r(0,62,256,34,'#8a6142');speckle(r,rnd,0,64,256,30,['#6e4a24','#a0703a'],120,3,1);
+  /* two shells: orange brick, concrete ceiling, openings where the light will be extra */
+  for(const[px,w,top]of[[8,82,34],[146,74,44]] as [number,number,number][]){box(r,px,top,w,94-top,'#cc6526');for(let y=top+4;y<92;y+=5)for(let i=(y%2)*4;i<w-3;i+=9)r(px+i,y,8,1,'#8a3d16');r(px-2,top+24,w+4,4,'#c9ced6');r(px-2,top+27,w+4,1,'#6c7380');
+   for(const wx of[8,w-26])for(const wy of[top+7,top+33]){if(wy>84)continue;r(px+wx-1,wy-2,20,2,'#d8ccbf');r(px+wx,wy,18,13,'#262a30');r(px+wx+2,wy+2,6,1,'#474d58')}r(px+(w>>1)-6,94-26,13,26,'#262a30');r(px+(w>>1)-8,94-28,17,2,'#d8ccbf');
+   for(let i=4;i<w;i+=13){r(px+i,top-7,1,8,'#9aa3ad');r(px+i+1,top-5+(i%3),1,6,'#cc6526')}
+   /* scaffolding: poles, boards, a green net on one side */
+   for(let i=-4;i<w+5;i+=22){r(px+i,top-6,2,102-top,'#c9ced6');r(px+i+1,top-6,1,102-top,'#6c7380')}for(const y of[top+14,top+40])if(y<92){r(px-5,y,w+10,3,'#cc9450');r(px-5,y+3,w+10,1,'#6e4a24');r(px-5,y-7,w+10,1,'#c9ced6')}}
+  x.fillStyle='rgba(46,122,62,.45)';x.fillRect(190,38,34,58);for(let y=40;y<94;y+=4)r(190,y,34,1,'#52a84a');
+  /* the board between them: what it is going to look like, and when (corrected) */
+  box(r,98,52,38,28,'#fbf7ee');r(101,55,32,14,'#a8d6ff');r(101,65,32,4,'#94d26a');r(110,60,12,7,'#fbf7ee');for(let i=0;i<6;i++)r(108+i,60-i,16-2*i,1,'#c8323b');r(101,72,18,2,'#474d58');r(101,72,18,1,'#c8323b');r(121,72,11,3,'#c8323b');r(103,80,2,16,'#8a6142');r(129,80,2,16,'#8a6142');
+  /* the ground: mud, tyre tracks, planks to walk on, a hole full of rain */
+  r(0,BGW_FL,256,144-BGW_FL,'#8a6142');r(0,BGW_FL,256,2,'#a0703a');speckle(r,rnd,0,BGW_FL+2,256,46,['#6e4a24','#a0703a','#7d7267'],130,3,1);for(const y of[112,120])for(let i=0;i<256;i+=8){r(i,y,5,2,'#6e4a24');r(i+2,y+2,4,1,'#5e3f28')}
+  r(58,128,62,9,'#4a7ea6');r(64,126,48,2,'#4a7ea6');r(66,137,44,2,'#4a7ea6');r(70,129,26,1,'#a8d6ff');r(84,132,20,1,'#7fb0d0');box(r,126,104,74,5,'#cc9450');for(let i=132;i<198;i+=16)r(i,106,8,1,'#a0703a');
+  /* a pallet of bricks, cement bags, one helmet nobody has come back for */
+  for(let y=0;y<4;y++)for(let i=0;i<5;i++)box(r,212+i*8,102+y*5,8,5,(i+y)%3?'#c8323b':'#97242c');r(210,122,44,3,'#cc9450');for(const px of[212,230,248])r(px,125,4,4,'#a0703a');
+  for(const[px,py]of[[8,122],[20,122],[14,115]] as [number,number][]){box(r,px,py,15,7,'#d8ccbf');r(px+4,py+2,7,2,'#2c4ba6')}r(150,126,14,5,'#fbf7ee');r(152,123,10,4,'#fbf7ee');r(148,131,18,2,'#c9ced6')}});
