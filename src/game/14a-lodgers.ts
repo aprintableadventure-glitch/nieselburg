@@ -1,5 +1,5 @@
 /* ---------- W1 (18.12.2026): small lodgers. Every finished map frees one flat: after Big Red (the block), Saint Pidge (the market square),
-   Chair Eileen (the street) and, since 21.12.2026, the end boss of your district (Hafenost, Stadtalt, Hofamstadt; either side's boss counts). LODGE_DRAW of the six lodgers of that map apply, you pick one, the others move away.
+   Chair Eileen (the street) and, since 21.12.2026, the end boss of your district (Hafenost, Stadtalt, Hofamstadt, Berggalgen; either side's boss counts). LODGE_DRAW of the six lodgers of that map apply, you pick one, the others move away.
    e = bonus while you fight on that map's areas (zone), g = bonus that holds everywhere (morna: cheaper at Morna, fxp: fishing XP).
    The pick lives in st.lodg.pick[zone] and is meant to survive the prestige "new journey" (V5) ---------- */
 const LODGE_DRAW=3;
@@ -9,7 +9,8 @@ const LODGE_MAP:{z:string,boss:string[],n:string,flat:string}[]=[
  {z:'street',boss:['roof'],n:'The street',flat:'A bedsit on the street opposite Sunny Days is free. Mrs Birzer calls it a “compact city apartment”. It has a window, mostly.'},
  {z:'hafenost',boss:REGIONS.hafenost.boss||[],n:'Hafenost',flat:'The harbour master’s old hut at the end of the pier is empty now. Mrs Birzer had a bed put in and calls it a “waterside loft”. The foghorn is included in the rent.'},
  {z:'stadtalt',boss:REGIONS.stadtalt.boss||[],n:'Stadtalt',flat:'An attic room behind the cathedral is free, for the first time without a key box on the door. Mrs Birzer calls it “medieval charm”. She means the heating.'},
- {z:'hofamstadt',boss:REGIONS.hofamstadt.boss||[],n:'Hofamstadt',flat:'The bridge keeper’s hut by the old bridge is free and almost dry. Mrs Birzer calls it a “riverside apartment”. Twice a year the river calls it that too.'}];
+ {z:'hofamstadt',boss:REGIONS.hofamstadt.boss||[],n:'Hofamstadt',flat:'The bridge keeper’s hut by the old bridge is free and almost dry. Mrs Birzer calls it a “riverside apartment”. Twice a year the river calls it that too.'},
+ {z:'berggalgen',boss:REGIONS.berggalgen.boss||[],n:'Berggalgen',flat:'A room in the student dorms is free: twelve square metres, one window, one hook. Mrs Birzer calls it a “micro-apartment” and counts the hook as storage. Four hundred students are on the waiting list. She prefers somebody with an income.'}];
 const LODGERS:Dict<{z:string,n:string,d:string,e?:Dict,g?:Dict}>={
  guenther:{z:'block',n:'Günther Untermiete',d:'Has lived in the storage room “temporarily” since 1987. Knows which tenants still owe Mrs Birzer.',e:{mc:.1}},
  waltraud:{z:'block',n:'Sister Waltraud',d:'A night nurse who never sleeps and hears everything. Leaves plasters on your doormat.',e:{regenI:.15}},
@@ -48,7 +49,14 @@ const LODGERS:Dict<{z:string,n:string,d:string,e?:Dict,g?:Dict}>={
  otto:{z:'hofamstadt',n:'Otto Obergärig',d:'Brews in the bathtub and cooks with what is left over. Your lunch has never been so filling.',e:{feed:.15}},
  schorsch:{z:'hofamstadt',n:'Schorsch Schleuse',d:'A lock keeper. Nothing gets past him quickly, and he sees no reason to make an exception for foes.',e:{eslow:.05}},
  traudl:{z:'hofamstadt',n:'Traudl Treibgut',d:'Pulls everything out of the river, dries it on the line and asks whether it is yours.',e:{loot:.1}},
- wiebke:{z:'hofamstadt',n:'Wiebke Wasserstand',d:'Reads the river gauge at six every morning and writes down every odd thing that drifts past.',e:{rare:.25}}};
+ wiebke:{z:'hofamstadt',n:'Wiebke Wasserstand',d:'Reads the river gauge at six every morning and writes down every odd thing that drifts past.',e:{rare:.25}},
+ /* Berggalgen (R4 part 13, 22.12.2026) */
+ ludger:{z:'berggalgen',n:'Ludger Langzeitstudium',d:'Is in his 43rd term and has taken every course on the hill at least once. Passes on the useful bits.',e:{xp:.1}},
+ klara:{z:'berggalgen',n:'Klara Klausurenphase',d:'Has three exams on Monday and a kettle full of coffee. Whatever she does, she does it at double speed.',e:{aspd:.08}},
+ pia:{z:'berggalgen',n:'Pia Pipette',d:'Can put one drop on a pinhead from across the room. Says hitting a foe is the same, only louder.',e:{accP:.08}},
+ bruno:{z:'berggalgen',n:'Bruno Bafög',d:'Fills in forms for student money, his own and everybody else’s. Finds a box you forgot to tick.',e:{mc:.1}},
+ hartmut:{z:'berggalgen',n:'Hartmut Helmpflicht',d:'Cycles down the hill every morning without brakes, but never without padding. Lends you some.',e:{defP:.05}},
+ sabine:{z:'berggalgen',n:'Sabine Sperrmüll',d:'Furnishes whole flats with what students leave on the kerb in July. Has an eye for things that fall off.',e:{loot:.1}}};
 const lodgSt=()=>st.lodg||(st.lodg={pick:{},offer:{}});
 const lodgeOpen=M=>M.boss.some(b=>st.flags['boss_'+b]);
 /* a boss win that frees a flat nobody has moved into yet (the note after the fight) */
