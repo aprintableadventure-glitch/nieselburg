@@ -640,6 +640,18 @@ def weinburging():
     for x in(108,113,118):c.line(x,48,x+3,42,'#e8c088');c.line(x+3,42,x+6,48,'#cc9450')
     c.line(110,41,120,41,'#a0703a')
     c.ell(130,50,4,3,'#2e7a3e');c.ell(130,50,2,1,'#4f463e');c.px(127,49,'#c8323b');c.px(133,51,'#c8323b');c.line(128,54,128,57,'#f2c14e');c.line(132,54,132,57,'#ee7ab4')
+    # part 9: the communal lawn with its signs, its chain and the square prints that stop in the middle; the lounge, the kite and the glass lift in the last field
+    R(c,37,52,48,62,'#52a84a')
+    for y in range(52,63,2):c.line(37,y,48,y,'#94d26a')
+    for x in range(36,50,3):c.px(x,51,'#f4efe6');c.px(x,63,'#f4efe6')
+    for y in(54,57,60):c.px(36,y,'#f4efe6');c.px(49,y,'#f4efe6')
+    for x,y in((38,53),(46,53),(38,60),(46,60)):R(c,x,y-1,x+1,y,'#c8323b');c.px(x,y+1,'#474d58')
+    for x,y in((41,52),(42,54),(41,56)):R(c,x,y,x+1,y,'#1d4a30')
+    R(c,41,58,44,60,'#1d4a30');R(c,42,59,43,59,'#26331f')
+    R(c,84,6,88,13,'#9aa3ad');R(c,85,7,87,12,'#a8d6ff');c.line(86,7,86,12,'#2b2f36');c.line(86,2,86,5,'#474d58');c.px(86,3,'#f2c14e')
+    for x,k in((76,'#ee7ab4'),(80,'#2db3a6'),(91,'#9a6dcf')):c.ell(x+1,25,2,1,'#c49a22');R(c,x,23,x+2,24,k)
+    c.poly([(77,5),(80,8),(77,12),(74,8)],'#3b6fd1');c.line(77,12,81,17,'#f4efe6');c.px(76,8,'#f2c14e');c.px(78,8,'#f2c14e')
+    for x in(74,79,84,89,94):c.px(x,28,'#c8323b');c.px(x+1,28,'#fbf7ee')
     # the turning loop of the 11 at the bottom left; the bus stop is finished, the shelter is on order
     c.ell(21,97,15,9,'#34373c');c.ell(21,98,8,4,'#52a84a');R(c,14,88,28,96,'#a2967f');R(c,15,92,27,95,'#34373c');R(c,16,93,26,94,'#9fd3ff');c.line(29,88,29,96,'#9aa3ad');R(c,28,86,31,88,'#9a6dcf')
     for x,y in((2,90),(4,104),(40,90),(42,104),(86,92),(86,104),(71,8),(71,26),(98,52),(99,10),(156,30),(140,30),(128,30),(74,54)):tree(c,x,y,1 if y<60 else 2)

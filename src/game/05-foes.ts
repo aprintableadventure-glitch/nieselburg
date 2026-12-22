@@ -156,6 +156,17 @@ const MON={
  swaphat:{n:'Site Helmet That Changes Heads',tp:'swift',act:'steal',lv:380,s:'swaphat',hp:730,dm:[31,66],arm:9,acc:98,eva:86,sp:2.4,xp:58,c:[34,58],d:[['lastnail',.03],['guildwaistcoat',.02]]},
  anglegrinder:{n:'Angle Grinder That Has Never Had a Break',el:['fire',.4],act:'stun',lv:380,s:'anglegrinder',hp:950,dm:[35,77],arm:11,acc:98,eva:62,sp:2.8,xp:72,c:[44,72],d:[['guildwaistcoat',.04],['wishtile',.02],['wreathpole2h',.015]]},
  icebucket:{n:'The Ice Bucket Reserved for Investors',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:380,s:'icebucket',hp:4100,dm:[46,106],arm:17,acc:110,eva:72,sp:3,xp:330,c:[380,530],d:[['lastnail',.5],['guildwaistcoat',.5],['wreathpole2h',.3]]},
+ /* R5 part 9 (22.12.2026): the fourth grounds against the beaten faction (400-440), the same shapes as Union Hall and the Dark Store.
+    Residents' Association ground, the Keep-Off Green: what guards a lawn that nobody has ever stepped on */
+ nogames:{n:'Sign That Forbids the Other Signs',tp:'armoured',lv:420,s:'nogames',hp:850,dm:[36,79],arm:12,acc:102,eva:76,sp:2.4,xp:62,c:[36,62],d:[['edgeshears',.03],['greenjacket',.02]]},
+ warnedball:{n:'Football With Three Warnings',tp:'swift',lv:420,s:'warnedball',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['detourshoes',.03],['edgeshears',.02]]},
+ sensorlamp:{n:'Motion Sensor That Has Had Its Eye on You',el:['light',.4],act:'stun',lv:420,s:'sensorlamp',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['greenjacket',.04],['detourshoes',.02],['signpost2h',.015]]},
+ nightsprinkler:{n:'The Sprinkler That Goes Off at Three in the Morning',el:['cold',.6],ap:0.15,tp:'armoured',act:'ticket',lv:420,s:'nightsprinkler',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['edgeshears',.5],['greenjacket',.5],['signpost2h',.3]]},
+ /* Show Home Developers ground, the Last Field: what a wheat field looks like after it has been let to a sales department for one weekend */
+ haylounge:{n:'Hay Bale Sold as a Lounge Chair',tp:'brute',lv:420,s:'haylounge',hp:850,dm:[36,79],arm:12,acc:100,eva:76,sp:2.4,xp:62,c:[36,62],d:[['balconydoor',.03],['slaghammer',.02]]},
+ viewkite:{n:'Kite With Your Floor Plan on It',tp:'swift',act:'steal',lv:420,s:'viewkite',hp:800,dm:[34,73],arm:10,acc:102,eva:90,sp:2.4,xp:62,c:[36,62],d:[['slaghammer',.03],['brandvest',.02]]},
+ leftoverrockets:{n:'Fireworks Left Over From the Ground-Breaking',el:['fire',.4],act:'stun',lv:420,s:'leftoverrockets',hp:1040,dm:[38,85],arm:12,acc:102,eva:64,sp:2.8,xp:78,c:[48,78],d:[['brandvest',.04],['balconydoor',.02],['boomarm2h',.015]]},
+ uplift:{n:'The Lift That Only Goes Up',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:420,s:'uplift',hp:4500,dm:[50,116],arm:18,acc:114,eva:74,sp:3,xp:360,c:[400,560],d:[['slaghammer',.5],['brandvest',.5],['boomarm2h',.3]]},
  /* V3 Berggalgen (R4 part 2, 22.12.2026): the two factions' first areas (250-270), the same shapes as in the other districts (values from FOE_CURVE).
     Student Collective, the Shared Kitchen: food that has lived in the student dorm longer than any of the students */
  yoghurt:{n:'Communal Yoghurt Nobody Will Admit To',lv:260,s:'yoghurt',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['fridgepadlock',.03],['threejumpers',.02]]},

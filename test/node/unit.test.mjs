@@ -693,6 +693,28 @@ test('Weinburging part 8: the Neighbourhood Watch and the Topping-Out open behin
   delete st.flags.boss_w_bins;st.fac=null;st.flags.boss_w_shell=1;g.factionJoin(g.AR.w_shell);assert.equal(st.fac,'residents');
   st.ak.w_sign=g.AR.w_sign.goal;st.flags.boss_w_sign=1;assert.equal(g.isOpen('w_roof'),true);assert.equal(g.isOpen('w_watch'),false);
 });
+/* ---------- R5 Weinburging part 9: the fourth grounds against the beaten faction (400-440) ---------- */
+test('Weinburging part 9: the Keep-Off Green and the Last Field open behind the third grounds, shaped like Union Hall and the Dark Store', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','weinburging');
+  for(const id of['w_turf','w_hedge','w_show','w_bins','w_shell','w_play','w_plots']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['w_green','residents','w_watch','h_unionhall'],['w_field','developers','w_roof','h_darkstore']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'weinburging');assert.deepEqual(Array.from(g.areaLv(id)),[400,440]);
+   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'the end bosses come in part 10');assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,420);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
+    for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=400,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Roswitha -> the Show Home Developers -> the green opens only once the watch is cleared */
+  st.flags.boss_w_bins=1;g.factionJoin(g.AR.w_bins);assert.equal(st.fac,'developers');
+  st.ak.w_room=g.AR.w_room.goal;st.flags.boss_w_room=1;
+  assert.equal(g.isOpen('w_green'),false,'not before the watch is cleared');
+  st.ak.w_watch=g.AR.w_watch.goal;g.story('w_watch');assert.equal(g.isOpen('w_green'),true);assert.equal(g.isOpen('w_field'),false);
+  st.ak.w_green=g.AR.w_green.goal;g.story('w_green');assert.ok(g.birzerBuys('weinburging').some(b=>b.at==='w_green'),'Mrs Birzer buys the lawn');
+  /* the other way round */
+  delete st.flags.boss_w_bins;st.fac=null;st.flags.boss_w_shell=1;g.factionJoin(g.AR.w_shell);assert.equal(st.fac,'residents');
+  st.ak.w_sign=g.AR.w_sign.goal;st.flags.boss_w_sign=1;st.ak.w_roof=g.AR.w_roof.goal;assert.equal(g.isOpen('w_field'),true);assert.equal(g.isOpen('w_green'),false);
+});
 /* ---------- R4 Berggalgen part 1: the line 6 and the campus hill ---------- */
 test('Berggalgen: the 6 runs, the Campus Hill Stop opens only on line 6 after Big Gaz', ()=>{
   const g=game(),st=g.st,R=g.REGIONS.berggalgen;assert.equal(R.built,1,'the 6 runs');assert.ok(!R.wip,'no longer marked as still being built (R4 part 10)');assert.deepEqual(Array.from(R.boss),['b_plenary','b_grants']);

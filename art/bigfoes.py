@@ -3662,6 +3662,124 @@ def icebucket():
     for x in(12,52):c.poly([(x,57),(x+2,57),(x+1,62)],'#a8d6ff')
     return c
 FOES.update({'watchshed':watchshed,'netcurtain':netcurtain,'groupchat':groupchat,'chiminea':chiminea,'rooftruss':rooftruss,'swaphat':swaphat,'anglegrinder':anglegrinder,'icebucket':icebucket})
+# ---------------- Weinburging (R5 part 9, 22.12.2026): the fourth grounds against the beaten faction ----------------
+def nogames():
+    c=C(64,64)
+    c.rect(28,38,34,60,MT);c.ell(31,21,22,20,R);c.poly([(1,42),(23,39),(25,55),(3,58)],WH);c.poly([(39,40),(61,43),(59,59),(37,55)],WH)
+    shade3(c);c.ell(31,21,17,15,WH)
+    mood(c,18,36,17,'angry',col=Y,w=9,h=8,mouth=False);c.rect(23,19,25,23,K);c.rect(37,19,39,23,K)
+    c.rect(22,28,41,33,K)
+    for x in range(23,41,4):c.poly([(x,28),(x+3,28),(x+1,31)],WH)
+    c.ell(12,48,5,5,'#3b6fd1');c.line(3,43,22,54,R);c.line(3,44,22,55,R);c.line(4,56,22,41,R);c.line(5,57,23,42,R)           # NO BALLS, forbidden
+    c.rect(44,46,53,48,K);c.rect(46,49,51,53,K);c.line(40,42,58,57,R);c.line(40,43,58,58,R);c.line(39,54,59,44,R);c.line(39,55,59,45,R)   # NO DOGS, forbidden
+    for x,y in((31,3),(31,39),(11,21),(51,21)):c.px(x,y,WH);c.px(x+1,y,WH)
+    for x in range(18,46,3):c.line(x,63,x+(x%2)-1,58+(x%3),'#52a84a')
+    return c
+def warnedball():
+    c=C(64,64)
+    c.ell(35,32,26,26,WH);shade3(c)
+    for p in(((28,6),(43,6),(46,15),(35,21),(25,15)),((9,30),(16,27),(21,37),(16,46),(11,42)),((55,26),(61,30),(59,43),(51,42),(49,33))):c.poly(p,'#474d58')
+    c.poly([(26,51),(44,51),(46,57),(35,59),(25,57)],'#474d58')
+    for a,b in(((16,27),(25,15)),((46,15),(55,26)),((21,37),(26,51)),((49,33),(44,51))):c.line(*a,*b,MD)
+    mood(c,22,40,26,'angry',col='#a8d6ff',w=9,h=8,mouth=False);c.rect(27,28,29,32,K);c.rect(41,28,43,32,K)
+    c.rect(26,40,44,45,K)
+    for x in range(27,44,4):c.poly([(x,40),(x+3,40),(x+1,43)],WH)
+    for x,y in((10,10),(50,45),(14,49)):                                                        # three warnings, the last one in writing
+        c.poly([(x,y+1),(x+9,y),(x+11,y+11),(x+2,y+12)],Y);c.line(x+2,y+3,x+8,y+2,R);c.line(x+3,y+6,x+8,y+5,'#806418');c.line(x+3,y+8,x+7,y+8,'#806418');c.px(x+5,y,R)
+    for x0,x1,y in((0,6,24),(1,7,33),(0,5,42)):c.line(x0,y,x1,y,MT);c.line(x0,y+1,x1-2,y+1,MT)
+    return c
+def sensorlamp():
+    c=C(64,64)
+    c.rect(6,7,57,33,'#474d58');c.rect(25,0,38,8,MT);c.rect(26,33,37,38,MT);c.ell(31,42,9,7,WH)
+    shade3(c);c.rect(10,11,53,29,'#faea9c');c.rect(12,13,51,27,WH)
+    for x in range(18,50,7):c.line(x,13,x,27,'#d8ccbf')
+    mood(c,16,38,17,'angry',col=Y,w=10,h=8,mouth=False);c.rect(22,19,24,23,K);c.rect(39,19,41,23,K);c.line(27,26,36,26,K)
+    c.ell(31,43,5,4,'#2b2f36');c.ell(31,43,3,2,R);c.px(30,42,WH);c.line(24,40,24,45,MD);c.line(38,40,38,45,MD)
+    for d in range(14):                                                                          # the beam, on you since you turned the corner
+        for x in range(27-d*2,36+d*2):
+            if (x+d)%3:c.px(x,50+d,'#faea9c' if (x+d)%2 else Y)
+    c.rect(27,57,29,63,K);c.rect(33,57,35,63,K);c.rect(27,53,35,57,K)                            # somebody caught in it
+    for a,b in(((1,3),(5,8)),((62,3),(58,8)),((0,19),(4,19)),((63,19),(59,19)),((1,36),(5,32)),((62,36),(58,32))):c.line(*a,*b,Y)
+    return c
+def nightsprinkler():
+    c=C(64,64);B='#c49a22'
+    c.rect(28,48,34,61,MD);c.rect(3,31,59,36,B);c.ell(31,36,17,15,Y);c.ell(4,33,3,4,B);c.ell(58,33,3,4,B)
+    c.poly([(15,25),(46,25),(43,12),(54,13),(56,17),(48,4),(28,6)],'#2c4ba6')
+    shade3(c);c.rect(13,23,48,27,WH);c.ell(56,19,3,3,WH)
+    for x,y in((24,14),(33,18),(40,10),(30,9)):c.rect(x-1,y,x+1,y,'#faea9c');c.rect(x,y-1,x,y+1,'#faea9c')
+    mood(c,19,35,33,'angry',col='#a8d6ff',w=9,h=7,mouth=False);c.rect(24,35,26,38,K);c.rect(36,35,38,38,K)
+    c.rect(22,43,40,47,K)
+    for x in range(23,40,4):c.poly([(x,43),(x+3,43),(x+1,46)],'#a8d6ff')
+    for s,x0 in((-1,3),(1,59)):                                                                  # two arcs of very cold water
+        for k in range(17):
+            x=x0+s*(k%5)*0-s*(k-8)//3;y=30-k if s<0 else 37+k;c.rect(x,y,x+1,y,'#a8d6ff')
+            if k%3==0:c.px(x-s*3,y,WH);c.px(x+s*2,y+1,'#6fa0f0')
+    for x,y in((9,8),(12,19),(5,44),(9,53),(14,58),(52,52),(61,24),(47,60),(20,60)):c.px(x,y,WH);c.rect(x,y+1,x+1,y+3,'#a8d6ff')
+    c.ell(47,50,9,9,WH);c.ell(47,50,9,9,MD);c.ell(47,50,7,7,WH);c.line(47,44,47,50,K);c.line(47,50,52,50,K);c.px(47,50,R)      # three o'clock
+    for x in range(18,46,3):c.line(x,63,x+(x%2)-1,60,'#52a84a')
+    return c
+def haylounge():
+    c=C(64,64);H='#c49a22'
+    c.rect(10,55,15,63,'#5e3f28');c.rect(47,55,52,63,'#5e3f28');c.ell(31,33,27,25,Y)
+    shade3(c)
+    for rx in(23,19,14,9):
+        for a in range(0,360,7):
+            if a%3:c.px(31+math.cos(math.radians(a))*rx,33+math.sin(math.radians(a))*rx*.93,H)
+    for x,y,s in((3,30,-1),(6,18,-1),(58,24,1),(59,36,1),(28,7,0),(38,8,0)):c.line(x,y,x+s*3,y-3,H)
+    c.poly([(9,9),(26,5),(28,17),(12,21)],'#ee7ab4');c.poly([(36,5),(54,10),(51,21),(34,17)],'#2db3a6');c.line(10,10,25,6,'#f9c2dc');c.line(37,6,53,11,'#70dcc9')
+    c.rect(15,26,28,34,K);c.rect(34,26,47,34,K);c.rect(28,27,34,29,K);c.line(8,25,15,28,K);c.line(47,28,54,25,K);c.line(17,32,22,27,MT);c.line(36,32,41,27,MT)   # sunglasses
+    c.line(24,41,38,41,K);c.line(38,41,42,38,K);c.line(24,42,38,42,K)
+    c.rect(5,46,58,54,'#9a6dcf');c.rect(5,46,58,47,'#cdb2f0');c.line(5,54,58,54,'#673c92')
+    for x in(18,31,45):c.px(x,50,'#38215a');c.px(x+1,50,'#38215a')
+    c.poly([(47,38),(62,42),(59,57),(44,52)],WH);c.line(49,42,58,45,R);c.line(49,43,58,46,R);c.line(48,47,56,49,MD);c.line(47,50,54,52,MD);return c
+def viewkite():
+    c=C(64,64);B='#3b6fd1'
+    c.poly([(40,1),(63,22),(34,48),(14,15)],B)
+    shade3(c)
+    c.line(40,2,34,47,'#a0703a');c.line(39,2,33,47,'#a0703a');c.line(15,15,62,22,'#a0703a')
+    for a,b in(((24,22),(35,24)),((44,8),(43,17)),((44,30),(52,31)),((42,24),(41,38)),((28,31),(38,33)),((52,14),(51,20))):c.line(*a,*b,'#a8d6ff')   # floor plan, 94 square metres
+    mood(c,22,41,17,'angry',col=Y,w=9,h=8,mouth=False);c.rect(27,19,29,23,K);c.rect(42,19,44,23,K)
+    c.poly([(28,31),(45,33),(42,39),(31,37)],K);[c.poly([(x,31+(x-28)//8),(x+3,31+(x-28)//8),(x+1,34+(x-28)//8)],WH) for x in(29,33,37,41)]
+    P=((33,48),(26,50),(24,56),(15,54),(11,60),(3,58))
+    for a,b in zip(P,P[1:]):c.line(*a,*b,K);c.line(a[0],a[1]+1,b[0],b[1]+1,K)
+    for x,y,k in((27,50,R),(23,56,Y),(15,54,'#ee7ab4'),(10,60,'#2db3a6')):c.poly([(x-4,y-3),(x,y),(x-4,y+3)],k);c.poly([(x+5,y-3),(x,y),(x+5,y+3)],k)
+    c.poly([(46,42),(61,39),(63,49),(48,52)],WH);c.line(49,44,59,42,R);c.line(49,47,58,45,MD);c.line(43,40,48,45,K)                    # the plan of somebody's garden, taken along
+    for x0,x1,y in((0,9,8),(2,12,18),(0,8,28),(4,14,36)):c.line(x0,y,x1,y,MT)
+    return c
+def leftoverrockets():
+    c=C(64,64);W='#8a6142'
+    for x,h,k in((7,15,R),(18,8,'#3b6fd1'),(30,12,'#52a84a'),(42,18,'#9a6dcf')):c.rect(x,h,x+9,36,k);c.poly([(x-2,h+1),(x+12,h+1),(x+5,h-9)],Y)
+    c.rect(4,33,55,60,W)
+    shade3(c)
+    for x,h in((7,15),(18,8),(30,12),(42,18)):
+        for y in range(h+4,33,7):c.rect(x,y,x+9,y+1,WH)
+    c.line(4,46,55,46,'#5e3f28');c.line(4,54,55,54,'#5e3f28')
+    for x in(6,53):c.px(x,36,MT);c.px(x,50,MT);c.px(x,57,MT)
+    mood(c,15,35,38,'angry',col=WH,w=9,h=7,mouth=False);c.rect(20,40,22,43,K);c.rect(36,40,38,43,K)
+    c.rect(18,48,41,53,K)
+    for x in range(19,41,4):c.poly([(x,48),(x+3,48),(x+1,51)],Y)
+    c.line(54,40,59,34,'#474d58');c.line(55,40,60,34,'#474d58');c.line(59,34,58,27,'#474d58')
+    c.poly([(54,26),(57,14),(60,20),(63,16),(63,27),(59,30)],'#f09440');c.poly([(57,26),(59,20),(62,26)],'#faea9c')
+    for x,y in((52,9),(58,7),(62,10),(51,19),(55,3),(1,8),(14,3),(63,36)):c.rect(x-1,y,x+1,y,Y);c.rect(x,y-1,x,y+1,Y)
+    c.poly([(44,54),(60,52),(61,61),(46,63)],WH);c.line(47,56,57,55,R);c.line(47,59,56,58,MD);return c
+def uplift():
+    c=C(64,64);S=MT
+    c.rect(11,8,52,55,S);c.rect(27,0,36,8,'#474d58');c.line(29,0,29,8,K);c.line(33,0,33,8,K)
+    shade3(c)
+    c.rect(16,14,30,51,'#a8d6ff');c.rect(33,14,47,51,'#a8d6ff');c.rect(30,14,33,51,K)
+    for x in(17,35):c.line(x,24,x+8,15,WH);c.line(x+2,49,x+11,38,WH)
+    c.rect(22,8,41,12,K)
+    for k in range(3):c.line(31-k,9+k,32+k,9+k,'#94d26a')
+    c.rect(24,10,27,10,'#94d26a');c.rect(36,10,39,10,'#94d26a')                                    # up, and only up
+    mood(c,18,36,22,'angry',col=Y,w=10,h=8,mouth=False);c.rect(24,24,26,28,K);c.rect(37,24,39,28,K)
+    c.rect(22,36,42,46,K)
+    for x in range(23,42,5):c.poly([(x,36),(x+4,36),(x+2,39)],WH);c.poly([(x,46),(x+4,46),(x+2,43)],WH)
+    c.rect(48,28,51,40,'#2b2f36');[c.px(49,y,Y) or c.px(50,y,Y) for y in(30,33,36)];c.px(49,39,R)
+    c.rect(14,57,49,58,'#faea9c');c.rect(18,59,45,60,Y);c.rect(23,61,40,62,'#f09440')
+    for x,y in((4,20),(4,40),(59,20),(59,40)):                                                      # no shaft, no building, plenty of speed
+        c.poly([(x-4,y+6),(x+5,y+6),(x,y-1)],Y);c.rect(x-1,y+6,x+1,y+11,Y)
+    return c
+FOES.update({'nogames':nogames,'warnedball':warnedball,'sensorlamp':sensorlamp,'nightsprinkler':nightsprinkler,'haylounge':haylounge,'viewkite':viewkite,'leftoverrockets':leftoverrockets,'uplift':uplift})
 def rle(row):
     o='';i=0
     while i<len(row):
