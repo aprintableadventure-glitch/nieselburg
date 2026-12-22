@@ -44,7 +44,7 @@ const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,1
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
 REGION_SIGNS.berggalgen=[[606,152,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the lab block itself stays a sign; part 11: moved to the east block, the lab stores need the room */
-REGION_SIGNS.weinburging=[[168,226,'HEDGE CLOSE','#f4efe6',10],[340,210,'THE LAST FARM','#f4efe6',10],[546,112,'SHOW HOME PARK','#f4efe6',10],[560,396,'PLOTS 41 TO 96','#f4efe6',10]]; /* R5 part 1: later areas replace these signs */
+REGION_SIGNS.weinburging=[[340,210,'THE LAST FARM','#f4efe6',10],[560,396,'PLOTS 41 TO 96','#f4efe6',10]]; /* R5 part 1: later areas replace these signs; part 2: the close and the show homes have their areas now */
 REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
@@ -91,7 +91,16 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
  labadmin:{n:'Lab Administration',reg:'berggalgen',s:'edeltraud',lead:'Professor Edeltraud',c:'#6fa0f0',area:'b_lab',
   d:'They once wanted to understand the world and now mostly apply for the money to do so. They need the dorms’ floor space for a Centre of Excellence, which is excellent because the application says so. Everything that escapes from the basement is called a “spin-off”. Mrs Birzer would like to be one.',
   perks:['Crits, reproducible under laboratory conditions','More item drops, some of them mutated','Tonics from the lab stores'],e:{crit:.02,accP:.04,loot:.1},
-  bosses:['Professor Edeltraud','Reviewer Number Two','The Grant That Applied for Itself']}};
+  bosses:['Professor Edeltraud','Reviewer Number Two','The Grant That Applied for Itself']},
+ /* R5 part 2 (22.12.2026): the two Weinburging factions. Their bosses come with the next parts (names here are the plan) */
+ residents:{n:'Residents’ Association',reg:'weinburging',s:'roswitha',lead:'Hedge Warden Roswitha',c:'#94d26a',area:'w_hedge',
+  d:'The people who moved in first and have been voting on everybody else ever since. One hedge height, one roof colour, quiet from twelve to three. They want no more houses, now that they have theirs, and they have been arguing about the bin shed since before it was built.',
+  perks:['An armour as dense as the hedge','The recovery of somebody with a lawn chair and a view','Gear from the association’s garden shed'],e:{defP:.1,regenI:.25},soon:[2],
+  bosses:['Hedge Warden Roswitha','The Extraordinary General Meeting','The House Rules, Fourteenth Edition']},
+ developers:{n:'Show Home Developers',reg:'weinburging',s:'torsten',lead:'Sales Director Torsten',c:'#f2c14e',area:'w_show',
+  d:'They sell houses that do not exist yet to people who cannot afford them yet. Four show homes, one crane, thirty-five years of repayments. They need the last farm for phase three, and the Residents’ Association for nothing at all. Mrs Birzer has reserved plot 41 under four different names.',
+  perks:['The force of something that is still being built','More coins from every job','Fittings from the list of paid extras'],e:{dmgP:.05,mc:.15},soon:[2],
+  bosses:['Sales Director Torsten','The Thirty-Five-Year Repayment Plan','The Crane That Wants One More Floor']}};
 /* F1 part 6 (18.12.2026): each faction's trader, open once you have joined it (a node on the region map near the faction's first area).
    pid = the trader's portrait (bp_<pid>_<mood>, art/bigportraits.py, Pinboard only).
    kit = the third perk, a ladder bought one step at a time with coins; every step adds e while you fight in the region (facE).
@@ -228,7 +237,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'sharedfridge',t:'All four student dorms on the west slope, “co-living with a kitchen”, from the Lab Administration, on the morning the electricity bill came'},
  {at:'selfgrant',t:'The whole lab block, dome included, for the price of the outstanding stationery. The rent will be applied for once a month, in advance'}],
  weinburging:[
- {at:'w_turf',t:'The turning loop of the 11, inside and outside, “a circular plot with constant transport links”. The bus has been asked to turn somewhere else'}]};
+ {at:'w_turf',t:'The turning loop of the 11, inside and outside, “a circular plot with constant transport links”. The bus has been asked to turn somewhere else'},
+ {at:'w_hedge',t:'The strip of gravel between two hedges in Hedge Close, forty centimetres wide, “a detached plot in a sought-after street”. Both neighbours have objected, for the first time together'},
+ {at:'w_show',t:'The garage of the second show home, painted door included, “a loft with drive-in access”. The door does not open. That has been added to the brochure as “quiet”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -303,7 +314,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'selfgrant',t:'LABORATORY LIVING: bright rooms with fume cupboard. Please apply in writing. Applications that arrive by themselves will not be considered.'}],
  weinburging:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Weinburging. New builds from the plan. The plan is still being drawn, reservations are not.'},
- {at:'w_turf',t:'FOR SALE: terraced house, identical to the one next door, but dearer, because of the neighbours. Hedge height by arrangement with everybody.'}]};
+ {at:'w_turf',t:'FOR SALE: terraced house, identical to the one next door, but dearer, because of the neighbours. Hedge height by arrangement with everybody.'},
+ {at:'w_hedge',t:'NOTICE FROM HEDGE CLOSE: quiet from twelve to three. Whoever fought a barbecue on Tuesday at half past one is asked to come forward.'},
+ {at:'w_show',t:'SHOW HOME PARK: open weekend with balloons. The balloons have been spoken to. Financing from the first smile.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

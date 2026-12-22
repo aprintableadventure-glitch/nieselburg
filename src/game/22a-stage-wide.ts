@@ -1158,3 +1158,43 @@ Object.assign(BGW,{
   /* the lawn: one strip laid, three still rolled up, a label on each */
   r(176,112,80,8,'#52a84a');r(176,112,80,2,'#94d26a');r(176,119,80,2,'#6e4a24');speckle(r,rnd,177,114,76,5,['#3d6b34','#94d26a'],36);
   for(const[px,py]of[[196,98],[214,98],[205,87]] as [number,number][]){box(r,px,py,16,13,'#3d6b34');r(px+1,py,14,2,'#94d26a');r(px+4,py+4,8,6,'#6e4a24');r(px+6,py+6,4,2,'#52a84a')}r(229,103,9,6,'#fbf7ee');r(231,105,5,1,'#474d58')}});
+/* R5 part 2 (22.12.2026): the two Weinburging faction areas */
+Object.assign(BGW,{
+ /* Hedge Close: the lane runs between two hedges cut like walls, the rules on a board, a trampoline net looking over the top, a gravel garden with one round tree */
+ w_hedge(r,x,rnd){bands(r,['#7fb0d0','#a8d6ff','#bdf2e6','#fbf7ee'],0,56);for(const[cx,cy]of[[60,8],[196,14]] as [number,number][]){r(cx,cy,30,4,'#fbf7ee');r(cx+7,cy-3,14,3,'#fbf7ee');r(cx,cy+4,30,1,'#c9ced6')}
+  /* the roofs behind the hedge: one tile, one chimney, one satellite dish that needed a vote */
+  for(let k=0;k<4;k++){const px=k*66-6;box(r,px,34,54,34,'#f4efe6');for(let i=0;i<19;i++)r(px-4+i,33-i,62-2*i,1,i%4===3?'#97242c':'#c8323b');r(px-4,33,62,2,'#97242c');r(px+38,12,6,14,'#7d7267');r(px+37,11,8,2,'#4f463e');for(const wx of[7,34]){r(px+wx-1,39,13,11,'#c9ced6');r(px+wx,40,11,9,'#4a7ea6');r(px+wx,40,5,3,'#a8d6ff');r(px+wx+5,40,1,9,'#c9ced6')}}
+  r(80,24,9,7,'#d8ccbf');r(82,26,5,3,'#a99b8b');r(84,31,1,5,'#474d58');r(104,41,5,8,'#ee7ab4');
+  /* the trampoline: only its net and one shoe are to be seen */
+  for(const px of[196,212,228,244])r(px,30,2,30,'#2b2f36');r(196,30,50,1,'#3b6fd1');for(let y=34;y<58;y+=4)r(197,y,48,1,'#6c7380');box(r,196,54,50,5,'#3b6fd1');r(216,45,6,4,'#f2c14e');
+  /* the hedge: dead level, a string along the top, two gates with a letterbox each */
+  box(r,0,56,256,40,'#3d6b34');r(0,56,256,3,'#94d26a');speckle(r,rnd,0,60,256,34,['#2e4a2b','#5a8a44','#5a8a44'],210);for(let i=0;i<256;i+=17)r(i,59,1,37,'#2e4a2b');r(0,53,256,1,'#e8636d');for(const px of[1,127,253])r(px,49,2,9,'#a0703a');
+  for(const[px,n]of[[26,1],[168,3]] as [number,number][]){r(px,59,28,37,'#d8ccbf');r(px,59,28,2,'#a99b8b');for(let i=0;i<6;i++){r(px+2+i*4,66,3,30,'#fbf7ee');r(px+3+i*4,64,1,2,'#fbf7ee')}r(px+1,72,26,2,'#c9ced6');r(px+1,86,26,2,'#c9ced6');
+   box(r,px+33,66,17,12,'#c9ced6');r(px+35,69,13,2,'#2b2f36');r(px+36,73,8,3,'#f2c14e');r(px+40,78,3,18,'#6c7380');box(r,px-12,68,9,9,'#2c4ba6');r(px-10,70,1,5,'#fbf7ee');for(let k=0;k<n;k++)r(px-8+k*2,70+k,1,5-k,'#fbf7ee')}
+  /* the rules of the close: eleven of them, the last three underlined */
+  box(r,88,60,52,33,'#a0703a');r(91,63,46,27,'#fbf7ee');r(95,65,38,3,'#2e7a3e');for(let k=0;k<6;k++){r(94,71+k*3,2,1,'#c8323b');r(98,71+k*3,35-(k*11)%17,1,k>3?'#c8323b':'#6c7380')}r(94,93,4,9,'#5e3f28');r(130,93,4,9,'#5e3f28');
+  /* the lane: grey cobbles in a pattern that was voted on, a chalk line for the parking */
+  floorP(r,'#a99b8b','#7d7267',true,128,24,16);speckle(r,rnd,0,BGW_FL+2,256,46,['#d8ccbf','#c9ced6'],80);r(0,97,256,2,'#d8ccbf');for(let i=0;i<256;i+=14)r(i,109,8,1,'#fbf7ee');
+  /* a front garden made of gravel: raked, one round tree, one granite ball, a lawn mower's own parking space */
+  box(r,0,118,70,22,'#c9ced6');speckle(r,rnd,2,120,66,17,['#9aa3ad','#fbf7ee','#6c7380'],90);r(15,108,3,20,'#8a6142');r(8,94,17,15,'#2e7a3e');r(6,97,21,9,'#2e7a3e');r(9,95,10,5,'#52a84a');box(r,42,115,15,14,'#6c7380');r(45,117,4,3,'#c9ced6');
+  box(r,206,120,44,18,'#5a8a44');r(206,120,44,2,'#94d26a');for(let i=210;i<248;i+=8)r(i,122,4,15,'#52a84a');r(222,113,12,8,'#fbf7ee');r(224,115,8,1,'#c8323b');r(224,117,6,1,'#6c7380');r(227,121,2,9,'#a0703a')},
+ /* Show Home Park: four houses for four lives, flags, a balloon arch over the path, price signs on everything, the crane of phase three behind it */
+ w_show(r,x,rnd){bands(r,['#3b6fd1','#6fa0f0','#a8d6ff','#fbf7ee'],0,60);for(const[cx,cy]of[[14,9],[138,5]] as [number,number][]){r(cx,cy,38,5,'#fbf7ee');r(cx+9,cy-4,17,4,'#fbf7ee');r(cx,cy+5,38,1,'#c9ced6')}
+  r(118,2,4,60,'#f2c14e');for(let y=6;y<60;y+=6)r(119,y,2,1,'#806418');r(66,2,84,4,'#f2c14e');r(66,5,84,1,'#c49a22');r(78,6,1,12,'#1b1b22');box(r,73,18,12,5,'#c8323b');
+  r(0,58,256,38,'#94d26a');speckle(r,rnd,0,60,256,34,['#52a84a','#d2efa6'],110);
+  /* house one: a white cube with a flat roof, for people who own one chair */
+  box(r,4,34,52,52,'#fbf7ee');box(r,-2,32,64,7,'#474d58');r(9,44,28,20,'#2f5a7a');r(9,44,28,1,'#a8d6ff');r(18,44,1,20,'#c9ced6');r(28,44,1,20,'#c9ced6');r(11,47,3,8,'#7fb0d0');box(r,42,56,11,30,'#9a6dcf');r(50,71,1,3,'#f2c14e');r(9,70,28,4,'#c9ced6');
+  /* house two: the classic, with a painted cat in the window */
+  box(r,72,42,46,44,'#faea9c');for(let i=0;i<18;i++)r(67+i,41-i,56-2*i,1,i%4===3?'#1b2550':'#2c4ba6');r(67,41,56,2,'#1b2550');for(const wx of[76,102]){r(wx-1,48,13,12,'#fbf7ee');r(wx,49,11,10,'#4a7ea6');r(wx,49,4,3,'#a8d6ff');r(wx+5,49,1,10,'#fbf7ee')}r(104,54,4,5,'#1b1b22');r(104,53,1,1,'#1b1b22');r(107,53,1,1,'#1b1b22');box(r,90,62,11,24,'#c8323b');r(98,74,1,2,'#f2c14e');
+  /* house three: a chalet, forty metres above sea level */
+  box(r,136,46,46,40,'#a0703a');for(let y=50;y<86;y+=5)r(136,y,46,1,'#6e4a24');for(let i=0;i<15;i++)r(128+i,45-i,62-2*i,1,i%4===3?'#cc6526':'#f09440');r(128,45,62,2,'#cc6526');box(r,138,58,42,5,'#cc9450');for(let i=140;i<178;i+=5)r(i,58,2,5,'#6e4a24');for(let i=140;i<178;i+=6)r(i,55,4,3,i%4?'#c8323b':'#ee7ab4');r(142,48,10,7,'#a8d6ff');r(166,48,10,7,'#a8d6ff');box(r,153,66,12,20,'#5e3f28');
+  /* house four: pink, with two columns that hold nothing up */
+  box(r,202,42,50,44,'#f9c2dc');for(let i=0;i<12;i++)r(196+i*2,41-i,62-4*i,1,i%4===3?'#1d4a30':'#2e7a3e');r(196,41,62,2,'#1d4a30');for(const wx of[207,238]){r(wx-1,49,11,14,'#fbf7ee');r(wx,50,9,12,'#4a7ea6');r(wx,50,4,4,'#a8d6ff')}box(r,221,56,13,30,'#fbf7ee');r(223,60,9,26,'#2db3a6');for(const px of[217,235]){r(px,50,4,36,'#fbf7ee');r(px+3,50,1,36,'#d8ccbf');r(px-1,49,6,2,'#f4efe6')}
+  /* a flag for each house, a price for each flag */
+  ([[62,'#9a6dcf'],[126,'#f2c14e'],[192,'#ee7ab4']] as [number,string][]).forEach(([px,c])=>{r(px,24,1,68,'#c9ced6');r(px+1,25,9,16,c);r(px+3,29,5,2,'#fbf7ee');r(px+3,33,4,1,'#fbf7ee');box(r,px-6,78,14,10,'#fbf7ee');r(px-4,80,10,1,'#c8323b');r(px-4,83,7,1,'#6c7380');r(px,88,1,8,'#6c7380')});
+  /* paved ground, a red carpet to every door, confetti from the opening */
+  floorP(r,'#f4efe6','#c9ced6',true,128,30,28);for(const[px,w]of[[41,14],[89,13],[152,14],[220,15]] as [number,number][])for(let y=86;y<106;y++){r(px-fl((y-86)*.35),y,w+fl((y-86)*.7),1,y%6===5?'#97242c':'#c8323b')}
+  r(0,106,256,2,'#d8ccbf');for(let i=0;i<70;i++)r(fl(rnd()*254),109+fl(rnd()*34),2,1,['#ee7ab4','#f2c14e','#9a6dcf','#2db3a6'][i%4]);
+  /* a sales counter that is also a cake, and a bunch of balloons that is waiting for a customer */
+  box(r,6,114,44,22,'#9a6dcf');box(r,3,110,50,5,'#fbf7ee');r(12,120,32,3,'#fbf7ee');r(12,126,20,2,'#cdb2f0');for(let k=0;k<4;k++)r(9+k*7,106-k%2,5,4+k%2,['#94d26a','#fbf7ee','#f2c14e','#fbf7ee'][k]);r(41,103,6,7,'#c8323b');
+  for(const[px,py,c]of[[228,98,'#ee7ab4'],[238,94,'#f2c14e'],[246,101,'#9a6dcf'],[236,105,'#2db3a6']] as [number,number,string][]){r(px,py,8,9,c);r(px+1,py-1,6,11,c);r(px+2,py+1,2,3,'#fbf7ee')}for(let k=0;k<4;k++)r(239+(k%2),114+k*4,1,4,'#474d58');box(r,234,129,12,7,'#474d58')}});

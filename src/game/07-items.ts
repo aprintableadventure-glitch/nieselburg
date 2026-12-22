@@ -113,6 +113,7 @@ Object.assign(ICON_OF,{partyponcho:'anorak',glowbaton:'torch',stickyslippers:'sh
 Object.assign(ICON_OF,{padlockchain:'chain',skitrousers:'trousers',carriagelever:'crowbar',approvalstamp:'mallet',tentparka:'anorak',votecard:'flag',plenaryboots:'wellies',tentpole2h:'ropepost',castingvote:'card',plenarygavel:'mallet',minutescoat:'cloak',grantcardi:'fleece',longstapler:'poker',intray:'lid',tubepipe2h:'rail',blankapproval:'clipboard',signingpen:'knife',fundersuit:'jacket'}); /* R4 Berggalgen part 9: the fourth grounds against the beaten faction */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{movingtee:'tee',edgingiron:'poker',turfclogs:'shoes',patiolid:'lid',solarcap:'cap',fencepost2h:'plank',rowkey:'bigkey',hedgeruler:'cue',gnomecoat:'cloak'}); /* R5 Weinburging: arrival area gear */
+Object.assign(ICON_OF,{softshell:'jacket',parkpermit:'lanyard',housenumber:'board',longtrimmer2h:'shears',streetminutes:'clipboard',firstshears:'shears',inspectcoat:'cloak',ratevisor:'visor',floorplan:'wrappole',viewingcovers:'shoes',salesign2h:'lollysign',lastballoon:'ball',goldentrowel:'poker',salessuit:'jacket'}); /* R5 Weinburging part 2: the two faction areas */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
 Object.assign(ICON_OF,{drillhelmet:'hardhat',drillhammer:'mallet',drillsign:'board',drillblanket:'cloak',drillpyjamas:'joggers',drillslippers:'socks',drillalarm:'pendant',drilltoast:'biscuit'}); /* R4 Berggalgen: Fire Drill set */
@@ -200,6 +201,11 @@ Object.assign(ITEMS,{
  canteentray:{n:'Canteen Tray',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
  callheadset:{n:'Call-Centre Headset',sl:'head',st:{eva:16,acc:10,resL:.12},t:'#2b2f35'},laserptr:{n:'Laser Pointer',sl:'main',st:{apen:0.12,dmg:42,acc:18},t:'#c8323b'},
  loafers:{n:'Leather Loafers',sl:'feet',st:{eva:12,hp:30,acc:6},t:'#5b3d22'},
+ /* R5 part 2: loot from the two Weinburging faction areas (Hedge Close: Residents' Association, Show Home Park: Show Home Developers) */
+ softshell:{n:'Softshell Jacket for Talking Over the Fence',sl:'body',st:{hp:80,def:12,resF:.12},t:'#5a8a44'},parkpermit:{n:'Visitor Parking Permit, Expired at Noon',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#f2c14e'},
+ housenumber:{n:'House Number 14b in Brushed Steel',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
+ ratevisor:{n:'Sun Visor With a Monthly Rate',sl:'head',st:{eva:16,acc:10,resL:.12},t:'#9a6dcf'},floorplan:{n:'Rolled-Up Floor Plan, Hard as a Bat',sl:'main',st:{apen:0.12,dmg:42,acc:18},t:'#a8d6ff'},
+ viewingcovers:{n:'Blue Shoe Covers for the Viewing',sl:'feet',st:{eva:12,hp:30,acc:6},t:'#3b6fd1'},
  /* R4 part 2: loot from the two Berggalgen faction areas (The Shared Kitchen: Student Collective, Practical Lab 0.12: Lab Administration) */
  threejumpers:{n:'Three Jumpers Worn as One',sl:'body',st:{hp:80,def:12,resF:.12},t:'#2e7a3e'},fridgepadlock:{n:'Padlock From Fridge Shelf Four',sl:'neck',st:{dmg:10,acc:10,resA:.05},t:'#c49a22'},
  potlid:{n:'Pot Lid Without a Pot',sl:'off',st:{def:18,hp:36},t:'#9aa3ad'},
@@ -287,6 +293,8 @@ Object.assign(ITEMS,{
  /* E7 (V3): real two-handed weapons (th:1). They take the main hand AND the off hand (equipping one moves the off-hand item to the bag),
     so their base values are higher than a one-hander's from the same area (about ×1.75 damage, ×1.5 accuracy, more armour pen.).
     Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
+ longtrimmer2h:{n:'Long-Reach Hedge Trimmer, Neighbour’s Side Included',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#c8323b'},
+ salesign2h:{n:'FOR SALE Sign, Post Included',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#f2c14e'},
  sharedmop2h:{n:'The Shared Mop, Never Used',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#f09440'},
  stirrod2h:{n:'Two-Metre Glass Stirring Rod',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#a8d6ff'},
  gazebopole2h:{n:'Party Tent Pole, Slightly Bent',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c9ced6'},
@@ -427,6 +435,12 @@ Object.assign(ITEMS,{
  hedgeruler:{n:'The Golden Hedge Ruler',sl:'main',uq:'legendary',st:{apen:.2,dmg:89,acc:35,twice:.08},t:'#f2c14e'},
  trackno:{n:'Tracking Number That Updates Itself',sl:'trinket',uq:'mythic',st:{eva:26,acc:20,coin:5,rare:.3},t:'#f4efe6'},
  goldjack:{n:'The Golden Pallet Jack Handle',sl:'main',uq:'legendary',st:{apen:.2,dmg:92,acc:32,twice:.08},t:'#f2c14e'},
+ streetminutes:{n:'The Minutes of Every Meeting Since the Foundation Stone',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#94d26a'},
+ firstshears:{n:'The Shears That Cut the First Hedge',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
+ inspectcoat:{n:'Roswitha’s Coat for Inspections in Any Weather',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#3d6b34'},
+ lastballoon:{n:'The Balloon That Never Goes Down',sl:'trinket',uq:'mythic',st:{acc:26,eva:20,crit:.04,rare:.3},t:'#9a6dcf'},
+ goldentrowel:{n:'The Golden Trowel of the Foundation Stone',sl:'main',uq:'legendary',st:{apen:.2,dmg:94,acc:36,twice:.08},t:'#f2c14e'},
+ salessuit:{n:'Torsten’s Suit, Price on Request',sl:'body',uq:'divine',st:{hp:150,eva:30,def:10,resL:.25,ls:.04},t:'#3b6fd1'},
  lastfork:{n:'The Last Clean Fork in the House',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c9ced6'},
  foundingpan:{n:'The Founding Flatmate’s Frying Pan',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  councilgown:{n:'Malte’s Dressing Gown of Office',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#97242c'},
