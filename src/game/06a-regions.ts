@@ -247,7 +247,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'w_play',t:'The dragon, separately, since it was never part of the playground on paper: “unfurnished single in a listed animal”. The slide is the fire escape'},
  {at:'w_plots',t:'The strips between the plots, where the string is: fifty-five homes, eleven centimetres wide and thirty metres long. “Ideal for couples who walk in single file”'},
  {at:'w_room',t:'The Community Room, eighty square metres, as four flats. The coat rack is let separately, “for guests”. Somebody is still sitting in there, waiting for item two'},
- {at:'w_sign',t:'The Signing Room, both containers, stacked: “maisonette with a carpet”. The family in the photograph has been asked for a deposit'}]};
+ {at:'w_sign',t:'The Signing Room, both containers, stacked: “maisonette with a carpet”. The family in the photograph has been asked for a deposit'},
+ {at:'generalmeeting',t:'Number 1a, the whole house, from an association that had to pay for ninety-four chairs, eleven lawyers and one cake. “Lively building with a strong sense of community”'},
+ {at:'repaymentplan',t:'Thirty-five years of repayments, all in one box. She has not bought the house, she has bought the debt. “A house can burn down, dear”'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -332,7 +334,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'w_play',t:'THE PLAYGROUND: now open all day, by order of the developers. Viewings of the sandpit every full hour. Please bring your own children, for scale.'},
  {at:'w_plots',t:'PLOTS 41 TO 96: all boundaries have been measured again by the Residents’ Association. Buyers are asked to come and see how much smaller they live.'},
  {at:'w_room',t:'THE COMMUNITY ROOM: can be booked again at once, says the new management. By the hour, by the chair or by the slice. The heating is extra.'},
- {at:'w_sign',t:'THE SIGNING ROOM: reading evenings every Tuesday, by the Residents’ Association. We have got as far as page four. Please bring glasses.'}]};
+ {at:'w_sign',t:'THE SIGNING ROOM: reading evenings every Tuesday, by the Residents’ Association. We have got as far as page four. Please bring glasses.'},
+ {at:'generalmeeting',t:'RESIDENTS’ ASSOCIATION: the meeting has been closed for lack of a room, says the new management. Ninety-four chairs to give away. They only fold in company.'},
+ {at:'repaymentplan',t:'SHOW HOME DEVELOPERS: buyers no longer pay us. Buyers now pay Birzer Properties. Nothing else changes, except the address and the interest.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],

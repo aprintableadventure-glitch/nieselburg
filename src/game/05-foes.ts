@@ -418,6 +418,15 @@ const MON={
   over:'The rota has run out of excuses to accept: it scrubs faster',d:'At half its life the rota starts again from the top, with your name in every line: from then on it attacks a quarter faster'}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['bigwhisk',1],['lateapron',1]]},
  reviewer2:{n:'Reviewer Number Two',s:'reviewer2',boss:1,mech:{route:{every:15,mul:1.2,el:'fire',share:.6,t:'Major revisions',hit:'a scathing remark in red pen burns through you for',
   d:'Every few seconds you get a scathing remark in red pen: it cannot be dodged and most of it is fire (skips Armour and Block, your fire resistance cuts it)'}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['rangepole',1],['sitevest',1]]},
+ /* R5 Weinburging part 7 (22.12.2026): the second minibosses of Weinburging (~360), at the end of the second area on the beaten faction's ground, shaped like
+    the Pallet Jack Twins and the Route Optimiser 3000. The Extraordinary General Meeting sits in the Residents' Association's Community Room (for the Show Home
+    Developers): at half life it calls "any other business", everybody speaks at once and it hurries up. The Thirty-Five-Year Repayment Plan runs out of the
+    printer in the Show Home Developers' Signing Room (for the Residents' Association): every few seconds an instalment is due that cannot be dodged.
+    Values from FOE_CURVE at BOSS_LV like every boss; numbers here are placeholders */
+ generalmeeting:{n:'The Extraordinary General Meeting',s:'generalmeeting',boss:1,mech:{twins:{at:.5,sp:.8,t:'Any other business!',n:'The meeting reaches “any other business”. Ninety-three people have something to say about you, and now they all say it at once.',
+  over:'The speakers’ list has been closed, but nobody sticks to it: the meeting hits faster',d:'At half its life the meeting gets to “any other business” and everybody speaks at once: from then on it attacks a quarter faster'}},ap:0.15,lv:1,hp:9000,regen:.001,dm:[40,74],arm:18,acc:160,eva:120,sp:2.6,xp:6000,c:[900,1300],d:[['cakeslice',1],['tablecape',1]]},
+ repaymentplan:{n:'The Thirty-Five-Year Repayment Plan',s:'repaymentplan',boss:1,mech:{route:{every:15,mul:1.2,el:'cold',share:.6,t:'Instalment due',hit:'this month’s instalment goes straight off your life, ice-cold, for',
+  d:'Every few seconds an instalment is due: it cannot be dodged and most of it is cold (skips Armour and Block, your cold resistance cuts it)'}},ap:0.1,lv:1,hp:8000,regen:.001,dm:[34,66],arm:14,acc:170,eva:150,sp:2.3,xp:6000,c:[900,1300],d:[['annexseven',1],['tagblazer',1]]},
  /* R2 Stadtalt part 10 (21.12.2026): the end bosses of Stadtalt (~440), at the end of the fourth area on the beaten faction's ground, shaped like
     Shift Supervisor Unit 9 and Strike Captain Horst. Beating yours cleans up the district (REGIONS.stadtalt.boss). The Town Founder's Statue stands up in
     the Heritage Society's crypt (for Syndicate co-hosts): now and then the candles go out and you can barely see him. The Algorithm runs the Syndicate's

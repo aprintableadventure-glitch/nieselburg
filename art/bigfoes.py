@@ -3484,6 +3484,66 @@ def fountainpen():
     for x,y in((8,22),(4,36),(54,28),(58,40),(12,10)):c.rect(x-1,y,x+1,y,'#a8d6ff');c.rect(x,y-1,x,y+1,'#a8d6ff')
     return c
 FOES.update({'marblecake':marblecake,'lostumbrella':lostumbrella,'extlead':extlead,'coldradiator':coldradiator,'smallprint':smallprint,'ringbinder':ringbinder,'hotlaminator':hotlaminator,'fountainpen':fountainpen})
+# ---------------- Weinburging (R5 part 7, 22.12.2026): the second minibosses (~360), 128x128 ----------------
+def generalmeeting():
+    c=C(128,128);WD='#8a6142';WD2='#b58a62';ST='#9aa3ad';RD='#c8323b';GN='#52a84a'
+    # the meeting behind the lectern: sleeves and hands, every card already up
+    cards=((8,30,'#3b6fd1',RD),(30,12,'#673c92',GN),(54,4,'#177d7d',RD),(78,10,'#cc6526',RD),(100,26,'#2e7a3e',GN))
+    for x,y,s,k in cards:c.rect(x+4,y+24,x+13,64,s);c.ell(x+8,y+20,5,5,'#e8b48c')
+    # folding chairs left and right
+    for x in(2,104):
+        c.rect(x,84,x+21,90,ST);c.rect(x+2,68,x+19,78,ST);c.rect(x+2,78,x+4,84,ST);c.rect(x+17,78,x+19,84,ST)
+        c.poly([(x+1,90),(x+5,90),(x+21,122),(x+17,122)],ST);c.poly([(x+16,90),(x+20,90),(x+4,122),(x,122)],ST)
+    c.poly([(24,46),(104,46),(112,62),(16,62)],WD2);c.rect(28,62,100,112,WD);c.rect(20,112,108,122,WD2)
+    shade3(c)
+    for x,y,s,k in cards:c.rect(x-1,y-4,x+18,y+17,K);c.rect(x,y-3,x+17,y+16,k);c.rect(x+3,y+1,x+14,y+2,WH);c.rect(x+3,y+5,x+11,y+6,WH);c.rect(x,y+15,x+17,y+16,dark(k))
+    # the face in the front panel
+    eye(c,40,68,WH,14,13,False);eye(c,74,68,WH,14,13,False);c.rect(41,73,47,80,EYE);c.rect(75,73,81,80,EYE);c.px(42,74,WH);c.px(76,74,WH)
+    for d in range(4):c.line(37,62+d,55,69+d,K);c.line(91,62+d,73,69+d,K)
+    c.rect(44,88,84,96,K)
+    for x in range(47,83,7):c.rect(x,88,x+3,90,WH)
+    # the agenda hangs out of its mouth: one item
+    c.rect(53,93,77,121,K);c.rect(54,93,76,120,WH);c.rect(57,97,73,98,'#2b2f36');c.rect(57,102,59,112,RD);c.rect(63,103,73,104,'#a99b8b');c.rect(63,107,70,108,'#a99b8b');c.rect(63,111,72,112,'#a99b8b');c.rect(57,116,73,117,'#d8ccbf')
+    # gooseneck microphone, bent round to where you are standing
+    neck=((30,50),(20,44),(10,48),(7,58),(11,68),(20,74))
+    for (x0,y0),(x1,y1) in zip(neck,neck[1:]):
+        for d in range(4):c.line(x0+d,y0,x1+d,y1,K)
+        for d in range(1,3):c.line(x0+d,y0,x1+d,y1,'#6c7380')
+    c.ell(26,78,8,8,K);c.ell(26,78,6,6,'#474d58')
+    for i in range(-4,5,3):
+        for j in range(-4,5,3):
+            if i*i+j*j<30:c.px(26+i,78+j,'#c9ced6')
+    c.rect(36,51,60,56,WH);c.rect(38,53,56,53,'#a99b8b');c.rect(80,50,90,56,'#a8d6ff');c.rect(80,49,90,50,WH)
+    c.g=[[v and snap(v) for v in row] for row in c.g];return c   # plain nearest tones: the five sleeves shade into more colours than there are letters
+def repaymentplan():
+    c=C(128,128);IR='#474d58';RD='#c8323b';LN='#a99b8b';BK='#c8323b';LT='#c9ced6'
+    # endless paper: out of the printer, one bend to the right, then the head comes down at you
+    c.poly([(8,10),(70,4),(88,14),(92,36),(84,56),(66,70),(60,80),(62,98),(26,98),(26,78),(36,62),(54,50),(56,44),(12,48)],'#f4efe6')
+    c.poly([(18,92),(74,92),(82,104),(82,122),(10,122),(10,104)],IR);c.rect(14,122,24,126,'#2b2f36');c.rect(68,122,78,126,'#2b2f36')
+    # the house at the other end of the chain
+    c.rect(96,96,124,122,'#e8c088');c.poly([(90,98),(110,78),(127,95),(127,98)],BK);c.rect(116,78,121,90,'#8a6142')
+    shade3(c)
+    # face: two red totals for eyes, a torn-off edge for teeth
+    eye(c,18,18,WH,14,12,False);eye(c,46,15,WH,14,12,False);c.rect(18,22,25,29,RD);c.rect(46,19,53,26,RD);c.rect(20,24,22,27,EYE);c.rect(48,21,50,24,EYE)
+    for d in range(4):c.line(13,12+d,34,18+d,K);c.line(64,8+d,44,15+d,K)
+    c.poly([(12,36),(54,32),(56,46),(12,49)],K)
+    for i in range(7):
+        x=13+i*6;y=36-i*.6;c.poly([(x,y),(x+5,y),(x+2.5,y+7)],WH)
+    # printed lines, year after year; the interest is red
+    for y,a,b in((22,68,82),(28,68,84),(34,66,85),(40,64,84),(46,62,82),(52,60,78),(58,52,72),(64,44,64),(70,38,58),(76,34,54),(82,32,54),(88,32,54)):
+        c.rect(a,y,b-8,y+1,LN);c.rect(b-5,y,b,y+1,RD if y%12==4 else '#6c7380')
+    for x,y in((75,11),(83,17),(88,25),(89,34),(86,44),(80,53),(29,78),(29,85),(59,78),(59,85)):c.px(x,y,LN);c.px(x+1,y,LN)
+    # printer: slot, keys, a display that has got to 35
+    c.rect(20,95,70,98,K);c.rect(28,95,60,96,'#d8ccbf');c.rect(16,106,38,117,K);c.rect(17,107,37,116,'#1d4a30')
+    for x,bars in((20,((0,0,5,1),(4,0,5,7),(0,3,5,4),(0,6,5,7))),(29,((0,0,5,1),(0,0,1,4),(0,3,5,4),(4,3,5,7),(0,6,5,7)))):   # 35
+        for a,b,p,q in bars:c.rect(x+a,108+b,x+p,108+q,'#94d26a')
+    for x,k in((48,'#52a84a'),(56,'#f2c14e'),(64,RD)):c.ell(x,111,2,2,k);c.px(x-1,110,WH)
+    # house front and chain
+    c.rect(100,102,107,109,K);c.rect(101,103,106,108,'#f2c14e');c.rect(113,104,120,121,K);c.rect(114,105,119,121,'#5e3f28');c.px(118,113,'#f2c14e');c.rect(103,103,103,108,K)
+    for i,x in enumerate(range(78,102,5)):
+        y=(118,122,124,124,121)[i];c.ell(x,y,3,2,K);c.ell(x,y,2,1,LT);c.px(x,y,K)
+    return c
+FOES.update({'generalmeeting':generalmeeting,'repaymentplan':repaymentplan})
 def rle(row):
     o='';i=0
     while i<len(row):
