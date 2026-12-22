@@ -614,6 +614,29 @@ test('Hofamstadt part 6: the Old Brewery and the Quiet Lounge follow the boathou
   st.ak.o_pool=g.AR.o_pool.goal;g.story('o_pool');assert.equal(g.isOpen('o_lounge'),true);assert.equal(g.isOpen('o_brew'),false);
 });
 
+/* ---------- R3 Hofamstadt part 8: the third grounds against the beaten faction (360-400) ---------- */
+test('Hofamstadt part 8: the Allotments and the Gallery open behind the second minibosses, shaped like the social club and the Cloud', ()=>{
+  const g=game(),st=g.st,M=g.MON;st.flags.boss_busstop=1;g.act('region','hofamstadt');
+  for(const id of['o_swan','o_beer','o_flat','o_street','o_phase','o_boat','o_pool']){st.ak[id]=g.AR[id].goal;g.story(id)}
+  for(const[id,vs,from,h]of[['o_plots','regulars','o_brew','h_club'],['o_gallery','lofts','o_lounge','h_cloud']]){const A=g.AR[id],H=g.AR[h];
+   assert.equal(A.vs,vs);assert.equal(A.fac,vs);assert.equal(A.from,from);assert.equal(A.zone,'hofamstadt');assert.deepEqual(Array.from(g.areaLv(id)),[360,400]);
+   assert.equal(A.goal,H.goal);assert.ok(!A.boss,'the end bosses come later');assert.ok(g.BG[id]&&g.BGW[id],`${id}: a stage in both sizes`);
+   assert.deepEqual(A.sp.map(x=>x[1]),H.sp.map(x=>x[1]),`${id}: same spawn weights as ${h}`);
+   A.sp.forEach(([m],i)=>{const f=M[m],o=M[H.sp[i][0]];assert.ok(f&&!f.boss,m);assert.equal(f.lv,380);assert.equal(f.hp,o.hp,`${m} as tough as ${o.n}`);assert.deepEqual(f.dm,o.dm);
+    assert.equal(f.act,o.act);assert.equal(f.tp,o.tp);assert.ok(f.mt,`${m} drops materials`);assert.ok(g.ART.mon[m],`${m} has a small sprite`);
+    for(const[d]of f.d){assert.ok(g.ITEMS[d],`${m} drops ${d}`);assert.ok(g.ITEM_IL[d]>=360,`${d} has a district item level`);assert.ok(g.sockN({id:d})>=1,`${d} has a socket`)}});
+   for(const u of A.uq)assert.ok(g.ITEMS[u]&&g.ITEMS[u].uq,`legend ${u}`)}
+  /* beat Xaver -> Riverside Lofts -> the allotments open only once the bell is beaten */
+  st.flags.boss_o_street=1;g.factionJoin(g.AR.o_street);assert.equal(st.fac,'lofts');
+  st.ak.o_brew=g.AR.o_brew.goal;g.story('o_brew');
+  assert.equal(g.isOpen('o_plots'),false,'not before the bell is beaten');assert.match(g.facVsMsg(g.AR.o_plots),/Last-Orders Bell/);
+  st.flags.boss_o_brew=1;assert.equal(g.isOpen('o_plots'),true);assert.equal(g.isOpen('o_gallery'),false);
+  st.ak.o_plots=g.AR.o_plots.goal;g.story('o_plots');assert.ok(g.birzerBuys('hofamstadt').some(b=>b.at==='o_plots'),'Mrs Birzer buys the plots');
+  /* the other way round */
+  delete st.flags.boss_o_street;st.fac=null;st.flags.boss_o_phase=1;g.factionJoin(g.AR.o_phase);assert.equal(st.fac,'regulars');
+  st.ak.o_lounge=g.AR.o_lounge.goal;st.flags.boss_o_lounge=1;assert.equal(g.isOpen('o_gallery'),true);assert.equal(g.isOpen('o_plots'),false);
+});
+
 /* ---------- R3 Hofamstadt part 7: the second minibosses (~360) ---------- */
 test('Hofamstadt part 7: the Last-Orders Bell and the Noise Complaint guard the second grounds like the twins and the optimiser', ()=>{
   const g=game(),M=g.MON;

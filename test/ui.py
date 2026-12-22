@@ -362,9 +362,9 @@ with sync_playwright() as p:
             if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')
             pg.locator('#main [data-a="subtab"][data-v="atab:foes"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
         # R3 parts 5 and 6: with either first miniboss beaten, the grounds of the beaten side are open and list their foes
-        for done,fac,first,v,foe in(('o_street','lofts',None,'o_boat','Outboard Motor'),('o_phase','regulars',None,'o_pool','Sun Lounger'),('o_street','lofts','o_boat','o_brew','Beer Barrel'),('o_phase','regulars','o_pool','o_lounge','White Noise Machine')):
+        for done,fac,first,v,foe in(('o_street','lofts',None,'o_boat','Outboard Motor'),('o_phase','regulars',None,'o_pool','Sun Lounger'),('o_street','lofts','o_boat','o_brew','Beer Barrel'),('o_phase','regulars','o_pool','o_lounge','White Noise Machine'),('o_street','lofts','o_brew','o_plots','Rain Barrel'),('o_phase','regulars','o_lounge','o_gallery','Kinetic Sculpture')):  # part 8: the third grounds, behind the second minibosses
             s5=json.loads(json.dumps(sh));s5['ak'].update(o_street=140,o_phase=140);s5['flags']['boss_'+done]=1;s5['fac']=fac
-            if first:s5['ak'][first]=150
+            if first:s5['ak'][first]=160;s5['flags']['boss_'+first]=1
             pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
             pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(s5))+")")
             pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()

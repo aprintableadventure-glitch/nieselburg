@@ -94,6 +94,7 @@ Object.assign(ICON_OF,{regwaistcoat:'waistcoat',bottleopener:'opener',beertray:'
 Object.assign(ICON_OF,{felthat:'buckethat',shutterpole:'wrappole',bakertrousers:'trousers',luckygum:'sweet',bakerpeel:'paddle',lastcoat:'cloak',rowingtop:'tracktop',grilltongs:'picker',doorchip:'keyring',doorbelleye:'phone',parcelknife:'knife',cashhoodie:'hoodie'}); /* R3 Hofamstadt part 3: the two faction second areas */
 Object.assign(ICON_OF,{anglervest:'waistcoat',rowlock:'chain',decklineshoes:'shoes',iceauger2h:'wrappole',goldlicence:'card',regattaoar:'oar',smokecoat:'cloak',monorobe:'labcoat',skimmerpole:'rake',cocktailtray:'lid',lanerope2h:'ropepost',allfloors:'watch',icepick:'knife',poolkimono:'smock'}); /* R3 Hofamstadt part 5: the grounds against the beaten faction */
 Object.assign(ICON_OF,{brewapron:'apron',bungmallet:'mallet',cellarclogs:'shoes',goldcap:'bottlecap',mashpaddle:'paddle',feastcoat:'cloak',loungecardi:'fleece',yogamat:'wrappole',quietsign:'chalkboard',goldearplugs:'earbuds',corksabre:'knife',silencerobe:'smock'}); /* R3 Hofamstadt part 6: the second grounds against the beaten faction */
+Object.assign(ICON_OF,{plotvest:'waistcoat',ironrake:'rake',plotwellies:'wellies',drawhoe2h:'wrappole',tapkey:'bigkey',showshears:'shears',sundaycoat:'cloak',rollneck:'fleece',canapetongs:'picker',pricelist:'clipboard',picturerail2h:'rail',dotroll:'tape',criticpen:'poker',unwashed:'overalls'}); /* R3 Hofamstadt part 8: the third grounds against the beaten faction */
 Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{owl_head:'visor',owl_main:'torch',owl_off:'phone',owl_body:'waistcoat',owl_legs:'joggers',owl_feet:'trainers',owl_neck:'cable',owl_trinket:'can',kebab_head:'cap',kebab_main:'poker',kebab_off:'boxlid',kebab_body:'jacket',kebab_legs:'trousers',kebab_feet:'shoes',kebab_neck:'pouch',kebab_trinket:'card',nightbus_head:'beanie',nightbus_main:'umbrella',nightbus_off:'board',nightbus_body:'anorak',nightbus_legs:'cargo',nightbus_feet:'wellies',nightbus_neck:'lanyard',nightbus_trinket:'earbuds'}); /* N6: night set pieces reuse icon shapes in their own colours */
@@ -250,6 +251,13 @@ Object.assign(ITEMS,{
  cellarclogs:{n:'Non-Slip Cellar Clogs',sl:'feet',st:{hp:45,eva:11,def:9,resF:.1},t:'#3d6b34'},
  loungecardi:{n:'Cashmere Lounge Cardigan',sl:'body',st:{hp:84,eva:22,resL:.12},t:'#d8ccbf'},yogamat:{n:'Yoga Mat, Rolled Very Tight',sl:'main',st:{apen:0.12,dmg:54,acc:26},t:'#9a6dcf'},
  quietsign:{n:'“Quiet, Please” Sign',sl:'off',st:{def:18,hp:34,acc:14},t:'#2db3a6'},
+ /* R3 part 8: loot from the third grounds against the beaten faction (The Allotments: Pub Regulars ground, The Gallery: Riverside Lofts ground), as strong as the Masons' Lodge's and the Booking Office's */
+ plotvest:{n:'Allotment Holder’s Quilted Vest',sl:'body',st:{hp:98,def:18,resL:.12},t:'#3d6b34'},ironrake:{n:'Cast-Iron Garden Rake',sl:'main',st:{apen:0.12,dmg:62,acc:22},t:'#6c7380'},
+ plotwellies:{n:'Wellies With Last Year’s Mud',sl:'feet',st:{hp:50,eva:12,def:10,resC:.1},t:'#8a6142'},
+ rollneck:{n:'Black Roll-Neck of Opinions',sl:'body',st:{hp:92,eva:24,resF:.12},t:'#474d58'},canapetongs:{n:'Silver Canapé Tongs',sl:'main',st:{apen:0.12,dmg:60,acc:28},t:'#c9ced6'},
+ pricelist:{n:'Price List (On Request)',sl:'off',st:{def:20,hp:38,acc:16},t:'#2db3a6'},
+ drawhoe2h:{n:'Two-Metre Draw Hoe',sl:'main',th:1,st:{apen:0.16,dmg:108,acc:36},t:'#a0703a'},
+ picturerail2h:{n:'Brass Picture Rail, Torn Off',sl:'main',th:1,st:{apen:0.16,dmg:104,acc:44},t:'#c49a22'},
  halberd2h:{n:'Museum Halberd (Do Not Remove)',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#9aa3ad'},
  suitcase2h:{n:'Overpacked Suitcase on a Handle',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#8a5aa8'},
  flagpole2h:{n:'Tour Guide’s Flag Pole',sl:'main',th:1,st:{apen:0.16,dmg:66,acc:24},t:'#c8323b'},
@@ -371,6 +379,12 @@ Object.assign(ITEMS,{
  goldearplugs:{n:'The Golden Earplugs',sl:'trinket',uq:'mythic',st:{acc:33,eva:26,aspd:.06,rare:.3},t:'#f2c14e'},
  corksabre:{n:'The Sommelier’s Champagne Sabre',sl:'main',uq:'legendary',st:{apen:.2,dmg:120,acc:44,bleedC:.08},t:'#c9ced6'},
  silencerobe:{n:'The Silk Robe of Total Silence',sl:'body',uq:'divine',st:{hp:190,eva:36,def:11,resL:.25,aspd:.04},t:'#2db3a6'},
+ tapkey:{n:'The Only Key to the Water Tap',sl:'trinket',uq:'mythic',st:{hp:120,def:24,resC:.1},t:'#c49a22'},
+ showshears:{n:'The Show Champion’s Hedge Shears',sl:'main',uq:'legendary',st:{apen:.2,dmg:136,acc:44,stun:.1},t:'#9aa3ad'},
+ sundaycoat:{n:'The Scarecrow’s Sunday Coat',sl:'body',uq:'divine',st:{hp:230,def:24,regenP:.006,resL:.25,resA:.05},t:'#2c4ba6'},
+ dotroll:{n:'The Last Roll of Red Dots',sl:'trinket',uq:'mythic',st:{acc:36,eva:28,aspd:.06,rare:.3},t:'#c8323b'},
+ criticpen:{n:'The Critic’s Poison Fountain Pen',sl:'main',uq:'legendary',st:{apen:.2,dmg:132,acc:48,bleedC:.08},t:'#2b2f36'},
+ unwashed:{n:'The Artist’s Overalls, Never Washed',sl:'body',uq:'divine',st:{hp:210,eva:38,def:12,resF:.25,aspd:.04},t:'#ee7ab4'},
  cityreplica:{n:'The Key to the City (Replica)',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#c49a22'},
  founderstick:{n:'The Founder’s Walking Stick',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#8a6142'},
  twinset:{n:'The Chairwoman’s Twinset',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resF:.25,resA:.05},t:'#2e7a3e'},

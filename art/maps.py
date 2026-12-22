@@ -418,6 +418,9 @@ def hofamstadt():
     for x in(104,107,110):R(c,x,92,x+1,94,'#f2c14e')
     R(c,132,88,147,97,'#c9ced6');tall(132,88,147,97,3);R(c,133,90,146,96,'#7fb0d0')
     for x in(136,140,143):c.line(x,90,x,95,'#d8ccbf')
+    # part 8: a greenhouse and the locked standpipe between the plots, and in the old quarter the gallery (a white cube with one red dot)
+    R(c,79,88,86,95,'#bdf2e6');tall(79,88,86,95,2);c.line(82,88,82,94,'#f4efe6');c.line(79,91,85,91,'#f4efe6');c.line(74,86,74,89,'#9aa3ad');c.px(75,86,'#c8323b')
+    R(c,95,5,112,18,'#f4efe6');tall(95,5,112,18,4);R(c,95,5,112,7,'#d8ccbf');R(c,97,10,101,16,'#7fb0d0');R(c,107,10,110,13,'#c8323b')
     # the next building site on the right of the island: a pit, a crane, a very big sign
     R(c,118,62,154,73,'#7a6a4a');noise(c,118,62,154,73,['#6a5a3e','#8a7a56'],90);R(c,122,64,138,71,'#4f463e')
     c.line(144,60,144,72,'#f2c14e');c.line(134,60,152,60,'#f2c14e');c.line(136,60,136,65,'#9aa3ad');R(c,146,66,153,70,'#f4efe6')
