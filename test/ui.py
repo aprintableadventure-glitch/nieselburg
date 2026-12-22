@@ -361,6 +361,21 @@ with sync_playwright() as p:
             pg.locator('#main [data-a="subtab"][data-v="atab:boss"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
             if boss not in pg.locator('#main').inner_text():errs.append(f'{boss} not shown in {v}')
             pg.locator('#main [data-a="subtab"][data-v="atab:foes"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+        # R4 part 5: with either first miniboss beaten, the ground of the beaten side is open and lists its foes
+        for done,fac,first,v,foe in(('b_lecture','labadmin',None,'b_hill','Hammock That Has'),('b_glass','collective',None,'b_clean','Clean-Room Suit')):
+            s5=json.loads(json.dumps(sh));s5['ak'].update(b_lecture=140,b_glass=140);s5['flags']['boss_'+done]=1;s5['fac']=fac
+            if first:s5['ak'][first]=170;s5['flags']['boss_'+first]=1
+            pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+            pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(s5))+")")
+            pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
+            for k in range(4):
+                try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+                except Exception:
+                    if k==3:raise
+                    pg.wait_for_timeout(400);clear()
+            pg.wait_for_timeout(300);clear()
+            pg.locator(f'svg.map [data-a="area"][data-v="{v}"]').first.click(timeout=2000);pg.wait_for_timeout(250);clear()
+            if foe not in pg.locator('#main').inner_text():errs.append(f'{v} foes not listed')
     except Exception as e:errs.append('berggalgen: '+str(e)[:120])
     # R3 part 1: Hofamstadt, the 12 stops at the swan meadow; its map and area card show
     sh=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sh.setdefault('flags',{})['boss_busstop']=1;sh['region']='hofamstadt';sh['zone']='hofamstadt';sh['intro']=False;sh['csq']=[];sh.setdefault('ak',{}).update(o_swan=120,o_beer=130,o_flat=130)  # R3 parts 2 and 3: meadow and both first faction areas cleared, the second ones open

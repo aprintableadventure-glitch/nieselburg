@@ -2367,6 +2367,93 @@ def orchid():
     for x,y in((3,4),(60,5),(4,28),(60,29),(18,3)):c.rect(x-1,y,x+1,y,IC);c.rect(x,y-1,x,y+1,'#bdf2e6')
     return c
 FOES.update({'foldseat':foldseat,'sleepbag':sleepbag,'powerstrip':powerstrip,'agenda':agenda,'flytrap':flytrap,'cactus':cactus,'growlamp':growlamp,'orchid':orchid})
+# ---------------- Berggalgen (R4 part 5, 22.12.2026): the grounds you fight on against the beaten faction ----------------
+def hammock():
+    c=C(64,64);WD='#8a6142'
+    c.poly([(7,17),(56,17),(54,34),(44,47),(32,51),(20,47),(9,34)],R)
+    shade3(c)
+    for a,b in((14,'#f2c14e'),(27,'#2db3a6'),(40,'#f2c14e')):c.poly([(a,18),(a+8,18),(a+7,45),(a+3,45)],b)
+    c.poly([(6,15),(57,15),(50,23),(32,26),(13,23)],'#5c1a24');c.line(6,15,57,15,'#f4efe6');c.line(6,16,57,16,'#f4efe6')
+    c.rect(0,4,5,62,WD);c.rect(58,4,63,62,WD);c.rect(0,4,1,62,'#b58a62');c.rect(58,4,59,62,'#b58a62');c.line(4,10,9,17,WH);c.line(59,10,54,17,WH)
+    c.ell(20,19,6,4,'#6fa0f0');c.rect(41,12,50,20,WH);c.rect(43,14,48,15,MD);c.rect(43,17,47,17,MD)
+    mood(c,17,37,28,'angry',w=8,h=7,my=41,mw=16)
+    c.rect(48,40,52,52,WH);c.rect(48,51,58,55,WH);c.rect(48,43,52,44,R);c.rect(2,60,14,63,'#3d6b34');c.rect(50,60,62,63,'#3d6b34');return c
+def frisbee():
+    c=C(64,64);T='#2db3a6'
+    c.ell(37,30,25,18,T);c.poly([(50,46),(56,38),(60,42),(54,50)],None)
+    shade3(c);c.ell(37,26,19,10,'#70dcc9');c.ell(37,25,16,8,T);c.line(24,20,34,17,WH);c.line(25,21,33,18,WH)
+    mood(c,24,42,20,'angry',w=8,h=8,my=36,mw=16)
+    for x in(31,35,39,43):c.rect(x,36,x+1,38,WH)
+    for y,x in((16,10),(24,6),(32,8),(40,13)):c.rect(0,y,x,y+1,MT)
+    for x,y in((55,49),(59,45),(52,53)):c.rect(x,y,x+2,y+1,T)
+    c.ell(37,58,17,3,'#2e4a2b')
+    return c
+def boombox():
+    c=C(64,64);BD='#474d58'
+    c.rect(8,20,55,56,BD);c.rect(4,26,59,50,BD)
+    shade3(c);c.rect(14,8,17,20,MT);c.rect(46,8,49,20,MT);c.rect(14,6,49,9,MT)
+    c.ell(32,42,15,12,'#191c20');c.ell(32,42,12,9,'#6c7380');c.ell(32,42,8,6,'#2b2f36');c.ell(32,42,3,2,MT)
+    for x in(10,53):c.rect(x,40,x+2,50,'#2b2f36');c.rect(x,42,x+2,43,'#2db3a6')
+    mood(c,13,41,23,'angry',col='#f2c14e',w=9,h=7,mouth=False);c.rect(27,24,37,27,'#0e4650');c.rect(28,25,29,26,'#94d26a');c.rect(31,25,35,26,'#94d26a')
+    c.rect(10,56,16,59,K);c.rect(47,56,53,59,K);c.rect(50,52,53,54,R)
+    for x,y in((3,6),(55,2)):
+        c.rect(x+4,y,x+5,y+10,Y);c.rect(x+4,y,x+8,y+2,Y);c.ell(x+3,y+11,2,2,Y)
+    for x0,s in((2,-1),(61,1)):
+        c.line(x0,30,x0+s*2,36,Y);c.line(x0+s*2,36,x0-s,38,Y);c.line(x0-s,38,x0+s*2,46,Y)
+    return c
+def hillfire():
+    c=C(64,64);OR='#f09440'
+    c.poly([(8,50),(6,34),(13,20),(19,30),(24,12),(32,1),(38,14),(42,24),(50,12),(57,32),(55,50)],OR)
+    shade3(c);c.poly([(15,50),(16,36),(22,28),(26,34),(32,15),(38,32),(44,26),(48,38),(48,50)],Y);c.poly([(24,50),(26,40),(32,30),(38,41),(39,50)],'#faea9c')
+    c.poly([(4,46),(8,43),(60,56),(57,60)],'#8a6142');c.poly([(59,46),(55,43),(3,56),(6,60)],'#5e3f28')
+    for x in(5,15,26,37,48,58):c.ell(x,60,5,3,'#9aa3ad');c.line(x-3,58,x+2,58,MT)
+    mood(c,19,35,32,'angry',w=8,h=7,my=46,mw=14)
+    c.poly([(46,24),(62,22),(63,42),(48,44)],WH);c.rect(49,27,59,29,R)
+    for y in(33,36,39):c.rect(50,y,58-(y%4),y,MD)
+    for x,y in((12,8),(46,5),(20,4),(56,14)):c.rect(x,y,x+1,y+1,Y)
+    return c
+def bunnysuit():
+    c=C(64,64);BL='#6fa0f0'
+    c.ell(32,15,15,14,WH);c.poly([(18,27),(46,27),(48,50),(16,50)],WH);c.poly([(17,28),(8,34),(5,48),(12,49),(19,38)],WH);c.poly([(47,28),(56,34),(59,48),(52,49),(45,38)],WH);c.rect(17,49,29,60,WH);c.rect(35,49,47,60,WH)
+    shade3(c);c.rect(20,9,44,21,'#1b2550');c.rect(21,8,43,8,'#1b2550');c.line(22,19,27,10,'#2c4ba6');c.line(23,19,28,10,'#2c4ba6')
+    c.rect(24,13,29,17,'#a8d6ff');c.rect(35,13,40,17,'#a8d6ff');c.line(23,11,29,13,WH);c.line(35,13,41,11,WH);c.rect(22,23,42,26,'#a8d6ff');c.line(25,24,39,24,WH)
+    c.rect(31,28,32,49,'#a8d6ff');c.rect(4,46,12,52,BL);c.rect(52,46,60,52,BL);c.rect(15,57,30,62,BL);c.rect(34,57,49,62,BL)
+    c.rect(36,32,44,37,WH);c.rect(36,32,44,33,R);c.rect(37,35,42,35,MD);c.line(19,42,27,44,MT);c.line(38,45,45,42,MT)
+    for x,y in((6,10),(56,8),(8,24),(58,22)):c.line(x-2,y,x+2,y,'#a8d6ff');c.line(x,y-2,x,y+2,'#a8d6ff')
+    return c
+def pipettebot():
+    c=C(64,64);T='#2db3a6';ST='#9aa3ad'
+    c.rect(0,54,63,61,'#474d58');c.rect(3,8,8,54,ST);c.rect(3,8,16,13,ST);c.rect(14,3,55,27,WH)
+    shade3(c);c.rect(18,7,51,20,'#1b2550')
+    mood(c,22,40,9,'angry',col='#70dcc9',w=8,h=7,mouth=False);c.rect(31,17,38,18,'#70dcc9')
+    c.rect(17,23,22,25,R);c.rect(24,23,35,25,MT)
+    for x,h in((20,0),(29,3),(38,0),(47,3)):
+        c.rect(x-2,28,x+3,33+h,ST);c.rect(x-1,34+h,x+2,38+h,'#a8d6ff');c.rect(x,39+h,x+1,42+h,'#a8d6ff')
+    for i,x in enumerate((13,22,31,40,49)):c.rect(x,49,x+6,54,MT);c.rect(x+1,50,x+5,53,(T,R,Y,'#9a6dcf','#ee7ab4')[i])
+    c.ell(39,46,1,2,T);c.rect(56,14,60,17,ST);c.rect(58,17,61,40,'#474d58');c.rect(56,40,63,43,'#474d58');c.rect(4,57,14,58,Y);c.rect(50,57,58,58,R);return c
+def cutlaser():
+    c=C(64,64);BD='#474d58'
+    c.rect(4,30,59,56,BD);c.poly([(8,2),(55,2),(58,26),(5,26)],MD)
+    shade3(c);c.poly([(12,6),(51,6),(53,22),(10,22)],'#5c1a24');c.rect(8,27,55,40,'#191c20');c.rect(8,38,55,40,'#cc9450')
+    mood(c,18,37,9,'angry',col='#f2c14e',w=8,h=7,mouth=False);c.line(24,19,39,19,'#e8636d')
+    c.rect(5,28,58,29,MT);c.rect(27,25,36,31,MT);c.rect(30,31,33,33,'#9aa3ad');c.rect(31,33,32,39,R);c.px(31,36,WH);c.px(31,34,WH)
+    for a,b in(((31,38),(20,32)),((32,38),(44,31)),((31,38),(24,36)),((32,38),(41,36))):c.line(*a,*b,Y)
+    for x,y in((17,30),(47,33),(21,35),(43,29)):c.rect(x,y,x+1,y+1,'#f09440')
+    c.poly([(8,54),(15,42),(22,54)],Y);c.rect(14,46,15,50,K);c.rect(14,52,15,52,K);c.rect(27,45,40,52,'#0e4650');c.line(29,47,37,47,'#94d26a');c.line(29,50,34,50,'#94d26a')
+    c.ell(50,48,5,5,Y);c.ell(50,48,3,3,R);c.rect(7,57,14,62,K);c.rect(49,57,56,62,K);return c
+def emicroscope():
+    c=C(64,64);ST='#9aa3ad'
+    c.rect(2,46,61,58,MT);c.rect(10,10,30,46,WH);c.rect(14,1,26,10,ST)
+    shade3(c);c.rect(17,-1,18,3,K);c.rect(22,-1,23,3,K);c.rect(8,18,32,20,ST);c.rect(8,38,32,40,ST)
+    c.ell(20,29,10,9,'#474d58');c.ell(20,29,8,8,WH);c.ell(20,30,6,6,'#6fa0f0');c.ell(20,30,3,3,K);c.rect(16,26,18,28,WH);c.line(9,17,30,22,K);c.line(9,18,30,23,K);c.line(9,16,30,21,K)
+    c.rect(36,10,62,34,'#474d58');c.rect(38,12,60,32,'#0e4650');c.ell(49,22,8,7,'#177d7d');c.ell(49,22,5,4,'#94d26a');c.ell(48,21,1,1,'#0e4650');c.ell(52,24,1,1,'#0e4650')
+    c.line(40,14,45,14,R);c.line(58,30,53,30,R);c.line(40,14,40,18,R);c.line(58,30,58,26,R);c.rect(46,35,52,46,'#474d58')
+    c.rect(6,50,18,53,R)
+    for x in range(24,56,5):c.rect(x,50,x+2,51,'#474d58');c.rect(x,54,x+2,55,'#474d58')
+    c.rect(4,59,11,62,K);c.rect(52,59,59,62,K)
+    for x0,y0 in((4,8),(33,2)):c.line(x0,y0,x0-2,y0+5,Y);c.line(x0-2,y0+5,x0+2,y0+6,Y);c.line(x0+2,y0+6,x0-1,y0+12,Y)
+    return c
+FOES.update({'hammock':hammock,'frisbee':frisbee,'boombox':boombox,'hillfire':hillfire,'bunnysuit':bunnysuit,'pipettebot':pipettebot,'cutlaser':cutlaser,'emicroscope':emicroscope})
 def rle(row):
     o='';i=0
     while i<len(row):

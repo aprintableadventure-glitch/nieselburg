@@ -117,6 +117,17 @@ const MON={
  cactus:{n:'Cactus With Tenure',tp:'swift armoured',lv:280,s:'cactus',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['latinlabel',.03],['longpruners',.02]]},
  growlamp:{n:'Grow Lamp on Permanent Daylight',el:['light',.4],act:'stun',lv:280,s:'growlamp',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['waxedapron',.04],['latinlabel',.02]]},
  orchid:{n:'The Endowed Orchid With Its Own Secretary',el:['cold',.6],ap:0.15,tp:'slippery',act:'steal',lv:280,s:'orchid',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['longpruners',.5],['waxedapron',.5]]},
+ /* R4 part 5 (22.12.2026): the grounds you fight on against the beaten faction (290-320), the same shapes as Berth 4 Night Quay and Hall B.
+    Student Collective ground, Gallows Hill: a protest camp between the old pillars that has quietly become a summer */
+ hammock:{n:'Hammock That Has Been Taken Since May',tp:'brute',lv:305,s:'hammock',hp:640,dm:[28,62],arm:10,acc:96,eva:72,sp:2.4,xp:50,c:[30,50],d:[['tentpeg',.03],['hammockponcho',.02]]},
+ frisbee:{n:'Frisbee With Right of Way',tp:'swift',lv:305,s:'frisbee',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['barefootshoes',.03],['tentpeg',.02]]},
+ boombox:{n:'Speaker That Knows One Playlist',el:['light',.4],act:'stun',lv:305,s:'boombox',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['hammockponcho',.04],['barefootshoes',.02],['gazebopole2h',.015]]},
+ hillfire:{n:'The Campfire With Its Own Safety Officer',el:['fire',.6],ap:0.15,tp:'armoured',act:'ticket',lv:305,s:'hillfire',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['tentpeg',.5],['hammockponcho',.5],['gazebopole2h',.3]]},
+ /* Lab Administration ground, the Clean Room: temporary containers on the car park, temporary since 2009, where the dirtiest thing is always you */
+ bunnysuit:{n:'Clean-Room Suit With Nobody Inside',tp:'swift armoured',lv:305,s:'bunnysuit',hp:640,dm:[26,58],arm:10,acc:94,eva:74,sp:2.4,xp:50,c:[30,50],d:[['wafertray',.03],['longpipette',.02]]},
+ pipettebot:{n:'Pipette Robot Paid by the Drop',tp:'swift',lv:305,s:'pipettebot',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['longpipette',.03],['cleansuit',.02]]},
+ cutlaser:{n:'Laser Cutter That Skipped the Safety Talk',el:['fire',.4],act:'stun',lv:305,s:'cutlaser',hp:780,dm:[30,66],arm:10,acc:96,eva:60,sp:2.8,xp:64,c:[40,64],d:[['cleansuit',.04],['wafertray',.02],['gasbottle2h',.015]]},
+ emicroscope:{n:'The Electron Microscope That Finds Your Faults',el:['light',.6],ap:0.15,tp:'slippery',act:'steal',lv:305,s:'emicroscope',hp:3400,dm:[40,90],arm:16,acc:108,eva:70,sp:3,xp:280,c:[340,480],d:[['longpipette',.5],['cleansuit',.5],['gasbottle2h',.3]]},
  /* V3 Hofamstadt (R3 part 2, 21.12.2026): the two factions' first areas (250-270), the same shapes as the Hafenost and Stadtalt ones (values from FOE_CURVE).
     Pub Regulars, the Beer Garden: the furniture has heard every story here and has started to tell them itself */
  beermat:{n:'Beer Mat With Your Tab on It',lv:260,s:'beermat',hp:600,dm:[26,56],arm:8,acc:96,eva:84,sp:2.4,xp:50,c:[30,50],d:[['bottleopener',.03],['regwaistcoat',.02]]},

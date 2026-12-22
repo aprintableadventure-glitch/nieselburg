@@ -103,6 +103,7 @@ Object.assign(ICON_OF,{brassline:'rail',floodwaders:'waders',masterswitch:'power
 Object.assign(ICON_OF,{floodtee:'tee',mooringpin:'poker',floodboots:'wellies',floodboard:'board',lostbikehelmet:'bikehelmet',puntpole2h:'oar',swantruce:'feather',goldscoop:'spoon',hydrajersey:'sportshirt'}); /* R3 Hofamstadt: arrival area gear */
 Object.assign(ICON_OF,{threejumpers:'fleece',fridgepadlock:'bikelock',potlid:'lid',sharedmop2h:'broom',lastfork:'spoon',foundingpan:'paddle',councilgown:'cloak',labgoggles:'visor',litrepipette:'poker',labclogs:'shoes',stirrod2h:'wrappole',unreadpatent:'clipboard',goldscalpel:'knife',cleancoat:'labcoat'}); /* R4 Berggalgen part 2: the two faction areas */
 Object.assign(ICON_OF,{plenarybeanie:'beanie',bannerpole:'wrappole',sleeptrousers:'trousers',onlyhandout:'newspaper',chairspoon:'spoon',firsthoodie:'hoodie',waxedapron:'apron',longpruners:'shears',latinlabel:'lanyard',bannedseed:'capsule',goldsecateurs:'shears',orchidcoat:'cloak'}); /* R4 Berggalgen part 3: the two faction second areas */
+Object.assign(ICON_OF,{hammockponcho:'smock',tentpeg:'poker',barefootshoes:'socks',gazebopole2h:'wrappole',hillpermit:'clipboard',finalfrisbee:'lid',wardenblanket:'cloak',cleansuit:'overalls',longpipette:'pipe',wafertray:'lid',gasbottle2h:'thermos',foreverkeycard:'card',diamondscriber:'knife',unwashedcoat:'labcoat'}); /* R4 Berggalgen part 5: the grounds against the beaten faction */
 Object.assign(ICON_OF,{freshertee:'tee',pointerstick:'cue',examsandals:'shoes',semesterbinder:'clipboard',lecturebobble:'bobble',tsquare2h:'rail',luckypen:'chalk',goldpointer:'cue',owlgown:'cloak'}); /* R4 Berggalgen: arrival area gear */
 Object.assign(ICON_OF,{tourcap:'peakedcap',tourpennant:'flag',tourclip:'clipboard',touranorak:'anorak',zipoffs:'cargo',cobbleshoes:'boots',groupwhistle:'whistle',fridgemagnet:'token'}); /* R2 Stadtalt: Guided Tour set */
 Object.assign(ICON_OF,{floodhat:'buckethat',flooddredge:'oar',floodhatch:'door',floodmac:'windbreaker',floodtrousers:'overalls',floodgumboots:'wellies',floodbell:'bell',floodteddy:'plushie'}); /* R3 Hofamstadt: Flood Committee set */
@@ -270,11 +271,18 @@ Object.assign(ITEMS,{
     Only areas after Big Gaz drop them (with E6 they get 2 sockets). Union ground: more damage; management ground: more accuracy */
  sharedmop2h:{n:'The Shared Mop, Never Used',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#f09440'},
  stirrod2h:{n:'Two-Metre Glass Stirring Rod',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#a8d6ff'},
+ gazebopole2h:{n:'Party Tent Pole, Slightly Bent',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c9ced6'},
+ gasbottle2h:{n:'Nitrogen Bottle With a Carrying Handle',sl:'main',th:1,st:{apen:0.16,dmg:84,acc:38},t:'#177d7d'},
  /* R4 part 3: loot from the two Berggalgen faction second areas (Occupied Lecture Hall 3: Student Collective, The Glasshouse: Lab Administration) */
  plenarybeanie:{n:'Beanie Knitted During One Plenary',sl:'head',st:{hp:50,eva:14,resC:.12},t:'#cc6526'},bannerpole:{n:'Banner Pole, Wording Still Under Discussion',sl:'main',st:{apen:0.12,dmg:46,acc:18},t:'#b58a62'},
  sleeptrousers:{n:'Sleeping Bag Worn as Trousers',sl:'legs',st:{hp:60,def:12,resF:.1},t:'#3b6fd1'},
  waxedapron:{n:'Head Gardener’s Waxed Apron',sl:'body',st:{hp:70,eva:18,resC:.12},t:'#2e7a3e'},longpruners:{n:'Telescopic Pruning Shears',sl:'main',st:{apen:0.12,dmg:44,acc:22},t:'#c9ced6'},
  latinlabel:{n:'Plant Label With Your Name in Latin',sl:'neck',st:{dmg:12,acc:12,resA:.05},t:'#94d26a'},
+ /* R4 part 5: loot from the grounds against the beaten faction (Gallows Hill: Student Collective ground, The Clean Room: Lab Administration ground), as strong as Hofamstadt's */
+ hammockponcho:{n:'Poncho That Used to Be a Hammock',sl:'body',st:{hp:80,def:14,resC:.12},t:'#c8323b'},tentpeg:{n:'Tent Peg on a Guy Rope',sl:'main',st:{apen:0.12,dmg:50,acc:18},t:'#9aa3ad'},
+ barefootshoes:{n:'Barefoot Shoes, Mostly Foot',sl:'feet',st:{hp:40,eva:10,def:8,resL:.1},t:'#5a8a44'},
+ cleansuit:{n:'Clean-Room Overall, Worn Once',sl:'body',st:{hp:75,eva:20,resF:.12},t:'#fbf7ee'},longpipette:{n:'Twelve-Channel Pipette',sl:'main',st:{apen:0.12,dmg:48,acc:24},t:'#6fa0f0'},
+ wafertray:{n:'Tray of Silicon Wafers, One Missing',sl:'off',st:{def:16,hp:30,acc:12},t:'#9a6dcf'},
  parasol2h:{n:'Beer Garden Parasol, Folded',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:26},t:'#c8323b'},
  floorlamp2h:{n:'Designer Floor Lamp',sl:'main',th:1,st:{apen:0.16,dmg:72,acc:30},t:'#2db3a6'},
  iceauger2h:{n:'Ice-Fishing Auger',sl:'main',th:1,st:{apen:0.16,dmg:88,acc:30},t:'#c8323b'},
@@ -410,6 +418,12 @@ Object.assign(ITEMS,{
  bannedseed:{n:'The Seed Nobody Is Allowed to Plant',sl:'trinket',uq:'mythic',st:{acc:28,eva:22,aspd:.06,rare:.3},t:'#94d26a'},
  goldsecateurs:{n:'The Golden Secateurs of the Opening Ceremony',sl:'main',uq:'legendary',st:{apen:.2,dmg:100,acc:38,bleedC:.08},t:'#f2c14e'},
  orchidcoat:{n:'The Silk Coat of the Orchid Endowment',sl:'body',uq:'divine',st:{hp:160,eva:32,def:10,resC:.25,aspd:.04},t:'#ee7ab4'},
+ hillpermit:{n:'The Permit to Sit Here, Signed by Everyone',sl:'trinket',uq:'mythic',st:{hp:100,def:20,resL:.1},t:'#f2c14e'},
+ finalfrisbee:{n:'The Frisbee From the 1987 Final',sl:'main',uq:'legendary',st:{apen:.2,dmg:112,acc:36,stun:.1},t:'#2db3a6'},
+ wardenblanket:{n:'The Safety Officer’s Fire Blanket',sl:'body',uq:'divine',st:{hp:190,def:20,regenP:.006,resF:.25,resA:.05},t:'#cc6526'},
+ foreverkeycard:{n:'The Key Card Nobody Dares to Cancel',sl:'trinket',uq:'mythic',st:{acc:30,eva:24,aspd:.06,rare:.3},t:'#6fa0f0'},
+ diamondscriber:{n:'The Diamond Scriber',sl:'main',uq:'legendary',st:{apen:.2,dmg:108,acc:40,bleedC:.08},t:'#a8d6ff'},
+ unwashedcoat:{n:'The White Coat From Before the Clean Room',sl:'body',uq:'divine',st:{hp:170,eva:34,def:10,resF:.25,aspd:.04},t:'#d8ccbf'},
  reservedsign:{n:'The “Reserved Since 1974” Sign',sl:'trinket',uq:'mythic',st:{hp:80,def:16,coin:5},t:'#8a6142'},
  foundermug:{n:'The Founding Member’s One-Litre Mug',sl:'main',uq:'legendary',st:{apen:.2,dmg:98,acc:32,stun:.1},t:'#f2c14e'},
  fishwaders:{n:'Xaver’s Lucky Fishing Waders',sl:'body',uq:'divine',st:{hp:170,def:16,regenP:.006,resC:.25,resA:.05},t:'#2e7a3e'},
