@@ -3780,6 +3780,87 @@ def uplift():
         c.poly([(x-4,y+6),(x+5,y+6),(x,y-1)],Y);c.rect(x-1,y+6,x+1,y+11,Y)
     return c
 FOES.update({'nogames':nogames,'warnedball':warnedball,'sensorlamp':sensorlamp,'nightsprinkler':nightsprinkler,'haylounge':haylounge,'viewkite':viewkite,'leftoverrockets':leftoverrockets,'uplift':uplift})
+# ---------------- Weinburging (R5 part 10, 22.12.2026): the end bosses (~440), 128x128 ----------------
+def houserules():
+    c=C(128,128);G='#2e7a3e';GD='#1d4a30';GO='#c49a22';PG='#f4efe6';LN='#a99b8b';RD='#c8323b'
+    # paper tabs first, they stick out behind the pages: one per amendment
+    tabs=((104,16,RD),(106,27,'#f2c14e'),(103,38,'#6fa0f0'),(107,50,'#f09440'),(104,62,'#9a6dcf'),(106,74,'#2db3a6'),(103,86,RD),(106,98,'#f2c14e'))
+    for x,y,k in tabs:c.rect(96,y,x+12,y+6,k)
+    for x,k in((40,'#ee7ab4'),(56,'#f2c14e'),(74,'#6fa0f0')):c.rect(x,1,x+9,14,k)
+    # the block of pages, the back cover and the front cover
+    c.poly([(26,10),(100,10),(108,17),(108,120),(26,120)],PG);c.rect(30,117,110,122,GD);c.rect(16,8,92,121,G);c.rect(10,10,20,121,GD)
+    # two arms: a folding rule on the left, a stamp on the right
+    c.poly([(12,58),(2,68),(4,73),(14,66)],GD);c.poly([(88,66),(112,76),(114,82),(88,76)],GD)
+    shade3(c)
+    for x in(96,99,102,105):c.line(x,16+(x-96),x,65+(x-88)*10//24,LN);c.line(x,79+(x-88)*6//24,x,116,LN)   # not across the arm
+    # tooled gold: corners, frame, the paragraph sign on the forehead
+    c.rect(25,13,86,14,GO);c.rect(25,114,86,115,GO);c.rect(25,13,26,115,GO);c.rect(85,13,86,115,GO)
+    for a,b,p,q in((22,9,1,1),(90,9,-1,1),(22,120,1,-1),(90,120,-1,-1)):c.poly([(a,b),(a+p*15,b),(a,b+q*15)],'#f2c14e');c.line(a+p*14,b,a,b+q*14,GO)
+    for x0,y0,x1,y1 in((52,17,60,19),(50,19,52,23),(52,23,60,25),(50,25,52,30),(60,25,62,30),(52,30,60,32),(60,32,62,36),(52,36,60,38),(49,34,52,36),(60,19,63,21)):c.rect(x0,y0,x1,y1,'#f2c14e')
+    # eyes with heavy lids, the brows are two bookmarks of brass
+    eye(c,31,46,WH,18,15,False);eye(c,62,46,WH,18,15,False);c.rect(41,51,47,59,EYE);c.rect(64,51,70,59,EYE);c.rect(42,52,43,53,WH);c.rect(65,52,66,53,WH)
+    for d in range(5):c.line(28,40+d,51,49+d,K);c.line(83,40+d,60,49+d,K)
+    c.line(29,41,50,49,GO);c.line(82,41,61,49,GO)
+    # the mouth is torn out of the cover: torn pages for teeth, the ribbon for a tongue
+    c.poly([(29,70),(82,70),(79,98),(33,98)],K)
+    for i in range(7):x=30+i*7.4;c.poly([(x,70),(x+7,70),(x+3.5,80)],WH);c.line(x+1,72,x+5,72,LN)
+    for i in range(6):x=34+i*7.4;c.poly([(x,98),(x+7,98),(x+3.5,89)],PG)
+    c.poly([(50,86),(62,86),(64,112),(57,106),(48,112)],RD);c.line(56,87,56,105,'#97242c');c.line(51,87,50,108,'#e8636d')
+    # XIV on a small plate under the mouth, left and right of the ribbon
+    c.rect(66,102,82,111,GO)
+    for a in(((67,103),(71,110)),((71,103),(67,110)),((74,103),(74,110)),((77,103),(79,110)),((81,103),(79,110))):c.line(*a[0],*a[1],K)
+    # folding rule, held like a cane, one metre twenty exactly
+    c.rect(0,34,7,112,K);c.rect(1,35,6,111,'#f2c14e')
+    for y in range(37,111,5):c.rect(1,y,3 if y%10 else 5,y,K)
+    c.rect(0,66,9,73,GD);c.rect(0,66,9,66,G)
+    # the stamp: NO
+    c.ell(118,72,5,5,'#8a6142');c.rect(116,76,120,84,'#8a6142');c.rect(110,84,126,90,'#5e3f28');c.rect(109,91,127,95,RD);c.ell(116,70,1,1,'#cc9450')
+    # combed grass, every blade the same height
+    for x in range(0,128,4):c.poly([(x,127),(x+3,127),(x+1,118)],'#52a84a' if x%8 else '#94d26a')
+    c.g=[[v and snap(v) for v in row] for row in c.g];return c   # plain nearest tones: more colours than there are letters
+def onemorefloor():
+    c=C(128,128);YE='#f2c14e';GO='#c49a22';CC='#a99b8b';CD='#7d7267';ST='#9aa3ad';BD='#474d58';RD='#c8323b';GL='#a8d6ff'
+    # the arm across the top, the mast below, the counterweight on the right, the cabin as a head
+    c.poly([(0,20),(126,20),(126,30),(0,30)],YE);c.poly([(58,20),(70,20),(66,3),(62,3)],YE)
+    c.rect(54,76,76,118,YE);c.rect(104,30,124,52,CC);c.rect(38,32,90,78,YE);c.poly([(44,116),(86,116),(96,126),(34,126)],BD)
+    # the storey it is carrying: slab, wall, another slab
+    c.rect(0,66,30,71,CC);c.rect(2,72,28,92,'#f4efe6');c.rect(0,93,30,98,CC)
+    # and the last floors it has already put down
+    c.rect(98,92,126,96,CC);c.rect(100,97,124,109,'#e8c088');c.rect(98,110,126,113,CC);c.rect(100,114,124,125,'#e8c088')
+    shade3(c)
+    # lattice: cut the triangles out of the arm and the mast
+    for i in range(12):
+        x=2+i*10
+        if 54<x<72:continue
+        c.poly([(x,28),(x+8,28),(x+4,22)],K);c.line(x+4,22,x+9,28,GO)
+    for i in range(4):
+        y=80+i*9;c.poly([(58,y),(72,y),(65,y+7)],K);c.line(58,y+8,65,y+1,GO)
+    for a in((64,4,2,20),(64,4,125,20)):c.line(*a,BD);c.line(a[0],a[1]+1,a[2],a[3]+1,ST)
+    # cabin: two lit windows for eyes, an angry sun visor, a radiator grille full of teeth
+    c.rect(41,43,61,60,K);c.rect(67,43,87,60,K);c.rect(43,45,59,58,GL);c.rect(69,45,85,58,GL);c.rect(43,45,59,47,WH);c.rect(69,45,85,47,WH)
+    c.rect(51,49,57,57,RD);c.rect(71,49,77,57,RD);c.rect(53,51,55,55,EYE);c.rect(73,51,75,55,EYE)
+    for d in range(6):c.line(38,36+d,62,45+d,K);c.line(90,36+d,66,45+d,K)
+    c.rect(42,64,86,75,K)
+    for x in range(43,85,7):c.poly([(x,64),(x+6,64),(x+3,70)],WH);c.poly([(x,75),(x+6,75),(x+3,71)],LTG)
+    # warning stripes on the slewing ring, a number nobody painted there
+    for x in range(54,77,6):c.poly([(x,78),(x+3,78),(x+1,81),(x-1,81)],K)
+    # cable, hook block and chains down to the storey
+    c.rect(14,30,15,48,K);c.rect(17,30,18,48,K);c.rect(10,46,22,55,K);c.rect(11,47,21,54,RD);c.rect(11,47,21,48,'#e8636d');c.rect(14,50,18,52,YE)
+    c.rect(15,56,17,60,ST)
+    for a in((16,59,1,66),(16,59,29,66)):c.line(*a,K);c.line(a[0],a[1]+1,a[2],a[3]+1,ST)
+    c.rect(5,76,13,86,K);c.rect(6,77,12,85,GL);c.rect(6,77,8,79,WH);c.rect(18,76,25,92,K);c.rect(19,77,24,92,RD);c.px(23,85,YE)
+    # counterweight: how many floors so far, in strokes
+    for i in range(4):c.rect(108+i*4,36,109+i*4,46,K)
+    c.line(105,46,123,36,K);c.line(105,47,123,37,K)
+    for x,y in((104,101),(113,101),(104,118),(113,118)):c.rect(x,y,x+6,y+6,K);c.rect(x+1,y+1,x+5,y+5,YE if (x,y)==(113,101) else GL)
+    # starter bars on top: ready for the next one
+    for x in range(101,125,6):c.rect(x,86,x+1,91,CD)
+    # red night lights and the shadow lines of a load that swings
+    for x,y in((62,0),(0,16),(122,16)):c.rect(x,y,x+4,y+3,RD);c.px(x+1,y+1,'#f6a5a8')
+    for x0,y0,x1,y1 in((33,70,37,68),(33,80,38,80),(33,90,37,92)):c.line(x0,y0,x1,y1,WH)
+    c.g=[[v and snap(v) for v in row] for row in c.g];return c   # plain nearest tones: more colours than there are letters
+LTG='#c9ced6'
+FOES.update({'houserules':houserules,'onemorefloor':onemorefloor})
 def rle(row):
     o='';i=0
     while i<len(row):

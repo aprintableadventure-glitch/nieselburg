@@ -23,7 +23,7 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   d:'The university on the hill: flat-share castings, queues at the canteen, labs, funding applications, exam panic and a fridge nobody cleans.',
   plan:'Micro-apartments at macro prices. Twelve square metres, “fully furnished” (one hook).',
   bye:'The 6 leaves without you, packed with students who are all late for the same exam.'},
- weinburging:{n:'Weinburging',line:11,c:'#b06ad1',x:584,y:398,path:[[280,312],[420,340],[540,388]],lv:[230,450],built:1,wip:1,
+ weinburging:{n:'Weinburging',line:11,c:'#b06ad1',x:584,y:398,path:[[280,312],[420,340],[540,388]],lv:[230,450],built:1,boss:['w_green','w_field'],
   d:'The new estates in the south: show homes, front-garden contests, convoys of cargo bikes and owners’ meetings about the bin shed.',
   plan:'More new builds. Then more after that.',
   bye:'The 11 leaves without you. Three cargo bikes are strapped to the front and nobody is happy about it.'}};
@@ -92,7 +92,7 @@ const FACTIONS:Dict<{n:string,reg:string,s:string,lead:string,c:string,d:string,
   d:'They once wanted to understand the world and now mostly apply for the money to do so. They need the dorms’ floor space for a Centre of Excellence, which is excellent because the application says so. Everything that escapes from the basement is called a “spin-off”. Mrs Birzer would like to be one.',
   perks:['Crits, reproducible under laboratory conditions','More item drops, some of them mutated','Tonics from the lab stores'],e:{crit:.02,accP:.04,loot:.1},
   bosses:['Professor Edeltraud','Reviewer Number Two','The Grant That Applied for Itself']},
- /* R5 part 2 (22.12.2026): the two Weinburging factions. First minibosses since part 4; the second and end bosses come with the next parts (names here are the plan) */
+ /* R5 part 2 (22.12.2026): the two Weinburging factions. First minibosses since part 4, the second since part 7, the end bosses since part 10; the traders are the next part */
  residents:{n:'Residents’ Association',reg:'weinburging',s:'roswitha',lead:'Hedge Warden Roswitha',c:'#94d26a',area:'w_hedge',
   d:'The people who moved in first and have been voting on everybody else ever since. One hedge height, one roof colour, quiet from twelve to three. They want no more houses, now that they have theirs, and they have been arguing about the bin shed since before it was built.',
   perks:['An armour as dense as the hedge','The recovery of somebody with a lawn chair and a view','Gear from the association’s garden shed'],e:{defP:.1,regenI:.25},soon:[2],
@@ -253,7 +253,9 @@ const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'w_watch',t:'The watch shed in the back row, “studio with eleven screens and a view of all the neighbours”. The neighbours are included in the service charge'},
  {at:'w_roof',t:'The roof of phase two, without the house under it, “penthouse, walls optional”. The wreath stays up. It counts as a garden'},
  {at:'w_green',t:'The communal lawn, nine hundred square metres, never used. “Private garden, as new”. The signs were left where they are, she only had her name added'},
- {at:'w_field',t:'The rest of the weekend in April, from the developers. The field still belongs to the farmer. It is just that the weekend does not end any more, and she collects for it'}]};
+ {at:'w_field',t:'The rest of the weekend in April, from the developers. The field still belongs to the farmer. It is just that the weekend does not end any more, and she collects for it'},
+ {at:'houserules',t:'All eleven houses in Hedge Close, from an association without rules. She has kept the hedges at one metre twenty. “People like to know where they stand, dear”'},
+ {at:'onemorefloor',t:'Forty houses in phase two, with roofs now, and the crane as scrap. The rent is counted per floor. The cellar counts as a floor, and so does the attic'}]};
 const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'region',t:'BIRZER PROPERTIES: now buying in Hafenost. Warehouses, quays, opinions. Cash, today.'},
  {at:'h_gate',t:'TO LET: warehouse unit at Gate 3 with “waterside living”. The waterside is the loading dock.'},
@@ -344,7 +346,9 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'w_watch',t:'NEIGHBOURHOOD WATCH: closed until further notice, by order of the developers. Eleven cameras for sale. They have seen everything and will not say a word.'},
  {at:'w_roof',t:'THE TOPPING-OUT: the party is over, says the Residents’ Association. The roof may stay until ten. After that it counts as noise.'},
  {at:'w_green',t:'THE COMMUNAL LAWN: open to all residents from today, say the developers. Deckchairs by the hour. Please do not look at the sign, it has feelings.'},
- {at:'w_field',t:'WANTED: owner of one glass lift, last seen going up. The farmer would like his wheat back. Enquiries to the Residents’ Association, not after eight.'}]};
+ {at:'w_field',t:'WANTED: owner of one glass lift, last seen going up. The farmer would like his wheat back. Enquiries to the Residents’ Association, not after eight.'},
+ {at:'houserules',t:'HEDGE CLOSE: no more house rules! Tenants may do as they please. Please see the price list for what they may please.'},
+ {at:'onemorefloor',t:'PHASE TWO, NOW FINISHED: forty houses with roof. The view of the crane is no longer included. The view of the farm costs extra.'}]};
 const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
  ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
@@ -360,6 +364,10 @@ const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafeno
  berggalgen:{head:'BERGGALGEN CAMPUS “CLEANED UP”',
  sub:'Local landlady: “I have always believed in higher education. And higher rents”',
  ads:['NOTICE: all rents in Berggalgen have been reviewed. Upwards. Twelve square metres now count as thirteen.','FOR SALE: eleven padlocks, all open, one typewriter that knows what you want. Separately. Ask on the forecourt.'],
+ back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ weinburging:{head:'WEINBURGING ESTATE “CLEANED UP”',
+ sub:'Local landlady: “Nobody had to move out. They had only just moved in”',
+ ads:['NOTICE: all rents in Weinburging have been reviewed. Upwards. The turf counts as a garden.','FOR SALE: one thick book of rules, one crane. Separately. Ask at the turning loop.'],
  back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'}};
 const birzerBuys=(reg:string)=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
 const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};
