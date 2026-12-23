@@ -853,9 +853,9 @@ const EFF_SHORT:Dict={bleedC:v=>`${pct(v)} chance of Tetanus`,scratch:v=>`${pct(
  shieldP:v=>`${pct(v)} shield`,hpdmg:v=>`+${pct(v)} of Max HP as damage`,trueP:v=>`${pct(v)} true damage`,intr:v=>`${pct(v)} interest`};
 const effShort=(k,v)=>(EFF_SHORT[k]||EFF[k])(v);
 /* Lutz 22.12.2026: an item card shows all bonuses in one line, then mid (sockets, comparison); prefixes and suffixes, the item level, the full rules and
-   a legend's flavour text wait in the "Details" fold (itFold) */
+   a legend's flavour text wait in the "Details" fold (itFold). Lutz 23.12.2026: no full rule for a value that already stands there as a prefix or suffix (its tooltip has it) */
 function effI(e,key,it?:Dict,mid=''){return Object.entries(e).filter(([k])=>EFF[k]).map(([k,v])=>effShort(k,v)).join(' · ')+mid+itFold(it,key,e)}
-function itFold(it:Dict|undefined,key:string,e:Dict={}){const lg=Object.entries(e).filter(([k])=>EFF[k]&&EFF_SHORT[k]).map(([k,v])=>`<div>${EFF[k](v)}</div>`).join(''),fl=it&&it.u&&UQ_FX[it.id]?`<div class="uqfl">${esc(UQ_FX[it.id].fl)}</div>`:'',x=(it&&!it.u?afLine(it):'')+lg+fl;
+function itFold(it:Dict|undefined,key:string,e:Dict={}){const afK=new Set(it&&!it.u?(it.af||[]).map(([k])=>AFFIXES[k]&&AFFIXES[k].k):[]),lg=Object.entries(e).filter(([k])=>EFF[k]&&EFF_SHORT[k]&&!afK.has(k)).map(([k,v])=>`<div>${EFF[k](v)}</div>`).join(''),fl=it&&it.u&&UQ_FX[it.id]?`<div class="uqfl">${esc(UQ_FX[it.id].fl)}</div>`:'',x=(it&&!it.u?afLine(it):'')+lg+fl;
  return x?`<details class="effx" data-k="${key}"${ui.effOpen&&ui.effOpen[key]?' open':''}><summary>Details</summary>${x}</details>`:''}
 /* food (internal keys bread/steak/meat = toast/burger/mystery meat): Sharon packs toast after every rest; mystery meat drops from some foes (meat = chance per kill) and is fried at home */
 const BAG=20,BREAD=10,STEAK_PCT=.3,COOK_TIME=3;
