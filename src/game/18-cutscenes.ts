@@ -80,7 +80,7 @@ const END_ADS={rent:'NOTICE: all rents on the square have been reviewed. Upwards
 function endAds(){const lo=(lodgSt().pick||{}).street,L=lo&&LODGERS[lo]?[END_ADS.lodger(LODGERS[lo].n)]:[];L.push(END_ADS.rent); /* your lodger first: small screens show only the first ad */for(const id of st.ten.slots)if(id&&GAZ_ADS[id]&&L.length<3)L.push(GAZ_ADS[id]);if(L.length<3)L.push(END_ADS.bench);return L}
 function cutQueue(k){if(!CUTS[k]||st.flags['cs_'+k])return;st.flags['cs_'+k]=1;(st.csq=st.csq||[]).push(k)}
 let CUT=null;
-function cutShow(){if(ROUND_OLD)return;if(st.intro&&!st.flags.cs_intro)cutQueue('intro');if(CUT||sim||!st.csq||!st.csq.length||(typeof away!=='undefined'&&away)||document.querySelector('#title')||(st.csq[0]!=='intro'&&$('#modal').innerHTML.trim()))return;CUT={k:st.csq.shift(),i:0};cutDraw()}
+function cutShow(){if(ROUND_OLD||SAVE_BAD)return;if(st.intro&&!st.flags.cs_intro)cutQueue('intro');if(CUT||sim||!st.csq||!st.csq.length||(typeof away!=='undefined'&&away)||document.querySelector('#title')||(st.csq[0]!=='intro'&&$('#modal').innerHTML.trim()))return;CUT={k:st.csq.shift(),i:0};cutDraw()}
 function cutPanel(P){const bg=P.bg==='paper'?'':`<img class="cbg" src="${MAPIMG[P.bg]||MAPIMG.square}" alt="">`,h=heroImg();
  const act=(P.a||[]).map(A=>{const src=A.s==='@hero'?sprUrl(h.name,h.ov):sprUrl(A.s);return `<img class="cact ${A.anim||''}" src="${src}" alt="" style="left:${A.x}%;top:${A.y}%;${A.flip?'transform:scaleX(-1)':''}">`}).join('');
  const sub=typeof P.sub==='function'?P.sub():P.sub,ads=typeof P.ads==='function'?P.ads():null;

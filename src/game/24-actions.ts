@@ -5,7 +5,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'begin':st.intro=false;st.newsSeen=NEWS_V;st.tab='adventure';$('#modal').innerHTML='';hint('fight');break;
  case'hintok':$('#modal').innerHTML='';break;
  case'roundok':ROUND_OLD=null;$('#modal').innerHTML='';break;
- case'rounddl':{const raw=localStorage.getItem(KEY+'-round'+v);if(!raw){note('The old save is no longer on this device.','bad',true);break}const url=URL.createObjectURL(new Blob([btoa(unescape(encodeURIComponent(raw)))],{type:'text/plain'})),el=document.createElement('a');el.href=url;el.download=`nieselburg-round${v}-save.txt`;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);return}
+ case'badok':SAVE_BAD=false;$('#modal').innerHTML='';break;
+ case'baddl':case'rounddl':{const bad=a==='baddl',raw=localStorage.getItem(KEY+(bad?'-bad':'-round'+v));if(!raw){note('The old save is no longer on this device.','bad',true);break}const url=URL.createObjectURL(new Blob([btoa(unescape(encodeURIComponent(raw)))],{type:'text/plain'})),el=document.createElement('a');el.href=url;el.download=bad?'nieselburg-unreadable-save.txt':`nieselburg-round${v}-save.txt`;document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);return}
  case'opts':$('#modal').innerHTML=optCard();return;
  case'optclose':$('#modal').innerHTML='';return;
  case'optset':{const[k,x]=String(v).split(':');if(!(k in OPT))return;OPT[k]=x==='true'?true:x==='false'?false:isNaN(+x)?x:+x;optSave();optApply();$('#modal').innerHTML=optCard();if(k==='snd'||k==='vol')snd('click');dirty=true;return}
@@ -181,7 +182,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'reset2':st=fresh();SC=null;ui.reset=false;LOG.length=0;save();break;
  case'close':$('#modal').innerHTML='';break}
  dirty=true}
-function importCode(t){t=String(t).trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||o.lvl==null)throw 0;if(oldRound(o)){note('That save is from an earlier test round. This round starts fresh for everybody.','bad',true);dirty=true;return}load(o);st.round=ROUND;SC=null;save();note('Save loaded.','good',true)}catch(e){note('That save could not be read.','bad',true)}dirty=true}
+function importCode(t){t=String(t).trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||o.lvl==null)throw 0;if(oldRound(o)){note('That save is from an earlier test round. This round starts fresh for everybody.','bad',true);dirty=true;return}const old=st;try{load(o);SC=null;stats()}catch(e){st=old;SC=null;throw e}st.round=ROUND;SC=null;save();note('Save loaded.','good',true)}catch(e){note('That save could not be read.','bad',true)}dirty=true}
 const enc=()=>{st.t=Date.now();return btoa(unescape(encodeURIComponent(JSON.stringify(st))))};
 document.addEventListener('click',(e:any)=>{ui.uT=Date.now();if(ui.dragged&&e.target.closest('#tw svg.tree')){ui.dragged=false;return}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.tagName==='BUTTON'||b.closest('nav'))snd('click');act(b.dataset.a,b.dataset.v)});
 document.addEventListener('toggle',(e:any)=>{const d=e.target;if(d.classList&&d.classList.contains('diary'))ui.dOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('logsec'))ui.lOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('foef'))ui.fOpen[d.dataset.id]=d.open;if(d.classList&&d.classList.contains('effx')){ui.effOpen=ui.effOpen||{};ui.effOpen[d.dataset.k]=d.open}},true);
