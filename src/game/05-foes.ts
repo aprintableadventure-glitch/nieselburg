@@ -453,7 +453,7 @@ const MON={
     Strike Captain Horst and Shift Supervisor Unit 9. Beating yours cleans up the district (REGIONS.weinburging.boss). The House Rules, Fourteenth Edition lies
     under the Residents' Association's Keep-Off Green (for the Show Home Developers): every new paragraph makes it hit harder. The Crane That Wants One More
     Floor stands over the Show Home Developers' Last Field (for the Residents' Association): now and then its load swings in front of the floodlight.
-    Values from FOE_CURVE at BOSS_LV like every boss, +20% (END_BOSS); numbers here are placeholders */
+    Values from FOE_CURVE at BOSS_LV like every boss, x END_BOSS_X (END_BOSS); numbers here are placeholders */
  houserules:{n:'The House Rules, Fourteenth Edition',s:'houserules',boss:1,mech:{rally:{every:20,inc:.1,max:8,t:'A new paragraph comes into force',n:'paragraph',
   d:'Every few seconds a new paragraph comes into force: each time its hits get harder, up to eight times. The longer the fight, the more of it is forbidden'}},ap:0.15,lv:1,hp:10000,regen:.001,dm:[44,80],arm:20,acc:170,eva:120,sp:2.8,xp:8000,c:[1200,1600],d:[['foldingrule',1],['creasetrousers',1]]},
  onemorefloor:{n:'The Crane That Wants One More Floor',s:'onemorefloor',boss:1,mech:{dark:{every:20,dur:8,acc:.5,sp:.75,on:'It swings a whole storey in front of the floodlight! You are standing in the shadow and cannot see the hook',off:'The storey swings back, and the light is on you again',

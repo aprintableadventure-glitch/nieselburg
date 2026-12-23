@@ -242,9 +242,9 @@ const FOE_RANK=(()=>{const R=s=>({hp:s,dmg:Math.sqrt(s),acc:s**.25,eva:s**.25,ar
 const FOE_LEAN={}; /* 0.130: no per-foe leanings any more (kept empty for old references) */
 /* 0.130 (Ari): bosses follow the curve too: the curve at the lower end of BOSS_LV times BOSS_F (per boss in BOSS_F_ONE). Mechanics, regeneration, Armour penetration, true damage and grinding stay */
 const BOSS_F={hp:4,dmg:1.2,acc:1.3,eva:.9,arm:1,xp:30},BOSS_F_ONE:Dict={eileen:{hp:3,dmg:1.5}}; /* Eileen: fewer HP, harder hits, so her 3-minute carer fight is less of a pure damage check for tanks */
-/* 22.12.2026 (Lutz: "Die Endbosse sollen da echt schwer sein, also gerne 20% stärker machen"): the end bosses of the districts get 20% more HP and hit 20% harder
-   than the curve gives. Add the end bosses of new districts here (a unit test compares this list with REGIONS[..].boss) */
-const END_BOSS=['horst','unit9','founder','algorithm','highwater','showhome','sharedfridge','selfgrant','houserules','onemorefloor'],END_BOSS_X=1.2;
+/* 22.12.2026 (Lutz: "Die Endbosse sollen da echt schwer sein, also gerne 20% stärker machen"): the end bosses of the districts have more HP and hit harder
+   than the curve gives, by END_BOSS_X. 23.12.2026 (Lutz, picked from measured variants): 1.2 -> 2, so the strong bot wins around the boss level instead of 9% below it. Add the end bosses of new districts here (a unit test compares this list with REGIONS[..].boss) */
+const END_BOSS=['horst','unit9','founder','algorithm','highwater','showhome','sharedfridge','selfgrant','houserules','onemorefloor'],END_BOSS_X=2;
 for(const k of END_BOSS)BOSS_F_ONE[k]={hp:BOSS_F.hp*END_BOSS_X,dmg:BOSS_F.dmg*END_BOSS_X};
 /* 0.130 (Ari, after the big bot test): each boss is built as if its level were BOSS_LVX times higher (values only; shown level and XP stay),
    so heroes beat it about at its level: in the test Big Red fell at 44 (made for 48), Saint Pidge 84 (88), Chair Eileen 152 (180), Big Gaz 177 (215) */
