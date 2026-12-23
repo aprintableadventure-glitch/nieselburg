@@ -58,7 +58,7 @@ const TEN:Dict<Dict>={
    {k:'area',a:'home1',n:400,m:{yarn:25,feather:40,rags:60},t:'Grandma-core is trending. The dining hall has yarn. You know what to do.'},
    {k:'shift',s:1,n:300,m:{silk:40,stuffing:60,yarn:40},t:'Night-shift capsule collection. Everything black, everything expensive.'},
    {k:'mast',a:'roof',n:5,m:{feather:60,yarn:60,rags:80,wellie:20},t:'Head office wants a flagship store. Head office is me with a laptop.'},
-   {k:'shift',s:2,n:500,m:{silk:60,stuffing:80,rags:100,feather:80},t:'The Zomaco Collab. It needs your name on it. And everyone’s money.'}],
+   {k:'shift',s:1,n:1500,m:{silk:60,stuffing:80,rags:100,feather:80},t:'The Zomaco Collab. It needs your name on it. And everyone’s money.'}],
   top:'Tiffani has been promoted to regional manager. The region is this shop.',
   rec:[['ztee',1,{rags:4},40],['zjeans',2,{rags:6,wellie:1},80],['zsnap',3,{rags:6,stuffing:3},150],['zchunky',4,{rags:8,wellie:3,stuffing:4},250],['zhoodie',5,{rags:12,stuffing:8,feather:4},400],
    ['zcargo',6,{rags:14,silk:6,stuffing:8},650],['zgilet',7,{stuffing:20,yarn:8,silk:6},1000],['zdrop',8,{rags:20,wellie:6,feather:12},1500],['zbeanie',9,{yarn:20,silk:12,feather:12},2200],['zcollab',10,{silk:25,stuffing:30,yarn:25,feather:20},3500]]},
@@ -73,7 +73,7 @@ const TEN:Dict<Dict>={
    {k:'area',a:'home0',n:400,m:{phone:40,battery:40},t:'Visitors leave their old phones with Gran. Gran throws them in the fountain. Clear the visitors out, then go fishing.'},
    {k:'shift',s:1,n:400,m:{board:50,cable:70,spoon:20},t:'Night shift. That’s when the good stuff breaks.'},
    {k:'mast',a:'mkd',n:5,m:{battery:70,phone:60,board:60},t:'I’m opening a second counter. It’s the same counter, turned round.'},
-   {k:'shift',s:2,n:500,m:{board:90,cable:100,battery:80,phone:80},t:'My prototype. Nobody has ever seen one. Mainly because it keeps catching fire.'}],
+   {k:'shift',s:1,n:1500,m:{board:90,cable:100,battery:80,phone:80},t:'My prototype. Nobody has ever seen one. Mainly because it keeps catching fire.'}],
   top:'Mo has framed the first phone he ever fixed. It still does not work.',
   rec:[['pprot',1,{phone:2,cable:2},40],['pbuds',2,{cable:6,phone:2},80],['pbank',3,{battery:4,cable:4},150],['ptrack',4,{battery:5,board:2,cable:5},250],['phead',5,{cable:10,battery:6,board:3},400],
    ['pwatch',6,{board:8,battery:8,phone:6},650],['plany',7,{phone:12,cable:14,bikechain:6},1000],['ptab',8,{board:14,phone:12,battery:10},1500],['ppad',9,{battery:20,board:16,cable:20},2200],['pproto',10,{board:25,battery:25,phone:20,cable:30},3500]]},
@@ -88,7 +88,7 @@ const TEN:Dict<Dict>={
    {k:'elite',n:40,m:{chairleg:60,plank:60,yarn:15},t:'Wedding season. Everyone wants their names on a chopping board.'},
    {k:'shift',s:1,n:400,m:{plank:80,chairleg:70},t:'A hen party ordered forty signs that say LIVE LAUGH LOVE. Pray for me.'},
    {k:'mast',a:'home2',n:5,m:{plank:100,chairleg:90,board:30},t:'I am going international. Well. I shipped one thing to Belgium.'},
-   {k:'shift',s:2,n:500,m:{plank:120,chairleg:120,silk:40,board:40},t:'Masterpiece mode. One more upgrade and the laser can engrave anything. Even feelings.'}],
+   {k:'shift',s:1,n:1500,m:{plank:120,chairleg:120,silk:40,board:40},t:'Masterpiece mode. One more upgrade and the laser can engrave anything. Even feelings.'}],
   top:'Jess has 5.0 stars. She has stopped sleeping to keep them.'},
  batrick:{pid:'batrick',n:'Batrick',full:'Batrick’s Joinery',who:'Batrick',spr:'batrick',c:'#c8323b',ic:'mallet',kind:'Carpenter',does:'Weapons and shields from wood and scrap.',
   pitch:'Batrick is a carpenter. Not Patrick: Batrick. His mum spelled it wrong on the form and he has been correcting people for fifty-one years. He makes furniture, fixes doors and, if you ask nicely, things to hit people with.',
@@ -101,7 +101,7 @@ const TEN:Dict<Dict>={
    {k:'boss',n:4,m:{plank:70,can:40,spoon:25},t:'I’ve got an order for a coffin. Very small. For a pigeon. Don’t ask.'},
    {k:'shift',s:1,n:400,m:{chairleg:70,plank:80,wheel:30},t:'Night work. The good glue only sets in the cold.'},
    {k:'mast',a:'busstop',n:6,m:{plank:100,chairleg:80,bikechain:40},t:'I’m restoring the bench at the shelter. Big Gaz asked. You don’t say no to Big Gaz.'},
-   {k:'shift',s:2,n:500,m:{plank:130,chairleg:110,wheel:50,spoon:50},t:'My workbench lid. Forty years of oak. You’ll carry it into a fight and you’ll be grateful.'}],
+   {k:'shift',s:1,n:1500,m:{plank:130,chairleg:110,wheel:50,spoon:50},t:'My workbench lid. Forty years of oak. You’ll carry it into a fight and you’ll be grateful.'}],
   top:'Batrick says he has nothing left to teach you. He says it every week, then teaches you something.',
   rec:[['bclub',1,{plank:5},40],['bshield',2,{plank:6,can:3},80],['bbat',3,{plank:8,chairleg:2},150],['bdoor',4,{plank:10,chairleg:3,bikechain:3},250],['bcudgel',5,{chairleg:8,spoon:4,plank:6},400],
    ['bblock',6,{plank:16,chairleg:8,wheel:4},650],['bpost',7,{plank:20,bikechain:8,can:10},1000],['btable',8,{plank:24,chairleg:14,wheel:6},1500],['bmallet',9,{chairleg:20,plank:20,spoon:10,bikechain:10},2200],['bbench',10,{plank:35,chairleg:25,wheel:12,spoon:12},3500]]},
@@ -116,7 +116,7 @@ const TEN:Dict<Dict>={
    {k:'area',a:'mkd',n:500,m:{can:70,board:20,battery:20},t:'The MKD crowd love a claw machine. Hangry people have no impulse control.'},
    {k:'shift',s:1,n:400,m:{bottle:80,can:80,phone:15},t:'Night shift is when the serious gamblers come out. Customers. I mean customers.'},
    {k:'mast',a:'carpark',n:6,m:{can:100,bottle:100,board:40},t:'I am installing the machine that shouldn’t exist. Don’t look directly at it.'},
-   {k:'shift',s:2,n:500,m:{can:130,bottle:120,battery:50,board:50},t:'Last machine. After that I go back to restocking at three in the morning, where I belong.'}],
+   {k:'shift',s:1,n:1500,m:{can:130,bottle:120,battery:50,board:50},t:'Last machine. After that I go back to restocking at three in the morning, where I belong.'}],
   top:'A note on the door, in pencil: “Nice one. – R.” Nobody saw him write it.'},
  /* N8 part 1 (20.12.2026): the first of the five new shops. Takes old gear apart for price tags and works on affixes with them (14l-secondhand.ts) */
  second:{pid:'hedda',n:'Second Chance',full:'Second Chance',who:'Hedda',spr:'hedda',c:'#c87a8a',ic:'rags',kind:'Second-hand shop',does:'Takes old gear apart for price tags, then mends, patches and alters affixes with them.',
@@ -130,7 +130,7 @@ const TEN:Dict<Dict>={
    {k:'area',a:'home1',n:400,m:{yarn:40,spoon:25,rags:50},t:'When someone at Sunny Days moves on, their cardigans come to me. It is the circle of life. Go and keep the circle moving.'},
    {k:'shift',s:1,n:300,m:{silk:40,stuffing:50,wellie:20},t:'Night-shift clothes are better made. People who work nights cannot afford to buy twice.'},
    {k:'mast',a:'home2',n:5,m:{rags:80,yarn:60,feather:50},t:'I am putting in a changing room. It is a curtain. It is a very good curtain.'},
-   {k:'shift',s:2,n:500,m:{silk:60,yarn:80,rags:100,stuffing:80},t:'One last thing: my good scissors. They are in a drawer at the old store, behind three floors of flats. You know the way in. You always know the way in.'}],
+   {k:'shift',s:1,n:1500,m:{silk:60,yarn:80,rags:100,stuffing:80},t:'One last thing: my good scissors. They are in a drawer at the old store, behind three floors of flats. You know the way in. You always know the way in.'}],
   top:'Hedda has put a price tag on you. It says “not for sale”. She says it is the highest price in the shop.'},
  /* N8 part 2 (20.12.2026): the second of the five new shops. Heavy armour from bike parts: Armour, Max HP and thorns, where Zomaco's clothes
     give Evasion and Batrick's wood gives weapons and shields. Two of its ten pieces are tools for the main hand (pump, D-lock) */
@@ -145,7 +145,7 @@ const TEN:Dict<Dict>={
    {k:'area',a:'home1',n:400,m:{wheel:40,spoon:25,bikechain:40},t:'Sunny Days has a shed full of tricycles nobody rides any more. I have spoken to the manager. Then I have spoken to the shed.'},
    {k:'shift',s:1,n:400,m:{bikechain:60,wheel:40,battery:20},t:'Night riders need lights. I need batteries. You need a reason to be out at night. Everybody wins.'},
    {k:'mast',a:'mkd',n:5,m:{bikechain:80,wheel:60,wellie:40},t:'I am building a tandem. For me and my sons. When they come back. They will come back.'},
-   {k:'shift',s:2,n:500,m:{bikechain:110,wheel:80,spoon:50,wellie:60},t:'The last job: a cuirass from the tandem frame. They are not coming back, are they. Wear it well.'}],
+   {k:'shift',s:1,n:1500,m:{bikechain:110,wheel:80,spoon:50,wellie:60},t:'The last job: a cuirass from the tandem frame. They are not coming back, are they. Wear it well.'}],
   top:'Volker has painted over “& Sons”. Now it says “& Son”, and there is a small arrow pointing at you.',
   rec:[['skhelm',1,{wheel:2,rags:2},40],['skguard',2,{wheel:3,can:3},80],['skpump',3,{bikechain:4,can:4},150],['skcleat',4,{wellie:4,bikechain:3,spoon:2},250],['skmail',5,{bikechain:14,spoon:4},400],
    ['skrim',6,{wheel:12,bikechain:6,cable:4},650],['skvisor',7,{wheel:10,battery:6,can:10},1000],['sklock',8,{bikechain:18,spoon:10,wheel:6},1500],['skpanni',9,{wheel:16,wellie:10,bikechain:14},2200],['sktandem',10,{bikechain:30,wheel:20,spoon:12,wellie:12},3500]]},
@@ -162,7 +162,7 @@ const TEN:Dict<Dict>={
    {k:'area',a:'home1',n:400,m:{phone:40,battery:30,board:20},t:'Sunny Days hands out tablets for video calls. Nobody calls. Free the tablets.'},
    {k:'shift',s:1,n:400,m:{battery:50,board:40,cable:40},t:'At night the shops shut and the phones die. That is when people pay double. Bring me batteries, lots.'},
    {k:'mast',a:'mkd',n:5,m:{phone:60,board:50,battery:60},t:'I want a second lamp. A brighter one. I can almost see the screws now.'},
-   {k:'shift',s:2,n:500,m:{board:90,battery:80,phone:70,cable:80},t:'My masterpiece: a rig that diagnoses anything. It diagnosed me. I need a holiday.'}],
+   {k:'shift',s:1,n:1500,m:{board:90,battery:80,phone:70,cable:80},t:'My masterpiece: a rig that diagnoses anything. It diagnosed me. I need a holiday.'}],
   top:'Selin has written “Dr.” on your jacket too. She says you have earned it, and it is just as legal as hers.',
   rec:[['dpbank',1,{battery:3,cable:2},40],['dtaser',2,{battery:4,phone:2},80],['dpuck',3,{phone:4,battery:3},150],['ddrone',4,{board:3,battery:4,cable:4},250],['dbrick',5,{battery:10,cable:6},400],
    ['dbaton',6,{battery:10,cable:8,board:4},650],['dspeak',7,{board:8,phone:10,cable:8},1000],['ddrone2',8,{board:14,battery:12,cable:10},1500],['dsolar',9,{battery:20,board:14,phone:10},2200],['ddoc',10,{board:25,battery:25,phone:20,cable:25},3500]]},
@@ -223,6 +223,8 @@ const matSrc=(k:string)=>{let s=matSrc0(k);const gr=matGrounds(k);if(s&&gr.lengt
 const TEN_TASK={area:T=>`Defeat ${T.n} foes in ${AR[T.a].n}`,kill:T=>`Defeat ${T.n} foes anywhere`,elite:T=>`Defeat ${T.n} elite foes, anywhere`,fish:T=>`Cast ${T.n} times at the fountain`,cook:T=>`Cook ${T.n} portions at the Walentino`,
  boss:T=>`Win ${T.n} boss fights`,shift:T=>`Defeat ${T.n} foes on the ${SHIFTS[T.s].n} or harder`,mast:T=>`Reach mastery ${T.n} in ${AR[T.a].n}`,craft:(T,id)=>id==='second'?`Take apart or work on ${T.n} things here`:id==='vend'?`Use the machines ${T.n} times`:id==='laser'?`Have ${T.n} things engraved`:id==='jeweller'?`Do ${T.n} jobs at the gem bench (crack, cut or upgrade)`:`Make ${T.n} things here`,
  gem:T=>`Find ${T.n} gems in the city`};
+/* 23.12.2026: the last order of these eight shops was 500 foes on the double shift; that shift now waits for the first prestige, so it is 1,500 on the night shift (like CopyFix and Glück’s Grill) */
+const TEN_WAS_DOUBLE=['zomaco','phone','laser','batrick','vend','second','spoke','display'];
 const tenCnt=(T,id)=>T.k==='area'?st.ak[T.a]||0:T.k==='mast'?mast(T.a).lvl:T.k==='craft'?st.cnt.craft[id]||0:T.k==='shift'?st.cnt['s'+T.s]||0:st.cnt[T.k]||0;
 /* J1 part 2: the Jeweller runs on the same job code (st.ten.t.jeweller), with her own orders and prices in JEWEL */
 const tenDef=(id:string):Dict=>id==='jeweller'?JEWEL:TEN[id],tenCost=(id:string,lv:number)=>{const c=(tenDef(id).cost||TEN_COST)[lv];return c==null?c:Math.round(c*(1-flatV('tcut')))}; /* H1: the cellar workbench */
