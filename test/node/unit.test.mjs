@@ -2751,6 +2751,16 @@ test('foes behind the bus pay coins that grow with their area, everything before
   assert.ok(mean('t_tip1')<25,'stage 1 of the trade grounds is open before the bus and keeps its coins');
   assert.ok(mean('busstop')<15,'nothing changes before Big Gaz');
 });
+test('the market square gives more XP on the Day shift only', ()=>{
+  const g=game(),{st,MON,AR,mkFoe,fCurve,SHIFTS}=g,X=g.SQUARE_XP,mid=id=>{const r=g.areaLv(id,0);return(r[0]+r[1])/2};
+  assert.ok(X>1);
+  for(const a of ['busstop','bottlebank','carpark','toilet']){const id=AR[a].sp[0][0];near(MON[id].xp,fCurve('xp',mid(a))*X,.002,a+' day XP');assert.equal(mkFoe(id,0).xp,MON[id].xp)}
+  for(const a of ['bunker','mkd','roof','h_gate']){const id=AR[a].sp[0][0];near(MON[id].xp,fCurve('xp',mid(a)),.002,a+' keeps the curve')}
+  /* the night shift is for gear: still half of what the curve gives at the foe's level, without the factor */
+  const id=AR.toilet.sp[0][0],n=mkFoe(id,1);near(n.xp,fCurve('xp',mid('toilet')*g.shiftF('toilet',1))*SHIFTS[1].xp,.6,'night XP');
+  /* Big Gaz's gang at the late Bus Shelter follows the curve again */
+  st.flags.eileen=1;const L=AR.busstop.sp[0][0];near(mkFoe(L,0).xp,fCurve('xp',195),.6,'late Bus Shelter');
+});
 test('Watchman starts with a damage bonus, shown on his start talent', ()=>{
   const g=game(),e=g.clsRootE('1-5');
   /* Aim and Stamina bring no damage of their own; without this he needed 36-49 tries for the first district miniboss */
