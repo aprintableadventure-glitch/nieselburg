@@ -1148,11 +1148,11 @@ test('Hofamstadt part 7: the Last-Orders Bell and the Noise Complaint guard the 
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='lastbell')).id,'lastbell');
 });
 
-/* ---------- 22.12.2026 (Lutz): the end bosses of the districts are 20% stronger than the boss curve ---------- */
-test('district end bosses: 20% more HP and damage than the curve, every district boss is on the list, minibosses are not', ()=>{
+/* ---------- 22.12.2026 (Lutz): the end bosses of the districts are stronger than the boss curve; 23.12.2026: x2 instead of x1.2 ---------- */
+test('district end bosses: twice the HP and damage of the curve, every district boss is on the list, minibosses are not', ()=>{
   const g=game(),M=g.MON,ids=Object.values(g.REGIONS).flatMap(r=>Array.from(r.boss||[])).map(a=>g.AR[a].boss);
   assert.deepEqual([...g.END_BOSS].sort(),[...ids].sort(),'END_BOSS lists the end boss of every district');
-  for(const A of Object.values(g.AR)){const m=A.boss&&M[A.boss];if(!m||A.boss==='eileen'||!g.BOSS_LV[A.id])continue;const x=ids.includes(A.boss)?1.2:1,L=g.BOSS_LV[A.id][0]*(g.BOSS_LVX[A.boss]||1);
+  for(const A of Object.values(g.AR)){const m=A.boss&&M[A.boss];if(!m||A.boss==='eileen'||!g.BOSS_LV[A.id])continue;const x=ids.includes(A.boss)?2:1,L=g.BOSS_LV[A.id][0]*(g.BOSS_LVX[A.boss]||1);
    assert.ok(Math.abs(m.hp-g.fCurve('hp',L)*g.BOSS_F.hp*x)<=1,`${A.boss}: HP ×${x}`);assert.ok(Math.abs(m.dm[1]-g.fCurve('dmg',L)*g.BOSS_F.dmg*x)<=1,`${A.boss}: damage ×${x}`)}
 });
 /* ---------- R5 Weinburging part 10: the end bosses (~440); beating yours cleans up Weinburging ---------- */
