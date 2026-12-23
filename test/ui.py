@@ -594,5 +594,51 @@ with sync_playwright() as p:
         if t1.evaluate("localStorage.getItem('nieselburg-dev2-bad')")!='{"lvl":139,broken':errs.append('unreadable save was not kept')
         cx.close()
     except Exception as e:errs.append('saves: '+str(e)[:160])
+    # keyboard: the focus survives a rebuild, map and talents can be used without a mouse, a window keeps the focus inside, the mouse changes nothing
+    try:
+        kx=b.new_context(viewport={'width':1280,'height':900});k=kx.new_page();k.on('pageerror',lambda e:errs.append(str(e)))
+        ks=json.load(open(os.path.join(here,'node/saves/0131-l139.json')));ks['intro']=False;ks['tab']='adventure'
+        k.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(ks))+")")
+        k.goto(url);k.wait_for_timeout(500);k.keyboard.press('Enter');k.wait_for_timeout(900)
+        now=lambda:k.evaluate("(()=>{const e=document.activeElement;return e?[e.id||e.tagName,e.dataset.a||'',e.dataset.v||'']:['','','']})()")
+        def shut():  # windows that pop up on their own: walk through them with the keyboard as well
+            for _ in range(25):
+                if not k.locator('#cut button,#modal button').count():return
+                k.keyboard.press('Escape');k.wait_for_timeout(120)
+                if k.locator('#cut button,#modal button').count():k.keyboard.press('Tab');k.keyboard.press('Enter');k.wait_for_timeout(120)
+            errs.append('keyboard: a window could not be closed with the keys')
+        def tab_to(want,most=150):
+            for _ in range(most):
+                if now()[1:]==want:return True
+                k.keyboard.press('Tab')
+            errs.append(f'keyboard: Tab never reaches {want}');return False
+        shut();tab_to(['tab','adventure']);k.keyboard.press('Enter');k.wait_for_timeout(300);shut()
+        if now()[1:]!=['tab','adventure']:errs.append(f'keyboard: focus lost after a tab change: {now()}')
+        for _ in range(150):
+            if now()[1]=='area':break
+            k.keyboard.press('Tab')
+        a0=now();k.keyboard.press('ArrowRight');a1=now()
+        if a1==a0:k.keyboard.press('ArrowLeft');a1=now()
+        if a0[1]!='area' or a1==a0:errs.append(f'keyboard: arrow keys do not walk over the map: {a0} {a1}')
+        k.keyboard.press('Enter');k.wait_for_timeout(500);shut()
+        if now()!=a1:errs.append(f'keyboard: focus lost after picking a place: {a1} {now()}')
+        if not k.evaluate("document.activeElement.getAttribute('aria-label')"):errs.append('keyboard: a place on the map has no name')
+        k.locator('#nav [data-a="tab"][data-v="talents"]').focus();k.keyboard.press('Enter');k.wait_for_timeout(500);shut()
+        if tab_to(['sel',k.evaluate("document.querySelector('svg.tree g.node[tabindex=\"0\"]').dataset.v")]):
+            t0=now()
+            for d in ('ArrowRight','ArrowUp','ArrowLeft','ArrowDown'):
+                k.keyboard.press(d);k.wait_for_timeout(250)
+            if now()[1]!='sel' or not k.locator('.tinfo').count():errs.append(f'keyboard: arrow keys do not walk through the talents: {t0} {now()}')
+        k.locator('[data-a="opts"]').first.focus();k.keyboard.press('Enter');k.wait_for_timeout(300)
+        for _ in range(40):
+            k.keyboard.press('Tab')
+            if not k.evaluate("!!document.activeElement.closest('#modal')"):errs.append('keyboard: Tab leaves the open window');break
+        k.keyboard.press('Escape');k.wait_for_timeout(300)
+        if k.locator('#modal button').count():errs.append('keyboard: Escape does not close the settings')
+        if now()[1]!='opts':errs.append(f'keyboard: focus does not return after closing the settings: {now()}')
+        k.locator('#nav [data-a="tab"][data-v="hero"]').click();k.wait_for_timeout(500);k.mouse.click(5,450);k.wait_for_timeout(500)
+        if now()[1]:errs.append(f'mouse: the page took the focus on its own: {now()}')
+        kx.close()
+    except Exception as e:errs.append('keyboard: '+str(e)[:200])
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav

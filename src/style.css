@@ -270,6 +270,10 @@ nav button{box-shadow:none}
 .gazette .mute{color:#5b4a3a}.gazette .gcols{columns:2 180px;column-rule:1px solid #8a7a66;font-size:14px}.gazette .gcols div{break-inside:avoid;padding:2px 0;border-bottom:1px dotted #8a7a66}
 .portrait{flex:none;background:#0b0e12;border:2px solid #b08a3e;padding:2px;line-height:0}
 /* 0.103: every card with a heading folds up (click the heading) */
+/* keyboard focus on headings, places on the map and talents (24b-keyboard.ts) */
+.foldh:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+g.node:focus{outline:none}g.node:focus-visible>:first-child{stroke:#fff;stroke-width:5}
+#modal:focus,#cut:focus,#title:focus,#asleep:focus{outline:none}
 .foldh{cursor:pointer;user-select:none}
 .foldh h3::after,h3.foldh::after,.foldh h2::after,h2.foldh::after{content:' ▾';color:var(--mute,#8a93a6);font-size:.8em}
 .card.fold .foldh h3::after,.card.fold h3.foldh::after,.card.fold .foldh h2::after,.card.fold h2.foldh::after{content:' ▸'}
