@@ -1,4 +1,5 @@
 /* ---------- loop ---------- */
+tabClaim();
 /* a save handed over from the embedded page (see 'ownTab') arrives in the address: load it if it is newer than this tab's save */
 if(location.hash.startsWith('#save=')){const code=decodeURIComponent(location.hash.slice(6));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  try{const o=JSON.parse(decodeURIComponent(escape(atob(code))));if(o&&o.lvl!=null&&!oldRound(o)&&(!localStorage.getItem(KEY)||(o.t||0)>=(st.t||0))){load(o);SC=null;save();note('Your game moved to this tab. Bookmark it, or add it to your home screen, and play here from now on.','story',true)}}catch(e){}}
@@ -12,9 +13,12 @@ if(typeof ResizeObserver!=='undefined'&&$('#hdr'))new ResizeObserver(en=>{const 
 const RENDER_FIGHT=2000;
 const renderDue=(now:number)=>!(st.act&&st.act.k==='fight')||now-(ui.uT||0)<1000||now-(ui.rT||0)>=RENDER_FIGHT;
 optApply();if(!/sim\.html$/.test(location.pathname))showTitle();render(); /* title first, so the intro scene waits behind it */
-setInterval(()=>{const now=Date.now(),dt=(now-last)/1000;last=now;if(ui.D&&!ui.D.done&&dt<=10)duelStep(ui.D,dt*ui.D.speed);if(ui.D)dliveUpdate();if(dt>10){runAway(dt);if(!document.hidden)showAway()}else tick(dt);
+setInterval(()=>{if(asleep)return;const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now; /* never negative: a clock set back must not freeze the fight */
+ if(ui.D&&!ui.D.done&&dt<=10)duelStep(ui.D,dt*ui.D.speed);if(ui.D)dliveUpdate();if(dt>10){runAway(dt);if(!document.hidden)showAway()}else tick(dt);
  if(document.hidden)return;if(OPT.lite&&(ui.liteN=(ui.liteN||0)+1)%3)return; /* 0.85: no drawing in a hidden tab; battery saver draws every 0.3 s */
  if(dirty&&!drag&&!(document.activeElement&&['range','search','text'].includes((document.activeElement as HTMLInputElement).type))&&renderDue(now)){dirty=false;ui.rT=now;render();live()}else live()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
 setInterval(save,10000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else showAway()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(tabCheck())showAway()});
+window.addEventListener('storage',e=>{if(e.key===TAB_KEY)tabCheck()});
+window.addEventListener('pageshow',e=>{if(e.persisted)tabCheck()}); /* back button: the page wakes up from the browser's cache */
 window.addEventListener('pagehide',save);

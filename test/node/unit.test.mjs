@@ -129,6 +129,25 @@ test('broken bits in a save are cleaned up, not fatal', ()=>{
   assert.deepEqual(clone(st.tree),{S:1},'unknown talents are removed');
   assert.equal(st.cls,null,'unknown class is cleared');
 });
+test('a save code that breaks halfway leaves the running game alone', ()=>{
+  const G=game();G.st.lvl=42;G.st.coins=777;const before=JSON.parse(G.saveJson()),code=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const bad={...clone(before),lvl:7,flags:null};assert.throws(()=>G.loadSave(clone(bad)),'this save breaks inside load()');
+  G.loadSave(clone(before));G.importCode(code(bad));
+  assert.equal(G.st.lvl,42);assert.equal(G.st.coins,777);
+  G.importCode(code({...clone(before),lvl:43}));assert.equal(G.st.lvl,43,'a good code still loads');
+});
+test('a stored save that cannot be read is kept, not saved over', ()=>{
+  const C=makeContext(),raw='{"lvl":139,"coins":5,broken';
+  C.localStorage.setItem('emberwick-city-v1',raw);load(C,SIM,'sim.js');const G=C.__ew;
+  assert.equal(G.st.lvl,1,'the game starts fresh');G.save();
+  assert.equal(C.localStorage.getItem(G.KEY+'-bad'),raw);assert.equal(JSON.parse(C.localStorage.getItem(G.KEY)).lvl,1);
+});
+test('two tabs: only the tab opened last saves', ()=>{
+  const C=makeContext();load(C,SIM,'sim.js');const G=C.__ew;
+  assert.ok(G.tabMine());G.st.lvl=5;G.save();
+  C.localStorage.setItem(G.TAB_KEY,'another-tab');G.st.lvl=6;G.save();
+  assert.equal(JSON.parse(C.localStorage.getItem(G.KEY)).lvl,5,'the older tab no longer writes');
+});
 test('saves from the previous round are recognised (new round starts fresh)', ()=>{
   const G=game();assert.equal(G.oldRound({round:G.ROUND-1}),true);assert.equal(G.oldRound({round:G.ROUND}),false);
 });

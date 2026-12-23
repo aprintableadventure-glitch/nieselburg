@@ -581,5 +581,18 @@ with sync_playwright() as p:
                 if 'level 8' not in pg.locator('#main').inner_text().lower():errs.append(f'counter of {k} did not open')
             if os.environ.get('UI_SHOT_SHOPS') and trio[2]=='grill':pg.screenshot(path=os.environ['UI_SHOT_SHOPS'])
         except Exception as e:errs.append('shops '+','.join(trio)+': '+str(e)[:120])
+    # saves: a second tab puts the first one to sleep, and the first one can take the game back; a save that cannot be read is kept
+    try:
+        cx=b.new_context();t1=cx.new_page();t1.goto(url);t1.wait_for_timeout(400);t2=cx.new_page();t2.on('pageerror',lambda e:errs.append(str(e)));t2.goto(url);t2.wait_for_timeout(500)
+        if t1.locator('#asleep').count()!=1 or t2.locator('#asleep').count():errs.append('two tabs: the older one should sleep, the newer one should not')
+        t1.locator('#asleep button').click(timeout=2000);t1.wait_for_timeout(700)
+        if t1.locator('#asleep').count() or t2.locator('#asleep').count()!=1:errs.append('two tabs: "Play here instead" does not take the game back')
+        cx.close();cx=b.new_context();t1=cx.new_page();t1.on('pageerror',lambda e:errs.append(str(e)))
+        t1.add_init_script("if(!localStorage.getItem('nieselburg-dev2-bad'))localStorage.setItem('nieselburg-dev2','{\"lvl\":139,broken')")
+        t1.goto(url);t1.wait_for_timeout(500);t1.keyboard.press('Enter');t1.wait_for_timeout(900)
+        if not t1.locator('#modal [data-a="baddl"]').count():errs.append('unreadable save: no message with the download')
+        if t1.evaluate("localStorage.getItem('nieselburg-dev2-bad')")!='{"lvl":139,broken':errs.append('unreadable save was not kept')
+        cx.close()
+    except Exception as e:errs.append('saves: '+str(e)[:160])
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
