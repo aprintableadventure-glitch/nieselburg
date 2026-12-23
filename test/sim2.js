@@ -459,13 +459,19 @@ function pets(){const st=E.st,p=st.pets;if(!p)return;
 /* ---------- areas ---------- */
 function options(){const o=[];for(const A of E.AREAS){if(!A.sp||A.fishing||!E.isOpen(A.id)||(B.noTg&&A.trade))continue;const n=Math.min(E.shiftsOpen(A.id),B.maxShift??1);for(let d=0;d<=n;d++){const r=E.areaLv(A.id,d);if(r)o.push({a:A.id,d,lo:r[0],hi:r[1]})}}return o.sort((x,y)=>x.hi-y.hi)}
 const key=c=>c.a+':'+c.d;
+/* 23.12.2026: the game ends a normal fight after FLEE seconds without XP. Share of a foe's fights the hero finishes in time:
+   all with an estimated kill time up to 80% of it, none from 120% on (hits and misses spread the real time) */
+const inTime=ttk=>Math.max(0,Math.min(1,(1.2-ttk/E.FLEE)/.4));
+// share of the fights in an area that end with a kill; a new area is worth entering from half of them on
+const NEW_AREA_KILLS=.5;
+function killShare(a,d){const S=E.stats();let tw=0,k=0;for(const[id,wt]of E.AR[a].sp){tw+=wt;k+=wt*inTime(duel(S,E.mkFoe(id,d)).ttk)}return k/Math.max(1,tw)}
 // XP per hour guess from the area's spawns: kill time + spawn gap, XP after the level penalty, much less if the hero would die
 function guessXph(c,S){const A=E.AR[c.a];let tw=0,t=0,xp=0,die=1;const gap=E.mast(c.a).spawn||2.5;
- for(const[id,wt]of A.sp){const m=E.mkFoe(id,c.d),d=duel(S,m);tw+=wt;t+=wt*(d.ttk+gap);xp+=wt*m.xp;const r=d.ttd/Math.max(.1,d.ttk);if(wt>=30&&r<3)die=Math.min(die,(r/3)**2)}
+ for(const[id,wt]of A.sp){const m=E.mkFoe(id,c.d),d=duel(S,m);tw+=wt;t+=wt*(Math.min(d.ttk,E.FLEE)+gap);xp+=wt*m.xp*inTime(d.ttk);const r=d.ttd/Math.max(.1,d.ttk);if(wt>=30&&r<3)die=Math.min(die,(r/3)**2)}
  return 3600*xp/Math.max(1,t)*(1+(S.xp||0))*E.xpPen(c.a,c.d)*die}
 function chooseArea(){const st=E.st,lv=st.lvl;
  const prog=E.AREAS.find(A=>A.sp&&!A.fishing&&!(B.noTg&&A.trade)&&E.isOpen(A.id)&&!E.done(A.id)&&E.areaLv(A.id,0)&&E.areaLv(A.id,0)[0]<=lv+6-B.margin);
- if(prog)return{a:prog.id,d:0};
+ if(prog&&(killShare(prog.id,0)>=NEW_AREA_KILLS||prog.id==='hall'))return{a:prog.id,d:0};
  const o=options().filter(x=>x.lo<=lv-B.margin&&!(B.ban[key(x)]>B.t));if(!o.length)return{a:'hall',d:0};
  if(P.area==='xph'){const S=E.stats();let best=null,bv=-1;for(const c of o){const r=B.rate[key(c)];const fresh=r&&r.t>=600&&lv-r.lvl<=5;const v=fresh?3600*r.xp/r.t:guessXph(c,S)*1.1; /* a little optimism, so new areas get a try */
    if(v>bv){bv=v;best=c}}
