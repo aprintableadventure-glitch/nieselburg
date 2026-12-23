@@ -81,7 +81,7 @@ body.ui-wood .stage{aspect-ratio:256/144;width:100%;margin:0 auto;border-radius:
 body.ui-wood .actor{width:37.5%;max-width:none;bottom:2.5%}
 body.ui-wood .actor.me{left:4%}body.ui-wood .actor.foe{right:4%}
 body.ui-wood .actor.foe.boss{width:50%;max-width:none;right:1%;bottom:1.5%}
-body.ui-wood .actor.petA{width:37.5%;left:-9%;bottom:9%;z-index:1} /* a step back on the floor, behind the hero */
+body.ui-wood .actor.petA{width:28.125%;left:-4%;bottom:1%;z-index:3} /* three quarters of the hero's scale, in front of him in the bottom left corner */
 body.ui-wood .actor::after{content:'';position:absolute;left:22%;right:22%;bottom:-3.5%;height:8%;z-index:-1;background:radial-gradient(closest-side,rgba(16,10,20,.55) 0 60%,rgba(16,10,20,.28) 61% 85%,transparent 86%)}
 body.ui-wood .actor.boss::after{left:24%;right:24%}
 body.ui-wood .actor.petA::after{left:30%;right:30%}
