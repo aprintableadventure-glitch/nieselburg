@@ -2364,6 +2364,18 @@ test('night sets (N6): only on harder shifts, pieces grow with the area', ()=>{
   assert.equal(day,0,'no night tags on the day shift');assert.ok(night>900&&night<1500,`night tags ${night}`);
 });
 
+test('district sets: own pieces grow with the area they drop in', ()=>{
+  const g=game(),D=g.SETS.filter(X=>X.reg);assert.equal(D.length,5);
+  for(const X of D){const f=g.AREAS.filter(A=>A.zone===X.reg).map(A=>g.dsetPow(A.id,X.items[0]));
+    assert.ok(Math.min(...f)>=1,`${X.id}: never below the table`);assert.ok(f[0]<1.15,`${X.id}: arrival about as before (${f[0]})`);
+    const last=f.slice(-2);assert.ok(last.every(v=>v>1.65&&v<1.9),`${X.id}: last areas ${last}`);
+    for(const i of X.items)assert.equal(g.dsetPow('h_club',i),g.dsetPow('h_club',X.items[0]),'one factor per set')}
+  assert.equal(g.dsetPow('h_club','stick'),1,'other gear is not touched');assert.equal(g.dsetPow('h_club','kebab_head'),1,'night pieces keep their own rule');
+  /* a dropped piece carries the factor on its flat values */
+  const p=g.dsetPow('h_club','dockhat'),a=g.mkItem('dockhat',{r:0,il:380}),b=g.mkItem('dockhat',{r:0,il:380,ilv:p});
+  assert.deepEqual(a.af.length,0,'lowest condition has no affixes');near(b.st.def/a.st.def,p,.06,'Armour grows');near(b.st.hp/a.st.hp,p,.02,'HP grows');
+});
+
 /* ---------- N7 upgrading gear +1 to +10 ---------- */
 test('upgrade: closed before Big Gaz, opens with the Jeweller', ()=>{
   const g=game();const it=g.mkItem('plunger',{r:5,il:200});g.st.coins=1e9;g.st.grit=1e4;g.st.mats.board=1e4;g.st.mats.cable=1e4;g.st.bag.push(it);

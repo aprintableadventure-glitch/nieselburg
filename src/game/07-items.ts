@@ -140,9 +140,19 @@ const SETS_NIGHT=SETS.filter(X=>X.night),NSET_CH=.02,NSET_TAG=.3,NSET_X=.8,NSET_
 /* gear strength of an area: mean of its foes' gear (stat points per slot budget, see STAT_PER_PT), so a night piece fits the area it drops in;
    areas without a gear list fall back to their level (about level/18). Worked out on first use, since region gear is added later */
 const NSET_POW:Dict<number>={};
-const nsetPow=(aid:string)=>{if(NSET_POW[aid]!=null)return NSET_POW[aid];const A=AR[aid],ids=new Set<string>();for(const[f]of(A&&A.sp)||[])for(const[d]of(MON[f]&&MON[f].d)||[])if(ITEMS[d]&&!ITEMS[d].uq)ids.add(d);
- let p=0;for(const d of ids){const B=ITEMS[d];let q=0;for(const[k,v]of Object.entries(B.st as Dict<number>))if(STAT_PER_PT[k])q+=v/STAT_PER_PT[k];p+=q/(SLOT_BUDGET[B.sl]||4)}
- const r=areaTab(aid);return NSET_POW[aid]=NSET_X*(ids.size?p/ids.size:r?Math.max(.4,(r[0]+r[1])/2/18):1)};
+/* stat points of an item's base values per point of its slot budget */
+const gearPow=(id:string)=>{const B=ITEMS[id];let q=0;for(const[k,v]of Object.entries(B.st as Dict<number>))if(STAT_PER_PT[k])q+=v/STAT_PER_PT[k];return q/(SLOT_BUDGET[B.sl]||4)};
+/* normal gear on the drop lists of an area's foes */
+const areaGear=(aid:string)=>{const A=AR[aid],ids=new Set<string>();for(const[f]of(A&&A.sp)||[])for(const[d]of(MON[f]&&MON[f].d)||[])if(ITEMS[d]&&!ITEMS[d].uq)ids.add(d);return[...ids]};
+const nsetPow=(aid:string)=>{if(NSET_POW[aid]!=null)return NSET_POW[aid];const ids=areaGear(aid);let p=0;for(const d of ids)p+=gearPow(d);
+ const r=areaTab(aid);return NSET_POW[aid]=NSET_X*(ids.length?p/ids.length:r?Math.max(.4,(r[0]+r[1])/2/18):1)};
+/* step 4 part 7: a district set's own pieces grow with the area they drop in, on every shift. Factor on their flat values: how much stronger the area's
+   own gear is than the set's piece for the same slot, mean over that gear (two-handers left out, they carry two slots), times DSET_X, never below the
+   values in the table. All eight pieces share the factor. Items that dropped before keep their values */
+const DSET_X=1,DSET_POW:Dict<number>={};
+const dsetPow=(aid:string,id:string)=>{const X=SET_OF[id];if(!X||!X.reg)return 1;const K=aid+':'+X.id;if(DSET_POW[K]!=null)return DSET_POW[K];
+ const q=areaGear(aid).filter(d=>!ITEMS[d].th).map(d=>{const i=X.items.find(i=>ITEMS[i].sl===ITEMS[d].sl);return i?gearPow(d)/gearPow(i):0}).filter(v=>v>0);
+ return DSET_POW[K]=q.length?Math.max(1,DSET_X*q.reduce((a,v)=>a+v,0)/q.length):1};
 const rollSet=(id,ch,sh=0)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const ban=(typeof st!=='undefined'&&st&&st.lf&&st.lf.ban)||{},NB=sh?SETS_NIGHT.filter(X=>!ban[X.id]):[];if(NB.length&&SET_OF[id]&&SET_OF[id].night&&!ban[SET_OF[id].id]&&R()<SET_HOME)return SET_OF[id].id;if(NB.length&&R()<NSET_TAG)return NB[fl(R()*NB.length)].id;const RG=typeof st!=='undefined'&&st&&AR[st.area]&&AR[st.area].reg&&SETS.find(X=>X.reg===AR[st.area].reg);if(RG&&!ban[RG.id]&&SET_OF[id]!==RG&&R()<SET_REG_TAG)return RG.id;const pool=SETS_COMMON.filter(X=>!ban[X.id]),P=pool.length?pool:SETS_COMMON,H=SET_OF[id];return(H&&!H.rare&&!ban[H.id]&&R()<SET_HOME?H:P[fl(R()*P.length)]).id}; /* 0.117: sets banned in the loot filter never roll */
 /* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
 Object.assign(ITEMS,{
