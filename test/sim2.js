@@ -121,11 +121,36 @@ function itemV(it,S,w,slot){if(!it)return-1;if(P.real)return E.st.eq[slot]===it?
  let v=sc(it.st,S,w)+(slot==='off'?gaV(it,S,w):0);if(P.sets&&it.set){const X=E.SETS.find(s=>s.id===it.set);if(X){const n=E.setWorn(X)+(E.st.eq[slot]===it?0:1)-(E.st.eq[slot]&&E.st.eq[slot].set===it.set&&E.st.eq[slot]!==it?1:0);for(const t in X.b)if(+t<=n&&+t>n-1)v+=sc(X.b[t],S,w)}} /* the set bonus this piece completes */
  return v}
 function wear(m){const st=E.st;let S=E.stats(),w=weights(S,m);
- for(const it of [...st.bag]){const I=E.ITEMS[it.id];if(!I)continue;const sl=I.sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=P.real?-trialItem(it,k):c?itemV(c,S,w,k):-1;if(v<wv){wv=v;worst=k}}
+ for(const it of [...st.bag]){const I=E.ITEMS[it.id];if(!I||(B.setKeep&&B.setKeep.has(it.uid)))continue;const sl=I.sl,ks=sl==='trinket'?['trinket1','trinket2']:[sl];let worst=null,wv=1e18;for(const k of ks){const c=st.eq[k];const v=P.real?-trialItem(it,k):c?itemV(c,S,w,k):-1;if(v<wv){wv=v;worst=k}}
   if(!P.real&&worst){const th=x=>x&&E.ITEMS[x.id]&&E.ITEMS[x.id].th;if(th(it)&&st.eq.off)wv+=itemV(st.eq.off,S,w,'off');else if(worst==='off'&&th(st.eq.main))continue} /* E7: a two-hander also replaces the off hand; base-value bots keep a worn two-hander */
   if(worst&&(P.real?-wv>0:itemV(it,S,w,worst)>wv)){E.act('equip',it.uid+':'+worst);S=E.stats();w=weights(S,m)}}}
+/* Step 4 part 6 (22.12.2026): sets as a whole. trialItem() swaps one piece at a time, so a set bonus only counted when its last piece was missing, and
+   the pieces were sold before a second one dropped. With BOT_SETW=1, strong keeps, in the district (once rerolling is open), the best bag piece per slot of the
+   district's own set and the night sets, looks at them every SETW_EVERY seconds and measures 2, 4, 6 or 8 pieces worn together (bonus included)
+   against the gear worn now; the best combination goes on if it is a gain. Pieces under SETW_IL of the hero's level are not kept.
+   Off by default: in 8 runs each, both with and without the SETW_MIN margin, it was no faster than wearing single pieces (test/results-0132-b6-shops-sets.jsonl);
+   the district's set pieces do not grow with the areas, so the bonus only pays for what they lack. */
+const SETW_EVERY=600,SETW_IL=.85,SETW_ROOM=.5,SETW_MIN=.1; /* kept pieces fill at most SETW_ROOM of the bag, so new finds still fit */ /* A set must beat the worn gear by SETW_MIN (log units of the objective): the old items are sold and their rerolls with them. Without that
+   margin the bot changed sets up to 19 times, and class 0 needed 40 instead of 17 tries for its end boss */
+const setwOn=()=>P.real&&P.sets&&B.setWhole&&!B.naked&&!!E.st.region&&E.rerollOpen();
+const setTwoH=it=>!!(it&&E.ITEMS[it.id]&&E.ITEMS[it.id].th);
+const setSlots=it=>{const sl=E.ITEMS[it.id].sl;return sl==='trinket'?['trinket1','trinket2']:sl==='off'&&setTwoH(E.st.eq.main)?[]:[sl]};
+/* effects the duel model does not know, of all worn items and active set bonuses */
+function exoWorn(S){let v=0;for(const[k,it]of Object.entries(E.st.eq))if(it)v+=exotic(it.st,S)+(k==='off'?gaV(it,S):0);for(const X of E.SETS){const n=E.setWorn(X);for(const t in X.b)if(n>=+t)v+=exotic(X.b[t],S)}return v}
+/* value in W units of wearing all these [slot, item] pairs at once; gems of replaced items do not count (they move over when it is sold) */
+function trialMany(L){const st=E.st,S0a=E.stats(),old=L.map(([k])=>[k,st.eq[k]]),gm=old.map(([,o])=>o&&o.gm);old.forEach(([,o])=>{if(o&&o.gm)o.gm=null});E.resetSC();
+ const S0=E.stats(),v0=real(obj(S0),S0a)+exoWorn(S0a);for(const[k,it]of L)st.eq[k]=it;E.resetSC();const S1=E.stats(),v1=real(obj(S1),S0a)+exoWorn(S0a);
+ for(const[k,o]of old)st.eq[k]=o;old.forEach(([,o],i)=>{if(o&&gm[i])o.gm=gm[i]});E.resetSC();return v1-v0}
+function setWear(){const st=E.st;B.setKeep=new Set();const C=E.SETS.filter(X=>X.reg===st.region||X.night);let best=null,bv=real(SETW_MIN,E.stats());
+ for(const X of C){const have=st.bag.filter(it=>it.set===X.id&&E.ITEMS[it.id]&&!setTwoH(it)&&(it.il||0)>=SETW_IL*st.lvl);if(!have.length)continue;
+  /* the best piece per slot, by what swapping it in alone costs or gains; two trinkets may both be kept */
+  const T=[];for(const it of have)for(const k of setSlots(it))if(!(st.eq[k]&&st.eq[k].set===X.id))T.push({k,it,v:trialItem(it,k)});T.sort((a,b)=>b.v-a.v);
+  const L=[],sl=new Set(),us=new Set();for(const x of T){if(sl.has(x.k)||us.has(x.it.uid))continue;sl.add(x.k);us.add(x.it.uid);L.push([x.k,x.it])}
+  for(const[,it]of L)if(B.setKeep.size<SETW_ROOM*E.bagCap())B.setKeep.add(it.uid);
+  const n=E.setWorn(X);for(const t of [2,4,6,8]){const m=t-n;if(m<1||m>L.length)continue;const Q=L.slice(0,m),v=trialMany(Q);if(v>bv){bv=v;best={X,t,Q}}}}
+ if(best){for(const[k,it]of best.Q){E.act('equip',it.uid+':'+k);B.setKeep.delete(it.uid)}B.setw=(B.setw||0)+1;if(B.setw<4)L(`SET ${best.X.n} ${best.t}`)}}
 function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq[k]=null;for(const it of [...st.bag])E.act('sell',it.uid);E.resetSC();return} /* naked run: no gear at all */
- wear(refFoe());
+ if(setwOn()&&B.t-(B.lastSetw??-1e9)>=SETW_EVERY){B.lastSetw=B.t;B.setKeep=null;wear(refFoe());setWear()}else wear(refFoe());
  if(P.boss2){const bm=bossFoe();if(bm){E.act('loadout',1);wear(bm);E.act('loadout',0)}} /* strong: the other loadout is kept for the next boss */
  if(P.engrave)engrave();
  if(!B.noGems)gems();
@@ -133,7 +158,9 @@ function gear(){const st=E.st;if(B.naked){for(const k in st.eq)if(st.eq[k])st.eq
  if(!B.noReroll)reroll();
  if(!B.noUp)upgradeBot();
  secondBot();
- for(const it of [...st.bag])if(!it.lock)E.act('sell',it.uid)}
+ /* pieces kept for a set stay in the bag; new ones since the last look too */
+ for(const it of [...st.bag])if(!it.lock&&!(setwOn()&&(B.setKeep&&B.setKeep.has(it.uid)||setNew(it))))E.act('sell',it.uid)}
+const setNew=it=>{const X=it.set&&E.SETS.find(s=>s.id===it.set);return!!X&&(X.reg===E.st.region||!!X.night)&&(it.il||0)>=SETW_IL*E.st.lvl&&!setTwoH(it)&&E.st.bag.length<SETW_ROOM*E.bagCap()};
 const SKG_BOT=.08;
 /* E6: fill empty sockets of worn gear with the best gem from the pouch (strong: measured gain, others: stat weights, weak: first gem) */
 function gems(){const st=E.st,Q=E.gemBag();if(!Q.length)return;for(const[sl,it]of E.gemWorn()){const S=E.gemSocks(it);for(let i=0;i<S.length;i++){if(S[i]||!Q.length)continue;
@@ -166,7 +193,10 @@ function jcBot(){const st=E.st,J=E.jcSt();if(!J.on)J.on=1;
 const RR_KEEP=5000,RR_SHARE=3;
 /* P7 (19.12.2026): coins for the next shop level once its order is done apart from the coins (meals and rerolls wait for it) */
 function tenSave(){const st=E.st;if(!P.craft||!st.ten||B.noOrder)return 0;let c=0;for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;const Q=E.tenQ(id),t=st.ten.t[id];
- if(Q&&E.tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>((t.dl||{})[k]||0)>=n))c=Math.max(c,E.tenCost(id,t.lv+1)||0)}return c}
+ if(Q&&E.tenProg(id)>=Q.n&&Object.entries(Q.m).every(([k,n])=>((t.dl||{})[k]||0)>=n)){const k=E.tenCost(id,t.lv+1)||0;if(tenGo(k))c=Math.max(c,k)}}return c}
+/* Step 4 part 6 (22.12.2026): shop levels come after the gear too, by the same rule as the faction kit below: the bot saves for one only while the worn
+   gear is looked after, and otherwise buys a level only when it costs at most 1/KIT_SHARE of the coins. BOT_SHOPFIRST=1 brings the old order back. */
+const tenGo=c=>B.shopFirst||!gearFirst()||B.gearOk||c*KIT_SHARE<=E.st.coins;
 /* Step 4 part 1 (22.12.2026): the faction kit comes after the gear. Before, the bot put up to 80,000 coins aside for the next kit step from the
    moment it joined, and rerolls, gem cuts and meals waited for it. Now it saves for the kit only while the worn gear is looked after (reroll()
    finds at most KIT_WEAK affixes worth rerolling per item), and otherwise buys a step only when it costs at most 1/KIT_SHARE of the coins.
@@ -182,7 +212,7 @@ function afVal(it,K,v,S0,w,o0){if(!P.real)return sc({[K]:v},S0,w);const s=it.st,
 /* the affixes of an item worth locking: at least half as good as its best one, or a positive one on the top tier its item level allows */
 function rrKeep(it,S0,w,o0){const top=E.afTopTier(it.il||1),A=it.af.filter(a=>E.AFFIXES[a[0]]).map(([k,t,v])=>({k,t,v:afVal(it,E.AFFIXES[k].k,v,S0,w,o0)})),mx=Math.max(0,...A.map(a=>a.v));
  return A.filter(a=>a.v>0&&(a.v>=.5*mx||a.t>=top)).map(a=>a.k)}
-function reroll(){const st=E.st;if(!P.craft||!E.rerollOpen())return;B.gearOk=!!st.fac&&gearOk();const budget=st.coins-kitDue()-tenSave()-RR_KEEP;if(budget<=0)return;
+function reroll(){const st=E.st;if(!P.craft||!E.rerollOpen())return;B.gearOk=gearOk();const budget=st.coins-kitDue()-tenSave()-RR_KEEP;if(budget<=0)return;
  const W0=Object.entries(st.eq).filter(([,it])=>E.rerollable(it)&&E.rerollCost(it,0)*RR_SHARE<=budget);if(!W0.length)return;
  const S0=E.stats(),w=weights(S0,refFoe()),o0=P.real?obj(S0):0;let best=null;
  for(const[sl,it]of W0){const keep=rrKeep(it,S0,w,o0);if(keep.length>=it.af.length)continue;
@@ -254,7 +284,7 @@ function tenants(){const st=E.st;for(const M of E.lodgePending()){const o=E.lodg
   const id=prof==='weak'?o[Math.floor(E.rnd()*o.length)]:o.slice().sort((x,y)=>val(x)-val(y))[0];E.act('lodge',M.z+':'+id);(B.chose=B.chose||{})[M.z]={id,h:+(B.t/3600).toFixed(1),lvl:st.lvl}} /* W1: lodgers; strong/medium take the best combat bonus, weak picks at random */
  if(!P.craft||!st.ten)return;const want=B.ten12||TEN_PICK[prof]||[];
  for(let i=0;i<2;i++)if(!st.ten.slots[i]){const id=want.find(x=>!st.ten.slots.includes(x));if(id)E.act('tpick2',i+':'+id)}
- for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;E.act('tgive',id);if(E.tenReady(id))E.act('tlvl',id);
+ for(const id of st.ten.slots){if(!id||!st.ten.t[id])continue;E.act('tgive',id);if(E.tenReady(id)&&tenGo(E.tenCost(id,st.ten.t[id].lv+1)))E.act('tlvl',id);
   const T=E.TEN[id],lv=st.ten.t[id].lv;if(!T.rec)continue;const S=E.stats(),w=weights(S,refFoe());
   for(const rc of [...T.rec].reverse()){if(rc[1]>lv||st.coins<rc[3]*2)continue;const I=E.ITEMS[rc[0]];if(!I)continue;const ks=I.sl==='trinket'?['trinket1','trinket2']:[I.sl];
    const gv=x=>I.sl==='off'?gaV(x,S,w):0,cur=Math.min(...ks.map(k=>st.eq[k]?sc(st.eq[k].st,S,w)+gv(st.eq[k]):-1));if((sc(I.st,S,w)+gv({id:rc[0]}))*1.2>cur){E.act('tcraft',id+':'+rc[0]);break}}}
@@ -479,8 +509,8 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
  E.setSim(false);E.resetLast();return B}
 function reset(k,p){for(const k2 in E.COIN_LOG)delete E.COIN_LOG[k2];for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.setClock(1e12);E.st.hints=new Proxy({},{get:()=>1});E.resetSC();
  Object.assign(B,{t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false,inKo:0,stLv:0,stT:0,snaps:[],hours:[],nextL:10,nextH:36000,ch:[],nextC:3600,
-  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{},rr:0,cookT:0,lastCook:-1e9,fishT:0,fishN:0,lastFish:-1e9,orderT:0,orderN:0,lastOrder:-1e9,farm:null,farmSess:1200,farmT:{},farmTg:{},farmLvs:[],farmNext:0,lastFarm:-1e9,jcPol:0,zc:null,up:0,regAt:null,tm:{}});go({a:'hall',d:0})}
-function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,ten3:E.st.ten&&E.st.ten.slots[2]?{id:E.st.ten.slots[2],lv:E.st.ten.t[E.st.ten.slots[2]].lv,made:(E.st.cnt.craft||{})[E.st.ten.slots[2]]||0}:null,...(B.up?{up:{n:B.up,spent:Math.round(st.upSpent||0)}}:{}),...(B.region?{region:{pick:B.region,at:B.regAt||null,tm:Object.fromEntries(Object.entries(B.tm).map(([k,v])=>[k,+(v/3600).toFixed(1)])),areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),cl:Object.fromEntries(Object.entries(E.COIN_LOG).map(([k,v])=>[k,Math.round(v)])),ch:B.ch,trade:{tool:st.tool&&st.tool.on||null,toolAt:B.toolAt,cook:st.cook.lv,gard:st.gard.lv,scav:st.scav?st.scav.lv:1,jc:st.jc?st.jc.lv:1,grit:Math.round(st.grit||0),jcCut:B.jcCut||0,scavN:st.cnt.scav||0,cookH:+((B.cookT||0)/3600).toFixed(1),fish:st.fish.lv,fishH:+((B.fishT||0)/3600).toFixed(1),fishN:B.fishN||0,orderH:+((B.orderT||0)/3600).toFixed(1),orderN:B.orderN||0,bossOrd:B.bossOrd||0,bf:Object.fromEntries(E.bfDishes().map(id=>[id,st.stock[id]||0])),sel:(st.bf||{}).sel||null,main:(st.prof||{}).main||null,ten:Object.fromEntries(Object.entries((st.ten&&st.ten.t)||{}).map(([k,v])=>[k,v.lv])),tm:Object.fromEntries(['wire','screws','glass'].map(k=>[k,st.mats[k]||0]))},...(B.farm?{farm:{main:B.farm,share:+(B.farmSess/FARM_EVERY).toFixed(2),h:Object.fromEntries(Object.entries(B.farmT).map(([k,v])=>[k,+(v/3600).toFixed(1)])),tg:Object.fromEntries(Object.entries(B.farmTg).map(([k,v])=>[k,+(v/3600).toFixed(1)])),lv:B.farmLvs,end:Object.fromEntries(FARM_K.map(k=>[k,farmLv(k)])),jcPol:B.jcPol||0,pets:Object.keys((E.st.pets||{}).own||{}).filter(x=>E.PETS[x]&&E.PETS[x].tr),gate:Object.keys(E.st.tgate||{})}}:{}),...(B.rr?{rr:{n:B.rr,spent:Math.round(st.rrSpent||0)}}:{}),...(B.zc?{zc:{...B.zc,tags:(st.zc||{}).tags||0}}:{}),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
+  cur:null,rate:{},ban:{},koA:{},open:{},firstTry:{},lost:{},lostLv:{},rr:0,cookT:0,lastCook:-1e9,fishT:0,fishN:0,lastFish:-1e9,orderT:0,orderN:0,lastOrder:-1e9,farm:null,farmSess:1200,farmT:{},farmTg:{},farmLvs:[],farmNext:0,lastFarm:-1e9,jcPol:0,zc:null,up:0,setKeep:null,setw:0,lastSetw:-1e9,gearOk:false,regAt:null,tm:{}});go({a:'hall',d:0})}
+function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st.fac?((st.fkit||{})[st.fac]||0):undefined,h:+(B.t/3600).toFixed(1),lvl:st.lvl,first:B.first,tries:B.tries,ko:B.ko,cpts:E.cSpent(),S:{hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2)},log:B.log.slice(-25),snaps:B.snaps,hours:B.hours,build:build(),chose:B.chose||null,ten3:E.st.ten&&E.st.ten.slots[2]?{id:E.st.ten.slots[2],lv:E.st.ten.t[E.st.ten.slots[2]].lv,made:(E.st.cnt.craft||{})[E.st.ten.slots[2]]||0}:null,...(B.setw?{setw:B.setw}:{}),...(B.up?{up:{n:B.up,spent:Math.round(st.upSpent||0)}}:{}),...(B.region?{region:{pick:B.region,at:B.regAt||null,tm:Object.fromEntries(Object.entries(B.tm).map(([k,v])=>[k,+(v/3600).toFixed(1)])),areas:Object.fromEntries(Object.entries(B.regA).map(([k,v])=>[k,{...v,t:+(v.t/3600).toFixed(1)}]))}}:{}),coins:Math.round(st.coins),cl:Object.fromEntries(Object.entries(E.COIN_LOG).map(([k,v])=>[k,Math.round(v)])),ch:B.ch,trade:{tool:st.tool&&st.tool.on||null,toolAt:B.toolAt,cook:st.cook.lv,gard:st.gard.lv,scav:st.scav?st.scav.lv:1,jc:st.jc?st.jc.lv:1,grit:Math.round(st.grit||0),jcCut:B.jcCut||0,scavN:st.cnt.scav||0,cookH:+((B.cookT||0)/3600).toFixed(1),fish:st.fish.lv,fishH:+((B.fishT||0)/3600).toFixed(1),fishN:B.fishN||0,orderH:+((B.orderT||0)/3600).toFixed(1),orderN:B.orderN||0,bossOrd:B.bossOrd||0,bf:Object.fromEntries(E.bfDishes().map(id=>[id,st.stock[id]||0])),sel:(st.bf||{}).sel||null,main:(st.prof||{}).main||null,ten:Object.fromEntries(Object.entries((st.ten&&st.ten.t)||{}).map(([k,v])=>[k,v.lv])),tm:Object.fromEntries(['wire','screws','glass'].map(k=>[k,st.mats[k]||0]))},...(B.farm?{farm:{main:B.farm,share:+(B.farmSess/FARM_EVERY).toFixed(2),h:Object.fromEntries(Object.entries(B.farmT).map(([k,v])=>[k,+(v/3600).toFixed(1)])),tg:Object.fromEntries(Object.entries(B.farmTg).map(([k,v])=>[k,+(v/3600).toFixed(1)])),lv:B.farmLvs,end:Object.fromEntries(FARM_K.map(k=>[k,farmLv(k)])),jcPol:B.jcPol||0,pets:Object.keys((E.st.pets||{}).own||{}).filter(x=>E.PETS[x]&&E.PETS[x].tr),gate:Object.keys(E.st.tgate||{})}}:{}),...(B.rr?{rr:{n:B.rr,spent:Math.round(st.rrSpent||0)}}:{}),...(B.zc?{zc:{...B.zc,tags:(st.zc||{}).tags||0}}:{}),...(E.gemBag().length||E.gemWorn().length?{gems:{worn:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).filter(Boolean).length,0),socks:E.gemWorn().reduce((a,[,it])=>a+E.gemSocks(it).length,0),pouch:E.gemBag().length,jl:E.st.ten&&E.st.ten.t&&E.st.ten.t.jeweller?E.st.ten.t.jeweller.lv:0,up:B.gemUp,swap:B.gemSwap,tiers:E.gemWorn().flatMap(([,it])=>E.gemSocks(it).filter(Boolean).map(g=>g.t)),sk:S.gsk||{}}}:{})}}
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null,id:v.id,il:v.il||0,so:E.sockN(v),up:E.upLv(v)})),
