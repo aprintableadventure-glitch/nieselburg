@@ -7167,14 +7167,19 @@ const LAB_MEMO                  ={};
 function mapLabels(A                                          ,O         )            {const key=JSON.stringify([A,O]);if(LAB_MEMO[key])return LAB_MEMO[key];
  const all=O.concat(A.map(a=>[a.x-28,a.y-28,a.x+28,a.y+28]          ));
  const spots=A.map(a=>labSpots(a.x,a.y,a.n,a.lv).map(s=>{let c=s.c;for(const b of s.B){
-   c+=300*(Math.max(0,4-b[0])+Math.max(0,b[2]-MAP_W+4)+Math.max(0,2-b[1])+Math.max(0,b[3]-MAP_H+2));for(const o of all)c+=labHit(b,o)}return {...s,c}}).sort((p,q)=>p.c-q.c).slice(0,40));
- const pair=(p        ,q        )=>{let c=0;for(const a of p.B)for(const b of q.B)c+=labHit(a,b);return c*2};
- const pick=spots.map(s=>s[0]);
- for(let round=0,moved=true;moved&&round<8;round++){moved=false;
-  for(let i=0;i<A.length;i++){let best=pick[i],bc=1e9;for(const s of spots[i]){if(s.c>=bc)break;let c=s.c;for(let j=0;j<A.length&&c<bc;j++)if(j!==i)c+=pair(s,pick[j]);if(c<bc){bc=c;best=s}}
-   if(best!==pick[i]){pick[i]=best;moved=true}}}
+   c+=300*(Math.max(0,4-b[0])+Math.max(0,b[2]-MAP_W+4)+Math.max(0,2-b[1])+Math.max(0,b[3]-MAP_H+2));for(const o of all)c+=2*labHit(b,o)}return {...s,c}}).sort((p,q)=>p.c-q.c).slice(0,40));
+ const pair=(p        ,q        )=>{let c=0;for(const a of p.B)for(const b of q.B)c+=labHit(a,b);return c*3};
+ /* walk from several starts (the first is the cheapest place for everyone) and keep the best set; no real dice, so a map always looks the same */
+ const memo             ={},pc=(i       ,a       ,j       ,b       )=>{if(i>j)return pc(j,b,i,a);const k=((i*64+a)*64+j)*64+b;return memo[k]??=pair(spots[i][a],spots[j][b])};
+ let pick         =[],low=1e9,r=7;
+ for(let start=0;start<12;start++){const P=spots.map(s=>start?(r=(r*1103515245+12345)%2147483648)%Math.min(12,s.length):0);
+  for(let round=0,moved=true;moved&&round<8;round++){moved=false;
+   for(let i=0;i<A.length;i++){let best=P[i],bc=1e9;for(let a=0;a<spots[i].length;a++){let c=spots[i][a].c;if(c>=bc)break;for(let j=0;j<A.length&&c<bc;j++)if(j!==i)c+=pc(i,a,j,P[j]);if(c<bc){bc=c;best=a}}
+    if(best!==P[i]){P[i]=best;moved=true}}}
+  let sum=0;for(let i=0;i<A.length;i++){sum+=spots[i][P[i]].c;for(let j=0;j<i;j++)sum+=pc(i,P[i],j,P[j])}
+  if(sum<low){low=sum;pick=P}}
  const K=Object.keys(LAB_MEMO);if(K.length>30)delete LAB_MEMO[K[0]];
- return LAB_MEMO[key]=pick.map(s=>s.L)}
+ return LAB_MEMO[key]=pick.map((a,i)=>spots[i][a].L)}
 /* labels beside a circle: one see-through box over the lines, so a tap between two lines still hits the area */
 function labTap(L          )       {if(L[0].an==='middle')return '';const B=L.map(l=>labBox(l.x,l.y,l.k==='n'?l.t:LAB_LONG[l.k],LAB_FS[l.k],l.an)),
  x=Math.min(...B.map(b=>b[0])),y=Math.min(...B.map(b=>b[1])),r=Math.max(...B.map(b=>b[2])),b=Math.max(...B.map(b=>b[3]));

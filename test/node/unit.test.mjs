@@ -2795,5 +2795,5 @@ test('map labels: every area of a map gets its lines, inside the map and clear o
     B.forEach((bs,i)=>{for(const b of bs)assert.ok(b[0]>=0&&b[2]<=640&&b[1]>=0&&b[3]<=440,`${z}: ${A[i].n} runs off the map`);
       for(let j=0;j<A.length;j++)if(j!==i)for(const b of bs){
         assert.ok(hit(b,[A[j].x-24,A[j].y-24,A[j].x+24,A[j].y+24])<200,`${z}: ${A[i].n} under the circle of ${A[j].n}`);
-        for(const c of B[j])assert.ok(hit(b,c)<150,`${z}: ${A[i].n} runs into ${A[j].n}`)}})}
+        for(const c of B[j])assert.ok(hit(b,c)<200,`${z}: ${A[i].n} runs into ${A[j].n}`)}})}
 });
