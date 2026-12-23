@@ -807,7 +807,7 @@ thornsArm:v=>`Foes take ${Math.round(v*100)}% of your Armour as damage when they
 hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL:v=>perL(v,'Evasion'),defL:v=>perL(v,'Armour'),
 brd:v=>`+${+v.toFixed(1)} meal pocket space (whole spaces count)`,
 mom:v=>`Momentum: ${pct(v)} of overkill damage hits the next foe`,open:v=>`Opening shot: your first hit on each foe deals +${fl(v)} damage`,fin:v=>`Finisher: ${moreT(v,'damage')} against foes below ${pct(FIN_AT)} HP`,
-adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,adrP:v=>`Adrenaline: ${moreT(v,'damage')} for every 1% HP you are missing`,openP:v=>`Opening shot: your first hit on each foe deals ${moreT(v,'damage')}`,critX:v=>`Critical hits deal ${moreT(v,'damage')}`,combo:v=>`Combo: +${v} Damage for every hit in a row (up to ${COMBO_MAX}, a miss resets it)`,stun:v=>`${pct(v)} chance that a hit stuns: the foe’s next attack comes ${pct(STUN_DELAY)} of its attack time later`,
+adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,adrP:v=>`Adrenaline: ${moreT(v,'damage')} for every 1% HP you are missing`,openP:v=>`Opening shot: your first hit on each foe deals ${moreT(v,'damage')}`,critX:v=>`Critical hits deal ${moreT(v,'damage')}`,combo:v=>`Combo: +${+v.toFixed(1)} Damage for every hit in a row (up to ${COMBO_MAX}, a miss resets it)`,stun:v=>`${pct(v)} chance that a hit stuns: the foe’s next attack comes ${pct(STUN_DELAY)} of its attack time later`,
 bleedP:v=>incT(v,'Tetanus damage'),bleed:v=>`Tetanus bleeds an extra ${fl(v)} damage per second`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
 shield:v=>`Start every fight with a ${fl(v)} HP shield`,shieldP:v=>`Start every fight with a shield of ${pct(v)} of your Max HP`,xp:v=>incT(v,'XP'),offh:v=>`+${fl(v)} h offline time`,resp:v=>`Foes appear ${v.toFixed(1)}s faster`,rare:v=>incT(v,'rare foe chance'),
 meatC:v=>incT(v,'mystery meat chance'),brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${money(INT_CAP*COIN_SCALE*v/.01)} coins per hour)`,
@@ -842,12 +842,12 @@ const HYN2=[[{n:'Measured Swing',e:{dmg:4,acc:6}},{n:'Exploit',e:{critX:.15,apen
  [{n:'Thick and Thin',e:{def:2,hp:20}},{n:'Bandaged Up',e:{regen:.4,blk:.04}}],[{n:'Big Breakfast',e:{hp:20,dmg:3}},{n:'Pain Is Fuel',e:{adrP:.0025,hp:10}}]];
 const KD=(up,down)=>`${up}<br><span class="down">Drawback: ${down}</span>`;
 const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,twice:.5,rip:1};
-const perL=(v,n)=>`${v<0?'−':'+'}${Math.abs(v)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
+const perL=(v,n)=>`${v<0?'−':'+'}${+Math.abs(v).toFixed(3)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
 const effL=e=>Object.entries(e).map(([k,v])=>EFF[k](v));
 /* 0.128 (Ari): on items the special effects show in a few words ("5% chance of Tetanus"); the full rule sits in a fold underneath */
 const EFF_SHORT:Dict={bleedC:v=>`${pct(v)} chance of Tetanus`,scratch:v=>`${pct(v)} chance to scratch on a dodge`,scrP:v=>incT(v,'scratch damage'),psn:v=>`${pct(v)} chance of poison`,stun:v=>`${pct(v)} chance to stun`,thornBleed:v=>`${pct(v)} chance thorns cause Tetanus`,
  rip:v=>`${pct(v)} riposte`,steal:v=>`${pct(v)} chance to steal`,mom:v=>`${pct(v)} momentum`,fin:v=>`${pct(v)} more finisher damage`,open:v=>`+${fl(v)} opening shot`,openP:v=>`${pct(v)} more opening shot damage`,
- adr:v=>`+${fl(v)} adrenaline`,adrP:v=>`${pct(v)} more adrenaline damage`,combo:v=>`+${v} combo`,charge:v=>`${pct(v)} more dodge charge`,apen:v=>`${pct(v)} armour penetration`,
+ adr:v=>`+${fl(v)} adrenaline`,adrP:v=>`${pct(v)} more adrenaline damage`,combo:v=>`+${+v.toFixed(1)} combo`,charge:v=>`${pct(v)} more dodge charge`,apen:v=>`${pct(v)} armour penetration`,
  counter:v=>`${Math.round(v*100)}% counter`,blk:v=>`${Math.round(v*100)}% block`,thornsArm:v=>`${Math.round(v*100)}% of Armour as thorns`,dodgeheal:v=>`${+(+v).toFixed(2)}% heal on dodge`,
  shield:v=>`+${fl(v)} HP shield`,critdmg:v=>`+${fl(v)} critical damage`,ls:v=>`${+(v*100).toFixed(1)}% lifesteal`,killheal:v=>`+${fl(v)} HP per kill`,twice:v=>`${pct(v)} double tap`,
  shieldP:v=>`${pct(v)} shield`,hpdmg:v=>`+${pct(v)} of Max HP as damage`,trueP:v=>`${pct(v)} true damage`,intr:v=>`${pct(v)} interest`};

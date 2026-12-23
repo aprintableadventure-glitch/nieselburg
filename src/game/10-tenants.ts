@@ -185,7 +185,7 @@ const TEN:Dict<Dict>={
  /* N8 part 5 (20.12.2026): the last of the five new shops, the second from the city (city:1: unit 3 only).
     Uwe grills boxed meals from fish, prawns, mystery meat and garden herbs (14o-grill.ts): several small bonuses for a number of fights.
     Walentino teaches you to cook (pocket meals, the plate); Uwe cooks for you, in batches, and his boxes keep */
- grill:{pid:'uwe',n:'Glück’s Grill',full:'Glück’s Grill',who:'Uwe Glück',spr:'uwe',c:'#e0782a',ic:'fish',kind:'Grill house',city:1,does:'Grills boxed meals from fish, prawns and garden herbs. One box is open at a time and gives several small bonuses for 40 fights.',
+ grill:{pid:'uwe',n:'Glück’s Grill',full:'Glück’s Grill',who:'Uwe Glück',spr:'uwe',c:'#e0782a',ic:'poker',kind:'Grill house',city:1,does:'Grills boxed meals from fish, prawns and garden herbs. One box is open at a time and gives several small bonuses for 40 fights.',
   pitch:'Uwe Glück ran a grill stand at the harbour market for nineteen years, until the market became a “food hall” with a waiting list and a mission statement. Glück means luck. Uwe says he has used all of his up on the grill, which has never once let him down.',
   d:'A charcoal grill the length of a sofa, a fridge humming the same note since 1996 and a menu board with prices crossed out and written higher, three times. Uwe stands in the smoke in a vest and an apron that says KISS THE COOK, which nobody has.',
   q:[{k:'kill',n:300,m:{plank:12,rags:6},t:'A grill needs wood, and wood is pallets. Bring me some, and work up an appetite while you are out there.'},

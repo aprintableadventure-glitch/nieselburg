@@ -2766,3 +2766,20 @@ test('Watchman starts with a damage bonus, shown on his start talent', ()=>{
   /* Aim and Stamina bring no damage of their own; without this he needed 36-49 tries for the first district miniboss */
   assert.equal(e.md,.4);assert.equal(e.ma,.3);assert.equal(e.accDmg,.08);assert.equal(e.hpdmg,.02);
 });
+
+/* ---------- icons ---------- */
+test('every shop, faction trader, item and gem has an icon that exists', ()=>{
+  const {SPR,TEN,FTRADE,ITEMS,GEMS,iconOf}=game(),bad=[];
+  const need=(w,n)=>{if(!SPR['ic:'+n])bad.push(`${w}: ic:${n}`)};
+  for(const k in TEN)need('shop '+k,TEN[k].ic);
+  for(const k in FTRADE)need('trader '+k,FTRADE[k].ic);
+  for(const k in ITEMS)need('item '+k,iconOf(k));
+  for(const k in GEMS)need('gem '+k,GEMS[k].ic||'gem');
+  assert.deepEqual(bad,[]);
+});
+test('effect texts never show floating point leftovers', ()=>{
+  const {EFF}=game(),bad=[];
+  for(const k in EFF)for(const v of [.1+.05,3.3280000000000003,.1*3]){let t='';try{t=String(EFF[k](v))}catch{continue}  // keystone texts take no number
+    if(k!=='psnMax'&&/\d\.\d{4,}/.test(t))bad.push(`${k}: ${t}`)}  // psnMax is always a whole number
+  assert.deepEqual(bad,[]);
+});
