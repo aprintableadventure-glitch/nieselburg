@@ -4,7 +4,7 @@ tabClaim();
 if(location.hash.startsWith('#save=')){const code=decodeURIComponent(location.hash.slice(6));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  try{const o=JSON.parse(decodeURIComponent(escape(atob(code))));if(o&&o.lvl!=null&&!oldRound(o)&&(!localStorage.getItem(KEY)||(o.t||0)>=(st.t||0))){load(o);SC=null;save();note('Your game moved to this tab. Bookmark it, or add it to your home screen, and play here from now on.','story',true)}}catch(e){}}
 {const sec=(Date.now()-(st.t||Date.now()))/1000;if(sec>30&&!st.intro){runAway(sec);showAway()}}
-if(st.treeMsg){delete st.treeMsg;note('The talent web has changed. Your talent points were refunded.','story',true)}if(DEV_START_LV&&st.lvl<DEV_START_LV){st.lvl=DEV_START_LV;st.xp=0;SC=null;st.hp=stats().maxHp;note(`DEV build: your hero starts at level ${DEV_START_LV}.`)}capCheck();if(st.treeCapMsg){delete st.treeCapMsg;note(`The talent web now holds at most ${TREE_CAP} points; past that you choose a class and level on in its class tree. Your talent points were refunded.`,'story',true)}
+shiftNote();if(st.treeMsg){delete st.treeMsg;note('The talent web has changed. Your talent points were refunded.','story',true)}if(DEV_START_LV&&st.lvl<DEV_START_LV){st.lvl=DEV_START_LV;st.xp=0;SC=null;st.hp=stats().maxHp;note(`DEV build: your hero starts at level ${DEV_START_LV}.`)}capCheck();if(st.treeCapMsg){delete st.treeCapMsg;note(`The talent web now holds at most ${TREE_CAP} points; past that you choose a class and level on in its class tree. Your talent points were refunded.`,'story',true)}
 ensureJobs();checkLog();
 let last=Date.now();
 /* 0.127: the header's height, for the fight pinned under it on phones */

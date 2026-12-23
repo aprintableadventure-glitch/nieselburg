@@ -1935,6 +1935,31 @@ test('0.132: night shift is for gear, not XP (x1.3, at least +30, range at most 
   const id=G.AR.h_club.sp[0][0],m=G.mkFoe(id,1,null,'beefy'),p=G.mkFoe(id,1);assert.equal(m.nmod,'beefy');assert.ok(!m.elite);assert.ok(m.hp>p.hp*1.7);assert.equal(m.xp,p.xp);
 });
 
+test('double shift waits for the 1st prestige, graveyard for the 2nd (Lutz 23.12.2026)', ()=>{
+  const G=game(),{st}=G;st.ak.hall=99999;
+  assert.equal(st.prestige,0);assert.equal(G.shiftsOpen('hall'),1,'first run: day and night only');
+  G.act('shift','hall:2');assert.equal(G.shiftOf('hall'),0,'a locked shift cannot be picked');G.act('shift','hall:1');assert.equal(G.shiftOf('hall'),1);
+  assert.ok(G.shiftBox(G.AR.hall).includes('after your first prestige')&&G.shiftBox(G.AR.hall).includes('after your second prestige'));
+  st.prestige=1;assert.equal(G.shiftsOpen('hall'),2);st.prestige=2;assert.equal(G.shiftsOpen('hall'),3);
+  st.ak.hall=300;assert.equal(G.shiftsOpen('hall'),1,'the foes are still needed');
+});
+test('no shop order needs a shift that is locked on the first run', ()=>{
+  const G=game();for(const T of [...Object.values(G.TEN),G.JEWEL])for(const Q of T.q)if(Q.k==='shift')assert.ok(!G.SHIFTS[Q.s].pres,`${T.n}: ${Q.t}`);
+});
+test('saves standing on a locked shift move to the night shift and keep gear and order progress', ()=>{
+  const o=JSON.parse(fs.readFileSync(path.join(here,'saves/0131-l215.json'),'utf8'));delete o.prestige;
+  const G=game(),id=G.AR.hall.sp[0][0];o.ak.hall=5000;o.adiff={hall:3};o.act={k:'fight',a:'hall',boss:0};
+  o.c={mon:id,em:clone(G.mkFoe(id,3)),ehp:1e6,resp:0};o.cnt={...o.cnt,s1:4000,s2:900,s3:100};
+  o.ten={slots:['zomaco','copy',null],t:{zomaco:{lv:9,dl:{},q0:600},copy:{lv:9,dl:{},q0:3500}}};
+  o.bag=[{uid:99901,id:'cap',r:6,st:{hp:9},n:'Cap',val:1,sh:2}];
+  G.loadSave(clone(o));const st=G.st;
+  assert.equal(st.adiff.hall,1);assert.equal(G.shiftOf('hall'),1);assert.ok(st.shiftMsg);
+  assert.equal(st.c.em,null);assert.ok(st.c.ehp<=G.MON[id].hp,'the locked foe is gone');
+  assert.ok(st.bag.some(i=>i.uid===99901&&i.sh===2),'double shift gear stays');
+  assert.equal(G.tenProg('zomaco'),300,'300 double foes count for the new order');assert.equal(G.tenProg('copy'),500,'other shops untouched');
+  const again=clone(st);G.loadSave(again);assert.equal(G.tenProg('zomaco'),300,'converted only once');
+});
+
 test('trade tools (step 6): slot opens at trade 50, made from trade materials, one worn, values grow above 50, trade XP, saves', ()=>{
   const G=game();let st=G.st;
   assert.equal(G.toolOpen(),false,'closed with no trade at 50');assert.equal(G.toolE(),null);assert.equal(G.toolCard(),'');
