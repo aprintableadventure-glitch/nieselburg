@@ -214,8 +214,9 @@ for(const a of AREAS){const k=a.fishing||!a.sp?'':(a.sp.map(e=>MON[e[0]].kind).f
    Each shift also lets the area's rare foe drop one more of the area's one-of-a-kind items ---------- */
 const SHIFTS=[{n:'Day shift',k:0},
  {n:'Night shift',k:250,coin:3,loot:2,tier:.25,f:1.3,gap:30,span:40,xp:.5,mod:{ch:.4,drop:1.5,loot:.25},nmat:.03,gem:1.5}, /* 0.132 (Lutz): the night shift is for gear, not XP: made for 1.3 × the day top (f), at least 30 levels above it (gap), range at most 40 levels wide (span), foes give half the XP their level would (xp); mod: share of foes with one night trait (risk), which drop more (drop ×, loot + better conditions) but give no extra XP; nmat: chance per foe for a trade material (NIGHT_MATS), gem: extra gem chance in the regions */
- {n:'Double shift',k:1000,coin:6,loot:4,tier:.5,f:1.5,gap:30,span:45,xp:.5,mod:{ch:.5,drop:1.75,loot:.35},nmat:.04,gem:1.75},
- {n:'Graveyard shift',k:2500,coin:10,loot:8,tier:1,f:2,gap:30,span:50,xp:.5,mod:{ch:.6,drop:2,loot:.5},nmat:.05,gem:2}]; /* 0.132 N5 (Lutz 19.12.2026): double = 1.5 × the night top, graveyard = 2 × the double top, each at least gap levels above the shift before (never above the old ×4/×8); half XP like the night; ranges at most 45 (double) and 50 levels (graveyard) wide (Lutz 20.12.2026; was 40/80); traits, materials and gems keep rising per shift */
+ {n:'Double shift',k:1000,pres:1,coin:6,loot:4,tier:.5,f:1.5,gap:30,span:45,xp:.5,mod:{ch:.5,drop:1.75,loot:.35},nmat:.04,gem:1.75},
+ {n:'Graveyard shift',k:2500,pres:2,coin:10,loot:8,tier:1,f:2,gap:30,span:50,xp:.5,mod:{ch:.6,drop:2,loot:.5},nmat:.05,gem:2}]; /* 0.132 N5 (Lutz 19.12.2026): double = 1.5 × the night top, graveyard = 2 × the double top, each at least gap levels above the shift before (never above the old ×4/×8); half XP like the night; ranges at most 45 (double) and 50 levels (graveyard) wide (Lutz 20.12.2026; was 40/80); traits, materials and gems keep rising per shift.
+   pres (Lutz 23.12.2026): prestiges (st.prestige) needed on top of the foes: double after the 1st, graveyard after the 2nd. There is no prestige yet, so nothing raises st.prestige and both stay locked */
 /* 0.85: every harder shift is made for a multiple of the area's top level: SHIFT_STEP per shift (Fight Club ×4 then ×2: 5 → 20 → 40 → 80; garden and courtyard ×3; from the cellar on ×2).
    SHIFT_CURVE: how a typical foe's values grow with the level it is made for (value ≈ c × level^b, fitted to all areas' common foes).
    A shift foe keeps its own strengths and weaknesses: each value × (level factor)^b, but never below SHIFT_FLOOR of the curve at the new level */ /* 0.90: foes far above the area top (rares) are scaled as if they stood at RARE_CAP × the top level; shown levels never below the shift range */
@@ -272,7 +273,8 @@ for(const A of AREAS){const r=AREA_LV[A.id];if(!r||!A.sp)continue;const k=cityCo
    leave the factor out again (dxp), so the night shift stays no way to level */
 const SQUARE_XP=1.4;
 for(const A of AREAS)if(A.zone==='square'&&AREA_LV[A.id]&&A.sp)for(const[id]of A.sp){const m=MON[id];if(m&&!m.boss&&FOE_AREA[id]===A.id){m.dxp=SQUARE_XP;m.xp=Math.round(m.xp*SQUARE_XP*1000)/1000}}
-const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
+const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftPres=(d:number)=>(st.prestige||0)>=(SHIFTS[d].pres||0),shiftsOpen=aid=>SHIFTS.filter((D,d)=>(st.ak[aid]||0)>=D.k&&shiftPres(d)).length-1,
+ shiftNeed=(d:number)=>`after your ${['','first','second'][SHIFTS[d].pres||0]} prestige`; /* text for a shift that still waits for a prestige */
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
 /* ---------- area mastery: the more foes you defeat in an area, the better it gets (same tiers for every area) ---------- */
