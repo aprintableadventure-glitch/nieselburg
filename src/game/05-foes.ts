@@ -638,6 +638,7 @@ const accCrit=(S,e)=>S.sure?0:Math.min(ACC_CRIT.max,accOver(S,e)*ACC_CRIT.per)*(
 const critMulVs=(S,e)=>(S.critMul+Math.min(ACC_CRIT.mulMax,accOver(S,e)*ACC_CRIT.mul))*(1+(S.critX||0)); /* critX (0.124): crits deal X% more */
 /* damage precision (min damage as a share of max) = 30% + 70% × Accuracy ÷ (Accuracy + foe Evasion): slippery foes widen your damage range again */
 const precVs=(acc,eva)=>Math.min(1,CB.prec+(1-CB.prec)*acc/Math.max(1,acc+eva));
+const ARM_EVA=.25; /* 23.12.2026 (Lutz): share of the hero's Armour that is taken off their Evasion (stats() in 16-jobs-duels.ts); foes are not affected */
 /* 0.94 (Ari): glancing hits. Evasion above a foe's Accuracy (after its speed type) takes a share off every hit that still lands:
    (Evasion ÷ Accuracy − 1) × GRAZE_K, up to GRAZE_MAX. Twice its Accuracy: −25%, three times: −50% */
 const GRAZE_K=.25,GRAZE_MAX=.5,graze=(S,m)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],a=Math.max(1,m.acc*F.acc);return Math.max(0,Math.min(GRAZE_MAX,(S.eva/a-1)*GRAZE_K))};
