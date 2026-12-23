@@ -40,12 +40,12 @@ function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||region
 const regionZoneOpen=(z:string)=>!!(REGIONS[z]&&cityOpen()&&(DEV_OPEN||regionOf()===z)&&AREAS.some(A=>A.zone===z));
 /* where the bus stops on each region map (the loop you start from) and the signs painted over the map (x, y, text, colour, size) */
 const REGION_BUS:Dict<{x:number,y:number}>={hafenost:{x:88,y:376},stadtalt:{x:84,y:372},hofamstadt:{x:84,y:372},berggalgen:{x:84,y:372},weinburging:{x:84,y:372}};
-const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[596,96,'COLD STORE','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
+/* 23.12.2026: CANTEEN, GLASS OFFICE and COLD STORE are gone here too: those are areas, their names stand on the map */
+const REGION_SIGNS:Dict<any[]>={hafenost:[[284,258,'GATE 3','#f4efe6',11],[150,104,'HALL A','#d7ded9',10],[440,180,'BASIN 2','#9fd3ff',10]]};
 REGION_SIGNS.stadtalt=[[356,190,'CATHEDRAL','#f4efe6',11]]; /* R2 part 3: the bridge and the market hall are areas now, their names stand on the map; part 9: the sign moved right for the crypt */
 REGION_SIGNS.hofamstadt=[[164,398,'OLD BRIDGE','#d7ded9',10]]; /* R3 parts 2, 3, 5 and 8: the earlier signs are areas now, their names stand on the map; the bridge itself stays a sign */
 REGION_SIGNS.berggalgen=[[606,152,'THE LABS','#d7ded9',10]]; /* R4 parts 2, 3, 5, 6 and 8: the earlier signs are areas now, their names stand on the map; the lab block itself stays a sign; part 11: moved to the east block, the lab stores need the room */
 REGION_SIGNS.weinburging=[[340,210,'THE LAST FARM','#f4efe6',10]]; /* R5 parts 2, 3, 5 and 6: the earlier signs are areas now, their names stand on the map; the farm belongs to nobody and stays a sign */
-REGION_SIGNS.hafenost.push([150,146,'CANTEEN','#f4b0a8',10],[490,176,'GLASS OFFICE','#9fd3ff',10]); /* F1: the two faction areas */
 
 /* ---------- F1 (18.12.2026): two rival factions in every region (Lutz, 16.12.2026). A cutscene introduces both when you first clear the
    arrival area; then each has its own first areas. Around level 290 both first minibosses stand ready: whoever you beat decides your side,

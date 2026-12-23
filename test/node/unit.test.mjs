@@ -2783,3 +2783,17 @@ test('effect texts never show floating point leftovers', ()=>{
     if(k!=='psnMax'&&/\d\.\d{4,}/.test(t))bad.push(`${k}: ${t}`)}  // psnMax is always a whole number
   assert.deepEqual(bad,[]);
 });
+test('map labels: every area of a map gets its lines, inside the map and clear of the other areas', ()=>{
+  const {AREAS,mapLabels,labBox,zoneOf}=game(),FS={lv:12,n:16,p:13},LONG={lv:'Lv 000–000',p:'Cleared · ★10'};
+  const hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  const zones=[...new Set(AREAS.map(A=>zoneOf(A.id)))];assert.ok(zones.length>=9,'all maps covered');
+  for(const z of zones){const L=AREAS.filter(A=>zoneOf(A.id)===z),A=L.map(a=>({x:a.x,y:a.y,n:a.n,lv:!a.fishing})),P=mapLabels(A,[]);
+    assert.equal(P.length,A.length);
+    const B=P.map((ls,i)=>{assert.equal(ls.filter(l=>l.k==='n').map(l=>l.t).join(' '),A[i].n,'whole name shown');
+      assert.equal(ls.filter(l=>l.k==='p').length,1);assert.equal(ls.filter(l=>l.k==='lv').length,A[i].lv?1:0);
+      return ls.map(l=>labBox(l.x,l.y,l.k==='n'?l.t:LONG[l.k],FS[l.k],l.an))});
+    B.forEach((bs,i)=>{for(const b of bs)assert.ok(b[0]>=0&&b[2]<=640&&b[1]>=0&&b[3]<=440,`${z}: ${A[i].n} runs off the map`);
+      for(let j=0;j<A.length;j++)if(j!==i)for(const b of bs){
+        assert.ok(hit(b,[A[j].x-24,A[j].y-24,A[j].x+24,A[j].y+24])<200,`${z}: ${A[i].n} under the circle of ${A[j].n}`);
+        for(const c of B[j])assert.ok(hit(b,c)<200,`${z}: ${A[i].n} runs into ${A[j].n}`)}})}
+});
