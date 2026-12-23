@@ -18,6 +18,7 @@ const TARGETS={
   b7:{boss:'Big Gaz',spend:.7,hoardH:3},                     // strong: spends >=70% of its income up to Big Gaz; balance never above ~3 h of income
 };
 const BOSS=Object.keys(TARGETS.bossLv);
+const CITY=['Miniboss 1','Miniboss 2','End boss']; // district bosses, only in BOT_REGION runs (step 4 part 8)
 const NAME={'0':'Slugger','1':'Sharpshooter','2':'Runner','3':'Scavenger','4':'Doorman','5':'Survivor','0-1':'Big Hitter','0-2':'Brawler','0-3':'Scrapper','0-4':'Bulldozer','0-5':'Prizefighter','1-2':'Skirmisher','1-3':'Bounty Hunter','1-4':'Sentry','1-5':'Watchman','2-3':'Hustler','2-4':'Bodyguard','2-5':'Courier','3-4':'Squatter','3-5':'Forager','4-5':'Juggernaut'};
 const CLS=Object.keys(NAME);
 
@@ -84,6 +85,19 @@ function metrics(R){
       for(const[k,v]of Object.entries(r.cl))(src[k]=src[k]||[]).push(v>0?v/inc:-v/out)}
     M.b7[p]={n:P.length,won:g.length,spend:med(g.map(x=>x.out/Math.max(1,x.inc))),inc:med(g.map(x=>x.inc)),bal:med(g.map(x=>x.coins)),perH:med(g.map(x=>x.inc/Math.max(.1,x.h))),hoard:med(P.map(hoard)),
       src:Object.fromEntries(Object.entries(src).map(([k,a])=>[k,{share:med([...a,...Array(P.length-a.length).fill(0)]),sign:Math.sign(P.find(r=>r.cl[k])?.cl[k]||0)}]))}}
+  // districts (BOT_REGION runs): B1 per district boss, B7 from the Big Gaz win to the end boss
+  M.city=null;
+  const D=S.filter(r=>CITY.some(b=>r.first?.[b]));
+  if(D.length){const o={n:D.length,b1:{},cls:{}};
+    const row=(P,b)=>{const w=P.map(r=>r.first?.[b]).filter(Boolean);return{n:P.length,won:w.length,lvl:med(w.map(x=>x.lvl)),over:med(w.map(x=>x.over)),tries:med(w.map(x=>x.tries))}};
+    for(const b of CITY)o.b1[b]=row(D,b);
+    for(const c of CLS){const P=D.filter(r=>r.cls===c);if(P.length)o.cls[c]=Object.fromEntries(CITY.map(b=>[b,row(P,b)]))}
+    const C=D.filter(r=>r.first?.['Big Gaz']?.inc!=null&&r.first?.['End boss']?.inc!=null);
+    if(C.length){const span=r=>[r.first['Big Gaz'],r.first['End boss']];
+      const hoard=r=>{const [a,e]=span(r),c=r.ch||[],k=TARGETS.b7.hoardH;let m=0;for(let i=k;i<c.length;i++){if(c[i][0]<=a.h||c[i][0]>e.h)continue;const inc=c[i][2]-c[i-k][2];if(inc>0)m=Math.max(m,c[i][1]/inc*k)}return m};
+      const H=C.map(hoard);
+      o.b7={n:C.length,inc:med(C.map(r=>span(r)[1].inc-span(r)[0].inc)),spend:med(C.map(r=>{const [a,e]=span(r);return(e.out-a.out)/Math.max(1,e.inc-a.inc)})),perH:med(C.map(r=>{const [a,e]=span(r);return(e.inc-a.inc)/Math.max(.1,e.h-a.h)})),bal:med(C.map(r=>span(r)[1].coins)),hoard:med(H),max:Math.max(...H)}}
+    M.city=o}
   // B6 naked runs
   M.b6=naked.length?{n:naked.length,won:Object.fromEntries(BOSS.map(b=>[b,naked.filter(r=>r.first?.[b]).length]))}:null;
   return M;
@@ -145,6 +159,15 @@ if(Object.keys(B.b7).length){
   for(const sg of [1,-1]){const K=ks.filter(k=>Object.values(B.b7).some(x=>x.src[k]?.sign===sg)).sort((a,b)=>(B.b7.strong?.src[b]?.share||0)-(B.b7.strong?.src[a]?.share||0));if(!K.length)continue;
     out.push('',sg>0?'Income by source (median share of all income):':'Spending by purpose (median share of all spending):','','| source | '+P.join(' | ')+' |','|---|'+P.map(()=>'---|').join(''),
       ...K.map(k=>`| ${k} | `+P.map(p=>vv(A.b7[p],B.b7[p],y=>y?.src[k]?sh(y.src[k].share):'-')).join(' | ')+' |'))}
+  out.push('')}
+
+// districts
+if(B.city){const a=A.city,x=B.city;
+  out.push('### Districts: bosses (B1) and coins (B7), strong','','| boss | won | median level | over boss (goal +0 to +5%) | tries | met |','|---|---|---|---|---|---|');
+  for(const b of CITY)out.push(`| ${b} | ${vv(a?.b1[b],x.b1[b],y=>y?`${y.won}/${y.n}`:'-')} | ${vv(a?.b1[b],x.b1[b],y=>r0(y?.lvl))} | ${vv(a?.b1[b],x.b1[b],y=>pc(y?.over))} | ${vv(a?.b1[b],x.b1[b],y=>r0(y?.tries))} | ${ok(x.b1[b].over!=null&&dist(x.b1[b].over,...T.b1.strong)===0)} |`);
+  out.push('','Median win level / tries per class:','','| class | '+CITY.join(' | ')+' |','|---|'+CITY.map(()=>'---|').join(''));
+  for(const c of CLS)if(x.cls[c])out.push(`| ${NAME[c]} (${c}) | `+CITY.map(b=>vv(a?.cls[c]?.[b],x.cls[c][b],y=>y?`${r0(y.lvl)} / ${r0(y.tries)}`:'-')).join(' | ')+' |');
+  if(x.b7)out.push('',`Coins from the ${T.b7.boss} win to the end boss (medians): income ${vv(a?.b7,x.b7,y=>r0(y?.inc))} (${vv(a?.b7,x.b7,y=>r0(y?.perH))} per hour), spent ${vv(a?.b7,x.b7,y=>sh(y?.spend))} (goal ≥${T.b7.spend*100}%), balance at the end boss ${vv(a?.b7,x.b7,y=>r0(y?.bal))}, peak balance ${vv(a?.b7,x.b7,y=>r2(y?.hoard))} h of income (goal ≤${T.b7.hoardH}; highest run ${vv(a?.b7,x.b7,y=>r2(y?.max))}).`);
   out.push('')}
 
 // B5
