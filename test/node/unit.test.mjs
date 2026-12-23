@@ -324,6 +324,8 @@ test('25% of the hero’s Armour comes off their Evasion, never below 0', ()=>{
   const foe={...g.mkFoe('rat',0),acc:20},ch=g.foeHit(foe,S);assert.ok(ch>0&&ch<=.95,'a foe’s hit chance stays sane at 0 Evasion');
 });
 
+test('the bot knows FLEE: exported from the game for its kill-time check', ()=>{assert.equal(game().FLEE,90)});
+
 /* ---------- E3 rerolling ---------- */
 test('reroll: closed before Big Gaz and before the regions, opens with both', ()=>{
   const g=game();const it=g.mkItem('plunger',{r:5,il:200});g.st.coins=1e9;
