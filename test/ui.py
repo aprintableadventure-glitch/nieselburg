@@ -558,5 +558,28 @@ with sync_playwright() as p:
         if 'Carsten' not in pg.locator('#main svg.map').first.inner_html():errs.append('Weinburging map lacks the lodger window')
         if os.environ.get('UI_SHOT'):pg.locator('#main svg.map').first.screenshot(path=os.environ['UI_SHOT'])
     except Exception as e:errs.append('Weinburging lodger: '+str(e)[:120])
+    # every shop on the block's ground floor: the block map draws all three signs and each counter opens (Glück's Grill once took the whole map down)
+    for trio in(('zomaco','phone','laser'),('batrick','vend','second'),('spoke','display','copy'),('zomaco','phone','grill')):
+        sv=json.load(open(os.path.join(here,'node/saves/0131-l215.json')));sv.setdefault('flags',{})['boss_busstop']=1;sv['region']='hafenost';sv['zone']='block';sv['intro']=False;sv['csq']=[]
+        sv['ten']={'slots':list(trio),'t':{k:{'lv':8,'dl':{},'q0':0} for k in trio}}
+        pg.close();pg=b.new_page(viewport={'width':1280,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg.add_init_script("localStorage.setItem('nieselburg-dev2',"+json.dumps(json.dumps(sv))+")")
+        pg.goto(url);pg.wait_for_timeout(600);pg.keyboard.press('Enter');pg.wait_for_timeout(800);clear()
+        try:
+            for k in range(4):
+                try:pg.locator('#nav [data-a="tab"][data-v="adventure"]').click(timeout=1500);break
+                except Exception:
+                    if k==3:raise
+                    pg.wait_for_timeout(400);clear()
+            pg.wait_for_timeout(300);clear()
+            z=pg.locator('[data-a="zone"][data-v="block"]')
+            if z.count():z.first.dispatch_event('click');pg.wait_for_timeout(300);clear()
+            for i,k in enumerate(trio):
+                n=pg.locator(f'svg.map [data-a="area"][data-v="unit{i}"]')
+                if not n.count():errs.append(f'block map lacks the shop {k}');continue
+                n.first.dispatch_event('click');pg.wait_for_timeout(250);clear()
+                if 'level 8' not in pg.locator('#main').inner_text().lower():errs.append(f'counter of {k} did not open')
+            if os.environ.get('UI_SHOT_SHOPS') and trio[2]=='grill':pg.screenshot(path=os.environ['UI_SHOT_SHOPS'])
+        except Exception as e:errs.append('shops '+','.join(trio)+': '+str(e)[:120])
     print('tabs',seen);print('errors',errs[:5]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav

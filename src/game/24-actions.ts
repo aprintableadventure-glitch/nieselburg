@@ -133,7 +133,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'gemcrack':{const n=gemCrack(+v);if(n){note(`Ground into ${n} Glitter Grit.`);if(ui.gsel===+v)ui.gsel=0}break}
  case'gemsell':{const g=gemBag().find(x=>x.uid===+v);if(g&&gemSell(g.uid)){note(`Sold ${gemName(g)} for ${fmt(GEM_SELL[g.t-1])} coins.`);if(ui.gsel===g.uid)ui.gsel=0}break}
  case'sella':ui.sellAll=true;break;case'sellano':ui.sellAll=false;break;
- case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&!hasGems(it)&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);coin(g,'sell');note(`Sold ${n} items for ${money(g)} coins.`,'good',true);break}
+ case'sella2':{ui.sellAll=false;let g=0,n=0;SC=null;st.bag=st.bag.filter(it=>{if(!it.u&&!it.lock&&!hasGems(it)&&it.r<=SELL_UPTO){g+=it.val;n++;return false}return true});g=r2(g);coin(g,'sell');note(`Sold ${n} item${n===1?'':'s'} for ${money(g)} coins.`,'good',true);break}
  case'sktog':{if(!SKILLS[v])break;st.skOff=st.skOff||{};if(st.skOff[v])delete st.skOff[v];else st.skOff[v]=1;break}
  case'lfopen':ui.lfOpen=!ui.lfOpen;break;
  case'lfup':lfOf().upto=Math.max(-1,Math.min(LF_MAX,+v));break;

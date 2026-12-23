@@ -36,7 +36,8 @@ clip:["..kkkk..",".kkyykk.","kwwwwwwk","kwkkkkwk","kwwwwwwk","kwkkkwwk","kwwwwww
 star:["...kk...","...ky...","kkkyykkk",".kyyyyk.","..kyyk..",".kykkyk.",".kk..kk.","........"]});
 const SIL={__all:'#3a424c'}; /* silhouette: every pixel one colour */
 const sprC={};
-function sprCanvas(name,ov){const m=SPR[name],c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=palSnap((ov&&(ov.__all||ov[ch]))||(SPAL[name]&&SPAL[name][ch])||PAL[ch]||'#f0f');x.fillRect(i,j,1,1)}});return c}
+/* a sprite that does not exist is drawn as one empty pixel, so a wrong name can never take a whole map down (a unit test checks the names) */
+function sprCanvas(name,ov){const m=SPR[name]||['.'],c=document.createElement('canvas');c.width=m[0].length;c.height=m.length;const x=c.getContext('2d');m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=palSnap((ov&&(ov.__all||ov[ch]))||(SPAL[name]&&SPAL[name][ch])||PAL[ch]||'#f0f');x.fillRect(i,j,1,1)}});return c}
 function sprUrl(name,ov?){name=stBig(name);const key=name+(ov?JSON.stringify(ov):'');let u=sprC[key];if(!u)u=sprC[key]=sprCanvas(name,ov).toDataURL();return u}
 /* animation sheets for the fight stage, made from one sprite: 4 frames side by side. 0-1 idle (breathing, flapping or rolling), 2 wind-up, 3 strike.
    dir = +1 when the figure faces right (the hero), -1 for foes. kind: walk (upper body moves), fly (whole body bobs), roll (jiggles), still */
