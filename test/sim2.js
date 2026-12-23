@@ -19,7 +19,7 @@ const W={resF:12,resC:12,resL:12,resA:36,dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4
 const DEF_K=['resF','resC','resL','resA','def','eva','hp','regen','dodgeheal','killheal','ls','blk','shield','resp','brgH','intr'];
 const OFF_K=['dmg','acc','crit','critdmg','spd','pierce','apen','twice','counter','mom','open','openP','fin','adr','adrP','critX','combo','stun','bleed','rip','psn','psnMax','bleedC','bleedP','steal','thorns','thornsArm','thornBleed','bleedHp','psnP','psnSpd','bleedSpd','offh'];
 function sc(e,S,w=W){let v=0;for(const[k,x]of Object.entries(e||{})){if(typeof x!=='number')continue;
- if(k==='dmgP'||k==='md')v+=x*S.dmax*w.dmg;else if(k==='accP'||k==='ma')v+=x*S.acc*w.acc;else if(k==='evaP'||k==='me')v+=x*S.eva*w.eva;else if(k==='defP'||k==='mr')v+=x*S.def*w.def;else if(k==='hpP'||k==='mh')v+=x*S.maxHp*w.hp;
+ if(k==='dmgP'||k==='md')v+=x*S.dmax*w.dmg;else if(k==='accP'||k==='ma')v+=x*S.acc*w.acc;else if(k==='evaP'||k==='me')v+=x*(S.eva+(S.evaCut||0))*w.eva;else if(k==='defP'||k==='mr')v+=x*S.def*w.def;else if(k==='hpP'||k==='mh')v+=x*S.maxHp*w.hp;
  else if(k==='regenP')v+=x*S.maxHp*w.regen;else if(k==='thornsArm')v+=x*S.def*w.thorns; /* thorns from Armour scale with the Armour you have */else if(k==='retal')v+=x*S.dmax*w.dmg*.5;else if(k==='scrP')v+=x*(S.scratch||0)*((S.thornsTot||0)*.33+(S.eva||0)*.1)*w.dmg*.3;else if(k==='scratch')v+=x*((S.thornsTot||0)*.33+(S.eva||0)*.1)*w.dmg*.3; /* scratches on dodge */ /* Payback: an extra hit after a landed foe hit */else if(k==='killhealP')v+=x*S.maxHp*w.killheal;else if(k==='trueP')v+=x*S.dmax*w.dmg;else if(k==='mi')v-=x*w.spd*3;else if(k==='aspd')v+=x*S.int*w.spd;else if(k==='regenI')v+=x*(S.regen||0)*w.regen;else if(k==='mc')v+=x*5;
  else if(k==='hpdmg')v+=x*S.maxHp*w.dmg;else if(k==='defDmg')v+=x*S.def*w.dmg;else if(k==='evaDmg')v+=x*S.eva*w.dmg;else if(k==='accDmg')v+=x*S.acc*w.dmg;else if(k==='ghost'&&dirs.includes(4))v-=1e6;else if(k.endsWith('L')&&w[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]])v+=x*E.st.lvl*w[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]];
  else if(k.startsWith('k_'))v+=30;else v+=(w[k]||0)*x}return v}
@@ -65,6 +65,8 @@ function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.
   if(d.accR>=7)w.eva=0; /* far above the foe's Accuracy: floor reached */
   if(E.armRed(S.def,d.raw)>=.84)w.def*=.2; /* Armour at the 85% cap: only the flat part still grows */
   if(d.fdps<=(S.regen||0)){for(const k of DEF_K)if(k in w)w[k]*=.3}}
+ /* 23.12.2026: a point of Armour also takes ARM_EVA Evasion off, as long as there is any left */
+ if(S.eva>0&&!S.ghost)w.def-=(E.ARM_EVA||0)*w.eva;
  /* resistances: worth as much Max HP as the share of incoming damage they take away (0 where no foe has an element) */
  const es=elemShare(),rw=x=>S.maxHp*x*W.hp*fd;w.resF=rw(es.fire);w.resC=rw(es.cold);w.resL=rw(es.light);w.resA=rw(es.fire+es.cold+es.light);
  return w}

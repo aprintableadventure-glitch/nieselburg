@@ -68,6 +68,7 @@ function stats(){if(SC)return SC;const t=({} as Dict),add=e=>{for(const[k,v]of O
  if(K('u_oneeye')){S.crit=Math.min(1,S.crit*UQ_K.oneeye.crit);S.acc=Math.round(S.acc*UQ_K.oneeye.acc)}
  if(K('u_eva2def')){S.def+=Math.round(S.eva*UQ_K.eva2def);S.blk=0}
  if(K('u_rota')){const a=S.acc;S.acc=S.eva;S.eva=a}
+ S.evaCut=Math.min(S.eva,Math.round(S.def*ARM_EVA));S.eva-=S.evaCut; /* 23.12.2026 (Lutz): Armour is heavy, 25% of it comes off your Evasion (never below 0). Hero only, on the final values, before Evasion is turned into damage below */
  if(S.sugar)S.sugar=Math.max(1,Math.round(S.maxHp*KS.sugar.cost)); /* Sugar Rush: each attack costs a share of Max HP */
  if(!S.blood)S.regen+=S.maxHp*g('regenP'); /* % of Max HP per second (Bloodthirst: no regeneration) */
  S.regen*=1+g('regenI'); /* E0 (17.12.2026): increased life regeneration scales all of it (flat and % of Max HP) */

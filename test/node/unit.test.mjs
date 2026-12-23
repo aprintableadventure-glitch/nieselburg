@@ -307,11 +307,21 @@ test('unique effects: a worn unique grants its keystone or rule, also on items f
   const base=g.stats();
   wear('pipe','main');let S=g.stats();assert.equal(S.sure,1,'Lead Pipe grants Steady Aim (always hit)');assert.equal(S.crit,0,'no crits with Steady Aim');
   st.eq.main=null;wear('rota','trinket1');S=g.stats();const fx=g.UQ_FX.rota.e;g.UQ_FX.rota.e={};const noSwap=g.stats();g.UQ_FX.rota.e=fx;
-  assert.equal(S.acc,noSwap.eva,'Rota: Accuracy becomes Evasion');assert.equal(S.eva,noSwap.acc,'Rota: Evasion becomes Accuracy');
+  assert.equal(S.acc,noSwap.eva+noSwap.evaCut,'Rota: Accuracy becomes Evasion (before Armour takes its share)');assert.equal(S.eva+S.evaCut,noSwap.acc,'Rota: Evasion becomes Accuracy');
   st.eq.trinket1=null;const old={...wear('socks','feet')};/* an old save item: same id, no new fields */st.eq.feet=old;S=g.stats();
   const without=(()=>{st.eq.feet=null;const s=g.stats();st.eq.feet=old;return s})();
   assert.equal(S.blk,0,'Spider-Silk Socks: no block');assert.ok(S.def>=without.def+Math.round(S.eva*g.UQ_K.eva2def)-1,'Spider-Silk Socks: Evasion adds Armour');
   assert.ok(base.maxHp>0);
+});
+
+/* ---------- 23.12.2026: Armour weighs on Evasion ---------- */
+test('25% of the hero’s Armour comes off their Evasion, never below 0', ()=>{
+  const g=game(),st=g.st;for(const k in st.eq)st.eq[k]=null;
+  const wear=(def,eva)=>{st.eq.body={...g.mkItem('plunger',{r:0,il:1}),st:{def,eva},af:[],tag:null};g.resetSC();return g.stats()};
+  const bare=wear(0,0),d0=bare.def,e0=bare.eva+bare.evaCut;
+  let S=wear(100-d0,50-e0);assert.equal(S.def,100,'Armour itself stays whole');assert.equal(S.eva,25,'100 Armour and 50 Evasion leave 25');assert.equal(S.evaCut,25);
+  S=wear(1000-d0,50-e0);assert.equal(S.eva,0,'never below 0');assert.equal(S.evaCut,50);
+  const foe={...g.mkFoe('rat',0),acc:20},ch=g.foeHit(foe,S);assert.ok(ch>0&&ch<=.95,'a foe’s hit chance stays sane at 0 Evasion');
 });
 
 /* ---------- E3 rerolling ---------- */
