@@ -280,6 +280,8 @@ test('affix tooltip: value, tier range and top tier', ()=>{
   assert.equal(g.afLine({il:5,af:[]}),'','no affixes, no line');
   const e={dmg:12},card=g.effI(e,'x',it,'MID');assert.match(card,/^\+12 Damage.*MID<details/,'bonuses first, then sockets and comparison, then the fold');
   assert.ok(card.indexOf('Prefix')>card.indexOf('<summary>Details'),'affixes only in the fold');assert.equal(g.effI(e,'x',{il:5,af:[]}),g.effShort('dmg',12),'nothing to unfold, no fold');
+  /* a value that stands there as an affix has no second line with its full rule; other special values keep theirs */
+  const two=g.effI({critdmg:4,blk:.05},'x',{il:23,af:[['punchline',0,4]]}).replace(/title="[^"]*"/g,'');assert.ok(!two.includes('Critical hits deal'),'no double line');assert.match(two,/\+4 critical damage/);assert.match(two,/<div>[^<]*block/i,'block keeps its rule');
 });
 test('loot filter: keeps items by affix count and top tiers, sells the rest', ()=>{
   const g=game();g.st.lf={upto:3,sets:{},keep:{},keepSet:false,ban:{}};

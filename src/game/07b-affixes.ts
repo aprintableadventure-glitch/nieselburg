@@ -84,7 +84,7 @@ const dropIl=(aid:string,boss:boolean,shift:number,home?:string)=>{const r=(boss
 /* E4: affix list in the item's "Details" fold: "iLvl 120", then the two columns. Each affix shows its own value, the value range
    of its tier and the best tier its item level allows when you hover or tap it */
 function afTip(it:Dict,k:string,t:number,v:number):string{const A=AFFIXES[k];if(!A)return '';const[r0,r1]=afRange(A,t),top=afTopTier(it.il||1);
- return `${A.p?'Prefix':'Suffix'}, tier ${t+1}: ${effShort(A.k,v)} (this tier rolls ${effShort(A.k,r0)} to ${effShort(A.k,r1)}). Item level ${it.il||'?'} allows up to tier ${top+1}${t>=top?', so this is a top roll':''}.`}
+ return `${A.p?'Prefix':'Suffix'}, tier ${t+1}: ${effShort(A.k,v)} (this tier rolls ${effShort(A.k,r0)} to ${effShort(A.k,r1)}).${EFF_SHORT[A.k]?` ${EFF[A.k](v)}.`:''} Item level ${it.il||'?'} allows up to tier ${top+1}${t>=top?', so this is a top roll':''}.`}
 /* how many affixes of an item rolled the best tier its item level allows */
 const afTopN=(it:Dict)=>(it.af||[]).filter(([k,t])=>AFFIXES[k]&&t>=afTopTier(it.il||1)).length;
 /* Lutz 22.12.2026: prefixes on the left, suffixes on the right, each under its own heading; an empty side shows a dash */
