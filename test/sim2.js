@@ -129,7 +129,8 @@ function wear(m){const st=E.st;let S=E.stats(),w=weights(S,m);
    district's own set and the night sets, looks at them every SETW_EVERY seconds and measures 2, 4, 6 or 8 pieces worn together (bonus included)
    against the gear worn now; the best combination goes on if it is a gain. Pieces under SETW_IL of the hero's level are not kept.
    Off by default: in 8 runs each, both with and without the SETW_MIN margin, it was no faster than wearing single pieces (test/results-0132-b6-shops-sets.jsonl);
-   the district's set pieces do not grow with the areas, so the bonus only pays for what they lack. */
+   the district's set pieces did not grow with the areas then. They do since part 7 (dsetPow in 07-items.ts): 40 runs with BOT_SETW=1 are level with single
+   pieces now (test/results-0132-b7-setgrow.jsonl, rows sets), so it stays off and older runs stay comparable. */
 const SETW_EVERY=600,SETW_IL=.85,SETW_ROOM=.5,SETW_MIN=.1; /* kept pieces fill at most SETW_ROOM of the bag, so new finds still fit */ /* A set must beat the worn gear by SETW_MIN (log units of the objective): the old items are sold and their rerolls with them. Without that
    margin the bot changed sets up to 19 times, and class 0 needed 40 instead of 17 tries for its end boss */
 const setwOn=()=>P.real&&P.sets&&B.setWhole&&!B.naked&&!!E.st.region&&E.rerollOpen();

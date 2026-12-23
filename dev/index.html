@@ -2317,9 +2317,19 @@ const SETS_NIGHT=SETS.filter(X=>X.night),NSET_CH=.02,NSET_TAG=.3,NSET_X=.8,NSET_
 /* gear strength of an area: mean of its foes' gear (stat points per slot budget, see STAT_PER_PT), so a night piece fits the area it drops in;
    areas without a gear list fall back to their level (about level/18). Worked out on first use, since region gear is added later */
 const NSET_POW             ={};
-const nsetPow=(aid       )=>{if(NSET_POW[aid]!=null)return NSET_POW[aid];const A=AR[aid],ids=new Set        ();for(const[f]of(A&&A.sp)||[])for(const[d]of(MON[f]&&MON[f].d)||[])if(ITEMS[d]&&!ITEMS[d].uq)ids.add(d);
- let p=0;for(const d of ids){const B=ITEMS[d];let q=0;for(const[k,v]of Object.entries(B.st                ))if(STAT_PER_PT[k])q+=v/STAT_PER_PT[k];p+=q/(SLOT_BUDGET[B.sl]||4)}
- const r=areaTab(aid);return NSET_POW[aid]=NSET_X*(ids.size?p/ids.size:r?Math.max(.4,(r[0]+r[1])/2/18):1)};
+/* stat points of an item's base values per point of its slot budget */
+const gearPow=(id       )=>{const B=ITEMS[id];let q=0;for(const[k,v]of Object.entries(B.st                ))if(STAT_PER_PT[k])q+=v/STAT_PER_PT[k];return q/(SLOT_BUDGET[B.sl]||4)};
+/* normal gear on the drop lists of an area's foes */
+const areaGear=(aid       )=>{const A=AR[aid],ids=new Set        ();for(const[f]of(A&&A.sp)||[])for(const[d]of(MON[f]&&MON[f].d)||[])if(ITEMS[d]&&!ITEMS[d].uq)ids.add(d);return[...ids]};
+const nsetPow=(aid       )=>{if(NSET_POW[aid]!=null)return NSET_POW[aid];const ids=areaGear(aid);let p=0;for(const d of ids)p+=gearPow(d);
+ const r=areaTab(aid);return NSET_POW[aid]=NSET_X*(ids.length?p/ids.length:r?Math.max(.4,(r[0]+r[1])/2/18):1)};
+/* step 4 part 7: a district set's own pieces grow with the area they drop in, on every shift. Factor on their flat values: how much stronger the area's
+   own gear is than the set's piece for the same slot, mean over that gear (two-handers left out, they carry two slots), times DSET_X, never below the
+   values in the table. All eight pieces share the factor. Items that dropped before keep their values */
+const DSET_X=1,DSET_POW             ={};
+const dsetPow=(aid       ,id       )=>{const X=SET_OF[id];if(!X||!X.reg)return 1;const K=aid+':'+X.id;if(DSET_POW[K]!=null)return DSET_POW[K];
+ const q=areaGear(aid).filter(d=>!ITEMS[d].th).map(d=>{const i=X.items.find(i=>ITEMS[i].sl===ITEMS[d].sl);return i?gearPow(d)/gearPow(i):0}).filter(v=>v>0);
+ return DSET_POW[K]=q.length?Math.max(1,DSET_X*q.reduce((a,v)=>a+v,0)/q.length):1};
 const rollSet=(id,ch,sh=0)=>{if(R()>=ch)return null;if(SETS_RARE.length&&R()<RARE_SET_CH)return SETS_RARE[fl(R()*SETS_RARE.length)].id;const ban=(typeof st!=='undefined'&&st&&st.lf&&st.lf.ban)||{},NB=sh?SETS_NIGHT.filter(X=>!ban[X.id]):[];if(NB.length&&SET_OF[id]&&SET_OF[id].night&&!ban[SET_OF[id].id]&&R()<SET_HOME)return SET_OF[id].id;if(NB.length&&R()<NSET_TAG)return NB[fl(R()*NB.length)].id;const RG=typeof st!=='undefined'&&st&&AR[st.area]&&AR[st.area].reg&&SETS.find(X=>X.reg===AR[st.area].reg);if(RG&&!ban[RG.id]&&SET_OF[id]!==RG&&R()<SET_REG_TAG)return RG.id;const pool=SETS_COMMON.filter(X=>!ban[X.id]),P=pool.length?pool:SETS_COMMON,H=SET_OF[id];return(H&&!H.rare&&!ban[H.id]&&R()<SET_HOME?H:P[fl(R()*P.length)]).id}; /* 0.117: sets banned in the loot filter never roll */
 /* one-of-a-kind items (uq = rank): fixed stats, never in other conditions */
 Object.assign(ITEMS,{
@@ -6596,7 +6606,7 @@ function wikiSets(){const nW=X=>setWorn(X),best=X=>(st.setBest||{})[X.id]||0;
  return `<p class="mute">Every item can carry a set, in any slot. Wear several items of the same set to get its bonuses at 2, 4, 6 and 8 pieces. Themed pieces carry their own set more often.</p>
  ${SETS.map(X=>{const nf=X.items.filter(everFound).length;
   return `<div class="card stackv"><div class="row"><b class="pix" style="color:${X.c}">${esc(X.n)}</b><span class="tag" style="color:${X.c}">${esc(X.dir).toUpperCase()}</span>${X.rare?'<span class="tag" style="color:var(--gold)">RARE</span>':''}<span class="mute small" style="margin-left:auto">worn now ${nW(X)} · best ${best(X)} / 8</span></div>
-  <div class="small mute">${X.fishing?'Only comes out of the fountain.':X.rare?'Very rare: about one set item in a hundred carries it, from any foe.':X.reg?`District set: only drops inside ${REGIONS[X.reg]&&st.region===X.reg?esc(REGIONS[X.reg].n):'a district across town'}, from every foe there.`:`Themed drops: ${areaName(X.area)}.`}</div>
+  <div class="small mute">${X.fishing?'Only comes out of the fountain.':X.rare?'Very rare: about one set item in a hundred carries it, from any foe.':X.reg?`District set: only drops inside ${REGIONS[X.reg]&&st.region===X.reg?esc(REGIONS[X.reg].n):'a district across town'}, from every foe there. The set’s own pieces get stronger with the area they drop in.`:`Themed drops: ${areaName(X.area)}.`}</div>
   ${[2,4,6,8].map(k=>`<div class="stat"><span class="${nW(X)>=k?'':'mute'}">${nW(X)>=k?'✓':'·'} ${k} pieces</span><span style="text-align:right">${effS(X.b[k])}</span></div>`).join('')}
   <div class="row" style="gap:6px;flex-wrap:wrap">${X.items.map(id=>{const f=everFound(id);return `<span class="pill ${f?'on':''}" title="${f?esc(ITEMS[id].n):'not found yet'}">${f?itemIcon({id},16):spr('ic:'+iconOf(id),16,SIL)} ${esc(ITEMS[id].n)}</span>`}).join('')}</div><div class="nums">${nf} / ${X.items.length} themed pieces found</div></div>`}).join('')}`}
 function wikiPets(){const area=id=>Object.keys(PET_AREA).find(a=>PET_AREA[a].includes(id)),from=(P,a)=>P.tr?`${PROF[P.tr]?PROF[P.tr].n:P.tr} level ${TPET_LV}`:areaName(a);
@@ -6993,7 +7003,7 @@ function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),NM=m.nmo
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*FIGHT_COIN*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);coin(coins,m.boss?'boss':'fight');st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
  for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*ITEM_DROP*L.loot*E.drop)got.push(drop(id,L,sb));
- if(SP.length&&R()<SET_CH*ITEM_DROP*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(SP[fl(R()*SP.length)],L,sb));
+ if(SP.length&&R()<SET_CH*ITEM_DROP*L.loot*E.drop*(rareF?SET_RARE:1)){const id=SP[fl(R()*SP.length)];got.push(drop(id,{...L,ilv:(L.ilv||1)*dsetPow(A.id,id)},sb))} /* step 4 part 7: district set pieces grow with the area */
  if(m.shift&&!a.boss&&R()<NSET_CH*ITEM_DROP*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(NSET_PIECES[fl(R()*NSET_PIECES.length)],{...L,ilv:(L.ilv||1)*nsetPow(A.id)},sb)); /* N6: night sets, only on harder shifts */
  if(A.reg&&R()<(a.boss?GEM_BOSS:GEM_CH*(rareF?GEM_RARE:1))*L.loot*E.drop*(a.boss?1:D.gem||1))got.push(dropGem(L.il));
  if(D.nmat&&!a.boss&&R()<D.nmat*E.drop){const k=NIGHT_MATS[fl(R()*NIGHT_MATS.length)],g=addMat(k,1+fl(R()*2));if(g)got.push(MATS[k].n+(g>1?' ×'+g:''))} /* 0.132: night-only trade materials */ /* E6: gems drop only in the regions */
