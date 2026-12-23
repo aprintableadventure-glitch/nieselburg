@@ -562,6 +562,9 @@ Lutz, 21.12.2026: Prestige („new journey“, bisher V5) ist vorerst herausgeno
 
 ## 6. Entscheidungen und offene Widersprüche
 
+Entschieden (Lutz, 23.12.2026):
+- **Double shift erst nach dem 1. Prestige, Graveyard shift erst nach dem 2.** (`pres` in `SHIFTS`, Zähler `st.prestige`), zusätzlich zu den 1.000 bzw. 2.500 Gegnern im Gebiet. Da es noch kein Prestige gibt, sind beide vorerst für alle gesperrt; Night shift unverändert. Wer Prestige baut, muss `st.prestige` hochzählen und über den Durchgang behalten. Der letzte Auftrag von acht Läden (vorher 500 Gegner auf der Double shift) braucht jetzt 1.500 Gegner auf der Night shift, wie bei CopyFix und Glück’s Grill (Zahl: Agent).
+
 Entschieden (Lutz, 21.12.2026, nachts):
 - **Prestige ist vorerst herausgenommen.** Zuerst werden alle Stadtteile mit allen neuen Features und der Balance fertig; was danach kommt, wird dann besprochen. Ältere Stellen, die Prestige oder V5 erwähnen („übersteht Prestige“, „mit Prestige neu“), beschreiben frühere Pläne und sind keine Aufgabe.
 
