@@ -266,6 +266,11 @@ const CITY_COIN={x:8,lv:230,b:1.5};
 const cityCoin=(A:any,L:number)=>A.reg||A.tst>1?CITY_COIN.x*(L/CITY_COIN.lv)**CITY_COIN.b:1;
 for(const A of AREAS){const r=AREA_LV[A.id];if(!r||!A.sp)continue;const k=cityCoin(A,(r[0]+r[1])/2);if(k===1)continue;
  for(const[id]of A.sp){const m=MON[id];if(m&&!m.boss&&FOE_AREA[id]===A.id)m.c=m.c.map(v=>Math.round(v*k))}}
+/* 23.12.2026 (step 4 part 9): Day shift foes on the market square give more XP. Since the night shift is for gear (half XP, SHIFTS[1].xp), the way to level 100 took
+   longer than the goal of 20 h (B5), and the square is most of that way (levels 52-80). Only the Day shift: harder shifts and the late Bus Shelter (AREA_LATE)
+   leave the factor out again (dxp), so the night shift stays no way to level */
+const SQUARE_XP=1.4;
+for(const A of AREAS)if(A.zone==='square'&&AREA_LV[A.id]&&A.sp)for(const[id]of A.sp){const m=MON[id];if(m&&!m.boss&&FOE_AREA[id]===A.id){m.dxp=SQUARE_XP;m.xp=Math.round(m.xp*SQUARE_XP*1000)/1000}}
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftsOpen=aid=>SHIFTS.filter(D=>(st.ak[aid]||0)>=D.k).length-1;
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
@@ -300,11 +305,11 @@ const ETRAIT={
 const LATE_MON={};
 /* a late area's foes (AREA_LATE) move along FOE_CURVE from their base level to the late level's middle; HP, damage, Accuracy, Evasion, Armour and XP */
 const lateBase=id=>{const L=lateOf(FOE_AREA[id]),B=MON[id];if(!L||B.boss)return B;if(LATE_MON[id])return LATE_MON[id];const Lc=(L.lv[0]+L.lv[1])/2,k=x=>fCurve(x,Lc)/fCurve(x,B.lv),q=(v,x)=>Math.round(v*k(x));
- const m={...B,dm:B.dm.map(v=>Math.max(1,q(v,'dmg'))),lv:Math.round(Lc),hp:q(B.hp,'hp'),acc:q(B.acc,'acc'),eva:q(B.eva,'eva'),arm:q(B.arm,'arm'),xp:Math.round(B.xp*k('xp')*1000)/1000};if(B.hp0)m.hp0=q(B.hp0,'hp');return LATE_MON[id]=m};
+ const m={...B,dm:B.dm.map(v=>Math.max(1,q(v,'dmg'))),lv:Math.round(Lc),hp:q(B.hp,'hp'),acc:q(B.acc,'acc'),eva:q(B.eva,'eva'),arm:q(B.arm,'arm'),xp:Math.round(B.xp/(B.dxp||1)*k('xp')*1000)/1000,dxp:1};if(B.hp0)m.hp0=q(B.hp0,'hp');return LATE_MON[id]=m};
 function mkFoe(id,d,ts?,nt?){const B=lateBase(id),m={...B,dm:[...B.dm]};
  if(d){const r=areaTab(FOE_AREA[id]),Lm=r?r[1]:Math.max(5,B.lv),F=shiftF(FOE_AREA[id],d),f=F*(B.lv>Lm*RARE_CAP?Lm*RARE_CAP/B.lv:1),Lt=Lm*F,lo=SHIFTS[d].span&&r&&Math.round(Lt)-SHIFTS[d].span>Math.round(Lt*.75)?Math.round(Lt)-SHIFTS[d].span:0,Ls=Math.max(Math.min(B.lv,Lm*RARE_CAP)*F,lo),g=(v,k)=>Math.max(v*fCurve(k,Ls)/fCurve(k,B.lv),SHIFT_FLOOR*fCurve(k,Lt)); /* 0.130: values and XP move along FOE_CURVE */
   m.elv=Math.round(Lt); /* 0.120: the level that elite traits grow with */
-  m.hp=Math.round(g(B.hp0||m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp,'xp')*(SHIFTS[d].xp||1)*100)/100;/* 0.130 (Ari): XP no longer tied to foe HP (xpPerHp unused) */m.lv=Math.max(Math.round(B.lv*f),Math.round(Lm*F*.75),lo);m.shift=d /* 0.132: on the night shift no foe stands below the narrower range (values move up to its bottom) */;if(!isRareFoe(id))m.hp=Math.max(1,Math.round(m.hp*SHIFT_HP));if(isRareFoe(id)){m.dm[1]=Math.max(1,Math.round(m.dm[1]*RARE_SH_DMG));m.dm[0]=Math.min(m.dm[0],m.dm[1])}if(B.hp0)m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}
+  m.hp=Math.round(g(B.hp0||m.hp,'hp'));const av=(m.dm[0]+m.dm[1])/2||1,sd=g(av,'dmg')/av;m.dm=m.dm.map(x=>Math.max(1,Math.round(x*sd)));m.acc=Math.round(g(m.acc,'acc'));m.eva=Math.round(g(m.eva,'eva'));m.arm=Math.round(g(m.arm,'arm'));m.xp=Math.round(g(m.xp/(B.dxp||1),'xp')*(SHIFTS[d].xp||1)*100)/100;/* 0.130 (Ari): XP no longer tied to foe HP (xpPerHp unused) */m.lv=Math.max(Math.round(B.lv*f),Math.round(Lm*F*.75),lo);m.shift=d /* 0.132: on the night shift no foe stands below the narrower range (values move up to its bottom) */;if(!isRareFoe(id))m.hp=Math.max(1,Math.round(m.hp*SHIFT_HP));if(isRareFoe(id)){m.dm[1]=Math.max(1,Math.round(m.dm[1]*RARE_SH_DMG));m.dm[0]=Math.min(m.dm[0],m.dm[1])}if(B.hp0)m.hp=Math.max(1,Math.round(m.hp*FOE_HP_X))}
  if(ts&&ts.length){m.elite=ts;m.n=ts.map(t=>ETRAIT[t].n).join(' ')+' '+B.n;ts.forEach(t=>ETRAIT[t].f(m))}else if(nt&&ETRAIT[nt]){m.nmod=nt;m.n=ETRAIT[nt].n+' '+B.n;ETRAIT[nt].f(m)}return m}
 // 0.90 (Ari): a rare foe on a shift hits for at most half its scaled max damage
 // 0.96 (Ari): a shift foe gives at least as much XP per HP as a typical day-shift foe of the shift's level (from SHIFT_CURVE; HP before the SHIFT_HP cut)
