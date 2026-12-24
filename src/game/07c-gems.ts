@@ -45,7 +45,7 @@ function gemSkills():{sk:Dict<number>,on:Set<number>}{const sk:Dict<number>={},b
   if(Object.keys(sk).length>=GEM_SK_MAX)continue;sk[id]=p;by[id]=g.uid;on.add(g.uid)}
  return{sk,on}}
 /* one line for a gem: its value, or its skill */
-const gemLine=(g:Dict)=>{const G=GEMS[g.g];if(!G)return '';if(!G.sk)return effL(gemE(g)).join(', ');const p=GEM_SKP[Math.min(GEM_TMAX,g.t)-1];return `Skill · ${skillDesc(G.sk)}${p?` · +${pct(p)} strength`:''}`};
+const gemLine=(g:Dict)=>{const G=GEMS[g.g];if(!G)return '';if(!G.sk)return effJoin(effL(gemE(g)));const p=GEM_SKP[Math.min(GEM_TMAX,g.t)-1];return `Skill · ${skillDesc(G.sk)}${p?` · +${pct(p)} strength`:''}`};
 const gemShortTxt=(g:Dict)=>{const G=GEMS[g.g];if(!G)return '';if(!G.sk)return effShort(G.k,gemVal(g));const p=GEM_SKP[Math.min(GEM_TMAX,g.t)-1];return `skill: ${SKILLS[G.sk].n}${p?' +'+pct(p):''}`};
 /* item ids that come with sockets: everything that drops in the regions */
 const GEM_SOCK_ITEM:Dict<number>={};

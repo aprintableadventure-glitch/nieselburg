@@ -167,7 +167,7 @@ function facE(){const F=FACTIONS[facOf()];if(!F||!st.area||zoneOf(st.area)!==F.r
  if(F.night&&shiftOf(st.area)>0)for(const[k,v]of Object.entries(F.night))o[k]=(o[k]||0)+v;return o}
 /* readable perk lines for the wiki and the Hero tab */
 const facFx=(k:string)=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.reg]?REGIONS[F.reg].n:'the district';
- return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`),...(FTRADE[k]?[`${FTRADE[k].kit.n} from the ${FTRADE[k].n}${fkitLv(k)?` (${fkitLv(k)} / ${FTRADE[k].kit.cost.length}: ${effL(fkitE(k)).join(', ')} in ${r})`:''}`]:[])]};
+ return [...(F.e?effL(F.e).map(s=>`${s} in ${r}`):[]),...(F.night?effL(F.night).map(s=>`${s} on ${r} night shifts`):[]),...(F.soon||[]).map(i=>`${F.perks[i]} (with the faction trader, coming later)`),...(FTRADE[k]?[`${FTRADE[k].kit.n} from the ${FTRADE[k].n}${fkitLv(k)?` (${fkitLv(k)} / ${FTRADE[k].kit.cost.length}: ${effJoin(effL(fkitE(k)))} in ${r})`:''}`]:[])]};
 
 /* ---------- Story of the choice (18.12.2026, roadmap "Story der Wahl"): Mrs Birzer "expands" into the region you clean up.
    Every story step there (a story flag: area cleared or boss beaten) adds one property to her portfolio. The region card on the city map,

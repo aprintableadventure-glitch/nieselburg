@@ -2868,3 +2868,17 @@ test('time away: singular and plural, nothing when nothing changed', ()=>{
   const n={...b,k:b.k+1,lvl:b.lvl+1,fish:b.fish+1,cook:b.cook+2,bag:b.bag+1,mats:b.mats+1500,gems:b.gems+1,cl:b.cl+1,stamps:b.stamps+1,prof:{...b.prof,fish:b.prof.fish+1}};
   assert.deepEqual([...G.awayLines(b,n)],['1 monster defeated',`Level ${b.lvl} → ${b.lvl+1} (+1 talent point)`,'1 catch at the fountain','2 portions cooked',`Fishing level ${b.prof.fish} → ${b.prof.fish+1}`,'1 new item in your bag','+1,500 materials','+1 gem','1 area cleared','+1 logbook stamp']);
 });
+
+test('typesetting: numbers, units and separators stay together, tags and attributes stay as they are', ()=>{
+  const {typo}=game(),n='\u00a0',j='\u2060';
+  assert.equal(typo('<b title="1 / 5 · x">Bag 2 / 40 · level 7</b>'),`<b title="1 / 5 · x">Bag 2${n}/${n}40${n}· level${n}7</b>`);
+  assert.equal(typo('<i>Hit 66% · 1246–1785 dmg, 51.00 c</i>'),`<i>Hit 66%${n}· 1246${j}–${j}1785${n}dmg, 51.00${n}c</i>`);
+  assert.equal(typo('<i>400 / 1200 / 3500</i>'),'<i>400 / 1200 / 3500</i>','long lists may still wrap');
+  assert.equal(typo('<i>Rabbit&#39;s Foot</i>'),'<i>Rabbit’s Foot</i>');
+  assert.equal(typo('<b>Hat</b><span class="tag">X</span>'),'<b>Hat</b> <span class="tag">X</span>');
+});
+test('effects in one line: only the first phrase starts with a capital, names keep theirs', ()=>{
+  const {effJoin}=game();
+  assert.equal(effJoin(['Your hits ignore 2 enemy Armour','Critical hits deal +4 damage','Double tap: 15% chance to strike twice','+5 Max HP']),
+    'Your hits ignore 2 enemy Armour, critical hits deal +4 damage, Double tap: 15% chance to strike twice, +5 Max HP');
+});

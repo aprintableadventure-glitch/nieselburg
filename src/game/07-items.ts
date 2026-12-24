@@ -8,7 +8,7 @@ shirt:{n:'Hoodie',sl:'body',st:{def:1},t:'#b8a27a'},vest:{n:'Padded Jacket',sl:'
 track:{n:'Tracksuit Top',sl:'body',st:{eva:4},t:'#5aa845'},windb:{n:'Windbreaker',sl:'body',st:{eva:7,hp:5},t:'#6fb7ff'},
 joggers:{n:'Jogging Bottoms',sl:'legs',st:{eva:3},t:'#8a8f9c'},cargo:{n:'Cargo Trousers',sl:'legs',st:{def:1,hp:5},t:'#6b5434'},
 trainers:{n:'Old Trainers',sl:'feet',st:{eva:2},t:'#e9e3c8'},boots:{n:'Steel-Toe Boots',sl:'feet',st:{def:2,dmg:1},t:'#5b3d22'},
-pebble:{n:'Lucky Bottle Cap',sl:'trinket',st:{acc:2},t:'#9aa3ad'},foot:{n:"Rabbit's Foot",sl:'trinket',st:{eva:3},t:'#e9e3c8'},tooth:{n:'Marten-Tooth Necklace',sl:'neck',st:{dmg:2,eva:2},t:'#e9e3c8'},
+pebble:{n:'Lucky Bottle Cap',sl:'trinket',st:{acc:2},t:'#9aa3ad'},foot:{n:"Rabbit’s Foot",sl:'trinket',st:{eva:3},t:'#e9e3c8'},tooth:{n:'Marten-Tooth Necklace',sl:'neck',st:{dmg:2,eva:2},t:'#e9e3c8'},
 wraps:{n:'Hand Wraps',sl:'main',st:{dmg:4,acc:3},t:'#e9e3c8'},rope:{n:'Skipping Rope',sl:'off',st:{eva:3,acc:2},t:'#c8323b'},bshorts:{n:'Boxing Shorts',sl:'legs',st:{eva:3,hp:5},t:'#c8323b'},headguard:{n:'Head Guard',sl:'head',st:{def:2,eva:1},t:'#3b6fd1'}};
 const SLOTS=[['head','Head','cap'],['main','Main hand','sword'],['off','Off hand','shield'],['body','Body','armour'],['legs','Legs','pants'],['feet','Boots','boot'],['neck','Neck','amulet'],['trinket1','Trinket','ring'],['trinket2','Trinket','ring']];
 /* item sets: one per talent direction and one per pair of neighbouring directions. A set is a tag on a dropped item: any item can drop
@@ -791,7 +791,7 @@ const RAR=[
  {n:'Refurbished',c:'#6fb7ff',w:10,f:2,af:[2,2]},
  {n:'Mint Condition',c:'#b07cff',w:4,f:3,af:[2,3]},
  {n:'Limited Edition',c:'#f08a4b',w:.8,f:4,af:[3,4]},
- {n:"Collector's Item",c:'#e5484d',w:.19,f:5,af:[4,5]},
+ {n:"Collector’s Item",c:'#e5484d',w:.19,f:5,af:[4,5]},
  {n:'Urban Legend',c:'#f2c14e',w:.01,f:6,af:[5,6]}];
 const RAR_GROW=.1,LEG_RAR_GROW=.2,MAX_TIER=4; /* E1: base growth per tier .2 → .1, the affixes carry the rest; legends keep .2 */
 /* 0.85: chance effects from items: poison (a share of the foe's Max HP per second) and a bleed for a share of your max damage per second; both ignore Armour */
@@ -844,6 +844,8 @@ const KD=(up,down)=>`${up}<br><span class="down">Drawback: ${down}</span>`;
 const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,twice:.5,rip:1};
 const perL=(v,n)=>`${v<0?'−':'+'}${+Math.abs(v).toFixed(3)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
 const effL=e=>Object.entries(e).map(([k,v])=>EFF[k](v));
+/* effects in one line: phrases after the first start small (“+2 Damage, critical hits deal …”); stat names and named effects (“Double tap: …”) keep their capital */
+const effJoin=(L:string[])=>L.map((t,i)=>i&&/^(Your|Foes|Heal|Critical hits|Regenerate|Start|Every|Burgers)\b(?![^,(]*:)/.test(t)?t[0].toLowerCase()+t.slice(1):t).join(', ');
 /* 0.128 (Ari): on items the special effects show in a few words ("5% chance of Tetanus"); the full rule sits in a fold underneath */
 const EFF_SHORT:Dict={bleedC:v=>`${pct(v)} chance of Tetanus`,scratch:v=>`${pct(v)} chance to scratch on a dodge`,scrP:v=>incT(v,'scratch damage'),psn:v=>`${pct(v)} chance of poison`,stun:v=>`${pct(v)} chance to stun`,thornBleed:v=>`${pct(v)} chance thorns cause Tetanus`,
  rip:v=>`${pct(v)} riposte`,steal:v=>`${pct(v)} chance to steal`,mom:v=>`${pct(v)} momentum`,fin:v=>`${pct(v)} more finisher damage`,open:v=>`+${fl(v)} opening shot`,openP:v=>`${pct(v)} more opening shot damage`,

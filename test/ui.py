@@ -1,6 +1,11 @@
 """Click through the test build (dev/index.html, level 200): every tab, wiki pages, talent web and class view. Reports page errors and exits 1 if there are any."""
 import os,sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,Locator
+# the page joins numbers and units with no-break characters (typo() in 01-util.ts); the checks below compare with plain spaces
+_it,_ih=Locator.inner_text,Locator.inner_html
+_plain=lambda t:t.replace('\u00a0',' ').replace('&nbsp;',' ').replace('\u2060','')
+Locator.inner_text=lambda self,**k:_plain(_it(self,**k))
+Locator.inner_html=lambda self,**k:_plain(_ih(self,**k))
 here=os.path.dirname(os.path.abspath(__file__))
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('PW_CHROMIUM') or None);pg=b.new_page(viewport={'width':1280,'height':900});errs=[]
@@ -640,5 +645,5 @@ with sync_playwright() as p:
         if now()[1]:errs.append(f'mouse: the page took the focus on its own: {now()}')
         kx.close()
     except Exception as e:errs.append('keyboard: '+str(e)[:200])
-    print('tabs',seen);print('errors',errs[:5]);b.close()
+    print('tabs',seen);print('errors',errs[:20]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
