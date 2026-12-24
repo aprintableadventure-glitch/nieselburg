@@ -512,6 +512,7 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
    {const S=E.stats(),snap=()=>({h:+(B.t/3600).toFixed(1),l:st.lvl,a:st.act&&st.act.a,d:st.act&&st.act.a?(st.adiff||{})[st.act.a]||0:0,hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2),ko:B.ko});
     if(st.lvl>=B.nextL){B.snaps.push(snap());B.nextL=(Math.floor(st.lvl/10)+1)*10}
     if(B.t>=B.nextH){B.hours.push(snap());B.nextH+=36000}}
+   if(B.saveAt&&B.saveAt.length&&st.lvl>=B.saveAt[0]&&!(st.act&&st.act.boss)){B.saveOut.push([B.saveAt.shift(),st.lvl,E.saveJson()])} /* BOT_SAVES: whole saves at fixed levels, for test/node/strength.mjs */
    if(B.t>=B.nextC){const g=ledger();B.ch.push([Math.round(B.t/3600),Math.round(st.coins),g.inc,g.out]);B.nextC+=3600} /* B7: hourly [h, balance, income so far, spend so far] */
    if(st.lvl>(B.stLv||0)){B.stLv=st.lvl;B.stT=B.t}else if(B.t-(B.stT||0)>5*3600){B.margin=Math.min(120,B.margin+10);B.stT=B.t} /* stalled 5 h without a level: go easier */
    if(!(st.act&&st.act.k==='rest')&&(B.t%600<dt||P.area!=='xph'||!B.cur||!(st.act&&st.act.k==='fight')))go(chooseArea())}} /* strong re-thinks its area every 10 minutes */
