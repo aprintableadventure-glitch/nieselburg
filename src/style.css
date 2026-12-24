@@ -398,3 +398,9 @@ body button.chipc,body.ui-wood button.chipc{background:#1f150f;text-shadow:none}
 @media(max-width:520px){
  .stat.longp{flex-direction:column;align-items:flex-start!important;gap:0}.stat.longp>*{text-align:left!important;justify-content:flex-start!important}
 }
+
+/* ---------- zoomed map on phones, tapped affix text (24.12.2026) ---------- */
+.mapin{position:relative}.mapzoom{display:none}
+@media(max-width:640px){.mapzoom{display:flex}.mapscr{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}.mapscr::-webkit-scrollbar{display:none}
+ .mapwrap:not(.fit) .mapin{width:max(165%,560px)}}
+[data-aft]{cursor:pointer}.effx>.afnote{color:inherit;background:#00000033;border-left:3px solid var(--gold);padding:5px 8px;margin:5px 0;line-height:1.4;max-width:420px}

@@ -16,7 +16,7 @@ optApply();if(!/sim\.html$/.test(location.pathname))showTitle();render(); /* tit
 setInterval(()=>{if(asleep)return;const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now; /* never negative: a clock set back must not freeze the fight */
  if(ui.D&&!ui.D.done&&dt<=10)duelStep(ui.D,dt*ui.D.speed);if(ui.D)dliveUpdate();if(dt>10){runAway(dt);if(!document.hidden)showAway()}else tick(dt);
  if(document.hidden)return;if(OPT.lite&&(ui.liteN=(ui.liteN||0)+1)%3)return; /* 0.85: no drawing in a hidden tab; battery saver draws every 0.3 s */
- if(dirty&&!drag&&!(document.activeElement&&['range','search','text'].includes((document.activeElement as HTMLInputElement).type))&&renderDue(now)){dirty=false;ui.rT=now;render();live()}else live();kbKeep()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
+ if(dirty&&!drag&&!(document.activeElement&&['range','search','text'].includes((document.activeElement as HTMLInputElement).type))&&renderDue(now)&&!mapHeld(now)){dirty=false;ui.rT=now;render();live()}else live();kbKeep()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
 setInterval(save,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(tabCheck())showAway()});
 window.addEventListener('storage',e=>{if(e.key===TAB_KEY)tabCheck()});

@@ -645,5 +645,20 @@ with sync_playwright() as p:
         if now()[1]:errs.append(f'mouse: the page took the focus on its own: {now()}')
         kx.close()
     except Exception as e:errs.append('keyboard: '+str(e)[:200])
+    # 24.12.2026: on phones the map is larger than its frame, keeps its place through rebuilds and can be shown whole
+    try:
+        mx=b.new_context(viewport={'width':390,'height':844},has_touch=True);m=mx.new_page();m.on('pageerror',lambda e:errs.append('phone map: '+str(e)))
+        m.goto(url);m.wait_for_timeout(500);m.keyboard.press('Enter');m.wait_for_timeout(500)
+        m.add_style_tag(content='#modal,#cut,#title{display:none!important}')
+        size=lambda:m.evaluate("(()=>{const e=document.querySelector('.mapscr');return [e.scrollWidth-e.clientWidth,Math.round(e.scrollLeft),document.documentElement.scrollWidth]})()")
+        press=lambda s:m.evaluate("s=>document.querySelector(s).dispatchEvent(new MouseEvent('click',{bubbles:true}))",s)
+        press('[data-a="tab"][data-v="adventure"]');m.wait_for_timeout(500)
+        if size()[0]<100 or size()[2]>390:errs.append(f'phone map: not zoomed or the page got too wide: {size()}')
+        m.evaluate("document.querySelector('.mapscr').scrollLeft=90");m.wait_for_timeout(500);press('[data-a="area"][data-v="hall"]');m.wait_for_timeout(600)
+        if size()[1]!=90:errs.append(f'phone map: a rebuild moved the map: {size()}')
+        press('[data-a="mapfit"]');m.wait_for_timeout(500)
+        if size()[0]>1:errs.append(f'phone map: "Show whole map" does not fit: {size()}')
+        mx.close()
+    except Exception as e:errs.append('phone map: '+str(e)[:200])
     print('tabs',seen);print('errors',errs[:20]);b.close()
     if errs or len(seen)<3:sys.exit(1)  # fail the CI job on page errors or a broken nav
