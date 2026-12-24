@@ -22,3 +22,7 @@ export function makeContext(){
   return vm.createContext(ctx);
 }
 export function load(context,code,name){new vm.Script(code,{filename:name}).runInContext(context)}
+/* measuring only: CLS_ROOT='{"0":{"md":0.2}}' replaces the start-node bonus (CT_ROOT in 13-classes.ts) of single classes; other classes keep the game values.
+   Used by bot.mjs and strength.mjs, so a class value can be tried without a rebuild */
+export function tryRoot(sim){if(!process.env.CLS_ROOT)return sim;const R=JSON.parse(process.env.CLS_ROOT),i=sim.indexOf('const CT_ROOT={'),j=sim.indexOf('}};',i);
+  if(i<0||j<0)throw new Error('CLS_ROOT: CT_ROOT not found in test/sim.js');return sim.slice(0,j+2)+';Object.assign(CT_ROOT,'+JSON.stringify(R)+')'+sim.slice(j+2)}
