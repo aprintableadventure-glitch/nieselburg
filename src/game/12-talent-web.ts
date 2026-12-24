@@ -68,7 +68,7 @@ const dbl=e=>Object.fromEntries(Object.entries(e).map(([k,v])=>[k,KS[k]?v:v*2]))
 /* TALENT_DEF scales every Armour value on talent nodes (flat and per level); keystone effects like ×1.5 stay as they are */
 const TALENT_DEF=.5;
 const addN=(id,x,y,k,n,e,c):Dict=>{if(e.def||e.defL){e={...e};if(e.def)e.def*=TALENT_DEF;if(e.defL)e.defL*=TALENT_DEF}if(e.brd||e.stk){e={...e};if(e.brd)e.brd*=TALENT_FOOD;if(e.stk)e.stk*=TALENT_FOOD} /* food space on talents counts half: bags from Morna are the main source */return N[id]={id,x:Math.round(x),y:Math.round(y),k,n,e,c}};
-addN('S',0,0,'start',"Nobody's Kid",{hp:5},'#e8efe7');
+addN('S',0,0,'start',"Nobody’s Kid",{hp:5},'#e8efe7');
 const CC:Dict={};
 BR.forEach((b,i)=>CL.forEach(cl=>{CC[i+cl.id]={...P(cl.r,-90+i*60+cl.o),cl,i,mem:[]}}));
 const ref=(i,r)=>r==='S'?null:r[0]==='+'?CC[(i+1)%6+r.slice(1)]:CC[i+r];

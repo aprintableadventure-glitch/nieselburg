@@ -81,7 +81,7 @@ body.lite .maprain{display:none}
 .wgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.wgrid>.card{margin:0}
 .subtabs{gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}.subtabs button{min-height:34px}
 .jobgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}.jobok{outline:1px solid var(--xp)}
-.log.logmini{max-height:2.4em;overflow:hidden}
+.log.logmini{max-height:none;overflow:hidden}.log.logmini>div:not(:has(.who)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-bottom:0;border-bottom:4px solid transparent}.log.logmini>div:nth-child(n+2){display:none!important}
 .mapwrap{border-radius:8px;overflow:hidden;border:2px solid var(--line);background:#1f2328}
 .map{display:block;width:100%;height:auto}.map .node{cursor:pointer}
 .treewrap{position:relative;height:min(72vh,780px);overflow:hidden;touch-action:none;cursor:grab;border-radius:8px;background:radial-gradient(circle at 50% 50%,#17241c 0,#090e0c 80%);border:2px solid var(--line)}
@@ -275,8 +275,8 @@ nav button{box-shadow:none}
 g.node:focus{outline:none}g.node:focus-visible>:first-child{stroke:#fff;stroke-width:5}
 #modal:focus,#cut:focus,#title:focus,#asleep:focus{outline:none}
 .foldh{cursor:pointer;user-select:none}
-.foldh h3::after,h3.foldh::after,.foldh h2::after,h2.foldh::after{content:' ▾';color:var(--mute,#8a93a6);font-size:.8em}
-.card.fold .foldh h3::after,.card.fold h3.foldh::after,.card.fold .foldh h2::after,.card.fold h2.foldh::after{content:' ▸'}
+.foldh h3::after,h3.foldh::after,.foldh h2::after,h2.foldh::after{content:'\00a0▾';color:var(--mute,#8a93a6);font-size:.8em}
+.card.fold .foldh h3::after,.card.fold h3.foldh::after,.card.fold .foldh h2::after,.card.fold h2.foldh::after{content:'\00a0▸'}
 .card.fold>*:not(.foldh){display:none!important}
 .card.fold{padding-bottom:10px}
 /* 0.126 (phones): the rain on the stage and on the map moves as a finished picture (transform) instead of being repainted every frame;
@@ -372,3 +372,29 @@ body.lite .mapsnow,body.lite .mapflash{display:none}
 @media (prefers-reduced-motion:reduce){.grill .bbq i{animation:none}}
 /* foe list of an area: folded rows, a click opens all numbers */
 .foef{padding:4px 8px}.foef b{margin-right:6px}.foef .tag{display:inline-block;margin-left:0;margin-right:6px}details.foef{display:block}.foef summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}.foef summary::-webkit-details-marker{display:none}.foef summary::after{content:'▸';color:var(--gold);font-size:14px;flex:none}.foef[open] summary::after{content:'▾'}.foef>.nums{margin-top:6px;padding-bottom:4px}
+
+/* ---------- readable text on phones (24.12.2026, display check) ---------- */
+/* icons keep a little distance from the text in buttons; a tag never breaks in the middle */
+button>img,button>.px{margin-right:6px}nav button>img,nav button>.px{margin-right:0}
+.tag{display:inline-block}#main .tag{margin-left:0;margin-right:4px}
+.bar+p{margin-top:4px}
+button{padding-top:4px;padding-bottom:4px}button .mute{color:inherit;opacity:.85}
+/* stat rows: a long label no longer runs under its value */
+.stat>:first-child{overflow-wrap:normal;min-width:min-content}
+/* long values (bonus lists, rules) stand under their label and read from the left; longp only on phones */
+.stat.longv{flex-direction:column;align-items:flex-start;gap:0}.stat.longv>*{text-align:left!important}
+/* a checkbox stays next to its text */
+label.row{flex-wrap:nowrap}label.row>input[type=checkbox]{flex:none}
+/* list cards: the text keeps a readable width; buttons that no longer fit go below it, right-aligned, instead of squeezing the text to one word per line */
+.slot:not(details):has(>button,>.row>button,>.stackv>button){flex-wrap:wrap;justify-content:flex-end}
+.slot:not(details):has(>button,>.row>button,>.stackv>button)>div[style*="flex:1"]{flex:1 1 min(130px,calc(100% - 62px))!important}
+.slot:not(details):has(>button~button,>.row>button,>.stackv>button)>div[style*="flex:1"]{flex-basis:min(200px,calc(100% - 62px))!important}
+.slot>.stackv:has(>button){display:flex;flex-wrap:wrap;justify-content:flex-end}
+#main .row>:is(div,p,span)[style*="flex:1"]:has(~button){flex:1 1 200px!important}
+/* loot filter: set and condition names in their own colour need a dark button (blue or gold behind them made them unreadable) */
+body button.chipc,body.ui-wood button.chipc{background:#1f150f;text-shadow:none}body button.chipc.on,body.ui-wood button.chipc.on{background:#1f150f;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.stat img.px,.pill img.px{vertical-align:middle}
+@media(max-width:350px){nav button span{font-size:9px}}
+@media(max-width:520px){
+ .stat.longp{flex-direction:column;align-items:flex-start!important;gap:0}.stat.longp>*{text-align:left!important;justify-content:flex-start!important}
+}
