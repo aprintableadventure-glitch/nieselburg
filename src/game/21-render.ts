@@ -61,6 +61,19 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
 const mapZone=()=>st.zone==='city'&&cityOpen()?'city':st.zone==='trades'&&tradeZoneOpen()?'trades':st.zone==='tfar'&&tfarOpen()?'tfar':regionZoneOpen(st.zone)?st.zone:(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';
 /* 0.126 (phones): if the map would come out exactly as it is on screen, keep the drawn one instead of building it again on every redraw */
 function mapKeep(){const s=mapSvg();if(s===ui.mapS&&$('svg.map'))return '<i id="mapkeep"></i>';ui.mapS=s;return s}
+/* 24.12.2026 (phones): the names on a map came out only 5 to 8 px tall. Up to 640 px the map is now drawn larger than its frame and moved sideways
+   with a finger; it starts at the place you picked. "Show whole map" goes back to the small view and is remembered on this device. */
+const mapZoomRow=()=>`<div class="row mapzoom" style="gap:8px"><button data-a="mapfit" aria-pressed="${!OPT.mapfit}">${OPT.mapfit?'Zoom in':'Show whole map'}</button>${OPT.mapfit?'':'<span class="small mute">Swipe the map to see the rest.</span>'}</div>`;
+function mapScroll(){const e=$('.mapscr') as any;if(!e)return;const z=e.dataset.z,free=e.scrollWidth-e.clientWidth;
+ if(free<=0)return;
+ if(ui.mapZ!==z){ui.mapZ=z;const A=AR[st.area],r=REGIONS[ui.reg||st.region],x=z==='city'?(r?r.x:CITY_HOME.x):A&&A.x!=null&&zoneOf(A.id)===z?A.x:z==='block'?HOMEPT.x:320;ui.mapX=clamp(x/MAP_W*e.scrollWidth-e.clientWidth/2,0,free)}
+ e.scrollLeft=ui.mapX}
+/* a rebuild of the page would stop the swipe, so it waits until the finger is off and the map stands still */
+let mapDown=0,mapMoved=0; /* when the finger went down (0: it is off); after 8 s the page no longer waits */
+const mapHeld=(now:number)=>now-mapDown<8000||now-mapMoved<200;
+document.addEventListener('scroll',(e:any)=>{const t=e.target;if(t.classList&&t.classList.contains('mapscr')&&t.isConnected&&Math.abs(t.scrollLeft-(ui.mapX||0))>1){ui.mapX=t.scrollLeft;mapMoved=Date.now()}},true);
+document.addEventListener('touchstart',(e:any)=>{mapDown=e.target.closest&&e.target.closest('.mapscr')?Date.now():0},{passive:true});
+for(const k of ['touchend','touchcancel'])document.addEventListener(k,()=>{mapDown=0});
 function mapSvg(){if(mapZone()==='city')return citySvg();const Z=mapZone(),ZA=AREAS.filter(A=>zoneOf(A.id)===Z),a=st.act,fight=a&&a.k==='fight'?a.a:null,pt=id=>id==='home'?HOMEPT:id==='gate'?GATEPT:id==='trades'?TRADE_PT:id==='tfar'?TFAR_PT:id==='bus'?REGION_BUS[Z]:AR[id];
  /* one property seen from above: front block on the street (flat, empty shops, basement with cellar and bunker), courtyard behind it with the old club and the garden; neighbours outside the fence */
  /* painted map (MAPIMG, pixel art at a quarter of the size); signs stay text */
@@ -74,8 +87,8 @@ function mapSvg(){if(mapZone()==='city')return citySvg();const Z=mapZone(),ZA=AR
  /* level, name and progress of every area, placed so that they keep clear of each other (20a-map-labels.ts) */
  const hasLv=A=>!A.fishing&&!!areaLv(A.id,shiftOf(A.id)),LAB=mapLabels(ZA.map(A=>({x:A.x,y:A.y,n:A.n,lv:hasLv(A)})),labFixed(base+cleanDecor(Z)+extra,mapLife(Z)).concat(mapShopBoxes(Z)));
  const labAt=(A,l,o,d,k)=>{const L=areaLv(A.id,shiftOf(A.id)),m=mast(A.id).lvl;
-  return l.k==='n'?lab(l.x,l.y,esc(l.t),o?'#e8efe7':'#5c7268',16,l.an)
-  :l.k==='lv'?lab(l.x,l.y,lvTxt(L),st.lvl>L[1]?'#7d858f':st.lvl>=L[0]?'#7be08a':'#f08a4b',12,l.an)
+  return l.k==='n'?lab(l.x,l.y,esc(l.t),o?'#e8efe7':'#93a89d',16,l.an)
+  :l.k==='lv'?lab(l.x,l.y,lvTxt(L),st.lvl>L[1]?'#a9b1bb':st.lvl>=L[0]?'#7be08a':'#f08a4b',12,l.an)
   :A.fishing?lab(l.x,l.y,`Fishing · level ${st.fish.lv}`,'#9db0a5',13,l.an):lab(l.x,l.y,d?'Cleared'+(m?' · ★'+m:''):o?`${Math.min(k,A.goal)} / ${A.goal}`:'Locked',d?'#f2c14e':'#9db0a5',13,l.an)};
  const nodes=ZA.map((A,i)=>{const o=isOpen(A.id),d=done(A.id),k=st.ak[A.id]||0,x=A.x,y=A.y,m=MON[A.sp[0][0]];
   return `<g class="node" data-a="area" data-v="${A.id}"><circle cx="${x}" cy="${y}" r="42" fill="transparent"/>

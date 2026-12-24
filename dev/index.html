@@ -407,6 +407,12 @@ body button.chipc,body.ui-wood button.chipc{background:#1f150f;text-shadow:none}
 @media(max-width:520px){
  .stat.longp{flex-direction:column;align-items:flex-start!important;gap:0}.stat.longp>*{text-align:left!important;justify-content:flex-start!important}
 }
+
+/* ---------- zoomed map on phones, tapped affix text (24.12.2026) ---------- */
+.mapin{position:relative}.mapzoom{display:none}
+@media(max-width:640px){.mapzoom{display:flex}.mapscr{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}.mapscr::-webkit-scrollbar{display:none}
+ .mapwrap:not(.fit) .mapin{width:max(165%,560px)}}
+[data-aft]{cursor:pointer}.effx>.afnote{color:inherit;background:#00000033;border-left:3px solid var(--gold);padding:5px 8px;margin:5px 0;line-height:1.4;max-width:420px}
 /* STYLE TEST "Pinboard" (19.12.2026, test build only, Settings > UI style): wooden frames with metal corners,
    torn paper labels with tape, chunky pixel buttons and bars. Pieces are drawn in art/uiskin.py; every rule sits under
    body.ui-wood, so the classic look is untouched while the switch is off. */
@@ -3260,7 +3266,8 @@ const ITEM_IL             ={};{const lvOf=(aid       )=>{const r=AREA_LV[aid]||B
 /* item level of a drop: middle of the area's level range (the boss's range in a boss fight), times the shift's level factor */
 const dropIl=(aid       ,boss        ,shift       ,home        )=>{const r=(boss&&BOSS_LV[aid])||areaTab(aid)||[1,1];return Math.max(1,Math.round((r[0]+r[1])/2*(shift&&!boss?shiftF(home||aid,shift):1)))};
 /* E4: affix list in the item's "Details" fold: "iLvl 120", then the two columns. Each affix shows its own value, the value range
-   of its tier and the best tier its item level allows when you hover or tap it */
+   of its tier and the best tier its item level allows when you hover or tap it
+   (24.12.2026: phones have no hover, so a tap writes the same text under the columns; a second tap takes it away) */
 function afTip(it     ,k       ,t       ,v       )       {const A=AFFIXES[k];if(!A)return '';const[r0,r1]=afRange(A,t),top=afTopTier(it.il||1);
  return `${A.p?'Prefix':'Suffix'}, tier ${t+1}: ${effShort(A.k,v)} (this tier rolls ${effShort(A.k,r0)} to ${effShort(A.k,r1)}).${EFF_SHORT[A.k]?` ${EFF[A.k](v)}.`:''} Item level ${it.il||'?'} allows up to tier ${top+1}${t>=top?', so this is a top roll':''}.`}
 /* how many affixes of an item rolled the best tier its item level allows */
@@ -3269,7 +3276,13 @@ const afTopN=(it     )=>(it.af||[]).filter(([k,t])=>AFFIXES[k]&&t>=afTopTier(it.
 const afCols=(it     ,row                                   ,cls='')=>`<div class="afcols small ${cls}">${([[1,'Prefix'],[0,'Suffix']]                     ).map(([p,h])=>`<div><div class="afh">${h}</div>${it.af.filter(([k])=>AFFIXES[k]&&AFFIXES[k].p===p).map(row).join('')||'<div class="mute">–</div>'}</div>`).join('')}</div>`;
 /* Lutz 22.12.2026: players see what an affix does ("+15% fire resistance"), not its name; AFFIXES[].n is only a label for us in the table */
 const afText=(it     ,k       ,t       ,v       )=>`${esc(effShort(AFFIXES[k].k,v))}&nbsp;<span class="afT${t>=afTopTier(it.il||1)?' top':''}">T${t+1}</span>`;
-const afLine=(it     )=>it.af&&it.af.length?`<div class="afT" title="Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).">iLvl ${it.il||'?'}</div>${afCols(it,([k,t,v])=>`<div title="${esc(afTip(it,k,t,v))}">${afText(it,k,t,v)}</div>`)}`:'';
+const AF_ILTIP='Item level: the level of the area it dropped in. It decides which affix tiers can roll (higher tier = bigger values).';
+const afTap=(it     ,k       )=>`data-aft="${it.uid}:${k}"`;
+/* the tapped explanation stays open when the page is rebuilt (ui.aft) */
+const afNote=(it     )=>{const[u,k]=String(ui.aft||'').split(':'),a=u===String(it.uid)&&it.af.find((x    )=>x[0]===k),t=u!==String(it.uid)?'':k==='il'?AF_ILTIP:a?afTip(it,a[0],a[1],a[2]):'';return `<div class="afnote"${t?'':' hidden'} role="status">${esc(t)}</div>`};
+document.addEventListener('click',(e    )=>{const r=e.target.closest&&e.target.closest('[data-aft]');if(!r)return;const n=r.closest('.effx').querySelector('.afnote'),off=ui.aft===r.dataset.aft;
+ for(const o of document.querySelectorAll('.afnote')       )o.hidden=true;ui.aft=off?'':r.dataset.aft;if(!off){n.textContent=r.title;n.hidden=false}});
+const afLine=(it     )=>it.af&&it.af.length?`<div class="afT" ${afTap(it,'il')} title="${AF_ILTIP}">iLvl ${it.il||'?'}</div>${afCols(it,([k,t,v])=>`<div ${afTap(it,k)} title="${esc(afTip(it,k,t,v))}">${afText(it,k,t,v)}</div>`)}${afNote(it)}`:'';
 
 /* ---------- E3 (18.12.2026): rerolling affixes for coins (Lutz, 15./16.12.2026) ----------
    One reroll throws away every affix that is not locked and rolls the item again (count from the condition, base type, item level).
@@ -6252,7 +6265,7 @@ const KEY='nieselburg-dev2'; /* DEV build: own save slot, never touches the live
 /* 0.85: test rounds. A save from an earlier round is not loaded: it is archived (KEY-round<n>), can be downloaded, and the game starts fresh. Save codes and files from earlier rounds are refused */
 const ROUND=2,ROUND_RESET=false;let ROUND_OLD=null;const roundOf=o=>o&&o.round||1,oldRound=o=>ROUND_RESET&&roundOf(o)<ROUND; /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
 /* ---------- 0.85: settings (kept per device, not in the save) and sound effects (made on the fly with Web Audio, no files) ---------- */
-const OPT_KEY=KEY+'-opt',OPT={snd:true,vol:.5,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,nums:true,shake:true,lite:false,ui:'wood'};
+const OPT_KEY=KEY+'-opt',OPT={snd:true,vol:.5,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,nums:true,shake:true,lite:false,ui:'wood',mapfit:false};
 try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'))}catch(e){}
 ST_READY=true;
 const optSave=()=>{try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(e){}},calm=()=>!!OPT.calm;
@@ -7319,6 +7332,19 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
 const mapZone=()=>st.zone==='city'&&cityOpen()?'city':st.zone==='trades'&&tradeZoneOpen()?'trades':st.zone==='tfar'&&tfarOpen()?'tfar':regionZoneOpen(st.zone)?st.zone:(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';
 /* 0.126 (phones): if the map would come out exactly as it is on screen, keep the drawn one instead of building it again on every redraw */
 function mapKeep(){const s=mapSvg();if(s===ui.mapS&&$('svg.map'))return '<i id="mapkeep"></i>';ui.mapS=s;return s}
+/* 24.12.2026 (phones): the names on a map came out only 5 to 8 px tall. Up to 640 px the map is now drawn larger than its frame and moved sideways
+   with a finger; it starts at the place you picked. "Show whole map" goes back to the small view and is remembered on this device. */
+const mapZoomRow=()=>`<div class="row mapzoom" style="gap:8px"><button data-a="mapfit" aria-pressed="${!OPT.mapfit}">${OPT.mapfit?'Zoom in':'Show whole map'}</button>${OPT.mapfit?'':'<span class="small mute">Swipe the map to see the rest.</span>'}</div>`;
+function mapScroll(){const e=$('.mapscr')       ;if(!e)return;const z=e.dataset.z,free=e.scrollWidth-e.clientWidth;
+ if(free<=0)return;
+ if(ui.mapZ!==z){ui.mapZ=z;const A=AR[st.area],r=REGIONS[ui.reg||st.region],x=z==='city'?(r?r.x:CITY_HOME.x):A&&A.x!=null&&zoneOf(A.id)===z?A.x:z==='block'?HOMEPT.x:320;ui.mapX=clamp(x/MAP_W*e.scrollWidth-e.clientWidth/2,0,free)}
+ e.scrollLeft=ui.mapX}
+/* a rebuild of the page would stop the swipe, so it waits until the finger is off and the map stands still */
+let mapDown=0,mapMoved=0; /* when the finger went down (0: it is off); after 8 s the page no longer waits */
+const mapHeld=(now       )=>now-mapDown<8000||now-mapMoved<200;
+document.addEventListener('scroll',(e    )=>{const t=e.target;if(t.classList&&t.classList.contains('mapscr')&&t.isConnected&&Math.abs(t.scrollLeft-(ui.mapX||0))>1){ui.mapX=t.scrollLeft;mapMoved=Date.now()}},true);
+document.addEventListener('touchstart',(e    )=>{mapDown=e.target.closest&&e.target.closest('.mapscr')?Date.now():0},{passive:true});
+for(const k of ['touchend','touchcancel'])document.addEventListener(k,()=>{mapDown=0});
 function mapSvg(){if(mapZone()==='city')return citySvg();const Z=mapZone(),ZA=AREAS.filter(A=>zoneOf(A.id)===Z),a=st.act,fight=a&&a.k==='fight'?a.a:null,pt=id=>id==='home'?HOMEPT:id==='gate'?GATEPT:id==='trades'?TRADE_PT:id==='tfar'?TFAR_PT:id==='bus'?REGION_BUS[Z]:AR[id];
  /* one property seen from above: front block on the street (flat, empty shops, basement with cellar and bunker), courtyard behind it with the old club and the garden; neighbours outside the fence */
  /* painted map (MAPIMG, pixel art at a quarter of the size); signs stay text */
@@ -7332,8 +7358,8 @@ function mapSvg(){if(mapZone()==='city')return citySvg();const Z=mapZone(),ZA=AR
  /* level, name and progress of every area, placed so that they keep clear of each other (20a-map-labels.ts) */
  const hasLv=A=>!A.fishing&&!!areaLv(A.id,shiftOf(A.id)),LAB=mapLabels(ZA.map(A=>({x:A.x,y:A.y,n:A.n,lv:hasLv(A)})),labFixed(base+cleanDecor(Z)+extra,mapLife(Z)).concat(mapShopBoxes(Z)));
  const labAt=(A,l,o,d,k)=>{const L=areaLv(A.id,shiftOf(A.id)),m=mast(A.id).lvl;
-  return l.k==='n'?lab(l.x,l.y,esc(l.t),o?'#e8efe7':'#5c7268',16,l.an)
-  :l.k==='lv'?lab(l.x,l.y,lvTxt(L),st.lvl>L[1]?'#7d858f':st.lvl>=L[0]?'#7be08a':'#f08a4b',12,l.an)
+  return l.k==='n'?lab(l.x,l.y,esc(l.t),o?'#e8efe7':'#93a89d',16,l.an)
+  :l.k==='lv'?lab(l.x,l.y,lvTxt(L),st.lvl>L[1]?'#a9b1bb':st.lvl>=L[0]?'#7be08a':'#f08a4b',12,l.an)
   :A.fishing?lab(l.x,l.y,`Fishing · level ${st.fish.lv}`,'#9db0a5',13,l.an):lab(l.x,l.y,d?'Cleared'+(m?' · ★'+m:''):o?`${Math.min(k,A.goal)} / ${A.goal}`:'Locked',d?'#f2c14e':'#9db0a5',13,l.an)};
  const nodes=ZA.map((A,i)=>{const o=isOpen(A.id),d=done(A.id),k=st.ak[A.id]||0,x=A.x,y=A.y,m=MON[A.sp[0][0]];
   return `<g class="node" data-a="area" data-v="${A.id}"><circle cx="${x}" cy="${y}" r="42" fill="transparent"/>
@@ -8225,7 +8251,7 @@ function jobsCard(){const left=JOB_DAY-(st.jobsToday||0);
 const MSEC=[['map','Map'],['area','Area'],['bag','Bag'],['log','Log']];
 function tabAdventure(){const S=stats(),a=st.act,fighting=a&&a.k==='fight'&&st.c&&st.c.mon,ms=ui.ms||'map',FP=fighting?fightSplit(S):['',''];
  return `<div class="stackv advwrap${fighting?' fighting':''}" data-ms="${ms}"><div class="advgrid"><div class="stackv">${fighting?`<div class="fightbox">${FP[0]}<div class="row mtabs" role="tablist">${MSEC.map(([k,n])=>`<button role="tab" data-a="msec" data-v="${k}" class="${k===ms?'on':''}" aria-selected="${k===ms}">${n}</button>`).join('')}</div></div>${FP[1]}`:`<p class="mute">${a&&a.k==='rest'?'Resting at home. ':''}Pick an area on the map and enter it. Foes there appear at random; rarer ones are stronger.</p>`}
- <div class="stackv" data-sec="map">${st.flags.bigred||DEV_OPEN?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street'],...(cityOpen()?[['city','The city']]:[]),...(tradeZoneOpen()?[['trades','Trade grounds']]:[]),...(tfarOpen()?[['tfar','Far grounds']]:[]),...Object.keys(REGIONS).filter(regionZoneOpen).map(k=>[k,REGIONS[k].n])].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap" style="position:relative">${mapKeep()}<div class="maplife2" data-k="${mapZone()}|${calm()?1:0}|${st.ten.slots.join()}|${isOpen('yard')?1:0}" aria-hidden="true">${mapLife(mapZone())}</div><svg class="maplife" data-k="${mapZone()}|${hourNow()}|${drizzleNow()?1:0}" viewBox="0 0 640 440" aria-hidden="true">${skyLayer()}</svg>${drizzleNow()?'<div class="maprain" aria-hidden="true"></div>':''}${weatherNow()==='snow'?'<div class="mapsnow" aria-hidden="true"></div>':''}${weatherNow()==='fog'?'<div class="mapfog" aria-hidden="true"></div>':''}${weatherNow()==='storm'?'<div class="mapflash" aria-hidden="true"></div>':''}</div></div></div>
+ <div class="stackv" data-sec="map">${st.flags.bigred||DEV_OPEN?`<div class="row" style="gap:6px">${[['block','The block'],['square','Market square'],['street','The street'],...(cityOpen()?[['city','The city']]:[]),...(tradeZoneOpen()?[['trades','Trade grounds']]:[]),...(tfarOpen()?[['tfar','Far grounds']]:[]),...Object.keys(REGIONS).filter(regionZoneOpen).map(k=>[k,REGIONS[k].n])].map(([z,n])=>`<button class="${(st.zone||'block')===z?'on':''}" data-a="zone" data-v="${z}">${n}</button>`).join('')}</div>`:''}<div class="mapwrap${OPT.mapfit?' fit':''}" style="position:relative"><div class="mapscr" data-z="${mapZone()}"><div class="mapin">${mapKeep()}<div class="maplife2" data-k="${mapZone()}|${calm()?1:0}|${st.ten.slots.join()}|${isOpen('yard')?1:0}" aria-hidden="true">${mapLife(mapZone())}</div><svg class="maplife" data-k="${mapZone()}|${hourNow()}|${drizzleNow()?1:0}" viewBox="0 0 640 440" aria-hidden="true">${skyLayer()}</svg>${drizzleNow()?'<div class="maprain" aria-hidden="true"></div>':''}${weatherNow()==='snow'?'<div class="mapsnow" aria-hidden="true"></div>':''}${weatherNow()==='fog'?'<div class="mapfog" aria-hidden="true"></div>':''}${weatherNow()==='storm'?'<div class="mapflash" aria-hidden="true"></div>':''}</div></div></div>${mapZoomRow()}</div></div>
  <div class="stackv advside" data-sec="area">${mapZone()==='city'?cityInfo():(mapZone()==='trades'||mapZone()==='tfar')&&ui.tsign?tradeSignInfo(ui.tsign):areaInfo(S)}</div></div>
  <div data-sec="bag">${bagCard()}</div><div class="card stackv" data-sec="log"><div class="row"><h3 style="flex:1">Battle log</h3><button data-a="logtog" aria-expanded="${!!ui.logOpen}">${ui.logOpen?'Show less':'Show all'}</button></div><div class="log${ui.logOpen?'':' logmini'}" id="log"></div></div></div>`}
 const subTabs=(key,L,cur)=>`<div class="row subtabs" role="tablist">${L.map(([k,n])=>`<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-a="subtab" data-v="${key}:${k}">${n}</button>`).join('')}</div>`;
@@ -10045,7 +10071,7 @@ function lfCard(){const f=lfOf(),open=ui.lfOpen,setN=Object.keys(f.sets).filter(
  <div class="small">New items never come with these sets (up to ${LF_BAN}; their chance goes to the other sets)</div><div class="row" style="gap:4px;flex-wrap:wrap">${SETS_COMMON.map(X=>{const on=!!f.ban[X.id],full=Object.keys(f.ban).length>=LF_BAN;return `<button class="chipc ${on?'on':''}" data-a="lfban" data-v="${X.id}" ${!on&&full?'disabled':''} style="padding:3px 8px;font-size:12px;color:${X.c}">${on?'✕ ':''}${esc(X.n)}</button>`}).join('')}</div>
  <div class="small">Always keep items with</div><div class="row" style="gap:4px;flex-wrap:wrap">${LF_KEYS.map(([ks,n])=>tg('lfkeep',ks[0],f.keep[ks[0]],(f.keep[ks[0]]?'✓ ':'')+n)).join('')}</div>
  <div class="small">Always keep items with at least this many affixes</div><div class="row" style="gap:4px;flex-wrap:wrap">${tg('lfaf',0,!f.minAf,'Off')}${LF_AFN.map(n=>tg('lfaf',n,f.minAf===n,`${n}+ affixes`)).join('')}${tg('lftop',1,!!f.topT,(f.topT?'✓ ':'')+'A top-tier affix','var(--xp)')}</div>
- <div class="small mute">A top-tier affix rolled the best tier its item level allows (green tier tag). Hover an affix for its value and its tier's range.</div>
+ <div class="small mute">A top-tier affix rolled the best tier its item level allows (green tier tag). In an item’s Details, tap an affix to see its tier and what that tier can roll.</div>
  <div class="row" style="gap:6px">${inBag.length?`<button class="warn" data-a="lfapply">Sell ${inBag.length} matching item${inBag.length===1?'':'s'} in the bag for ${money(r2(inBag.reduce((a,i)=>a+i.val,0)))}</button>`:'<span class="small mute">Nothing in your bag matches the filter.</span>'}</div>`:''}</div>`}
 /* E3: reroll panel under a bag item: lock affixes, see the price, reroll */
 function rrPanel(it){const L=it.afl||[],c=rerollCost(it),[a0,a1]=RAR[it.r].af||[0,0],all=it.af.every(a=>L.includes(a[0]));
@@ -10143,7 +10169,7 @@ function render0(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML
   :st.tab==='hero'?['h',heroClass().n,Object.keys(st.tree).length,ui.duelV||0,ui.duel?ui.duel.win+ui.duel.n:'',ui.dcode.length,st.lvl,S.maxHp,S.dmax,S.acc,S.eva,S.def,st.bag.map(i=>i.uid).join(),Object.values(st.eq).map(i=>i&&i.uid).join(),ui.exp.length,ui.reset,ui.sellAll,canStore,JSON.stringify(st.mats),mornaUp('mat'),JSON.stringify(st.ten),JSON.stringify(st.pets),JSON.stringify(st.jobs),st.jobsToday,gemKey()].join('|'):null;
  const oldScenes=[...document.querySelectorAll('#main .stage.scene')]                 ,oldStage=$('#stage'),oldLife=$('.maplife'),oldLife2=$('.maplife2'),oldMap=$('svg.map');if(!(key&&key===ui.mainKey&&$('#main').firstElementChild)){$('#main').innerHTML=typo({home:tabHome,adventure:tabAdventure,talents:tabTalents,hero:tabHero,log:tabLog,wiki:tabWiki,diary:tabDiary}[st.tab]());logShown=-1;ui.mainKey=key;ui.foldDirty=1;if(st.tab==='talents'&&ui.tq)tsearchApply();const ns=$('#stage');if(oldStage&&ns&&oldStage.dataset.k===ns.dataset.k)ns.replaceWith(oldStage);
   /* G4: shop and fountain scenes keep their node while nothing in them changed, so their small animations run on instead of restarting */
-  for(const sc of document.querySelectorAll('#main .stage.scene')       ){const o=oldScenes.find(e=>e.dataset.k===sc.dataset.k&&!e.isConnected);if(o){sc.replaceWith(o);oldScenes.splice(oldScenes.indexOf(o),1)}}const nl=$('.maplife');if(oldLife&&nl&&oldLife.dataset.k===nl.dataset.k)nl.replaceWith(oldLife);const nl2=$('.maplife2');if(oldLife2&&nl2&&oldLife2.dataset.k===nl2.dataset.k)nl2.replaceWith(oldLife2);const mk=$('#mapkeep');if(mk){if(oldMap)mk.replaceWith(oldMap);else{ui.mapS=null;dirty=true}}}
+  for(const sc of document.querySelectorAll('#main .stage.scene')       ){const o=oldScenes.find(e=>e.dataset.k===sc.dataset.k&&!e.isConnected);if(o){sc.replaceWith(o);oldScenes.splice(oldScenes.indexOf(o),1)}}const nl=$('.maplife');if(oldLife&&nl&&oldLife.dataset.k===nl.dataset.k)nl.replaceWith(oldLife);const nl2=$('.maplife2');if(oldLife2&&nl2&&oldLife2.dataset.k===nl2.dataset.k)nl2.replaceWith(oldLife2);const mk=$('#mapkeep');if(mk){if(oldMap)mk.replaceWith(oldMap);else{ui.mapS=null;dirty=true}}mapScroll()}
  const warn=!canStore?'This browser is not saving your progress.':EPHEMERAL&&!ui.hideEph?'Safari forgets your progress when it closes while the game runs inside this page. Open the game in its own tab to keep it.':'';
  let wb=$('#main > .warnbar');if(wb&&wb.dataset.t!==warn){wb.remove();wb=null}
  if(warn&&!wb&&(st.tab!=='hero'||EPHEMERAL)){const d=document.createElement('div');d.className='warnbar';d.dataset.t=warn;d.style.marginBottom='14px';
@@ -10231,6 +10257,7 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
   case'zlast':{const L=Object.keys(st.tree).filter(id=>N[id]&&id!=='S');if(!L.length)return;const last=N[L[L.length-1]];ui.vb={...ui.vb,x:last.x-ui.vb.w/2,y:last.y-ui.vb.w/2};applyVB();return}
  case'tsign':ui.tsign=TRADE_GROUNDS.some(G=>G.k===v)||TFAR_GROUNDS.some(G=>'far:'+G.k===v)?v:null;break;
  case'area':{ui.tsign=null;const a0=AR[st.area],a1=AR[v];if(a0&&a1&&a0!==a1&&a0.x!=null&&a1.x!=null&&(a0.zone||'block')===(a1.zone||'block'))ui.walk={x0:a0.x,y0:a0.y,x1:a1.x,y1:a1.y,t:Date.now()}}st.area=v;if(/^unit[012]$/.test(v))st.zone='block';else if(v==='walentino'){st.zone='street';hint('cooking');hint('cookhand');if(!st.flags.walentino)story('walentino')}else if(v==='jeweller'){if(!jewelOpen()){st.area='hall';break}st.zone='street';hint('jeweller');cutQueue('jeweller')}else if(v==='bingo'){if(!bingoOpen()){st.area='hall';break}st.zone='street';hint('bingo')}else if(v==='ftrade'){st.zone=FACTIONS[facOf()]?FACTIONS[facOf()].reg:st.zone;hint('ftrade')}else if(v==='morna'){st.zone='square';hint('morna');if(!st.flags.morna)story('morna')}else if(AR[v]&&AR[v].fishing)hint('fishing');else if(AR[v])st.zone=zoneOf(v);break;
+ case'mapfit':OPT.mapfit=!OPT.mapfit;ui.mapZ='';optSave();break;
  case'zone':ui.tsign=null;if(v==='trades'){if(tradeZoneOpen()){st.zone='trades';hint('trades')}break}if(v==='tfar'){if(tfarOpen()){st.zone='tfar';hint('tfar')}break}if(v==='city'){if(cityOpen()){st.zone='city';hint('city')}break}if(REGIONS[v]){if(regionZoneOpen(v)){st.zone=v;hint('region_'+v)}break}if(v==='block'||((v==='square'||v==='street')&&(st.flags.bigred||DEV_OPEN))){if(v==='square'&&st.flags.bigred)cutQueue('gate');st.zone=v;if(v==='street'){hint('street');if(jewelOpen())cutQueue('jeweller')}}break;
  case'enter':if(isOpen(v)&&!AR[v].fishing&&!(st.act&&st.act.k==='fight'&&st.act.a===v)){st.area=v;st.zone=zoneOf(v);startFight(v);if(areaKind(AR[v]))hint('types');if(xpPen(v)<1)hint('xppen')}break;
  case'boss':if(AR[v]&&AR[v].boss&&bossReady(AR[v])&&!(st.bossCD>0)){if(st.act&&st.act.k==='fight'&&!st.act.boss)st.autoBack=st.act.a;st.area=v;ui.fconf=null;startFight(v,1);bossIntro(AR[v].boss);snd('boss')}break;
@@ -10426,7 +10453,7 @@ optApply();if(!/sim\.html$/.test(location.pathname))showTitle();render(); /* tit
 setInterval(()=>{if(asleep)return;const now=Date.now(),dt=Math.max(0,(now-last)/1000);last=now; /* never negative: a clock set back must not freeze the fight */
  if(ui.D&&!ui.D.done&&dt<=10)duelStep(ui.D,dt*ui.D.speed);if(ui.D)dliveUpdate();if(dt>10){runAway(dt);if(!document.hidden)showAway()}else tick(dt);
  if(document.hidden)return;if(OPT.lite&&(ui.liteN=(ui.liteN||0)+1)%3)return; /* 0.85: no drawing in a hidden tab; battery saver draws every 0.3 s */
- if(dirty&&!drag&&!(document.activeElement&&['range','search','text'].includes((document.activeElement                    ).type))&&renderDue(now)){dirty=false;ui.rT=now;render();live()}else live();kbKeep()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
+ if(dirty&&!drag&&!(document.activeElement&&['range','search','text'].includes((document.activeElement                    ).type))&&renderDue(now)&&!mapHeld(now)){dirty=false;ui.rT=now;render();live()}else live();kbKeep()},100); /* live() right after render(): fresh bars get their width before the browser paints (no refill from zero on every new foe) */
 setInterval(save,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else if(tabCheck())showAway()});
 window.addEventListener('storage',e=>{if(e.key===TAB_KEY)tabCheck()});
