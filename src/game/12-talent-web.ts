@@ -132,7 +132,7 @@ const WEB_L:{R:string[],L:string[],c:WebCl[]}[]=[
 /* hybrid rings between a direction and the next: link index = entry of R/L above */
 const WEB_X:(WebCl&{lk:number})[]=[{id:'h',t:'tri',r:7.4,o:30,from:[],hy:1,lk:0},{id:'ob',t:'w10',r:13.5,o:30,from:['h'],hy:1,lk:1},{id:'ob2',t:'w10',r:19.5,o:30,from:['ob'],hy:1,lk:2}];
 const HY_TH=['open','tempo','finds','gear','elem','weight']; /* theme of the mastery on the outer hybrid ring; the middle one has Party Tricks (skills) */
-const U=61.6, /* 22.12.2026 (Lutz): everything 10% further apart (was 56) */N=({} as Dict),E=[],RINGS:Dict[]=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3410;
+const U=61.6, /* 22.12.2026 (Lutz): everything 10% further apart (was 56) */N=({} as Dict),E=[],RINGS:Dict[]=[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3520;
 const P=(r,deg)=>({x:r*U*Math.cos(deg*Math.PI/180),y:r*U*Math.sin(deg*Math.PI/180)});
 /* 0.111 (Ari): flat values on the talent web grow towards the rim: inner rings ×1, middle ×3, outer ×5, outermost ×7 (by cluster distance) */
 /* 0.130 (Ari): Hustle small talents all carry flat Evasion that grows outward (speed talents +1 → +7 in the outermost ring) and more % Evasion */
