@@ -2855,3 +2855,16 @@ test('map labels: every area of a map gets its lines, inside the map and clear o
         assert.ok(hit(b,[A[j].x-24,A[j].y-24,A[j].x+24,A[j].y+24])<200,`${z}: ${A[i].n} under the circle of ${A[j].n}`);
         for(const c of B[j])assert.ok(hit(b,c)<200,`${z}: ${A[i].n} runs into ${A[j].n}`)}})}
 });
+
+/* ---------- time away: the summary covers fishing and cooking too ---------- */
+test('time away: fishing shows up in the summary', ()=>{
+  const G=game();G.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves','0131-l215.json'),'utf8')));const st=G.st;
+  st.morna.up.rod=1;st.stock.bait=500;st.act={k:'fish',t:0};st.c=null;
+  const b=G.snapAway();assert.equal(b.act,'fish');G.runAway(3600);const L=G.awayLines(b,G.snapAway());
+  assert.ok(L.some(x=>/catch(es)? at the fountain$/.test(x)),L.join(' / '));
+});
+test('time away: singular and plural, nothing when nothing changed', ()=>{
+  const G=game(),b=G.snapAway();assert.equal(G.awayLines(b,b).length,0);
+  const n={...b,k:b.k+1,lvl:b.lvl+1,fish:b.fish+1,cook:b.cook+2,bag:b.bag+1,mats:b.mats+1500,gems:b.gems+1,cl:b.cl+1,stamps:b.stamps+1,prof:{...b.prof,fish:b.prof.fish+1}};
+  assert.deepEqual([...G.awayLines(b,n)],['1 monster defeated',`Level ${b.lvl} → ${b.lvl+1} (+1 talent point)`,'1 catch at the fountain','2 portions cooked',`Fishing level ${b.prof.fish} → ${b.prof.fish+1}`,'1 new item in your bag','+1,500 materials','+1 gem','1 area cleared','+1 logbook stamp']);
+});
