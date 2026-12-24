@@ -10,7 +10,7 @@ const kbQ=(v:any)=>String(v??'').replace(/["\\]/g,'\\$&');
 /* the window on top; the page itself if there is none */
 const kbLayer=()=>['#asleep','#title','#cut'].find(s=>document.querySelector(s))||($('#modal').firstElementChild?'#modal':'#main');
 /* the name a screen reader says for a place or a talent: the texts drawn on it, or the talent's name */
-function kbName(g:any){const v=g.dataset.v,n=g.dataset.a==='sel'?N[v]:g.dataset.a==='csel'&&st.cls?clsTree(st.cls).N[v]:null;
+function kbName(g:any){const v=g.dataset.v,n=g.dataset.a==='sel'?webNode(v):g.dataset.a==='csel'&&st.cls?clsTree(st.cls).N[v]:null;
  return n?n.n:[...new Set([...g.querySelectorAll('text')].map((t:any)=>t.textContent.trim()).filter(Boolean))].join(', ')}
 function kbTag(){for(const g of document.querySelectorAll('#main svg.map g.node[data-a],#main svg.tree g.node[data-a]') as any){const tree=!!g.closest('.tree');
   if(!g.hasAttribute('role')){g.setAttribute('role','button');const t=kbName(g);if(t)g.setAttribute('aria-label',t);g.setAttribute('tabindex',tree?'-1':'0')}}

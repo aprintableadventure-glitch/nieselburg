@@ -158,8 +158,8 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'dclose':ui.D=null;$('#modal').innerHTML='';ui.duelV++;break;
  case'claim':{const j=st.jobs[+v];if(j&&j.p>=j.n){const x=need(st.lvl)*JOB_XP;coin(j.c,'jobs');st.jobsDone=(st.jobsDone||0)+1;st.jobs.splice(+v,1);ensureJobs();note(`Job done: +${money(j.c)} coins, +${fx(x)} XP. ${JOB_PAY[fl(R()*JOB_PAY.length)]}`,'good',true);addXp(x)}break}
  case'skip':if(st.jobs[+v]&&(st.jobsToday||0)<JOB_DAY){st.jobs.splice(+v,1);ensureJobs()}break;
- case'learn':if(canAlloc(v,S)){st.tree[v]=1;SC=null;ui.flash=[v];ui.flashT=Date.now();capCheck()}break;
- case'learnpath':{const p=pathTo(v),n=Math.min(p.length,S.pts);if(n>0){for(const id of p.slice(0,n))st.tree[id]=1;SC=null;ui.flash=p.slice(0,n);ui.flashT=Date.now();capCheck();if(n<p.length)note(`Learned ${n} of ${p.length} talents on the way. ${p.length-n} to go.`)}break}
+ case'learn':if(canAlloc(v,S)){st.tree[v]=1;SC=null;ui.flash=[v];ui.flashT=Date.now();capCheck();if(N[v].k==='notable')hint('masteries')}break;
+ case'learnpath':{const p=pathTo(v),n=Math.min(p.length,S.pts);if(n>0){for(const id of p.slice(0,n))st.tree[id]=1;SC=null;ui.flash=p.slice(0,n);ui.flashT=Date.now();capCheck();if(p.slice(0,n).some(x=>N[x].k==='notable'))hint('masteries');if(n<p.length)note(`Learned ${n} of ${p.length} talents on the way. ${p.length-n} to go.`)}break}
  case'respec':{const c=respecCost();if(!(baseSpent()>0||st.cls))break;if((st.freeRe||0)>0)st.freeRe--;else if(st.coins>=c)coin(-(c),'respec');else break;st.tree={S:1};st.cls=null;st.ctree={};st.cend=0;ui.ask=null;SC=null;note('Talent web, class and class tree reset. All points refunded.');break}
  case'crespec':{const c=respecCost();if(!(cSpent()+(st.cend||0)>0))break;if((st.freeRe||0)>0)st.freeRe--;else if(st.coins>=c)coin(-(c),'respec');else break;st.ctree={};st.cend=0;ui.ask=null;SC=null;note('Class tree reset. Class points refunded.');break}
  case'ask':ui.ask=v||null;break;

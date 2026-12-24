@@ -9,12 +9,12 @@ const uqLine=id=>{const U=UQ_FX[id];return U?`<div class="small uqfx">${effL(U.e
 const iname=it=>inameB(it)+(isTh(it)?'<span class="tag" title="Takes the main hand and the off hand">TWO-HANDED</span>':''); /* E7 */
 const inameB=it=>it.u?`<b style="color:${UNQ[it.u].c}">${esc(it.n)}</b>${upTag(it)}<span class="tag" style="color:${UNQ[it.u].c}">${UNQ[it.u].n.toUpperCase()}</span>${uqLine(it.id)}`:`<b style="color:${RAR[it.r].c}">${esc(RAR[it.r].n)} ${esc(it.n)}</b>${upTag(it)}${it.set&&SET_BY[it.set]?`<span class="tag" style="color:${SET_BY[it.set].c}">${esc(SET_BY[it.set].n)} ${setWorn(SET_BY[it.set])}/8</span>`:''}${shTag(it)}${gaLine(it)}`;
 /* shortest chain of unlearned talents from what you already have to id (including id) */
-function pathTo(id){if(!N[id]||st.tree[id])return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
- for(let i=0;i<q.length&&!(id in prev);i++)for(const y of ADJ[q[i]]||[])if(!(y in prev)){prev[y]=q[i];q.push(y)}
+function pathTo(id){if(!N[id]||st.tree[id]||(N[id].k==='mastery'&&mastTaken(id,st.tree)))return[];const prev={},q=[];for(const k in st.tree)if(st.tree[k]&&N[k]){prev[k]=null;q.push(k)}
+ for(let i=0;i<q.length&&!(id in prev);i++)for(const y of webNext(q[i]))if(!(y in prev)){prev[y]=q[i];q.push(y)}
  if(!(id in prev))return[];const p=[];for(let x=id;x&&!st.tree[x];x=prev[x])p.push(x);return p.reverse()}
-const canAlloc=(id,S)=>!st.tree[id]&&S.pts>0&&(ADJ[id]||[]).some(x=>st.tree[x]);
+const canAlloc=(id,S)=>!st.tree[id]&&S.pts>0&&(ADJ[id]||[]).some(x=>st.tree[x]&&N[x].k!=='mastery')&&!(N[id].k==='mastery'&&mastTaken(id,st.tree));
 /* 0.98 (Ari): unlearn a single talent (free), as long as every other learned talent still connects to the start */
-const canUnlearn=id=>{if(id==='S'||!st.tree[id])return false;const seen={S:1},q=['S'];for(let i=0;i<q.length;i++)for(const y of ADJ[q[i]]||[])if(st.tree[y]&&y!==id&&!seen[y]){seen[y]=1;q.push(y)}return Object.keys(st.tree).every(k=>!st.tree[k]||k===id||seen[k])};
+const canUnlearn=id=>{if(id==='S'||!st.tree[id])return false;const seen={S:1},q=['S'];for(let i=0;i<q.length;i++)for(const y of webNext(q[i]))if(st.tree[y]&&y!==id&&!seen[y]){seen[y]=1;q.push(y)}return Object.keys(st.tree).every(k=>!st.tree[k]||k===id||seen[k])};
 const range=(a,b)=>a===b?String(a):`${a}–${b}`;
 const youHit=(S,m)=>range(dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)),dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)));
 const foeArm=(S,m)=>fl(S.def*(1-(m.apen||0))*(1-foeAP(m))); /* your Armour against this foe (Shin-Kicking elites ignore another 40%) */

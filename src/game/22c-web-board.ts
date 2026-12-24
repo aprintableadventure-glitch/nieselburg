@@ -24,12 +24,44 @@ const WB_IC=[
  ['............','..ooo..ooo..','.ommmoommmo.','olllmmmmmmmo','olmmmmmmmmmo','olmmmmmmmmmo','.ommmmmmmmo.','..ommmmmmo..','...ommmmo...','....ommo....','.....oo.....','............'], /* heart */
  ['............','............','oooooooooooo','olllllolllmo','olmmmmmmmmmo','.ommmmommmo.','.ommmmommmo.','olmmmmmmmmmo','olmmmmommmmo','oooooooooooo','............','............']]; /* bus ticket */
 const wbIcOf=(c:string)=>{const i=BR.findIndex(b=>b.c===c);return i<0?6:i};
+/* 25.12.2026: one icon per ring theme (WTH in 12-talent-web.ts), 10x10: # = main colour, + = light; the dark outline is drawn by itself */
+const WB_TH:Dict<string>={
+ might:'...##...../..####..../..#++#..../...##...../...##..##./...##.####/..######+#/.######+##/.########./..#####...',
+ pen:'..######../.#++++++#./.##....##./.########./.#+####.#./.#+###.##./.#+##.###./.#+######./.########./..######..',
+ tet:'++####..../.+##....../..##....../..##....../...##...../...##...../....##..../....##.##./.....#.##./.......#..',
+ grit:'........../.#+#+#+##./.#+#+#+##./.#+#+#+###/.#########/.######+##/.########./..#######./..######../..######..',
+ over:'....#...../#...#...#./.#..+..#../..#+++#.../..+++++.../###+++###./..+++++.../..#+++#.../.#..+..#../#...#...#.',
+ sight:'........../...####.../.##++++##./##++##++##/#++####++#/##++##++##/.##++++##./...####.../........../..........',
+ crit:'...####.../.##....##./.#......#./#...##...#/#..#++#..#/#..#++#..#/#...##...#/.#......#./.##....##./...####...',
+ open:'....###.../....#+#.../....###.../....###.../....###.../....###.../.....#..../........../....###.../....###...',
+ psn:'...####.../...+++#.../....##..../...####.../..#++###../.#+######./.##.##.##./.###..###./.##.##.##./..######..',
+ feet:'..##....../..#++...../..####..../..#+###.../.###+####./.#######+#/.#########/++++++++++/........../..........',
+ tempo:'....##..../...####.../.########./.#++++++#./##+++#++##/##+++#++##/##+++##+##/.#++++++#./.########./..######..',
+ back:'.########./##########/##+#++#+##/##########/##+++++###/.########./...##...../..##....../.##......./..........',
+ claw:'#...#...#./#+..#+..#+/.#..##..##/.##.+#..+#/..#..#...#/..##.##..#/...#..#..#/...+..+..+/........../..........',
+ finds:'....##..../.########./##++++++##/........../.########./.#+#+#+##./.#+#+#+##./.#+#+#+##./.#+#+#+##./..######..',
+ coins:'...####.../..#++++#../.#+####+#./.#+#++#+#./.#+#+##+#./.#+####+#./..#++++#../...####.../.########./..######..',
+ gear:'...#..#.../..##..##../.########./#+######+#/#.#+####.#/..#+####../..#+####../..#+####../..#+####../..######..',
+ study:'........../.####.###./#++++#+++#/#+##+#+#+#/#++++#+++#/#+##+#+#+#/#++++#+++#/#########./.####.###./..........',
+ pantry:'....##..../..#....#../..#....#../.########./.#++++++#./.########./.##+++###./.##+++###./.########./..######..',
+ plate:'..##..##../.########./##+####+##/#.#+##+#.#/..######../..#+##+#../..######../..#+##+#../..######../..##..##..',
+ spikes:'....+...../.#..#..#../..#####.../..#++##..+/+##+####.#/..######../..#####.../.#..#..#../....+...../..........',
+ shield:'##########/#++++++++#/#+######+#/#+######+#/#+######+#/.#+####+#./.#+####+#./..#+##+#../...#++#.../....##....',
+ elem:'....+...../....#...../..#####.../.##+####../##+######./#+########/....#...../....#...../....#.#.../.....#....',
+ bulk:'........../......##../.....####./..#######./.##+#####./##+######./#+######../########../.#####..../..........',
+ rest:'........../#........./#........./#++......./#+++######/##########/##########/#........#/#........#/..........',
+ eat:'........../...####.../.##++####./##+#####+#/.........#/#+#+#+#+#./##########/........../##########/.########.',
+ weight:'........../.##....##./.##....##./###....###/#+######+#/#+######+#/###....###/.##....##./.##....##./..........',
+ tricks:'....#...../....#...../...+++..../####+#####/.##+++##../..#####.../..#####.../.###.###../.##...##../.#.....#..'};
+const wbThIcon=(th:string)=>{const S=WB_TH[th].split('/'),at=(x:number,y:number)=>(S[y]||'')[x]||'.',R:string[]=[];
+ for(let y=-1;y<=10;y++){let q='';for(let x=-1;x<=10;x++){const c=at(x,y);q+=c==='#'?'m':c==='+'?'l':[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>at(x+a,y+b)!=='.')?'o':'.'}R.push(q)}return R};
 function wbDisc(r:any,cx:number,cy:number,R:number,c:string){for(let y=-R;y<=R;y++){const w=Math.floor(Math.sqrt(R*R+R*.8-y*y));r(cx-w,cy+y,w*2+1,1,c)}}
 /* felt coaster in the middle of a ring of talents */
-function wbCoaster(c:string,R:number){const[d,b,l]=wbTones(c);return wbDraw(`co|${c}|${R}`,R*2+3,R*2+3,(r)=>{const m=R;
- wbDisc(r,m+1,m+1,R,'rgba(16,10,20,.45)');wbDisc(r,m,m,R,'#1b1b22');wbDisc(r,m,m,R-1,d);wbDisc(r,m,m,R-2,'#2a1d14');
+/* th = theme of the ring (its mastery), on = an effect is chosen: a filled, golden-edged coaster */
+function wbCoaster(c:string,R:number,th='',on=false){const[d,b,l,ll]=wbTones(c);return wbDraw(`co|${c}|${R}|${th}|${+on}`,R*2+3,R*2+3,(r)=>{const m=R;
+ wbDisc(r,m+1,m+1,R,'rgba(16,10,20,.45)');wbDisc(r,m,m,R,'#1b1b22');wbDisc(r,m,m,R-1,d);if(on){wbDisc(r,m,m,R-1,'#faea9c');wbDisc(r,m,m,R-2,d)}else wbDisc(r,m,m,R-2,'#2a1d14');
  if(R>10)for(let k=0;k<32;k+=2){const a=k*Math.PI/16;r(Math.round(m+(R-4)*Math.cos(a)),Math.round(m+(R-4)*Math.sin(a)),1,1,d)} /* stitches */
- const z=R>=17?2:1,o=m-6*z+(z===1?0:1);WB_IC[wbIcOf(c)].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r(o+x*z,o+y*z,z,z,ch==='o'?'#1b1b22':ch==='l'?b:d)}))})}
+ const z=R>=17?2:1,o=m-6*z+(z===1?0:1);(th?wbThIcon(th):WB_IC[wbIcOf(c)]).forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r(o+x*z,o+y*z,z,z,ch==='o'?'#1b1b22':ch==='l'?(on?ll:th?l:b):on?l:th?b:d)}))})}
 
 /* the pins. on = learned, can = can be learned now */
 const WB_SZ:Dict<number>={small:9,notable:17,key:21,portal:17,skill:21,special:21};
@@ -104,25 +136,27 @@ function webBoard(o:{key:string,cls?:boolean,label:string,act:string,nodes:WbNod
  /* bare board: pencil lines; next step: a light thread; chosen path: gold dashes; learned: thick red yarn with a twist */
  const lines=p(L.off,'#1b1b22',7,'stroke-opacity=".35"')+p(L.off,'#7d7267',3)+p(L.half,'#1b1b22',8,'stroke-opacity=".5"')+p(L.half,'#cc9450',4)+p(L.path,'#1b1b22',10,'stroke-opacity=".7"')+p(L.path,'#faea9c',5,'stroke-dasharray="9 9"')
   +p(L.on,'#101014',13,'stroke-opacity=".55" transform="translate(3 4)"')+p(L.on,'#5c1a24',11)+p(L.on,WB_YARN,8)+p(L.on,'#f6a5a8',2.5,'stroke-dasharray="5 9"');
- const rings=o.rings.map(w=>{const R=w.r<48?8:w.r<65?12:18,s=(R*2+3)*WB_PX,h=(R+.5)*WB_PX;return `<image href="${wbCoaster(w.c,R)}" x="${Math.round(w.x-h)}" y="${Math.round(w.y-h)}" width="${s}" height="${s}"/>`}).join('');
+ const rings=o.rings.map(w=>{const R=w.r<48?8:w.r<65?12:18,s=(R*2+3)*WB_PX,h=(R+.5)*WB_PX;const M=!o.cls&&MAST[w.m],pk=M&&mastPick(M),im=`<image href="${wbCoaster(w.c,R,M?M.th:'',!!pk)}" x="${Math.round(w.x-h)}" y="${Math.round(w.y-h)}" width="${s}" height="${s}"/>`;
+  if(!M)return im;const cir=(q:number,c:string,sw:number,x='')=>`<circle cx="${M.x}" cy="${M.y}" r="${R*WB_PX+q}" fill="none" stroke="${c}" stroke-width="${sw}" ${x}/>`;
+  return `<g class="node mast" data-a="${o.act}" data-v="${M.id}">${im}${!pk&&mastOpen(M)&&stats().pts>0?cir(3,'#faea9c',4,'class="pulse"'):''}${o.sel===M.id?cir(4,'#1b1b22',8)+cir(4,'#faea9c',4):''}</g>`}).join('');
  const nodes=o.nodes.map(n=>{const X=n.x,Y=n.y,me=o.on(n.id),can=o.can(n.id),S=WB_SZ[n.k]||9,h=S*WB_PX/2,s=(S+1)*WB_PX,fi=o.flash?o.flash.indexOf(n.id):-1;
   const box=(g:number,c:string,w:number,x='')=>`<rect x="${X-h-g}" y="${Y-h-g}" width="${(h+g)*2}" height="${(h+g)*2}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
   const body=n.k==='start'?`<image href="${wbPhoto()}" x="${X-32}" y="${Y-42}" width="68" height="82" transform="rotate(-3 ${X} ${Y})"/>`:`<image ${n.k==='portal'?`class="portalfx" style="transform-origin:${X}px ${Y}px"`:''} href="${wbPin(n.k,n.c,me,can)}" x="${X-h}" y="${Y-h}" width="${s}" height="${s}"/>`;
   return `<g class="node" data-a="${o.act}" data-v="${n.id}"><circle cx="${X}" cy="${Y}" r="${h+8}" fill="transparent"/>${can?`<circle class="pulse" cx="${X}" cy="${Y}" r="${h+5}" fill="none" stroke="#faea9c" stroke-width="4"/>`:''}${body}${o.sel===n.id?box(6,'#1b1b22',8)+box(6,'#faea9c',4):''}${fi>=0?`<circle class="tflash${n.k==='key'?' big':''}" cx="${X}" cy="${Y}" r="${h}" fill="none" stroke="${n.k==='key'?'#fff':n.c}" stroke-width="4" style="animation-delay:${fi*70}ms;transform-origin:${X}px ${Y}px"/>`:''}</g>`}).join('');
- const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:.95),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=1573-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
+ const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:1),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=1573-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
  return `<svg class="tree wboard" viewBox="${v.x} ${v.y} ${v.w} ${v.w}" role="group" aria-label="${o.label}"><image href="${wbBoard(o.key,o.secs,o.RS)}" x="${-WB_HALF}" y="${-WB_HALF}" width="${WB_HALF*2}" height="${WB_HALF*2}"/>${rings}${lines}${tags}${o.tags}${nodes}${o.labels}</svg>`}
 
 /* the small label of each direction near the middle: the free spot in its sector closest to the old place (fewest pins and links under it) */
 const wbFs=(n:string)=>n.length>9?19:22; /* long names a little smaller, so they fit between the pins */
 let wbSpots:{x:number,y:number}[]|null=null;
-function wbSpot(i:number){if(!wbSpots){const pts=(Object.values(N) as WbNode[]).filter(n=>Math.hypot(n.x,n.y)<10*U).map(n=>[n.x,n.y,1,n.k==='small'?14:26]);
-  for(const[a,b]of E){const A=N[a],B=N[b];if(Math.hypot(A.x,A.y)<10*U)for(let t=.2;t<.9;t+=.2)pts.push([A.x+(B.x-A.x)*t,A.y+(B.y-A.y)*t,.15,2])}
+function wbSpot(i:number){if(!wbSpots){const pts=(Object.values(N) as WbNode[]).filter(n=>n.k!=='mastery'&&Math.hypot(n.x,n.y)<10*U).map(n=>[n.x,n.y,1,n.k==='small'?14:26]);
+  for(const[a,b,z]of E){if(z<0)continue;const A=N[a],B=N[b];if(Math.hypot(A.x,A.y)<10*U)for(let t=.2;t<.9;t+=.2)pts.push([A.x+(B.x-A.x)*t,A.y+(B.y-A.y)*t,.15,2])}
   wbSpots=BR.map((b,j)=>{const w=(b.n.length*wbFs(b.n)*.6+wbFs(b.n)*1.1)/2,h=wbFs(b.n)*.7;let best={x:0,y:0},bc=1e9;
    for(let r=3.4;r<=8;r+=.1)for(let o=-24;o<=24;o+=1){const p=P(r,-90+j*60+o);let c=Math.abs(r-LABR)*.12+Math.abs(o)*.012+(Math.abs(p.x)+w>285?.6:0); /* stay inside the first view on phones */
     for(const[x,y,k,m]of pts)if(Math.abs(x-p.x)<w+m&&Math.abs(y-p.y)<h+m*.68){c+=k;if(c>=bc)break}if(c<bc){bc=c;best=p}}return best})}
  return wbSpots[i]}
 function treeSvgW(S:any){const fl_=Date.now()-(ui.flashT||0)<1500?ui.flash||[]:[];
- return webBoard({key:'web',label:'Talent web',act:'sel',nodes:Object.values(N) as WbNode[],links:E,rings:RINGS,RS:27*U,at:id=>N[id],on:id=>!!st.tree[id],can:id=>canAlloc(id,S),path:ui.path,sel:ui.sel,flash:fl_,
+ return webBoard({key:'web',label:'Talent web',act:'sel',nodes:(Object.values(N) as WbNode[]).filter(n=>n.k!=='mastery'),links:E.filter(x=>x[2]>=0),rings:RINGS,RS:27*U,at:id=>N[id],on:id=>!!st.tree[id],can:id=>canAlloc(id,S),path:ui.path,sel:ui.sel,flash:fl_,
   secs:BR.map((b,i)=>({a:-90+i*60,half:30,c:b.c,n:b.n})),
   labels:'',tags:BR.map((b,i)=>{const p=wbSpot(i);return wbLabel(p.x,p.y,b.n,b.c,wbFs(b.n),WB_PX,i%2?2:-2,false)}).join('')})}
 function cTreeSvgW(){const T=clsTree(st.cls);
