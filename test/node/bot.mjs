@@ -9,6 +9,7 @@ if(process.argv[2]==='--one'){ // child: one run
   const C=makeContext();let sim=fs.readFileSync(path.join(here,'../sim.js'),'utf8');
   if(process.env.BOT_ENDX){const x=+process.env.BOT_ENDX,n=sim.replace(/END_BOSS_X=[\d.]+/,'END_BOSS_X='+x);if(!(x>0)||!/END_BOSS_X=/.test(sim))throw new Error('BOT_ENDX: need a number above 0');sim=n} /* measuring only: other factor for HP and damage of the district end bosses (game value: END_BOSS_X in 06-areas.ts) */
   for(const kv of (process.env.BOT_LVX||'').split(',').filter(Boolean)){const [k,x]=kv.split(':'),re=new RegExp(`(BOSS_LVX={[^}]*?\\b${k}:)[\\d.]+`);if(!/^\w+$/.test(k)||!(+x>0)||!re.test(sim))throw new Error(`BOT_LVX: "${kv}" is no known boss with a number above 0`);sim=sim.replace(re,`$1${+x}`)} /* measuring only: other BOSS_LVX per boss, e.g. BOT_LVX=eileen:1.4,gaz:1.3 (game values: 06-areas.ts) */
+  for(const kv of (process.env.BOT_BX||'').split(',').filter(Boolean)){const [k,x]=kv.split(':'),re=new RegExp(`(BOSS_HARD\\s*={[^}]*?\\b${k}:)[\\d.]+`);if(!/^\w+$/.test(k)||!(+x>0)||!re.test(sim))throw new Error(`BOT_BX: "${kv}" is no known boss or role with a number above 0`);sim=sim.replace(re,`$1${+x}`)} /* measuring only: other BOSS_HARD (HP and damage), e.g. BOT_BX=eileen:1.2,mini1:1.1 (game values: 06-areas.ts) */
   sim=tryRoot(sim); /* CLS_ROOT: other class start bonuses, measuring only */
   load(C,sim,'sim.js');C.__ew.seedRng(seed);
   load(C,fs.readFileSync(path.join(here,'../sim2.js'),'utf8'),'sim2.js');
