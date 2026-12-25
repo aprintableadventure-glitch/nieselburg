@@ -23,7 +23,11 @@ const STAT_ROWS:[string,string,string][]=[
  ['attack','inc','dmgP:Damage,accP:Accuracy,aspd:Attack speed'],
  ['attack','more','openP:Opening shot,fin:Finisher damage,adrP:Adrenaline damage,charge:Dodge charge'],
  ['attack','pct','trueP:True damage,apen:Armour penetration,mom:Momentum,defDmg:Armour as hit damage,evaDmg:Evasion as hit damage,accDmg:Accuracy as hit damage,hpdmg:Max HP as hit damage'],
- ['attack','more','md:Damage,ma:Accuracy,mi:Attack time'],
+ ['attack','more','md:Damage,ma:Accuracy,mi:Attack time,fifth:Fifth hit,warm:Damage over time in a fight,expose:Exposed foes,fresh:Damage while healthy,legP:Damage per legend'],
+ ['attack','inc','dodgeSpd:Attack speed after a dodge,pace:Attack speed over time in a fight'],
+ ['attack','rule','cull:Finishing off weak foes'],
+ ['crit','chance','reroll:Second try after a miss'],
+ ['crit','pct','critHeal:Heal on critical hit'],
  ['attack','flat','acc:Accuracy,spd:Attack time'],
  ['attack','chance','twice:Double tap,counter:Counter,retal:Payback,stun:Stun,steal:Steal'],
  ['attack','rule','armdmg:Armour as Damage,lowf:Wild swings'],
@@ -36,7 +40,10 @@ const STAT_ROWS:[string,string,string][]=[
  ['dot','pct','bleedHp:Tetanus from Max HP'],
  ['defence','flat','def:Armour,eva:Evasion,thorns:Thorns,shield:Shield'],
  ['defence','lv','defL:Armour per level,evaL:Evasion per level'],
- ['defence','inc','defP:Armour,evaP:Evasion'],
+ ['defence','inc','defP:Armour,evaP:Evasion,thornsP:Thorns'],
+ ['defence','pct','dr:Less damage taken,tough:Less damage taken when hurt'],
+ ['defence','rule','soak:Damage spread over time'],
+ ['life','pct','blkHeal:Heal on block,overheal:Regeneration as shield,wind2:Second wind'],
  ['defence','pct','shieldP:Shield,thornsArm:Armour as thorns'],
  ['defence','more','mr:Armour,me:Evasion'],
  ['defence','chance','blk:Block'],
@@ -48,6 +55,9 @@ const STAT_ROWS:[string,string,string][]=[
  ['life','pct','regenP:Regeneration,dodgeheal:Heal on dodge,killhealP:Heal per kill,ls:Lifesteal'],
  ['life','more','mh:Max HP'],
  ['res','inc','rgain:Nerve/Rage/Mana gain,skp:Skill strength'],
+ ['res','chance','skFree:Free skills'],
+ ['gain','chance','dupe:Double drops'],
+ ['food','chance','savefood:Food not used up'],
  ['gain','flat','coin:Coins per kill,offh:Offline time,resp:Foe respawn'],
  ['gain','inc','loot:Item drop chance,matx:Materials,xp:XP,gearx:Gear values,rare:Rare foes'],
  ['gain','pct','intr:Interest'],
@@ -71,7 +81,7 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S:Dict<Set<string>>={};
   if(!Array.isArray(o)&&v.length&&v.every(x=>typeof x==='number')){for(const k of Object.keys(o))if(!STAT_REF.has(k))(S[k]=S[k]||new Set()).add(src);return}
   for(const x of v)walk(x,src,d+1)};
  for(const it of Object.values(ITEMS))walk((it as any).st,'gear');for(const U of Object.values(UQ_FX))walk(U.e,'gear');for(const X of SETS)walk(X.b,'gear');for(const A of Object.values(AFFIXES))walk({[A.k]:A.a},'gear');
- for(const n of Object.values(N))walk((n as any).e,'talents');
+ for(const n of Object.values(N))walk((n as any).e,'talents');for(const[k]of[...BADGE_AF,...PC_ADD] as any[])walk({[k]:1},'talents');for(const u of Object.values(BADGE_U))walk([u.per&&u.per.e,u.alone],'talents');for(const c of CARD_NOT)walk(c[2],'talents');for(const t of Object.values(PC_TH))walk(t.e,'talents');
  for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f as any).buff,'food');for(const f of Object.values(DISH))walk((f as any).b,'food');for(const f of Object.values(GL))walk(f.b,'food');
  for(const r of LOG_REW)walk(r.o,'other');for(const F of Object.values(FACTIONS)){walk(F.e,'other');walk(F.night,'other')}for(const T of Object.values(FTRADE))walk(T.kit.e,'other');

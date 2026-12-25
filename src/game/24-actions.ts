@@ -170,6 +170,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'clearnpath':if(clsActive()){const p=cPathTo(v),n=Math.min(p.length,cPts());for(const id of p.slice(0,n))st.ctree[id]=1;if(n)SC=null;if(p.slice(0,n).some(id=>clsTree(st.cls).N[id].sk))hint('skills')}break;
  case'cend':if(clsActive()&&cSpent()>=clsTree(st.cls).n){const n=v==='all'?cPts():Math.min(+v||0,cPts());if(n>0){st.cend=(st.cend||0)+n;SC=null}}break;
  case'tset':{const i=+v?1:0;if(st.lvl<TSET_LV||i===(st.tset||0)||(st.act&&st.act.boss))break;const cur={tree:st.tree,ctree:st.ctree,cls:st.cls,cend:st.cend||0},o=st.talt||{tree:{S:1},ctree:{},cls:null,cend:0};Object.assign(st,{tree:o.tree,ctree:o.ctree,cls:o.cls,cend:o.cend});st.talt=cur;st.tset=i;ui.sel=null;ui.csel=null;SC=null;{const S2=stats();st.hp=Math.min(st.hp,S2.maxHp)}note(`Switched to talents ${i+1}.`);break}
+ case'wjput':{const[id,u]=v.split('|'),J=wjBag().find(x=>x.uid===+u);if(J&&!(st.act&&st.act.boss)&&wjPut(id,+u))note(`${wjName(J)} pinned to the web.`,'good');break}
+ case'wjtake':if(wjIn(v)&&!(st.act&&st.act.boss)){const J=wjIn(v)!,n=wjTake(v);note(`${wjName(J)} is back in your badge tin.${n?` ${n} point${n===1?'':'s'} given back.`:''}`);if(!N[ui.sel])ui.sel=null}break;
+ case'wjsell':case'wjplain':{let c=0,n=0;for(const J of wjBag().filter(x=>a==='wjsell'?x.uid===+v:x.k==='b'&&x.af.length===2)){c+=wjSell(J);n++;st.wj.bag.splice(st.wj.bag.indexOf(J),1)}if(n){coin(c,'sell');note(`Sold ${n===1?'it':n+' badges'} for ${money(c)} coins.`)}break}
  case'unlearn':if(canUnlearn(v)&&st.coins>=unlearnCost()){coin(-(unlearnCost()),'respec');delete st.tree[v];SC=null}break;
  case'export':ui.exp=enc();break;
  case'copy':ui.exp=enc();try{navigator.clipboard.writeText(ui.exp).then(()=>note('Save code copied.','good',true),()=>{})}catch(e){}break;

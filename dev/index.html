@@ -97,7 +97,7 @@ body.lite .maprain{display:none}
 .treewrap:active{cursor:grabbing}
 .tree{width:100%;height:100%;display:block;user-select:none}
 .tinfo{position:absolute;left:10px;top:10px;width:min(380px,calc(100% - 76px));background:rgba(26,30,35,.96);border:2px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:default}
-.mopt{display:grid;gap:6px;padding:6px 8px;border:2px solid var(--line);border-radius:6px}.mopt.on{border-color:#f2c14e}.mopt button{justify-self:start}
+.mopt{display:grid;gap:6px;padding:6px 8px;border:2px solid var(--line);border-radius:6px}.wjlist{display:grid;gap:6px;max-height:min(260px,40vh);overflow:auto}.wjgrid .mopt{align-content:space-between}.mopt.on{border-color:#f2c14e}.mopt button{justify-self:start}
 .tinfo .xbtn{min-height:32px;width:32px;padding:0;font-size:14px}
 .ttip{position:absolute;pointer-events:none;background:rgba(11,17,14,.96);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.4;max-width:270px;z-index:3}
 .zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}.zoom button{width:44px;padding:0;font-size:20px;background:rgba(22,33,28,.92)}
@@ -616,7 +616,7 @@ body.ui-wood .tprev{background:#2a1d14;border-left-color:#f2c14e;box-shadow:inse
 /* the save state is what fresh() builds, plus fields that older code adds later on */
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             
                                                                                                                                                                                                                                                                              
-                                                                                                                                                                                                                                                                                                                                                                                                                                
+                                                                                                                                                                                                                                                                                                                                                                                                                                                             
                                                     
 /* adds the type of fields that are set later to an object literal, without changing the object */
 const withX=    ()=>    (o  )=>o       ;
@@ -2997,9 +2997,9 @@ const SCRATCH={th:.33,ev:.1,t:5,max:3};
 const RETAL_MAX=.6; /* 0.130 (Ari): chance to strike back right after a foe's hit lands (Payback) */
 /* E0 part 2 (17.12.2026): texts follow the kind of value (STAT): "increased"/"reduced" add up, "more"/"less" multiply */
 const incT=(v       ,n       )=>`${pct(Math.abs(v))} ${v<0?'reduced':'increased'} ${n}`,moreT=(v       ,n       )=>`${pct(Math.abs(v))} ${v<0?'less':'more'} ${n}`;
-const EFF={aspd:v=>incT(v,'attack speed'),eslow:v=>`Foes attack ${pct(v)} slower`,regenI:v=>incT(v,'life regeneration'),resF:v=>`+${Math.round(v*100)}% fire resistance`,resC:v=>`+${Math.round(v*100)}% cold resistance`,resL:v=>`+${Math.round(v*100)}% lightning resistance`,resA:v=>`+${Math.round(v*100)}% to all elemental resistances`,scrP:v=>incT(v,'scratch damage'),scratch:v=>`${pct(v)} chance on a dodge to scratch the foe: 33% of your thorns + 10% of your Evasion as damage over 5 s (stacks 3×)`,retal:v=>`${pct(v)} chance to strike back after you are hit (Payback)`,lowf:v=>'Wild swings: your lowest hit chance is halved (30% → 15%)',psn:v=>`${pct(v)} chance that a hit poisons: each stack deals ${pct(POISON.hit)} of that hit plus ${pct(POISON.pct)} of the foe’s Max HP per second for ${POISON.t}s (bosses ${pct(POISON.boss)}, only down to ${pct(POISON.bossFloor)} of their HP); stacks ${POISON.max} times (ignores Armour)`,bleedC:v=>`Tetanus: ${pct(v)} chance that a hit makes the foe bleed ${pct(TET_HIT)} of that hit per second for ${BLEED_T}s (crits count; ignores Armour, stops its regeneration)`,steal:v=>`${pct(v)} chance that a hit steals an item from the foe`,gearx:v=>incT(v,'values from gear and set bonuses'),feed:v=>incT(v,'food healing'),matx:v=>incT(v,'materials from foes'),hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${+v.toFixed(2)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${Math.round(v*100)}% critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,regenP:v=>`Regenerate ${+(v*100).toFixed(2)}% of Max HP per second`,hpP:v=>incT(v,'Max HP'),dmgP:v=>incT(v,'Damage'),accP:v=>incT(v,'Accuracy'),evaP:v=>incT(v,'Evasion'),defP:v=>incT(v,'Armour'),coin:v=>`+${money(v*COIN_SCALE)} coins per kill`,loot:v=>incT(v,'item drop chance'),
-pierce:v=>`Your hits ignore ${fl(v)} enemy Armour`,apen:v=>`Your hits ignore ${pct(v)} of enemy Armour (armour penetration)`,critdmg:v=>`Critical hits deal +${fl(v)} damage`,dodgeheal:v=>`Heal ${+(+v).toFixed(2)}% of your Max HP whenever you dodge`,fcast:v=>`Fishing: casts ${pct(v)} faster`,fxp:v=>`Fishing: ${incT(v,'XP')}`,frare:v=>`Fishing: rare bites ${pct(v)} more often`,fslow:v=>`Fishing by hand: bites move ${pct(v)} slower`,ffloat:v=>`Fishing by hand: bigger float`,fbait:v=>`Fishing: ${pct(v)} chance a cast keeps its bait`,fdbl:v=>`Fishing: ${pct(v)} chance to catch twice`,ffish:v=>`Fishing: ${moreT(v,'fish')}`,fcoin:v=>`Fishing: wishing coins +${pct(v)}`,fline:v=>`Fishing by hand: catch bar fills ${pct(v)} faster`,charge:v=>`Every dodge charges your next hit: ${moreT(v,'damage')}, stacks up to ${CHARGE_MAX} times`,armdmg:v=>`+1 Damage for every ${+(1/v).toFixed(1)} Armour`,thorns:v=>`Foes take ${fl(v)} damage when they hit you`,ls:v=>`Heal ${Math.round(v*100)}% of the damage you deal`,counter:v=>`${Math.round(v*100)}% chance to strike back when a foe attacks`,blk:v=>`${Math.round(v*100)}% chance to block a hit (blocked hits deal half damage)`,
-thornsArm:v=>`Foes take ${Math.round(v*100)}% of your Armour as damage when they hit you`,killheal:v=>`Heal ${fl(v)} HP per kill`,killhealP:v=>`Heal ${pct(v)} of your Max HP per kill`,stk:v=>`+${+v.toFixed(1)} extra pocket space (burgers or drinks; whole spaces count)`,
+const EFF={aspd:v=>incT(v,'attack speed'),eslow:v=>`Foes attack ${pct(v)} slower`,regenI:v=>incT(v,'life regeneration'),resF:v=>`+${pct(v)} fire resistance`,resC:v=>`+${pct(v)} cold resistance`,resL:v=>`+${pct(v)} lightning resistance`,resA:v=>`+${pct(v)} to all elemental resistances`,scrP:v=>incT(v,'scratch damage'),scratch:v=>`${pct(v)} chance on a dodge to scratch the foe: 33% of your thorns + 10% of your Evasion as damage over 5 s (stacks 3×)`,retal:v=>`${pct(v)} chance to strike back after you are hit (Payback)`,lowf:v=>'Wild swings: your lowest hit chance is halved (30% → 15%)',psn:v=>`${pct(v)} chance that a hit poisons: each stack deals ${pct(POISON.hit)} of that hit plus ${pct(POISON.pct)} of the foe’s Max HP per second for ${POISON.t}s (bosses ${pct(POISON.boss)}, only down to ${pct(POISON.bossFloor)} of their HP); stacks ${POISON.max} times (ignores Armour)`,bleedC:v=>`Tetanus: ${pct(v)} chance that a hit makes the foe bleed ${pct(TET_HIT)} of that hit per second for ${BLEED_T}s (crits count; ignores Armour, stops its regeneration)`,steal:v=>`${pct(v)} chance that a hit steals an item from the foe`,gearx:v=>incT(v,'values from gear and set bonuses'),feed:v=>incT(v,'food healing'),matx:v=>incT(v,'materials from foes'),hp:v=>`+${fl(v)} Max HP`,dmg:v=>`+${fl(v)} Damage`,acc:v=>`+${fl(v)} Accuracy`,eva:v=>`+${fl(v)} Evasion`,def:v=>`+${+v.toFixed(2)} Armour`,spd:v=>`−${v.toFixed(2)}s attack time`,crit:v=>`+${pct(v)} critical hit chance`,regen:v=>`+${v.toFixed(1)} HP per second`,regenP:v=>`Regenerate ${+(v*100).toFixed(2)}% of Max HP per second`,hpP:v=>incT(v,'Max HP'),dmgP:v=>incT(v,'Damage'),accP:v=>incT(v,'Accuracy'),evaP:v=>incT(v,'Evasion'),defP:v=>incT(v,'Armour'),coin:v=>`+${money(v*COIN_SCALE)} coins per kill`,loot:v=>incT(v,'item drop chance'),
+pierce:v=>`Your hits ignore ${fl(v)} enemy Armour`,apen:v=>`Your hits ignore ${pct(v)} of enemy Armour (armour penetration)`,critdmg:v=>`Critical hits deal +${fl(v)} damage`,dodgeheal:v=>`Heal ${+(+v).toFixed(2)}% of your Max HP whenever you dodge`,fcast:v=>`Fishing: casts ${pct(v)} faster`,fxp:v=>`Fishing: ${incT(v,'XP')}`,frare:v=>`Fishing: rare bites ${pct(v)} more often`,fslow:v=>`Fishing by hand: bites move ${pct(v)} slower`,ffloat:v=>`Fishing by hand: bigger float`,fbait:v=>`Fishing: ${pct(v)} chance a cast keeps its bait`,fdbl:v=>`Fishing: ${pct(v)} chance to catch twice`,ffish:v=>`Fishing: ${moreT(v,'fish')}`,fcoin:v=>`Fishing: wishing coins +${pct(v)}`,fline:v=>`Fishing by hand: catch bar fills ${pct(v)} faster`,charge:v=>`Every dodge charges your next hit: ${moreT(v,'damage')}, stacks up to ${CHARGE_MAX} times`,armdmg:v=>`+1 Damage for every ${+(1/v).toFixed(1)} Armour`,thorns:v=>`Foes take ${fl(v)} damage when they hit you`,ls:v=>`Heal ${pct(v)} of the damage you deal`,counter:v=>`${pct(v)} chance to strike back when a foe attacks`,blk:v=>`${pct(v)} chance to block a hit (blocked hits deal half damage)`,
+thornsArm:v=>`Foes take ${pct(v)} of your Armour as damage when they hit you`,killheal:v=>`Heal ${fl(v)} HP per kill`,killhealP:v=>`Heal ${pct(v)} of your Max HP per kill`,stk:v=>`+${+v.toFixed(1)} extra pocket space (burgers or drinks; whole spaces count)`,
 hpL:v=>perL(v,'Max HP'),dmgL:v=>perL(v,'Damage'),accL:v=>perL(v,'Accuracy'),evaL:v=>perL(v,'Evasion'),defL:v=>perL(v,'Armour'),
 brd:v=>`+${+v.toFixed(1)} meal pocket space (whole spaces count)`,
 mom:v=>`Momentum: ${pct(v)} of overkill damage hits the next foe`,open:v=>`Opening shot: your first hit on each foe deals +${fl(v)} damage`,fin:v=>`Finisher: ${moreT(v,'damage')} against foes below ${pct(FIN_AT)} HP`,
@@ -3007,7 +3007,7 @@ adr:v=>`Adrenaline: +${fl(v)} Damage for every 10% HP you are missing`,adrP:v=>`
 bleedP:v=>incT(v,'Tetanus damage'),bleed:v=>`Tetanus bleeds an extra ${fl(v)} damage per second`,rip:v=>`Riposte: after a dodge, ${pct(v)} chance that your next hit is critical`,twice:v=>`Double tap: ${pct(v)} chance to strike twice`,
 shield:v=>`Start every fight with a ${fl(v)} HP shield`,shieldP:v=>`Start every fight with a shield of ${pct(v)} of your Max HP`,xp:v=>incT(v,'XP'),offh:v=>`+${fl(v)} h offline time`,resp:v=>`Foes appear ${v.toFixed(1)}s faster`,rare:v=>incT(v,'rare foe chance'),
 meatC:v=>incT(v,'mystery meat chance'),brgH:v=>`Burgers heal +${fl(v)} HP`,intr:v=>`Sock drawer: your coins earn ${pct(v)} interest per hour (max ${money(INT_CAP*COIN_SCALE*v/.01)} coins per hour)`,
-wreck:()=>KD(`+${pct(KS.wreck.mul-1)} damage (adds up with other damage keystones)`,`Damage precision is capped at ${pct(KS.wreck.prec)}: your lowest hit is at most half your highest`),hs:()=>KD(`Critical hits deal ×${CB.critMul*KS.hs.mul} base damage instead of ×${CB.critMul}`,`Critical chance is halved`),
+wreck:()=>KD(`+${pct(KS.wreck.mul-1)} damage (adds up with other damage keystones) and ${pct(KS.wreck.apen)} armour penetration`,`Damage precision is capped at ${pct(KS.wreck.prec)}: your lowest hit is at most half your highest`),hs:()=>KD(`Critical hits deal ×${CB.critMul*KS.hs.mul} base damage instead of ×${CB.critMul}`,`Critical chance is halved`),
 sugar:()=>KD(`Attacks ${pct(KS.sugar.spd-1)} faster`,`Every attack costs ${pct(KS.sugar.cost)} of your Max HP (it never knocks you out)`),wts:()=>KD(`Double coins from Mrs Birzer`,`Sharon takes ${pct(KS.wts.cut)} of the coins you earned on every rest “for the household”`),
 razor:()=>`<span class="down">Drawback: ${pct(1-KS.razor.def)} less Armour</span>`,roach:()=>KD(`Once per trip, a knockout blow leaves you at 1 HP instead`,`Food heals only ${pct(KS.roach.food)}`),
 haymaker:()=>KD(`+${pct(KS.haymaker.mul-1)} damage (adds up with other damage keystones)`,`Your lowest hit chance is halved (30% → 15%). Attacks take ${pct(KS.haymaker.spd-1)} longer`),steady:()=>KD('Your attacks always hit','You can no longer land critical hits'),
@@ -3017,25 +3017,23 @@ called:()=>KD(`Every ${KS.called.every}th attack always hits and is critical`,`Y
 pick:()=>KD(`Your hits have a ${pct(KS.pick.ch)} chance to steal an item from the foe`,'Mrs Birzer pays you half as much per kill'),tincan:()=>KD(`+1 Armour for every ${KS.tincan.per} items in your bag (up to +${KS.tincan.max})`,`Attacks take ${pct(KS.tincan.spd-1)} longer`),
 hpdmg:v=>`Your hits deal +${pct(v)} of your Max HP as extra damage`,heavy:()=>`<span class="down">Drawback: Evasion ×${KS.heavy.eva} and Max HP ×${KS.heavy.hp}, you are too big to dodge and too heavy to be fit</span>`,
 glass:()=>KD(`+${pct(KS.glass.dmg-1)} damage (adds up with other damage keystones)`,`Max HP ×${KS.glass.hp}`),flow:()=>KD(`Attacks ${pct(1-KS.flow.spd)} faster`,`${pct(1-KS.flow.dmg)} less damage (adds up with other damage keystones)`),
-fivef:()=>KD(`Coins ×${KS.fivef.coin} and +${pct(KS.fivef.loot)} item drop chance`,`Evasion ×${KS.fivef.eva}`),duct:()=>KD('Your worn gear gets 20% stronger','Set bonuses no longer count'),
+fivef:()=>KD(`Coins ×${KS.fivef.coin} and +${pct(KS.fivef.loot)} item drop chance`,`Evasion ×${KS.fivef.eva}`),duct:()=>'<span class="down">Drawback: Set bonuses no longer count</span>',
 fridge:()=>KD(`Max HP and Armour ×${KS.fridge.hp}`,`Attacks take ${pct(KS.fridge.spd-1)} longer`),last:()=>KD(`Below ${pct(KS.last.at)} HP your damage is ×${KS.last.mul}`,`Food heals ${pct(1-KS.last.food)} less`),
 untouch:()=>KD(`Foes’ base hit chance against you drops by ${pct(1-KS.untouch.base)}`,`Hits that do land deal ${pct(KS.untouch.dmg-1)} more damage`),
 unbreak:()=>KD(`Critical hits against you deal ${pct(KS.unbreak.crit)} less damage`,`Food heals ${pct(1-KS.unbreak.food)} less`),blood:()=>KD(`Every kill heals ${pct(KS.blood.heal)} of your Max HP`,'You no longer regenerate HP'),
 u_bump:()=>KD(`Block chance ×${UQ_K.bump.blk} (up to ${pct(CAP.blk)})`,`Attacks take ${pct(UQ_K.bump.spd-1)} longer`),u_eva2def:()=>KD(`Adds ${pct(UQ_K.eva2def)} of your Evasion to your Armour`,'You can no longer block'),
 u_oneeye:()=>KD(`Critical hit chance ×${UQ_K.oneeye.crit}`,`${pct(1-UQ_K.oneeye.acc)} less Accuracy`),u_rota:()=>`Your Accuracy and your Evasion swap places (after every other bonus)`};
 /* keystones: a big upside with a real drawback; their keys are flags (value doesn't matter) */
-const KS={wreck:{mul:1.35,prec:.5},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
+const KS={wreck:{mul:1.35,prec:.5,apen:.4},hs:{mul:2,crit:.5},sugar:{spd:1.4,cost:.03},wts:{coin:2,cut:.25},razor:{def:.75},roach:{food:.5},
  haymaker:{spd:1.5,mul:1.65},steady:{},ghost:{eva:1.5,cut:.3} /* 0.130 (Ari): cut = less damage from the next landed hit after a dodge */,hoard:{per:.0001,max:.75,loss:.66},brick:{def:1.5,spd:1.25},stomach:{food:2},
  called:{every:4,mul:.8},glass:{dmg:1.4,hp:.7},flow:{spd:.8,dmg:.85},fivef:{coin:1.5,loot:.3,eva:.8},duct:{},fridge:{hp:1.25,def:1.25,spd:1.2},last:{at:.3,mul:1.25,food:.7},heavy:{eva:.5,hp:.85},feint:{hp:.8},untouch:{base:.7,dmg:1.25} /* 0.130 (Ari): floor −30% (was −50%) */,pick:{ch:.03,coin:.5},tincan:{per:4,max:5,spd:1.1},unbreak:{crit:.3,food:.85},blood:{heal:.1}};
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
-const HYK=[{n:'Called Shot',e:{dmg:2,acc:4,called:1}},{n:'Feint',e:{acc:3,eva:4,feint:1}},{n:'Pickpocket',e:{eva:3,loot:.2,pick:1}},
- {n:'Tin-Can Armour',e:{def:2,tincan:1}},{n:'Unbreakable',e:{def:2,hp:15,unbreak:1}},{n:'Bloodthirst',e:{hp:10,dmg:2,blood:1}}];
-/* outer hybrid keystones and notables (the big wheel between each direction and the next, out on the rim) */
-const HYK2=[{n:'Glass Cannon',e:{dmg:6,acc:6,glass:1}},{n:'Flow State',e:{acc:10,flow:1}},{n:'Five-Finger Discount',e:{eva:4,fivef:1}},
- {n:'Duct Tape Everything',e:{def:2,gearx:.2,duct:1}},{n:'Built Like a Fridge',e:{hp:20,fridge:1}},{n:'Last Stand',e:{hp:15,dmg:3,last:1}}];
-const HYN2=[[{n:'Measured Swing',e:{dmg:4,acc:6}},{n:'Exploit',e:{critX:.15,apen:.04}}],[{n:'Quick Draw',e:{acc:5,spd:.05}},{n:'Read the Room',e:{eva:5,crit:.03}}],
- [{n:'Light Fingers',e:{eva:4,loot:.08}},{n:'Market Runner',e:{eva:4,coin:3}}],[{n:'Reinforced Pockets',e:{def:2,brd:1,coin:2}},{n:'Scrap Plating',e:{def:3,matx:.1}}],
- [{n:'Thick and Thin',e:{def:2,hp:20}},{n:'Bandaged Up',e:{regen:.4,blk:.04}}],[{n:'Big Breakfast',e:{hp:20,dmg:3}},{n:'Pain Is Fuel',e:{adrP:.0025,hp:10}}]];
+const HYK=[{n:'Called Shot',e:{called:1}},{n:'Feint',e:{feint:1}},{n:'Pickpocket',e:{pick:1}},{n:'Tin-Can Armour',e:{tincan:1}},{n:'Unbreakable',e:{unbreak:1}},{n:'Bloodthirst',e:{blood:1}}];
+/* outer hybrid keystones and notables (the big wheel between each direction and the next, out on the rim). 25.12.2026 (Lutz): keystones are one rule each, notables at most two values */
+const HYK2=[{n:'Glass Cannon',e:{glass:1}},{n:'Flow State',e:{flow:1}},{n:'Five-Finger Discount',e:{fivef:1}},{n:'Duct Tape Everything',e:{gearx:.25,duct:1}},{n:'Built Like a Fridge',e:{fridge:1}},{n:'Last Stand',e:{last:1}}];
+const HYN2=[[{n:'Measured Swing',e:{dmgP:.12,accP:.12}},{n:'Exploit',e:{critX:.15,apen:.06}}],[{n:'Quick Draw',e:{openP:.25,aspd:.04}},{n:'Read the Room',e:{evaP:.12,crit:.03}}],
+ [{n:'Light Fingers',e:{steal:.02}},{n:'Market Runner',e:{evaP:.12,mc:.1}}],[{n:'Reinforced Pockets',e:{gearx:.2}},{n:'Scrap Plating',e:{defP:.16,matx:.15}}],
+ [{n:'Thick and Thin',e:{defP:.12,hpP:.1}},{n:'Bandaged Up',e:{regenI:.2,blk:.04}}],[{n:'Big Breakfast',e:{hpP:.1,dmgP:.08}},{n:'Pain Is Fuel',e:{adrP:.007}}]];
 const KD=(up,down)=>`${up}<br><span class="down">Drawback: ${down}</span>`;
 const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,twice:.5,rip:1};
 const perL=(v,n)=>`${v<0?'−':'+'}${+Math.abs(v).toFixed(3)} ${n} per level (${v<0?'−':'+'}${(Math.round(Math.abs(v)*st.lvl*10)/10)} now)`;
@@ -3044,7 +3042,7 @@ const effL=e=>Object.entries(e).map(([k,v])=>EFF[k](v));
 const EFF_SHORT     ={bleedC:v=>`${pct(v)} chance of Tetanus`,scratch:v=>`${pct(v)} chance to scratch on a dodge`,scrP:v=>incT(v,'scratch damage'),psn:v=>`${pct(v)} chance of poison`,stun:v=>`${pct(v)} chance to stun`,thornBleed:v=>`${pct(v)} chance thorns cause Tetanus`,
  rip:v=>`${pct(v)} riposte`,steal:v=>`${pct(v)} chance to steal`,mom:v=>`${pct(v)} momentum`,fin:v=>`${pct(v)} more finisher damage`,open:v=>`+${fl(v)} opening shot`,openP:v=>`${pct(v)} more opening shot damage`,
  adr:v=>`+${fl(v)} adrenaline`,adrP:v=>`${pct(v)} more adrenaline damage`,combo:v=>`+${+v.toFixed(1)} combo`,charge:v=>`${pct(v)} more dodge charge`,apen:v=>`${pct(v)} armour penetration`,
- counter:v=>`${Math.round(v*100)}% counter`,blk:v=>`${Math.round(v*100)}% block`,thornsArm:v=>`${Math.round(v*100)}% of Armour as thorns`,dodgeheal:v=>`${+(+v).toFixed(2)}% heal on dodge`,
+ counter:v=>`${pct(v)} counter`,blk:v=>`${pct(v)} block`,thornsArm:v=>`${pct(v)} of Armour as thorns`,dodgeheal:v=>`${+(+v).toFixed(2)}% heal on dodge`,
  shield:v=>`+${fl(v)} HP shield`,critdmg:v=>`+${fl(v)} critical damage`,ls:v=>`${+(v*100).toFixed(1)}% lifesteal`,killheal:v=>`+${fl(v)} HP per kill`,twice:v=>`${pct(v)} double tap`,
  shieldP:v=>`${pct(v)} shield`,hpdmg:v=>`+${pct(v)} of Max HP as damage`,trueP:v=>`${pct(v)} true damage`,intr:v=>`${pct(v)} interest`};
 const effShort=(k,v)=>(EFF_SHORT[k]||EFF[k])(v);
@@ -3094,7 +3092,11 @@ const STAT_ROWS                         =[
  ['attack','inc','dmgP:Damage,accP:Accuracy,aspd:Attack speed'],
  ['attack','more','openP:Opening shot,fin:Finisher damage,adrP:Adrenaline damage,charge:Dodge charge'],
  ['attack','pct','trueP:True damage,apen:Armour penetration,mom:Momentum,defDmg:Armour as hit damage,evaDmg:Evasion as hit damage,accDmg:Accuracy as hit damage,hpdmg:Max HP as hit damage'],
- ['attack','more','md:Damage,ma:Accuracy,mi:Attack time'],
+ ['attack','more','md:Damage,ma:Accuracy,mi:Attack time,fifth:Fifth hit,warm:Damage over time in a fight,expose:Exposed foes,fresh:Damage while healthy,legP:Damage per legend'],
+ ['attack','inc','dodgeSpd:Attack speed after a dodge,pace:Attack speed over time in a fight'],
+ ['attack','rule','cull:Finishing off weak foes'],
+ ['crit','chance','reroll:Second try after a miss'],
+ ['crit','pct','critHeal:Heal on critical hit'],
  ['attack','flat','acc:Accuracy,spd:Attack time'],
  ['attack','chance','twice:Double tap,counter:Counter,retal:Payback,stun:Stun,steal:Steal'],
  ['attack','rule','armdmg:Armour as Damage,lowf:Wild swings'],
@@ -3107,7 +3109,10 @@ const STAT_ROWS                         =[
  ['dot','pct','bleedHp:Tetanus from Max HP'],
  ['defence','flat','def:Armour,eva:Evasion,thorns:Thorns,shield:Shield'],
  ['defence','lv','defL:Armour per level,evaL:Evasion per level'],
- ['defence','inc','defP:Armour,evaP:Evasion'],
+ ['defence','inc','defP:Armour,evaP:Evasion,thornsP:Thorns'],
+ ['defence','pct','dr:Less damage taken,tough:Less damage taken when hurt'],
+ ['defence','rule','soak:Damage spread over time'],
+ ['life','pct','blkHeal:Heal on block,overheal:Regeneration as shield,wind2:Second wind'],
  ['defence','pct','shieldP:Shield,thornsArm:Armour as thorns'],
  ['defence','more','mr:Armour,me:Evasion'],
  ['defence','chance','blk:Block'],
@@ -3119,6 +3124,9 @@ const STAT_ROWS                         =[
  ['life','pct','regenP:Regeneration,dodgeheal:Heal on dodge,killhealP:Heal per kill,ls:Lifesteal'],
  ['life','more','mh:Max HP'],
  ['res','inc','rgain:Nerve/Rage/Mana gain,skp:Skill strength'],
+ ['res','chance','skFree:Free skills'],
+ ['gain','chance','dupe:Double drops'],
+ ['food','chance','savefood:Food not used up'],
  ['gain','flat','coin:Coins per kill,offh:Offline time,resp:Foe respawn'],
  ['gain','inc','loot:Item drop chance,matx:Materials,xp:XP,gearx:Gear values,rare:Rare foes'],
  ['gain','pct','intr:Interest'],
@@ -3142,7 +3150,7 @@ function statSources(){if(STAT_SRC)return STAT_SRC;const S                  ={};
   if(!Array.isArray(o)&&v.length&&v.every(x=>typeof x==='number')){for(const k of Object.keys(o))if(!STAT_REF.has(k))(S[k]=S[k]||new Set()).add(src);return}
   for(const x of v)walk(x,src,d+1)};
  for(const it of Object.values(ITEMS))walk((it       ).st,'gear');for(const U of Object.values(UQ_FX))walk(U.e,'gear');for(const X of SETS)walk(X.b,'gear');for(const A of Object.values(AFFIXES))walk({[A.k]:A.a},'gear');
- for(const n of Object.values(N))walk((n       ).e,'talents');
+ for(const n of Object.values(N))walk((n       ).e,'talents');for(const[k]of[...BADGE_AF,...PC_ADD]         )walk({[k]:1},'talents');for(const u of Object.values(BADGE_U))walk([u.per&&u.per.e,u.alone],'talents');for(const c of CARD_NOT)walk(c[2],'talents');for(const t of Object.values(PC_TH))walk(t.e,'talents');
  for(const t of [CT_ROOT,CT_SM,CT_TR,CT_F0,CT_LV,CT_NOT,CT_SPEC,CT_NOT3,CT_SPEC3,CT_PAIR,CT_KEY,CKS,CLASS_E,HYK,HYK2,HYN2])walk(t,'talents');
  for(const f of Object.values(FOOD))walk((f       ).buff,'food');for(const f of Object.values(DISH))walk((f       ).b,'food');for(const f of Object.values(GL))walk(f.b,'food');
  for(const r of LOG_REW)walk(r.o,'other');for(const F of Object.values(FACTIONS)){walk(F.e,'other');walk(F.night,'other')}for(const T of Object.values(FTRADE))walk(T.kit.e,'other');
@@ -4129,130 +4137,133 @@ const LEVEL_GAIN={hp:3,dmg:.5,acc:.5,eva:.5};
    lv per-level talents, W = rings of its layout: th theme, no notables in ring order ({key:1} = keystone) */
                                                                                
 const BR                                                                                             =[
- {n:'Muscle',c:'#f08a4b',s:{dmg:1},lv:{dmgL:.1},W:{
-  a1:{th:'might',no:[{n:'Expired Gym Membership',e:{dmg:3,accP:.06}}]},a2:{th:'might',no:[{n:'Heavy Swing',e:{dmgP:.06,dmg:1}}]},
-  b1:{th:'pen',no:[{n:'Can Opener',e:{pierce:2,apen:.05}},{n:'Knuckle Sandwich',e:{pierce:1,dmg:2,apen:.03}}]},b2:{th:'might',no:[{n:'Shopping-Bag Grip',e:{dmg:2,hp:10}},{n:'Brute Force',e:{dmgP:.075,dmg:2}}]},
-  m:{th:'grit',no:[{n:'Crushing Blow',e:{critdmg:4,dmg:2}},{n:'Wrecking Ball',key:1,e:{apen:.4,dmg:5,wreck:1}},{n:'Pre-Workout',e:{dmg:4,ls:.015}}]},t1:{th:'tet',no:[{n:'Rust Never Sleeps',e:{dmg:2,bleedC:.04,bleedP:.15}}]},t2:{th:'over',no:[{n:'Swing Door',e:{dmg:2,stun:.05}}]},
-  o0:{th:'grit',no:[{n:'Finishing Move',e:{fin:.3,dmg:4}},{n:'Adrenaline',e:{adrP:.005,hp:10}}]},o1:{th:'tet',no:[{n:'Rusty Nail',e:{bleedC:.05,dmg:2,bleedP:.2}}]},o2:{th:'over',no:[{n:'Momentum',e:{mom:.25,dmg:3}}]},
-  o3:{th:'might',no:[{n:'Heavy Lifting',e:{dmgP:.11}},{n:'Bruiser',e:{dmgP:.045,hpP:.05}}]},o4:{th:'pen',no:[{n:'Splintered Knuckles',e:{dmg:4,pierce:2,apen:.04}},{n:'Follow-Through',e:{dmg:3,mom:.125}}]},
-  o5:{th:'over',no:[{n:'Pallet Jack',e:{dmg:2,md:.06,critdmg:2}},{n:'Haymaker',key:1,e:{dmg:4,haymaker:1}},{n:'Protein Shake',e:{dmg:3,ls:.02,hpP:.06}}]},
-  x1:{th:'tet',no:[{n:'Building Site Boots',e:{dmg:3,bleedC:.06,bleedSpd:.2}},{n:'Declined Booster',e:{dmg:2,bleedP:.35,bleedHp:.002}}]},
-  x2:{th:'tricks',no:[{n:'Showing Off',e:{dmg:3,skp:.12}},{n:'Warm-Up Set',e:{dmgP:.04,rgain:.15}}]},
-  k:{th:'tet',no:[{n:'Let It Fester',key:1,e:{bleedC:.15,bleedP:.75,md:-.2}}]}}},
- {n:'Aim',c:'#f2c14e',s:{acc:2},alt:{acc:1,critdmg:1},so:{acc:2,accP:.02},soAlt:{acc:1,critdmg:3,critX:.01},f0:{acc:2,crit:.01},lv:{accL:.2,dmgL:-.1},W:{ /* 0.130 (Ari): every second Aim talent gives flat crit damage (×1/3/5/7 outward), outer ones also +1% crit damage */
-  a1:{th:'sight',no:[{n:'Keen Eye',e:{acc:6,crit:.05}},{n:'Steady Hands',e:{accP:.15}}]},b1:{th:'crit',no:[{n:'Bullseye',e:{critdmg:3,crit:.03}}]},b2:{th:'sight',no:[{n:'Pigeon’s Gaze',e:{acc:6,crit:.03}}]},
-  d1:{th:'crit',no:[{n:'Arcade Champion',e:{crit:.06}},{n:'Pinpoint',e:{critdmg:50/3}}]},d2:{th:'pen',no:[{n:'Weak Spot',e:{pierce:1,acc:4,apen:.05}},{n:'Counterpunch',e:{acc:3,counter:.08}}]},k1:{th:'crit',no:[{n:'Headshot',key:1,e:{acc:12,crit:.05,hs:1}}]},
-  p:{th:'open',no:[{n:'Opening Shot',e:{open:5,acc:6}},{n:'Combo Meter',e:{combo:1,acc:4}}]},e1:{th:'sight',no:[{n:'Reading Glasses',e:{accP:.18,ma:.08}},{n:'Night School',e:{xp:.15,acc:4}}]},
-  e2:{th:'psn',no:[{n:'Pub Kitchen Darts',e:{acc:4,psn:.08,psnP:.15}},{n:'Slow-Acting',e:{acc:4,psnP:.3,psnSpd:.1}}]},
-  f:{th:'crit',no:[{n:'Combo Meter II',e:{combo:2,acc:8}},{n:'Steady Aim',key:1,e:{acc:10,steady:1}},{n:'Spirit Level',e:{critdmg:10,critX:.1,crit:.02,acc:2}}]},g1:{th:'crit',no:[{n:'Laser Pointer',e:{accP:.15,crit:.03}},{n:'Dead Centre',e:{critdmg:12,critX:.05,acc:4,accP:.06}}]},g2:{th:'open',no:[{n:'Spotter',e:{acc:6,accP:.06,openP:.1}},{n:'Called It',e:{crit:.04,critdmg:8,critX:.05}}]},
-  t1:{th:'crit',no:[{n:'Third Eye, on Prescription',e:{acc:4,crit:.03,critX:.05}}]},t2:{th:'pen',no:[{n:'Loose Screw',e:{acc:4,apen:.06}}]},
-  t3:{th:'psn',no:[{n:'Double Dose',e:{acc:3,psnMax:1,psnP:.15}}]},t4:{th:'pen',no:[{n:'In One Ear, Out the Other',e:{acc:3,trueP:.04}}]},
-  k2:{th:'psn',no:[{n:'Chemistry Set',key:1,e:{acc:4,psn:.15,psnP:.5,psnMax:2,md:-.2}}]}}},
- {n:'Hustle',c:'#5fb86c',s:{eva:2,evaP:.01},alt:{spd:.02,eva:1,dmg:1},so:{eva:2,evaP:.03},soAlt:{spd:.02,eva:1,evaP:.02},f0:{eva:2,spd:.02},lv:{evaL:.15},W:{
-  a1:{th:'tempo',no:[{n:'Quick Feet',e:{eva:5,spd:.08,charge:.1}}]},a2:{th:'feet',no:[{n:'Clean Sneakers',e:{evaP:.12}}]},b0:{th:'feet',no:[{n:'Second Wind',e:{dodgeheal:2,eva:2}},{n:'Blur',e:{evaP:.18}}]},
-  c1:{th:'tempo',no:[{n:'Energy Drink',e:{spd:.1}},{n:'Thumb Reflexes',e:{spd:.12,acc:2}}]},c2:{th:'back',no:[{n:'Cheap Shot',e:{eva:2,counter:.1}},{n:'Elbow First',e:{eva:2,counter:.05,rip:.1}}]},
-  d1:{th:'feet',no:[{n:'Fare Dodger',e:{eva:10,dodgeheal:1}},{n:'Gap in the Fence',e:{evaP:.1,evaDmg:.006}}]},d2:{th:'claw',no:[{n:'Unclipped Nails',e:{eva:3,scratch:.12,scrP:.2}},{n:'Alley Cat',e:{eva:3,scratch:.08,dodgeheal:1}}]},
-  k1:{th:'tempo',no:[{n:'Sugar Rush',key:1,e:{spd:.2,eva:4,sugar:1}}]},p:{th:'back',no:[{n:'Sidestep and Slap',e:{rip:.5,eva:6}},{n:'Double Tap',e:{twice:.15,spd:.06,aspd:.04}}]},
-  f1:{th:'tempo',no:[{n:'Quick Turnaround',e:{resp:.3,eva:4}},{n:'Bus Sprint',e:{evaP:.14,aspd:.05}}]},f2:{th:'back',no:[{n:'Elbows Out',e:{eva:5,evaP:.06,counter:.06,evaDmg:.005,scratch:.1}},{n:'Slippery When Wet',e:{eva:6,evaP:.06,rip:.2,evaDmg:.01,scratch:.15}}]},
-  e:{th:'feet',no:[{n:'Ticket Inspector Radar',e:{eva:6,me:.06,dodgeheal:1.5}},{n:'Ghost',key:1,e:{eva:8,ghost:1}},{n:'Parkour',e:{evaP:.25,evaDmg:.01}}]},g1:{th:'tempo',no:[{n:'Double Espresso',e:{spd:.08,eva:3,aspd:.06}},{n:'Rush Hour',e:{eva:4,aspd:.07,rgain:.08}}]},
-  g2:{th:'claw',no:[{n:'Cat Flap',e:{eva:5,scratch:.12,scrP:.3}},{n:'Nine Lives, Six Left',e:{eva:4,me:.05,eslow:.04}}]},
-  k2:{th:'claw',no:[{n:'Stray Cat Strut',key:1,e:{eva:4,scratch:.35,scrP:.8,evaDmg:.02,mh:-.2}}]},k3:{th:'feet',no:[{n:'Not Even There',key:1,e:{eva:6,untouch:1}}]}}},
- {n:'Scrounging',c:'#c58cf2',s:{coin:1,gearx:.008},alt:{loot:.05,dmg:1},lv:{stk:1},W:{ /* 14.12.2026 (Lutz): Scrounging small talents +0.8% gear values, every second +1 Damage (grows outward), so scroungers can fight */
-  a1:{th:'finds',no:[{n:'Lucky Find',e:{loot:.2,coin:2,gearx:.16}}]},a2:{th:'coins',no:[{n:'Coins Under the Sofa',e:{coin:2,xp:.05}}]},
-  b1:{th:'gear',no:[{n:'Magpie',e:{loot:.12,gearx:.24}},{n:'Dumpster Diver',e:{loot:.15,coin:1,gearx:.2}}]},b2:{th:'pantry',no:[{n:'Pocket Pantry',e:{brd:2,stk:1,coin:1,offh:1}},{n:'Packed Lunch',e:{brd:2,stk:2}}]},
-  m:{th:'coins',no:[{n:'Haggler',e:{coin:3,xp:.05}},{n:'Working the System',key:1,e:{loot:.3,coin:3,brd:1,gearx:.2,wts:1}},{n:'Deposit Bottles',e:{coin:4,xp:.08}}]},t1:{th:'gear',no:[{n:'Borrowed Toolbox',e:{gearx:.12,matx:.1,dmg:1}}]},t2:{th:'study',no:[{n:'Evening Course',e:{xp:.05,dmg:2}}]},
-  o0:{th:'study',no:[{n:'Shift Work',e:{offh:2,xp:.08}},{n:'Night Bus Reading',e:{xp:.1,matx:.15,dmg:1}}]},o1:{th:'finds',no:[{n:'Rumour Mill',e:{rare:1,loot:.1}}]},o2:{th:'coins',no:[{n:'Sock Drawer',e:{intr:.01,coin:2}}]},
-  o3:{th:'finds',no:[{n:'Coupon Clipper',e:{coin:5,gearx:.08}},{n:'Bin Day',e:{loot:.1,matx:.15}}]},o4:{th:'pantry',no:[{n:'Lost Property',e:{loot:.1,gearx:.12}},{n:'Stash Spot',e:{brd:2,coin:2,xp:.06,offh:1}}]},
-  o5:{th:'gear',no:[{n:'Skip Diving',e:{loot:.2,gearx:.4,rare:.1}},{n:'Hoarder',key:1,e:{coin:3,hoard:1}},{n:'Bottle Bank Run',e:{xp:.12,gearx:.2,dmg:2}}]},
-  x1:{th:'gear',no:[{n:'Turned Inside Out',e:{gearx:.2,resA:.05,dmg:2}},{n:'Three-Coat Trick',e:{gearx:.12,hpP:.05,defP:.05}}]},
-  x2:{th:'tricks',no:[{n:'Life Hack',e:{skp:.15,dmg:2}},{n:'Caffeine Budget',e:{rgain:.2,xp:.04,dmg:1}}]},
-  k:{th:'gear',no:[{n:'Sunday Best',key:1,e:{gearx:.3,mh:-.12,me:-.12}}]}}},
- {n:'Thick Skin',c:'#6fb7ff',s:{def:1},alt:{def:1,thorns:1,dmg:1},f0:{def:1,thorns:1},lv:{defL:.05},W:{
-  a1:{th:'plate',no:[{n:'Thick Hide',e:{def:3,hp:10,armdmg:.2}},{n:'Bin-Lid Shield',e:{def:1,blk:.05}}]},b1:{th:'spikes',no:[{n:'Thorny Hoodie',e:{thorns:3,thornsArm:.05,def:1}}]},b2:{th:'plate',no:[{n:'Iron Skin',e:{defP:.15}}]},
-  d1:{th:'spikes',no:[{n:'Barbed-Wire Jacket',e:{thorns:5,thornsArm:.08}},{n:'Concrete Wall',e:{def:3,blk:.04,retal:.08}}]},d2:{th:'plate',no:[{n:'Bulwark',e:{def:2,hpP:.06}},{n:'Hold the Line',e:{def:2,regenP:.001,regen:1,regenI:.05}}]},k1:{th:'spikes',no:[{n:'Razor Wire',key:1,e:{thornsArm:.5,def:3,razor:1}}]},
-  p:{th:'shield',no:[{n:'Zipped Hoodie',e:{shieldP:.05,def:2}},{n:'Bin-Lid Bash',e:{stun:.12,def:2}}]},e1:{th:'plate',no:[{n:'Steel-Toe Boots',e:{def:3,hp:6,armdmg:.3,mr:.05}},{n:'Wheelie-Bin Fort',e:{blk:.06,shieldP:.06,def:1}}]},
-  e2:{th:'elem',no:[{n:'Rubber Soles',e:{def:2,resL:.12,hpP:.03}},{n:'Oven Gloves',e:{def:2,resF:.12,hpP:.03}}]},
-  f:{th:'plate',no:[{n:'Scaffolding',e:{def:1,defP:.1,regenP:.001,regenI:.08}},{n:'Brick House',key:1,e:{def:4,hp:20,brick:1,defDmg:.2}},{n:'Load-Bearing Wall',e:{def:2,mr:.08,retal:.12}}]},g1:{th:'shield',no:[{n:'Barbed Fence',e:{thorns:8,thornsArm:.08,def:2,scratch:.15}},{n:'Riot Shield',e:{def:3,blk:.025,shield:6,resL:.12}}]},g2:{th:'elem',no:[{n:'Padded Everything',e:{defP:.1,hpP:.08,resC:.12}},{n:'Shrug It Off',e:{def:2,blk:.03,retal:.1}}]},
-  t1:{th:'spikes',no:[{n:'Rusty Railings',e:{def:1,thornBleed:.12,thornsArm:.08}}]},t2:{th:'elem',no:[{n:'Loft Insulation',e:{def:1,resA:.06,defP:.04}}]},
-  t3:{th:'elem',no:[{n:'Thermal Vest',e:{def:2,resC:.12,hpP:.03}}]},t4:{th:'shield',no:[{n:'Crumple Zone',e:{def:2,eslow:.05,blk:.02}}]},
-  k2:{th:'elem',no:[{n:'Fully Insulated',key:1,e:{def:2,resA:.25,mr:.1,me:-.3}}]}}},
- {n:'Stamina',c:'#e5484d',s:{hp:5},alt:{regenP:.00033,regen:.5},so:{hp:5,hpP:.02},soAlt:{regenP:.00033,regen:.5,hpP:.01},f0:{hp:5,hpdmg:.005},lv:{hpL:.25},W:{
-  a1:{th:'bulk',no:[{n:'Microwave Dinners',e:{hp:20,regenP:.00067,regen:.5,hpdmg:.015}}]},a2:{th:'rest',no:[{n:'Free Samples',e:{hp:10,regenP:.001,regen:1}}]},b0:{th:'rest',no:[{n:'Plasters',e:{regenP:.00167,regen:1.5,regenI:.08}},{n:'Radiator Nap',e:{regenP:.00133,regen:1.5,hp:10}}]},
-  c1:{th:'eat',no:[{n:'Hearty Appetite',e:{killheal:3,hp:5,bleedC:.05}},{n:'All You Can Eat',e:{killheal:4,hp:10,stk:2}}]},c2:{th:'bulk',no:[{n:'Ox Strength',e:{hpP:.12}},{n:'Second Helping',e:{killheal:2,stk:1}}]},
-  d1:{th:'elem',no:[{n:'Extra Blanket',e:{hp:6,resC:.1,hpP:.03}},{n:'Fire Blanket',e:{hp:6,resF:.1,hpP:.03}}]},d2:{th:'weight',no:[{n:'Belly First',e:{hp:8,hpdmg:.015}},{n:'Blood Donor',e:{hp:6,bleedC:.04,bleedHp:.002}}]},
-  k1:{th:'weight',no:[{n:'Heavyweight',key:1,e:{hp:30,hpdmg:.07,heavy:1}}]},p:{th:'rest',no:[{n:'First-Aid Kit',e:{regenP:.002,regenI:.12,mh:.04}},{n:'Tea Urn',e:{hp:6,regenI:.12,regenP:.001}}]},
-  f1:{th:'weight',no:[{n:'Batch Cooking',e:{hp:15,feed:.15,hpdmg:.03,regenP:.0007}},{n:'Throwing Your Weight Around',e:{hp:20,hpP:.06,hpdmg:.02,bleedHp:.003}}]},f2:{th:'rest',no:[{n:'Tough Love',e:{hp:25,hpP:.06,regenP:.00067,regen:.5}},{n:'Power Nap',e:{regenP:.00133,regen:1.5,hpP:.08,regenI:.1}}]},
-  e:{th:'eat',no:[{n:'Buffet Strategy',e:{hp:8,mh:.05,killheal:5,stk:1,meatC:.3,brgH:6}},{n:'Iron Stomach',key:1,e:{hp:30,stk:2,stomach:1}},{n:'Iron Lungs',e:{hp:20,hpP:.06,killheal:2,resA:.05}}]},g1:{th:'bulk',no:[{n:'Second Breakfast',e:{hpP:.15,regenP:.001,regen:1,resF:.12}},{n:'Big Boned',e:{hp:10,hpP:.08,mh:.03}}]},
-  g2:{th:'tricks',no:[{n:'Loud Groan',e:{hp:12,hpP:.04,rgain:.15}},{n:'Sweat It Out',e:{hp:12,regenI:.08,skp:.12}}]},
-  k2:{th:'tricks',no:[{n:'Main Character Energy',key:1,e:{hp:8,skp:.4,rgain:.4,md:-.1}}]},
-  k3:{th:'eat',no:[{n:'Pest-Control Survivor',key:1,e:{hp:15,roach:1}}]} /* E0 part 6 (18.12.2026): rule keystone, replaces Butcher’s Eye (its meat and burger bonus moved to Buffet Strategy) */}}];
+ {n:'Muscle',c:'#f08a4b',s:{dmg:1},alt:{dmg:1,acc:1},lv:{dmgL:.1},W:{
+  a1:{th:'might',no:[{n:'Expired Gym Membership',e:{dmgP:.1}}]},a2:{th:'grit',no:[{n:'Heavy Swing',e:{dmg:4,dmgP:.05}}]},
+  b1:{th:'pen',no:[{n:'Can Opener',e:{apen:.15}},{n:'Knuckle Sandwich',e:{dmgP:.09,pierce:1}}]},b2:{th:'grit',no:[{n:'Shopping-Bag Grip',e:{dmg:2,hp:10}},{n:'Brute Force',e:{dmgP:.13}}]},
+  m:{th:'might',no:[{n:'Crushing Blow',e:{fifth:.5}},{n:'Wrecking Ball',key:1,e:{wreck:1}},{n:'Pre-Workout',e:{ls:.03}}]},t1:{th:'tet',no:[{n:'Rust Never Sleeps',e:{bleedSpd:.2,bleedC:.05}}]},t2:{th:'over',no:[{n:'Swing Door',e:{stun:.08}}]},
+  o0:{th:'grit',no:[{n:'Finishing Move',e:{fin:.4}},{n:'Adrenaline',e:{adrP:.006}}]},o1:{th:'tet',no:[{n:'Rusty Nail',e:{bleedC:.12}}]},o2:{th:'over',no:[{n:'Momentum',e:{mom:.35}},{n:'Too Angry to Bleed',e:{tough:.15}}]},
+  o3:{th:'might',no:[{n:'Heavy Lifting',e:{dmgP:.18}},{n:'Bruiser',e:{dmgP:.08,hpP:.08}}]},o4:{th:'pen',no:[{n:'Splintered Knuckles',e:{apen:.18}},{n:'Follow-Through',e:{cull:.1}}]},
+  o5:{th:'over',no:[{n:'Pallet Jack',e:{md:.07}},{n:'Haymaker',key:1,e:{haymaker:1}},{n:'Protein Shake',e:{ls:.02,hpP:.08}}]},
+  x1:{th:'tet',no:[{n:'Building Site Boots',e:{bleedP:.5}},{n:'Declined Booster',e:{bleedHp:.005}}]},x2:{th:'tricks',no:[{n:'Showing Off',e:{skp:.2}},{n:'Warm-Up Set',e:{warm:.03}}]},
+  k:{th:'tet',no:[{n:'Let It Fester',key:1,e:{bleedC:.15,bleedP:.9,md:-.2}}]}}},
+ {n:'Aim',c:'#f2c14e',s:{acc:2},alt:{acc:1,critdmg:1},so:{acc:2,accP:.02},soAlt:{critdmg:3,critX:.01},f0:{acc:2,crit:.01},lv:{accL:.2,dmgL:-.1},W:{ /* 0.130 (Ari): every second Aim talent gives flat crit damage (×1/3/5/7 outward), outer ones also +1% crit damage */
+  a1:{th:'sight',no:[{n:'Keen Eye',e:{acc:6,crit:.04}},{n:'Steady Hands',e:{accP:.16}}]},b1:{th:'crit',no:[{n:'Bullseye',e:{critX:.14}}]},b2:{th:'sight',no:[{n:'Pigeon’s Gaze',e:{reroll:.2}}]},
+  d1:{th:'crit',no:[{n:'Arcade Champion',e:{crit:.06}},{n:'Pinpoint',e:{critdmg:50/3,critX:.05}}]},d2:{th:'pen',no:[{n:'Weak Spot',e:{apen:.1}},{n:'Counterpunch',e:{counter:.1}}]},k1:{th:'crit',no:[{n:'Headshot',key:1,e:{hs:1}}]},
+  p:{th:'open',no:[{n:'Opening Shot',e:{openP:.3}},{n:'Combo Meter',e:{combo:2}}]},e1:{th:'sight',no:[{n:'Reading Glasses',e:{accP:.18,ma:.06}},{n:'Night School',e:{xp:.15}}]},
+  e2:{th:'psn',no:[{n:'Pub Kitchen Darts',e:{psn:.12}},{n:'Slow-Acting',e:{psnP:.4}}]},
+  f:{th:'crit',no:[{n:'High Score',e:{combo:4}},{n:'Steady Aim',key:1,e:{steady:1}},{n:'Spirit Level',e:{expose:.03}}]},g1:{th:'crit',no:[{n:'Laser Pointer',e:{crit:.07}},{n:'Dead Centre',e:{critX:.22}}]},g2:{th:'open',no:[{n:'Spotter',e:{accP:.24}},{n:'Called It',e:{critHeal:1}}]},
+  t1:{th:'crit',no:[{n:'Third Eye, on Prescription',e:{crit:.03,critX:.1}}]},t2:{th:'pen',no:[{n:'Loose Screw',e:{apen:.12}}]},
+  t3:{th:'psn',no:[{n:'Double Dose',e:{psnMax:2}}]},t4:{th:'pen',no:[{n:'In One Ear, Out the Other',e:{trueP:.06}}]},
+  k2:{th:'psn',no:[{n:'Chemistry Set',key:1,e:{psn:.15,psnP:.7,md:-.2}}]}}},
+ {n:'Hustle',c:'#5fb86c',s:{eva:2,evaP:.01},alt:{spd:.02,dmg:1},so:{eva:2,evaP:.025},soAlt:{spd:.02,evaP:.02},f0:{eva:2,spd:.02},lv:{evaL:.15},W:{
+  a1:{th:'tempo',no:[{n:'Quick Feet',e:{aspd:.06}}]},a2:{th:'feet',no:[{n:'Clean Sneakers',e:{evaP:.14}}]},b0:{th:'feet',no:[{n:'Second Wind',e:{dodgeheal:2}},{n:'Blur',e:{evaP:.1,charge:.1}}]},
+  c1:{th:'tempo',no:[{n:'Energy Drink',e:{spd:.12}},{n:'Thumb Reflexes',e:{aspd:.05,accP:.06}}]},c2:{th:'back',no:[{n:'Cheap Shot',e:{counter:.12}},{n:'Elbow First',e:{rip:.25}}]},
+  d1:{th:'feet',no:[{n:'Fare Dodger',e:{me:.06}},{n:'Gap in the Fence',e:{evaDmg:.015}}]},d2:{th:'claw',no:[{n:'Unclipped Nails',e:{scratch:.2}},{n:'Alley Cat',e:{scrP:.4}}]},
+  k1:{th:'tempo',no:[{n:'Sugar Rush',key:1,e:{sugar:1}}]},p:{th:'back',no:[{n:'Sidestep and Slap',e:{rip:.5}},{n:'Double Tap',e:{twice:.15}}]},
+  f1:{th:'tempo',no:[{n:'Quick Turnaround',e:{resp:.5}},{n:'Bus Sprint',e:{dodgeSpd:.18}}]},f2:{th:'back',no:[{n:'Elbows Out',e:{counter:.15}},{n:'Slippery When Wet',e:{evaP:.22}}]},
+  e:{th:'feet',no:[{n:'Ticket Inspector Radar',e:{dodgeheal:2.5}},{n:'Ghost',key:1,e:{ghost:1}},{n:'Parkour',e:{evaP:.15,evaDmg:.015}}]},g1:{th:'tempo',no:[{n:'Double Espresso',e:{aspd:.09}},{n:'Rush Hour',e:{pace:.025}}]},
+  g2:{th:'claw',no:[{n:'Cat Flap',e:{scrP:.6}},{n:'Nine Lives, Six Left',e:{eslow:.05,hpP:.06}}]},
+  k2:{th:'claw',no:[{n:'Stray Cat Strut',key:1,e:{scratch:.35,scrP:.9,mh:-.2}}]},k3:{th:'feet',no:[{n:'Not Even There',key:1,e:{untouch:1}}]}}},
+ {n:'Scrounging',c:'#c58cf2',s:{coin:1,gearx:.008},alt:{loot:.03,dmg:1},lv:{stk:1},W:{ /* 14.12.2026 (Lutz): Scrounging small talents +0.8% gear values, every second +1 Damage (grows outward), so scroungers can fight */
+  a1:{th:'finds',no:[{n:'Lucky Find',e:{loot:.2,gearx:.14}}]},a2:{th:'coins',no:[{n:'Coins Under the Sofa',e:{coin:3,gearx:.06}}]},
+  b1:{th:'gear',no:[{n:'Magpie',e:{gearx:.26}},{n:'Dumpster Diver',e:{gearx:.18,loot:.15}}]},b2:{th:'pantry',no:[{n:'Pocket Pantry',e:{brd:4}},{n:'Packed Lunch',e:{savefood:.25}}]},
+  m:{th:'coins',no:[{n:'Haggler',e:{mc:.15}},{n:'Working the System',key:1,e:{wts:1}},{n:'Deposit Bottles',e:{coin:4,dmgP:.1}}]},t1:{th:'gear',no:[{n:'Borrowed Toolbox',e:{gearx:.18}}]},t2:{th:'study',no:[{n:'Evening Course',e:{xp:.1}}]},
+  o0:{th:'study',no:[{n:'Shift Work',e:{offh:3,xp:.08}},{n:'Night Bus Reading',e:{xp:.08,dmgP:.1}}]},o1:{th:'finds',no:[{n:'Rumour Mill',e:{rare:1}}]},o2:{th:'coins',no:[{n:'Sock Drawer',e:{intr:.01}},{n:'Exact Change',e:{mc:.08,dmgP:.1}}]},
+  o3:{th:'finds',no:[{n:'Coupon Clipper',e:{dupe:.12}},{n:'Bin Day',e:{matx:.3}}]},o4:{th:'pantry',no:[{n:'Lost Property',e:{gearx:.16,loot:.1}},{n:'Stash Spot',e:{feed:.25,stk:2}}]},
+  o5:{th:'gear',no:[{n:'Skip Diving',e:{gearx:.42}},{n:'Hoarder',key:1,e:{hoard:1}},{n:'Bottle Bank Run',e:{legP:.03}}]},
+  x1:{th:'gear',no:[{n:'Turned Inside Out',e:{gearx:.22,resA:.05}},{n:'Three-Coat Trick',e:{defP:.12,hpP:.1}}]},x2:{th:'tricks',no:[{n:'Life Hack',e:{skp:.2}},{n:'Caffeine Budget',e:{rgain:.25}}]},
+  k:{th:'gear',no:[{n:'Sunday Best',key:1,e:{gearx:.4,mh:-.12}}]}}},
+ {n:'Thick Skin',c:'#6fb7ff',s:{def:1},alt:{def:1,dmg:1},f0:{def:1,thorns:1},lv:{defL:.05},W:{
+  a1:{th:'plate',no:[{n:'Thick Hide',e:{def:3,armdmg:.25}},{n:'Bin-Lid Shield',e:{blk:.06}}]},b1:{th:'spikes',no:[{n:'Thorny Hoodie',e:{thorns:4,thornsP:.12}}]},b2:{th:'plate',no:[{n:'Iron Skin',e:{defP:.18}}]},
+  d1:{th:'spikes',no:[{n:'Barbed-Wire Jacket',e:{thornsArm:.15}},{n:'Concrete Wall',e:{retal:.14}}]},d2:{th:'plate',no:[{n:'Bulwark',e:{defP:.1,hpP:.08}},{n:'Hold the Line',e:{dr:.05}}]},k1:{th:'spikes',no:[{n:'Razor Wire',key:1,e:{thornsArm:.5,razor:1}}]},
+  p:{th:'shield',no:[{n:'Zipped Hoodie',e:{shieldP:.1}},{n:'Bin-Lid Bash',e:{stun:.12}}]},e1:{th:'plate',no:[{n:'Steel-Toe Boots',e:{armdmg:.4}},{n:'Wheelie-Bin Fort',e:{blk:.06,blkHeal:1}}]},
+  e2:{th:'elem',no:[{n:'Rubber Soles',e:{resL:.15,hpP:.05}},{n:'Oven Gloves',e:{resF:.15,hpP:.05}}]},
+  f:{th:'plate',no:[{n:'Scaffolding',e:{defP:.22}},{n:'Brick House',key:1,e:{brick:1}},{n:'Load-Bearing Wall',e:{mr:.06,defDmg:.2}}]},g1:{th:'shield',no:[{n:'Barbed Fence',e:{thornsP:.35}},{n:'Riot Shield',e:{blk:.05,shieldP:.05}}]},g2:{th:'elem',no:[{n:'Padded Everything',e:{resC:.15,hpP:.08}},{n:'Shrug It Off',e:{soak:.3}}]},
+  t1:{th:'spikes',no:[{n:'Rusty Railings',e:{thornBleed:.2}}]},t2:{th:'elem',no:[{n:'Loft Insulation',e:{resA:.1}}]},t3:{th:'elem',no:[{n:'Thermal Vest',e:{resC:.12,hpP:.05}}]},t4:{th:'shield',no:[{n:'Crumple Zone',e:{eslow:.07}}]},
+  k2:{th:'elem',no:[{n:'Fully Insulated',key:1,e:{resA:.3,me:-.3}}]}}},
+ {n:'Stamina',c:'#e5484d',s:{hp:5},alt:{regenP:.0004},so:{hp:5,hpP:.02},soAlt:{regenP:.0005,hpP:.01},f0:{hp:5,hpdmg:.005},lv:{hpL:.25},W:{
+  a1:{th:'bulk',no:[{n:'Microwave Dinners',e:{hp:20,hpdmg:.015}}]},a2:{th:'rest',no:[{n:'Free Samples',e:{regenP:.0017}}]},b0:{th:'rest',no:[{n:'Plasters',e:{regenP:.0018,regenI:.08}},{n:'Radiator Nap',e:{hpP:.06,regenI:.12}}]},
+  c1:{th:'eat',no:[{n:'Hearty Appetite',e:{feed:.2}},{n:'All You Can Eat',e:{stk:4}}]},c2:{th:'bulk',no:[{n:'Ox Strength',e:{hpP:.13}},{n:'Second Helping',e:{killhealP:.02}}]},
+  d1:{th:'elem',no:[{n:'Extra Blanket',e:{resC:.12,hpP:.05}},{n:'Fire Blanket',e:{resF:.12,hpP:.05}}]},d2:{th:'weight',no:[{n:'Belly First',e:{hpdmg:.025}},{n:'Blood Donor',e:{bleedC:.06,bleedHp:.003}}]},
+  k1:{th:'weight',no:[{n:'Heavyweight',key:1,e:{hpdmg:.07,heavy:1}}]},p:{th:'rest',no:[{n:'First-Aid Kit',e:{wind2:.2}},{n:'Tea Urn',e:{regenI:.25}}]},
+  f1:{th:'weight',no:[{n:'Batch Cooking',e:{fresh:.12}},{n:'Throwing Your Weight Around',e:{hpdmg:.035}}]},f2:{th:'rest',no:[{n:'Tough Love',e:{dr:.05}},{n:'Power Nap',e:{regenP:.0025,hpP:.06}}]},
+  e:{th:'eat',no:[{n:'Buffet Strategy',e:{meatC:.4,brgH:10}},{n:'Iron Stomach',key:1,e:{stomach:1}},{n:'Iron Lungs',e:{mh:.08}}]},g1:{th:'bulk',no:[{n:'Second Breakfast',e:{hpP:.18}},{n:'Big Boned',e:{overheal:.15}}]},
+  g2:{th:'tricks',no:[{n:'Loud Groan',e:{rgain:.25}},{n:'Sweat It Out',e:{skp:.2}}]},
+  k2:{th:'tricks',no:[{n:'Main Character Energy',key:1,e:{skp:.4,rgain:.4,md:-.1}}]},
+  k3:{th:'eat',no:[{n:'Pest-Control Survivor',key:1,e:{roach:1}}]} /* E0 part 6 (18.12.2026): rule keystone, replaces Butcher’s Eye */}}];
 /* Themes of the rings: n name, sm the two small talents that take turns (flat values grow with TIER, shares with TIER_P), m the four mastery effects */
 const WTH                                                        ={
- might:{n:'Raw Strength',sm:[{dmg:1,dmgP:.002},{dmg:1,hp:2,hpP:.003}],m:[{dmgP:.05},{dmgL:.06},{ls:.006},{stun:.04}]},
- pen:{n:'Can Opening',sm:[{dmg:.7,acc:.7},{dmg:.6,apen:.004}],m:[{apen:.05},{trueP:.025},{accP:.07},{md:.02}]},
- tet:{n:'Tetanus',sm:[{dmg:.8,bleedP:.02},{dmg:.7,bleedC:.006}],m:[{bleedC:.06},{bleedP:.2},{bleedSpd:.2},{bleedHp:.002}]},
- grit:{n:'Grit',sm:[{dmg:1,hpP:.003},{dmg:.8,hp:3,hpP:.003}],m:[{ls:.006},{adrP:.0015},{fin:.15},{hpP:.05}]},
- over:{n:'Overkill',sm:[{dmg:1},{dmg:.8,fin:.015}],m:[{mom:.15},{fin:.2},{twice:.04},{killhealP:.01}]},
- sight:{n:'Good Eyes',sm:[{acc:2,accP:.007},{acc:1.5,critdmg:.5}],m:[{accP:.08},{ma:.04},{accDmg:.006},{accL:.1}]},
- crit:{n:'Sore Spots',sm:[{acc:1.5,crit:.002},{acc:1,critdmg:1.2,critX:.004}],m:[{crit:.02},{critX:.07},{critdmg:20},{rip:.1}]},
- open:{n:'First Impressions',sm:[{acc:2,accP:.004},{acc:1.3,openP:.015}],m:[{openP:.12},{combo:1},{counter:.04},{twice:.04}]},
+ might:{n:'Raw Strength',sm:[{dmg:1,dmgP:.007},{dmg:1,acc:1.2}],m:[{dmgP:.06},{dmgL:.06},{fifth:.2},{stun:.05}]},
+ pen:{n:'Can Opening',sm:[{dmg:1,acc:1},{dmg:1,apen:.008}],m:[{apen:.08},{trueP:.025},{accP:.07},{md:.02}]},
+ tet:{n:'Tetanus',sm:[{dmg:1,bleedP:.03},{dmg:1,bleedC:.008}],m:[{bleedC:.06},{bleedP:.2},{bleedSpd:.2},{bleedHp:.002}]},
+ grit:{n:'Grit',sm:[{dmg:1,hpP:.007},{dmg:1,hp:5}],m:[{ls:.012},{adrP:.002},{tough:.07},{hpP:.06}]},
+ over:{n:'Overkill',sm:[{dmg:1,acc:1.2},{dmg:1,fin:.02}],m:[{warm:.012},{fin:.2},{cull:.05},{killhealP:.01}]},
+ sight:{n:'Good Eyes',sm:[{acc:2,accP:.007},{acc:1.5,critdmg:.5}],m:[{accP:.09},{ma:.04},{accDmg:.008},{reroll:.1}]},
+ crit:{n:'Sore Spots',sm:[{acc:1.5,crit:.002},{critdmg:1.4,critX:.006}],m:[{crit:.025},{critX:.08},{expose:.01},{critHeal:.4}]},
+ open:{n:'First Impressions',sm:[{acc:2,accP:.004},{acc:1.3,openP:.015}],m:[{openP:.15},{combo:1.5},{fresh:.05},{twice:.05}]},
  psn:{n:'Best Before',sm:[{acc:1.6,psnP:.02},{acc:1.4,psn:.006}],m:[{psn:.05},{psnP:.2},{psnMax:1},{psnSpd:.2}]},
- feet:{n:'Footwork',sm:[{eva:2,evaP:.011},{eva:2,evaP:.009}],m:[{evaP:.08},{me:.04},{evaL:.1},{evaDmg:.008}]},
- tempo:{n:'Tempo',sm:[{spd:.02,eva:1,dmg:.5},{eva:2,evaP:.01}],m:[{aspd:.04},{twice:.04},{resp:.2},{charge:.08}]},
- back:{n:'Backchat',sm:[{eva:2,evaP:.01},{eva:1.4,evaP:.005,rip:.01}],m:[{counter:.05},{rip:.15},{dodgeheal:1},{eslow:.03}]},
- claw:{n:'Claws Out',sm:[{eva:2,evaP:.01},{eva:1.4,scratch:.008,scrP:.03}],m:[{scratch:.12},{scrP:.3},{evaDmg:.008},{thornsArm:.1}]},
- finds:{n:'Keen on Bins',sm:[{loot:.02,dmg:1},{coin:.6,gearx:.005}],m:[{loot:.08},{rare:.15},{matx:.15},{steal:.008}]},
- coins:{n:'Small Change',sm:[{coin:1,gearx:.004},{dmg:1,loot:.01}],m:[{coin:2},{mc:.05},{intr:.005},{xp:.05}]},
- gear:{n:'Hand-Me-Downs',sm:[{gearx:.007},{dmg:1,loot:.01}],m:[{gearx:.08},{resA:.04},{dmgP:.04},{hpP:.05}]},
- study:{n:'Evening Classes',sm:[{xp:.005,dmg:.8},{gearx:.005,coin:.5}],m:[{xp:.08},{offh:2},{rgain:.1},{skp:.1}]},
- pantry:{n:'Deep Pockets',sm:[{gearx:.005,dmg:.6},{dmg:.8,stk:.2}],m:[{brd:2},{stk:2},{feed:.12},{meatC:.2}]},
- plate:{n:'Padding',sm:[{def:1,defP:.002,defDmg:.005},{def:1,thorns:.7,dmg:.7}],m:[{defP:.06},{mr:.04},{defDmg:.08},{defHp:1}]},
- spikes:{n:'Prickly',sm:[{def:1,thorns:.7},{def:.8,thornsArm:.008,dmg:1}],m:[{thornsArm:.12},{thornBleed:.1},{retal:.06},{armdmg:.1}]},
- shield:{n:'Hold It Up',sm:[{def:1,dmg:.6},{def:.9,shieldP:.003,dmg:.5}],m:[{shieldP:.04},{blk:.02},{stun:.05},{eslow:.03}]},
- elem:{n:'All-Weather',sm:[{def:.6,hp:2,resA:.003},{def:.5,hp:2,dmg:.7}],m:[{resF:.08},{resC:.08},{resL:.08},{resA:.04}]},
- bulk:{n:'Big Portions',sm:[{hp:5,hpP:.008},{hp:4,hpP:.006,regen:.2}],m:[{hpP:.06},{mh:.03},{hpL:.3},{defP:.05}]},
- rest:{n:'Putting Your Feet Up',sm:[{regenP:.0002,regen:.4,hpP:.004},{hp:5,hpP:.008}],m:[{regenI:.08},{regenP:.0008},{shieldP:.03},{dodgeheal:1}]},
- eat:{n:'Leftovers',sm:[{hp:5,hpP:.007},{hp:3,killhealP:.0008,hpP:.003}],m:[{killhealP:.01},{feed:.15},{stk:2},{ls:.005}]},
- weight:{n:'Throwing It Around',sm:[{hp:5,hpP:.006},{hp:4,hpdmg:.001}],m:[{hpdmg:.01},{bleedHp:.0015},{stun:.05},{dmgP:.04}]},
- tricks:{n:'Party Tricks',sm:[{dmg:.7,hp:2},{dmg:.5,rgain:.008}],m:[{skp:.12},{rgain:.12},{aspd:.03},{shieldP:.03}]}};
+ feet:{n:'Footwork',sm:[{eva:2,evaP:.011},{eva:2,evaP:.009}],m:[{evaP:.08},{dodgeSpd:.08},{hpP:.05},{evaDmg:.008}]},
+ tempo:{n:'Tempo',sm:[{spd:.02,dmg:.7},{eva:2,evaP:.01}],m:[{aspd:.04},{pace:.01},{resp:.25},{charge:.08}]},
+ back:{n:'Backchat',sm:[{eva:2,evaP:.01},{eva:1.6,rip:.012}],m:[{counter:.05},{rip:.15},{dodgeheal:1},{eslow:.03}]},
+ claw:{n:'Claws Out',sm:[{eva:2,evaP:.01},{scratch:.01,scrP:.04}],m:[{scratch:.12},{scrP:.3},{evaDmg:.008},{thornsArm:.1}]},
+ finds:{n:'Keen on Bins',sm:[{loot:.02,dmg:1.2},{coin:.6,gearx:.011}],m:[{loot:.1},{rare:.25},{dupe:.05},{steal:.01}]},
+ coins:{n:'Small Change',sm:[{coin:.8,gearx:.011},{dmg:1.2,loot:.015}],m:[{coin:2},{mc:.06},{intr:.005},{matx:.15}]},
+ gear:{n:'Hand-Me-Downs',sm:[{gearx:.013},{dmg:1.1,gearx:.004}],m:[{gearx:.12},{resA:.05},{legP:.012},{hpP:.06}]},
+ study:{n:'Evening Classes',sm:[{xp:.006,dmg:1.2},{gearx:.011,coin:.5}],m:[{xp:.08},{offh:2},{rgain:.1},{skp:.1}]},
+ pantry:{n:'Deep Pockets',sm:[{gearx:.011,dmg:.8},{dmg:1.2,stk:.2}],m:[{brd:2},{stk:2},{savefood:.1},{meatC:.2}]},
+ plate:{n:'Padding',sm:[{def:1.2,defDmg:.01},{def:1.2,dmg:1}],m:[{defP:.08},{dr:.025},{defDmg:.1},{defHp:1}]},
+ spikes:{n:'Prickly',sm:[{def:1,thorns:1.5},{def:1,thornsArm:.012}],m:[{thornsP:.15},{thornBleed:.1},{retal:.06},{armdmg:.12}]},
+ shield:{n:'Hold It Up',sm:[{def:1.2,dmg:1},{def:1.2,shieldP:.004}],m:[{shieldP:.04},{blk:.025},{blkHeal:.6},{soak:.12}]},
+ elem:{n:'All-Weather',sm:[{hp:4,resA:.004},{def:1,dmg:1}],m:[{resF:.08},{resC:.08},{resL:.08},{resA:.04}]},
+ bulk:{n:'Big Portions',sm:[{hp:5,hpP:.008},{hp:5,hpP:.006}],m:[{hpP:.07},{mh:.03},{hpL:.3},{overheal:.06}]},
+ rest:{n:'Putting Your Feet Up',sm:[{regenP:.0004,hpP:.004},{hp:5,hpP:.008}],m:[{regenI:.1},{regenP:.001},{wind2:.08},{resA:.04}]},
+ eat:{n:'Leftovers',sm:[{hp:5,hpP:.007},{hp:4,killhealP:.001}],m:[{killhealP:.01},{feed:.15},{stk:2},{savefood:.1}]},
+ weight:{n:'Throwing It Around',sm:[{hp:5,hpP:.006},{hp:4,hpdmg:.001}],m:[{hpdmg:.012},{bleedHp:.0015},{fresh:.05},{eslow:.03}]},
+ tricks:{n:'Party Tricks',sm:[{dmg:.7,hp:2},{dmg:.5,rgain:.008}],m:[{skp:.12},{rgain:.12},{skFree:.08},{aspd:.03}]}};
 /* Hybrid rings: notables on the middle ring between a direction and the next (the keystones HYK/HYK2 and the outer notables HYN2 are in 07-items.ts) */
-const HYN1           =[[{n:'Good Angle',e:{dmg:2,acc:3,crit:.02}},{n:'Loaded Swing',e:{dmg:2,openP:.1}}],[{n:'Moving Target',e:{acc:3,eva:3,rip:.1}},{n:'Flick of the Wrist',e:{acc:3,aspd:.04}}],
- [{n:'Pocket Dial',e:{eva:3,steal:.008,dmg:1}},{n:'Shortcut Through the Bins',e:{evaP:.06,loot:.05,dmg:1}}],[{n:'Patched Up',e:{def:2,gearx:.1}},{n:'Recycled Armour',e:{defP:.06,matx:.1,dmg:1}}],
- [{n:'Wax Jacket',e:{hp:5,def:1,resA:.06}},{n:'Onion Layers',e:{defP:.05,hpP:.04}}],[{n:'Red Mist',e:{dmg:2,ls:.008}},{n:'Beer Belly Bump',e:{dmg:1,hp:5,hpdmg:.01}}]];
+const HYN1           =[[{n:'Good Angle',e:{dmgP:.06,crit:.03}},{n:'Loaded Swing',e:{openP:.2}}],[{n:'Moving Target',e:{accP:.08,evaP:.08}},{n:'Flick of the Wrist',e:{aspd:.05}}],
+ [{n:'Pocket Dial',e:{steal:.012}},{n:'Shortcut Through the Bins',e:{evaP:.09,loot:.08}}],[{n:'Patched Up',e:{gearx:.14}},{n:'Recycled Armour',e:{defP:.1,matx:.12}}],
+ [{n:'Wax Jacket',e:{resA:.08}},{n:'Onion Layers',e:{defP:.08,hpP:.06}}],[{n:'Red Mist',e:{dmgP:.06,ls:.01}},{n:'Beer Belly Bump',e:{hpdmg:.018}}]];
+/* small talents on the hybrid rings and the ways to them: one value of each side */
+const HY_S       =[{dmg:1,acc:1.6},{acc:1.6,eva:1.6},{eva:1.6,gearx:.006},{gearx:.006,def:.8},{def:.8,hp:4},{hp:4,dmg:1}];
 /* Ring shapes: n places, r radius (units), nk places that hold notables or the keystone (0 = entry side); open = the last place is missing, so the
    ring is two arms; line = a twig of n places that leads away from its ring */
 const SHAPE                                                                ={tri:{n:3,r:.5,nk:[]},w6:{n:6,r:.75,nk:[3]},w62:{n:6,r:.86,nk:[2,4]},w7:{n:7,r:.93,nk:[3,4]},w8:{n:8,r:1,nk:[3,5]},w10:{n:10,r:1.35,nk:[3,5,7]},w12:{n:12,r:1.7,nk:[4,6,8]},
- arms:{n:8,r:1,nk:[3,5],open:4},twig:{n:3,r:0,nk:[2],line:1},twig2:{n:2,r:0,nk:[1],line:1}};
+ arms:{n:8,r:1,nk:[3,5],open:4},twig:{n:3,r:0,nk:[2],line:1},twig2:{n:2,r:0,nk:[1],line:1},one:{n:1,r:0,nk:[],line:1}};
 /* The three layouts: r = distance from the centre (units), o = angle offset in the direction (deg), from = rings it is linked to, lv = per-level talents,
    portal = linked to the portals of all other directions, tr = value tier if it differs from TIER(r), od = heading of a twig (deg, 0 = outward), up = its first place faces the centre instead of its first link.
    R/L: the rings that link to the hybrid rings on the right and on the left (h, ob, ob2) */
-                                                                                                                                      
+                                                                                                                                                 
 const WEB_L                                    =[
- {R:['a2','o2','o4'],L:['a1','o1','o3'],c:[ /* Muscle, Scrounging */
+ {R:['a2','o2','o4','x2'],L:['a1','o1','o3','x1'],c:[ /* Muscle, Scrounging */
   {id:'c0',t:'tri',r:2.8,o:0,from:['S']},{id:'a1',t:'w6',r:5.6,o:-15,from:['c0']},{id:'a2',t:'w6',r:5.6,o:15,from:['c0']},{id:'c3',t:'tri',r:8,o:0,from:['a1','a2'],lv:1},
   {id:'b1',t:'w8',r:9.7,o:-20,from:['a1']},{id:'b2',t:'arms',r:9.7,o:20,from:['a2']},{id:'m',t:'w10',r:12.2,o:0,from:['c3','b1','b2']},
   {id:'t1',t:'twig',r:14.4,o:-10,from:['m'],od:-8,tr:3},{id:'t2',t:'twig',r:14.4,o:10,from:['m'],od:8,tr:3},
-  {id:'o0',t:'w8',r:16.15,o:0,from:['m'],portal:1},{id:'o1',t:'w6',r:15.2,o:-21,from:['b1']},{id:'o2',t:'w6',r:15.2,o:21,from:['b2']},
+  {id:'o0',t:'w8',r:16.15,o:0,from:['m']},{id:'o1',t:'w6',r:15.2,o:-21,from:['b1']},{id:'o2',t:'w62',r:15.2,o:21,from:['b2']},
   {id:'o3',t:'w8',r:19,o:-12.5,from:['o1','o0']},{id:'o4',t:'arms',r:19,o:12.5,from:['o2','o0']},{id:'k',t:'twig',r:18.4,o:0,from:['o0']},
-  {id:'o5',t:'w10',r:22.4,o:0,from:['o3','o4']},{id:'x1',t:'arms',r:23,o:-17,from:['o3']},{id:'x2',t:'w7',r:23,o:17,from:['o4']}]},
- {R:['b2','e2','g2'],L:['b1','e1','g1'],c:[ /* Aim, Thick Skin */
+  {id:'o5',t:'w10',r:22.4,o:0,from:['o3','o4']},{id:'x1',t:'arms',r:23,o:-17,from:['o3']},{id:'x2',t:'w7',r:23,o:17,from:['o4']},
+  {id:'s1',t:'one',r:12.9,o:13,from:['b2'],sz:0},{id:'s2',t:'one',r:21.7,o:8.5,from:['o4','o5'],sz:0},{id:'pt',t:'one',r:13.2,o:-13.2,from:['m'],portal:1}]},
+ {R:['b2','e2','g2','g2'],L:['b1','e1','g1','g1'],c:[ /* Aim, Thick Skin */
   {id:'c0',t:'tri',r:2.8,o:0,from:['S']},{id:'a1',t:'w8',r:6,o:0,from:['c0']},{id:'b1',t:'w6',r:8.6,o:-20,from:['a1']},{id:'b2',t:'w6',r:8.6,o:20,from:['a1']},{id:'c3',t:'tri',r:9.2,o:0,from:['a1'],lv:1},
   {id:'d1',t:'w8',r:12,o:-13,from:['b1','c3']},{id:'d2',t:'arms',r:12,o:13,from:['b2','c3']},{id:'k1',t:'twig',r:12.3,o:0,from:['d1','d2'],tr:3},
-  {id:'e1',t:'w8',r:16.4,o:-19,from:['d1']},{id:'e2',t:'w8',r:16.4,o:19,from:['d2']},{id:'p',t:'w62',r:16.6,o:0,from:['e1','e2'],portal:1,up:1},
+  {id:'e1',t:'w8',r:16.4,o:-19,from:['d1']},{id:'e2',t:'w8',r:16.4,o:19,from:['d2']},{id:'p',t:'w62',r:16.6,o:0,from:['e1','e2'],up:1},
   {id:'k2',t:'twig',r:18.1,o:-8,from:['p'],od:-25},{id:'t3',t:'twig',r:18.1,o:8,from:['p'],od:25,tr:5},
   {id:'f',t:'w12',r:20.4,o:0,from:['p']},{id:'g1',t:'w7',r:21.4,o:-16,from:['e1','f']},{id:'g2',t:'arms',r:21.4,o:16,from:['e2','f']},
-  {id:'t1',t:'twig',r:23.3,o:-18,from:['g1']},{id:'t2',t:'twig',r:23.3,o:18,from:['g2']},{id:'t4',t:'twig2',r:23.2,o:0,from:['f']}]},
- {R:['a2','f2','g2'],L:['a1','f1','g1'],c:[ /* Hustle, Stamina */
+  {id:'t1',t:'twig',r:23.3,o:-18,from:['g1']},{id:'t2',t:'twig',r:23.3,o:18,from:['g2']},{id:'t4',t:'twig2',r:23.3,o:0,from:['f']},
+  {id:'s1',t:'one',r:10.9,o:0,from:['c3'],sz:0},{id:'s2',t:'one',r:18.9,o:21.5,from:['e2','g2'],sz:0},{id:'pt',t:'one',r:14.5,o:-6.4,from:['d1'],portal:1}]},
+ {R:['a2','f2','g2','g2'],L:['a1','f1','g1','g1'],c:[ /* Hustle, Stamina */
   {id:'c0',t:'tri',r:2.8,o:0,from:['S']},{id:'a1',t:'w6',r:5.4,o:-15,from:['c0']},{id:'a2',t:'w6',r:5.4,o:15,from:['c0']},{id:'b0',t:'w8',r:8.6,o:0,from:['a1','a2']},
   {id:'c1',t:'w7',r:9.4,o:-21,from:['a1']},{id:'c2',t:'w7',r:9.4,o:21,from:['a2']},{id:'c3',t:'tri',r:11.2,o:0,from:['b0'],lv:1},
   {id:'d1',t:'w8',r:13,o:-14,from:['c1','c3'],tr:3},{id:'d2',t:'arms',r:13,o:14,from:['c2','c3'],tr:3},{id:'k1',t:'twig',r:12.5,o:0,from:['c3'],tr:3},
-  {id:'p',t:'w62',r:16.35,o:0,from:['d1','d2'],portal:1,up:1},{id:'f1',t:'w8',r:17,o:-20,from:['d1'],tr:5},{id:'f2',t:'arms',r:17,o:20,from:['d2']},
+  {id:'p',t:'w62',r:16.35,o:0,from:['d1','d2'],up:1},{id:'f1',t:'w8',r:17,o:-20,from:['d1'],tr:5},{id:'f2',t:'arms',r:17,o:20,from:['d2']},
   {id:'e',t:'w10',r:20,o:0,from:['p']},{id:'k2',t:'twig',r:18.6,o:11.5,from:['f2']},{id:'k3',t:'twig',r:18.6,o:-11.5,from:['f1'],tr:5},
-  {id:'g1',t:'w7',r:22.6,o:-14,from:['f1','e']},{id:'g2',t:'w8',r:22.6,o:14,from:['f2','e']}]}];
+  {id:'g1',t:'w7',r:22.6,o:-14,from:['f1','e']},{id:'g2',t:'w8',r:22.6,o:14,from:['f2','e']},
+  {id:'s1',t:'one',r:10.7,o:-11.5,from:['b0','c1'],sz:0},{id:'s2',t:'one',r:16.5,o:9.5,from:['f2','p'],sz:0},{id:'pt',t:'one',r:16.4,o:-10,from:['f1'],portal:1}]}];
 /* hybrid rings between a direction and the next: link index = entry of R/L above */
-const WEB_X                      =[{id:'h',t:'tri',r:7.4,o:30,from:[],hy:1,lk:0},{id:'ob',t:'w10',r:13.5,o:30,from:['h'],hy:1,lk:1},{id:'ob2',t:'w10',r:19.5,o:30,from:['ob'],hy:1,lk:2}];
+const WEB_X                      =[{id:'h',t:'tri',r:7.4,o:30,from:[],hy:1,lk:0},{id:'ob',t:'w10',r:13.5,o:30,from:['h'],hy:1,lk:1},{id:'ob2',t:'w10',r:19.5,o:30,from:['ob'],hy:1,lk:2},
+ {id:'hub',t:'one',r:22.6,o:30,from:[],hy:1,lk:3,sz:3}];
 const HY_TH=['open','tempo','finds','gear','elem','weight']; /* theme of the mastery on the outer hybrid ring; the middle one has Party Tricks (skills) */
-const U=61.6, /* 22.12.2026 (Lutz): everything 10% further apart (was 56) */N=({}        ),E=[],RINGS       =[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,FIT=3520;
+const U=61.6, /* 22.12.2026 (Lutz): everything 10% further apart (was 56) */N=({}        ),E=[],RINGS       =[],PATHSTEP=.95,MAX_TRAVEL=3,LABR=4.6,WEB_R=30 /* edge of the web in units: the rings of postcards lie beyond the old rim */,FIT=3900;
 const P=(r,deg)=>({x:r*U*Math.cos(deg*Math.PI/180),y:r*U*Math.sin(deg*Math.PI/180)});
 /* 0.111 (Ari): flat values on the talent web grow towards the rim: inner rings ×1, middle ×3, outer ×5, outermost ×7 (by cluster distance) */
 /* 0.130 (Ari): Hustle small talents all carry flat Evasion that grows outward (speed talents +1 → +7 in the outermost ring) and more % Evasion */
@@ -4288,24 +4299,26 @@ for(const[key,C]of Object.entries(CC)){const{cl,i}=C,sh=SHAPE[cl.t],b=BR[i],B=BR
  const hd=(-90+i*60+cl.o+(cl.od||0))*Math.PI/180; /* heading of a twig */
  for(let k=0;k<sh.n;k++){if(sh.open===k)continue;const ang=a0+k*2*Math.PI/sh.n,x=sh.line?C.x+k*PATHSTEP*U*Math.cos(hd):C.x+rr*Math.cos(ang),y=sh.line?C.y+k*PATHSTEP*U*Math.sin(hd):C.y+rr*Math.sin(ang),id=key+'.'+k,q=W&&W.no[sh.nk.indexOf(k)];
   if(q){addN(id,x,y,q.key?'key':'notable',q.n,tierE(q.e,f),col);nb.push(id)}
-  else if(cl.portal&&k===sh.n/2)addN(id,x,y,'portal',`${b.n} Portal`,{},'#c58cf2');
-  else if(cl.hy)addN(id,x,y,'small',`${b.n} and ${B.n}`,tierE(mix(b.s,B.s),f),col);
+  else if(cl.sz!=null)addN(id,x,y,'socket',cl.sz?'Postcard Slot':'Badge Slot',{},cl.sz?'#e8c088':'#9fd6ef');
+  else if(cl.portal)addN(id,x,y,'portal',`${b.n} Portal`,{},'#c58cf2');
+  else if(cl.hy)addN(id,x,y,'small',`${b.n} and ${B.n}`,tierE(HY_S[i],f),col);
   else if(cl.lv)addN(id,x,y,'small',b.lv.stk?'Deep Pockets':'Growing '+b.n,b.lv,col);
   else if(T)addN(id,x,y,'small',T.n,smE(T.sm[k%2],f),col);
   else addN(id,x,y,'small',b.n,tierE(b.f0||b.s,f),col);
-  N[id].dr=dr;C.mem.push(id)}
+  N[id].dr=dr;if(cl.sz!=null)N[id].sz=cl.sz;C.mem.push(id)}
  C.mem.forEach((id,k)=>{if(sh.line?k:1){const z=sh.line?C.mem[k-1]:C.mem[(k+1)%C.mem.length];if(!(sh.open&&k===sh.open-1))E.push(sh.line?[z,id,0]:[id,z,sh.n>3?rr:0])}});
  if(sh.n>3&&!sh.line)RINGS.push({x:C.x,y:C.y,r:rr,c:col,m:key});
  if(T&&nb.length&&!sh.line){const M     =MAST[key]={id:'M:'+key,n:T.n,k:'mast',x:Math.round(C.x),y:Math.round(C.y),c:col,th:W .th,opts:[],nb,R:rr};
   T.m.forEach((e,j)=>{const id=`${key}.m${j}`;addN(id,C.x,C.y,'mastery',M.n,e,col);Object.assign(N[id],{dr,g:key,mk:W .th+j});M.opts.push(id);for(const z of nb)E.push([z,id,-1])})}}
-const near=(C,pt)=>C.mem.filter(id=>(N[id].k==='small'||N[id].k==='notable')&&(!SHAPE[C.cl.t].line||id===C.mem[0])).reduce((best,id)=>{const d=Math.hypot(N[id].x-pt.x,N[id].y-pt.y);return d<best[1]?[id,d]:best},[null,1e9])[0];
+/* the place of a ring where a way starts: the nearest one; ways to a portal never start at a notable (far) */
+const near=(C,pt,far        )=>C.mem.filter(id=>(N[id].k==='small'||N[id].k==='notable'||C.cl.t==='one')&&!(far&&N[id].k==='notable')&&(!SHAPE[C.cl.t].line||id===C.mem[0])).reduce((best,id)=>{const d=Math.hypot(N[id].x-pt.x,N[id].y-pt.y);return d<best[1]?[id,d]:best},[null,1e9])[0];
 for(const[key,C]of Object.entries(CC)){const{cl,i}=C,b=BR[i],B=BR[(i+1)%6];
- C.from.forEach((r,q)=>{const S2=CC[r],A=S2?N[near(S2,C)]:N.S,Z=N[near(C,S2||{x:0,y:0})],d=Math.hypot(Z.x-A.x,Z.y-A.y),n=Math.min(MAX_TRAVEL,Math.max(0,Math.round(d/(PATHSTEP*U))-1)),hy=!!cl.hy,f=cl.tr||TIER(cl.r);let prev=A.id;
-  for(let j=1;j<=n;j++){const t=j/(n+1),id=`${key}-${q}.${j}`;addN(id,A.x+(Z.x-A.x)*t,A.y+(Z.y-A.y)*t,'small',hy?`${b.n} and ${B.n}`:b.n,tierE(hy?mix(b.s,B.s):cl.r>=13&&b.so?(j%2===0?b.soAlt:b.so):(j%2===0&&b.alt?b.alt:b.s),f),hy?HYC:b.c).dr=hy?[i,(i+1)%6]:[i];E.push([prev,id,0]);prev=id}
+ C.from.forEach((r,q)=>{const S2=CC[r],A=S2?N[near(S2,C,cl.portal)]:N.S,Z=N[near(C,S2||{x:0,y:0})],d=Math.hypot(Z.x-A.x,Z.y-A.y),n=Math.min(cl.id==='hub'?5:MAX_TRAVEL,Math.max(cl.portal?2:0,Math.round(d/(PATHSTEP*U))-1)),hy=!!cl.hy,f=cl.tr||TIER(cl.r);let prev=A.id;
+  for(let j=1;j<=n;j++){const t=j/(n+1),id=`${key}-${q}.${j}`;addN(id,A.x+(Z.x-A.x)*t,A.y+(Z.y-A.y)*t,'small',hy?`${b.n} and ${B.n}`:b.n,tierE(hy?HY_S[i]:cl.r>=13&&b.so?(j%2===0?b.soAlt:b.so):(j%2===0&&b.alt?b.alt:b.s),f),hy?HYC:b.c).dr=hy?[i,(i+1)%6]:[i];E.push([prev,id,0]);prev=id}
   E.push([prev,Z.id,0])})}
 /* web revision: saves from before the last full rebuild (TREE_BUILT) get all web points back, since every ring has moved.
    TREE_CHANGED = [revision, node id] for single talents whose effect changes later: only those (and anything only linked through them) are refunded */
-const TREE_REV=2,TREE_BUILT=2,TREE_CHANGED                  =[];
+const TREE_REV=3,TREE_BUILT=3,TREE_CHANGED                  =[];
 const ADJ={};for(const[a,b]of E){(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)}
 /* a mastery hangs on the notables of its ring but is never a way through: walk the web with webNext */
 const webNext=(id       )         =>N[id]&&N[id].k!=='mastery'?ADJ[id]||[]:[];
@@ -4314,6 +4327,147 @@ function treeReach(tree     )                {const seen                ={S:1},q
 /* mastery effect already used up: another one in the same ring, or the same effect in another ring */
 const mastTaken=(id       ,tree     )=>{const n=N[id];return Object.values(MAST).some(M=>M.opts.some(o=>tree[o]&&o!==id&&(N[o].g===n.g||N[o].mk===n.mk)))};
 /* portals: each one counts as next to every other portal, so learning one lets you continue in another direction (the link is not drawn as a line) */
+/* ---------- badges and postcards for the talent web (25.12.2026, Lutz: jewel slots and cluster jewels, notables with one clear purpose, new effects) ----------
+   Badge slots sit on side ways of the web (two per direction), postcard slots on the rim between two directions. Both are talents: they cost a point.
+   - Badge (k 'b'): 2 to 4 random values from BADGE_AF. Fits every slot.
+   - Legend badge (k 'u'): one of BADGE_U. Its rule works on the talents within reach (BADGE_R) of its slot.
+   - Postcard (k 'c'): pins its own ring of talents to the slot: small talents, notables from CARD_NOT and slots for the next smaller size.
+     Large ones only fit the rim, medium ones also fit the slots of a large one, small ones also those of a medium one. Its talents cost points like all others.
+   State: st.wj = {bag:[...], s:{slot id: badge or postcard}}, shared by both talent sets; a slot only works in a set that has learned it.
+   webSync() builds the talents of the pinned postcards into N, E, ADJ and RINGS, so the rest of the game treats them like any other talent. */
+              /* {uid,k,il,af?:[key,value][],u?,sz?,th?,n?,no?:number[],so?,ad?:[key,value]} */
+Object.assign(EFF,{
+ fifth:v=>`Every ${WX.nth}th hit deals ${moreT(v,'damage')}`,cull:v=>`Foes below ${pct(v)} of their HP drop at once (bosses below ${pct(v/2)})`,warm:v=>`${moreT(v,'damage')} for every ${WX.step}s a fight lasts (up to ${WX.max} times)`,tough:v=>`${pct(v)} less damage taken from attacks while you are below half your HP`,
+ reroll:v=>`${pct(v)} of your misses get a second try`,expose:v=>`Every critical hit makes the foe take ${moreT(v,'damage')} (up to ${WX.max} times)`,critHeal:v=>`Critical hits heal ${+(+v).toFixed(2)}% of your Max HP`,
+ dodgeSpd:v=>`${incT(v,'attack speed')} for ${WX.dodgeT}s after a dodge`,pace:v=>`${incT(v,'attack speed')} for every ${WX.step}s a fight lasts (up to ${WX.max} times)`,
+ dupe:v=>`${pct(v)} chance that an item drops twice`,legP:v=>`${moreT(v,'damage')} for every legend you wear`,savefood:v=>`${pct(v)} chance that eating uses nothing up`,
+ dr:v=>`${pct(v)} less damage taken from attacks`,soak:v=>`${pct(v)} of the damage from hits reaches you over ${WX.soakT}s instead of at once`,blkHeal:v=>`Blocking a hit heals ${+(+v).toFixed(2)}% of your Max HP`,thornsP:v=>incT(v,'thorns'),
+ overheal:v=>`At full HP your life regeneration fills a shield (up to ${pct(v)} of your Max HP)`,wind2:v=>`Once per fight, when you drop below ${pct(WX.windAt)} HP: heal ${pct(v)} of your Max HP`,fresh:v=>`${moreT(v,'damage')} while you are above ${pct(WX.freshAt)} HP`,skFree:v=>`${pct(v)} chance that a skill costs nothing`});
+Object.assign(EFF_SHORT,{thornsP:v=>`${pct(v)} increased thorns`});
+/* numbers of the new effects: nth hit, step/max of the stacking ones, seconds, HP limits */
+const WX={nth:5,step:5,max:5,dodgeT:3,soakT:4,windAt:.35,freshAt:.75};
+
+/* badges: key, highest value, weight */
+const BADGE_AF                         =[['dmgP',.06,10],['accP',.08,10],['evaP',.08,10],['defP',.09,10],['hpP',.055,10],['gearx',.06,8],['aspd',.03,7],['crit',.015,7],['critX',.08,7],['apen',.035,6],['ls',.005,4],['regenI',.09,7],
+ ['bleedC',.035,5],['bleedP',.14,5],['psn',.035,5],['psnP',.14,5],['thornsP',.12,5],['shieldP',.03,5],['blk',.018,4],['resF',.08,5],['resC',.08,5],['resL',.08,5],['resA',.04,4],['skp',.08,5],['rgain',.08,4],['hpdmg',.007,4],['xp',.05,4],['loot',.07,4],['matx',.1,3],['mc',.05,3],['stun',.03,4],['counter',.035,4]];
+const BADGE_N=['Plain Badge','Shiny Badge','Collector’s Badge'],BADGE_C=['#9fd6ef','#f2c14e','#f08a4b'],BADGE_R=3.6;
+/* legend badges: x = small talents within reach count this much more, per = bonus for every learned talent of that kind within reach,
+   leap = the slot counts as next to every talent within reach, alone = bonus while no notable talent within reach is learned */
+const BADGE_U                                                                               ={
+ month:{n:'Employee of the Month',d:'Every month. Nobody else applied.',x:.5},
+ keys:{n:'The Caretaker’s Spare Keys',d:'Every door in the building, and one that is not in the building.',leap:1},
+ union:{n:'Union Member',d:'There are more of us than of them. Slightly.',per:{k:'small',e:{dmgP:.012}}},
+ swim:{n:'25 Metres Without Crying',d:'Bronze. The gold one was for not crying at all.',per:{k:'small',e:{hpP:.009}}},
+ lolly:{n:'I Was Brave at the Dentist',d:'Comes with a lolly. The dentist sells the lollies.',per:{k:'small',e:{resA:.008}}},
+ vip:{n:'Very Important Pigeon',d:'Signed by the pigeon.',per:{k:'notable',e:{md:.025}}},
+ bus:{n:'Priority Seat',d:'Please offer me your place.',per:{k:'small',e:{evaP:.012}}},
+ hermit:{n:'Please Do Not Talk to Me',d:'It works on everyone except the neighbour from the third floor.',alone:{md:.1,dr:.05}}};
+
+/* postcards: PC_SZ = per size (small, medium, large): talents min/max, most notables, ring radius, name */
+const PC_SZ=[{lo:2,hi:3,no:1,r:.62,n:'Small Postcard'},{lo:4,hi:6,no:2,r:1.05,n:'Medium Postcard'},{lo:8,hi:12,no:3,r:1.7,n:'Large Postcard'}];
+/* themes of medium and small postcards: directions they suit and their small talent */
+const PC_TH                          ={might:{d:[0],e:{dmgP:.022}},tet:{d:[0,5],e:{bleedP:.05}},pen:{d:[0,1],e:{apen:.01}},crit:{d:[1],e:{critX:.028}},psn:{d:[1,2],e:{psnP:.05}},sight:{d:[1],e:{accP:.028}},feet:{d:[2],e:{evaP:.028}},tempo:{d:[2],e:{aspd:.009}},claw:{d:[2,4],e:{scrP:.07}},
+ finds:{d:[3],e:{loot:.025}},gear:{d:[3],e:{gearx:.02}},plate:{d:[4],e:{defP:.03}},spikes:{d:[4],e:{thornsP:.045}},shield:{d:[4],e:{shieldP:.009}},elem:{d:[4,5],e:{resA:.01}},bulk:{d:[5],e:{hpP:.017}},rest:{d:[5],e:{regenI:.035}},weight:{d:[5,0],e:{hpdmg:.0022}},tricks:{d:[0,1,2,3,4,5],e:{skp:.028}}};
+/* small talent of a large postcard, by direction */
+const PC_DIR       =[{dmgP:.02},{accP:.025},{evaP:.025},{gearx:.018},{defP:.027},{hpP:.015}];
+/* the notable talents that only postcards bring: theme, name, values */
+const CARD_NOT                       =[
+ ['might','Piano on the Third Floor',{dmgP:.12,warm:.012}],['might','Bare Hands, Cold Morning',{fifth:.35}],['tet','Second-Hand Syringe Bin',{bleedP:.4}],['tet','Barbed Doormat',{bleedC:.08,bleedSpd:.12}],
+ ['pen','Tin Snips',{apen:.09}],['pen','Straight Through the Paperwork',{trueP:.04}],['crit','Eye Test, Passed',{expose:.02}],['crit','Funny Bone Atlas',{crit:.03,critX:.1}],
+ ['psn','Petrol Station Sushi',{psn:.05,psnP:.25}],['psn','Cupboard Under the Sink',{psnMax:2}],['sight','Binoculars for the Neighbours',{reroll:.15}],['sight','The Long Stare',{accDmg:.015}],
+ ['feet','Red Light, No Cars',{evaP:.17}],['feet','Puddle Etiquette',{evaDmg:.015}],['tempo','Late for Everything',{aspd:.07}],['tempo','Up the Down Escalator',{pace:.018}],
+ ['claw','Someone Else’s Cat',{scratch:.12,scrP:.25}],['claw','Hedge Shortcut',{scrP:.5}],['finds','Two for One, Nobody Looking',{dupe:.08}],['finds','Kerbside Connoisseur',{loot:.15,gearx:.06}],
+ ['gear','Car Boot Royalty',{legP:.02}],['gear','Hand-Sewn Logo',{gearx:.2}],['plate','Five Coats of Paint',{defP:.17}],['plate','Ex-Police Van Door',{dr:.04}],
+ ['spikes','Broken Glass on the Wall',{thornsP:.3}],['spikes','Wild Bramble Hedge',{thornBleed:.12,thornsArm:.05}],['shield','Shopping Trolley Phalanx',{blk:.05}],['shield','Bubble Wrap Weekend',{shieldP:.08}],
+ ['elem','Four Seasons in One Day',{resA:.08}],['elem','Layers, Said Gran',{resA:.04,hpP:.06}],['bulk','Third Helping, Out of Politeness',{hpP:.13}],['bulk','Buttons Under Pressure',{overheal:.1}],
+ ['rest','Snooze Button',{wind2:.12}],['rest','Sunday, All Day',{regenI:.2}],['weight','Sat on the Suitcase',{hpdmg:.025}],['weight','A Good Breakfast',{fresh:.08}],['tricks','Free Refill',{skFree:.12}],['tricks','Encore Nobody Wanted',{skp:.18}]];
+/* extra value a postcard can put on each of its small talents */
+const PC_ADD                  =[['dmgP',.009],['accP',.011],['evaP',.011],['defP',.011],['hpP',.007],['resA',.005],['aspd',.003],['regenI',.012],['gearx',.007]];
+
+/* drops: item level a kind starts at, chance per kill (×rare for rare foes, boss for a boss kill) */
+const WJ_DROP={badge:{il:35,ch:1/450,rare:10,boss:.3},card:{il:120,ch:1/900,rare:10,boss:.2},u:.05,uil:90,cap:40,sell:[15,40,90,150]};
+/* the first win against these bosses always brings one */
+const WJ_GIFT             ={bigred:'b',pidge:'b',eileen:'c3',gaz:'u'};
+const wjBag=()     =>st.wj.bag,wjIn=(id       )             =>st.wj.s[id];
+const wjNew=(x     )   =>({uid:st.nid++,...x});
+function wPick   (L    ,w              )  {let t=0;for(const x of L)t+=w(x);let r=R()*t;for(const x of L)if((r-=w(x))<0)return x;return L[L.length-1]}
+/* values reach their full height at item level 350; every roll is 70-100% of what the level allows */
+const wjRoll=(max       ,il       )=>Math.round(max*(.5+.5*Math.min(1,il/350))*(.7+.3*R())*1e4)/1e4;
+function rollBadge(il       )   {const n=2+(R()<.4?1:0)+(R()<.2?1:0),af                  =[];while(af.length<n){const a=wPick(BADGE_AF.filter(q=>!af.some(z=>z[0]===q[0])),q=>q[2]);af.push([a[0],wjRoll(a[1],il)])}return wjNew({k:'b',il,af})}
+function rollBadgeU()   {const L=Object.keys(BADGE_U);return wjNew({k:'u',u:L[fl(R()*L.length)]})}
+/* notables a postcard of this size and theme can carry (large: th = direction) */
+const cardPool=(sz       ,th    )=>CARD_NOT.map((_,i)=>i).filter(i=>sz===3?PC_TH[CARD_NOT[i][0]].d.includes(+th):CARD_NOT[i][0]===th);
+function rollCard(il       ,sz        )   {sz=sz||(il<150?1+fl(R()*2):R()<.4?1:R()<.6?2:3);const Z=PC_SZ[sz-1],ths=Object.keys(PC_TH),th=sz===3?fl(R()*6):ths[fl(R()*ths.length)],P0=cardPool(sz,th),no         =[];
+ const k=Math.min(Z.no,1+(R()<.45?1:0)+(R()<.2?1:0));while(no.length<k&&P0.length)no.push(P0.splice(fl(R()*P0.length),1)[0]);
+ const so=sz===3?1+(R()<.4?1:0):sz===2&&R()<.5?1:0,n=Math.max(no.length+so+1,Z.lo+fl(R()*(Z.hi-Z.lo+1)));let ad    =null;if(R()<.5){const e=cardSmE({sz,th}),L=PC_ADD.filter(a=>!e[a[0]]),a=L[fl(R()*L.length)];ad=[a[0],wjRoll(a[1],il)]}
+ return wjNew({k:'c',il,sz,th,n,no,so,ad})}
+const cardSmE=(J     )     =>J.sz===3?PC_DIR[+J.th]:J.sz===1?Object.fromEntries(Object.entries(PC_TH[J.th].e).map(([k,v])=>[k,v*1.3])):PC_TH[J.th].e;
+const wjName=(J   )=>J.k==='u'?BADGE_U[J.u].n:J.k==='c'?`${PC_SZ[J.sz-1].n}: ${J.sz===3?BR[J.th].n:WTH[J.th].n}`:BADGE_N[Math.min(2,J.af.length-2)];
+const wjCol=(J   )=>J.k==='u'?UNQ.legendary.c:J.k==='c'?J.sz===3?BR[J.th].c:'#e8c088':BADGE_C[Math.min(2,J.af.length-2)];
+const wjE=(J   )     =>J.k==='b'?Object.fromEntries(J.af):{};
+/* what a badge or postcard does, one text per line */
+const wjTxt=(e     )=>Object.entries(e).map(([k,v])=>`<span title="${esc(EFF[k](v).replace(/<[^>]*>/g,''))}">${effShort(k,v)}</span>`);
+function wjLines(J   )         {if(J.k==='b')return wjTxt(wjE(J));
+ if(J.k==='u'){const u=BADGE_U[J.u];return u.x?[`Small talents within reach of its slot count ${pct(u.x)} more`]:u.leap?['Its slot counts as next to every talent within reach (not keystones)']:u.per?[`${effL(u.per.e).join(', ')} for every learned ${u.per.k} talent within reach of its slot`]:[`While no notable talent within reach is learned: ${effL(u.alone).join(', ')}`]}
+ const e={...cardSmE(J)};if(J.ad)e[J.ad[0]]=(e[J.ad[0]]||0)+J.ad[1];
+ return[`Adds a ring of ${J.n} talents`,`Small talents: ${wjTxt(e).join(', ')}`,...J.no.map(i=>`<b>${esc(CARD_NOT[i][1])}</b>: ${wjTxt(CARD_NOT[i][2]).join(', ')}`),...(J.so?[`${J.so} slot${J.so>1?'s':''} for a ${PC_SZ[J.sz-2].n.toLowerCase()} or a badge`]:[])]}
+const wjSell=(J   )=>WJ_DROP.sell[J.k==='u'?3:J.k==='c'?J.sz-1:Math.min(2,J.af.length-2)];
+function wjAdd(J   )       {const B=wjBag();B.push(J);hint(J.k==='c'?'postcards':'badges');if(B.length<=WJ_DROP.cap)return '';let w=0;B.forEach((x,i)=>{if(wjSell(x)<wjSell(B[w]))w=i});const x=B.splice(w,1)[0],c=wjSell(x);coin(c,'sell');return ` (tin full, sold ${wjName(x)})`}
+/* one kill: badges and postcards; got = the drop texts of the kill note */
+function webDrop(m     ,boss        ,rare        ,il       ,f       ,got         ){const D=WJ_DROP,put=(J   )=>{{const c=st.cnt        ;c.wj=(c.wj||0)+1};got.push(wjName(J)+wjAdd(J))};
+ for(const[k,Q]of[['b',D.badge],['c',D.card]]                             )if(il>=Q.il&&R()<(boss?Q.boss:Q.ch*(rare?Q.rare:1))*f)put(k==='c'?rollCard(il):il>=D.uil&&R()<D.u?rollBadgeU():rollBadge(il));
+ if(boss)wjGift(m.id,il,got)}
+function wjGift(id       ,il       ,got         ){const g=WJ_GIFT[id];if(!g||st.flags['wj_'+id])return;st.flags['wj_'+id]=1;const J=g==='b'?rollBadge(il):g==='u'?rollBadgeU():rollCard(il,3);got.push(wjName(J)+wjAdd(J))}
+
+/* ---------- pinned postcards become talents ---------- */
+let WJ_FOR          =null,WJ_REV=0;const WJ_DYN         =[],ADJ_0               ={},WJ_E0=E.length,WJ_R0=RINGS.length;
+/* talents within reach of a slot (small and notable ones) */
+const wjReach=(id       )         =>{const s=N[id];return s?Object.values(N).filter((n    )=>(n.k==='small'||n.k==='notable')&&Math.hypot(n.x-s.x,n.y-s.y)<=BADGE_R*U).map((n    )=>n.id):[]};
+let WJ_NEAR               ={};const wjNear=(id       )=>WJ_NEAR[id]||(WJ_NEAR[id]=wjReach(id));
+function webSync(){if(!st.wj)st.wj={bag:[],s:{}};if(!Object.keys(ADJ_0).length)for(const k in ADJ)ADJ_0[k]=ADJ[k].slice();
+ for(const id of WJ_DYN)delete N[id];WJ_DYN.length=0;E.length=WJ_E0;RINGS.length=WJ_R0;for(const k in ADJ)delete ADJ[k];for(const k in ADJ_0)ADJ[k]=ADJ_0[k].slice();WJ_NEAR={};
+ const link=(a       ,b       ,arc=0)=>{E.push([a,b,arc]);(ADJ[a]=ADJ[a]||[]).push(b);(ADJ[b]=ADJ[b]||[]).push(a)},put=(id,x,y,k,n,e,c,dr)=>{addN(id,x,y,k,n,e,c).dr=dr;WJ_DYN.push(id)};
+ /* a postcard on slot id; h = the way it points */
+ const pin=(id       ,h       )=>{const J=wjIn(id),s=N[id];if(!J||!s)return;if(J.k!=='c')return;if(J.sz>(s.sz||0)){wjBag().push(J);delete st.wj.s[id];return}
+  const Z=PC_SZ[J.sz-1],r=Z.r*U,cx=s.x+(r+1.15*U)*Math.cos(h),cy=s.y+(r+1.15*U)*Math.sin(h),c=wjCol(J),sm={...cardSmE(J)};if(J.ad)sm[J.ad[0]]=(sm[J.ad[0]]||0)+J.ad[1];
+  /* places on the ring: 0 faces the slot; slots at the sides (large) or the far end, notables spread over the rest */
+  const at             ={},n=J.n,sk=J.sz===3?[Math.round(n/4),n-Math.round(n/4)]:[Math.floor(n/2)];sk.slice(0,J.so).forEach((k,i)=>at[k]='s'+i);
+  const free=Array.from({length:n-1},(_,k)=>k+1).filter(k=>!at[k]).sort((a,b)=>Math.abs(b-n/2)<Math.abs(a-n/2)?1:-1);J.no.forEach((no,i)=>{const far=free.filter(k=>!at[k]&&![k-1,k+1].some(q=>(at[q]||'')[0]==='n'));const k=(far.length?far:free.filter(q=>!at[q]))[0];if(k!=null)at[k]='n'+no});
+  const mem         =[],sub                  =[];
+  for(let k=0;k<n;k++){const a=h+Math.PI+k*2*Math.PI/n,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),w=at[k]||'';
+   if(w[0]==='s'){const q=id+(J.sz===3?(k<n/2?'a':'b'):'c');put(q,x,y,'socket','Postcard Slot',{},'#e8c088',s.dr);N[q].sz=J.sz-1;mem.push(q);const side=Math.atan2(y-cy,x-cx);sub.push([q,J.sz===3?Math.atan2(Math.sin(side)+.75*Math.sin(h),Math.cos(side)+.75*Math.cos(h)):side])}
+   else{const q=id+':'+k;if(w[0]==='n'){const C=CARD_NOT[+w.slice(1)];put(q,x,y,'notable',C[1],C[2],c,s.dr)}else put(q,x,y,'small',J.sz===3?BR[J.th].n:WTH[J.th].n,sm,c,s.dr);mem.push(q)}}
+  link(id,mem[0]);if(n>2)mem.forEach((q,k)=>link(q,mem[(k+1)%n],r));else for(let k=1;k<n;k++)link(mem[k-1],mem[k],r);RINGS.push({x:Math.round(cx),y:Math.round(cy),r,c,th:J.sz===3?'':J.th});for(const[q,a]of sub)pin(q,a)};
+ for(const n of Object.values(N)          )if(n.k==='socket'&&n.sz===3)pin(n.id,Math.atan2(n.y,n.x));
+ for(const id of Object.keys(st.wj.s)){const J=st.wj.s[id];if(!N[id]){wjBag().push(J);delete st.wj.s[id];continue} /* its slot is gone: back into the tin */
+  if(J.k==='u'&&BADGE_U[J.u].leap)for(const y of wjNear(id))if(!(ADJ[id]||[]).includes(y)){ADJ[id].push(y);ADJ[y].push(id)}}
+ WJ_FOR=st.wj;WJ_REV++;SC=null}
+/* after a change: talents that no longer hang together are given back, in both sets */
+function webPrune()       {let n=0;const cut=(t     )=>{const s=treeReach(t);for(const k in t)if(!s[k]){delete t[k];n++}};cut(st.tree);if(st.talt&&st.talt.tree)cut(st.talt.tree);SC=null;return n}
+const wjFits=(id       ,J   )=>!!N[id]&&N[id].k==='socket'&&(J.k!=='c'||J.sz<=(N[id].sz||0));
+function wjTake(id       )       {const J=wjIn(id);if(!J)return 0;delete st.wj.s[id];wjBag().push(J);webSync();return webPrune()}
+function wjPut(id       ,uid       )        {const B=wjBag(),i=B.findIndex(x=>x.uid===uid);if(i<0||!wjFits(id,B[i]))return false;const J=B.splice(i,1)[0];if(wjIn(id)){B.push(wjIn(id) );delete st.wj.s[id];webSync()}st.wj.s[id]=J;webSync();webPrune();return true}
+/* all values of the learned web: talents plus badges */
+function webE()     {if(WJ_FOR!==st.wj||!st.wj)webSync();const t     ={},add=(e     ,f=1)=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+(v          )*f},more             ={};
+ for(const id in st.wj.s){const J=st.wj.s[id];if(!st.tree[id])continue;if(J.k==='b')add(wjE(J));else if(J.k==='u'){const u=BADGE_U[J.u],L=wjNear(id).filter(x=>st.tree[x]);if(u.x)for(const x of L)if(N[x].k==='small')more[x]=(more[x]||0)+u.x;if(u.per){const n=L.filter(x=>N[x].k===u.per .k).length;if(n)add(u.per.e,n)}if(u.alone&&!L.some(x=>N[x].k==='notable'))add(u.alone)}}
+ for(const id in st.tree)if(st.tree[id]&&N[id])add(N[id].e,1+(more[id]||0));return t}
+/* a loaded save: only well-formed badges and postcards stay */
+function wjLoad(o    ){const ok=(J    )=>J&&typeof J==='object'&&(J.k==='b'?Array.isArray(J.af)&&J.af.length>1&&J.af.every((a    )=>Array.isArray(a)&&EFF[a[0]]&&Number.isFinite(a[1])):J.k==='u'?!!BADGE_U[J.u]:J.k==='c'&&PC_SZ[J.sz-1]&&(J.sz===3?!!BR[J.th]:!!PC_TH[J.th])&&J.n>=2&&J.n<=12&&Array.isArray(J.no)&&J.no.every((i    )=>CARD_NOT[i]));
+ const s     ={};for(const k in (o&&o.s)||{})if(ok(o.s[k]))s[k]=o.s[k];st.wj={bag:((o&&o.bag)||[]).filter(ok),s};webSync()}
+
+/* ---------- badges and postcards on the Talents tab ---------- */
+/* one badge or postcard as a row: title, what it does, buttons */
+const wjRow=(J   ,btn       )=>`<div class="mopt"><div class="small"><b style="color:${wjCol(J)}">${esc(wjName(J))}</b>${J.k==='u'?` <span class="mute">${esc(BADGE_U[J.u].d)}</span>`:''}${wjLines(J).map(x=>`<div>${x}</div>`).join('')}</div>${btn}</div>`;
+const wjOrder=(a   ,b   )=>wjSell(b)-wjSell(a)||(b.il||0)-(a.il||0);
+/* the inside of the info box of a slot */
+function slotInfo(n     ){const J=wjIn(n.id),on=!!st.tree[n.id],busy=!!(st.act&&st.act.boss),L=wjBag().filter(x=>wjFits(n.id,x)).sort(wjOrder),dis=busy?'disabled title="Not during a boss fight"':'';
+ const lost=J&&J.k==='c'?Object.keys(st.tree).filter(k=>k.startsWith(n.id)&&WJ_DYN.includes(k)).length:0;
+ return `<p class="mute small">${n.sz===3?'Holds a badge or a postcard of any size. A postcard adds its own ring of talents here.':n.sz?`Holds a badge or a ${n.sz===2?'medium or small':'small'} postcard.`:'Holds a badge.'}${on?'':' It works once you have learned it.'}</p>${J?wjRow(J,`<button data-a="wjtake" data-v="${n.id}" ${dis}>Take out${lost?` (gives back ${lost} point${lost===1?'':'s'})`:''}</button>`):''}
+ ${L.length?`<b class="small">In your badge tin</b><div class="wjlist">${L.map(x=>wjRow(x,`<button class="${J?'':'go'}" data-a="wjput" data-v="${n.id}|${x.uid}" ${dis}>${J?'Swap':'Pin here'}</button>`)).join('')}</div>`:`<p class="mute small">Nothing in your badge tin fits here. Foes drop badges from about level ${WJ_DROP.badge.il}, postcards from level ${WJ_DROP.card.il}.</p>`}`}
+/* the tin under the web */
+function tinCard(){const B=wjBag();if(!B.length&&!Object.keys(st.wj.s).length)return '';const free=Object.values(N).filter((n    )=>n.k==='socket'&&st.tree[n.id]&&!wjIn(n.id))          ,plain=B.filter(x=>x.k==='b'&&x.af.length===2);
+ return `<div class="card stackv"><div class="row"><h3 style="flex:1">Badge tin</h3><span class="nums">${B.length} / ${WJ_DROP.cap}</span>${plain.length>1?`<button data-a="wjplain">Sell ${plain.length} plain badges</button>`:''}</div><p class="mute small">Badges and postcards go into the slots of the talent web. ${free.length?`${free.length} learned slot${free.length>1?'s are':' is'} empty: tap one on the web.`:'Learn a slot, then tap it to pin something there.'}</p>
+ ${B.length?`<div class="grid wjgrid">${B.slice().sort(wjOrder).map(x=>wjRow(x,`<button data-a="wjsell" data-v="${x.uid}">Sell · ${money(wjSell(x))} coins</button>`)).join('')}</div>`:''}</div>`}
 /* ---------- classes (0.107): the talent web holds TREE_CAP points; from there you pick a class and level on in its own class tree ---------- */
 /* Points per direction (hybrid nodes count half to each side). With TREE_CAP points learned you may pick: the pure class of your top direction
    (several if tied) and, if your second direction has at least CLASS_HY of the top one's points, the hybrid of both. */
@@ -4566,7 +4720,7 @@ Object.assign(EFF,{defDmg:v=>`Your hits deal +${pct(v)} of your Armour as extra 
 for(const X of Object.values(CKS))for(const k in X.e)if(k.startsWith('k_'))EFF[k]=()=>X.d;
 for(const[k,n]of Object.entries(MULT_EFF))EFF[k]=v=>{const good=k==='mi'?v<0:v>0;return `<span class="${good?'':'down'}">${moreT(v,n==='Attack time'?'attack time':n)}</span>`};
 (EFF        ).md=v=>`<span class="${v>0?'':'down'}">${moreT(v,'Damage')} (adds up with other damage keystones)</span>`; /* 0.130 (Ari): damage keystones add up */
-const PORTALS=Object.values(N).filter(n=>n.k==='portal').map(n=>n.id);for(const a of PORTALS)for(const b of PORTALS)if(a!==b)ADJ[a].push(b);
+const PORTALS=Object.values(N).filter(n=>n.k==='portal').map(n=>n.id);for(const a of PORTALS)for(const b of PORTALS)if(a!==b)ADJ[a].push(b); /* webSync() copies ADJ on its first run, after this line */
 
 /* ---------- home upgrades ---------- */
 const HOME={basket:{n:'A bigger lunch bag',who:'Sharon',d:'+1 space in your meal pocket',c:[2,6,15]},sharp:{n:'Rent Dale’s toolbox',who:'Dale',d:'+1 Damage (he charges, obviously)',c:[2.5,8,20]}};
@@ -6358,7 +6512,7 @@ function optCard(){const seg=(k,L)=>`<span class="row" style="gap:4px;flex-wrap:
  <div class="row" style="gap:8px"><button data-a="opthints">Show all tips again</button><button data-a="optnews">What’s new</button></div>
  <p class="mute small">Keyboard: Tab moves on, Enter presses, the arrow keys walk over the map and the talents, Escape closes a window.</p>
  <p class="mute small">These settings are kept on this device. Saving and loading your game is on the “Hero” tab.</p></div></div>`}
-const fresh=()=>({prestige:0,prof:({main:null}                                   ),round:ROUND,ctree:({}        ),cls:null,cend:0,tset:0,talt:null,freeRe:0,treeRev:TREE_REV,eq2:({}        ),eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({}        ),buffT:0,buffId:null,bf:({sel:null,on:null,t:0,auto:1}                                                         ),morna:{spent:0,up:({}        ),lad:({}        )},zone:'block',fish:withX                      ()({lv:1,xp:0}),cook:{lv:1,xp:0,d:({}        )},gard:withX              ()({lv:1,xp:0,plots:[],tree:({}        ),seeds:({}        )}),scav:({lv:1,xp:0,t:0,off:0,sd:0,log:[],tree:{}}                                                                                           ),jc:({lv:1,xp:0,t:0,on:0}                                            ),tool:({own:{},on:null}                                     ),mats:({}        ),matSeen:({}        ),hints:({}        ),ten:{slots:[null,null,null],t:({}        )},zc:{tags:0},cnt:withX                                         ()({kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({}        )}),pets:{own:({}        ),act:null,got:({}        ),pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
+const fresh=()=>({prestige:0,prof:({main:null}                                   ),round:ROUND,ctree:({}        ),cls:null,cend:0,tset:0,talt:null,freeRe:0,treeRev:TREE_REV,wj:({bag:[],s:{}}        ),eq2:({}        ),eqi:0,v:10,intro:true,lvl:1,xp:0,coins:0,hp:25,bread:3,meat:0,steak:0,pantry:0,pkM:'toast',pkX:'burger',stock:({}        ),buffT:0,buffId:null,bf:({sel:null,on:null,t:0,auto:1}                                                         ),morna:{spent:0,up:({}        ),lad:({}        )},zone:'block',fish:withX                      ()({lv:1,xp:0}),cook:{lv:1,xp:0,d:({}        )},gard:withX              ()({lv:1,xp:0,plots:[],tree:({}        ),seeds:({}        )}),scav:({lv:1,xp:0,t:0,off:0,sd:0,log:[],tree:{}}                                                                                           ),jc:({lv:1,xp:0,t:0,on:0}                                            ),tool:({own:{},on:null}                                     ),mats:({}        ),matSeen:({}        ),hints:({}        ),ten:{slots:[null,null,null],t:({}        )},zc:{tags:0},cnt:withX                                         ()({kill:0,elite:0,fish:0,cook:0,boss:0,s1:0,s2:0,s3:0,craft:({}        )}),pets:{own:({}        ),act:null,got:({}        ),pend:[]},autocook:true,home:{basket:0,sharp:0},eq:{head:null,main:{uid:0,id:'stick',r:1,st:{dmg:1},n:'Broom Handle',val:2},off:null,body:null,legs:null,feet:null,neck:null,trinket1:null,trinket2:null},bag:[],tree:{S:1},
 area:'hall',diarySeen:0,ak:({}        ),act:null,c:null,resume:true,eatAt:.4,kills:{},story:[],flags:({}        ),t:Date.now(),tab:'home',nid:1,found:{},ek:{},adiff:{},logN:null,logPick:{},restock:({}        ),autoBoss:(null               ),autoBack:(null               ),xpWarned:({}        ),gad:({}        ),choice:({}        ),jobs:[],jobsDone:0,jobDay:'',jobsToday:0,bingo:({day:'',n:0,gos:0,g:null,last:null,at:{},best:0}        )});
 let st          =fresh();
 /* B7 (N3, 20.12.2026): every coin that comes in or goes out passes through coin(), which books it by source
@@ -6381,9 +6535,10 @@ function migrate(o){if((o.v||0)<4)throw new Error('This save is from the old fan
  return o}
 const ID_MOVED={paper_head:'cap',paper_feet:'trainers',
  dock_head:'dockhat',dock_main:'twistkey',dock_off:'containerdoor',dock_body:'dockjacket',dock_legs:'docktrousers',dock_feet:'quayboots',dock_neck:'portpass',dock_trinket:'shacklepin'}; /* set pieces from 0.44 that are existing items now; 0.132: Dock Crew pieces were wrongly generated as dock_<slot> before (they keep their old values) */
+let SC=null; /* the cached stats; declared before the save is read, because loading rebuilds the talent web (webSync) */
 const load=o=>{o=migrate(o);for(const it of [...(o.bag||[]),...Object.values(o.eq||{}),...Object.values(o.eq2||{})])if(it&&ID_MOVED[it.id]){it.id=ID_MOVED[it.id];it.n=ITEMS[it.id].n}
  for(const k of Object.keys(o.found||{})){const[id,r]=k.split(':');if(ID_MOVED[id]){o.found[ID_MOVED[id]+':'+r]=1;delete o.found[k]}}
- o.bag=(o.bag||[]).filter(it=>it&&ITEMS[it.id]);for(const k in o.eq||{})if(o.eq[k]&&!ITEMS[o.eq[k].id])o.eq[k]=null;const f=fresh();st=Object.assign(f,o);for(const it of [...(st.bag||[]),...Object.values(st.eq||{}),...Object.values(st.eq2||{})])if(it&&it.st&&it.st.bleed&&!it.st.bleedC)it.st.bleedC=it.u?.3:.1; /* 0.85: Tetanus became a chance */if(!((st.ak.yard||0)>=AR.yard.goal)&&((st.ak.cellar||0)>0||(st.ak.bunker||0)>0||st.flags.bigred)){st.ak.yard=AR.yard.goal;st.flags.yard=1} /* 0.85: the courtyard was added before the cellar */st.home=Object.assign(fresh().home,o.home);st.eq=Object.assign(fresh().eq,o.eq);st.morna=Object.assign({spent:0,up:{},lad:{}},o.morna);st.morna.lad=st.morna.lad||{};{const u=st.morna.up,old={m:[['lunch1',2],['lunch2',2],['lunch3',3]],x:[['cool1',2],['cool2',2],['cool3',3]],bag:[['bag1',2],['bag2',2]]};for(const[k,L]of Object.entries(old))for(const[id,n]of L)if(u[id]){delete u[id];st.morna.lad[k]=Math.min(LADDER[k].cost.length,(st.morna.lad[k]||0)+n)}} /* 0.54-0.57 bags became ladder steps */st.tree=Object.assign({S:1},o.tree);if((o.treeRev||0)<TREE_BUILT){if(Object.keys(o.tree||{}).length>1||Object.keys((o.talt||{}).tree||{}).length>1)st.treeMsg=2;st.tree={S:1};if(o.talt)o.talt={...o.talt,tree:{S:1}}} /* 25.12.2026: the web was rebuilt, every web point comes back in both talent sets (class and class tree wait) */const treeChg=TREE_CHANGED.filter(c=>c[0]>(o.treeRev||0)).map(c=>c[1]);if(treeChg.some(k=>st.tree[k])){for(const k of treeChg)delete st.tree[k];st.treeMsg=st.treeMsg||1} /* E0 part 6: changed nodes are refunded */st.treeRev=TREE_REV;{const before=Object.keys(st.tree).filter(k=>st.tree[k]).length;for(const k in st.tree)if(!N[k]||!st.tree[k])delete st.tree[k];const seen=treeReach(st.tree);st.tree=seen;if(Object.keys(seen).length<before)st.treeMsg=st.treeMsg||1};{const capFix=t=>{if(Object.keys(t).filter(k=>t[k]&&k!=='S').length>TREE_CAP){st.treeCapMsg=1;return{S:1}}return t};st.tree=capFix(st.tree); /* 0.107: the web holds at most TREE_CAP points, bigger webs are refunded */const cfix=(c,k)=>{const T=k&&CLASSES[k]?clsTree(k):null,o2={};if(T)for(const id in c||{})if(c[id]&&T.N[id])o2[id]=1;if(!T)return o2;const seen={R:1},q=['R'];while(q.length){const x=q.pop();for(const y of T.ADJ[x]||[])if(o2[y]&&!seen[y]){seen[y]=1;q.push(y)}}const n=Object.keys(o2).length;delete seen.R;if(Object.keys(seen).length<n)st.treeMsg=st.treeMsg||1;return seen}; /* class tree changed: talents no longer linked to the class are refunded */st.cls=CLASSES[o.cls]?o.cls:null;st.ctree=cfix(o.ctree,st.cls);st.cend=Math.max(0,o.cend||0);if(o.talt){const a=o.talt,t2={S:1};for(const k in a.tree||{})if(N[k]&&a.tree[k]&&!treeChg.includes(k))t2[k]=1;{const sn=treeReach(t2);if(Object.keys(sn).length<Object.keys(t2).length)st.treeMsg=st.treeMsg||1;for(const k in t2)if(!sn[k])delete t2[k]}st.talt={tree:capFix(t2),cls:CLASSES[a.cls]?a.cls:null,cend:Math.max(0,a.cend||0)};st.talt.ctree=cfix(a.ctree,st.talt.cls)}else st.talt=null;st.tset=o.tset?1:0;st.freeRe=o.freeRe||0}if(!AR[st.area]&&!['morna','walentino','jeweller','ftrade','bingo'].includes(st.area)&&!/^unit[012]$/.test(st.area))st.area='hall';st.fish=Object.assign({lv:1,xp:0},o.fish);st.bingo=Object.assign({day:'',n:0,gos:0,g:null,last:null,at:{},best:0},o.bingo||{}); /* M3 */st.gard=Object.assign({lv:1,xp:0,plots:[],tree:{},seeds:{}},o.gard);st.cook=Object.assign({lv:1,xp:0,d:{}},o.cook);st.scav=Object.assign({lv:1,xp:0,t:0,off:0,sd:0,tree:{}},o.scav);if(!st.scav.tree||typeof st.scav.tree!=='object')st.scav.tree={};st.scav.log=Array.isArray(st.scav.log)?st.scav.log.slice(0,5):[]; /* P1 */st.jc=Object.assign({lv:1,xp:0,t:0,on:0},o.jc); /* jewelcraft level */profLoad(o); /* P8 */st.mats=Object.assign({},o.mats);st.matSeen=Object.assign({},o.matSeen);for(const k in st.mats)if(st.mats[k]>0)st.matSeen[k]=1;st.ten=Object.assign({slots:[null,null,null],t:{}},o.ten);st.cnt=Object.assign(fresh().cnt,o.cnt);st.pets=Object.assign(fresh().pets,o.pets);st.cnt.craft=Object.assign({},st.cnt.craft);if(!o.cnt)st.cnt.kill=Object.values(st.kills||{}).reduce((a,b)=>a+b,0);st.hints=Object.assign({},o.hints);if(o.lvl>1||o.kills&&Object.keys(o.kills).length)for(const k of ['fight','gear','talents'])st.hints[k]=st.hints[k]||1; /* old saves skip the very first hints */for(const k of ['pkM','pkX']){const F=FOOD[st[k]];if(!F||(F.shop&&!st.flags[F.shop]&&!(st.stock[st[k]]>0)))st[k]=k==='pkM'?'toast':'burger'}
+ o.bag=(o.bag||[]).filter(it=>it&&ITEMS[it.id]);for(const k in o.eq||{})if(o.eq[k]&&!ITEMS[o.eq[k].id])o.eq[k]=null;const f=fresh();st=Object.assign(f,o);for(const it of [...(st.bag||[]),...Object.values(st.eq||{}),...Object.values(st.eq2||{})])if(it&&it.st&&it.st.bleed&&!it.st.bleedC)it.st.bleedC=it.u?.3:.1; /* 0.85: Tetanus became a chance */if(!((st.ak.yard||0)>=AR.yard.goal)&&((st.ak.cellar||0)>0||(st.ak.bunker||0)>0||st.flags.bigred)){st.ak.yard=AR.yard.goal;st.flags.yard=1} /* 0.85: the courtyard was added before the cellar */st.home=Object.assign(fresh().home,o.home);st.eq=Object.assign(fresh().eq,o.eq);st.morna=Object.assign({spent:0,up:{},lad:{}},o.morna);st.morna.lad=st.morna.lad||{};{const u=st.morna.up,old={m:[['lunch1',2],['lunch2',2],['lunch3',3]],x:[['cool1',2],['cool2',2],['cool3',3]],bag:[['bag1',2],['bag2',2]]};for(const[k,L]of Object.entries(old))for(const[id,n]of L)if(u[id]){delete u[id];st.morna.lad[k]=Math.min(LADDER[k].cost.length,(st.morna.lad[k]||0)+n)}} /* 0.54-0.57 bags became ladder steps */wjLoad(o.wj);st.tree=Object.assign({S:1},o.tree);if((o.treeRev||0)<TREE_BUILT){if(Object.keys(o.tree||{}).length>1||Object.keys((o.talt||{}).tree||{}).length>1)st.treeMsg=2;st.tree={S:1};if(o.talt)o.talt={...o.talt,tree:{S:1}}} /* 25.12.2026: the web was rebuilt, every web point comes back in both talent sets (class and class tree wait) */const treeChg=TREE_CHANGED.filter(c=>c[0]>(o.treeRev||0)).map(c=>c[1]);if(treeChg.some(k=>st.tree[k])){for(const k of treeChg)delete st.tree[k];st.treeMsg=st.treeMsg||1} /* E0 part 6: changed nodes are refunded */st.treeRev=TREE_REV;{const before=Object.keys(st.tree).filter(k=>st.tree[k]).length;for(const k in st.tree)if(!N[k]||!st.tree[k])delete st.tree[k];const seen=treeReach(st.tree);st.tree=seen;if(Object.keys(seen).length<before)st.treeMsg=st.treeMsg||1};{const capFix=t=>{if(Object.keys(t).filter(k=>t[k]&&k!=='S').length>TREE_CAP){st.treeCapMsg=1;return{S:1}}return t};st.tree=capFix(st.tree); /* 0.107: the web holds at most TREE_CAP points, bigger webs are refunded */const cfix=(c,k)=>{const T=k&&CLASSES[k]?clsTree(k):null,o2={};if(T)for(const id in c||{})if(c[id]&&T.N[id])o2[id]=1;if(!T)return o2;const seen={R:1},q=['R'];while(q.length){const x=q.pop();for(const y of T.ADJ[x]||[])if(o2[y]&&!seen[y]){seen[y]=1;q.push(y)}}const n=Object.keys(o2).length;delete seen.R;if(Object.keys(seen).length<n)st.treeMsg=st.treeMsg||1;return seen}; /* class tree changed: talents no longer linked to the class are refunded */st.cls=CLASSES[o.cls]?o.cls:null;st.ctree=cfix(o.ctree,st.cls);st.cend=Math.max(0,o.cend||0);if(o.talt){const a=o.talt,t2={S:1};for(const k in a.tree||{})if(N[k]&&a.tree[k]&&!treeChg.includes(k))t2[k]=1;{const sn=treeReach(t2);if(Object.keys(sn).length<Object.keys(t2).length)st.treeMsg=st.treeMsg||1;for(const k in t2)if(!sn[k])delete t2[k]}st.talt={tree:capFix(t2),cls:CLASSES[a.cls]?a.cls:null,cend:Math.max(0,a.cend||0)};st.talt.ctree=cfix(a.ctree,st.talt.cls)}else st.talt=null;st.tset=o.tset?1:0;st.freeRe=o.freeRe||0}if(!AR[st.area]&&!['morna','walentino','jeweller','ftrade','bingo'].includes(st.area)&&!/^unit[012]$/.test(st.area))st.area='hall';st.fish=Object.assign({lv:1,xp:0},o.fish);st.bingo=Object.assign({day:'',n:0,gos:0,g:null,last:null,at:{},best:0},o.bingo||{}); /* M3 */st.gard=Object.assign({lv:1,xp:0,plots:[],tree:{},seeds:{}},o.gard);st.cook=Object.assign({lv:1,xp:0,d:{}},o.cook);st.scav=Object.assign({lv:1,xp:0,t:0,off:0,sd:0,tree:{}},o.scav);if(!st.scav.tree||typeof st.scav.tree!=='object')st.scav.tree={};st.scav.log=Array.isArray(st.scav.log)?st.scav.log.slice(0,5):[]; /* P1 */st.jc=Object.assign({lv:1,xp:0,t:0,on:0},o.jc); /* jewelcraft level */profLoad(o); /* P8 */st.mats=Object.assign({},o.mats);st.matSeen=Object.assign({},o.matSeen);for(const k in st.mats)if(st.mats[k]>0)st.matSeen[k]=1;st.ten=Object.assign({slots:[null,null,null],t:{}},o.ten);st.cnt=Object.assign(fresh().cnt,o.cnt);st.pets=Object.assign(fresh().pets,o.pets);st.cnt.craft=Object.assign({},st.cnt.craft);if(!o.cnt)st.cnt.kill=Object.values(st.kills||{}).reduce((a,b)=>a+b,0);st.hints=Object.assign({},o.hints);if(o.lvl>1||o.kills&&Object.keys(o.kills).length)for(const k of ['fight','gear','talents'])st.hints[k]=st.hints[k]||1; /* old saves skip the very first hints */for(const k of ['pkM','pkX']){const F=FOOD[st[k]];if(!F||(F.shop&&!st.flags[F.shop]&&!(st.stock[st[k]]>0)))st[k]=k==='pkM'?'toast':'burger'}
  for(const it of [...st.bag,...Object.values(st.eq)])if(it)st.found[it.id+':'+it.r]=1;
  if(o.prestige===undefined)for(const id of TEN_WAS_DOUBLE){const t=st.ten.t[id];if(t&&t.lv===TEN_MAX-1)t.q0=(st.cnt.s1||0)-Math.max(0,(st.cnt.s2||0)-(t.q0||0))} /* foes already beaten on the double shift count for the new night order */
  for(const a in st.adiff||{})if(AR[a]&&st.adiff[a]>shiftsOpen(a)){st.adiff[a]=shiftsOpen(a);st.shiftMsg=1;const c=st.c;if(c&&c.em&&st.act&&st.act.a===a&&c.em.shift>st.adiff[a]){c.em=null;c.ehp=Math.min(c.ehp,MON[c.mon].hp)}} /* 23.12.2026: a save on a shift that is locked now goes on with the hardest open one */
@@ -6406,7 +6561,7 @@ function tabCheck(){if(asleep||tabMine())return !asleep;asleep=true;const d=docu
 function shiftNote(){if(!st.shiftMsg)return;delete st.shiftMsg;note('The double shift now opens after your first prestige, the graveyard shift after your second. You carry on with the hardest shift that is open. Your gear stays yours.','story',true)}
 const save=()=>{if(!tabCheck())return;st.t=Date.now();let ok=true;try{localStorage.setItem(KEY,JSON.stringify(st));if(localStorage.getItem(KEY)===null)ok=false}catch(e){ok=false}if(ok!==canStore){canStore=ok;dirty=true}};
 const ui              ={D:null,dErr:'',dShown:false,dcode:'',duelV:0,duel:null,dOpp:null,dOpen:{},lOpen:{},fOpen:{},sel:null,path:new Set(),reset:false,exp:'',vb:null,mainKey:null,dragged:false};
-let SC=null,dirty=true,sim=false,awayRun=false,logV=0,logShown=-1;const LOG=[];
+let dirty=true,sim=false,awayRun=false,logV=0,logShown=-1;const LOG=[];
 const cap=()=>{const S=stats(),n=POCKET+st.home.basket+fl(S.brd)+mornaUp('m');return S.stomach?Math.ceil(n/2):n}; /* meal pocket */
 const done=id=>(st.ak[id]||0)>=AR[id].goal;
 const isOpen=id=>{const f=AR[id].from;if(AR[id].vs&&!DEV_OPEN&&!facVsOpen(AR[id]))return false;if(AR[id].trade&&!DEV_OPEN&&!tradeAreaOpen(AR[id]))return false; /* trade grounds: the trade level of the stage first, then the way in (stage 2 behind stage 1) */return DEV_OPEN||f==='home'||(f==='trades'?tradeAreaOpen(AR[id]):f==='tfar'?tfarAreaOpen(AR[id]):f==='bus'?!!st.flags.boss_busstop&&regionOf()===AR[id].reg:f==='gate'?!!st.flags.bigred:f==='pidge'?!!st.flags.pidge:done(f))};
@@ -6473,7 +6628,7 @@ function ensureJobs(){const d=today();if(st.jobDay!==d){st.jobDay=d;st.jobsToday
 function jobProg(k,x ){for(const j of st.jobs)if(j.k===k&&j.p<j.n&&(k==='kill'?j.foe===x:k==='area'?j.area===x:k==='find'?j.item===x:true)){j.p++;if(j.p>=j.n)hint('jobs'),note(`Job done: ${j.goal}. Collect your pay from Mrs Birzer.`,'good',true)}}
 
 function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+v};
- for(const id in st.tree)if(st.tree[id]&&N[id])add(N[id].e);const T={...t};{const C=classEffects();if(C)add(C)} /* class and class tree (0.107) */
+ add(webE());const T={...t};{const C=classEffects();if(C)add(C)} /* class and class tree (0.107) */
  const gx=1+(t.gearx||0),addG=e=>add(gx===1?e:Object.fromEntries(Object.entries(e).map(([k,v])=>[k,v*gx])));for(const[sl,it]of Object.entries(st.eq))if(it){const w=ITEMS[it.id]&&ITEMS[it.id].sl==='main';let f=1;if(sl==='off'){if(t.k_twoh||thMain())continue;if(w&&!t.k_dual)continue;if(!w&&t.k_shieldw)f=2}else if(sl==='main'&&t.k_twoh)f=isTh(it)?GEAR_TWOH_TH:GEAR_TWOH;else if(sl==='main'&&t.k_shieldw)f=SHIELDW_MAIN;{const e0=tenGrowE(it);addG(f===1?e0:Object.fromEntries(Object.entries(e0).map(([k,v])=>[k,typeof v==='number'?v*f:v])))}if(it.u&&UQ_FX[it.id])add(UQ_FX[it.id].e);{const ge=gemStats(it);if(ge)add(ge)}} /* E6: gems in worn items (not scaled by gear bonuses) */ /* E2: unique effects (flags, not scaled by gear bonuses) */ /* E7: a real two-handed weapon blocks the off hand */ /* 0.108 class keystones: Two-Hander (main ×2.1, a real two-hander ×GEAR_TWOH_TH, no off hand), Dual Wield (weapon in the off hand), Shield Wall (off hand ×2) */ /* gearx: talents that make worn gear and its set bonuses stronger */
  if(st.buffT>0&&FOOD[st.buffId]&&FOOD[st.buffId].buff)add(FOOD[st.buffId].dish?dishBonus(st.buffId):FOOD[st.buffId].buff);
  if(DISH[st.pkM]&&!DISH[st.pkM].drink&&st.bread>0)add(dishBonus(st.pkM)); /* a dish in the meal pocket gives its bonus while portions are left */
@@ -6488,7 +6643,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  /* every level: +2 HP, +0.5 Damage, +0.5 Accuracy, +0.5 Evasion (LEVEL_GAIN); "per level" talents count every level you have (also past ones) */
  const L=st.lvl,up=L-1,G=LEVEL_GAIN,K=k=>g(k)>0,acc=Math.round((5+g('acc')+G.acc*up+g('accL')*L)*(1+g('accP'))),dmax=Math.max(1,Math.round((3+g('dmg')+sh+G.dmg*up+g('dmgL')*L)*(1+g('dmgP')))),precFix=K('wreck')?KS.wreck.prec:null;
  const S=withX             ()({T,maxHp:Math.round((20+g('hp')+G.hp*up+g('hpL')*L)*(1+g('hpP'))),dmax,precFix,acc,eva:Math.round((4+g('eva')+G.eva*up+g('evaL')*L)*(1+g('evaP'))),def:Math.round((g('def')+g('defL')*L)*(1+g('defP'))),int:Math.max(MIN_INT,2.6-g('spd'))/(K('sugar')?KS.sugar.spd:1),crit:Math.min(1,g('crit')*(K('hs')?KS.hs.crit:1)),critF:K('hs')?KS.hs.crit:1,critMul:CB.critMul*(K('hs')?KS.hs.mul:1),regen:.1+g('regen'),coin:g('coin'),loot:1+g('loot'),stk:g('stk'),
-  pierce:g('pierce'),apen:Math.min(AP_MAX,g('apen')),untouch:K('untouch'),critdmg:g('critdmg'),dodgeheal:g('dodgeheal'),killhealP:g('killhealP'),thorns:g('thorns'),thornsArm:g('thornsArm'),ls:Math.min(CAP.ls,g('ls')),counter:Math.min(CAP.counter,g('counter')),retal:Math.min(RETAL_MAX,g('retal')),scratch:Math.min(1,g('scratch')),scrP:g('scrP'),blk:Math.min(CAP.blk,g('blk')),killheal:g('killheal'),brd:g('brd'),
+  pierce:g('pierce'),apen:Math.min(AP_MAX,g('apen')+(K('wreck')?KS.wreck.apen:0)),untouch:K('untouch'),critdmg:g('critdmg'),dodgeheal:g('dodgeheal'),killhealP:g('killhealP'),thorns:g('thorns'),thornsArm:g('thornsArm'),ls:Math.min(CAP.ls,g('ls')),counter:Math.min(CAP.counter,g('counter')),retal:Math.min(RETAL_MAX,g('retal')),scratch:Math.min(1,g('scratch')),scrP:g('scrP'),blk:Math.min(CAP.blk,g('blk')),killheal:g('killheal'),brd:g('brd'),
   mom:g('mom'),open:g('open'),openP:g('openP'),fin:g('fin'),adr:g('adr'),adrP:g('adrP'),critX:g('critX'),combo:g('combo'),stun:Math.min(CAP2.stun,g('stun')),bleed:g('bleed'),rip:Math.min(CAP2.rip,g('rip')),twice:Math.min(CAP2.twice,g('twice')),shield:g('shield'),shieldP:g('shieldP'),
   resF:Math.min(RES_CAP,g('resF')+g('resA')),resC:Math.min(RES_CAP,g('resC')+g('resA')),resL:Math.min(RES_CAP,g('resL')+g('resA')),psn:Math.min(1,g('psn')),bleedC:Math.min(1,g('bleedC')),steal:Math.min(.2,g('steal')),xp:g('xp'),offh:g('offh'),resp:g('resp'),rare:g('rare'),meatC:g('meatC'),brgH:g('brgH'),intr:g('intr'),
   dmul:1,dAdd:K('wreck')?KS.wreck.mul-1:0,coinMul:K('wts')?KS.wts.coin:1,cut:K('wts')?KS.wts.cut:0,sugar:K('sugar')?KS.sugar.cost:0,roach:K('roach'),food:K('roach')?KS.roach.food:1});
@@ -6511,7 +6666,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  if(K('razor'))S.def=Math.round(S.def*KS.razor.def); /* Razor Wire: -25% Armour (also lowers its thorns) */
  if(g('defHp'))S.maxHp+=Math.round(S.def*g('defHp')); /* 0.117: Armour as Max HP */
  /* class keystones: whole-stat multipliers (MULT_EFF) */
- S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('aspd'))S.int/=Math.max(.5,1+g('aspd')); /* E0 (17.12.2026): increased attack speed divides the attack time */if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
+ if(g('legP'))S.dAdd+=g('legP')*Object.values(st.eq).filter((x    )=>x&&x.u).length;S.dmul=Math.max(.1,1+S.dAdd+g('md')); /* 0.130 (Ari): damage keystones (web and class tree) add up instead of multiplying */S.lowF=K('haymaker')||g('lowf')>0; /* 0.130 (Ari): Haymaker and Swing for the Fences: wild swings, your lowest hit chance is halved */if(g('mh'))S.maxHp=Math.max(1,Math.round(S.maxHp*(1+g('mh'))));if(g('me'))S.eva=Math.round(S.eva*Math.max(.1,1+g('me')));if(g('ma'))S.acc=Math.round(S.acc*Math.max(.1,1+g('ma')));if(g('mr'))S.def=Math.round(S.def*Math.max(0,1+g('mr')));if(g('mi'))S.int*=Math.max(.5,1+g('mi'));if(g('aspd'))S.int/=Math.max(.5,1+g('aspd')); /* E0 (17.12.2026): increased attack speed divides the attack time */if(g('mc'))S.coinMul*=Math.max(.1,1+g('mc'));
  S.food*=(K('stomach')?KS.stomach.food:1)*(K('unbreak')?KS.unbreak.food:1);Object.assign(S,{stomach:K('stomach'),hoard:K('hoard'),called:K('called'),feint:K('feint'),pick:K('pick')});
  /* E2 (18.12.2026): unique-only rules (UQ_FX, UQ_K in 07-items.ts), after every other bonus and before the conversions below */
  if(K('u_bump')){S.blk=Math.min(CAP.blk,S.blk*UQ_K.bump.blk);S.int*=UQ_K.bump.spd}
@@ -6527,7 +6682,7 @@ function stats(){if(SC)return SC;const t=({}        ),add=e=>{for(const[k,v]of O
  {const e=g('evaDmg'),a=g('accDmg'),dd=g('defDmg');S.convAdd=Math.round(S.eva*e+S.acc*a+S.def*dd);if(S.convAdd)S.dmax+=S.convAdd} /* 0.117 (Ari): a share of Evasion / Accuracy added to your highest hit */ /* Heavyweight: a share of Max HP added to your highest hit (your lowest hit follows from precision) */
  Object.assign(S,{bleedFlat:S.bleed,bleedP:g('bleedP'),bleedSpd:g('bleedSpd'),bleedHp:g('bleedHp'),psnP:g('psnP'),psnSpd:g('psnSpd')});S.bleed=S.bleedC?Math.round((S.bleedFlat+S.dmax*S.dmul*.65*TET_HIT+S.maxHp*S.bleedHp)*(1+S.bleedP)*(1+S.bleedSpd)*10)/10:0; /* bleed per second from an average hit (duels, Hero tab) */ /* Rusty Nail: bleed for a share of your max damage per second */
  S.food*=1+g('feed');S.matx=g('matx');S.eslow=g('eslow');S.gearx=t.gearx||0;
- S.thornsTot=S.thorns+Math.floor(S.def*S.thornsArm);Object.assign(S,{trueP:g('trueP'),psnMax:g('psnMax'),rgain:g('rgain'),skp:g('skp')});for(const X of Object.values(CKS))for(const k in X.e)if(k.startsWith('k_'))S[k]=g(k)>0;S.skills=clsSkills();S.resK=clsActive()?clsRes(st.cls):[];{const G=gemSkills();S.gsk=G.sk;for(const id in G.sk){if(!S.skills.includes(id))S.skills.push(id);const r=SKILLS[id].r;if(!S.resK.includes(r))S.resK=[...S.resK,r]}} /* E6 part 2: skill gems add skills (and their resource) */if(S.k_spikes)S.thornsTot*=2;S.thornBleed=Math.min(1,g('thornBleed')); /* thorn Tetanus bleeds at least THORN_BLEED of your thorns per second */S.spent=Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;S.pts=Math.min(st.lvl-1,TREE_CAP)-S.spent;S.cpts=st.cls?cPts():0;return SC=S}
+ S.thornsTot=Math.round((S.thorns+Math.floor(S.def*S.thornsArm))*(1+g('thornsP')));for(const k of ['fifth','cull','warm','reroll','expose','critHeal','dodgeSpd','pace','savefood','blkHeal','overheal','wind2','fresh','skFree','dupe'])S[k]=g(k);S.dr=Math.min(.4,g('dr'));S.tough=Math.min(.5,g('tough'));S.soak=Math.min(.6,g('soak'));/* 25.12.2026: rules of the talent web, see 12a-web-jewels.ts */Object.assign(S,{trueP:g('trueP'),psnMax:g('psnMax'),rgain:g('rgain'),skp:g('skp')});for(const X of Object.values(CKS))for(const k in X.e)if(k.startsWith('k_'))S[k]=g(k)>0;S.skills=clsSkills();S.resK=clsActive()?clsRes(st.cls):[];{const G=gemSkills();S.gsk=G.sk;for(const id in G.sk){if(!S.skills.includes(id))S.skills.push(id);const r=SKILLS[id].r;if(!S.resK.includes(r))S.resK=[...S.resK,r]}} /* E6 part 2: skill gems add skills (and their resource) */if(S.k_spikes)S.thornsTot*=2;S.thornBleed=Math.min(1,g('thornBleed')); /* thorn Tetanus bleeds at least THORN_BLEED of your thorns per second */S.spent=Object.keys(st.tree).filter(k=>st.tree[k]&&k!=='S').length;S.pts=Math.min(st.lvl-1,TREE_CAP)-S.spent;S.cpts=st.cls?cPts():0;return SC=S}
 
 /* ---------- duels without a server: a duel code is a snapshot of a hero's fighting stats; paste a friend's code to fight that hero.
    Just for fun: no food, no stakes. Codes are not protected against editing ---------- */
@@ -6651,6 +6806,8 @@ Object.assign(HINTS,{
  classes:{who:'dale:s',t:'A name on the block',p:['Your talent web is full: 150 points. From now on the block calls you something. Open “Talents” and pick your class: your strongest direction, or a mix with the second one if it is close enough.','Every level after this goes into your class tree instead. Changing the web later costs coins, but this once you get one reset for free.']},
  clstree:{who:'dale:n',t:'Your class tree',p:['Your class has its own tree. Switch to it at the top of the “Talents” tab. Three branches, keystones at the end of each, and special keystones on the bridges between them.','The diamonds are skills. Learn one and it fires on its own in a fight. Once the whole tree is learned, every further point goes into Overtime.']},
  skills:{who:'gran',t:'Nerve, Rage and Mana',p:['In my day we called it nerve. Land your hits and slip theirs, and it builds up. Brawlers who can take a punch run on rage instead, and the clever ones on something like patience: it fills by itself.','When there is enough, your skill goes off on its own, but only when it helps. You can see the bars under your HP in a fight.']},
+ badges:{who:'gran',t:'Badges',p:['A badge! It belongs on the talent web. Some side ways lead to a badge slot. Learn the slot like any other talent, tap it and pin the badge there.','You can take it out again for free, whenever you like. Your spare badges wait in the badge tin under the web.']},
+ postcards:{who:'gran',t:'Postcards',p:['A postcard. Nobody writes any more, so somebody will miss it. Pin it to a postcard slot at the edge of the talent web and it brings its own ring of talents, with some you will not find anywhere else.','Large postcards have slots of their own for smaller ones. Take a postcard out and its points come back to you.']},
  masteries:{who:'gran',t:'Masteries',p:['You have learned your first notable talent. See the coaster in the middle of its ring? That is what the ring is really about.','A mastery costs one point and gives one of four effects, so choose what suits you. The same effect counts only once in the whole web; a second ring of the same kind offers the other three.']},
  tsets:{who:'sharon',t:'Two talent sets',p:['From level 150 you can keep two talent sets on the “Talents” tab, each with its own web, class and class tree. Switch between them outside boss fights.','Like your two sets of gear: one for each kind of place.']},
  lfilter:{who:'sharon:a',t:'Too much rubbish',p:['Your bag is filling up with junk again. Open “Loot filter” in the bag: tell it what to sell straight away, which sets you never want to see, and which effects you always keep.']},
@@ -6788,6 +6945,7 @@ function wikiCombat(){const rows=[
  ['Grinding foes','Some foes take a share of your current HP with every hit, through your Armour. A huge HP pool does not keep you safe from them.'],
  ['Foe crits','Foes and bosses crit too: 5% of their hits deal 50% more. The further their Accuracy is above your Evasion, the more often and the harder: per full Evasion of surplus +5% chance and +0.25× damage, up to 25% and ×2.25. Evasion keeps this down; the Unbreakable keystone takes 30% off every crit.'],
  ['Graze','If your Evasion is far above a foe’s Accuracy, the hits that still land do less damage, up to half.'],
+ ['Badges and postcards',`Badge slots (two per direction) and postcard slots (on the rim between two directions) are talents you learn like others. Tap a slot to pin something from your badge tin. Badges carry two to four values. Legend badges change the talents within reach of their slot, shown as a circle. Postcards add their own ring of talents: small talents, notable talents that exist nowhere else, and slots for smaller postcards. Large ones fit only the rim. Pinning and taking out is free; the points of a removed ring come back. Foes drop badges from about level ${WJ_DROP.badge.il} and postcards from level ${WJ_DROP.card.il}, rare foes and bosses much more often. Big Red, Saint Pidge, Chair Eileen and Big Gaz each bring one the first time you beat them.`],
  ['Rings and masteries','Every ring in the talent web has a theme, shown on the coaster in its middle: Tetanus, poison, crits, resistances, skills and more. Its small talents fit the theme. Once you have learned a notable talent on a ring, one more point buys one of the four effects of its mastery. You get one effect per ring, and every effect counts only once in the whole web.'],
  ['Talent web and respec',`The web holds ${TREE_CAP} points. Resetting it costs your level × ${RESPEC_K} coins, unlearning one talent your level × ${UNLEARN_K}. The first time the web is full you get one free reset. From level ${TSET_LV} you keep two talent sets.`],
  ['Item drops','Gear is scarce on purpose: foes, elites and bosses drop it only now and then (the logbook shows each foe’s real chances). The shops on the block’s ground floor turn materials into gear you can count on, so the best kit comes from crafting, not from luck. Materials, gems and food drop as usual.'],
@@ -7011,6 +7169,8 @@ function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P
  /* a fight that drags on (e.g. your hits can't get through its Armour) ends: you slip away and the next foe comes */
  c.ft=(c.ft||0)+dt;if(a.boss&&c.ft>BOSS_MAX){note(`Three minutes, and ${m.n} is still standing. You are spent and limp home. Try again when the cooldown is over.`,'bad',true);st.bossCD=DEV_OPEN?0:BOSS_CD;st.act={k:'rest',back:bossBack()};st.c=null;dirty=true;return}
  if(!a.boss&&c.ft>FLEE){note(`${m.n} is too tough for now. You slip away.`,'bad',true);if(a.one){st.act={k:'fish',t:0};st.c=null;dirty=true;return}c.resp=respT(S,a.a);c.mom=0;c.ehp=0;dirty=true;return}
+ if(c.skT>0){const x=c.skd*Math.min(1,dt/c.skT);c.skd-=x;c.skT-=dt;st.hp-=x;if(st.hp<=0){die(m);return}} /* soaked damage arrives */
+ if(S.overheal&&S.regen>.1&&!(c.hbl>0)&&st.hp>=S.maxHp){const top=S.maxHp*S.overheal;if((c.sh||0)<top)c.sh=Math.min(top,(c.sh||0)+S.regen*dt)}
  if(S.regen>.1&&!(c.hbl>0))st.hp=Math.min(S.maxHp,st.hp+(S.regen-.1)*dt); /* 0.83: bleeding stops regeneration, both ways */
  if(m.regen&&c.ehp>0&&!(c.bl>0))c.ehp=Math.min(m.hp,c.ehp+m.hp*m.regen*dt);
  if(st.pets.act==='chris'&&c.ehp>0){c.egg=(c.egg||0)+dt;if(c.egg>=eggEvery(petLv('chris'))){c.egg=0;const h0=st.hp;st.hp=Math.min(S.maxHp,st.hp+Math.round(S.maxHp*.05));if(st.hp>h0){c.el='Chris P. lays an egg';sfx('heal',{n:Math.round(st.hp-h0)})}}}
@@ -7021,7 +7181,7 @@ function tick(dt){let S=stats();const a=st.act;if(gClk!=null)gClk+=dt*1000; /* P
  if(sim){c.dotB=c.dotP=0}else if((c.dotB||c.dotP)&&(c.dotT=(c.dotT||0)+dt)>=1){c.dotT=0;sfx('dot',{b:Math.round(c.dotB||0),p:Math.round(c.dotP||0)});c.dotB=c.dotP=0} /* 0.127: Tetanus and poison damage shows on the stage once a second */
  if(c.brn>0){const x=c.brnT>dt?c.brn*dt/c.brnT:c.brn;c.brn-=x;c.brnT-=dt;st.hp-=x;if(st.hp<=0){die(m);return}} /* E8: fire burns on */
  gadTick(S,m,c,dt);if(c.ehp<=0){kill(S,m,a);return} /* N8 part 3: the Display Doctor gadget in the off hand */
- c.pt+=c.chT>0?dt/(1+c.chS):dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
+ c.pt+=(c.chT>0?dt/(1+c.chS):dt)*(1+(c.dsT>0?S.dodgeSpd||0:0)+fightStep(c,S.pace));if(c.dsT>0)c.dsT-=dt;if(c.chT>0)c.chT-=dt; /* E8: cold slows your attacks */
  while(c.pt>=S.int&&c.ehp>0){c.pt-=S.int;pAtk(S,m,c)}
  if(c.ehp<=0){kill(S,m,a);return}
  const msp=m.sp*(c.tw&&!(c.twd>0)&&m.mech&&m.mech.twins?m.mech.twins.sp:1)*(c.dk>0&&m.mech&&m.mech.dark?m.mech.dark.sp:1); /* F1 part 4: the second twin attacks faster; F1 part 5: Unit 9 attacks faster in the dark */
@@ -7036,7 +7196,7 @@ function buffS(S,b){const v=b.v,o={...S};if(b.k==='dmg')o.dmul=S.dmul*(1+v);else
 function skillTick(S,m,c,dt){st.res=st.res||{};if(S.resK.includes('mana'))resGain(S,'mana',RES_GAIN.mana*dt);c.gcd=Math.max(0,(c.gcd||0)-dt);if(c.gcd>0||c.resp>0)return;
  /* of the skills that are affordable and useful now, the one used longest ago goes first, so all of them get their turn */
  st.skLast=st.skLast||{};let best=null;for(const id of S.skills){const k=SKILLS[id];if(st.skOff&&st.skOff[id])continue;if((st.res[k.r]||0)<skillCost(S,id)||!skillUseful(S,c,k))continue;if(!best||(st.skLast[id]||0)<(st.skLast[best]||0))best=id}
- if(!best)return;st.res[SKILLS[best].r]-=skillCost(S,best);c.gcd=SKILL_GCD;st.skN=(st.skN||0)+1;st.skLast[best]=st.skN;castSkill(S,m,c,best)}
+ if(!best)return;if(!(S.skFree&&R()<S.skFree))st.res[SKILLS[best].r]-=skillCost(S,best);c.gcd=SKILL_GCD;st.skN=(st.skN||0)+1;st.skLast[best]=st.skN;castSkill(S,m,c,best)}
 /* skills wait until they help: no second "next kill" bonus on the same foe, no buff on top of itself, heals below 70% HP, shields when the old one is gone */
 function skillUseful(S,c,k){const pw=1+(S.skp||0);return k.fx.some(f=>f.t==='next'?(c.nx&&c.nx[f.k]||1)<1+(f.x-1)*pw:f.t==='buff'?!(c.bfs&&c.bfs[f.k]&&c.bfs[f.k].t>1):f.t==='heal'?st.hp<S.maxHp*.7:f.t==='shield'?!(c.sh>0):f.t==='steal'?!c.stole:true)}
 function castSkill(S,m,c,id){const k=SKILLS[id],pw=1+(S.skp||0)+((S.gsk&&S.gsk[id])||0), /* E6 part 2: a skill gem's tier adds strength to its skill */out=[],ev=[]; /* ev: what the stage animates */
@@ -7068,16 +7228,18 @@ const dminVs=(S,m)=>Math.max(1,Math.round(S.dmax*Math.min(S.precFix??1,precVs(S.
    block: chance to block a hit, blocked hits deal BLOCK_CUT of their damage before Armour */
 const BLOCK_CUT=.5,CAP={blk:.75,counter:.75,ls:.5};
 /* mode: undefined = normal attack, 'Counter' or 'Double' = extra attacks (they never chain into further double taps) */
-function pAtk(S,m,c,mode ){const pre=mode?mode+' ':'';
+/* stacking bonus of a long fight: v for every WX.step seconds, up to WX.max times */
+const fightStep=(c,v)=>v?v*Math.min(WX.max,fl((c.ft||0)/WX.step)):0;
+function pAtk(S,m,c,mode ){const pre=mode?mode+' ':'',try1=()=>smoothHit('me',c.dk>0&&m.mech&&m.mech.dark?pHit({...S,acc:S.acc*m.mech.dark.acc},m):pHit(S,m));
  const call=S.called&&!mode&&(st.calls=(st.calls||0)+1)%KS.called.every===0;
- if(call||smoothHit('me',c.dk>0&&m.mech&&m.mech.dark?pHit({...S,acc:S.acc*m.mech.dark.acc},m):pHit(S,m))){ /* F1 part 5: lights out in the dark store cut your Accuracy */const cr=call||c.rip||R()<S.crit+accCrit(S,m.eva);c.rip=0;
+ if(call||try1()||(S.reroll&&R()<S.reroll&&try1())){ /* F1 part 5: lights out in the dark store cut your Accuracy */const cr=call||c.rip||R()<S.crit+accCrit(S,m.eva);c.rip=0;
   const dmin=dminVs(S,m);let base=dmin+fl(R()*(S.dmax-dmin+1));
   if(!c.fh){if(S.open)base+=S.open;if(S.openP)base=Math.round(base*(1+S.openP))}c.fh=1;
   if(S.combo)base+=Math.round(S.combo*Math.min(COMBO_MAX,st.combo||0));
   if(S.adr)base+=S.adr*fl((1-st.hp/S.maxHp)*10);if(S.adrP)base=Math.round(base*(1+S.adrP*fl((1-st.hp/S.maxHp)*100)));
   if(S.fin&&c.ehp<m.hp*FIN_AT)base=Math.round(base*(1+S.fin));
-  const hd=(S.hoard?1+Math.min(KS.hoard.max,st.coins*KS.hoard.per):1)*(S.called&&!call?KS.called.mul:1)*(S.last&&st.hp<S.maxHp*KS.last.at?KS.last.mul:1);
-  const roll=Math.round((cr?Math.round(base*critMulVs(S,m.eva))+S.critdmg:base)*S.dmul*hd*(1+S.charge*(c.chg||0)));c.chg=0;let raw=dmgTaken(roll,effArm(S,m))+Math.round(roll*((S.trueP||0)+accTrue(S,m.eva)));if(m.hitcap)raw=Math.min(raw,Math.ceil(m.hp*m.hitcap));if(c.bsh>0){const ab=Math.min(c.bsh,raw);c.bsh-=ab;raw-=ab;if(c.bsh<=0)note('The carer steps back, exhausted.')}const d=Math.min(raw,c.ehp);c.ehp-=d;st.combo=(st.combo||0)+1;resGain(S,'nerve',RES_GAIN.hit);resGain(S,'rage',RES_GAIN.rageHit);if(S.k_exec&&!m.boss&&c.ehp>0&&c.ehp<m.hp*.15)c.ehp=0;
+  const hd=(S.hoard?1+Math.min(KS.hoard.max,st.coins*KS.hoard.per):1)*(S.called&&!call?KS.called.mul:1)*(S.last&&st.hp<S.maxHp*KS.last.at?KS.last.mul:1)*(1+fightStep(c,S.warm))*(S.fresh&&st.hp>S.maxHp*WX.freshAt?1+S.fresh:1)*(1+(S.expose||0)*(c.exN||0))*(S.fifth&&(c.n5=(c.n5||0)+1)%WX.nth===0?1+S.fifth:1);if(cr&&S.expose)c.exN=Math.min(WX.max,(c.exN||0)+1);if(cr&&S.critHeal)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.critHeal/100);
+  const roll=Math.round((cr?Math.round(base*critMulVs(S,m.eva))+S.critdmg:base)*S.dmul*hd*(1+S.charge*(c.chg||0)));c.chg=0;let raw=dmgTaken(roll,effArm(S,m))+Math.round(roll*((S.trueP||0)+accTrue(S,m.eva)));if(m.hitcap)raw=Math.min(raw,Math.ceil(m.hp*m.hitcap));if(c.bsh>0){const ab=Math.min(c.bsh,raw);c.bsh-=ab;raw-=ab;if(c.bsh<=0)note('The carer steps back, exhausted.')}const d=Math.min(raw,c.ehp);c.ehp-=d;st.combo=(st.combo||0)+1;resGain(S,'nerve',RES_GAIN.hit);resGain(S,'rage',RES_GAIN.rageHit);if(S.k_exec&&!m.boss&&c.ehp>0&&c.ehp<m.hp*.15)c.ehp=0;if(S.cull&&c.ehp>0&&!(c.bsh>0)&&c.ehp<m.hp*S.cull*(m.boss?.5:1))c.ehp=0;
   if(S.mom&&raw>d&&c.ehp<=0)c.mom=fl((raw-d)*S.mom);
   if(S.bleedC&&d&&R()<S.bleedC)bleedOn(S,c,roll);
   if(S.psn&&d&&c.ehp>0&&R()<S.psn)psnOn(S,c,m,roll);
@@ -7123,28 +7285,29 @@ const foeCrit=(m,S)=>{const F=FOE_HIT[m.kind||'']||FOE_HIT[''],ov=Math.max(0,m.a
    At 50% you rarely miss or land more than 3 in a row, never 5; over many swings you still hit exactly p on average */
 const HIT_SMOOTH=.8,HIT_D={me:0,foe:0};
 const smoothHit=(who,p)=>{if(p>=1)return true;if(p<=0)return false;const q=Math.min(1,Math.max(0,p+HIT_SMOOTH*HIT_D[who])),h=R()<q;HIT_D[who]=Math.max(-2,Math.min(2,HIT_D[who]+p-(h?1:0)));return h};
-function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));if(c.kf&&c.kf.dmg)raw=Math.round(raw*(1-c.kf.dmg)); /* N8 part 4: noise complaint */const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m)));if(c.ry&&m.mech&&m.mech.rally)raw=Math.round(raw*(1+c.ry*m.mech.rally.inc)); /* F1 part 5: Horst's picket */if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const el=m.el&&ELEM[m.el[0]]?m.el[0]:null,tot=raw;let ep=el?Math.round(raw*m.el[1]):0;raw-=ep; /* E8: the elemental share skips Armour */
+function eAtk(S,m,c){if(smoothHit('foe',foeHit(m,S))){let raw=m.dm[0]+fl(R()*(m.dm[1]-m.dm[0]+1));if(c.kf&&c.kf.dmg)raw=Math.round(raw*(1-c.kf.dmg)); /* N8 part 4: noise complaint */const FC=foeCrit(m,S),fcr=R()<FC.ch;if(fcr)raw=Math.round(raw*FC.mul*(1-(S.critRes||0)));if(S.untouch)raw=Math.round(raw*KS.untouch.dmg);raw=Math.round(raw*(1-graze(S,m))*(1-(S.dr||0))*(S.tough&&st.hp<S.maxHp*.5?1-S.tough:1));if(c.ry&&m.mech&&m.mech.rally)raw=Math.round(raw*(1+c.ry*m.mech.rally.inc)); /* F1 part 5: Horst's picket */if(S.ghost&&c.ghost){raw=Math.round(raw*(1-KS.ghost.cut));c.ghost=0} /* Ghost: a dodge softens the next landed hit */const el=m.el&&ELEM[m.el[0]]?m.el[0]:null,tot=raw;let ep=el?Math.round(raw*m.el[1]):0;raw-=ep; /* E8: the elemental share skips Armour */
   const bl=S.blk&&R()<S.blk;if(bl){raw=fl(raw*BLOCK_CUT);if(el!=='light')ep=fl(ep*BLOCK_CUT)} /* lightning goes through Block */
   let d=dmgTaken(raw,foeArm(S,m))+(m.trueP?Math.round(tot*m.trueP):0)+(m.curHp?Math.round(Math.max(0,st.hp)*m.curHp):0);
   const rs=resOf(S,el),ed=Math.round(ep*(1-rs));if(el==='light')st.hp-=ed;else d+=ed; /* lightning goes through your Shield too */
   if(el==='fire'&&ed>0){c.brn=(c.brn||0)+ed*BURN.share;c.brnT=BURN.t}else if(el==='cold'&&ed>0){c.chT=CHILL.t;c.chS=CHILL.slow*(1-rs)}
-  const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;st.hp-=d;if(el==='light')d+=ed;resGain(S,'rage',RES_GAIN.struck+RES_GAIN.hurt*d/S.maxHp+(bl?RES_GAIN.block:0));if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl,cr:fcr});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':fcr?'Crit ':'Hit ')+d:(bl||ab?'':'No damage'))+(ed?` (${ed} ${ELEM[el].n})`:'');
+  if(bl&&S.blkHeal)st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.blkHeal/100);const ab=Math.min(c.sh||0,d);c.sh-=ab;d-=ab;{const sk=S.soak?Math.round(d*S.soak):0;if(sk){c.skd=(c.skd||0)+sk;c.skT=WX.soakT}st.hp-=d-sk}if(S.wind2&&!c.w2&&st.hp>0&&st.hp<S.maxHp*WX.windAt){c.w2=1;st.hp=Math.min(S.maxHp,st.hp+S.maxHp*S.wind2);c.pl='Second wind'}if(el==='light')d+=ed;resGain(S,'rage',RES_GAIN.struck+RES_GAIN.hurt*d/S.maxHp+(bl?RES_GAIN.block:0));if(m.ls&&d)c.ehp=Math.min(m.hp,c.ehp+d*m.ls);sfx('ea',{d,bl,cr:fcr});c.el=(bl?'Blocked ':'')+(ab?`Shield −${ab} `:'')+(d?(bl?'':fcr?'Crit ':'Hit ')+d:(bl||ab?'':'No damage'))+(ed?` (${ed} ${ELEM[el].n})`:'');
   if(S.retal&&c.ehp>0&&R()<S.retal)pAtk(S,m,c,'Payback'); /* 0.130 (Ari): Payback strikes back after a hit that landed */
   if(S.thornsTot){const td=dmgTaken(S.thornsTot,effArm(S,m)); /* 0.130 (Ari): thorns go through the foe's Armour like a hit */c.ehp=Math.max(0,c.ehp-td);c.pl='Thorns '+td;if(S.thornBleed&&c.ehp>0&&R()<S.thornBleed){bleedOn(S,c,S.thornsTot*THORN_BLEED/TET_HIT);c.pl+=' · Tetanus'}}foeAct(S,m,c);autoEat(S);
   if(st.hp<=0&&S.roach&&!st.roachUsed){st.hp=1;st.roachUsed=1;note('You should be out cold. You get up anyway, like a cockroach.','story',true);autoEat(S)}
   if(st.hp<=0){die(m);return}}
- else{c.el='Miss';sfx('em');if(S.ghost)c.ghost=1;if(S.scratch&&R()<S.scratch){const tot=(SCRATCH.th*(S.thornsTot||0)+SCRATCH.ev*(S.eva||0))*(1+(S.scrP||0));if(tot>0){c.scr=c.scr||[];if(c.scr.length>=SCRATCH.max){c.scr.sort((p,q)=>p.t-q.t);c.scr.shift()}c.scr.push({t:SCRATCH.t,d:tot/SCRATCH.t})}}resGain(S,'nerve',RES_GAIN.dodge);if(S.charge)c.chg=Math.min(CHARGE_MAX,(c.chg||0)+1);if(S.dodgeheal)st.hp=Math.min(S.maxHp,st.hp+dodgeHeal(S));if(S.rip&&R()<S.rip)c.rip=1;if(S.feint&&c.ehp>0)pAtk(S,m,c,'Feint')}
+ else{c.el='Miss';sfx('em');if(S.ghost)c.ghost=1;if(S.scratch&&R()<S.scratch){const tot=(SCRATCH.th*(S.thornsTot||0)+SCRATCH.ev*(S.eva||0))*(1+(S.scrP||0));if(tot>0){c.scr=c.scr||[];if(c.scr.length>=SCRATCH.max){c.scr.sort((p,q)=>p.t-q.t);c.scr.shift()}c.scr.push({t:SCRATCH.t,d:tot/SCRATCH.t})}}if(S.dodgeSpd)c.dsT=WX.dodgeT;resGain(S,'nerve',RES_GAIN.dodge);if(S.charge)c.chg=Math.min(CHARGE_MAX,(c.chg||0)+1);if(S.dodgeheal)st.hp=Math.min(S.maxHp,st.hp+dodgeHeal(S));if(S.rip&&R()<S.rip)c.rip=1;if(S.feint&&c.ehp>0)pAtk(S,m,c,'Feint')}
  if(S.counter&&c.ehp>0&&R()<S.counter)pAtk(S,m,c,'Counter')}
 /* auto-eat: a burger when a big chunk of HP is missing (or no toast is left), otherwise toast */
 function autoEat(S){const X=FOOD[st.pkX];if(X.buff&&st.steak>0&&!(st.buffT>0)&&st.act&&st.act.k==='fight')eat(S,'steak');
  if(st.hp>=S.maxHp*st.eatAt)return;const miss=S.maxHp-st.hp;if(!X.buff&&st.steak>0&&(miss>=healS(S)*.75||st.bread<1))eat(S,'steak');else if(st.bread>0)eat(S,'bread')}
-function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&&X.buff){st.steak--;st.buffT=X.dur;st.buffId=st.pkX;SC=null;dirty=true;sfx('drink',{n:X.n});return}st[k]--;const h0=Math.min(st.hp,S.maxHp);st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}!`,'bad',true);SC=null;dirty=true}}
+function eat(S,k='bread'){if(st[k]<1)return;const X=FOOD[st.pkX];if(k==='steak'&&X.buff){st.steak--;st.buffT=X.dur;st.buffId=st.pkX;SC=null;dirty=true;sfx('drink',{n:X.n});return}if(!(S.savefood&&R()<S.savefood))st[k]--;const h0=Math.min(st.hp,S.maxHp);st.hp=Math.min(S.maxHp,st.hp+(k==='steak'?healS(S):healB(S)));sfx('heal',{n:Math.round(st.hp-h0)});if(k==='bread'&&!st.bread){note(`Out of ${FOOD[st.pkM].n.toLowerCase()}!`,'bad',true);SC=null;dirty=true}}
 function kill(S,m,a){const c=st.c,A=AR[a.a],was=done(A.id),M=mast(A.id),NM=m.nmod&&SHIFTS[m.shift||0].mod,E0=m.elite?ELITE_REW:NM?{xp:1,coin:1,drop:NM.drop,loot:NM.loot}:{xp:1,coin:1,drop:1,loot:0},E=awayRun?{...E0,xp:E0.xp*OFFLINE.xp,drop:E0.drop*OFFLINE.drop}:E0,D=SHIFTS[m.shift||0],L={...S,loot:(S.loot+M.loot+E.loot)*(D.loot||1)*(c&&c.nx&&c.nx.loot||1),tier:M.tier+(D.tier||0),maxT:MAX_TIER+(m.shift||0),il:dropIl(A.id,!!a.boss,m.shift||0,FOE_AREA[m.id]),...(m.shift&&!a.boss?{sh:m.shift,ilv:shiftIlv(FOE_AREA[m.id],m.shift)}:{})},base=MON[m.id];st.kills[base.n]=(st.kills[base.n]||0)+1;if(m.elite)st.ek[m.id]=1;st.ak[A.id]=(st.ak[A.id]||0)+1;
  const coins=r2((m.c[0]+fl(R()*(m.c[1]-m.c[0]+1))+S.coin+M.coin)*COIN_SCALE*FIGHT_COIN*S.coinMul*E.coin*(D.coin||1)*(c&&c.nx&&c.nx.coin||1)),xp=m.xp*(1+S.xp+M.xp)*E.xp*xpPen(A.id,m.shift||0,m.boss)*(c&&c.nx&&c.nx.xp||1);coin(coins,m.boss?'boss':'fight');st.tripC=r2((st.tripC||0)+coins);const got=[`${fx(xp)} XP`];if(coins)got.push(money(coins)+' coins from Mrs Birzer');
  const w=(A.sp.find(e=>e[0]===m.id)||[])[1],rareF=w!=null&&RTY(w)[0]==='Rare',sb=rareF||m.elite||a.boss?SET_TAG_BOOST:1,SP=setPieces(A.id);
- for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*ITEM_DROP*L.loot*E.drop)got.push(drop(id,L,sb));
+ for(const[id,ch]of m.d)if(R()<(ch+DROP_FLAT)*ITEM_DROP*L.loot*E.drop){got.push(drop(id,L,sb));if(S.dupe&&R()<S.dupe)got.push(drop(id,L,sb))}
  if(SP.length&&R()<SET_CH*ITEM_DROP*L.loot*E.drop*(rareF?SET_RARE:1)){const id=SP[fl(R()*SP.length)];got.push(drop(id,{...L,ilv:(L.ilv||1)*dsetPow(A.id,id)},sb))} /* step 4 part 7: district set pieces grow with the area */
  if(m.shift&&!a.boss&&R()<NSET_CH*ITEM_DROP*L.loot*E.drop*(rareF?SET_RARE:1))got.push(drop(NSET_PIECES[fl(R()*NSET_PIECES.length)],{...L,ilv:(L.ilv||1)*nsetPow(A.id)},sb)); /* N6: night sets, only on harder shifts */
+ webDrop(m,!!a.boss,rareF,L.il,L.loot*E.drop,got); /* 25.12.2026: badges and postcards for the talent web */
  if(A.reg&&R()<(a.boss?GEM_BOSS:GEM_CH*(rareF?GEM_RARE:1))*L.loot*E.drop*(a.boss?1:D.gem||1))got.push(dropGem(L.il));
  if(D.nmat&&!a.boss&&R()<D.nmat*E.drop){const k=NIGHT_MATS[fl(R()*NIGHT_MATS.length)],g=addMat(k,1+fl(R()*2));if(g)got.push(MATS[k].n+(g>1?' ×'+g:''))} /* 0.132: night-only trade materials */ /* E6: gems drop only in the regions */
 if(w!=null&&RTY(w)[0]==='Rare'&&A.uq)for(let i=0;i<(m.shift||0);i++)if(R()<UNQ_CH*ITEM_DROP)got.push(dropU(A.uq[i],m.shift,A.id));
@@ -8307,20 +8470,21 @@ function treeSvg(S){if(stWood())return treeSvgW(S);const on=id=>!!st.tree[id],v=
  const rings=RINGS.map(w=>`${w.m&&MAST[w.m]?`<g class="node" data-a="sel" data-v="M:${w.m}">`:'<g>'}<circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r)}" fill="none" stroke="#16211b" stroke-width="24"/><circle cx="${Math.round(w.x)}" cy="${Math.round(w.y)}" r="${Math.round(w.r-19)}" fill="${w.m&&MAST[w.m]&&mastPick(MAST[w.m])?w.c:'#0d1511'}" stroke="${w.c}" stroke-opacity="${w.m&&MAST[w.m]?.8:.22}" stroke-width="${ui.sel==='M:'+w.m?6:2}"/></g>`).join('');
  const lines=E.filter(x=>x[2]>=0).map(([a,b,arc])=>{const A=N[a],B=N[b],both=on(a)&&on(b),half=on(a)||on(b),s2=`stroke="${both?'#f2c14e':half?'#5c7268':'#2b3f36'}" stroke-width="${both?5:3}"`;
   return arc?`<path d="M${A.x} ${A.y}A${Math.round(arc)} ${Math.round(arc)} 0 0 1 ${B.x} ${B.y}" fill="none" ${s2}/>`:`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" ${s2} stroke-linecap="round"/>`}).join('');
- const labels=BR.map((b,i)=>{const p=P(LABR,-90+i*60),q=P(25.6,-90+i*60);return `<text x="${Math.round(p.x)}" y="${Math.round(p.y)}" text-anchor="middle" dominant-baseline="middle" fill="${b.c}" font-size="20" font-family="Rubik,sans-serif" font-weight="600">${b.n}</text><text x="${Math.round(q.x)}" y="${Math.round(q.y)}" text-anchor="middle" dominant-baseline="middle" fill="${b.c}" fill-opacity=".5" font-size="64" font-family="Rubik,sans-serif" font-weight="600">${b.n}</text>`}).join('');
+ const labels=BR.map((b,i)=>{const p=P(LABR,-90+i*60),q=P(WEB_R-1.4,-90+i*60);return `<text x="${Math.round(p.x)}" y="${Math.round(p.y)}" text-anchor="middle" dominant-baseline="middle" fill="${b.c}" font-size="20" font-family="Rubik,sans-serif" font-weight="600">${b.n}</text><text x="${Math.round(q.x)}" y="${Math.round(q.y)}" text-anchor="middle" dominant-baseline="middle" fill="${b.c}" fill-opacity=".5" font-size="64" font-family="Rubik,sans-serif" font-weight="600">${b.n}</text>`}).join('');
  /* nodes: small dots with a highlight, notables with a soft halo, keystones as glowing octagons, portals as wirls */
  const oct=(x,y,r)=>Array.from({length:8},(_,k)=>{const a=Math.PI/8+k*Math.PI/4;return `${Math.round(x+r*Math.cos(a))},${Math.round(y+r*Math.sin(a))}`}).join(' ');
  const fl_=Date.now()-(ui.flashT||0)<1500?ui.flash||[]:[];
- const nodes=Object.values(N).filter(n=>n.k!=='mastery').map(n=>{const fi=fl_.indexOf(n.id),o=on(n.id),can=canAlloc(n.id,S),r={start:24,key:26,notable:17,small:9,portal:17}[n.k],c=n.c,X=n.x,Y=n.y;
+ const nodes=Object.values(N).filter(n=>n.k!=='mastery').map(n=>{const fi=fl_.indexOf(n.id),o=on(n.id),can=canAlloc(n.id,S),r={start:24,key:26,notable:17,small:9,portal:17,socket:15}[n.k],c=n.c,X=n.x,Y=n.y;
   let body='';
   if(n.k==='key')body=`<circle cx="${X}" cy="${Y}" r="${r+22}" fill="url(#halo)" style="color:${c}" opacity="${o?1:.55}"/><polygon points="${oct(X,Y,r+5)}" fill="none" stroke="${c}" stroke-opacity="${o?.9:.45}" stroke-width="2"/><polygon points="${oct(X,Y,r)}" fill="${o?c:'#0d1511'}" stroke="${c}" stroke-width="3"/><polygon points="${oct(X,Y,r-8)}" fill="${o?'#0e1512':c}" fill-opacity="${o?1:.8}"/><circle cx="${X}" cy="${Y}" r="4" fill="${o?c:'#0d1511'}"/>`;
   else if(n.k==='notable')body=`<circle cx="${X}" cy="${Y}" r="${r+12}" fill="url(#halo)" style="color:${c}" opacity="${o?.9:.4}"/><circle cx="${X}" cy="${Y}" r="${r}" fill="${o?c:'#0d1511'}" stroke="${c}" stroke-width="3"/><circle cx="${X}" cy="${Y}" r="${r-6}" fill="none" stroke="${o?'#0e1512':c}" stroke-width="2"/>${o?`<circle cx="${X-5}" cy="${Y-5}" r="3" fill="#fff" fill-opacity=".35"/>`:''}`;
+  else if(n.k==='socket'){const J=wjIn(n.id);body=`<${n.sz?`rect x="${X-19}" y="${Y-14}" width="38" height="28"`:`circle cx="${X}" cy="${Y}" r="${r}"`} fill="#0d1511" stroke="${c}" stroke-width="${o?5:3}" ${J?'':'stroke-dasharray="6 4"'}/>${J?`<circle cx="${X}" cy="${Y}" r="9" fill="${wjCol(J)}"/>`:''}`}
   else if(n.k==='start')body=`<circle cx="${X}" cy="${Y}" r="${r+18}" fill="url(#halo)" style="color:#e8efe7"/><circle cx="${X}" cy="${Y}" r="${r}" fill="#e8efe7" stroke="#fff" stroke-width="3"/>`;
   else if(n.k==='portal')body=`<circle cx="${X}" cy="${Y}" r="${r+12}" fill="url(#halo)" style="color:${c}" opacity="${o?1:.6}"/><circle cx="${X}" cy="${Y}" r="${r}" fill="${o?c:'#101914'}" stroke="${c}" stroke-width="3"/><g class="portalfx" style="transform-origin:${X}px ${Y}px"><path d="M${X-11} ${Y}a11 11 0 0 1 11 -11a7 7 0 0 1 7 7a4 4 0 0 1 -4 4" fill="none" stroke="${o?'#0e1512':'#e6c8ff'}" stroke-width="3"/><path d="M${X+11} ${Y}a11 11 0 0 1 -11 11a7 7 0 0 1 -7 -7a4 4 0 0 1 4 -4" fill="none" stroke="${o?'#0e1512':'#e6c8ff'}" stroke-width="3"/></g>`;
   else body=`<circle cx="${X}" cy="${Y}" r="${r}" fill="${o?c:'#101914'}" stroke="${o||can?c:'#3a5247'}" stroke-width="2"/>${o?`<circle cx="${X-3}" cy="${Y-3}" r="2.5" fill="#fff" fill-opacity=".4"/>`:`<circle cx="${X}" cy="${Y}" r="2.5" fill="${c}" fill-opacity=".35"/>`}`;
   return `<g class="node" data-a="sel" data-v="${n.id}"><circle cx="${X}" cy="${Y}" r="${r+10}" fill="transparent"/>${ui.path.has(n.id)&&ui.sel!==n.id?`<circle cx="${X}" cy="${Y}" r="${r+6}" fill="none" stroke="#f2c14e" stroke-width="2" stroke-dasharray="4 4"/>`:''}${ui.sel===n.id?`<circle cx="${X}" cy="${Y}" r="${r+8}" fill="none" stroke="#f2c14e" stroke-width="3"/>`:''}${can?`<circle class="pulse" cx="${X}" cy="${Y}" r="${r+4}" fill="none" stroke="${c}" stroke-width="2"/>`:''}${body}${fi>=0?`<circle class="tflash${n.k==='key'?' big':''}" cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="${n.k==='key'?'#fff':c}" stroke-width="4" style="animation-delay:${fi*70}ms;transform-origin:${X}px ${Y}px"/>`:''}</g>`}).join('');
  /* the six directions as coloured sectors behind the web */
- const RS=27*U,sec=BR.map((b,i)=>{const a=-90+i*60,p1=P(27,a-30),p2=P(27,a+30);return `<path d="M0 0L${Math.round(p1.x)} ${Math.round(p1.y)}A${RS} ${RS} 0 0 1 ${Math.round(p2.x)} ${Math.round(p2.y)}Z" fill="url(#sec${i})"/>`}).join('')+BR.map((b,i)=>{const p=P(27,-90+i*60+30);return `<line x1="0" y1="0" x2="${Math.round(p.x)}" y2="${Math.round(p.y)}" stroke="#2b3f36" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 10"/>`}).join('');
+ const RS=WEB_R*U,sec=BR.map((b,i)=>{const a=-90+i*60,p1=P(WEB_R,a-30),p2=P(WEB_R,a+30);return `<path d="M0 0L${Math.round(p1.x)} ${Math.round(p1.y)}A${RS} ${RS} 0 0 1 ${Math.round(p2.x)} ${Math.round(p2.y)}Z" fill="url(#sec${i})"/>`}).join('')+BR.map((b,i)=>{const p=P(WEB_R,-90+i*60+30);return `<line x1="0" y1="0" x2="${Math.round(p.x)}" y2="${Math.round(p.y)}" stroke="#2b3f36" stroke-opacity=".5" stroke-width="2" stroke-dasharray="6 10"/>`}).join('');
  const defs=`<defs>${BR.map((b,i)=>`<radialGradient id="sec${i}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${RS}"><stop offset="0" stop-color="${b.c}" stop-opacity=".02"/><stop offset=".35" stop-color="${b.c}" stop-opacity=".09"/><stop offset=".8" stop-color="${b.c}" stop-opacity=".13"/><stop offset="1" stop-color="${b.c}" stop-opacity="0"/></radialGradient>`).join('')}<radialGradient id="halo"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset=".6" stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>`;
  return `<svg class="tree" viewBox="${v.x} ${v.y} ${v.w} ${v.w}" role="group" aria-label="Talent web">${defs}${sec}${rings}${lines}${labels}${nodes}</svg>`}
 
@@ -8335,7 +8499,7 @@ function tPreview(ids,kind ){if(!ids||!ids.length)return '';const c=st.c,A=AR[st
  const d1=dpsVs(S1,m),d2=dpsVs(S2,m);
  const L=[[`You hit`,pct(pHit(S1,m)),pct(pHit(S2,m))],[`Your hits`,youHit(S1,m),youHit(S2,m)],[`Damage per second`,Math.round(d1).toLocaleString('en-GB'),Math.round(d2).toLocaleString('en-GB')],[`Time per kill`,fmtS(m.hp/d1),fmtS(m.hp/d2)],[`It hits you`,pct(foeHit(m,S1)),pct(foeHit(m,S2))],[`Its hits`,hitsYou(S1,m),hitsYou(S2,m)],[`Max HP`,S1.maxHp,S2.maxHp],[`Attack time`,S1.int.toFixed(2)+'s',S2.int.toFixed(2)+'s']].filter(x=>x[1]!==x[2]);
  return L.length?`<div class="tprev"><span class="mute">Against ${esc(m.n)}${ids.length>1?` (whole path, ${ids.length} points)`:''}:</span> ${L.map(x=>`${x[0]} ${x[1]} → <b class="up">${x[2]}</b>`).join(' · ')}</div>`:''}
-const KIND={mastery:'Mastery',start:'Starting point',key:'Keystone',notable:'Notable talent',small:'Talent',portal:'Portal',skill:'Skill',special:'Special keystone'};
+const KIND={mastery:'Mastery',start:'Starting point',key:'Keystone',notable:'Notable talent',small:'Talent',portal:'Portal',socket:'Slot',skill:'Skill',special:'Special keystone'};
 /* ---------- Area backgrounds drawn directly in 256x144 (Paket 5, Lutz 21.12.2026: "Ja, alle neu zeichnen").
    Same rules for every picture: the back wall (or the far scene) runs down to the floor line BGW_FL = 96, the floor in front
    (96-143) is drawn in perspective toward a vanishing point above the middle, light comes from the top left (lit top/left
@@ -9849,7 +10013,7 @@ function flatPicW(say       ){const T=flatSt(),key=FLAT_SLOTS.map(S=>!flatOpen(S
    label, and every ring of talents sits around a felt coaster with the icon of its direction.
    Drawing only: layout, talents and values stay in 12-talent-web.ts and 13-classes.ts. Classic keeps the old look
    (treeSvg in 22-stage.ts, cTreeSvg in 23-trees-lootfilter.ts). One pixel of a pin is WB_PX web units, one of the board WB_BG ---------- */
-const WB_PX=3,WB_BG=6,WB_HALF=1980; /* the board reaches from -WB_HALF to +WB_HALF */
+const WB_PX=3,WB_BG=6,WB_HALF=2220; /* the board reaches from -WB_HALF to +WB_HALF */
 const WB_YARN='#c8323b';
 const wbC             ={};
                                                     
@@ -9910,7 +10074,7 @@ function wbCoaster(c       ,R       ,th='',on=false){const[d,b,l,ll]=wbTones(c);
  const z=R>=17?2:1,o=m-6*z+(z===1?0:1);(th?wbThIcon(th):WB_IC[wbIcOf(c)]).forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r(o+x*z,o+y*z,z,z,ch==='o'?'#1b1b22':ch==='l'?(on?ll:th?l:b):on?l:th?b:d)}))})}
 
 /* the pins. on = learned, can = can be learned now */
-const WB_SZ             ={small:9,notable:17,key:21,portal:17,skill:21,special:21};
+const WB_SZ             ={small:9,notable:17,key:21,portal:17,socket:19,skill:21,special:21};
 function wbPin(k       ,c       ,on        ,can        ){const S=WB_SZ[k]||9,m=(S-1)/2,[d,b,l,ll]=wbTones(c),K='#1b1b22',W='#fbf7ee',A=g0L(b)[0]>78?K:W; /* A: the sign on a learned pin, dark on light pins */
  return wbDraw(`pin|${k}|${c}|${+on}|${+can}`,S+1,S+1,(r,x)=>{
   const oct=(R       ,col       ,ox=0)=>{const cut=Math.round(R*.58);for(let y=-R;y<=R;y++){const w=R-Math.max(0,Math.abs(y)-(R-cut));r(m-w+ox,m+y+ox,w*2+1,1,col)}};
@@ -9934,6 +10098,16 @@ function wbPin(k       ,c       ,on        ,can        ){const S=WB_SZ[k]||9,m=(
    for(let y=0;y<S;y++)for(let xx=0;xx<S;xx++){const dx=xx-m,dy=y-m,R=Math.hypot(dx,dy);if(R>8.3)continue;
     if(R>7.1){r(xx,y,1,1,K);continue}if(R>5.9){r(xx,y,1,1,on?l:b);continue}
     const t=((Math.atan2(dy,dx)/Math.PI*2+R*.62)%2+2)%2;r(xx,y,1,1,R<1.2?W:t<1?(on?b:d):(on?ll:'#2a1d14'))}}})}
+
+/* a slot: an empty button badge backing (round) or the corners of a postcard; filled: the badge or postcard itself */
+function wbSlot(big        ,J    ,on        ,can        ){const c=J?wjCol(J):big?'#e8c088':'#9fd6ef',card=J?J.k==='c':big,[d,b,l,ll]=wbTones(c),K='#1b1b22';
+ return wbDraw(`slot|${+big}|${J?J.k+(J.u||''):''}|${c}|${+on}|${+can}`,20,20,(r)=>{const m=9,e=on||can?b:d;
+  if(!J){if(big){r(0,3,19,13,K);r(1,4,17,11,'#2a1d14');for(const[x,y]of[[1,4],[14,4],[1,14],[14,14]])r(x,y,4,1,e);for(const[x,y]of[[1,4],[17,4],[1,11],[17,11]])r(x,y,1,4,e);r(9,7,1,5,e);r(7,9,5,1,e)}
+   else{wbDisc(r,m,m,8,K);wbDisc(r,m,m,7,e);wbDisc(r,m,m,5,'#2a1d14');r(9,7,1,5,e);r(7,9,5,1,e)}return}
+  if(card){if(on)r(1,4,19,13,'rgba(16,10,20,.5)');r(0,3,19,13,K);r(1,4,17,11,on?'#f4efe6':'#a99b8b');r(2,5,9,9,d);r(2,10,9,4,b);r(4,7,3,3,l);r(13,5,4,4,on?'#c8323b':'#5c1a24');r(13,11,4,1,'#7d7267');r(13,13,3,1,'#7d7267');return}
+  if(on)wbDisc(r,m+1,m+1,8,'rgba(16,10,20,.5)');wbDisc(r,m,m,8,K);wbDisc(r,m,m,7,on?l:d);wbDisc(r,m,m,6,on?b:'#2a1d14');const q=on?K:b;
+  if(J.k==='u'){r(8,4,3,11,q);r(4,8,11,3,q);r(6,6,7,7,q);r(8,8,3,3,on?ll:d)}else{r(6,7,2,2,q);r(11,7,2,2,q);r(6,11,7,1,q);r(5,10,1,1,q);r(13,10,1,1,q)}
+  if(on)r(4,4,3,1,ll)})}
 
 /* the board itself: cork with flecks, each direction tinted, thin chalk lines between them, a wooden frame at the edge */
 function wbBoard(key       ,secs        ,RS       ){const S=WB_HALF*2/WB_BG,H=S/2;return wbDraw('board|'+key,S,S,(_,x)=>{
@@ -9982,14 +10156,14 @@ function webBoard(o                                                             
  /* bare board: pencil lines; next step: a light thread; chosen path: gold dashes; learned: thick red yarn with a twist */
  const lines=p(L.off,'#1b1b22',7,'stroke-opacity=".35"')+p(L.off,'#7d7267',3)+p(L.half,'#1b1b22',8,'stroke-opacity=".5"')+p(L.half,'#cc9450',4)+p(L.path,'#1b1b22',10,'stroke-opacity=".7"')+p(L.path,'#faea9c',5,'stroke-dasharray="9 9"')
   +p(L.on,'#101014',13,'stroke-opacity=".55" transform="translate(3 4)"')+p(L.on,'#5c1a24',11)+p(L.on,WB_YARN,8)+p(L.on,'#f6a5a8',2.5,'stroke-dasharray="5 9"');
- const rings=o.rings.map(w=>{const R=w.r<48?8:w.r<65?12:18,s=(R*2+3)*WB_PX,h=(R+.5)*WB_PX;const M=!o.cls&&MAST[w.m],pk=M&&mastPick(M),im=`<image href="${wbCoaster(w.c,R,M?M.th:'',!!pk)}" x="${Math.round(w.x-h)}" y="${Math.round(w.y-h)}" width="${s}" height="${s}"/>`;
+ const rings=o.rings.map(w=>{const R=w.r<48?8:w.r<65?12:18,s=(R*2+3)*WB_PX,h=(R+.5)*WB_PX;const M=!o.cls&&MAST[w.m],pk=M&&mastPick(M),im=`<image href="${wbCoaster(w.c,R,M?M.th:w.th||'',!!pk)}" x="${Math.round(w.x-h)}" y="${Math.round(w.y-h)}" width="${s}" height="${s}"/>`;
   if(!M)return im;const cir=(q       ,c       ,sw       ,x='')=>`<circle cx="${M.x}" cy="${M.y}" r="${R*WB_PX+q}" fill="none" stroke="${c}" stroke-width="${sw}" ${x}/>`;
   return `<g class="node mast" data-a="${o.act}" data-v="${M.id}">${im}${!pk&&mastOpen(M)&&stats().pts>0?cir(3,'#faea9c',4,'class="pulse"'):''}${o.sel===M.id?cir(4,'#1b1b22',8)+cir(4,'#faea9c',4):''}</g>`}).join('');
  const nodes=o.nodes.map(n=>{const X=n.x,Y=n.y,me=o.on(n.id),can=o.can(n.id),S=WB_SZ[n.k]||9,h=S*WB_PX/2,s=(S+1)*WB_PX,fi=o.flash?o.flash.indexOf(n.id):-1;
   const box=(g       ,c       ,w       ,x='')=>`<rect x="${X-h-g}" y="${Y-h-g}" width="${(h+g)*2}" height="${(h+g)*2}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
-  const body=n.k==='start'?`<image href="${wbPhoto()}" x="${X-32}" y="${Y-42}" width="68" height="82" transform="rotate(-3 ${X} ${Y})"/>`:`<image ${n.k==='portal'?`class="portalfx" style="transform-origin:${X}px ${Y}px"`:''} href="${wbPin(n.k,n.c,me,can)}" x="${X-h}" y="${Y-h}" width="${s}" height="${s}"/>`;
-  return `<g class="node" data-a="${o.act}" data-v="${n.id}"><circle cx="${X}" cy="${Y}" r="${h+8}" fill="transparent"/>${can?`<circle class="pulse" cx="${X}" cy="${Y}" r="${h+5}" fill="none" stroke="#faea9c" stroke-width="4"/>`:''}${body}${o.sel===n.id?box(6,'#1b1b22',8)+box(6,'#faea9c',4):''}${fi>=0?`<circle class="tflash${n.k==='key'?' big':''}" cx="${X}" cy="${Y}" r="${h}" fill="none" stroke="${n.k==='key'?'#fff':n.c}" stroke-width="4" style="animation-delay:${fi*70}ms;transform-origin:${X}px ${Y}px"/>`:''}</g>`}).join('');
- const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:1.01),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=(o.cls?1573:1700)-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
+  const body=n.k==='start'?`<image href="${wbPhoto()}" x="${X-32}" y="${Y-42}" width="68" height="82" transform="rotate(-3 ${X} ${Y})"/>`:`<image ${n.k==='portal'?`class="portalfx" style="transform-origin:${X}px ${Y}px"`:''} href="${n.k==='socket'?wbSlot(!!N[n.id].sz,wjIn(n.id),me,can):wbPin(n.k,n.c,me,can)}" x="${X-h}" y="${Y-h}" width="${s}" height="${s}"/>`;
+  return `<g class="node" data-a="${o.act}" data-v="${n.id}"><circle cx="${X}" cy="${Y}" r="${h+8}" fill="transparent"/>${can?`<circle class="pulse" cx="${X}" cy="${Y}" r="${h+5}" fill="none" stroke="#faea9c" stroke-width="4"/>`:''}${body}${o.sel===n.id&&n.k==='socket'&&(wjIn(n.id)||{}).k==='u'?`<circle cx="${X}" cy="${Y}" r="${BADGE_R*U}" fill="#faea9c" fill-opacity=".07" stroke="#faea9c" stroke-width="4" stroke-dasharray="14 12" pointer-events="none"/>`:''}${o.sel===n.id?box(6,'#1b1b22',8)+box(6,'#faea9c',4):''}${fi>=0?`<circle class="tflash${n.k==='key'?' big':''}" cx="${X}" cy="${Y}" r="${h}" fill="none" stroke="${n.k==='key'?'#fff':n.c}" stroke-width="4" style="animation-delay:${fi*70}ms;transform-origin:${X}px ${Y}px"/>`:''}</g>`}).join('');
+ const tags=o.secs.map((q,i)=>{const r=o.RS*(o.cls?1.1:1.01),a=q.a*Math.PI/180,fs=o.cls?56:72,mx=(o.cls?1573:1890)-(q.n.length*.56+1.1)*fs/2;return wbLabel(clamp(r*Math.cos(a),-mx,mx),r*Math.sin(a),q.n,q.c,fs,WB_BG,[-2,1.5,-1,2,-1.5,1][i%6],true)}).join('');
  return `<svg class="tree wboard" viewBox="${v.x} ${v.y} ${v.w} ${v.w}" role="group" aria-label="${o.label}"><image href="${wbBoard(o.key,o.secs,o.RS)}" x="${-WB_HALF}" y="${-WB_HALF}" width="${WB_HALF*2}" height="${WB_HALF*2}"/>${rings}${lines}${tags}${o.tags}${nodes}${o.labels}</svg>`}
 
 /* the small label of each direction near the middle: the free spot in its sector closest to the old place (fewest pins and links under it) */
@@ -10002,7 +10176,7 @@ function wbSpot(i       ){if(!wbSpots){const pts=(Object.values(N)            ).
     for(const[x,y,k,m]of pts)if(Math.abs(x-p.x)<w+m&&Math.abs(y-p.y)<h+m*.68){c+=k;if(c>=bc)break}if(c<bc){bc=c;best=p}}return best})}
  return wbSpots[i]}
 function treeSvgW(S    ){const fl_=Date.now()-(ui.flashT||0)<1500?ui.flash||[]:[];
- return webBoard({key:'web',label:'Talent web',act:'sel',nodes:(Object.values(N)            ).filter(n=>n.k!=='mastery'),links:E.filter(x=>x[2]>=0),rings:RINGS,RS:27*U,at:id=>N[id],on:id=>!!st.tree[id],can:id=>canAlloc(id,S),path:ui.path,sel:ui.sel,flash:fl_,
+ return webBoard({key:'web',label:'Talent web',act:'sel',nodes:(Object.values(N)            ).filter(n=>n.k!=='mastery'),links:E.filter(x=>x[2]>=0),rings:RINGS,RS:WEB_R*U,at:id=>N[id],on:id=>!!st.tree[id],can:id=>canAlloc(id,S),path:ui.path,sel:ui.sel,flash:fl_,
   secs:BR.map((b,i)=>({a:-90+i*60,half:30,c:b.c,n:b.n})),
   labels:'',tags:BR.map((b,i)=>{const p=wbSpot(i);return wbLabel(p.x,p.y,b.n,b.c,wbFs(b.n),WB_PX,i%2?2:-2,false)}).join('')})}
 function cTreeSvgW(){const T=clsTree(st.cls);
@@ -10073,24 +10247,24 @@ function mastInfo(M     ,S,path         ){const got=mastPick(M),open=mastOpen(M)
 function tabTalents(){const S=stats();if(ui.tview==='class')return `<div class="stackv">${talentHead(S)}${talentSets()}${classView(S)}</div>`;const M=mastOf(ui.sel),n=N[ui.sel],o=n&&!!st.tree[n.id],path=M?mastPath(M):n&&!o?pathTo(n.id):[];ui.path=new Set(path);
  const tot=effL(S.T),cnt=Object.values(N).filter(x=>x.k!=='mastery').length,need=path.length;
  const info=M?mastInfo(M,S,path):n?`<div class="tinfo"><div class="row" style="gap:8px;flex-wrap:nowrap"><div style="flex:1"><b style="color:${n.c}">${esc(n.n)}</b> <span class="mute small">${KIND[n.k]}</span></div><button class="xbtn" data-a="sel" data-v="" aria-label="Close">✕</button></div>
-  <div class="small">${n.k==='portal'?`<div>Learn a portal and the portals in the five other directions count as next to it: you can carry on learning from there, far from the centre.${PORTALS.some(x=>st.tree[x])?'':' Each portal costs one point.'}</div>`:''}${effL(n.e).map(x=>`<div>${x}</div>`).join('')}${o?'':tPreview(path)}</div>
+  <div class="small">${n.k==='portal'?`<div>Learn a portal and the portals in the five other directions count as next to it: you can carry on learning from there, far from the centre. Nothing strong sits next to a portal, so plan a few points for the way on.${PORTALS.some(x=>st.tree[x])?'':' Each portal costs one point.'}</div>`:''}${effL(n.e).map(x=>`<div>${x}</div>`).join('')}${o||n.k==='socket'&&!wjIn(n.id)?'':tPreview(path)}</div>${n.k==='socket'?slotInfo(n):''}
   ${o?(n.id==='S'?`<span class="mute small">Your starting point.</span>`:canUnlearn(n.id)?`<span class="mute small">Learned.</span><button data-a="unlearn" data-v="${n.id}" ${st.coins>=unlearnCost()?'':'disabled'}>Unlearn · ${money(unlearnCost())} coins</button>`:`<span class="mute small">Learned. Other talents hang on this one: unlearn the outer ones first.</span>`):need===1?`<button class="go" data-a="learn" data-v="${n.id}" ${S.pts>=1?'':'disabled'}>${S.pts>=1?'Learn · 1 point':S.spent>=TREE_CAP?`The web is full (${TREE_CAP} points). Your levels go into the class tree.`:'No talent points. Defeat monsters to level up.'}</button>`
    :need?`<span class="mute small">${need} points away; the path is marked on the web.</span><button class="go" data-a="learnpath" data-v="${n.id}" ${S.pts>0?'':'disabled'}>${S.pts>=need?`Learn path · ${need} points`:S.pts>0?`Learn ${S.pts} of ${need} along the path`:`Needs ${need} points (you have none)`}</button>`:''}</div>`:'';
  return `<div class="stackv">${talentHead(S)}${talentSets()}${S.spent>=TREE_CAP&&!clsActive()?clsPick(S):''}<div class="row"><span class="pix" style="color:var(--gold)">${S.pts} point${S.pts===1?'':'s'}</span><span class="mute">${S.spent} of ${TREE_CAP} points in the web (${cnt} talents, ${Object.keys(MAST).length} masteries). Tap a talent to see what it does. Drag to move, scroll or pinch to zoom.</span></div>
  <div class="row tfind"><input id="tsearch" type="search" placeholder="Find talents: Tetanus, Accuracy, Haymaker …" value="${esc(ui.tq||'')}" aria-label="Find talents"><span class="mute small" id="tsn"></span><button data-a="zlast">My talents</button></div>
  <div class="treewrap" id="tw">${treeSvg(S)}<div class="zoom"><button data-a="zin" aria-label="Zoom in">+</button><button data-a="zout" aria-label="Zoom out">−</button><button data-a="zfit" aria-label="Show whole web">◎</button><button data-a="zme" aria-label="Back to the centre">⌂</button></div>${info}<div class="ttip" id="ttip" hidden></div></div>
- <div class="card stackv"><h3>From talents</h3><div>${tot.map(x=>`<div>${x}</div>`).join('')||'<span class="mute">Nothing yet.</span>'}</div>${S.spent?resetBtn('base','Reset the web'):''}<p class="mute small">Resetting the web also resets your class and class tree. Unlearning a single talent costs ${money(unlearnCost())} coins.</p></div></div>`}
+ ${tinCard()}<div class="card stackv"><h3>From talents and badges</h3><div>${tot.map(x=>`<div>${x}</div>`).join('')||'<span class="mute">Nothing yet.</span>'}</div>${S.spent?resetBtn('base','Reset the web'):''}<p class="mute small">Resetting the web also resets your class and class tree. Unlearning a single talent costs ${money(unlearnCost())} coins.</p></div></div>`}
 
 /* ---------- talent web: drag to pan, wheel or pinch to zoom ---------- */
 const VB0=innerWidth<600?{x:-300,y:-300,w:600}:{x:-520,y:-520,w:1040},CVB0=innerWidth<600?{x:-420,y:-520,w:840}:{x:-760,y:-860,w:1520};ui.vb={...VB0};
 const applyVB=()=>{const s=$('#tw svg.tree');if(s)s.setAttribute('viewBox',`${ui.vb.x} ${ui.vb.y} ${ui.vb.w} ${ui.vb.w}`);miniVB()};
 /* 0.127 (Ari): a small overview map of the web (learned talents in gold, the visible part as a frame; tap it to jump there) and a search that lights up matching talents */
-let MINI_B     =null,MINI_BASE='';
-function miniBox(){if(MINI_B)return MINI_B;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const n of Object.values(N)){x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)}
+let MINI_B     =null,MINI_BASE='',MINI_REV=-1;
+function miniBox(){if(MINI_B&&MINI_REV===WJ_REV)return MINI_B;MINI_REV=WJ_REV;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const n of Object.values(N)){x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x);y1=Math.max(y1,n.y)}
  const w=Math.max(x1-x0,y1-y0)+200;MINI_B={x:(x0+x1)/2-w/2,y:(y0+y1)/2-w/2,w};MINI_BASE=Object.values(N).map(n=>`<rect x="${n.x-14}" y="${n.y-14}" width="28" height="28" fill="${n.k==='key'?'#9aa3ad':'#3e5348'}"/>`).join('');return MINI_B}
 function treeMini(){const b=miniBox(),v=ui.vb;return `<svg class="tmini" id="tmini" viewBox="${b.x} ${b.y} ${b.w} ${b.w}" aria-label="Overview of the web">${MINI_BASE}${Object.keys(st.tree).filter(id=>N[id]).map(id=>`<rect x="${N[id].x-22}" y="${N[id].y-22}" width="44" height="44" fill="#f2c14e"/>`).join('')}<rect id="tminiv" x="${v.x}" y="${v.y}" width="${v.w}" height="${v.w}" fill="none" stroke="#fff" stroke-width="${b.w/90}"/></svg>`}
 function miniVB(){const r=$('#tminiv'),v=ui.vb;if(r&&v){r.setAttribute('x',String(v.x));r.setAttribute('y',String(v.y));r.setAttribute('width',String(v.w));r.setAttribute('height',String(v.w))}}
-const TXT_C=new Map();const nodeTxt=n=>{if(!TXT_C.has(n.id))TXT_C.set(n.id,(n.n+' '+(n.k==='mast'?n.opts.flatMap(o=>effL(N[o].e)):effL(n.e||{})).join(' ')).toLowerCase());return TXT_C.get(n.id)};
+let TXT_REV=-1;const TXT_C=new Map();const nodeTxt=n=>{if(TXT_REV!==WJ_REV){TXT_C.clear();TXT_REV=WJ_REV}if(!TXT_C.has(n.id))TXT_C.set(n.id,(n.n+' '+(n.k==='mast'?n.opts.flatMap(o=>effL(N[o].e)):n.k==='socket'&&wjIn(n.id)?[wjName(wjIn(n.id) ),...wjLines(wjIn(n.id) )]:effL(n.e||{})).join(' ')).toLowerCase());return TXT_C.get(n.id)};
 function tsearchApply(){const tw=$('#tw');if(!tw)return;const q=(ui.tq||'').trim().toLowerCase();let k=0;tw.classList.toggle('q',!!q);
  for(const g of tw.querySelectorAll('svg.tree g.node')){const n=webNode((g               ).dataset.v),hit=!!q&&!!n&&nodeTxt(n).includes(q);g.classList.toggle('hit',hit);if(hit)k++}
  setT('#tsn',q?`${k} found`:'')}
@@ -10113,7 +10287,7 @@ window.addEventListener('pointerup',endPtr);window.addEventListener('pointercanc
 /* mouse hover: a small tooltip with what a talent does */
 document.addEventListener('pointerover',(e    )=>{const tt=$('#ttip');if(!tt)return;const g=e.pointerType==='mouse'&&!drag&&e.target.closest('#tw .node'),n=g&&webNode(g.dataset.v);if(!n){tt.hidden=true;return}
  if(n.k==='mast'){const m=mastPick(n);tt.innerHTML=`<b style="color:${n.c}">${esc(n.n)}</b><div>${m?effL(N[m].e).join('<br>'):n.opts.map(o=>effL(N[o].e)[0]).join('<br>')}</div><div class="mute">${m?'Chosen':'Choose one of four, after a notable talent on this ring'}</div>`;tt.hidden=false;return}
- const p=pathTo(n.id).length;tt.innerHTML=`<b style="color:${n.c}">${esc(n.n)}</b><div>${effL(n.e).join('<br>')}</div><div class="mute">${st.tree[n.id]?'Learned':p<=1?'Click for details and to learn it':p+' points away, click for details'}</div>`;tt.hidden=false});
+ const p=pathTo(n.id).length;tt.innerHTML=`<b style="color:${n.c}">${esc(n.n)}</b><div>${n.k==='socket'?wjIn(n.id)?`<b style="color:${wjCol(wjIn(n.id) )}">${esc(wjName(wjIn(n.id) ))}</b><br>${wjLines(wjIn(n.id) ).join('<br>')}`:'Empty':effL(n.e).join('<br>')}</div><div class="mute">${st.tree[n.id]?'Learned':p<=1?'Click for details and to learn it':p+' points away, click for details'}</div>`;tt.hidden=false});
 document.addEventListener('pointermove',(e    )=>{const tt=$('#ttip'),w=$('#tw');if(!tt||tt.hidden||!w)return;const r=w.getBoundingClientRect();let x=e.clientX-r.left+16,y=e.clientY-r.top+16;if(x+280>r.width)x-=300;if(y+110>r.height)y-=120;tt.style.left=x+'px';tt.style.top=y+'px'});
 document.addEventListener('wheel',(e    )=>{if(!e.target.closest('#tw'))return;e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(clamp(e.deltaY,-100,100)*.002))},{passive:false});
 
@@ -10257,7 +10431,7 @@ function render(){const keep={};for(const id of KEEP_BARS){const e=document.getE
 function render0(){const S=stats();$('#hdr').innerHTML=hdr();$('#nav').innerHTML=NAV.map(([k,n,i])=>`<button class="${st.tab===k?'on':''}" data-a="tab" data-v="${k}">${spr(i,24)}<span>${n}</span>${(k==='talents'&&(S.pts>0||(S.spent>=TREE_CAP&&(!clsActive()||S.cpts>0))))||(k==='log'&&logPending().length>0)||(k==='hero'&&st.tab!=='hero'&&st.jobs.some(j=>j.p>=j.n))||(k==='diary'&&st.tab!=='diary'&&diaryOpen().length>st.diarySeen)?'<i class="dot"></i>':''}</button>`).join('');
  /* the talent web is big: only rebuild it when something on it changed */
  /* tabs you read or type in are only rebuilt when their content changes (a rebuild would close diary entries or wipe text you typed) */
- const key=st.tab==='talents'?Object.keys(st.tree).join()+'|'+S.pts+'|'+ui.sel+'|'+ui.tview+'|'+st.cls+'|'+Object.keys(st.ctree||{}).join()+'|'+(st.cend||0)+'|'+ui.csel+'|'+ui.ask+'|'+(st.tset||0)+'|'+st.lvl+'|'+(st.freeRe||0)+'|'+Math.floor(st.coins/50)+'|'+Object.keys(st.skOff||{}).join()
+ const key=st.tab==='talents'?Object.keys(st.tree).join()+'|'+WJ_REV+','+wjBag().length+'|'+S.pts+'|'+ui.sel+'|'+ui.tview+'|'+st.cls+'|'+Object.keys(st.ctree||{}).join()+'|'+(st.cend||0)+'|'+ui.csel+'|'+ui.ask+'|'+(st.tset||0)+'|'+st.lvl+'|'+(st.freeRe||0)+'|'+Math.floor(st.coins/50)+'|'+Object.keys(st.skOff||{}).join()
   :st.tab==='talents'&&false?'':st.tab==='diary'?'d|'+diaryOpen().length+'|'+st.story.length
   :st.tab==='wiki'?wikiKey()
   :st.tab==='log'?['l',logbook().have,JSON.stringify(st.logPick),fl(Date.now()/10000)].join('|')
@@ -10457,6 +10631,9 @@ function act(a,v){if(a==='msec'){ui.ms=v;const w=$('.advwrap');if(w)w.dataset.ms
  case'clearnpath':if(clsActive()){const p=cPathTo(v),n=Math.min(p.length,cPts());for(const id of p.slice(0,n))st.ctree[id]=1;if(n)SC=null;if(p.slice(0,n).some(id=>clsTree(st.cls).N[id].sk))hint('skills')}break;
  case'cend':if(clsActive()&&cSpent()>=clsTree(st.cls).n){const n=v==='all'?cPts():Math.min(+v||0,cPts());if(n>0){st.cend=(st.cend||0)+n;SC=null}}break;
  case'tset':{const i=+v?1:0;if(st.lvl<TSET_LV||i===(st.tset||0)||(st.act&&st.act.boss))break;const cur={tree:st.tree,ctree:st.ctree,cls:st.cls,cend:st.cend||0},o=st.talt||{tree:{S:1},ctree:{},cls:null,cend:0};Object.assign(st,{tree:o.tree,ctree:o.ctree,cls:o.cls,cend:o.cend});st.talt=cur;st.tset=i;ui.sel=null;ui.csel=null;SC=null;{const S2=stats();st.hp=Math.min(st.hp,S2.maxHp)}note(`Switched to talents ${i+1}.`);break}
+ case'wjput':{const[id,u]=v.split('|'),J=wjBag().find(x=>x.uid===+u);if(J&&!(st.act&&st.act.boss)&&wjPut(id,+u))note(`${wjName(J)} pinned to the web.`,'good');break}
+ case'wjtake':if(wjIn(v)&&!(st.act&&st.act.boss)){const J=wjIn(v) ,n=wjTake(v);note(`${wjName(J)} is back in your badge tin.${n?` ${n} point${n===1?'':'s'} given back.`:''}`);if(!N[ui.sel])ui.sel=null}break;
+ case'wjsell':case'wjplain':{let c=0,n=0;for(const J of wjBag().filter(x=>a==='wjsell'?x.uid===+v:x.k==='b'&&x.af.length===2)){c+=wjSell(J);n++;st.wj.bag.splice(st.wj.bag.indexOf(J),1)}if(n){coin(c,'sell');note(`Sold ${n===1?'it':n+' badges'} for ${money(c)} coins.`)}break}
  case'unlearn':if(canUnlearn(v)&&st.coins>=unlearnCost()){coin(-(unlearnCost()),'respec');delete st.tree[v];SC=null}break;
  case'export':ui.exp=enc();break;
  case'copy':ui.exp=enc();try{navigator.clipboard.writeText(ui.exp).then(()=>note('Save code copied.','good',true),()=>{})}catch(e){}break;
@@ -10535,7 +10712,7 @@ tabClaim();
 if(location.hash.startsWith('#save=')){const code=decodeURIComponent(location.hash.slice(6));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
  try{const o=JSON.parse(decodeURIComponent(escape(atob(code))));if(o&&o.lvl!=null&&!oldRound(o)&&(!localStorage.getItem(KEY)||(o.t||0)>=(st.t||0))){load(o);SC=null;save();note('Your game moved to this tab. Bookmark it, or add it to your home screen, and play here from now on.','story',true)}}catch(e){}}
 {const sec=(Date.now()-(st.t||Date.now()))/1000;if(sec>30&&!st.intro){runAway(sec);showAway()}}
-shiftNote();if(st.treeMsg){const nw=st.treeMsg===2;delete st.treeMsg;note(nw?'The talent web has been rebuilt from scratch: themed rings, masteries, new keystones. All your web points are back, free to spend. Your class waits until the web is full again.':'The talent web has changed. Your talent points were refunded.','story',true)}if(DEV_START_LV&&st.lvl<DEV_START_LV){st.lvl=DEV_START_LV;st.xp=0;SC=null;st.hp=stats().maxHp;note(`DEV build: your hero starts at level ${DEV_START_LV}.`)}capCheck();if(st.treeCapMsg){delete st.treeCapMsg;note(`The talent web now holds at most ${TREE_CAP} points; past that you choose a class and level on in its class tree. Your talent points were refunded.`,'story',true)}
+shiftNote();if(st.treeMsg){const nw=st.treeMsg===2;delete st.treeMsg;const gf         =[];if(nw)for(const id in WJ_GIFT)if(st.kills[MON[id].n])wjGift(id,st.lvl,gf); /* bosses beaten before there were badges still bring their first one */note(nw?'The talent web has been rebuilt from scratch: themed rings, masteries, and slots for badges and postcards. All your web points are back, free to spend. Your class waits until the web is full again.'+(gf.length?` For the bosses you have already beaten you find in your badge tin: ${gf.join(', ')}.`:''):'The talent web has changed. Your talent points were refunded.','story',true)}if(DEV_START_LV&&st.lvl<DEV_START_LV){st.lvl=DEV_START_LV;st.xp=0;SC=null;st.hp=stats().maxHp;note(`DEV build: your hero starts at level ${DEV_START_LV}.`)}capCheck();if(st.treeCapMsg){delete st.treeCapMsg;note(`The talent web now holds at most ${TREE_CAP} points; past that you choose a class and level on in its class tree. Your talent points were refunded.`,'story',true)}
 ensureJobs();checkLog();
 let last=Date.now();
 /* 0.127: the header's height, for the fight pinned under it on phones */

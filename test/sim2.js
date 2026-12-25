@@ -14,15 +14,30 @@ const PROF={
  weak:{engpass:0,caps:0,look:0,rnd:1/3,anyDir:1,noSkill:1,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
 // base value of one point of a stat; % keys are scaled by the current stat
 const W={resF:12,resC:12,resL:12,resA:36,dmg:3,def:3,acc:1.5,eva:2,hp:.6,regen:4,pierce:3,critdmg:.8,crit:25,spd:25,dodgeheal:1.5,thorns:2,killheal:1,coin:.1,loot:2,brd:.3,stk:1,ls:40,counter:30,blk:25,mom:15,open:.5,fin:20,adr:4,adrP:600,openP:20,critX:100,combo:3,stun:40,bleed:6,rip:15,twice:60,shield:1,xp:30,
- apen:30,psn:40,psnMax:10,bleedC:40,bleedP:20,steal:5,thornsArm:30,thornBleed:20,bleedHp:3000,psnP:15,psnSpd:10,bleedSpd:10,rgain:20,skp:20,gearx:20,matx:2,feed:5,offh:1,resp:5,rare:5,meatC:1,brgH:.2,intr:1};
+ apen:30,psn:40,psnMax:10,bleedC:40,bleedP:20,steal:5,thornsArm:30,thornBleed:20,bleedHp:3000,psnP:15,psnSpd:10,bleedSpd:10,rgain:20,skp:20,skFree:20,dupe:5,savefood:5,gearx:20,matx:2,feed:5,offh:1,resp:5,rare:5,meatC:1,brgH:.2,intr:1};
 // which weights count as defence and which as offence for the bottleneck rule (the rest is utility and stays as it is)
 const DEF_K=['resF','resC','resL','resA','def','eva','hp','regen','dodgeheal','killheal','ls','blk','shield','resp','brgH','intr'];
 const OFF_K=['dmg','acc','crit','critdmg','spd','pierce','apen','twice','counter','mom','open','openP','fin','adr','adrP','critX','combo','stun','bleed','rip','psn','psnMax','bleedC','bleedP','steal','thorns','thornsArm','thornBleed','bleedHp','psnP','psnSpd','bleedSpd','offh'];
+/* 25.12.2026: effects that came with the rebuilt talent web, as a rough share of the hero's damage or life */
+/* Since the rebuild every talent has one clear effect, so the strong bot can no longer pick up lifesteal or Tetanus "on the side" of a damage talent:
+   it has to know what they are worth. Shares of the hero's damage (D) and life (H), read off the combat rules with a typical fight of about five hits.
+   Before, these had fixed weights that meant nothing next to 900 damage. Used by the real-value bot (strong) for talents, badges and items alike */
+const D_=S=>S.dmax*W.dmg,H_=S=>S.dmax*W.dmg*.6,critS=S=>Math.min(.6,(S.crit||0)*1.8);
+const REALK={ls:(x,S)=>x*6*H_(S),killheal:(x,S)=>x/S.maxHp*4*H_(S),killhealP:(x,S)=>x*4*H_(S),dodgeheal:(x,S)=>x/100*4*H_(S),shield:(x,S)=>x/S.maxHp*.6*H_(S),shieldP:(x,S)=>x*.6*H_(S),stun:(x,S)=>x*.5*H_(S),eslow:(x,S)=>x*.8*H_(S),
+ fin:(x,S)=>x*.25*D_(S),adrP:(x,S)=>x*35*D_(S),adr:(x,S)=>x*3.5*W.dmg,openP:(x,S)=>x*.22*D_(S),open:(x,S)=>x*.22*W.dmg,critX:(x,S)=>x*critS(S)*D_(S),critdmg:(x,S)=>x*(S.crit||0)*W.dmg,combo:(x,S)=>x*4*W.dmg,mom:(x,S)=>x*.1*D_(S),counter:(x,S)=>x*.5*D_(S),twice:(x,S)=>x*D_(S),rip:(x,S)=>x*.15*D_(S),
+ bleedC:(x,S)=>x*(S.bleed||0)*W.dmg,bleedP:(x,S)=>x/(1+(S.bleedP||0))*(S.bleedC||0)*(S.bleed||0)*W.dmg,bleedSpd:(x,S)=>x*.5*(S.bleedC||0)*(S.bleed||0)*W.dmg,psn:(x,S)=>x*.5*D_(S),psnP:(x,S)=>x*.5*(S.psn||0)*D_(S),psnSpd:(x,S)=>x*.2*(S.psn||0)*D_(S),psnMax:(x,S)=>x*.05*(S.psn||0)*D_(S),
+ thorns:(x,S)=>x*.7*W.dmg,thornsArm:(x,S)=>x*S.def*.7*W.dmg,xp:(x,S)=>x*.4*D_(S),rgain:(x,S)=>x*.12*D_(S),skp:(x,S)=>x*.15*D_(S),skFree:(x,S)=>x*.15*D_(S),
+ blood:(x,S)=>.4*H_(S)-(S.regen||0)*W.regen,last:(x,S)=>.06*D_(S),called:(x,S)=>.08*D_(S),feint:(x,S)=>.35*D_(S),tincan:(x,S)=>0,steal:(x,S)=>x*D_(S)*.2};
+const WEBK={fifth:(x,S)=>x*.2*D_(S),cull:(x,S)=>x*.8*D_(S),warm:(x,S)=>x*2*D_(S),pace:(x,S)=>x*2*D_(S),expose:(x,S)=>x*3*Math.min(1,(S.crit||0)*3)*D_(S),fresh:(x,S)=>x*.6*D_(S),dodgeSpd:(x,S)=>x*.5*D_(S),reroll:(x,S)=>x*.25*D_(S),
+ legP:(x,S)=>x*Object.values(E.st.eq).filter(i=>i&&i.u).length*D_(S),dr:(x,S)=>x*1.2*H_(S),tough:(x,S)=>x*.6*H_(S),soak:(x,S)=>x*.35*H_(S),wind2:(x,S)=>x*.8*H_(S),overheal:(x,S)=>x*.8*H_(S),blkHeal:(x,S)=>x/100*(S.blk||0)*4*H_(S),critHeal:(x,S)=>x/100*(S.crit||0)*5*H_(S),thornsP:(x,S)=>x*(S.thornsTot||0)*.7*W.dmg};
 function sc(e,S,w=W){let v=0;for(const[k,x]of Object.entries(e||{})){if(typeof x!=='number')continue;
+ if(P.real&&REALK[k]){v+=REALK[k](x,S);continue}
  if(k==='dmgP'||k==='md')v+=x*S.dmax*w.dmg;else if(k==='accP'||k==='ma')v+=x*S.acc*w.acc;else if(k==='evaP'||k==='me')v+=x*(S.eva+(S.evaCut||0))*w.eva;else if(k==='defP'||k==='mr')v+=x*S.def*w.def;else if(k==='hpP'||k==='mh')v+=x*S.maxHp*w.hp;
  else if(k==='regenP')v+=x*S.maxHp*w.regen;else if(k==='thornsArm')v+=x*S.def*w.thorns; /* thorns from Armour scale with the Armour you have */else if(k==='retal')v+=x*S.dmax*w.dmg*.5;else if(k==='scrP')v+=x*(S.scratch||0)*((S.thornsTot||0)*.33+(S.eva||0)*.1)*w.dmg*.3;else if(k==='scratch')v+=x*((S.thornsTot||0)*.33+(S.eva||0)*.1)*w.dmg*.3; /* scratches on dodge */ /* Payback: an extra hit after a landed foe hit */else if(k==='killhealP')v+=x*S.maxHp*w.killheal;else if(k==='trueP')v+=x*S.dmax*w.dmg;else if(k==='mi')v-=x*w.spd*3;else if(k==='aspd')v+=x*S.int*w.spd;else if(k==='regenI')v+=x*(S.regen||0)*w.regen;else if(k==='mc')v+=x*5;
  else if(k==='hpdmg')v+=x*S.maxHp*w.dmg;else if(k==='defDmg')v+=x*S.def*w.dmg;else if(k==='evaDmg')v+=x*S.eva*w.dmg;else if(k==='accDmg')v+=x*S.acc*w.dmg;else if(k==='ghost'&&dirs.includes(4))v-=1e6;else if(k.endsWith('L')&&w[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]])v+=x*E.st.lvl*w[{dmgL:'dmg',accL:'acc',evaL:'eva',defL:'def',hpL:'hp'}[k]];
+ else if(WEBK[k])v+=WEBK[k](x,S);
  else if(k.startsWith('k_'))v+=30;else v+=(w[k]||0)*x}return v}
+const WJ_ON=!!E.wjBag; /* false on builds from before the badges (comparing old and new) */
 let cls='0',dirs=[0],P=PROF.medium,prof='medium';
 const B={t:0,log:[],first:{},tries:{},ko:0,koRecent:[],margin:0,lastBoss:-1e9,pick:null,end:false};
 const L=m=>B.log.push(`${(B.t/3600).toFixed(1)}h L${E.st.lvl} ${m}`);
@@ -101,16 +116,34 @@ function gaV(it,S,w=W){const I=it&&E.ITEMS[it.id];if(!I||!I.ga||S.k_twoh)return 
 /* ---------- talents ---------- */
 function dirF(id){const n=E.N[id];if(!n||!n.dr)return .3;const d=n.dr;if(B.strict&&!d.some(x=>dirs.includes(x)))return 0; /* arena: only the class's own directions */if(dirs.length===1)return d.includes(dirs[0])?1:.05;
  const p=E.classPts(),[A,Bd]=dirs,hasA=d.includes(A),hasB=d.includes(Bd);if(hasA&&hasB)return 1.1;const lag=p[Bd]<.62*p[A];if(hasA)return lag?.01:1;if(hasB)return lag?6:p[Bd]>.9*p[A]?.005:p[Bd]>.8*p[A]?.4:1.5;return lag?.002:.05}
+/* badges and postcards (25.12.2026): what one is worth in a slot, in W units. Badges: measured like a talent. Postcards: the mean of their talents */
+const diffE=(a,b)=>{const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=(b[k]||0)-(a[k]||0);return o};
+function badgeV(id,J){const st=E.st,old=st.wj.s[id],lr=st.tree[id],put=x=>{if(x)st.wj.s[id]=x;else delete st.wj.s[id];E.resetSC()};st.tree[id]=1;put(null);const S0=E.stats(),o0=obj(S0),e0=E.webE();put(J);const v=real(obj(E.stats())-o0,S0)+exotic(diffE(e0,E.webE()),S0);
+ if(!lr)delete st.tree[id];put(old);return v}
+function cardV(J){const S0=E.stats(),L=J.no.map(i=>E.CARD_NOT[i][2]);const sm={...(J.sz===3?E.PC_DIR[J.th]:E.PC_TH[J.th].e)};if(J.ad)sm[J.ad[0]]=(sm[J.ad[0]]||0)+J.ad[1];
+ const ok=J.sz===3?dirs.includes(J.th):E.PC_TH[J.th].d.some(d=>dirs.includes(d)),n=J.n-(J.so||0)-L.length;return(ok?1:.2)*(sc(sm,S0)*n+L.reduce((t,e)=>t+sc(e,S0),0))/J.n}
+function badges(){if(!WJ_ON||B.noBadge||!P.engpass)return;const st=E.st,Q=E.wjBag(),key=Q.map(J=>J.uid).join()+'|'+Object.keys(st.tree).filter(k=>E.N[k]&&E.N[k].k==='socket').join();if(!Q.length||B.badgeKey===key)return;B.badgeKey=key; /* only after a new find or slot */for(let n=0;n<8;n++){let up=null;
+  for(const s of Object.values(E.N))if(s.k==='socket'&&st.tree[s.id]){const cur=st.wj.s[s.id];if(cur&&cur.k==='c')continue;const c=Q.filter(J=>J.k==='c'&&E.wjFits(s.id,J)).map(J=>[cardV(J),J]).sort((a,b)=>b[0]-a[0])[0];
+   if(c&&c[0]>0){up=[s.id,c[1]];break}
+   let bv=cur?badgeV(s.id,cur)*1.1:0,b=null;for(const J of Q)if(J.k!=='c'){const v=badgeV(s.id,J);if(v>bv){bv=v;b=J}}if(b){up=[s.id,b];break}}
+  if(!up)break;E.wjPut(up[0],up[1].uid);B.wjPut=(B.wjPut||0)+1}
+ for(const J of [...Q])if(Q.length>25)E.act('wjsell',J.uid);else break}
+/* value per point of walking to a slot with the best thing in the tin that fits it */
+function slotV(id,p){const Q=E.wjBag();if(!Q.length)return null;const c=Q.filter(J=>J.k==='c'&&E.wjFits(id,J)).map(J=>[cardV(J),J]).sort((a,b)=>b[0]-a[0])[0];if(c)return(trialNodes(p)+c[0]*c[1].n)/(p.length+c[1].n);
+ let b=0;for(const J of Q)if(J.k!=='c')b=Math.max(b,badgeV(id,J));return(trialNodes(p)+b)/p.length}
+/* a full web and a first postcard in the tin: a strong player starts the web over once, now with slots in mind */
+function webAgain(){const st=E.st;if(!WJ_ON||B.noBadge||!P.real||B.webRe||E.stats().spent<E.TREE_CAP||!E.wjBag().some(J=>J.k==='c'&&J.sz===3))return;if(!(st.freeRe>0))return;B.webRe=1;E.act('respec');L('web started over for a postcard')}
 const pickRnd=a=>a.length?a[Math.floor(E.rnd()*a.length)]:null;
-function learn(){let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m);
+function learn(){webAgain();badges();let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m);
  while(S.pts>0&&guard++<400){
   if(P.rnd&&E.rnd()<P.rnd){const c=Object.keys(E.N).filter(id=>E.canAlloc(id,S)&&(P.anyDir||dirF(id)>=.3)&&(!B.strict||dirF(id)>0));const id=pickRnd(c);if(id){E.act('learn',id);S=E.stats();continue}} /* weak: a random point, in any direction (13.12.2026, Lutz) */
   let best=null,bs=-1e9;for(const id in E.N)if(E.canAlloc(id,S)){const f=dirF(id);if(!f)continue;const v=((P.real?trialNodes([id]):sc(E.N[id].e,S,w))+1)*f+E.rnd()*.01;if(v>bs){bs=v;best=id}}if(!best)break;
   /* look ahead (strong): strong notables and keystones up to 6 points away are worth walking to */
-  let bp=null,bpv=bs;if(P.look)for(const id in E.N){const n=E.N[id];if(E.st.tree[id]||(n.k!=='notable'&&n.k!=='key'))continue;const f=dirF(id);if(!f)continue;const p=E.pathTo(id);if(!p.length||p.length>6||p.length>S.pts)continue;
+  let bp=null,bpv=bs;if(P.look)for(const id in E.N){const n=E.N[id];if(E.st.tree[id]||(n.k!=='notable'&&n.k!=='key'&&!(n.k==='socket'&&WJ_ON&&!B.noBadge&&P.real&&E.wjBag().length)))continue;const f=dirF(id);if(!f)continue;const p=E.pathTo(id);if(!p.length||p.length>(n.sz===3&&E.wjBag().some(J=>J.k==='c'&&J.sz===3)?9:6)||p.length>S.pts)continue;
+   if(n.k==='socket'){const v0=slotV(id,p);if(v0==null)continue;const v=(v0+1)*Math.min(...p.map(x=>dirF(x)||.05));if(v>bpv){bpv=v;bp=p}continue}
    let v=0;if(P.real){let fm=1;for(const x of p)fm=Math.min(fm,dirF(x)||.05);v=(trialNodes(p)/p.length+1)*fm}else{for(const x of p){const fx=dirF(x);v+=(sc(E.N[x].e,S,w)+1)*(fx||.05)}v/=p.length}if(v>bpv){bpv=v;bp=p}}
-  if(bp){for(const x of bp)E.act('learn',x);S=E.stats();w=weights(S,m);continue}
-  E.act('learn',best);S=E.stats();w=weights(S,m)}
+  if(bp){for(const x of bp)E.act('learn',x);if(bp.some(x=>E.N[x].k==='socket'))badges();S=E.stats();w=weights(S,m);continue}
+  E.act('learn',best);if(E.N[best]&&E.N[best].k==='socket')badges();S=E.stats();w=weights(S,m)}
  if(S.spent>=E.TREE_CAP&&!E.clsActive()){const o=E.clsOpts();const k=o.includes(cls)?cls:o.find(x=>dirs.every(d=>x.split('-').includes(String(d))))||o.find(x=>x.split('-').includes(String(dirs[0])))||o[0];if(k){E.act('pickcls',k);B.pick=k;L(`class ${k}${k!==cls?' (wanted '+cls+')':''}`);S=E.stats()}}
  if(E.clsActive()){const T=E.clsTree(E.st.cls);guard=0;
   while(E.cPts()>0&&guard++<500){let best=null,bs=-1e9;const c=[];for(const id in T.N)if(E.cCanAlloc(id)){c.push(id);const n=T.N[id],v=sc(n.e,S,w)+(P.noSkill?0:n.k==='skill'?1e6:n.k==='special'?400:n.k==='key'?300:0)+E.rnd()*.01;if(v>bs){bs=v;best=id}}
@@ -524,7 +557,7 @@ function summary(){const S=E.stats(),st=E.st;return{cls,prof,pick:st.cls,fkit:st
 // what the hero ended up with (14.12.2026, Lutz): gear, talent points per direction, notables and keystones, class-tree specials, pet, shop
 function build(){const st=E.st,T=st.cls&&E.clsTree(st.cls);
  return{gear:Object.entries(st.eq).filter(([,v])=>v).map(([k,v])=>({sl:k,n:v.n,r:v.r,set:v.set||null,eng:v.eng?v.eng.k:null,id:v.id,il:v.il||0,so:E.sockN(v),up:E.upLv(v)})),
-  dirs:E.classPts().map(x=>Math.round(x)),big:Object.keys(st.tree).filter(id=>st.tree[id]&&E.N[id]&&(E.N[id].k==='notable'||E.N[id].k==='key')).map(id=>(E.N[id].k==='key'?'K:':'')+E.N[id].n),
+  dirs:E.classPts().map(x=>Math.round(x)),wj:!WJ_ON?[]:Object.entries(st.wj.s).map(([k,J])=>(st.tree[k]?'':'-')+J.k+(J.sz||J.u||J.af.length)),wjN:st.cnt.wj||0,kills:st.cnt.kill,webRe:B.webRe||0,mast:Object.keys(st.tree).filter(id=>E.N[id]&&E.N[id].k==='mastery').length,big:Object.keys(st.tree).filter(id=>st.tree[id]&&E.N[id]&&(E.N[id].k==='notable'||E.N[id].k==='key')).map(id=>(E.N[id].k==='key'?'K:':'')+E.N[id].n),
   ctree:T?Object.keys(st.ctree||{}).filter(id=>st.ctree[id]&&T.N[id]&&T.N[id].k!=='small'&&T.N[id].k).map(id=>T.N[id].k+':'+T.N[id].n):[],
   pet:st.pets&&st.pets.act,crafts:st.cnt&&st.cnt.craft||{},lad:st.morna&&st.morna.lad||{},home:st.home,flat:E.flatSt(),food:[st.pkM,st.pkX]}}
 return{run,reset,B,summary,learn,PROF}})();
