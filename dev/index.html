@@ -3065,9 +3065,9 @@ const KS={wreck:{mul:1.35,prec:.5,apen:.4},hs:{mul:2,crit:.5},sugar:{spd:1.4,cos
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
 const HYK=[{n:'Called Shot',e:{called:1}},{n:'Feint',e:{feint:1}},{n:'Pickpocket',e:{pick:1}},{n:'Tin-Can Armour',e:{tincan:1}},{n:'Unbreakable',e:{unbreak:1}},{n:'Bloodthirst',e:{blood:1}}];
 /* outer hybrid keystones and notables (the big wheel between each direction and the next, out on the rim). 25.12.2026 (Lutz): keystones are one rule each, notables at most two values */
-const HYK2=[{n:'Glass Cannon',e:{glass:1}},{n:'Flow State',e:{flow:1}},{n:'Five-Finger Discount',e:{fivef:1}},{n:'Duct Tape Everything',e:{gearx:.25,duct:1}},{n:'Built Like a Fridge',e:{fridge:1}},{n:'Last Stand',e:{last:1}}];
+const HYK2=[{n:'Glass Cannon',e:{glass:1}},{n:'Flow State',e:{flow:1}},{n:'Five-Finger Discount',e:{fivef:1}},{n:'Duct Tape Everything',e:{gearx:.18,duct:1}},{n:'Built Like a Fridge',e:{fridge:1}},{n:'Last Stand',e:{last:1}}];
 const HYN2=[[{n:'Measured Swing',e:{dmgP:.12,accP:.12}},{n:'Exploit',e:{critX:.15,apen:.06}}],[{n:'Quick Draw',e:{openP:.25,aspd:.04}},{n:'Read the Room',e:{evaP:.12,crit:.03}}],
- [{n:'Light Fingers',e:{steal:.02}},{n:'Market Runner',e:{evaP:.12,mc:.1}}],[{n:'Reinforced Pockets',e:{gearx:.2}},{n:'Scrap Plating',e:{defP:.16,matx:.15}}],
+ [{n:'Light Fingers',e:{steal:.02}},{n:'Market Runner',e:{evaP:.12,mc:.1}}],[{n:'Reinforced Pockets',e:{gearx:.12}},{n:'Scrap Plating',e:{defP:.16,matx:.15}}],
  [{n:'Thick and Thin',e:{defP:.12,hpP:.1}},{n:'Bandaged Up',e:{regenI:.2,blk:.04}}],[{n:'Big Breakfast',e:{hpP:.1,dmgP:.08}},{n:'Pain Is Fuel',e:{adrP:.007}}]];
 const KD=(up,down)=>`${up}<br><span class="down">Drawback: ${down}</span>`;
 const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,twice:.5,rip:1};
@@ -4208,15 +4208,15 @@ const BR                                                                        
   e:{th:'feet',no:[{n:'Ticket Inspector Radar',e:{dodgeheal:2.5}},{n:'Ghost',key:1,e:{ghost:1}},{n:'Parkour',e:{evaP:.15,evaDmg:.015}}]},g1:{th:'tempo',no:[{n:'Double Espresso',e:{aspd:.09}},{n:'Rush Hour',e:{pace:.025}}]},
   g2:{th:'claw',no:[{n:'Cat Flap',e:{scrP:.6}},{n:'Nine Lives, Six Left',e:{eslow:.05,hpP:.06}}]},
   k2:{th:'claw',no:[{n:'Stray Cat Strut',key:1,e:{scratch:.35,scrP:.9,mh:-.2}}]},k3:{th:'feet',no:[{n:'Not Even There',key:1,e:{untouch:1}}]}}},
- {n:'Scrounging',c:'#c58cf2',s:{coin:1,gearx:.008},alt:{loot:.03,dmg:1},lv:{stk:1},W:{ /* 14.12.2026 (Lutz): Scrounging small talents +0.8% gear values, every second +1 Damage (grows outward), so scroungers can fight */
-  a1:{th:'finds',no:[{n:'Lucky Find',e:{loot:.2,gearx:.14}}]},a2:{th:'coins',no:[{n:'Coins Under the Sofa',e:{coin:3,gearx:.06}}]},
-  b1:{th:'gear',no:[{n:'Magpie',e:{gearx:.26}},{n:'Dumpster Diver',e:{gearx:.18,loot:.15}}]},b2:{th:'pantry',no:[{n:'Pocket Pantry',e:{brd:4}},{n:'Packed Lunch',e:{savefood:.25}}]},
-  m:{th:'coins',no:[{n:'Haggler',e:{mc:.15}},{n:'Working the System',key:1,e:{wts:1}},{n:'Deposit Bottles',e:{coin:4,dmgP:.1}}]},t1:{th:'gear',no:[{n:'Borrowed Toolbox',e:{gearx:.18}}]},t2:{th:'study',no:[{n:'Evening Course',e:{xp:.1}}]},
+ {n:'Scrounging',c:'#c58cf2',s:{coin:1,gearx:.005},alt:{loot:.03,dmg:1},lv:{stk:1},W:{ /* 25.12.2026 (class balance): gear values on the whole web about 40% lower; stacked they more than tripled everything worn and made the Scrounging classes 2-6x as strong as the bosses ask for */ /* 14.12.2026 (Lutz): Scrounging small talents +0.5% (was 0.8%) gear values, every second +1 Damage (grows outward), so scroungers can fight */
+  a1:{th:'finds',no:[{n:'Lucky Find',e:{loot:.2,gearx:.08}}]},a2:{th:'coins',no:[{n:'Coins Under the Sofa',e:{coin:3,gearx:.04}}]},
+  b1:{th:'gear',no:[{n:'Magpie',e:{gearx:.16}},{n:'Dumpster Diver',e:{gearx:.11,loot:.15}}]},b2:{th:'pantry',no:[{n:'Pocket Pantry',e:{brd:4}},{n:'Packed Lunch',e:{savefood:.25}}]},
+  m:{th:'coins',no:[{n:'Haggler',e:{mc:.15}},{n:'Working the System',key:1,e:{wts:1}},{n:'Deposit Bottles',e:{coin:4,dmgP:.1}}]},t1:{th:'gear',no:[{n:'Borrowed Toolbox',e:{gearx:.11}}]},t2:{th:'study',no:[{n:'Evening Course',e:{xp:.1}}]},
   o0:{th:'study',no:[{n:'Shift Work',e:{offh:3,xp:.08}},{n:'Night Bus Reading',e:{xp:.08,dmgP:.1}}]},o1:{th:'finds',no:[{n:'Rumour Mill',e:{rare:1}}]},o2:{th:'coins',no:[{n:'Sock Drawer',e:{intr:.01}},{n:'Exact Change',e:{mc:.08,dmgP:.1}}]},
-  o3:{th:'finds',no:[{n:'Coupon Clipper',e:{dupe:.12}},{n:'Bin Day',e:{matx:.3}}]},o4:{th:'pantry',no:[{n:'Lost Property',e:{gearx:.16,loot:.1}},{n:'Stash Spot',e:{feed:.25,stk:2}}]},
-  o5:{th:'gear',no:[{n:'Skip Diving',e:{gearx:.42}},{n:'Hoarder',key:1,e:{hoard:1}},{n:'Bottle Bank Run',e:{legP:.03}}]},
-  x1:{th:'gear',no:[{n:'Turned Inside Out',e:{gearx:.22,resA:.05}},{n:'Three-Coat Trick',e:{defP:.12,hpP:.1}}]},x2:{th:'tricks',no:[{n:'Life Hack',e:{skp:.2}},{n:'Caffeine Budget',e:{rgain:.25}}]},
-  k:{th:'gear',no:[{n:'Sunday Best',key:1,e:{gearx:.4,mh:-.12}}]}}},
+  o3:{th:'finds',no:[{n:'Coupon Clipper',e:{dupe:.12}},{n:'Bin Day',e:{matx:.3}}]},o4:{th:'pantry',no:[{n:'Lost Property',e:{gearx:.1,loot:.1}},{n:'Stash Spot',e:{feed:.25,stk:2}}]},
+  o5:{th:'gear',no:[{n:'Skip Diving',e:{gearx:.24}},{n:'Hoarder',key:1,e:{hoard:1}},{n:'Bottle Bank Run',e:{legP:.03}}]},
+  x1:{th:'gear',no:[{n:'Turned Inside Out',e:{gearx:.14,resA:.05}},{n:'Three-Coat Trick',e:{defP:.12,hpP:.1}}]},x2:{th:'tricks',no:[{n:'Life Hack',e:{skp:.2}},{n:'Caffeine Budget',e:{rgain:.25}}]},
+  k:{th:'gear',no:[{n:'Sunday Best',key:1,e:{gearx:.28,mh:-.12}}]}}},
  {n:'Thick Skin',c:'#6fb7ff',s:{def:1},alt:{def:1,dmg:1},f0:{def:1,thorns:1},lv:{defL:.05},W:{
   a1:{th:'plate',no:[{n:'Thick Hide',e:{def:3,armdmg:.25}},{n:'Bin-Lid Shield',e:{blk:.06}}]},b1:{th:'spikes',no:[{n:'Thorny Hoodie',e:{thorns:4,thornsP:.12}}]},b2:{th:'plate',no:[{n:'Iron Skin',e:{defP:.18}}]},
   d1:{th:'spikes',no:[{n:'Barbed-Wire Jacket',e:{thornsArm:.15}},{n:'Concrete Wall',e:{retal:.14}}]},d2:{th:'plate',no:[{n:'Bulwark',e:{defP:.1,hpP:.08}},{n:'Hold the Line',e:{dr:.05}}]},k1:{th:'spikes',no:[{n:'Razor Wire',key:1,e:{thornsArm:.5,razor:1}}]},
@@ -4250,11 +4250,11 @@ const WTH                                                        ={
  tempo:{n:'Tempo',sm:[{spd:.02,dmg:.7},{eva:2,evaP:.01}],m:[{aspd:.04},{pace:.01},{resp:.25},{charge:.08}]},
  back:{n:'Backchat',sm:[{eva:2,evaP:.01},{eva:1.6,rip:.012}],m:[{counter:.05},{rip:.15},{dodgeheal:1},{eslow:.03}]},
  claw:{n:'Claws Out',sm:[{eva:2,evaP:.01},{scratch:.01,scrP:.04}],m:[{scratch:.12},{scrP:.3},{evaDmg:.008},{thornsArm:.1}]},
- finds:{n:'Keen on Bins',sm:[{loot:.02,dmg:1.2},{coin:.6,gearx:.011}],m:[{loot:.1},{rare:.25},{dupe:.05},{steal:.01}]},
- coins:{n:'Small Change',sm:[{coin:.8,gearx:.011},{dmg:1.2,loot:.015}],m:[{coin:2},{mc:.06},{intr:.005},{matx:.15}]},
- gear:{n:'Hand-Me-Downs',sm:[{gearx:.013},{dmg:1.1,gearx:.004}],m:[{gearx:.12},{resA:.05},{legP:.012},{hpP:.06}]},
- study:{n:'Evening Classes',sm:[{xp:.006,dmg:1.2},{gearx:.011,coin:.5}],m:[{xp:.08},{offh:2},{rgain:.1},{skp:.1}]},
- pantry:{n:'Deep Pockets',sm:[{gearx:.011,dmg:.8},{dmg:1.2,stk:.2}],m:[{brd:2},{stk:2},{savefood:.1},{meatC:.2}]},
+ finds:{n:'Keen on Bins',sm:[{loot:.02,dmg:1.2},{coin:.6,gearx:.007}],m:[{loot:.1},{rare:.25},{dupe:.05},{steal:.01}]},
+ coins:{n:'Small Change',sm:[{coin:.8,gearx:.007},{dmg:1.2,loot:.015}],m:[{coin:2},{mc:.06},{intr:.005},{matx:.15}]},
+ gear:{n:'Hand-Me-Downs',sm:[{gearx:.008},{dmg:1.1,gearx:.003}],m:[{gearx:.07},{resA:.05},{legP:.012},{hpP:.06}]},
+ study:{n:'Evening Classes',sm:[{xp:.006,dmg:1.2},{gearx:.007,coin:.5}],m:[{xp:.08},{offh:2},{rgain:.1},{skp:.1}]},
+ pantry:{n:'Deep Pockets',sm:[{gearx:.007,dmg:.8},{dmg:1.2,stk:.2}],m:[{brd:2},{stk:2},{savefood:.1},{meatC:.2}]},
  plate:{n:'Padding',sm:[{def:1.2,defDmg:.01},{def:1.2,dmg:1}],m:[{defP:.08},{dr:.025},{defDmg:.1},{defHp:1}]},
  spikes:{n:'Prickly',sm:[{def:1,thorns:1.5},{def:1,thornsArm:.012}],m:[{thornsP:.15},{thornBleed:.1},{retal:.06},{armdmg:.12}]},
  shield:{n:'Hold It Up',sm:[{def:1.2,dmg:1},{def:1.2,shieldP:.004}],m:[{shieldP:.04},{blk:.025},{blkHeal:.6},{soak:.12}]},
@@ -4266,10 +4266,10 @@ const WTH                                                        ={
  tricks:{n:'Party Tricks',sm:[{dmg:.7,hp:2},{dmg:.5,rgain:.008}],m:[{skp:.12},{rgain:.12},{skFree:.08},{aspd:.03}]}};
 /* Hybrid rings: notables on the middle ring between a direction and the next (the keystones HYK/HYK2 and the outer notables HYN2 are in 07-items.ts) */
 const HYN1           =[[{n:'Good Angle',e:{dmgP:.06,crit:.03}},{n:'Loaded Swing',e:{openP:.2}}],[{n:'Moving Target',e:{accP:.08,evaP:.08}},{n:'Flick of the Wrist',e:{aspd:.05}}],
- [{n:'Pocket Dial',e:{steal:.012}},{n:'Shortcut Through the Bins',e:{evaP:.09,loot:.08}}],[{n:'Patched Up',e:{gearx:.14}},{n:'Recycled Armour',e:{defP:.1,matx:.12}}],
+ [{n:'Pocket Dial',e:{steal:.012}},{n:'Shortcut Through the Bins',e:{evaP:.09,loot:.08}}],[{n:'Patched Up',e:{gearx:.08}},{n:'Recycled Armour',e:{defP:.1,matx:.12}}],
  [{n:'Wax Jacket',e:{resA:.08}},{n:'Onion Layers',e:{defP:.08,hpP:.06}}],[{n:'Red Mist',e:{dmgP:.06,ls:.01}},{n:'Beer Belly Bump',e:{hpdmg:.018}}]];
 /* small talents on the hybrid rings and the ways to them: one value of each side */
-const HY_S       =[{dmg:1,acc:1.6},{acc:1.6,eva:1.6},{eva:1.6,gearx:.006},{gearx:.006,def:.8},{def:.8,hp:4},{hp:4,dmg:1}];
+const HY_S       =[{dmg:1,acc:1.6},{acc:1.6,eva:1.6},{eva:1.6,gearx:.004},{gearx:.004,def:.8},{def:.8,hp:4},{hp:4,dmg:1}];
 /* Ring shapes: n places, r radius (units), nk places that hold notables or the keystone (0 = entry side); open = the last place is missing, so the
    ring is two arms; line = a twig of n places that leads away from its ring */
 const SHAPE                                                                ={tri:{n:3,r:.5,nk:[]},w6:{n:6,r:.75,nk:[3]},w62:{n:6,r:.86,nk:[2,4]},w7:{n:7,r:.93,nk:[3,4]},w8:{n:8,r:1,nk:[3,5]},w10:{n:10,r:1.35,nk:[3,5,7]},w12:{n:12,r:1.7,nk:[4,6,8]},
@@ -4523,7 +4523,7 @@ const CLASS_E=[{dmgP:.075},{accP:.1},{evaP:.1},{loot:.1,coin:1,accP:.06},{defP:.
 const CLASSES={0:'Slugger',1:'Sharpshooter',2:'Runner',3:'Scavenger',4:'Doorman',5:'Survivor',
  '0-1':'Big Hitter','0-2':'Brawler','0-3':'Scrapper','0-4':'Bulldozer','0-5':'Prizefighter','1-2':'Skirmisher','1-3':'Bounty Hunter','1-4':'Sentry','1-5':'Watchman',
  '2-3':'Hustler','2-4':'Bodyguard','2-5':'Courier','3-4':'Squatter','3-5':'Forager','4-5':'Juggernaut'};
-const CT_ROOT={'0-4':{mh:.4,mr:.6,ma:.25},'0-5':{ma:.5,md:.3},'1-4':{md:.5,accDmg:.08},'1-5':{ma:.3,md:.4,accDmg:.08,hpdmg:.02},'2':{evaDmg:.03,md:.2},'2-4':{evaDmg:.08,ma:.3,md:.55},'2-5':{ma:.3,md:.5},'3-4':{mh:.4,mr:.5,defDmg:.2,md:.1},'3-5':{mh:.3,mr:.6,ma:.3,md:.2},'4-5':{ma:.6,hpdmg:.035}}; /* 14.12.2026 (Lutz): extra start-node bonus for the classes that died to Chair Eileen: Max HP (mh) and Armour (mr) multipliers; Squatter also +20% of Armour as damage (defDmg) and +10% damage (md) */ /* 16.12.2026 (B2, Big Gaz): the Thick Skin hybrids hit too softly for his regeneration and the cans: Bulldozer +25% Accuracy, Sentry +35% damage and 8% of Accuracy as damage, Bodyguard 8% of Evasion as damage, +30% Accuracy and +20% damage, Juggernaut +35% Accuracy and 1.5% of Max HP as damage */ /* 18.12.2026 (K3, Hafenost bosses): seven classes never reached Miniboss 1 in 180 bot hours because they hit too softly for the region (Brunhilde/Kevin: Armour 883, Evasion 1240): Prizefighter +50% Accuracy, +30% damage; Runner 3% of Evasion as damage, +20% damage; Courier +30% Accuracy, +50% damage; Forager +30% Accuracy, +20% damage; Sentry damage 35% -> 50%; Bodyguard damage 20% -> 55%; Juggernaut Accuracy 35% -> 60%, Max HP as damage 1.5% -> 3.5% */ /* 22.12.2026 (step 4 part 4): Watchman had no damage bonus at all (Aim and Stamina bring none) and needed 36-49 tries for the first district miniboss: +30% Accuracy, +40% damage, 8% of Accuracy and 2% of Max HP as damage */
+const CT_ROOT={'0':{mh:.8,md:.2,ma:.1},'0-1':{mh:.5,md:.15},'0-3':{mh:.3,md:.1},'0-4':{mh:.6,mr:.6,ma:.25,md:.4},'0-5':{mh:.2,ma:.5,md:.6},'1':{mh:1,md:.5,accDmg:.05},'1-2':{mh:.5,md:.3,evaDmg:.03,accDmg:.05},'1-3':{mh:.2},'1-4':{mh:.4,md:.6,accDmg:.08},'1-5':{mh:.25,ma:.3,md:.5,accDmg:.08,hpdmg:.02},'2':{mh:1.2,me:.3,md:.2,evaDmg:.03},'2-3':{mh:.8},'2-4':{mh:.8,mr:.6,me:.2,ma:.3,md:.6,evaDmg:.08},'2-5':{ma:.3,md:.5},'3-4':{mh:.3,mr:.2},'3-5':{mh:.2,mr:.3,ma:.3,md:.1},'4-5':{mh:.4,ma:.6,md:.5,hpdmg:.035}}; /* 25.12.2026 (Lutz: class balance, B2; bot and test/node/strength.mjs, new talent web): the Muscle, Aim and Hustle classes had hardly any Max HP and were knocked out in every new area, so they start with more; Squatter and Forager, by far the strongest, start with less. History: */ /* 14.12.2026 (Lutz): extra start-node bonus for the classes that died to Chair Eileen: Max HP (mh) and Armour (mr) multipliers; Squatter also +20% of Armour as damage (defDmg) and +10% damage (md) */ /* 16.12.2026 (B2, Big Gaz): the Thick Skin hybrids hit too softly for his regeneration and the cans: Bulldozer +25% Accuracy, Sentry +35% damage and 8% of Accuracy as damage, Bodyguard 8% of Evasion as damage, +30% Accuracy and +20% damage, Juggernaut +35% Accuracy and 1.5% of Max HP as damage */ /* 18.12.2026 (K3, Hafenost bosses): seven classes never reached Miniboss 1 in 180 bot hours because they hit too softly for the region (Brunhilde/Kevin: Armour 883, Evasion 1240): Prizefighter +50% Accuracy, +30% damage; Runner 3% of Evasion as damage, +20% damage; Courier +30% Accuracy, +50% damage; Forager +30% Accuracy, +20% damage; Sentry damage 35% -> 50%; Bodyguard damage 20% -> 55%; Juggernaut Accuracy 35% -> 60%, Max HP as damage 1.5% -> 3.5% */ /* 22.12.2026 (step 4 part 4): Watchman had no damage bonus at all (Aim and Stamina bring none) and needed 36-49 tries for the first district miniboss: +30% Accuracy, +40% damage, 8% of Accuracy and 2% of Max HP as damage */
 const CLASS_D={0:'Hits first, asks never.',1:'Never misses a pigeon twice.',2:'Gone before the trouble arrives.',3:'Finds coins where others find bins.',4:'Nobody gets past.',5:'Still standing after everyone else went home.',
  '0-1':'Aims for the chin and finds it.','0-2':'Throws a punch, then is somewhere else.','0-3':'Fights for scrap and keeps the scrap.','0-4':'Goes through doors, not round them.','0-5':'Goes the full twelve rounds.',
  '1-2':'Shoots and moves before you can reply.','1-3':'Every pest has a price on its head.','1-4':'Holds the post and watches the gate.','1-5':'Awake all night, eyes on everything.',
@@ -4598,8 +4598,8 @@ const CT_CROSS=[['Bench Press','Deadlift','Clean and Jerk'],['Spirit Level','Plu
 const CT_MAIN=['dmgP','accP','evaP','loot','defP','hpP'];
 const CT_PAIR={'0-1':[['Measured Punch'],['Clean Contact',{crit:.03}]],'0-2':[['Jab and Move'],['Scuffle',{twice:.04}]],'0-3':[['Rough Trade'],['Bin Fight',{coin:2}]],'0-4':[['Shoulder Charge',{spd:.05,mh:.15}],['Hard Hat',{thornsArm:.08,mr:.25}]],'0-5':[['Gym Membership'],['Protein Shake',{ls:.005}]],
  '1-2':[['Running Shot'],['Light Trigger',{evaDmg:.01,accDmg:.005}]],'1-3':[['Price Spotter'],['Keen Bargain',{xp:.05}]],'1-4':[['Lookout Post'],['Steady Stance',{blk:.015}]],'1-5':[['Night Vision'],['Patient Watch',{regenP:.00033,regen:.5}]],
- '2-3':[['Fast Change'],['Market Dash',{loot:.05}]],'2-4':[['Shove Past'],['Padded Trainers',{evaDmg:.015,defDmg:.01,counter:.05,scratch:.3}]],'2-5':[['Cardio'],['Second Lap',{dodgeheal:1}]],'3-4':[['Squatter’s Rights',{accP:.08,defDmg:.04,mh:.15}],['Found Plywood',{defDmg:.08,matx:.05,mr:.25}]],
- '3-5':[['Pantry Raid',{mh:.15,mr:.25}],['Foraged Lunch',{killhealP:.005,dmgP:.03,hpdmg:.015}]],'4-5':[['Thick Coat'],['Hot Water Bottle',{shieldP:.02}]]};
+ '2-3':[['Fast Change'],['Market Dash',{loot:.05}]],'2-4':[['Shove Past'],['Padded Trainers',{evaDmg:.015,defDmg:.01,counter:.05,scratch:.3}]],'2-5':[['Cardio'],['Second Lap',{dodgeheal:1}]],'3-4':[['Squatter’s Rights',{accP:.08,defDmg:.02,mh:.15}],['Found Plywood',{defDmg:.04,matx:.05,mr:.15}]],
+ '3-5':[['Pantry Raid',{mh:.15,mr:.25}],['Foraged Lunch',{killhealP:.005,dmgP:.03,hpdmg:.01}]],'4-5':[['Thick Coat'],['Hot Water Bottle',{shieldP:.02}]]};
 /* 0.124 (Ari): Wrecking Ball damage ×1.35 (was 1.5), Haymaker ×1.65 (was 2), Last Stand ×1.25 (was 1.5); Rusty Nail 5% Tetanus; Adrenaline and Pain Is Fuel give % damage per 1% missing HP (adrP); Expired Gym Membership +6% Accuracy; Exploit crits deal 15% more (critX); Spotter first hit +10% (openP); Pinpoint crits +50 */
 /* 0.124 (Ari): pure Slugger keystones cost more: Swing for the Fences Accuracy ×0.75, Heavy Bag Rounds attacks 15% slower, so a Slugger wants Accuracy, Hustle speed or Tetanus */
 /* 0.124 (Ari): Muscle damage in the classes about 25% lower (class bonus, small talents, notables, keystones); the talent web is unchanged */
@@ -4621,7 +4621,7 @@ const CT_KEY={0:[['Swing for the Fences',{md:.25,ma:-.25,lowf:1}],['Heavy Bag Ro
  '2-3':[['Quick Hands',{mi:-.1,mc:-.15}],['Five-Pound Note',{mc:.4,me:-.1}],['Street Smart',{me:.15,loot:.15,md:-.1}]],
  '2-4':[['Take the Hit',{mr:.3,defDmg:.04,me:-.2,scratch:.2}],['Sidestep',{me:.25,evaDmg:.03,md:-.05}],['Escort Duty',{me:.15,mr:.15,counter:.15,mi:.05,scratch:.2}]], /* 0.122: Bodyguard hits back */
  '2-5':[['Next-Day Delivery',{mi:-.1,mh:-.12}],['Long Route',{mh:.25,me:-.1}],['Signed For',{me:.12,mh:.12,md:-.1}]],
- '3-4':[['Possession',{mr:.3,defDmg:.12,mh:.15,mc:-.15}],['Nine-Tenths',{loot:.2,gearx:.15,md:-.05}],['Boarded Windows',{mr:.15,mh:.15,thornsArm:.4,mi:.08}]], /* 0.122: Squatter gets damage from Armour and thorns; 14.12.2026 (Lutz): more of it (Possession 8% → 12%, Squatter's Rights 2% → 4%, Found Plywood 5% → 8%); 14.12.2026 (Lutz): more survival (Max HP on Squatter's Rights, Possession, Boarded Windows; Armour on Found Plywood) */
+ '3-4':[['Possession',{mr:.2,defDmg:.06,mh:.15,mc:-.15}],['Nine-Tenths',{loot:.2,gearx:.15,md:-.05}],['Boarded Windows',{mr:.15,mh:.15,thornsArm:.4,mi:.08}]], /* 0.122: Squatter gets damage from Armour and thorns; 14.12.2026 (Lutz): more of it (Possession 8% → 12%, Squatter's Rights 2% → 4%, Found Plywood 5% → 8%); 14.12.2026 (Lutz): more survival (Max HP on Squatter's Rights, Possession, Boarded Windows; Armour on Found Plywood) */
  '3-5':[['Wild Garlic',{mh:.35,mr:.15,mc:-.15}],['Full Basket',{loot:.25,me:-.1}],['Hedge Feast',{mh:.12,mr:.2,xp:.15,md:-.05}]] /* 14.12.2026 (Lutz): Forager turns its big Max HP into damage (Foraged Lunch +3% damage, +1.5% of Max HP per hit), Hedge Feast damage −10% → −5%; 14.12.2026 (Lutz): more survival (Pantry Raid Max HP + Armour, Wild Garlic Max HP 25% → 35% + Armour, Hedge Feast Armour) */,
  '4-5':[['Unstoppable',{mh:.25,mi:.1}],['Tank Treads',{mr:.3,me:-.2}],['Steamroller',{mr:.15,mh:.15,md:-.12}]]};
 /* special keystones: one rule each, no drawback (k_* flags, read in stats(), the gear loop and combat) */

@@ -834,9 +834,9 @@ const KS={wreck:{mul:1.35,prec:.5,apen:.4},hs:{mul:2,crit:.5},sugar:{spd:1.4,cos
 /* hybrid keystones: one in the cross-over wheel between each direction and the next (Muscle+Aim, Aim+Hustle, ...) */
 const HYK=[{n:'Called Shot',e:{called:1}},{n:'Feint',e:{feint:1}},{n:'Pickpocket',e:{pick:1}},{n:'Tin-Can Armour',e:{tincan:1}},{n:'Unbreakable',e:{unbreak:1}},{n:'Bloodthirst',e:{blood:1}}];
 /* outer hybrid keystones and notables (the big wheel between each direction and the next, out on the rim). 25.12.2026 (Lutz): keystones are one rule each, notables at most two values */
-const HYK2=[{n:'Glass Cannon',e:{glass:1}},{n:'Flow State',e:{flow:1}},{n:'Five-Finger Discount',e:{fivef:1}},{n:'Duct Tape Everything',e:{gearx:.25,duct:1}},{n:'Built Like a Fridge',e:{fridge:1}},{n:'Last Stand',e:{last:1}}];
+const HYK2=[{n:'Glass Cannon',e:{glass:1}},{n:'Flow State',e:{flow:1}},{n:'Five-Finger Discount',e:{fivef:1}},{n:'Duct Tape Everything',e:{gearx:.18,duct:1}},{n:'Built Like a Fridge',e:{fridge:1}},{n:'Last Stand',e:{last:1}}];
 const HYN2=[[{n:'Measured Swing',e:{dmgP:.12,accP:.12}},{n:'Exploit',e:{critX:.15,apen:.06}}],[{n:'Quick Draw',e:{openP:.25,aspd:.04}},{n:'Read the Room',e:{evaP:.12,crit:.03}}],
- [{n:'Light Fingers',e:{steal:.02}},{n:'Market Runner',e:{evaP:.12,mc:.1}}],[{n:'Reinforced Pockets',e:{gearx:.2}},{n:'Scrap Plating',e:{defP:.16,matx:.15}}],
+ [{n:'Light Fingers',e:{steal:.02}},{n:'Market Runner',e:{evaP:.12,mc:.1}}],[{n:'Reinforced Pockets',e:{gearx:.12}},{n:'Scrap Plating',e:{defP:.16,matx:.15}}],
  [{n:'Thick and Thin',e:{defP:.12,hpP:.1}},{n:'Bandaged Up',e:{regenI:.2,blk:.04}}],[{n:'Big Breakfast',e:{hpP:.1,dmgP:.08}},{n:'Pain Is Fuel',e:{adrP:.007}}]];
 const KD=(up,down)=>`${up}<br><span class="down">Drawback: ${down}</span>`;
 const FIN_AT=.25,COMBO_MAX=10,STUN_DELAY=.5,BLEED_T=3,INT_CAP=20,CAP2={stun:.5,twice:.5,rip:1};

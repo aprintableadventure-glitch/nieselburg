@@ -21,8 +21,9 @@ function fight(json,aid,x,alt){E.loadSave(JSON.parse(json));const st=E.st,A=E.AR
   try{E.act('stop');E.act('mbuy','energy:3');E.act('pocket','energy');if(alt)E.act('loadout',1);st.hp=E.stats().maxHp;E.act('boss',aid);if(!(st.act&&st.act.boss))throw new Error('boss did not start: '+aid);
     let t=0;while(st.act&&st.act.boss&&t<260){E.tick(.25);t+=.25}return{win:!!st.flags['boss_'+aid],t}}
   finally{m.hp=hp;m.dm=dm;E.setSim(false)}}
-const rate=(j,a,x,alt,n=N)=>{let w=0;for(let i=0;i<n;i++)if(fight(j,a,x,alt).win)w++;return w/n};
-function half(j,a,alt){let lo=Math.log(.15),hi=Math.log(6);for(let i=0;i<7;i++){const mid=(lo+hi)/2;if(rate(j,a,Math.exp(mid),alt)>=.5)lo=mid;else hi=mid}return Math.exp((lo+hi)/2)}
+/* at least half of the fights won? stops as soon as the answer is certain */
+const wins=(j,a,x,alt)=>{let w=0,l=0;const h=Math.ceil(N/2);while(w<h&&l<=N-h){if(fight(j,a,x,alt).win)w++;else l++}return w>=h};
+function half(j,a,alt){let lo=Math.log(.15),hi=Math.log(15);for(let i=0;i<8;i++){const mid=(lo+hi)/2;if(wins(j,a,Math.exp(mid),alt))lo=mid;else hi=mid}return Math.exp((lo+hi)/2)}
 const files=fs.readdirSync(dir).filter(f=>f.endsWith('.json')&&f.startsWith(only)).sort();
 for(const f of files){const [cls,seed,at]=f.split('.'),j=fs.readFileSync(path.join(dir,f),'utf8');E.seedRng(7);E.loadSave(JSON.parse(j));const aid=STAGE[at](E.st);if(!aid)continue;
   const n0=half(j,aid,0),n1=half(j,aid,1),x=Math.max(n0,n1);E.loadSave(JSON.parse(j));if(n1>n0)E.act('loadout',1);const S=E.stats();
