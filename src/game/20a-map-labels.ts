@@ -2,13 +2,17 @@
    (level above the circle, name and progress below), so on full maps they ran into each other, under other circles or off the edge.
    Now each area tries a few places (below, above, beside, long names on two lines, a little to the left or right) and the set with the
    least overlap wins. The usual place costs nothing, so labels with enough room stay where they always were.
-   Widths are estimated and the progress line always counts with its longest text, so nothing moves while you fight. */
+   Widths are added up letter by letter (an average let names with many wide letters run into their neighbour), and the progress line always counts with its longest text, so nothing moves while you fight. */
 type LabBox=[number,number,number,number]; /* left, top, right, bottom */
 type LabLine={k:'lv'|'n'|'p',x:number,y:number,an:string,t:string};
 type LabSpot={c:number,L:LabLine[],B:LabBox[]};
-const MAP_W=640,MAP_H=440,LAB_FS={lv:12,n:16,p:13},LAB_CH=.56, /* average letter width in Rubik 600, per font size */
+const MAP_W=640,MAP_H=440,LAB_FS={lv:12,n:16,p:13},LAB_CH=.63, /* letter width in Rubik 600, per font size: LAB_CW, else LAB_CH */
  LAB_LONG={lv:'Lv 000–000',p:'Cleared · ★10'};
-const labBox=(x:number,y:number,t:string,fs:number,an='middle'):LabBox=>{const w=t.length*fs*LAB_CH,l=an==='middle'?x-w/2:an==='end'?x-w:x;return [l,y-fs*.92,l+w,y+fs*.26]};
+/* letters by width in hundredths of the font size, measured in the browser */
+const LAB_CW:Dict<number>={};([[22,' '],[26,'’‘'],[28,'il,:.!'],[30,'jI'],[34,'·()'],[44,'frt'],[49,'1-'],[54,'sz/'],[57,'acevykx7?–'],[60,'oL'],[73,'&U'],[70,'AOQDGNBCRVX'],[74,'H'],[83,'MWw'],[91,'m'],[104,'★']] as [number,string][])
+ .forEach(([w,t])=>{for(const c of t)LAB_CW[c]=w/100});
+const labW=(t:string)=>{let w=0;for(const c of t)w+=LAB_CW[c]??LAB_CH;return w};
+const labBox=(x:number,y:number,t:string,fs:number,an='middle'):LabBox=>{const w=labW(t)*fs,l=an==='middle'?x-w/2:an==='end'?x-w:x;return [l,y-fs*.92,l+w,y+fs*.26]};
 const labHit=(a:LabBox,b:LabBox)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
 /* a long name on two lines: after a colon, else at the space that makes the lines most equal */
 function labSplit(n:string):string[]|null{const c=n.indexOf(': ');if(c>0)return [n.slice(0,c+1),n.slice(c+2)];
