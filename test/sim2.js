@@ -8,8 +8,10 @@
 // All profiles: Day and Night shift only, the game's real XP penalty, K.O. brake, sells unused gear, keeps materials.
 window.BOT2=(function(){const E=window.__ew;
 const BOSSES=[['bunker','Big Red'],['toilet','Saint Pidge'],['roof','Chair Eileen'],['busstop','Big Gaz']];
+// koCap (25.12.2026): how many levels below the hero K.O.s may push the area choice. Without it a hero with little HP climbed to 80 and then farmed
+//   the Public Toilet for over 100 hours, although areas near its level gave three times the XP; an area that knocks it out twice still gets its hour off
 const PROF={
- strong:{trade:1,real:1,engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
+ strong:{koCap:20,trade:1,real:1,engpass:1,caps:1,look:1,rnd:0,sets:1,craft:1,engrave:1,boss2:1,area:'xph',bossAt:.9,bossFarm:3,bossGap:300,home:1,shop:1,pet:'best',energy:1},
  medium:{trade:1,engpass:1,caps:1,look:0,rnd:0,sets:0,craft:1,engrave:0,boss2:0,area:'top',bossAt:1,bossFarm:5,bossGap:300,home:1,shop:1,pet:'combat',energy:0},
  weak:{engpass:0,caps:0,look:0,rnd:1/3,anyDir:1,noSkill:1,sets:0,craft:0,engrave:0,boss2:0,area:'lazy',bossAt:0,bossFarm:0,bossGap:1200,home:5,shop:0,pet:'first',energy:0}};
 // base value of one point of a stat; % keys are scaled by the current stat
@@ -504,7 +506,7 @@ function guessXph(c,S){const A=E.AR[c.a];let tw=0,t=0,xp=0,die=1;const gap=E.mas
  return 3600*xp/Math.max(1,t)*(1+(S.xp||0))*E.xpPen(c.a,c.d)*die}
 function chooseArea(){const st=E.st,lv=st.lvl;
  const prog=E.AREAS.find(A=>A.sp&&!A.fishing&&!(B.noTg&&A.trade)&&E.isOpen(A.id)&&!E.done(A.id)&&E.areaLv(A.id,0)&&E.areaLv(A.id,0)[0]<=lv+6-B.margin);
- if(prog&&(killShare(prog.id,0)>=NEW_AREA_KILLS||prog.id==='hall'))return{a:prog.id,d:0};
+ if(prog&&!(P.koCap&&B.ban[prog.id+':0']>B.t)&&(killShare(prog.id,0)>=NEW_AREA_KILLS||prog.id==='hall'))return{a:prog.id,d:0};
  const o=options().filter(x=>x.lo<=lv-B.margin&&!(B.ban[key(x)]>B.t));if(!o.length)return{a:'hall',d:0};
  if(P.area==='xph'){const S=E.stats();let best=null,bv=-1;for(const c of o){const r=B.rate[key(c)];const fresh=r&&r.t>=600&&lv-r.lvl<=5;const v=fresh?3600*r.xp/r.t:guessXph(c,S)*1.1; /* a little optimism, so new areas get a try */
    if(v>bv){bv=v;best=c}}
@@ -540,14 +542,14 @@ function run(sec,dt){const st=E.st;E.setSim(true);const end=B.t+sec;
   if(B.region&&a&&a.k==='fight'){const A=E.AR[a.a];if(A&&A.zone===B.region){const R=(B.regA[A.id]=B.regA[A.id]||{in:{h:+(B.t/3600).toFixed(1),lvl:st.lvl},t:0,ko:0});R.t+=dt;if(!R.clear&&E.done(A.id))R.clear={h:+(B.t/3600).toFixed(1),lvl:st.lvl}}} /* R1: when the bot first fights in each region area, how long it stays, when it clears it */
   if(B.t%60<dt){const J=st.jobs;for(let j=J.length-1;j>=0;j--)if(J[j].p>=J[j].n)E.act('claim',j);for(const r of E.LOG_REW)if(r.at<=(st.logN||0)&&st.logPick[r.at]==null)E.act('lpick',r.at+':0');
    learn();tenants();trades();gear();professions();shop();pets();st.autocook=true;
-   B.koRecent=B.koRecent.filter(x=>x>B.t-1800);if(B.koRecent.length>=2){B.margin=Math.min(80,B.margin+8);B.koRecent=[]}else if(B.t%1800<dt)B.margin=Math.max(-10,B.margin-2);
+   B.koRecent=B.koRecent.filter(x=>x>B.t-1800);if(B.koRecent.length>=2){B.margin=Math.min(P.koCap||80,B.margin+8);B.koRecent=[]}else if(B.t%1800<dt)B.margin=Math.max(-10,B.margin-2);
    if(B.t-B.lastBoss>P.bossGap&&!(st.act&&st.act.k==='rest')){B.lastBoss=B.t;if(bossTry())continue}
    {const S=E.stats(),snap=()=>({h:+(B.t/3600).toFixed(1),l:st.lvl,a:st.act&&st.act.a,d:st.act&&st.act.a?(st.adiff||{})[st.act.a]||0:0,hp:S.maxHp,dmax:Math.round(S.dmax*S.dmul),acc:S.acc,eva:S.eva,def:S.def,int:+S.int.toFixed(2),ko:B.ko});
     if(st.lvl>=B.nextL){B.snaps.push(snap());B.nextL=(Math.floor(st.lvl/10)+1)*10}
     if(B.t>=B.nextH){B.hours.push(snap());B.nextH+=36000}}
    if(B.saveAt&&B.saveAt.length&&st.lvl>=B.saveAt[0]&&!(st.act&&st.act.boss)){B.saveOut.push([B.saveAt.shift(),st.lvl,E.saveJson()])} /* BOT_SAVES: whole saves at fixed levels, for test/node/strength.mjs */
    if(B.t>=B.nextC){const g=ledger();B.ch.push([Math.round(B.t/3600),Math.round(st.coins),g.inc,g.out]);B.nextC+=3600} /* B7: hourly [h, balance, income so far, spend so far] */
-   if(st.lvl>(B.stLv||0)){B.stLv=st.lvl;B.stT=B.t}else if(B.t-(B.stT||0)>5*3600){B.margin=Math.min(120,B.margin+10);B.stT=B.t} /* stalled 5 h without a level: go easier */
+   if(st.lvl>(B.stLv||0)){B.stLv=st.lvl;B.stT=B.t}else if(B.t-(B.stT||0)>5*3600){B.margin=Math.min(P.koCap||120,B.margin+10);B.stT=B.t} /* stalled 5 h without a level: go easier */
    if(!(st.act&&st.act.k==='rest')&&(B.t%600<dt||P.area!=='xph'||!B.cur||!(st.act&&st.act.k==='fight')))go(chooseArea())}} /* strong re-thinks its area every 10 minutes */
  E.setSim(false);E.resetLast();return B}
 function reset(k,p){for(const k2 in E.COIN_LOG)delete E.COIN_LOG[k2];for(const k2 in MIX)delete MIX[k2];cls=k;dirs=k.split('-').map(Number);prof=PROF[p]?p:'medium';P=PROF[prof];E.st=E.fresh();E.st.intro=false;E.setClock(1e12);E.st.hints=new Proxy({},{get:()=>1});E.resetSC();

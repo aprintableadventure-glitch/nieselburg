@@ -2861,10 +2861,13 @@ test('the market square gives more XP on the Day shift only', ()=>{
   /* Big Gaz's gang at the late Bus Shelter follows the curve again */
   st.flags.eileen=1;const L=AR.busstop.sp[0][0];near(mkFoe(L,0).xp,fCurve('xp',195),.6,'late Bus Shelter');
 });
+test('classes without Thick Skin or Stamina start with more Max HP (class balance, 25.12.2026)', ()=>{
+  const g=game();for(const k of ['0','1','2','0-1','0-3','1-2','1-3','2-3'])assert.ok(g.clsRootE(k).mh>0,`${g.clsName?g.clsName(k):k} has no Max HP bonus on the start talent`);
+});
 test('Watchman starts with a damage bonus, shown on his start talent', ()=>{
   const g=game(),e=g.clsRootE('1-5');
   /* Aim and Stamina bring no damage of their own; without this he needed 36-49 tries for the first district miniboss */
-  assert.equal(e.md,.4);assert.equal(e.ma,.3);assert.equal(e.accDmg,.08);assert.equal(e.hpdmg,.02);
+  assert.equal(e.md,.5);assert.equal(e.mh,.25);assert.equal(e.ma,.3);assert.equal(e.accDmg,.08);assert.equal(e.hpdmg,.02);
 });
 
 /* ---------- icons ---------- */

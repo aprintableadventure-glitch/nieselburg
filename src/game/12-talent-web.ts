@@ -36,15 +36,15 @@ const BR:{n:string,c:string,s:Dict,alt?:Dict,so?:Dict,soAlt?:Dict,f0?:Dict,lv:Di
   e:{th:'feet',no:[{n:'Ticket Inspector Radar',e:{dodgeheal:2.5}},{n:'Ghost',key:1,e:{ghost:1}},{n:'Parkour',e:{evaP:.15,evaDmg:.015}}]},g1:{th:'tempo',no:[{n:'Double Espresso',e:{aspd:.09}},{n:'Rush Hour',e:{pace:.025}}]},
   g2:{th:'claw',no:[{n:'Cat Flap',e:{scrP:.6}},{n:'Nine Lives, Six Left',e:{eslow:.05,hpP:.06}}]},
   k2:{th:'claw',no:[{n:'Stray Cat Strut',key:1,e:{scratch:.35,scrP:.9,mh:-.2}}]},k3:{th:'feet',no:[{n:'Not Even There',key:1,e:{untouch:1}}]}}},
- {n:'Scrounging',c:'#c58cf2',s:{coin:1,gearx:.008},alt:{loot:.03,dmg:1},lv:{stk:1},W:{ /* 14.12.2026 (Lutz): Scrounging small talents +0.8% gear values, every second +1 Damage (grows outward), so scroungers can fight */
-  a1:{th:'finds',no:[{n:'Lucky Find',e:{loot:.2,gearx:.14}}]},a2:{th:'coins',no:[{n:'Coins Under the Sofa',e:{coin:3,gearx:.06}}]},
-  b1:{th:'gear',no:[{n:'Magpie',e:{gearx:.26}},{n:'Dumpster Diver',e:{gearx:.18,loot:.15}}]},b2:{th:'pantry',no:[{n:'Pocket Pantry',e:{brd:4}},{n:'Packed Lunch',e:{savefood:.25}}]},
-  m:{th:'coins',no:[{n:'Haggler',e:{mc:.15}},{n:'Working the System',key:1,e:{wts:1}},{n:'Deposit Bottles',e:{coin:4,dmgP:.1}}]},t1:{th:'gear',no:[{n:'Borrowed Toolbox',e:{gearx:.18}}]},t2:{th:'study',no:[{n:'Evening Course',e:{xp:.1}}]},
+ {n:'Scrounging',c:'#c58cf2',s:{coin:1,gearx:.005},alt:{loot:.03,dmg:1},lv:{stk:1},W:{ /* 25.12.2026 (class balance): gear values on the whole web about 40% lower; stacked they more than tripled everything worn and made the Scrounging classes 2-6x as strong as the bosses ask for */ /* 14.12.2026 (Lutz): Scrounging small talents +0.5% (was 0.8%) gear values, every second +1 Damage (grows outward), so scroungers can fight */
+  a1:{th:'finds',no:[{n:'Lucky Find',e:{loot:.2,gearx:.08}}]},a2:{th:'coins',no:[{n:'Coins Under the Sofa',e:{coin:3,gearx:.04}}]},
+  b1:{th:'gear',no:[{n:'Magpie',e:{gearx:.16}},{n:'Dumpster Diver',e:{gearx:.11,loot:.15}}]},b2:{th:'pantry',no:[{n:'Pocket Pantry',e:{brd:4}},{n:'Packed Lunch',e:{savefood:.25}}]},
+  m:{th:'coins',no:[{n:'Haggler',e:{mc:.15}},{n:'Working the System',key:1,e:{wts:1}},{n:'Deposit Bottles',e:{coin:4,dmgP:.1}}]},t1:{th:'gear',no:[{n:'Borrowed Toolbox',e:{gearx:.11}}]},t2:{th:'study',no:[{n:'Evening Course',e:{xp:.1}}]},
   o0:{th:'study',no:[{n:'Shift Work',e:{offh:3,xp:.08}},{n:'Night Bus Reading',e:{xp:.08,dmgP:.1}}]},o1:{th:'finds',no:[{n:'Rumour Mill',e:{rare:1}}]},o2:{th:'coins',no:[{n:'Sock Drawer',e:{intr:.01}},{n:'Exact Change',e:{mc:.08,dmgP:.1}}]},
-  o3:{th:'finds',no:[{n:'Coupon Clipper',e:{dupe:.12}},{n:'Bin Day',e:{matx:.3}}]},o4:{th:'pantry',no:[{n:'Lost Property',e:{gearx:.16,loot:.1}},{n:'Stash Spot',e:{feed:.25,stk:2}}]},
-  o5:{th:'gear',no:[{n:'Skip Diving',e:{gearx:.42}},{n:'Hoarder',key:1,e:{hoard:1}},{n:'Bottle Bank Run',e:{legP:.03}}]},
-  x1:{th:'gear',no:[{n:'Turned Inside Out',e:{gearx:.22,resA:.05}},{n:'Three-Coat Trick',e:{defP:.12,hpP:.1}}]},x2:{th:'tricks',no:[{n:'Life Hack',e:{skp:.2}},{n:'Caffeine Budget',e:{rgain:.25}}]},
-  k:{th:'gear',no:[{n:'Sunday Best',key:1,e:{gearx:.4,mh:-.12}}]}}},
+  o3:{th:'finds',no:[{n:'Coupon Clipper',e:{dupe:.12}},{n:'Bin Day',e:{matx:.3}}]},o4:{th:'pantry',no:[{n:'Lost Property',e:{gearx:.1,loot:.1}},{n:'Stash Spot',e:{feed:.25,stk:2}}]},
+  o5:{th:'gear',no:[{n:'Skip Diving',e:{gearx:.24}},{n:'Hoarder',key:1,e:{hoard:1}},{n:'Bottle Bank Run',e:{legP:.03}}]},
+  x1:{th:'gear',no:[{n:'Turned Inside Out',e:{gearx:.14,resA:.05}},{n:'Three-Coat Trick',e:{defP:.12,hpP:.1}}]},x2:{th:'tricks',no:[{n:'Life Hack',e:{skp:.2}},{n:'Caffeine Budget',e:{rgain:.25}}]},
+  k:{th:'gear',no:[{n:'Sunday Best',key:1,e:{gearx:.28,mh:-.12}}]}}},
  {n:'Thick Skin',c:'#6fb7ff',s:{def:1},alt:{def:1,dmg:1},f0:{def:1,thorns:1},lv:{defL:.05},W:{
   a1:{th:'plate',no:[{n:'Thick Hide',e:{def:3,armdmg:.25}},{n:'Bin-Lid Shield',e:{blk:.06}}]},b1:{th:'spikes',no:[{n:'Thorny Hoodie',e:{thorns:4,thornsP:.12}}]},b2:{th:'plate',no:[{n:'Iron Skin',e:{defP:.18}}]},
   d1:{th:'spikes',no:[{n:'Barbed-Wire Jacket',e:{thornsArm:.15}},{n:'Concrete Wall',e:{retal:.14}}]},d2:{th:'plate',no:[{n:'Bulwark',e:{defP:.1,hpP:.08}},{n:'Hold the Line',e:{dr:.05}}]},k1:{th:'spikes',no:[{n:'Razor Wire',key:1,e:{thornsArm:.5,razor:1}}]},
@@ -78,11 +78,11 @@ const WTH:Dict<{n:string,sm:[Dict,Dict],m:[Dict,Dict,Dict,Dict]}>={
  tempo:{n:'Tempo',sm:[{spd:.02,dmg:.7},{eva:2,evaP:.01}],m:[{aspd:.04},{pace:.01},{resp:.25},{charge:.08}]},
  back:{n:'Backchat',sm:[{eva:2,evaP:.01},{eva:1.6,rip:.012}],m:[{counter:.05},{rip:.15},{dodgeheal:1},{eslow:.03}]},
  claw:{n:'Claws Out',sm:[{eva:2,evaP:.01},{scratch:.01,scrP:.04}],m:[{scratch:.12},{scrP:.3},{evaDmg:.008},{thornsArm:.1}]},
- finds:{n:'Keen on Bins',sm:[{loot:.02,dmg:1.2},{coin:.6,gearx:.011}],m:[{loot:.1},{rare:.25},{dupe:.05},{steal:.01}]},
- coins:{n:'Small Change',sm:[{coin:.8,gearx:.011},{dmg:1.2,loot:.015}],m:[{coin:2},{mc:.06},{intr:.005},{matx:.15}]},
- gear:{n:'Hand-Me-Downs',sm:[{gearx:.013},{dmg:1.1,gearx:.004}],m:[{gearx:.12},{resA:.05},{legP:.012},{hpP:.06}]},
- study:{n:'Evening Classes',sm:[{xp:.006,dmg:1.2},{gearx:.011,coin:.5}],m:[{xp:.08},{offh:2},{rgain:.1},{skp:.1}]},
- pantry:{n:'Deep Pockets',sm:[{gearx:.011,dmg:.8},{dmg:1.2,stk:.2}],m:[{brd:2},{stk:2},{savefood:.1},{meatC:.2}]},
+ finds:{n:'Keen on Bins',sm:[{loot:.02,dmg:1.2},{coin:.6,gearx:.007}],m:[{loot:.1},{rare:.25},{dupe:.05},{steal:.01}]},
+ coins:{n:'Small Change',sm:[{coin:.8,gearx:.007},{dmg:1.2,loot:.015}],m:[{coin:2},{mc:.06},{intr:.005},{matx:.15}]},
+ gear:{n:'Hand-Me-Downs',sm:[{gearx:.008},{dmg:1.1,gearx:.003}],m:[{gearx:.07},{resA:.05},{legP:.012},{hpP:.06}]},
+ study:{n:'Evening Classes',sm:[{xp:.006,dmg:1.2},{gearx:.007,coin:.5}],m:[{xp:.08},{offh:2},{rgain:.1},{skp:.1}]},
+ pantry:{n:'Deep Pockets',sm:[{gearx:.007,dmg:.8},{dmg:1.2,stk:.2}],m:[{brd:2},{stk:2},{savefood:.1},{meatC:.2}]},
  plate:{n:'Padding',sm:[{def:1.2,defDmg:.01},{def:1.2,dmg:1}],m:[{defP:.08},{dr:.025},{defDmg:.1},{defHp:1}]},
  spikes:{n:'Prickly',sm:[{def:1,thorns:1.5},{def:1,thornsArm:.012}],m:[{thornsP:.15},{thornBleed:.1},{retal:.06},{armdmg:.12}]},
  shield:{n:'Hold It Up',sm:[{def:1.2,dmg:1},{def:1.2,shieldP:.004}],m:[{shieldP:.04},{blk:.025},{blkHeal:.6},{soak:.12}]},
@@ -94,10 +94,10 @@ const WTH:Dict<{n:string,sm:[Dict,Dict],m:[Dict,Dict,Dict,Dict]}>={
  tricks:{n:'Party Tricks',sm:[{dmg:.7,hp:2},{dmg:.5,rgain:.008}],m:[{skp:.12},{rgain:.12},{skFree:.08},{aspd:.03}]}};
 /* Hybrid rings: notables on the middle ring between a direction and the next (the keystones HYK/HYK2 and the outer notables HYN2 are in 07-items.ts) */
 const HYN1:WebNot[][]=[[{n:'Good Angle',e:{dmgP:.06,crit:.03}},{n:'Loaded Swing',e:{openP:.2}}],[{n:'Moving Target',e:{accP:.08,evaP:.08}},{n:'Flick of the Wrist',e:{aspd:.05}}],
- [{n:'Pocket Dial',e:{steal:.012}},{n:'Shortcut Through the Bins',e:{evaP:.09,loot:.08}}],[{n:'Patched Up',e:{gearx:.14}},{n:'Recycled Armour',e:{defP:.1,matx:.12}}],
+ [{n:'Pocket Dial',e:{steal:.012}},{n:'Shortcut Through the Bins',e:{evaP:.09,loot:.08}}],[{n:'Patched Up',e:{gearx:.08}},{n:'Recycled Armour',e:{defP:.1,matx:.12}}],
  [{n:'Wax Jacket',e:{resA:.08}},{n:'Onion Layers',e:{defP:.08,hpP:.06}}],[{n:'Red Mist',e:{dmgP:.06,ls:.01}},{n:'Beer Belly Bump',e:{hpdmg:.018}}]];
 /* small talents on the hybrid rings and the ways to them: one value of each side */
-const HY_S:Dict[]=[{dmg:1,acc:1.6},{acc:1.6,eva:1.6},{eva:1.6,gearx:.006},{gearx:.006,def:.8},{def:.8,hp:4},{hp:4,dmg:1}];
+const HY_S:Dict[]=[{dmg:1,acc:1.6},{acc:1.6,eva:1.6},{eva:1.6,gearx:.004},{gearx:.004,def:.8},{def:.8,hp:4},{hp:4,dmg:1}];
 /* Ring shapes: n places, r radius (units), nk places that hold notables or the keystone (0 = entry side); open = the last place is missing, so the
    ring is two arms; line = a twig of n places that leads away from its ring */
 const SHAPE:Dict<{n:number,r:number,nk:number[],open?:number,line?:number}>={tri:{n:3,r:.5,nk:[]},w6:{n:6,r:.75,nk:[3]},w62:{n:6,r:.86,nk:[2,4]},w7:{n:7,r:.93,nk:[3,4]},w8:{n:8,r:1,nk:[3,5]},w10:{n:10,r:1.35,nk:[3,5,7]},w12:{n:12,r:1.7,nk:[4,6,8]},
