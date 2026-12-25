@@ -690,10 +690,17 @@ function treeSvg(S){if(stWood())return treeSvgW(S);const on=id=>!!st.tree[id],v=
  return `<svg class="tree" viewBox="${v.x} ${v.y} ${v.w} ${v.w}" role="group" aria-label="Talent web">${defs}${sec}${rings}${lines}${labels}${nodes}</svg>`}
 
 /* 0.83: what learning this talent (or the path to it) changes against the foe you face now, or the main foe of your area */
-/* 0.121: rough damage per second against a foe (hit chance, crits, true damage, double tap, Tetanus) and the time a kill takes */
-function dpsVs(S,m){const lo=dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)),hi=dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)),raw=(dminVs(S,m)+S.dmax)/2*S.dmul,cr=Math.min(1,S.crit+accCrit(S,m.eva));
- const per=(lo+hi)/2*(1+cr*(critMulVs(S,m.eva)-1))+raw*((S.trueP||0)+accTrue(S,m.eva))+(S.bleedC?Math.min(1,S.bleedC)*raw*TET_HIT*BLEED_T*(1+(S.bleedP||0)):0)+(S.psn?Math.min(1,S.psn)*raw*POISON.hit*POISON.t*(1+(S.psnP||0)):0);
- return pHit(S,m)*per*(1+Math.min(.5,S.twice||0))/S.int}
+/* 0.121: rough damage per second against a foe (hit chance, crits, true damage, double tap, Tetanus) and the time a kill takes.
+   25.12.2026: also the effects of the rebuilt web that do not depend on your HP or on dodging (second try, fifth hit, exposed foes, bonuses that grow
+   during a fight). The growing ones count with their average over the time this foe lasts, at most the three minutes of a boss fight */
+const stepAvg=T=>{let a=0;for(let k=1;k<=WX.max;k++)a+=Math.max(0,T-k*WX.step);return T>0?a/T:0},rampAvg=(T,r)=>{const f=r>0?WX.max/r:1/0;return T>0?T<f?r*T/2:WX.max*(1-f/(2*T)):0};
+function dpsVs(S,m){const arm=effArm(S,m),lo=dmgTaken(Math.round(dminVs(S,m)*S.dmul),arm),hi=dmgTaken(Math.round(S.dmax*S.dmul),arm),raw=(dminVs(S,m)+S.dmax)/2*S.dmul,cr=Math.min(1,S.crit+accCrit(S,m.eva));
+ const crit=raw*critMulVs(S,m.eva)+(S.critdmg||0)*S.dmul,roll=raw*(1-cr)+crit*cr;
+ const per=(lo+hi)/2*(1-cr)+dmgTaken(Math.round(crit),arm)*cr+roll*((S.trueP||0)+accTrue(S,m.eva))+(S.bleedC?Math.min(1,S.bleedC)*raw*TET_HIT*BLEED_T*(1+(S.bleedP||0)):0)+(S.psn?Math.min(1,S.psn)*raw*POISON.hit*POISON.t*(1+(S.psnP||0)):0);
+ const p=pHit(S,m),hit=p+(1-p)*(S.reroll||0)*p,rate=hit*(1+Math.min(.5,S.twice||0))/S.int,d0=rate*per*(1+(S.fifth||0)/WX.nth);let d=d0;
+ /* stronger growth ends the fight sooner, which leaves less time to grow: a few rounds settle it */
+ if(S.warm||S.pace||S.expose)for(let i=0;i<4;i++){const T=Math.min(m.hp/d,BOSS_MAX),k=stepAvg(T);d=d0*(1+(S.warm||0)*k)*(1+(S.pace||0)*k)*(1+(S.expose||0)*rampAvg(T,rate*cr))}
+ return d}
 const fmtS=x=>!isFinite(x)?'–':x<60?x.toFixed(1)+'s':x<3600?(x/60).toFixed(1)+' min':(x/3600).toFixed(1)+' h';
 function tPreview(ids,kind?){if(!ids||!ids.length)return '';const c=st.c,A=AR[st.area];let m=c&&c.mon?foe(c):null;if(!m&&A&&A.sp&&!A.fishing)m=MON[A.sp[0][0]];if(!m)return '';
  const T=kind==='cls'?st.ctree:st.tree,S1=stats(),sv={};let S2;for(const id of ids){sv[id]=T[id];T[id]=1}SC=null;try{S2=stats()}finally{for(const id of ids){if(sv[id])T[id]=sv[id];else delete T[id]}SC=null;stats()}

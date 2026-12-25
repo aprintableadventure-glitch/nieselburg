@@ -2933,3 +2933,67 @@ test('effects in one line: only the first phrase starts with a capital, names ke
   assert.equal(effJoin(['Your hits ignore 2 enemy Armour','Critical hits deal +4 damage','Double tap: 15% chance to strike twice','+5 Max HP']),
     'Your hits ignore 2 enemy Armour, critical hits deal +4 damage, Double tap: 15% chance to strike twice, +5 Max HP');
 });
+
+/* ---------- numbers on screen follow the rebuilt talent web ---------- */
+const webWith=(af,J)=>{const G=game();G.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves','0131-l215.json'),'utf8')));G.setSim(true);
+  const st=G.st,id=Object.values(G.N).find(n=>n.k==='socket'&&!n.sz).id;st.lvl=300;for(const x of G.pathTo(id))st.tree[x]=1;
+  const B=J||{k:'b',il:300,af};B.uid=st.nid++;st.wj.bag.push(B);assert.ok(G.wjPut(id,B.uid));st.wjId=id;G.resetSC();return G};
+/* one foe that does not hurt and lasts `secs` seconds, fought often; returns measured damage per second and the shown one */
+const fightDps=(af,secs,runs)=>{const G=webWith(af),st=G.st,M=G.MON.gaz?Object.values(G.MON).find(m=>!m.mech&&!m.boss&&!m.regen&&!m.act&&m.arm>0):null;
+  const S=G.stats(),f={...M,eva:Math.round(S.acc*.8),arm:200,dm:[0,0],sp:1e6,regen:0,d:[],mt:[]};f.hp=G.dpsVs(S,{...f,hp:1e12})*secs;const shown=G.dpsVs(S,f);let dmg=0,t=0;
+  for(let i=0;i<runs;i++){st.res={};st.skOff=Object.fromEntries(S.skills.map(k=>[k,1]));G.MON.testfoe={...f,hp:1e12,id:'testfoe'};st.act={k:'fight',a:'yard',boss:0};st.c={mon:'testfoe',ehp:1e12,pt:S.int*(i+.5)/runs,et:0}; /* start anywhere within a swing, or whole swings in a short fight skew the average */
+    const T=f.hp/shown;for(let x=0;x<T;x+=.05){st.hp=S.maxHp;G.tick(.05)}dmg+=1e12-st.c.ehp;t+=T}
+  return [dmg/t,shown]};
+test('talent preview: damage per second counts the effects of the rebuilt web, close to a real fight', ()=>{
+  /* the preview is a rough number (Tetanus does not finish in a short fight), so the growth over a plain hero is what has to match */
+  const plain={};for(const secs of [15,20,22])plain[secs]=fightDps([['dmgP',.01],['accP',.01]],secs,300);
+  for(const secs in plain)assert.ok(Math.abs(plain[secs][0]/plain[secs][1]-1)<.08,`plain hero: a fight gives ${plain[secs][0].toFixed(0)}, the preview says ${plain[secs][1].toFixed(0)}`);
+  for(const [name,af,secs] of [['fifth hit',[['fifth',.7]],20],['growing damage',[['warm',.1]],22],['growing speed',[['pace',.1]],22],['exposed',[['expose',.1],['crit',.3]],15],['second try',[['reroll',.8]],20],['flat crit damage',[['critdmg',800],['crit',.2]],20]]){
+    const [real,shown]=fightDps(af.length<2?[...af,['accP',.01]]:af,secs,300),up=real/plain[secs][0],said=shown/plain[secs][1];
+    assert.ok(up>1.08,`${name}: the test effect is big enough to see (${up.toFixed(3)})`);assert.ok(Math.abs(said/up-1)<.05,`${name}: a fight gives x${up.toFixed(3)}, the preview says x${said.toFixed(3)}`)}
+});
+test('shown hits: true damage and less damage taken are in the numbers', ()=>{
+  const nums=s=>String(s).split('–').map(Number),m={hp:1e6,arm:0,eva:1e6,acc:100,dm:[1000,1000],sp:2};
+  {const A=webWith([['trueP',0],['dmgP',.01]]),B=webWith([['trueP',.5],['dmgP',.01]]),a=nums(A.youHit(A.stats(),m)),b=nums(B.youHit(B.stats(),m));a.forEach((x,i)=>assert.ok(Math.abs(b[i]/x-1.5)<.02,`${a} -> ${b}`))}
+  {const G=webWith([['dr',.1],['dmgP',.01]]),S=G.stats(),x=nums(G.hitsYou({...S,def:0,eva:1},m))[0],y=nums(G.hitsYou({...S,def:0,eva:1,dr:0},m))[0];assert.ok(Math.abs(x/y-.9)<.02,`${y} -> ${x}`)}
+});
+test('second wind: any damage below the limit wakes it, once per fight', ()=>{
+  const G=webWith([['wind2',.2],['dmgP',.01]]),st=G.st,S=G.stats();st.eatAt=0;st.act={k:'fight',a:'yard',boss:0};G.MON.testfoe={...G.MON.gaz,mech:null,boss:0,hp:1e9,dm:[0,0],sp:1e6,id:'testfoe'};
+  st.c={mon:'testfoe',ehp:1e9,pt:0,et:0,brn:S.maxHp*.2,brnT:.05};st.hp=S.maxHp*.4;G.tick(.05);assert.ok(st.c.w2&&st.hp>S.maxHp*.38,`burning: ${st.hp/S.maxHp}`);
+  st.hp=S.maxHp*.2;const h=st.hp;G.tick(.05);assert.ok(st.hp<h+S.maxHp*.1,'only once');
+});
+test('shield skills: a shield filled by regeneration does not hold them back', ()=>{
+  const {skillUseful}=game(),k={fx:[{t:'shield',p:.2}]},S={maxHp:1000,overheal:.1};
+  assert.ok(skillUseful(S,{sh:80},k));assert.ok(!skillUseful(S,{sh:150},k));assert.ok(!skillUseful({maxHp:1000},{sh:1},k),'without the talent as before');
+});
+test('spare keys: the slot says how many points taking it out gives back', ()=>{
+  const G=webWith(null,{k:'u',u:'keys'}),st=G.st,id=st.wjId,y=G.wjReach(id).find(x=>!st.tree[x]&&!(G.ADJ[x]||[]).some(z=>z!==id&&st.tree[z]));assert.ok(y,'a talent only the keys reach');
+  st.tree[y]=1;assert.equal(G.wjLost(id),1);const n=G.webSpent();assert.equal(G.wjTake(id),1);assert.equal(G.webSpent(),n-1);
+});
+
+/* ---------- duels ---------- */
+const DUEL_NEW={fifth:1,cull:.4,warm:.1,tough:.5,reroll:.8,expose:.1,critHeal:6,dodgeSpd:.6,pace:.1,dr:.3,soak:.6,blkHeal:4,overheal:.3,wind2:.4,fresh:.4,skFree:1};
+const duelist=G=>{const o=G.duelRead(G.duelCode());return Object.assign(o,{maxHp:1000,dmax:120,precFix:.5,acc:100,eva:100,def:30,int:2,crit:.3,blk:.3,regen:3,dmul:1})};
+/* how far ahead side A ends on average (−1 to 1) */
+const duelLead=(G,a,b,n=400)=>{G.seedRng(7);let t=0;for(let i=0;i<n;i++){const D=G.duelRun({...a},{...b});t+=Math.max(0,D.F[0].hp)/a.maxHp-Math.max(0,D.F[1].hp)/b.maxHp}return t/n};
+test('duels: every combat rule of the talent web is in the duel code and helps its owner', ()=>{
+  const G=game(),A=duelist(G),B=duelist(G),sk=Object.keys(G.SKILLS).find(id=>G.SKILLS[id].fx.some(f=>f.t==='hit'));
+  for(const o of [A,B])Object.assign(o,{sk:[sk],res:[G.SKILLS[sk].r]});
+  near(duelLead(G,A,B),0,.07,'even fighters');
+  for(const k in DUEL_NEW){assert.ok(G.DUEL_KEYS.includes(k),`${k} in the code`);if(k==='soak'||k==='overheal')continue;const n=300,x=duelLead(G,{...A,[k]:DUEL_NEW[k]},B,n),y=duelLead(G,A,{...B,[k]:DUEL_NEW[k]},n);assert.ok(x-y>.1,`${k}: ${x.toFixed(3)} / ${y.toFixed(3)}`)} /* soak only delays damage and the shield only fills at full HP, too small to see here: next tests */
+});
+test('duels: a hero snapshot carries the talents, an older code without them still reads', ()=>{
+  const G=webWith([['dr',.1],['wind2',.2]]),o=G.duelRead(G.duelCode()),S=G.stats();near(o.dr,S.dr);near(o.wind2,S.wind2);
+  const old=G.duelSnap();for(const k in DUEL_NEW)delete old[k];const r=G.duelRead('NDUEL1-'+Buffer.from(JSON.stringify(old)).toString('base64'));
+  for(const k in DUEL_NEW)assert.equal(r[k],0,k);const D=G.duelRun(r,o);assert.ok(D.done&&D.F.every(f=>Number.isFinite(f.hp)&&Number.isFinite(f.sh)));
+});
+test('duels: soaked damage arrives over the next seconds, all of it', ()=>{
+  const G=game(),still={sk:[],res:[],int:1e6,regen:0,blk:0,crit:0},A={...duelist(G),...still,int:1,sure:1},B={...duelist(G),...still};
+  const run=soak=>{G.seedRng(3);const D=G.duelInit(A,{...B,soak});while(D.time<1.02)G.duelStep(D,.05);const first=1000-D.F[1].hp;D.F[0].t=-1e6;while(D.time<6)G.duelStep(D,.05);return[first,1000-D.F[1].hp]};
+  const [f0,t0]=run(0),[f1,t1]=run(.5);assert.ok(f0>5);near(f1,f0/2,1.5,'half at once');near(t1,t0,.01,'all in the end');near(t0,f0,1e-9);
+});
+test('duels: regeneration at full HP fills the shield, and nobody regenerates back from 0 HP', ()=>{
+  const G=game(),still={sk:[],res:[],int:1e6,blk:0,regen:10},A={...duelist(G),...still,overheal:.03},D=G.duelInit(A,{...A,overheal:0});
+  G.duelStep(D,2);near(D.F[0].sh,20,1);assert.equal(D.F[1].sh,0);G.duelStep(D,5);near(D.F[0].sh,30,1e-6,'capped');
+  const E=G.duelInit({...A,int:1,sure:1,cull:1},{...A,maxHp:1000});E.F[1].hp=400;G.duelStep(E,1.1);assert.ok(E.done&&E.win,'culled below half the limit');
+});
