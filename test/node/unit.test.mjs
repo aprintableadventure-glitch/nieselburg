@@ -2970,3 +2970,30 @@ test('spare keys: the slot says how many points taking it out gives back', ()=>{
   const G=webWith(null,{k:'u',u:'keys'}),st=G.st,id=st.wjId,y=G.wjReach(id).find(x=>!st.tree[x]&&!(G.ADJ[x]||[]).some(z=>z!==id&&st.tree[z]));assert.ok(y,'a talent only the keys reach');
   st.tree[y]=1;assert.equal(G.wjLost(id),1);const n=G.webSpent();assert.equal(G.wjTake(id),1);assert.equal(G.webSpent(),n-1);
 });
+
+/* ---------- duels ---------- */
+const DUEL_NEW={fifth:1,cull:.4,warm:.1,tough:.5,reroll:.8,expose:.1,critHeal:6,dodgeSpd:.6,pace:.1,dr:.3,soak:.6,blkHeal:4,overheal:.3,wind2:.4,fresh:.4,skFree:1};
+const duelist=G=>{const o=G.duelRead(G.duelCode());return Object.assign(o,{maxHp:1000,dmax:120,precFix:.5,acc:100,eva:100,def:30,int:2,crit:.3,blk:.3,regen:3,dmul:1})};
+/* how far ahead side A ends on average (−1 to 1) */
+const duelLead=(G,a,b,n=400)=>{G.seedRng(7);let t=0;for(let i=0;i<n;i++){const D=G.duelRun({...a},{...b});t+=Math.max(0,D.F[0].hp)/a.maxHp-Math.max(0,D.F[1].hp)/b.maxHp}return t/n};
+test('duels: every combat rule of the talent web is in the duel code and helps its owner', ()=>{
+  const G=game(),A=duelist(G),B=duelist(G),sk=Object.keys(G.SKILLS).find(id=>G.SKILLS[id].fx.some(f=>f.t==='hit'));
+  for(const o of [A,B])Object.assign(o,{sk:[sk],res:[G.SKILLS[sk].r]});
+  near(duelLead(G,A,B),0,.07,'even fighters');
+  for(const k in DUEL_NEW){assert.ok(G.DUEL_KEYS.includes(k),`${k} in the code`);if(k==='soak'||k==='overheal')continue;const n=300,x=duelLead(G,{...A,[k]:DUEL_NEW[k]},B,n),y=duelLead(G,A,{...B,[k]:DUEL_NEW[k]},n);assert.ok(x-y>.1,`${k}: ${x.toFixed(3)} / ${y.toFixed(3)}`)} /* soak only delays damage and the shield only fills at full HP, too small to see here: next tests */
+});
+test('duels: a hero snapshot carries the talents, an older code without them still reads', ()=>{
+  const G=webWith([['dr',.1],['wind2',.2]]),o=G.duelRead(G.duelCode()),S=G.stats();near(o.dr,S.dr);near(o.wind2,S.wind2);
+  const old=G.duelSnap();for(const k in DUEL_NEW)delete old[k];const r=G.duelRead('NDUEL1-'+Buffer.from(JSON.stringify(old)).toString('base64'));
+  for(const k in DUEL_NEW)assert.equal(r[k],0,k);const D=G.duelRun(r,o);assert.ok(D.done&&D.F.every(f=>Number.isFinite(f.hp)&&Number.isFinite(f.sh)));
+});
+test('duels: soaked damage arrives over the next seconds, all of it', ()=>{
+  const G=game(),still={sk:[],res:[],int:1e6,regen:0,blk:0,crit:0},A={...duelist(G),...still,int:1,sure:1},B={...duelist(G),...still};
+  const run=soak=>{G.seedRng(3);const D=G.duelInit(A,{...B,soak});while(D.time<1.02)G.duelStep(D,.05);const first=1000-D.F[1].hp;D.F[0].t=-1e6;while(D.time<6)G.duelStep(D,.05);return[first,1000-D.F[1].hp]};
+  const [f0,t0]=run(0),[f1,t1]=run(.5);assert.ok(f0>5);near(f1,f0/2,1.5,'half at once');near(t1,t0,.01,'all in the end');near(t0,f0,1e-9);
+});
+test('duels: regeneration at full HP fills the shield, and nobody regenerates back from 0 HP', ()=>{
+  const G=game(),still={sk:[],res:[],int:1e6,blk:0,regen:10},A={...duelist(G),...still,overheal:.03},D=G.duelInit(A,{...A,overheal:0});
+  G.duelStep(D,2);near(D.F[0].sh,20,1);assert.equal(D.F[1].sh,0);G.duelStep(D,5);near(D.F[0].sh,30,1e-6,'capped');
+  const E=G.duelInit({...A,int:1,sure:1,cull:1},{...A,maxHp:1000});E.F[1].hp=400;G.duelStep(E,1.1);assert.ok(E.done&&E.win,'culled below half the limit');
+});
