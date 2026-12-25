@@ -250,5 +250,5 @@ Object.assign(EFF,{defDmg:v=>`Your hits deal +${pct(v)} of your Armour as extra 
 for(const X of Object.values(CKS))for(const k in X.e)if(k.startsWith('k_'))EFF[k]=()=>X.d;
 for(const[k,n]of Object.entries(MULT_EFF))EFF[k]=v=>{const good=k==='mi'?v<0:v>0;return `<span class="${good?'':'down'}">${moreT(v,n==='Attack time'?'attack time':n)}</span>`};
 (EFF as Dict).md=v=>`<span class="${v>0?'':'down'}">${moreT(v,'Damage')} (adds up with other damage keystones)</span>`; /* 0.130 (Ari): damage keystones add up */
-const PORTALS=Object.values(N).filter(n=>n.k==='portal').map(n=>n.id);for(const a of PORTALS)for(const b of PORTALS)if(a!==b)ADJ[a].push(b);
+const PORTALS=Object.values(N).filter(n=>n.k==='portal').map(n=>n.id);for(const a of PORTALS)for(const b of PORTALS)if(a!==b)ADJ[a].push(b); /* webSync() copies ADJ on its first run, after this line */
 

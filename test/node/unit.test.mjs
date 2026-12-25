@@ -165,19 +165,61 @@ for(const f of fs.readdirSync(path.join(here,'saves')).filter(f=>f.endsWith('.js
   assert.ok(Number.isFinite(st.hp)&&Number.isFinite(st.xp)&&Number.isFinite(st.coins),'state stays numeric after playing');
 });
 
-/* E0 part 6: a node whose effect changed (Butcher's Eye -> keystone Pest-Control Survivor) is refunded in older saves, with a message */
-test('changed talent nodes are refunded in saves from before the web revision', ()=>{
-  const G=game();const id=G.TREE_CHANGED.find(c=>c[0]===1)[1];
-  assert.ok(id&&G.N[id]&&G.N[id].k==='key'&&G.N[id].e.roach,'Pest-Control Survivor is a keystone with the roach rule');
-  const o=JSON.parse(G.saveJson());const t={S:1};for(const x of G.pathTo(id))t[x]=1;assert.ok(t[id],'path reaches the node');
-  const beyond=(G.ADJ[id]||[]).find(x=>!t[x]);if(beyond)t[beyond]=1;
-  o.tree=clone(t);o.talt={tree:clone(t),ctree:{},cls:null,cend:0};delete o.treeRev;o.lvl=400;
-  G.loadSave(clone(o));let st=G.st;
-  assert.ok(!st.tree[id]&&!st.talt.tree[id],'changed node refunded in both talent sets');
-  if(beyond&&!(G.ADJ[beyond]||[]).some(x=>x!==id&&st.tree[x]))assert.ok(!st.tree[beyond],'nodes only linked through it are refunded too');
-  assert.ok(st.treeMsg,'player is told');assert.equal(st.treeRev,G.TREE_REV);
-  /* a save from this revision keeps the node */
-  o.treeRev=G.TREE_REV;G.loadSave(clone(o));st=G.st;assert.ok(st.tree[id],'kept in a current save');
+/* 25.12.2026: the web was rebuilt, so saves from before get every web point back in both talent sets, with a message; class and class tree stay chosen */
+test('talent web: saves from before the rebuild get all web points back', ()=>{
+  const G=game(),t=clone(JSON.parse(fs.readFileSync(path.join(here,'saves','0131-l215.json'),'utf8')));
+  t.talt={tree:clone(t.tree),ctree:clone(t.ctree),cls:t.cls,cend:0};G.loadSave(clone(t));const st=G.st;
+  assert.deepEqual(clone(st.tree),{S:1});assert.deepEqual(clone(st.talt.tree),{S:1});assert.equal(st.treeMsg,2,'player is told');assert.equal(st.treeRev,G.TREE_REV);
+  assert.equal(st.cls,t.cls);assert.ok(Object.keys(st.ctree).length>1,'the class tree waits');assert.equal(G.stats().pts,G.TREE_CAP,'all points free');
+  /* a save of today keeps its talents, masteries included */
+  const M=Object.values(G.MAST)[0];for(const x of G.pathTo(M.nb[0]))st.tree[x]=1;st.tree[M.opts[1]]=1;delete st.treeMsg;
+  const o=JSON.parse(G.saveJson()),n=Object.keys(o.tree).length;G.loadSave(clone(o));assert.equal(Object.keys(G.st.tree).length,n);assert.ok(G.st.tree[M.opts[1]]);assert.ok(!G.st.treeMsg);
+});
+test('talent web: single changed talents (TREE_CHANGED) are known nodes', ()=>{const G=game();for(const [r,id] of G.TREE_CHANGED){assert.ok(r<=G.TREE_REV&&r>G.TREE_BUILT);assert.ok(G.N[id],id)}});
+test('talent web: everything can be reached, names are unique, all directions have about as many notables and at least 11 masteries', ()=>{
+  const G=game(),{N,MAST}=G;G.st.tree={S:1};const names=new Set(),per=[0,1,2,3,4,5].map(()=>({notable:0,mast:0}));
+  for(const n of Object.values(N)){if(n.k!=='start')assert.ok(G.pathTo(n.id).length,`${n.id} cannot be reached`);
+    if(n.k==='notable'||n.k==='key'){assert.ok(!names.has(n.n),`${n.n} twice`);names.add(n.n)}
+    if(n.k==='notable'&&n.dr.length===1)per[n.dr[0]].notable++}
+  for(const M of Object.values(MAST)){assert.equal(M.opts.length,4);assert.ok(M.nb.length);const d=N[M.opts[0]].dr;if(d.length===1)per[d[0]].mast++}
+  {const c=per.map(p=>p.notable);assert.ok(Math.max(...c)-Math.min(...c)<=1,JSON.stringify(per))}assert.ok(per.every(p=>p.mast>=11),JSON.stringify(per));
+});
+test('talent web: a mastery opens with a notable on its ring, gives one effect per ring and each effect once, and is no way through', ()=>{
+  const G=game(),{N,MAST}=G,st=G.st;st.lvl=400;const L=Object.values(MAST),A=L.find(M=>M.nb.length>1&&L.some(B=>B!==M&&B.th===M.th)),B=L.find(M=>M!==A&&M.th===A.th);
+  const can=id=>{G.resetSC();return G.canAlloc(id,G.stats())},walk=id=>{for(const x of G.pathTo(id))st.tree[x]=1};
+  assert.ok(!can(A.opts[0]),'closed at first');walk(A.nb[0]);delete st.tree[A.nb[1]];assert.ok(can(A.opts[0]));
+  st.tree[A.opts[0]]=1;assert.ok(!can(A.opts[1]),'one per ring');assert.equal(can(A.nb[1]),(G.ADJ[A.nb[1]]||[]).some(x=>st.tree[x]&&N[x].k!=='mastery'),'no shortcut through the mastery');
+  walk(B.nb[0]);assert.ok(!can(B.opts[0]),'same effect only once');assert.ok(can(B.opts[1]));
+  st.tree[A.opts[1]]=1;st.tree[B.opts[0]]=1;const r=G.treeReach(st.tree);assert.equal(A.opts.filter(o=>r[o]).length,1,'a tampered save keeps one');
+});
+test('talent web: no overloaded talents: at most two values on small talents and notables, one on masteries, portals away from notables', ()=>{
+  const {N,ADJ,CARD_NOT,PC_DIR,PC_TH}=game(),cnt=e=>Object.keys(e).length;
+  for(const n of Object.values(N)){if(n.k==='small'||n.k==='notable')assert.ok(cnt(n.e)<=2,`${n.n} (${n.id}): ${JSON.stringify(n.e)}`);if(n.k==='mastery')assert.equal(cnt(n.e),1,n.id);if(n.k==='key')assert.ok(cnt(n.e)<=3,n.n)}
+  for(const c of CARD_NOT)assert.ok(cnt(c[2])<=2,c[1]);for(const e of [...PC_DIR,...Object.values(PC_TH).map(t=>t.e)])assert.ok(cnt(e)<=2);
+  const portals=Object.values(N).filter(n=>n.k==='portal');assert.equal(portals.length,6);
+  for(const p of portals){const d={[p.id]:0},q=[p.id];while(q.length){const x=q.shift();if(N[x].k==='notable'||N[x].k==='key'){assert.ok(d[x]>=4,`${N[x].n} is ${d[x]} steps from ${p.id}`);continue}for(const y of ADJ[x]||[])if(!(y in d)&&N[y].k!=='portal'){d[y]=d[x]+1;q.push(y)}}}
+});
+test('badges and postcards: slots, pinning, taking out, saving', ()=>{
+  const G=game(),st=G.st,slots=Object.values(G.N).filter(n=>n.k==='socket');st.lvl=400;st.tree={S:1};
+  assert.equal(slots.filter(s=>!s.sz).length,12);assert.equal(slots.filter(s=>s.sz===3).length,6);
+  const put=(id,J)=>{J.uid=st.nid++;st.wj.bag.push(J);return G.wjPut(id,J.uid)},walk=id=>{const p=G.pathTo(id);assert.ok(p.length,id);for(const x of p)st.tree[x]=1;G.resetSC()};
+  const b=slots.find(s=>!s.sz).id,h=slots.find(s=>s.sz===3).id,B={k:'b',il:100,af:[['dmgP',.05],['hpP',.04]]};
+  walk(b);const d0=G.webE().dmgP||0;assert.ok(put(b,B));assert.ok(Math.abs(G.webE().dmgP-d0-.05)<1e-9,'a badge in a learned slot counts');
+  assert.ok(!put(b,{k:'c',il:200,sz:1,th:'tet',n:3,no:[],so:0,ad:null}),'no postcard in a badge slot');st.wj.bag.length=0;
+  const n0=Object.keys(G.N).length;assert.ok(put(h,{k:'c',il:200,sz:3,th:0,n:9,no:[0],so:2,ad:null}));assert.equal(Object.keys(G.N).length,n0+9);
+  const sub=Object.values(G.N).find(n=>n.k==='socket'&&n.id!==h&&n.id.startsWith(h));assert.equal(sub.sz,2);assert.ok(put(sub.id,{k:'c',il:200,sz:2,th:'pen',n:5,no:[],so:0,ad:null}));assert.equal(Object.keys(G.N).length,n0+14);
+  const far=Object.keys(G.N).filter(k=>k.startsWith(sub.id+':'));walk(far[2]);const spent=Object.keys(st.tree).length;
+  const o=JSON.parse(G.saveJson());G.loadSave(clone(o));assert.equal(Object.keys(G.st.tree).length,spent,'a save keeps talents on postcards');assert.ok(G.N[far[2]]);assert.equal(G.wjIn(b).k,'b');
+  G.wjTake(h);assert.equal(Object.keys(G.N).length,n0,'the ring is gone');assert.ok(!Object.keys(G.st.tree).some(k=>k.startsWith(h)&&k!==h),'its points are back');assert.equal(G.st.wj.bag.length,2,'both postcards are back in the tin');assert.equal(Object.keys(G.stats()).length>0,true);
+  /* a broken save loses only the broken things */
+  o.wj.bag=[{k:'b',af:'x'},{k:'u',u:'nope'},null,{k:'u',u:'union',uid:9}];G.loadSave(clone(o));assert.equal(G.st.wj.bag.length,1);
+});
+test('badges and postcards: every roll is well-formed, drops start at their level, bosses give their first one once', ()=>{
+  const G=game(),st=G.st;for(let i=0;i<400;i++){const J=i%3?G.rollCard(120+i,i%3===1?undefined:1+i%3):G.rollBadge(35+i);assert.ok(G.wjLines(J).length>1);assert.ok(G.wjName(J));
+    if(J.k==='c')assert.ok(J.no.length+J.so<J.n&&new Set(J.no).size===J.no.length,JSON.stringify(J));else assert.equal(new Set(J.af.map(a=>a[0])).size,J.af.length)}
+  for(let i=0;i<3000;i++)G.webDrop({id:'x'},false,true,G.WJ_DROP.badge.il-1,1,[]);assert.equal(st.wj.bag.length,0,'nothing below the level');
+  for(let i=0;i<3000;i++)G.webDrop({id:'x'},false,true,200,1,[]);assert.ok(st.wj.bag.length>10&&st.wj.bag.length<=G.WJ_DROP.cap);
+  for(const id in G.WJ_GIFT){st.wj.bag=[];const r=[];for(let i=0;i<2;i++)G.webDrop({id},true,false,30,0,r);assert.equal(r.length,1,id)}
 });
 
 /* ---------- E0: one stat list for gear and talents ---------- */
