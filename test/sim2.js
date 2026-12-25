@@ -46,7 +46,7 @@ const L=m=>B.log.push(`${(B.t/3600).toFixed(1)}h L${E.st.lvl} ${m}`);
 function duel(S,m){const el=m.el&&E.ELEM[m.el[0]]?m.el[0]:null,rs=el?E.resOf(S,el):0,fh0=E.foeHit(m,S);
  /* E8 (18.12.2026): element extras. Cold slows your attacks after its elemental hits (uptime from how often it lands) */
  const chill=el==='cold'?E.CHILL.slow*(1-rs)*Math.min(1,E.CHILL.t*fh0/Math.max(.3,m.sp||2.5)):0;
- const pH=E.pHit(S,m),arm=E.effArm(S,m),hit=E.dmgTaken(Math.round(S.dmax*S.dmul*.8),arm)*(1+(S.crit||0)*.5),dps=pH*hit/Math.max(.3,S.int)/(1+chill),ttk=m.hp/Math.max(.01,dps);
+ const pH=E.pHit(S,m),arm=E.effArm(S,m),hit=E.dmgTaken(Math.round(S.dmax*S.dmul*.8),arm)*(1+(S.crit||0)*(.5+1.5*(S.critX||0)+(S.critdmg||0)/Math.max(1,S.dmax))),dps=pH*hit/Math.max(.3,S.int)/(1+chill),ttk=m.hp/Math.max(.01,dps);
  const raw=(m.dm[0]+m.dm[1])/2*(1-E.graze(S,m)),ep=el?raw*m.el[1]*(1-rs):0, /* elemental share after resistance (foeDmg has it in fh) */
   fh=E.foeDmg(S,m,Math.round(raw))+(m.trueP?raw*m.trueP:0)+(el==='fire'?ep*E.BURN.share:0), /* fire burns on */
   lt=el==='light'?ep:0, /* lightning goes through Block */
@@ -90,7 +90,7 @@ function weights(S,m){if(!P.engpass||!m)return W;const w={...W},d=duel(S,m),r=d.
    Instead of fixed weights, strong tries a talent or an item for real (stats with and without it) and measures:
    kills per second in its area (with a survival factor) and, half as much, how well it would do against the next boss (life ÷ kill time, 3-minute limit).
    Effects this estimate does not model (bleed, poison, stun, loot, ...) still count with the fixed weights. */
-const CORE=new Set(['dmg','dmgP','md','acc','accP','ma','eva','evaP','me','def','defP','mr','hp','hpP','mh','regen','regenP','regenI','aspd','crit','spd','mi','blk','apen','pierce','dmgL','accL','evaL','defL','hpL','ghost','resF','resC','resL','resA']); /* resistances count by their real effect against the foe mix since E5 */
+const CORE=new Set(['dmg','dmgP','md','acc','accP','ma','eva','evaP','me','def','defP','mr','hp','hpP','mh','regen','regenP','regenI','aspd','crit','critX','critdmg','spd','mi','blk','apen','pierce','dmgL','accL','evaL','defL','hpL','ghost','resF','resC','resL','resA']); /* resistances count by their real effect against the foe mix since E5 */
 function obj(S){const mix=foeMix();if(!mix||!mix.length)return 0;const gap=B.cur?E.mast(B.cur.a).spawn||2.5:2.5;let T=0,sv=0;
  for(const[m,w]of mix){const a=duel(S,m);T+=w*(a.ttk+gap);sv+=w*Math.min(1,a.ttd/(3*a.ttk))} /* time per kill and survival over the foe mix */
  let o=Math.log(sv/T);
@@ -132,7 +132,7 @@ function badges(){if(!WJ_ON||B.noBadge||!P.engpass)return;const st=E.st,Q=E.wjBa
 function slotV(id,p){const Q=E.wjBag();if(!Q.length)return null;const c=Q.filter(J=>J.k==='c'&&E.wjFits(id,J)).map(J=>[cardV(J),J]).sort((a,b)=>b[0]-a[0])[0];if(c)return(trialNodes(p)+c[0]*c[1].n)/(p.length+c[1].n);
  let b=0;for(const J of Q)if(J.k!=='c')b=Math.max(b,badgeV(id,J));return(trialNodes(p)+b)/p.length}
 /* a full web and a first postcard in the tin: a strong player starts the web over once, now with slots in mind */
-function webAgain(){const st=E.st;if(!WJ_ON||B.noBadge||!P.real||B.webRe||E.stats().spent<E.TREE_CAP||!E.wjBag().some(J=>J.k==='c'&&J.sz===3))return;if(!(st.freeRe>0))return;B.webRe=1;E.act('respec');L('web started over for a postcard')}
+function webAgain(){const st=E.st;if(!WJ_ON||B.noBadge||!P.real||B.webRe||E.stats().spent<E.TREE_CAP||!E.wjBag().some(J=>J.k==='c'&&J.sz===3))return;if(!(st.freeRe>0))return;B.webRe=1;for(const k of Object.keys(st.wj.s))E.wjTake(k);E.act('respec');L('web started over for a postcard')}
 const pickRnd=a=>a.length?a[Math.floor(E.rnd()*a.length)]:null;
 function learn(){webAgain();badges();let S=E.stats();let guard=0;const m=refFoe();let w=weights(S,m);
  while(S.pts>0&&guard++<400){

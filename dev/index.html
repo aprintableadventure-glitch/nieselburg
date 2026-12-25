@@ -4242,10 +4242,10 @@ const WTH                                                        ={
  tet:{n:'Tetanus',sm:[{dmg:1,bleedP:.03},{dmg:1,bleedC:.008}],m:[{bleedC:.06},{bleedP:.2},{bleedSpd:.2},{bleedHp:.002}]},
  grit:{n:'Grit',sm:[{dmg:1,hpP:.007},{dmg:1,hp:5}],m:[{ls:.012},{adrP:.002},{tough:.07},{hpP:.06}]},
  over:{n:'Overkill',sm:[{dmg:1,acc:1.2},{dmg:1,fin:.02}],m:[{warm:.012},{fin:.2},{cull:.05},{killhealP:.01}]},
- sight:{n:'Good Eyes',sm:[{acc:2,accP:.007},{acc:1.5,critdmg:.5}],m:[{accP:.09},{ma:.04},{accDmg:.008},{reroll:.1}]},
- crit:{n:'Sore Spots',sm:[{acc:1.5,crit:.002},{critdmg:1.4,critX:.006}],m:[{crit:.025},{critX:.08},{expose:.01},{critHeal:.4}]},
- open:{n:'First Impressions',sm:[{acc:2,accP:.004},{acc:1.3,openP:.015}],m:[{openP:.15},{combo:1.5},{fresh:.05},{twice:.05}]},
- psn:{n:'Best Before',sm:[{acc:1.6,psnP:.02},{acc:1.4,psn:.006}],m:[{psn:.05},{psnP:.2},{psnMax:1},{psnSpd:.2}]},
+ sight:{n:'Good Eyes',sm:[{acc:2.5,accP:.014},{acc:2.5,critdmg:2}],m:[{accP:.09},{ma:.04},{accDmg:.008},{reroll:.1}]},
+ crit:{n:'Sore Spots',sm:[{acc:3,crit:.003},{critdmg:3,critX:.01}],m:[{crit:.025},{critX:.08},{expose:.01},{critHeal:.4}]},
+ open:{n:'First Impressions',sm:[{acc:2.5,accP:.01},{critdmg:2.5,openP:.015}],m:[{openP:.15},{combo:1.5},{fresh:.05},{twice:.05}]},
+ psn:{n:'Best Before',sm:[{acc:2.5,psnP:.025},{acc:2.5,psn:.007}],m:[{psn:.05},{psnP:.2},{psnMax:1},{psnSpd:.2}]},
  feet:{n:'Footwork',sm:[{eva:2,evaP:.011},{eva:2,evaP:.009}],m:[{evaP:.08},{dodgeSpd:.08},{hpP:.05},{evaDmg:.008}]},
  tempo:{n:'Tempo',sm:[{spd:.02,dmg:.7},{eva:2,evaP:.01}],m:[{aspd:.04},{pace:.01},{resp:.25},{charge:.08}]},
  back:{n:'Backchat',sm:[{eva:2,evaP:.01},{eva:1.6,rip:.012}],m:[{counter:.05},{rip:.15},{dodgeheal:1},{eslow:.03}]},
@@ -4429,7 +4429,7 @@ const CARD_NOT                       =[
 const PC_ADD                  =[['dmgP',.009],['accP',.011],['evaP',.011],['defP',.011],['hpP',.007],['resA',.005],['aspd',.003],['regenI',.012],['gearx',.007]];
 
 /* drops: item level a kind starts at, chance per kill (×rare for rare foes, boss for a boss kill) */
-const WJ_DROP={badge:{il:35,ch:1/450,rare:10,boss:.3},card:{il:120,ch:1/900,rare:10,boss:.2},u:.05,uil:90,cap:40,sell:[15,40,90,150]};
+const WJ_DROP={badge:{il:35,ch:1/1200,rare:8,boss:.3},card:{il:120,ch:1/2500,rare:8,boss:.2},u:.05,uil:90,cap:40,sell:[15,40,90,150]};
 /* the first win against these bosses always brings one */
 const WJ_GIFT             ={bigred:'b',pidge:'b',eileen:'c3',gaz:'u'};
 const wjBag=()     =>st.wj.bag,wjIn=(id       )             =>st.wj.s[id];

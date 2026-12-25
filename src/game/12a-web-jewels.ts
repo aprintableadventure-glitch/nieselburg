@@ -56,7 +56,7 @@ const CARD_NOT:[string,string,Dict][]=[
 const PC_ADD:[string,number][]=[['dmgP',.009],['accP',.011],['evaP',.011],['defP',.011],['hpP',.007],['resA',.005],['aspd',.003],['regenI',.012],['gearx',.007]];
 
 /* drops: item level a kind starts at, chance per kill (×rare for rare foes, boss for a boss kill) */
-const WJ_DROP={badge:{il:35,ch:1/450,rare:10,boss:.3},card:{il:120,ch:1/900,rare:10,boss:.2},u:.05,uil:90,cap:40,sell:[15,40,90,150]};
+const WJ_DROP={badge:{il:35,ch:1/1200,rare:8,boss:.3},card:{il:120,ch:1/2500,rare:8,boss:.2},u:.05,uil:90,cap:40,sell:[15,40,90,150]};
 /* the first win against these bosses always brings one */
 const WJ_GIFT:Dict<string>={bigred:'b',pidge:'b',eileen:'c3',gaz:'u'};
 const wjBag=():WJ[]=>st.wj.bag,wjIn=(id:string):WJ|undefined=>st.wj.s[id];
