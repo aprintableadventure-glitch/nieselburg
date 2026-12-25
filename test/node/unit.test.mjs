@@ -1204,12 +1204,12 @@ test('Hofamstadt part 7: the Last-Orders Bell and the Noise Complaint guard the 
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='lastbell')).id,'lastbell');
 });
 
-/* ---------- 22.12.2026 (Lutz): the end bosses of the districts are stronger than the boss curve; 23.12.2026: x2 instead of x1.2 ---------- */
-test('district end bosses: twice the HP and damage of the curve, every district boss is on the list, minibosses are not', ()=>{
+/* ---------- 22.12.2026 (Lutz): the end bosses of the districts are stronger than the boss curve; 23.12.2026: x2 instead of x1.2; 25.12.2026: x3.1, and Eileen, Big Gaz and the minibosses have a factor too (BOSS_HARD) ---------- */
+test('bosses from Eileen on: extra HP and damage over the curve (end bosses 3.1, first minibosses 1.22, second 1.45, Eileen 1.25, Big Gaz 1.55), Big Red and Saint Pidge none', ()=>{
   const g=game(),M=g.MON,ids=Object.values(g.REGIONS).flatMap(r=>Array.from(r.boss||[])).map(a=>g.AR[a].boss);
   assert.deepEqual([...g.END_BOSS].sort(),[...ids].sort(),'END_BOSS lists the end boss of every district');
-  for(const A of Object.values(g.AR)){const m=A.boss&&M[A.boss];if(!m||A.boss==='eileen'||!g.BOSS_LV[A.id])continue;const x=ids.includes(A.boss)?2:1,L=g.BOSS_LV[A.id][0]*(g.BOSS_LVX[A.boss]||1);
-   assert.ok(Math.abs(m.hp-g.fCurve('hp',L)*g.BOSS_F.hp*x)<=1,`${A.boss}: HP ×${x}`);assert.ok(Math.abs(m.dm[1]-g.fCurve('dmg',L)*g.BOSS_F.dmg*x)<=1,`${A.boss}: damage ×${x}`)}
+  for(const A of Object.values(g.AR)){const m=A.boss&&M[A.boss];if(!m||!g.BOSS_LV[A.id])continue;const x=ids.includes(A.boss)?3.1:A.boss==='gaz'?1.55:A.boss==='eileen'?1.25:A.reg&&A.fac?(A.vs?1.45:1.22):1,F=A.boss==='eileen'?{hp:3,dmg:1.5}:g.BOSS_F,L=g.BOSS_LV[A.id][0]*(g.BOSS_LVX[A.boss]||1);
+   assert.ok(Math.abs(m.hp-g.fCurve('hp',L)*F.hp*x)<=1,`${A.boss}: HP ×${x}`);assert.ok(Math.abs(m.dm[1]-g.fCurve('dmg',L)*F.dmg*x)<=1,`${A.boss}: damage ×${x}`)}
 });
 /* ---------- R5 Weinburging part 10: the end bosses (~440); beating yours cleans up Weinburging ---------- */
 test('Weinburging part 10: the House Rules and the Crane That Wants One More Floor wait at 440 like Horst and Unit 9', ()=>{
