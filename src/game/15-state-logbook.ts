@@ -3,7 +3,7 @@ const KEY='emberwick-city-v1';
 /* 0.85: test rounds. A save from an earlier round is not loaded: it is archived (KEY-round<n>), can be downloaded, and the game starts fresh. Save codes and files from earlier rounds are refused */
 const ROUND=2,ROUND_RESET=true;let ROUND_OLD=null;const roundOf=o=>o&&o.round||1,oldRound=o=>ROUND_RESET&&roundOf(o)<ROUND; /* storage key kept from the old working title so existing saves keep working; saves from the fantasy prototype are not compatible */
 /* ---------- 0.85: settings (kept per device, not in the save) and sound effects (made on the fly with Web Audio, no files) ---------- */
-const OPT_KEY=KEY+'-opt',OPT={snd:true,vol:.5,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,nums:true,shake:true,lite:false,ui:'wood'};
+const OPT_KEY=KEY+'-opt',OPT={snd:true,vol:.5,calm:matchMedia('(prefers-reduced-motion: reduce)').matches,nums:true,shake:true,lite:false,ui:'wood',mapfit:false};
 try{Object.assign(OPT,JSON.parse(localStorage.getItem(OPT_KEY)||'{}'))}catch(e){}
 ST_READY=true;
 const optSave=()=>{try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT))}catch(e){}},calm=()=>!!OPT.calm;

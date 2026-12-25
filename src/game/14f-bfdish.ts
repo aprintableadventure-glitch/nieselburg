@@ -13,7 +13,7 @@ const bfActive=()=>{const B=bfSt();return B.t>0&&B.on&&DISH[B.on]?B.on:null};
 const bfE=()=>{const id=bfActive();return id?dishBonus(id):null};
 /* eat one portion; replaces whatever was on the plate */
 function bfEat(id:string,quiet?:boolean){const D=DISH[id];if(!D||!D.bf||!bfOpen()||!((st.stock[id]||0)>0))return false;
- st.stock[id]--;const B=bfSt();B.on=id;B.t=bfDur();SC=null;dirty=true;if(!quiet)note(`Before the fight: ${D.n}. ${effL(dishBonus(id)).join(', ')} for ${fmtT(B.t)} of fighting.`,'good');return true}
+ st.stock[id]--;const B=bfSt();B.on=id;B.t=bfDur();SC=null;dirty=true;if(!quiet)note(`Before the fight: ${D.n}. ${effJoin(effL(dishBonus(id)))} for ${fmtT(B.t)} of fighting.`,'good');return true}
 /* a boss challenge: eat the chosen dish if the plate is empty */
 function bfBoss(){const B=bfSt();if(!B.auto||!B.sel||bfActive())return;if(bfEat(B.sel,true))note(`You eat ${DISH[B.sel].n} before the fight.`,'good')}
 /* fight time only */
@@ -23,8 +23,8 @@ function bfCard(){if(!bfOpen())return `<div class="slot"><div style="flex:1"><b>
  const B=bfSt(),on=bfActive(),L=bfDishes().filter(id=>st.cook.lv>=DISH[id].lv);
  return `<div class="card stackv" style="border-color:#4fa64a"><div class="row"><h3 style="flex:1">Before the fight</h3>${on?`<span class="nums">${esc(DISH[on].n)} · ${fmtT(Math.ceil(B.t))} left</span>`:'<span class="mute small">plate empty</span>'}</div>
  <p class="mute small">One dish at a time. Its bonus lasts ${fmtT(bfDur())} of fighting (time outside a fight does not count). Eating another one replaces it.</p>
- ${L.map(id=>{const D=DISH[id],n=st.stock[id]||0,sel=B.sel===id;return `<div class="slot">${spr('plate',28,{y:D.c})}<div style="flex:1"><b>${esc(D.n)}</b>${sel?' <span class="tag" style="color:#4fa64a">TAKE ALONG</span>':''}<div class="nums">${effL(dishBonus(id)).join(', ')} · ${n} at home</div></div>
+ ${L.map(id=>{const D=DISH[id],n=st.stock[id]||0,sel=B.sel===id;return `<div class="slot">${spr('plate',28,{y:D.c})}<div style="flex:1"><b>${esc(D.n)}</b>${sel?' <span class="tag" style="color:#4fa64a">TAKE ALONG</span>':''}<div class="nums">${effJoin(effL(dishBonus(id)))} · ${n} at home</div></div>
   <button data-a="bfsel" data-v="${id}" ${sel?'disabled':''} title="The dish eaten before a boss">${sel?'Chosen':'Choose'}</button><button class="go" data-a="bfeat" data-v="${id}" ${n>0?'':'disabled'}>Eat now</button></div>`}).join('')}
  <div class="row"><span class="small" style="flex:1">Eat the chosen dish on its own before every boss, if the plate is empty.</span><button class="${B.auto?'on':''}" data-a="bfauto" aria-pressed="${B.auto?'true':'false'}">${B.auto?'On':'Off'}</button></div></div>`}
 /* stage: one line under the food while the plate is active */
-const bfLine=()=>{const id=bfActive();return id?`<div class="nums" style="color:#4fa64a">${esc(DISH[id].n)}: ${effL(dishBonus(id)).join(', ')} · ${fmtT(Math.ceil(st.bf.t))} left</div>`:''};
+const bfLine=()=>{const id=bfActive();return id?`<div class="nums" style="color:#4fa64a">${esc(DISH[id].n)}: ${effJoin(effL(dishBonus(id)))} · ${fmtT(Math.ceil(st.bf.t))} left</div>`:''};

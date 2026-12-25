@@ -78,10 +78,11 @@ const wjCol=(J:WJ)=>J.k==='u'?UNQ.legendary.c:J.k==='c'?J.sz===3?BR[J.th].c:'#e8
 const wjE=(J:WJ):Dict=>J.k==='b'?Object.fromEntries(J.af):{};
 /* what a badge or postcard does, one text per line */
 const wjTxt=(e:Dict)=>Object.entries(e).map(([k,v])=>`<span title="${esc(EFF[k](v).replace(/<[^>]*>/g,''))}">${effShort(k,v)}</span>`);
+const wjOne=(e:Dict)=>effJoin(Object.entries(e).map(([k,v])=>effShort(k,v))); /* several values in one line */
 function wjLines(J:WJ):string[]{if(J.k==='b')return wjTxt(wjE(J));
- if(J.k==='u'){const u=BADGE_U[J.u];return u.x?[`Small talents within reach of its slot count ${pct(u.x)} more`]:u.leap?['Its slot counts as next to every talent within reach (not keystones)']:u.per?[`${effL(u.per.e).join(', ')} for every learned ${u.per.k} talent within reach of its slot`]:[`While no notable talent within reach is learned: ${effL(u.alone).join(', ')}`]}
+ if(J.k==='u'){const u=BADGE_U[J.u];return u.x?[`Small talents within reach of its slot count ${pct(u.x)} more`]:u.leap?['Its slot counts as next to every talent within reach (not keystones)']:u.per?[`${effJoin(effL(u.per.e))} for every learned ${u.per.k} talent within reach of its slot`]:[`While no notable talent within reach is learned: ${effJoin(effL(u.alone))}`]}
  const e={...cardSmE(J)};if(J.ad)e[J.ad[0]]=(e[J.ad[0]]||0)+J.ad[1];
- return[`Adds a ring of ${J.n} talents`,`Small talents: ${wjTxt(e).join(', ')}`,...J.no.map(i=>`<b>${esc(CARD_NOT[i][1])}</b>: ${wjTxt(CARD_NOT[i][2]).join(', ')}`),...(J.so?[`${J.so} slot${J.so>1?'s':''} for a ${PC_SZ[J.sz-2].n.toLowerCase()} or a badge`]:[])]}
+ return[`Adds a ring of ${J.n} talents`,`Small talents: ${wjOne(e)}`,...J.no.map(i=>`<b>${esc(CARD_NOT[i][1])}</b>: ${wjOne(CARD_NOT[i][2])}`),...(J.so?[`${J.so} slot${J.so>1?'s':''} for a ${PC_SZ[J.sz-2].n.toLowerCase()} or a badge`]:[])]}
 const wjSell=(J:WJ)=>WJ_DROP.sell[J.k==='u'?3:J.k==='c'?J.sz-1:Math.min(2,J.af.length-2)];
 function wjAdd(J:WJ):string{const B=wjBag();B.push(J);hint(J.k==='c'?'postcards':'badges');if(B.length<=WJ_DROP.cap)return '';let w=0;B.forEach((x,i)=>{if(wjSell(x)<wjSell(B[w]))w=i});const x=B.splice(w,1)[0],c=wjSell(x);coin(c,'sell');return ` (tin full, sold ${wjName(x)})`}
 /* one kill: badges and postcards; got = the drop texts of the kill note */

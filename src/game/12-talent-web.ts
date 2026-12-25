@@ -156,7 +156,7 @@ const dbl=e=>Object.fromEntries(Object.entries(e).map(([k,v])=>[k,KS[k]?v:v*2]))
 /* TALENT_DEF scales every Armour value on talent nodes (flat and per level); keystone effects like ×1.5 stay as they are */
 const TALENT_DEF=.5;
 const addN=(id,x,y,k,n,e,c):Dict=>{if(e.def||e.defL){e={...e};if(e.def)e.def*=TALENT_DEF;if(e.defL)e.defL*=TALENT_DEF}if(e.brd||e.stk){e={...e};if(e.brd)e.brd*=TALENT_FOOD;if(e.stk)e.stk*=TALENT_FOOD} /* food space on talents counts half: bags from Morna are the main source */return N[id]={id,x:Math.round(x),y:Math.round(y),k,n,e,c}};
-addN('S',0,0,'start',"Nobody's Kid",{hp:5},'#e8efe7');
+addN('S',0,0,'start',"Nobody’s Kid",{hp:5},'#e8efe7');
 const HYC='#b9c7be',TIER_P:Dict<number>={1:1,3:1.3,5:1.7,7:2}; /* shares on the small talents of a ring grow outward too, but slower than flat values */
 const smE=(e:Dict,f:number)=>Object.fromEntries(Object.entries(e).map(([k,v])=>[k,FLATK.has(k)?Math.round(v*(k==='dmg'?Math.min(f,5):f)*10)/10:Math.round(v*TIER_P[f]*1e5)/1e5]));
 /* masteries by ring id: node-like (id 'M:<ring>', place, colour), th theme, opts = its four effects (own talents in N, kind 'mastery'), nb = the notables that open it */

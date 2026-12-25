@@ -61,6 +61,19 @@ function tabHome(){const resting=st.act&&(st.act.k==='rest'||st.act.k==='cook');
 const mapZone=()=>st.zone==='city'&&cityOpen()?'city':st.zone==='trades'&&tradeZoneOpen()?'trades':st.zone==='tfar'&&tfarOpen()?'tfar':regionZoneOpen(st.zone)?st.zone:(st.flags.bigred||DEV_OPEN)&&(st.zone==='square'||st.zone==='street')?st.zone:'block';
 /* 0.126 (phones): if the map would come out exactly as it is on screen, keep the drawn one instead of building it again on every redraw */
 function mapKeep(){const s=mapSvg();if(s===ui.mapS&&$('svg.map'))return '<i id="mapkeep"></i>';ui.mapS=s;return s}
+/* 24.12.2026 (phones): the names on a map came out only 5 to 8 px tall. Up to 640 px the map is now drawn larger than its frame and moved sideways
+   with a finger; it starts at the place you picked. "Show whole map" goes back to the small view and is remembered on this device. */
+const mapZoomRow=()=>`<div class="row mapzoom" style="gap:8px"><button data-a="mapfit" aria-pressed="${!OPT.mapfit}">${OPT.mapfit?'Zoom in':'Show whole map'}</button>${OPT.mapfit?'':'<span class="small mute">Swipe the map to see the rest.</span>'}</div>`;
+function mapScroll(){const e=$('.mapscr') as any;if(!e)return;const z=e.dataset.z,free=e.scrollWidth-e.clientWidth;
+ if(free<=0)return;
+ if(ui.mapZ!==z){ui.mapZ=z;const A=AR[st.area],r=REGIONS[ui.reg||st.region],x=z==='city'?(r?r.x:CITY_HOME.x):A&&A.x!=null&&zoneOf(A.id)===z?A.x:z==='block'?HOMEPT.x:320;ui.mapX=clamp(x/MAP_W*e.scrollWidth-e.clientWidth/2,0,free)}
+ e.scrollLeft=ui.mapX}
+/* a rebuild of the page would stop the swipe, so it waits until the finger is off and the map stands still */
+let mapDown=0,mapMoved=0; /* when the finger went down (0: it is off); after 8 s the page no longer waits */
+const mapHeld=(now:number)=>now-mapDown<8000||now-mapMoved<200;
+document.addEventListener('scroll',(e:any)=>{const t=e.target;if(t.classList&&t.classList.contains('mapscr')&&t.isConnected&&Math.abs(t.scrollLeft-(ui.mapX||0))>1){ui.mapX=t.scrollLeft;mapMoved=Date.now()}},true);
+document.addEventListener('touchstart',(e:any)=>{mapDown=e.target.closest&&e.target.closest('.mapscr')?Date.now():0},{passive:true});
+for(const k of ['touchend','touchcancel'])document.addEventListener(k,()=>{mapDown=0});
 function mapSvg(){if(mapZone()==='city')return citySvg();const Z=mapZone(),ZA=AREAS.filter(A=>zoneOf(A.id)===Z),a=st.act,fight=a&&a.k==='fight'?a.a:null,pt=id=>id==='home'?HOMEPT:id==='gate'?GATEPT:id==='trades'?TRADE_PT:id==='tfar'?TFAR_PT:id==='bus'?REGION_BUS[Z]:AR[id];
  /* one property seen from above: front block on the street (flat, empty shops, basement with cellar and bunker), courtyard behind it with the old club and the garden; neighbours outside the fence */
  /* painted map (MAPIMG, pixel art at a quarter of the size); signs stay text */
@@ -74,8 +87,8 @@ function mapSvg(){if(mapZone()==='city')return citySvg();const Z=mapZone(),ZA=AR
  /* level, name and progress of every area, placed so that they keep clear of each other (20a-map-labels.ts) */
  const hasLv=A=>!A.fishing&&!!areaLv(A.id,shiftOf(A.id)),LAB=mapLabels(ZA.map(A=>({x:A.x,y:A.y,n:A.n,lv:hasLv(A)})),labFixed(base+cleanDecor(Z)+extra,mapLife(Z)).concat(mapShopBoxes(Z)));
  const labAt=(A,l,o,d,k)=>{const L=areaLv(A.id,shiftOf(A.id)),m=mast(A.id).lvl;
-  return l.k==='n'?lab(l.x,l.y,esc(l.t),o?'#e8efe7':'#5c7268',16,l.an)
-  :l.k==='lv'?lab(l.x,l.y,lvTxt(L),st.lvl>L[1]?'#7d858f':st.lvl>=L[0]?'#7be08a':'#f08a4b',12,l.an)
+  return l.k==='n'?lab(l.x,l.y,esc(l.t),o?'#e8efe7':'#93a89d',16,l.an)
+  :l.k==='lv'?lab(l.x,l.y,lvTxt(L),st.lvl>L[1]?'#a9b1bb':st.lvl>=L[0]?'#7be08a':'#f08a4b',12,l.an)
   :A.fishing?lab(l.x,l.y,`Fishing · level ${st.fish.lv}`,'#9db0a5',13,l.an):lab(l.x,l.y,d?'Cleared'+(m?' · ★'+m:''):o?`${Math.min(k,A.goal)} / ${A.goal}`:'Locked',d?'#f2c14e':'#9db0a5',13,l.an)};
  const nodes=ZA.map((A,i)=>{const o=isOpen(A.id),d=done(A.id),k=st.ak[A.id]||0,x=A.x,y=A.y,m=MON[A.sp[0][0]];
   return `<g class="node" data-a="area" data-v="${A.id}"><circle cx="${x}" cy="${y}" r="42" fill="transparent"/>
@@ -247,7 +260,7 @@ function citySvg(){const mine=regionOf(),sel=ui.reg;
 /* Story of the choice: what Mrs Birzer has bought in your region so far */
 function birzerCard(id){const B=birzerBuys(id);return `<div class="stackv"><b class="small">Mrs Birzer’s portfolio in ${esc(REGIONS[id].n)}${B.length?` (${B.length})`:''}</b>${B.length?`<ul class="small">${B.map(b=>`<li>${esc(b.t)}</li>`).join('')}</ul>`:'<p class="mute small">Nothing yet. She is waiting for you to clean something up.</p>'}</div>`}
 function cityInfo(){const mine=regionOf(),id=ui.reg&&REGIONS[ui.reg]?ui.reg:mine,r=REGIONS[id];
- if(!r)return `<div class="card stackv"><h3>The bus</h3><p class="mute">Big Gaz was right: the bus at the shelter runs into the city again. Mrs Birzer will pay for one monthly ticket, “as an investment”. Wherever you clean up, she wants to buy in next.</p><p class="mute">Pick a line on the map to read where it goes. The choice holds until that district is cleaned up; the other lines stop for you until then.</p>${Object.entries(REGIONS).map(([k,R])=>`<button data-a="rsel" data-v="${k}" style="text-align:left"><b style="color:${R.c}">${R.line}</b> ${esc(R.n)}${R.built?'':' · not running yet'}</button>`).join('')}</div>`;
+ if(!r)return `<div class="card stackv"><h3>The bus</h3><p class="mute">Big Gaz was right: the bus at the shelter runs into the city again. Mrs Birzer will pay for one monthly ticket, “as an investment”. Wherever you clean up, she wants to buy in next.</p><p class="mute">Pick a line on the map to read where it goes. The choice holds until that district is cleaned up; the other lines stop for you until then.</p>${Object.entries(REGIONS).map(([k,R])=>`<button data-a="rsel" data-v="${k}" style="text-align:left"><b style="display:inline-block;min-width:28px;margin-right:6px;padding:0 5px;text-align:center;background:${R.c};color:#fff">${R.line}</b> ${esc(R.n)}${R.built?'':' · not running yet'}</button>`).join('')}</div>`;
  const on=lineRuns(id),k=ui.rconf===id;
  return `<div class="card stackv"><div class="row"><h3 style="flex:1"><span style="color:${r.c}">Line ${r.line}</span> · ${esc(r.n)}</h3>${r.built?`<span class="nums">${lvTxt(r.lv)}</span>`:''}</div>
  <p>${esc(r.d)}</p><p class="mute"><b>What Mrs Birzer has in mind:</b> ${esc(r.plan)}</p>${r.wip?`<p class="mute"><b>Still being built:</b> only the first areas of ${esc(r.n)} are open so far; the rest follow in the next updates of the test build.</p>`:''}
@@ -286,7 +299,7 @@ function areaTheme(A){if(A.fishing||!A.sp)return '';const k=areaKind(A),T=MTYPE[
 function shiftBox(A){const k=st.ak[A.id]||0,cur=shiftOf(A.id),open=shiftsOpen(A.id),D=SHIFTS[cur];
  return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Shift</h3><span class="nums">${cur?`Foes made for ${lvTxt(areaLv(A.id,cur))} · item drops and materials ×${D.loot} · coins ×${D.coin} · ${D.xp?`XP ${Math.round((1-D.xp)*100)}% below what foes of that level give`:'more XP'}`:'Normal foes and rewards'} · items up to ${RAR[MAX_TIER+cur].n}</span></div>
  <div class="row" style="gap:6px">${SHIFTS.map((X,i)=>`<button ${i===cur?'class="on"':''} data-a="shift" data-v="${A.id}:${i}" ${i<=open?'':'disabled'} title="${i<=open?'':shiftPres(i)?`Unlocks after ${X.k} foes defeated here`:`Opens ${shiftNeed(i)}`}">${X.n}${i<=open?'':shiftPres(i)?` · ${X.k}`:' · locked'}${areaLv(A.id,i)?` · ${lvTxt(areaLv(A.id,i))}`:''}</button>`).join('')}</div>
- <div class="stackv" style="gap:4px">${SHIFTS.slice(1).map((X,j)=>{const i=j+1,r=areaLv(A.id,i);return `<div class="stat small"><span class="${i<=open?'':'mute'}"><b>${X.n}</b> · ${shiftPres(i)?'':shiftNeed(i)+' and '}after ${X.k.toLocaleString('en-GB')} foes${i>open?` (${k.toLocaleString('en-GB')} so far)`:''}</span><span class="${i<=open?'':'mute'}" style="text-align:right">${r?lvTxt(r)+' · ':''}drops ×${X.loot} · coins ×${X.coin}${X.xp?` · XP −${Math.round((1-X.xp)*100)}% for the level`:''}${X.mod?` · ${Math.round(X.mod.ch*100)}% of foes carry a night trait and drop ×${X.mod.drop}`:''}${X.nmat?' · trade materials'+(X.gem?', more gems in the districts':''):''} · up to ${RAR[MAX_TIER+i].n}</span></div>`}).join('')}</div>
+ <div class="stackv" style="gap:4px">${SHIFTS.slice(1).map((X,j)=>{const i=j+1,r=areaLv(A.id,i);return `<div class="stat longv small"><span class="${i<=open?'':'mute'}"><b>${X.n}</b> · ${shiftPres(i)?'':shiftNeed(i)+' and '}after ${X.k.toLocaleString('en-GB')} foes${i>open?` (${k.toLocaleString('en-GB')} so far)`:''}</span><span class="${i<=open?'':'mute'}" style="text-align:right">${r?lvTxt(r)+' · ':''}drops ×${X.loot} · coins ×${X.coin}${X.xp?` · XP −${Math.round((1-X.xp)*100)}% for the level`:''}${X.mod?` · ${Math.round(X.mod.ch*100)}% of foes carry a night trait and drop ×${X.mod.drop}`:''}${X.nmat?' · trade materials'+(X.gem?', more gems in the districts':''):''} · up to ${RAR[MAX_TIER+i].n}</span></div>`}).join('')}</div>
  <p class="mute small">The foes on a harder shift are made for a much higher level: fights take longer, so drops, coins and XP go up a lot.</p>
  ${(A.uq||[]).length?'':'<!--'}<div class="mute small">Legends of this area, dropped only by its rare foe (${pct(UNQ_CH*ITEM_DROP)} each): ${(A.uq||[]).map((id,i)=>{const I=ITEMS[id],U=UNQ[I.uq];return `<span style="color:${U.c}">${st.found[id+':u']?esc(I.n):U.n+' ???'}</span> from ${SHIFTS[i+1].n.toLowerCase()} on`}).join(' · ')}</div>${(A.uq||[]).length?'':'-->'}</div>`}
 function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['boss_'+A.id],ready=bossReady(A),cur=st.act&&st.act.k==='fight'&&st.act.a===A.id&&st.act.boss;
@@ -296,7 +309,7 @@ function bossBox(S,A){if(!A.boss)return '';const m=MON[A.boss],beat=st.flags['bo
 function masteryBox(A){const k=st.ak[A.id]||0,M=mast(A.id),N2=M.next,prev=M.lvl?MASTERY[M.lvl-1].k:0;
  return `<div class="stackv" style="gap:8px"><div class="row"><h3 style="flex:1">Area mastery ${M.lvl} / ${MASTERY.length}</h3><span class="nums">Foes appear every ${M.spawn.toFixed(1)}s · elite chance ${pct(M.elite)}${M.elite2?' (up to 2 traits)':''}</span></div>
  ${N2?`<div><div class="nums">Next at ${N2.k} defeated: ${k} / ${N2.k}</div><div class="bar ex"><i style="width:${clamp((k-prev)/(N2.k-prev),0,1)*100}%"></i></div></div>`:'<p class="nums">Fully mastered.</p>'}
- ${MASTERY.map((T,i)=>`<div class="stat"><span class="${i<M.lvl?'':'mute'}">${i<M.lvl?'✓':'·'} ${T.k} defeated</span><span class="${i<M.lvl?'':'mute'}" style="text-align:right">${T.t}${PET_AREA[A.id]&&i===PET_MAST-1?' · <b style="color:#c58cf2">a pet may turn up</b>':''}</span></div>`).join('')}${petHint(A,M)}</div>`}
+ ${MASTERY.map((T,i)=>`<div class="stat longp"><span class="${i<M.lvl?'':'mute'}">${i<M.lvl?'✓':'·'} ${T.k} defeated</span><span class="${i<M.lvl?'':'mute'}" style="text-align:right">${T.t}${PET_AREA[A.id]&&i===PET_MAST-1?' · <b style="color:#c58cf2">a pet may turn up</b>':''}</span></div>`).join('')}${petHint(A,M)}</div>`}
 /* 0.83: areas with a pet say so, and from which mastery on it can turn up */
 function petHint(A,M){const L=PET_AREA[A.id];if(!L)return '';const got=st.pets.got[A.id],on=M.lvl>=PET_MAST;
  return `<div class="slot" style="border:2px dashed #6a4a8a;gap:10px;flex-wrap:wrap">${L.map(id=>spr('pet_'+id,36,st.pets.own[id]?null:SIL)).join('')}<div style="flex:1;min-width:180px"><b style="color:#c58cf2">${got?'Pet found here':L.length>1?'Pets live here':'A pet lives here'}</b>
