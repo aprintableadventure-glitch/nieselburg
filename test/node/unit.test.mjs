@@ -2898,6 +2898,12 @@ test('map labels: every area of a map gets its lines, inside the map and clear o
         for(const c of B[j])assert.ok(hit(b,c)<200,`${z}: ${A[i].n} runs into ${A[j].n}`)}})}
 });
 
+test('map labels: estimated widths match what the browser measured', ()=>{
+  const {labBox}=game(),w=t=>{const b=labBox(0,0,t,1);return b[2]-b[0]};
+  for(const [t,m] of [['Old Town Museum',.58],['Community Room',.62],['Show Home Park',.59],['Neighbourhood Watch',.57],['Locked',.59]])
+    assert.ok(Math.abs(w(t)/t.length-m)<.02,`${t}: ${(w(t)/t.length).toFixed(3)} instead of ${m}`);
+});
+
 /* ---------- time away: the summary covers fishing and cooking too ---------- */
 test('time away: fishing shows up in the summary', ()=>{
   const G=game();G.loadSave(JSON.parse(fs.readFileSync(path.join(here,'saves','0131-l215.json'),'utf8')));const st=G.st;
