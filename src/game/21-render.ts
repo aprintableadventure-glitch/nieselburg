@@ -16,9 +16,10 @@ const canAlloc=(id,S)=>!st.tree[id]&&S.pts>0&&(ADJ[id]||[]).some(x=>st.tree[x]&&
 /* 0.98 (Ari): unlearn a single talent (free), as long as every other learned talent still connects to the start */
 const canUnlearn=id=>{if(id==='S'||!st.tree[id])return false;const seen={S:1},q=['S'];for(let i=0;i<q.length;i++)for(const y of webNext(q[i]))if(st.tree[y]&&y!==id&&!seen[y]){seen[y]=1;q.push(y)}return Object.keys(st.tree).every(k=>!st.tree[k]||k===id||seen[k])};
 const range=(a,b)=>a===b?String(a):`${a}–${b}`;
-const youHit=(S,m)=>range(dmgTaken(Math.round(dminVs(S,m)*S.dmul),effArm(S,m)),dmgTaken(Math.round(S.dmax*S.dmul),effArm(S,m)));
+/* one normal hit as pAtk deals it: through its Armour, plus the true damage on top */
+const youHit=(S,m)=>{const t=(S.trueP||0)+accTrue(S,m.eva);const[lo,hi]=[dminVs(S,m),S.dmax].map(x=>{const r=Math.round(x*S.dmul);return dmgTaken(r,effArm(S,m))+Math.round(r*t)});return range(lo,hi)};
 const foeArm=(S,m)=>fl(S.def*(1-(m.apen||0))*(1-foeAP(m))); /* your Armour against this foe (Shin-Kicking elites ignore another 40%) */
-const hitsYou=(S,m)=>{const u=(S.untouch?KS.untouch.dmg:1)*(1-graze(S,m));const[lo,hi]=[0,1].map(i=>{const h=Math.round(m.dm[i]*u);return foeDmg(S,m,h)+(m.trueP?Math.round(h*m.trueP):0)});return range(lo,hi)};
+const hitsYou=(S,m)=>{const u=(S.untouch?KS.untouch.dmg:1)*(1-graze(S,m))*(1-(S.dr||0));const[lo,hi]=[0,1].map(i=>{const h=Math.round(m.dm[i]*u);return foeDmg(S,m,h)+(m.trueP?Math.round(h*m.trueP):0)});return range(lo,hi)};
 
 function hdr(){const a=st.act;let doing='Hanging around the flat';
  if(a&&a.k==='fight')doing=`Fighting in ${esc(AR[a.a].n)}`;else if(a&&a.k==='rest')doing='Resting at home';else if(a&&a.k==='cook')doing='Frying burgers at home';else if(a&&a.k==='fish')doing='Fishing at the fountain';else if(a&&a.k==='cookw')doing=`Cooking ${DISH[a.d].n} at the Walentino`;else if(a&&a.k==='jcw')doing='Sorting Krystal’s scrap tray';

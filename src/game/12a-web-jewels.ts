@@ -119,6 +119,8 @@ function webPrune():number{let n=0;const cut=(t:Dict)=>{const s=treeReach(t);for
 const wjFits=(id:string,J:WJ)=>!!N[id]&&N[id].k==='socket'&&(J.k!=='c'||J.sz<=(N[id].sz||0));
 function wjTake(id:string):number{const J=wjIn(id);if(!J)return 0;delete st.wj.s[id];wjBag().push(J);webSync();return webPrune()}
 function wjPut(id:string,uid:number):boolean{const B=wjBag(),i=B.findIndex(x=>x.uid===uid);if(i<0||!wjFits(id,B[i]))return false;const J=B.splice(i,1)[0];if(wjIn(id)){B.push(wjIn(id)!);delete st.wj.s[id];webSync()}st.wj.s[id]=J;webSync();webPrune();return true}
+/* learned talents in both sets */
+const webSpent=()=>[st.tree,(st.talt||{}).tree||{}].reduce((a,t)=>a+Object.keys(t).filter(k=>t[k]&&k!=='S').length,0);
 /* all values of the learned web: talents plus badges */
 function webE():Dict{if(WJ_FOR!==st.wj||!st.wj)webSync();const t:Dict={},add=(e:Dict,f=1)=>{for(const[k,v]of Object.entries(e))t[k]=(t[k]||0)+(v as number)*f},more:Dict<number>={};
  for(const id in st.wj.s){const J=st.wj.s[id];if(!st.tree[id])continue;if(J.k==='b')add(wjE(J));else if(J.k==='u'){const u=BADGE_U[J.u],L=wjNear(id).filter(x=>st.tree[x]);if(u.x)for(const x of L)if(N[x].k==='small')more[x]=(more[x]||0)+u.x;if(u.per){const n=L.filter(x=>N[x].k===u.per!.k).length;if(n)add(u.per.e,n)}if(u.alone&&!L.some(x=>N[x].k==='notable'))add(u.alone)}}
@@ -131,9 +133,16 @@ function wjLoad(o:any){const ok=(J:any)=>J&&typeof J==='object'&&(J.k==='b'?Arra
 /* one badge or postcard as a row: title, what it does, buttons */
 const wjRow=(J:WJ,btn:string)=>`<div class="mopt"><div class="small"><b style="color:${wjCol(J)}">${esc(wjName(J))}</b>${J.k==='u'?` <span class="mute">${esc(BADGE_U[J.u].d)}</span>`:''}${wjLines(J).map(x=>`<div>${x}</div>`).join('')}</div>${btn}</div>`;
 const wjOrder=(a:WJ,b:WJ)=>wjSell(b)-wjSell(a)||(b.il||0)-(a.il||0);
+/* how many learned talents of this set would no longer hang together if the slot were empty: those on a postcard's ring,
+   and those that only the spare keys link to the web */
+function wjLost(id:string):number{const J=wjIn(id);if(!J||J.k==='b')return 0;const ring=new Set(J.k==='c'?WJ_DYN.filter(k=>k.startsWith(id)&&k!==id):[]),
+ real=new Set<string>();for(const[a,b]of E as [string,string][]){if(a===id)real.add(b);if(b===id)real.add(a)}
+ const cut=(a:string,b:string)=>ring.has(b)||a===id&&!real.has(b)||b===id&&!real.has(a),seen:Dict={S:1},q=['S'];
+ while(q.length){const x=q.pop()!;for(const y of webNext(x))if(st.tree[y]&&!seen[y]&&!cut(x,y)){seen[y]=1;q.push(y)}}
+ return Object.keys(st.tree).filter(k=>st.tree[k]&&!seen[k]).length}
 /* the inside of the info box of a slot */
 function slotInfo(n:Dict){const J=wjIn(n.id),on=!!st.tree[n.id],busy=!!(st.act&&st.act.boss),L=wjBag().filter(x=>wjFits(n.id,x)).sort(wjOrder),dis=busy?'disabled title="Not during a boss fight"':'';
- const lost=J&&J.k==='c'?Object.keys(st.tree).filter(k=>k.startsWith(n.id)&&WJ_DYN.includes(k)).length:0;
+ const lost=wjLost(n.id);
  return `<p class="mute small">${n.sz===3?'Holds a badge or a postcard of any size. A postcard adds its own ring of talents here.':n.sz?`Holds a badge or a ${n.sz===2?'medium or small':'small'} postcard.`:'Holds a badge.'}${on?'':' It works once you have learned it.'}</p>${J?wjRow(J,`<button data-a="wjtake" data-v="${n.id}" ${dis}>Take out${lost?` (gives back ${lost} point${lost===1?'':'s'})`:''}</button>`):''}
  ${L.length?`<b class="small">In your badge tin</b><div class="wjlist">${L.map(x=>wjRow(x,`<button class="${J?'':'go'}" data-a="wjput" data-v="${n.id}|${x.uid}" ${dis}>${J?'Swap':'Pin here'}</button>`)).join('')}</div>`:`<p class="mute small">Nothing in your badge tin fits here. Foes drop badges from about level ${WJ_DROP.badge.il}, postcards from level ${WJ_DROP.card.il}.</p>`}`}
 /* the tin under the web */
