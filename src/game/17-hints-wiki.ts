@@ -75,10 +75,9 @@ const NEWS84=[
  ['rod','Fishing and cooking','A notebook of fishing talents, a new fishing screen, and cooking by hand at the Walentino.'],
  ['clip','Tenants','Tenant items are stronger, always carry a set, and get better with the shop level.'],
  ['book','Story','Short scenes at the big moments, Mrs Birzer runs the block, and a few new foes moved in.']];
-/* 0.131: the end of V2 (newspaper after Big Gaz, Sunny Days choice, gadgets, comfort, class balance) */
+/* 0.131: the end of V2 (newspaper after Big Gaz, gadgets, comfort, class balance) */
 const NEWS131=[
  ['book','The end of the market square','Mrs Birzer’s newspaper story about the cleaned-up market square now comes after Big Gaz: a last front page, a few small ads, and a bus waiting at the shelter.'],
- ['star','The Sunny Days file','After Chair Eileen, Mrs Birzer wants the residents’ file from the old people’s home. Warn Chair Eileen or hand it over: each choice gives its own lasting bonus and changes what the paper writes about you.'],
  ['ic:picker','Gadgets','Morna sells one-use gadgets for the bosses: a litter picker against Saint Pidge’s flock, a referee’s whistle against Chair Eileen’s carers and an umbrella against Big Gaz’s cans.'],
  ['clip','Less clicking','A standing order at Morna’s tops up your food after every rest, “Keep trying” sends you back to a boss on its own once you are fit again, and a note tells you when an area stops paying XP.'],
  ['armour','Balance','Scavenger, Bulldozer, Forager and Squatter are stronger: more damage and more staying power in their class trees.']];
@@ -253,4 +252,4 @@ function showHint(){if(!ui.hq||!ui.hq.length||st.intro||FG||ui.D||$('#modal').in
  $('#modal').innerHTML=`<div class="modal"><div class="card stackv"><div class="row"><span class="portrait">${spr(sp,64)}</span><div><h2>${esc(H.t)}</h2><span class="mute small">${esc(who)}</span></div></div><div class="prose" style="font-size:15px">${H.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div><button class="go" data-a="hintok">Got it</button></div></div>`}
 function sayToast(m,who?){if(sim)return;const d=document.createElement('div');d.className='toast story';d.innerHTML=who?`<div class="say">${portrait(who,48)}<div><div class="who">${esc(whoName(who))}</div>${esc(m)}</div></div>`:esc(m);$('#toasts').append(d);setTimeout(()=>d.remove(),8000)}
 function note(m,cls?,toast?){LOG.unshift({m,cls});if(LOG.length>40)LOG.pop();logV++;if(toast&&!sim){const d=document.createElement('div');d.className='toast'+(cls?' '+cls:'');d.textContent=m;$('#toasts').append(d);setTimeout(()=>d.remove(),4000)}}
-function story(k){if(st.flags[k])return;if(CUTS[k])cutQueue(k);if(k==='bigred')hint('square');if(k==='eileen')note('Mrs Birzer is waiting for you at home. She has a job for you that is not about pests.','story');st.flags[k]=1;checkLog();st.story.push(BEAT[k]);note(BEAT[k],'story');sayToast(BEAT[k],BEAT_WHO[k]);const d=DIARY.find(e=>e.id===k);if(d)note(`New diary entry: ${d.t}`,'story',true);if(st.tab==='diary')st.diarySeen=diaryOpen().length;dirty=true}
+function story(k){if(st.flags[k])return;if(CUTS[k])cutQueue(k);if(k==='bigred')hint('square');st.flags[k]=1;checkLog();st.story.push(BEAT[k]);note(BEAT[k],'story');sayToast(BEAT[k],BEAT_WHO[k]);const d=DIARY.find(e=>e.id===k);if(d)note(`New diary entry: ${d.t}`,'story',true);if(st.tab==='diary')st.diarySeen=diaryOpen().length;dirty=true}
