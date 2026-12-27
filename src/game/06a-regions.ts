@@ -1,6 +1,6 @@
 /* ---------- A1 (18.12.2026): the city map and the bus network (V3). After Big Gaz the bus at the Bus Shelter runs into the city.
    You pick ONE line: Mrs Birzer pays for one monthly ticket, so the other lines stop for you until your region is cleaned up
-   (its end boss beaten); then they run again, to Mrs Birzer's rivals (V3, later). The pick lives in st.region and is final for this journey;
+   (its end boss beaten). The story ends there for now (BETA_END): the other lines stay in the depot until it goes on. The pick lives in st.region and is final for this journey;
    the prestige "new journey" (V5) picks again. Only regions with areas can be picked (built:1); the rest show "Bus not running yet".
    x/y: the stop on the city map (640×440), path: the bus line's way from Kumpfmühl, line: the bus number, c: the line's colour,
    lv: the levels the region is made for, boss: the areas whose end boss clears the region (one per faction; you fight the one
@@ -29,9 +29,9 @@ const REGIONS:Dict<{n:string,line:number,c:string,x:number,y:number,path:number[
   bye:'The 11 leaves without you. Three cargo bikes are strapped to the front and nobody is happy about it.'}};
 const cityOpen=()=>DEV_OPEN||!!(typeof st!=='undefined'&&st&&st.flags&&st.flags.boss_busstop);
 const regionOf=()=>REGIONS[st.region]?st.region as string:'';
-/* the chosen region is cleaned up once its end boss is beaten; until then the other lines stop for you */
+/* the chosen region is cleaned up once its end boss is beaten; the other lines stop for you, also afterwards while the beta ends there */
 const regionCleared=()=>{const r=REGIONS[regionOf()];return !!(r&&r.boss&&r.boss.some(b=>st.flags['boss_'+b]))};
-const lineRuns=id=>{const r=REGIONS[id];if(!r||!r.built)return false;const mine=regionOf();return !mine||mine===id||regionCleared()};
+const lineRuns=id=>{const r=REGIONS[id];if(!r||!r.built)return false;const mine=regionOf();return !mine||mine===id};
 function regionPick(id){const r=REGIONS[id];if(!cityOpen()||!r||!r.built||regionOf())return false;st.region=id;dirty=true;
  note(`You get on the ${r.line} to ${r.n}. Mrs Birzer pays the monthly ticket, for this line only.`,'good',true);
  for(const k in REGIONS)if(k!==id)note(REGIONS[k].bye,'',false);cutQueue('ride_'+id);return true}
@@ -174,7 +174,7 @@ const facFx=(k:string)=>{const F=FACTIONS[k];if(!F)return [];const r=REGIONS[F.r
    the wiki, the diary, the Gazette's small ads and the front page after the end boss tell it. Pairs of flags belong to the two sides
    (steward/synergy, twins/optimiser, horst/unit9): only one of each happens on a journey.
    BIRZER_BUYS: at = story flag, t = what she buys. REGION_ADS: small ads in the morning Gazette (at 'region' = you rode the line).
-   REGION_END: the front page after the region's end boss (head, sub, photo = area stage, ads, the other lines running again) ---------- */
+   REGION_END: the front page after the region's end boss (head, sub, photo = area stage, ads, the last panel is BETA_END) ---------- */
 const BIRZER_BUYS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'h_gate',t:'An empty warehouse at Gate 3, “a character property”'},
  {at:'steward',t:'The canteen yard, from a management that took it off the union the same morning'},
@@ -356,30 +356,28 @@ const REGION_ADS:Dict<{at:string,t:string}[]>={hafenost:[
  {at:'w_field',t:'WANTED: owner of one glass lift, last seen going up. The farmer would like his wheat back. Enquiries to the Residents’ Association, not after eight.'},
  {at:'houserules',t:'HEDGE CLOSE: no more house rules! Tenants may do as they please. Please see the price list for what they may please.'},
  {at:'onemorefloor',t:'PHASE TWO, NOW FINISHED: forty houses with roof. The view of the crane is no longer included. The view of the farm costs extra.'}]};
-const REGION_END:Dict<{head:string,sub:string,ads:string[],back:string}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
+/* 27.12.2026 (Lutz): the journey ends for now once your district is cleaned up. BETA_END says so in plain words: last panel of the end scene,
+   the note, the city map and the wiki; HINTS.beta (17-hints-wiki.ts) is the card with what you can still do */
+const BETA_END='Nieselburg is still in beta, and this is where the story stops for now. It goes on in a later update.';
+const REGION_END:Dict<{head:string,sub:string,ads:string[]}>={hafenost:{head:'HAFENOST HARBOUR “CLEANED UP”',
  sub:'Local landlady: “I simply saw the potential”',
- ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.'],
- back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ ads:['NOTICE: all rents in Hafenost have been reviewed. Upwards. The harbour is a neighbourhood now, apparently.','FOR SALE: one strike armband, one green status light. Separately. Ask at Gate 3.']},
  stadtalt:{head:'STADTALT OLD TOWN “CLEANED UP”',
  sub:'Local landlady: “Old walls, new keys”',
- ads:['NOTICE: all rents in Stadtalt have been reviewed. Upwards. Listed buildings, listed prices.','FOR SALE: one stone sceptre, one blinking green light. Separately. Ask at Cathedral Square.'],
- back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ ads:['NOTICE: all rents in Stadtalt have been reviewed. Upwards. Listed buildings, listed prices.','FOR SALE: one stone sceptre, one blinking green light. Separately. Ask at Cathedral Square.']},
  hofamstadt:{head:'HOFAMSTADT RIVERBANK “CLEANED UP”',
  sub:'Local landlady: “The river can stay”',
- ads:['NOTICE: all rents in Hofamstadt have been reviewed. Upwards. Higher than the water, for the first time.','FOR SALE: one pair of waders, one front door key that asks questions. Separately. Ask at the Swan Meadow.'],
- back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ ads:['NOTICE: all rents in Hofamstadt have been reviewed. Upwards. Higher than the water, for the first time.','FOR SALE: one pair of waders, one front door key that asks questions. Separately. Ask at the Swan Meadow.']},
  berggalgen:{head:'BERGGALGEN CAMPUS “CLEANED UP”',
  sub:'Local landlady: “I have always believed in higher education. And higher rents”',
- ads:['NOTICE: all rents in Berggalgen have been reviewed. Upwards. Twelve square metres now count as thirteen.','FOR SALE: eleven padlocks, all open, one typewriter that knows what you want. Separately. Ask on the forecourt.'],
- back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'},
+ ads:['NOTICE: all rents in Berggalgen have been reviewed. Upwards. Twelve square metres now count as thirteen.','FOR SALE: eleven padlocks, all open, one typewriter that knows what you want. Separately. Ask on the forecourt.']},
  weinburging:{head:'WEINBURGING ESTATE “CLEANED UP”',
  sub:'Local landlady: “Nobody had to move out. They had only just moved in”',
- ads:['NOTICE: all rents in Weinburging have been reviewed. Upwards. The turf counts as a garden.','FOR SALE: one thick book of rules, one crane. Separately. Ask at the turning loop.'],
- back:'At the shelter the timetable has changed: the other lines stop for you again. Wherever they go, Mrs Birzer’s rivals got there first. (Their districts come in later updates.)'}};
+ ads:['NOTICE: all rents in Weinburging have been reviewed. Upwards. The turf counts as a garden.','FOR SALE: one thick book of rules, one crane. Separately. Ask at the turning loop.']}};
 const birzerBuys=(reg:string)=>(BIRZER_BUYS[reg]||[]).filter(b=>st.flags[b.at]);
 const regionAds=()=>{const r=regionOf();return r?(REGION_ADS[r]||[]).filter(a=>a.at==='region'||st.flags[a.at]).slice(-2).map(a=>a.t):[]};
 /* front-page small ads after the end boss: what she bought last first (small screens show only the first ad) */
 const regionEndAds=(reg:string)=>{const E=REGION_END[reg],b=(REGION_ADS[reg]||[]).filter(a=>a.at!=='region'&&st.flags[a.at]).slice(-1).map(a=>a.t);return E?[...b,...E.ads].slice(0,3):b};
-/* the end boss of your region is beaten for the first time: say once that the other lines run again (the boss stays repeatable) */
+/* the end boss of your region is beaten for the first time: say once that the beta ends here (the boss stays repeatable) */
 function regionWin(A){const r=regionOf(),R0=REGIONS[r];if(!R0||!R0.boss||!R0.boss.includes(A.id)||st.flags['rclear_'+r])return;st.flags['rclear_'+r]=1;dirty=true;
- note(`${R0.n} is cleaned up. Mrs Birzer owns ${birzerBuys(r).length} properties there now. The other bus lines run for you again.`,'good',true)}
+ note(`${R0.n} is cleaned up. Mrs Birzer owns ${birzerBuys(r).length} properties there now. ${BETA_END}`,'good',true)}

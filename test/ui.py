@@ -25,7 +25,7 @@ with sync_playwright() as p:
     tabs=pg.locator('#nav [data-a="tab"]');n=tabs.count();seen=[]
     for i in range(n):
         t=tabs.nth(i);seen.append(t.get_attribute('data-v'));clear();t.click(timeout=3000);pg.wait_for_timeout(300);clear()
-        for sub in pg.locator('#main [data-a="wtab"], #main [data-a="ttab"], #main [data-a="atab"]').all()[:12]:
+        for sub in pg.locator('#main [data-a="wtab"], #main [data-a="ttab"], #main [data-a="atab"]').all()[:16]:
             try:clear();sub.click(timeout=500);pg.wait_for_timeout(120)
             except Exception:pass
     # R1: a real 0.131 save after Big Gaz on line 5: the Hafenost map, the bus back to the city and the Gate 3 area must render without errors

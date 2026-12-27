@@ -456,7 +456,7 @@ test('city: regions table, only built lines can be picked, after Big Gaz only', 
   const other=ids.find(id=>id!=='hafenost');g.REGIONS[other].built=1;
   assert.equal(g.lineRuns(other),false,'other lines stop until the region is cleaned up');
   g.act('region',other);assert.equal(st.region,'hafenost','the pick is final');
-  g.REGIONS.hafenost.boss=['busstop'];assert.equal(g.regionCleared(),true);assert.equal(g.lineRuns(other),true,'they run again once it is cleaned up');
+  g.REGIONS.hafenost.boss=['busstop'];assert.equal(g.regionCleared(),true);assert.equal(g.lineRuns(other),false,'also afterwards: one district per journey while the beta ends there');
 });
 test('city: old 0.131 save past Big Gaz loads without a region', ()=>{
   const g=game(),o=JSON.parse(fs.readFileSync(path.join(here,'saves/0131-l215.json'),'utf8'));g.loadSave(o);
@@ -1227,7 +1227,7 @@ test('Weinburging part 10: the House Rules and the Crane That Wants One More Flo
   for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/swings back/);
   const c2={ehp:w.hp,et:0,ra:w.mech.rally.every-.05};g.bossMech(S,w,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/new paragraph/);
 });
-test('Weinburging part 10: beating your side\'s end boss cleans up Weinburging and the other lines run again', ()=>{
+test('Weinburging part 10: beating your side\'s end boss cleans up Weinburging and the beta ends there', ()=>{
   /* beat Roswitha -> the Show Home Developers: the House Rules; beat Torsten -> the Residents’ Association: the Crane */
   for(const[first,fac,way,last,boss]of[['w_bins','developers',['w_play','w_room','w_watch'],'w_green','houserules'],['w_shell','residents',['w_plots','w_sign','w_roof'],'w_field','onemorefloor']]){
    const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','weinburging');
@@ -1236,7 +1236,7 @@ test('Weinburging part 10: beating your side\'s end boss cleans up Weinburging a
    assert.equal(g.isOpen(last),true);assert.equal(g.bossReady(g.AR[last]),false,'not cleared yet');
    st.ak[last]=g.AR[last].goal;st.bossCD=0;assert.equal(g.bossReady(g.AR[last]),true,`${boss} is ready`);
    assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('stadtalt'),false);
-   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Weinburging`);assert.equal(g.lineRuns('stadtalt'),true,'the other lines run again');
+   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Weinburging`);assert.equal(g.lineRuns('stadtalt'),false,'the beta ends here: the other lines stay shut');
    st.flags[boss]=1;assert.ok(g.birzerBuys('weinburging').some(b=>b.at===boss),'Mrs Birzer buys');
    assert.equal(g.diarySide(g.DIARY.find(e=>e.id===boss)).id,boss);
    assert.ok(g.regionEndAds('weinburging').length>=2,'front-page ads')}
@@ -1258,7 +1258,7 @@ test('Berggalgen part 10: the Shared Fridge and the Grant That Applied for Itsel
   for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/signature/);
   const c2={ehp:w.hp,et:0,ra:w.mech.rally.every-.05};g.bossMech(S,w,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/shelf asks/);
 });
-test('Berggalgen part 10: beating your side\'s end boss cleans up Berggalgen and the other lines run again', ()=>{
+test('Berggalgen part 10: beating your side\'s end boss cleans up Berggalgen and the beta ends there', ()=>{
   /* beat Malte -> the Lab Administration: the Shared Fridge; beat Edeltraud -> the Student Collective: the Grant */
   for(const[first,fac,way,last,boss]of[['b_lecture','labadmin',['b_hill','b_canteen','b_party'],'b_plenary','sharedfridge'],['b_glass','collective',['b_clean','b_pit','b_library'],'b_grants','selfgrant']]){
    const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','berggalgen');
@@ -1267,7 +1267,7 @@ test('Berggalgen part 10: beating your side\'s end boss cleans up Berggalgen and
    assert.equal(g.isOpen(last),true);assert.equal(g.bossReady(g.AR[last]),false,'not cleared yet');
    st.ak[last]=g.AR[last].goal;st.bossCD=0;assert.equal(g.bossReady(g.AR[last]),true,`${boss} is ready`);
    assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('stadtalt'),false);
-   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Berggalgen`);assert.equal(g.lineRuns('stadtalt'),true,'the other lines run again');
+   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Berggalgen`);assert.equal(g.lineRuns('stadtalt'),false,'the beta ends here: the other lines stay shut');
    st.flags[boss]=1;assert.ok(g.birzerBuys('berggalgen').some(b=>b.at===boss),'Mrs Birzer buys');
    assert.equal(g.diarySide(g.DIARY.find(e=>e.id===boss)).id,boss);
    assert.ok(g.regionEndAds('berggalgen').length>=2,'front-page ads')}
@@ -1289,7 +1289,7 @@ test('Hofamstadt part 10: the High-Water Mark and the Show Home of the Future wa
   for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/apology/);
   const c2={ehp:w.hp,et:0,ra:w.mech.rally.every-.05};g.bossMech(S,w,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/water rises/);
 });
-test('Hofamstadt part 10: beating your side\'s end boss cleans up Hofamstadt and the other lines run again', ()=>{
+test('Hofamstadt part 10: beating your side\'s end boss cleans up Hofamstadt and the beta ends there', ()=>{
   /* beat Xaver -> Riverside Lofts: the High-Water Mark; beat Clarissa -> Pub Regulars: the Show Home */
   for(const[first,fac,way,last,boss]of[['o_street','lofts',['o_boat','o_brew','o_plots'],'o_pump','highwater'],['o_phase','regulars',['o_pool','o_lounge','o_gallery'],'o_pent','showhome']]){
    const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hofamstadt');
@@ -1298,7 +1298,7 @@ test('Hofamstadt part 10: beating your side\'s end boss cleans up Hofamstadt and
    assert.equal(g.isOpen(last),true);assert.equal(g.bossReady(g.AR[last]),false,'not cleared yet');
    st.ak[last]=g.AR[last].goal;st.bossCD=0;assert.equal(g.bossReady(g.AR[last]),true,`${boss} is ready`);
    assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('stadtalt'),false);
-   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Hofamstadt`);assert.equal(g.lineRuns('stadtalt'),true,'the other lines run again');
+   st.flags['boss_'+last]=1;assert.equal(g.regionCleared(),true,`beating ${boss} cleans up Hofamstadt`);assert.equal(g.lineRuns('stadtalt'),false,'the beta ends here: the other lines stay shut');
    st.flags[boss]=1;assert.ok(g.birzerBuys('hofamstadt').some(b=>b.at===boss),'Mrs Birzer buys');
    assert.equal(g.diarySide(g.DIARY.find(e=>e.id===boss)).id,boss);
    assert.ok(g.regionEndAds('hofamstadt').length>=2,'front-page ads')}
@@ -1518,7 +1518,7 @@ test('end bosses: Horst in the union hall, Unit 9 in the dark store, both at 440
   assert.deepEqual(Array.from(g.areaLv('h_unionhall',0,1)),[440,450]);assert.deepEqual(Array.from(g.areaLv('h_darkstore',0,1)),[440,450]);
   assert.deepEqual(Array.from(g.REGIONS.hafenost.boss),['h_unionhall','h_darkstore']);
 });
-test('end bosses: beating your side\'s end boss cleans up Hafenost and the other lines run again', ()=>{
+test('end bosses: beating your side\'s end boss cleans up Hafenost and the beta ends there', ()=>{
   const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','hafenost');
   for(const a of ['h_gate','h_canteen','h_office','h_picket','h_coldstore','h_sort','h_depot','h_cloud'])st.ak[a]=g.AR[a].goal;
   st.flags.boss_h_coldstore=1;g.factionJoin(g.AR.h_coldstore);assert.equal(st.fac,'union');st.flags.boss_h_depot=1;
@@ -2828,7 +2828,7 @@ test('Stadtalt part 10: the Town Founder’s Statue and The Algorithm wait at 44
   for(let t=0;t<f.mech.dark.dur+.2;t+=.1)g.bossMech(S,f,c,.1);assert.equal(c.dk,0);assert.match(c.el,/relights/);
   const c2={ehp:a.hp,et:0,ra:a.mech.rally.every-.05};g.bossMech(S,a,c2,.1);assert.equal(c2.ry,1);assert.match(c2.el,/Surge pricing/);
 });
-test('Stadtalt part 10: beating your side\'s end boss cleans up Stadtalt and the other lines run again', ()=>{
+test('Stadtalt part 10: beating your side\'s end boss cleans up Stadtalt and the beta ends there', ()=>{
   const g=game(),st=g.st;st.flags.boss_busstop=1;g.act('region','stadtalt');
   for(const id of['s_dom','s_museum','s_keybox','s_bridge','s_markthall','s_saltstore','s_stag'])st.ak[id]=g.AR[id].goal;
   /* beat Jonas -> Heritage Society: The Algorithm on Syndicate ground is your end boss */
@@ -2837,7 +2837,7 @@ test('Stadtalt part 10: beating your side\'s end boss cleans up Stadtalt and the
   assert.equal(g.isOpen('s_hq'),true);assert.equal(g.bossReady(g.AR.s_hq),false,'not cleared yet');
   st.ak.s_hq=g.AR.s_hq.goal;st.bossCD=0;assert.equal(g.bossReady(g.AR.s_hq),true,'The Algorithm is ready');
   assert.equal(g.regionCleared(),false);assert.equal(g.lineRuns('hafenost'),false);
-  st.flags.boss_s_hq=1;assert.equal(g.regionCleared(),true,'beating The Algorithm cleans up Stadtalt');assert.equal(g.lineRuns('hafenost'),true,'the other lines run again');
+  st.flags.boss_s_hq=1;assert.equal(g.regionCleared(),true,'beating The Algorithm cleans up Stadtalt');assert.equal(g.lineRuns('hafenost'),false,'the beta ends here: the other lines stay shut');
   st.flags.algorithm=1;assert.ok(g.birzerBuys('stadtalt').some(b=>b.at==='algorithm'),'Mrs Birzer buys Listing HQ');
   assert.equal(g.diarySide(g.DIARY.find(e=>e.id==='algorithm')).id,'algorithm');
   assert.ok(g.regionEndAds('stadtalt').length>=2,'front-page ads');
@@ -2996,4 +2996,23 @@ test('duels: regeneration at full HP fills the shield, and nobody regenerates ba
   const G=game(),still={sk:[],res:[],int:1e6,blk:0,regen:10},A={...duelist(G),...still,overheal:.03},D=G.duelInit(A,{...A,overheal:0});
   G.duelStep(D,2);near(D.F[0].sh,20,1);assert.equal(D.F[1].sh,0);G.duelStep(D,5);near(D.F[0].sh,30,1e-6,'capped');
   const E=G.duelInit({...A,int:1,sure:1,cull:1},{...A,maxHp:1000});E.F[1].hp=400;G.duelStep(E,1.1);assert.ok(E.done&&E.win,'culled below half the limit');
+});
+
+/* ---------- 27.12.2026: end of the beta, wiki pages, length of the first-time notes ---------- */
+test('beta end: beating the end boss queues the note once, before that nothing', ()=>{
+  const g=game(),st=g.st;st.flags.boss_busstop=1;st.region='stadtalt';st.csq=[];st.hints={};g.ui.hq=[];
+  g.betaHint();assert.ok(!(g.ui.hq||[]).includes('beta'),'not before the end boss');
+  st.flags.boss_s_hq=1;g.betaHint();g.betaHint();assert.equal(g.ui.hq.filter(x=>x==='beta').length,1);
+  assert.ok(g.HINTS.beta.p.includes(g.BETA_END));
+  g.ui.hq=[];st.hints.beta=1;g.betaHint();assert.equal(g.ui.hq.length,0,'only once');
+});
+test('first-time notes stay short (at most 100 words)', ()=>{
+  const {HINTS}=game();for(const k in HINTS){const n=HINTS[k].p.join(' ').split(/\s+/).length;assert.ok(n<=100,`${k}: ${n} words`)}
+});
+test('wiki: every sorted title exists, every page renders clean text, every speaker has a name', ()=>{
+  const g=game(),rows=g.wikiRows();for(const t of Object.values(g.WIKI_SEC).flat())assert.ok(rows.some(r=>r[0]===t),t);
+  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length,'titles are unique');
+  for(const s of['combat',...Object.keys(g.WIKI_SEC)]){const h=g.wikiCombat(s);assert.ok(!/undefined|NaN|&lt;|\[object|¶/.test(h),s)}
+  for(const P of g.WIKI_PEOPLE)if(P.w)assert.ok(g.WHO[P.w],P.w);
+  assert.equal(g.NEWS_LOG[0][0],g.NEWS_V,'the newest What\u2019s new belongs to the current version');
 });
