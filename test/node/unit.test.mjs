@@ -3011,6 +3011,7 @@ test('first-time notes stay short (at most 100 words)', ()=>{
 });
 test('wiki: every sorted title exists, every page renders clean text, every speaker has a name', ()=>{
   const g=game(),rows=g.wikiRows();for(const t of Object.values(g.WIKI_SEC).flat())assert.ok(rows.some(r=>r[0]===t),t);
+  assert.ok(!/High-Water Mark|Shared Fridge/.test(rows.find(r=>r[0]==='Lodgers')[1]),'bosses of locked areas stay ???');
   assert.equal(new Set(rows.map(r=>r[0])).size,rows.length,'titles are unique');
   for(const s of['combat',...Object.keys(g.WIKI_SEC)]){const h=g.wikiCombat(s);assert.ok(!/undefined|NaN|&lt;|\[object|¶/.test(h),s)}
   for(const P of g.WIKI_PEOPLE)if(P.w)assert.ok(g.WHO[P.w],P.w);
