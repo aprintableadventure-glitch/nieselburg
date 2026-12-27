@@ -280,7 +280,7 @@ for(const A of AREAS){const r=AREA_LV[A.id];if(!r||!A.sp)continue;const k=cityCo
 const SQUARE_XP=1.4;
 for(const A of AREAS)if(A.zone==='square'&&AREA_LV[A.id]&&A.sp)for(const[id]of A.sp){const m=MON[id];if(m&&!m.boss&&FOE_AREA[id]===A.id){m.dxp=SQUARE_XP;m.xp=Math.round(m.xp*SQUARE_XP*1000)/1000}}
 const shiftOf=aid=>Math.min(st.adiff&&st.adiff[aid]||0,shiftsOpen(aid)),shiftPres=(d:number)=>(st.prestige||0)>=(SHIFTS[d].pres||0),shiftsOpen=aid=>SHIFTS.filter((D,d)=>(st.ak[aid]||0)>=D.k&&shiftPres(d)).length-1,
- shiftNeed=(d:number)=>`after your ${['','first','second'][SHIFTS[d].pres||0]} prestige`; /* text for a shift that still waits for a prestige */
+ shiftNeed=(d:number)=>`after your ${['','first','second'][SHIFTS[d].pres||0]} prestige (not in the beta yet)`; /* text for a shift that still waits for a prestige */
 /* one-of-a-kind items: rank i (0 mythic, 1 legendary, 2 divine) drops only from the area's rare foe, from shift i+1 on, with UNQ_CH each */
 const UNQ={mythic:{n:'Mythic',c:'#3dd6c6',val:5},legendary:{n:'Legendary',c:'#ff9f1c',val:10},divine:{n:'Divine',c:'#fff3b0',val:20}},UNQ_RANK=['mythic','legendary','divine'],UNQ_CH=.03;
 /* ---------- area mastery: the more foes you defeat in an area, the better it gets (same tiers for every area) ---------- */
