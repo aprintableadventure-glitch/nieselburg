@@ -20,6 +20,7 @@
 :root{color-scheme:dark;--bg:#121417;--panel:#1a1e23;--panel2:#232830;--line:#333b45;--ink:#e9ecef;--mute:#9ba5b0;--gold:#f2c14e;--hp:#e5484d;--xp:#5fb86c;--blue:#6fb7ff}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:clip} /* with the clip on body alone, phones widen the page for anything that sticks out (the big start of the logbook stamp), and the bottom nav jumps off the screen */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.pix{font-family:"Rubik",system-ui,sans-serif;font-weight:700}
 h2{font-size:22px;margin:0}h3{font-size:17px;margin:0}p{margin:0}
